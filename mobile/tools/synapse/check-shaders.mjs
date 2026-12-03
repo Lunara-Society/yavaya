@@ -89,4 +89,26 @@ if (figure && depthImg) {
     renderPhone(`roxi-holo-aether-${label}`, effects.ROXI_HOLO_SKSL, [390, 844, bx, by, bw, bh, 7.3, level, state, form, 0, 0, 1], [fit(figure), fit(depthImg)]);
   }
 }
+// Aether light ribbons and sparkles (the rebuilt interface): gold over no art (base on), tinted per district,
+// a still frame, and the sparkle layer alone; each at phone size, as the scenes draw them.
+const gold = [0.941, 0.573, 0.047];
+const tints = { gold, movilidad: [0.31, 0.83, 0.94], salud: [0.55, 0.94, 0.84], diaspora: [0.31, 0.69, 0.64], campo: [0.87, 0.88, 0.48] };
+for (const [label, tint] of Object.entries(tints)) {
+  for (const t of [3.0, 11.5]) renderPhone(`aether-ribbons-${label}-t${Math.round(t)}`, effects.AETHER_RIBBONS_SKSL, [390, 844, t, ...tint, 1.0, 1.0, 1.0, 0.37]);
+}
+renderPhone('aether-ribbons-gold-overart', effects.AETHER_RIBBONS_SKSL, [390, 844, 6.0, ...gold, 1.0, 0.0, 0.0, 0.37]);
+renderPhone('aether-sparkle-gold', effects.AETHER_SPARKLE_SKSL, [390, 844, 4.0, ...gold, 1.0]);
+{
+  // The two layers together, as one scene canvas draws them.
+  const PW = 390, PH = 844;
+  const surface = CK.MakeSurface(PW, PH);
+  const canvas = surface.getCanvas();
+  canvas.clear(CK.BLACK);
+  for (const [effect, uniforms] of [[effects.AETHER_RIBBONS_SKSL, [PW, PH, 7.0, ...gold, 1.0, 1.0, 1.0, 0.37]], [effects.AETHER_SPARKLE_SKSL, [PW, PH, 7.0, ...gold, 1.0]]]) {
+    const paint = new CK.Paint(); paint.setShader(effect.makeShader(uniforms));
+    canvas.drawRect(CK.LTRBRect(0, 0, PW, PH), paint);
+  }
+  writeFileSync(join(out, 'aether-scene-gold.png'), surface.makeImageSnapshot().encodeToBytes());
+  surface.delete();
+}
 console.log(`frames in ${out}`);

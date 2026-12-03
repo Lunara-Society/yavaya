@@ -42,11 +42,23 @@ export const ICONS = {
   leaf: 'M5 19C5 10 11 5 19 5c0 8-5 14-14 14zM5 19l7-7',
   signal: 'M12 19v-4M8.5 15.5a5 5 0 0 1 7 0M6 12.5a8.5 8.5 0 0 1 12 0M3.5 9.5a12 12 0 0 1 17 0',
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18',
+  menu: 'M4 7h16M4 12h16M4 17h11',
+  plus: 'M12 5v14M5 12h14',
+  chat: 'M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0',
+  chevronDown: 'M6 9.5l6 6 6-6',
+  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
+  layers: 'M12 3.5l8.5 4.5-8.5 4.5L3.5 8 12 3.5zM3.5 12.5l8.5 4.5 8.5-4.5M3.5 16.5l8.5 4.5 8.5-4.5',
+  sliders: 'M4 7h10M18 7h2M16 5v4M4 12h3M11 12h9M9 10v4M4 17h12M18 15v4',
 } as const;
 
 export type IconName = keyof typeof ICONS;
 
-export function Icon({ name, size = 24, tint = color.text, strokeWidth = 1.5 }: { name: IconName | string; size?: number; tint?: string; strokeWidth?: number }) {
+/** The drawing grid and the default stroke of every icon. */
+const ICON_GRID = 24;
+const ICON_STROKE = 1.5;
+
+export function Icon({ name, size = ICON_GRID, tint = color.text, strokeWidth = ICON_STROKE }: { name: IconName | string; size?: number; tint?: string; strokeWidth?: number }) {
   const d = (ICONS as Record<string, string>)[name] ?? ICONS.roxi;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

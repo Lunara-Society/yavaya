@@ -1,0 +1,419 @@
+/* eslint-disable ts-patterns/no-param-reassign -- Reanimated's SharedValue.modify hands the one world object to a worklet that changes it in place: no copy, no garbage, sixty times a second */
+import { Canvas, Fill, Group, ImageShader, Rect, Shader, useImage, type SkImage } from '@shopify/react-native-skia';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { FX } from '../render/effects';
+import { rgb01 } from '../design/tokens';
+import { cue } from '../motion/cues';
+import { useQuality } from '../performance/Quality';
+import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, makeWorld, phaseFor, stageOf, step, type Mode, type Stage, type World } from './gravity';
+import { PORTALS, type Portal } from './portals';
+import { GLOBE_MAP, PORTAL_ART, ROXI_ART } from './art';
+import { GOLD, LABEL_SHADOW, NX } from './theme';
+
+const N = PORTALS.length;
+const ACCENTS = PORTALS.map((p) => rgb01(p.accent));
+const GOLD_RGB = rgb01(GOLD.mid);
+const HALF = 0.5;
+const BOX = { x: -PLATE.w * HALF, y: -PLATE.h * HALF, width: PLATE.w, height: PLATE.h };
+const MS = 1000;
+const FPS = 60;
+const FRAME_S = 1 / FPS;
+/** A swipe of this many px turns the loop by one portal. */
+const SPAN = PHYS.dragSlot * N;
+/** Seconds a touch ripple lives. */
+const RIPPLE_S = 1.4;
+/** The globe turns gently around Central America. */
+const GLOBE_HOME = -1.62;
+const GLOBE_SWAY = 0.55;
+const GLOBE_RATE = 0.12;
+/** Her breath and lean, in scale and radians. */
+const BREATH = 0.0045;
+const BREATH_RATE = 1.25;
+/** Roxi steps back when the room shows the globe or the grid. */
+/* eslint-disable ts-patterns/no-magic-numbers -- data tables: how each mode places Roxi and the stage's fixed measures */
+const ROXI_RECEDE: Record<Mode, { a: number; s: number; dx: number }> = {
+  nexus: { a: 1, s: 1, dx: 0 },
+  atlas: { a: 0.5, s: 0.9, dx: -0.22 },
+  directo: { a: 0.28, s: 0.96, dx: 0 },
+};
+const K = {
+  recedeMs: 700,
+  atlasMs: 800,
+  minScale: 0.2,
+  panX: [-12, 12] as [number, number],
+  panFailY: [-16, 16] as [number, number],
+  /** Her touch target: head and shoulders. */
+  roxiHitW: 0.2,
+  roxiHitH: 0.36,
+  shown: 0.01,
+  labelFade: 1.4,
+  labelFloor: 0.2,
+  parallax: 0.8,
+  entryBoost: 1.3,
+  globeAtlas: 1.95,
+} as const;
+/* eslint-enable ts-patterns/no-magic-numbers */
+const ENTRY_RESUME = 0.55;
+const OPEN_TO_ROUTE_MS = NX.openMs;
+const RIM_ROXI = 0.85;
+const ENERGY_S = 2;
+
+/** What the home remembers between visits: the loop's turn and its focus. */
+const memory = { phase: Number.NaN, focus: -1, seen: false };
+
+export type StageApi = { focus: (id: string) => void };
+
+/**
+ * The Nexus home's living stage (AX-04R): one GPU canvas holds the room, the
+ * globe, Roxi and the sixteen portals, all moved by the Obsidian Gravity
+ * engine on the UI thread. Above it, invisible touch targets with real
+ * labels follow each portal, so every portal is a named button for screen
+ * readers and fingers alike.
+ */
+export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, onRoxi }: {
+  mode: Mode; top: number; bottom: number; width: number; height: number;
+  onOpen: (p: Portal) => void; onFocus: (p: Portal) => void; onRoxi: () => void;
+}) {
+  const { reducedMotion } = useQuality();
+  const still = reducedMotion;
+  const st = useMemo(() => stageOf(width, height, top, bottom), [width, height, top, bottom]);
+  const stage = useSharedValue<Stage>(st);
+  const world = useSharedValue<World>(fresh(st));
+  const dragFrom = useSharedValue(0);
+  const recede = useSharedValue(ROXI_RECEDE[mode]);
+  const atlas = useSharedValue(mode === 'atlas' ? 1 : 0);
+  const [focus, setFocus] = useState(memory.focus);
+  const pending = useRef(-1);
+  const roxi = useImage(ROXI_ART);
+  const globe = useImage(GLOBE_MAP);
+  const plates = usePlates();
+
+  useEffect(() => {
+    stage.value = st;
+  }, [st, stage]);
+
+  const open = useCallback((i: number) => {
+    world.modify((w) => {
+      'worklet';
+      w.opening = i;
+      w.openAt = w.t;
+      return w;
+    });
+    cue('districtOpen');
+    setTimeout(() => onOpen(PORTALS[i]), OPEN_TO_ROUTE_MS);
+  }, [onOpen, world]);
+
+  const arrived = useCallback((i: number) => {
+    memory.focus = i;
+    setFocus(i);
+    onFocus(PORTALS[i]);
+    if (pending.current === i) {
+      pending.current = -1;
+      open(i);
+    }
+  }, [onFocus, open]);
+
+  useEffect(() => {
+    const code = MODE_CODE[mode];
+    world.modify((w) => {
+      'worklet';
+      w.mode = code;
+      return w;
+    });
+    recede.value = withTiming(ROXI_RECEDE[mode], { duration: K.recedeMs });
+    atlas.value = withTiming(mode === 'atlas' ? 1 : 0, { duration: K.atlasMs });
+  }, [mode, world, recede, atlas]);
+
+  useFrameCallback((frame) => {
+    const dt = (frame.timeSincePreviousFrame ?? MS * FRAME_S) / MS;
+    world.modify((w) => {
+      'worklet';
+      step(w, N, stage.value, dt, still);
+      return w;
+    });
+    const news = world.value.news;
+    if (news >= 0) runOnJS(arrived)(news);
+  });
+
+  useEffect(() => () => {
+    memory.phase = world.value.phase;
+    memory.seen = true;
+  }, [world]);
+
+  const tap = useCallback((i: number) => {
+    cue('tap');
+    if (mode !== 'nexus' || world.value.focus === i) {
+      open(i);
+      return;
+    }
+    pending.current = i;
+    world.modify((w) => {
+      'worklet';
+      w.focus = i;
+      w.snapping = 1;
+      w.phaseVel = 0;
+      w.lastTouch = w.t;
+      return w;
+    });
+  }, [mode, open, world]);
+
+  const touch = useCallback((i: number, e: GestureResponderEvent) => {
+    const b = world.value.bodies;
+    const s = Math.max(b[i * BODY + B.s], K.minScale) * st.unit;
+    const lx = (e.nativeEvent.locationX - NX.hitW * HALF) / s;
+    const ly = (e.nativeEvent.locationY - NX.hitH * HALF) / s;
+    world.modify((w) => {
+      'worklet';
+      const m = i * MAT;
+      w.mats[m + M.pressX] = lx;
+      w.mats[m + M.pressY] = ly;
+      w.mats[m + M.pressAt] = w.t;
+      w.lastTouch = w.t;
+      return w;
+    });
+  }, [world, st.unit]);
+
+  const pan = Gesture.Pan()
+    .enabled(mode === 'nexus')
+    .activeOffsetX(K.panX)
+    .failOffsetY(K.panFailY)
+    .onStart(() => {
+      world.modify((w) => {
+        'worklet';
+        w.dragging = 1;
+        w.snapping = 0;
+        w.phaseVel = 0;
+        w.lastTouch = w.t;
+        dragFrom.value = w.phase;
+        return w;
+      });
+    })
+    .onUpdate((e) => {
+      world.modify((w) => {
+        'worklet';
+        w.phase = dragFrom.value + e.translationX / SPAN;
+        w.lastTouch = w.t;
+        return w;
+      });
+    })
+    .onEnd((e) => {
+      world.modify((w) => {
+        'worklet';
+        w.dragging = 0;
+        w.phaseVel = e.velocityX / SPAN;
+        w.lastTouch = w.t;
+        return w;
+      });
+    });
+
+  const room = useDerivedValue(() => {
+    const w = world.value;
+    const f = w.focus >= 0 && w.mode === 0 ? w.focus : -1;
+    return {
+      size: [st.w, st.h],
+      time: w.t,
+      accent: f >= 0 ? ACCENTS[f] : GOLD_RGB,
+      focus: f >= 0 ? 1 : 0,
+      horizon: atlas.value,
+      floorAt: [st.roxiX, st.floorY],
+      energy: Math.max(0, 1 - (w.t - w.lastTouch) / ENERGY_S),
+    };
+  });
+
+  const order = useMemo(() => PORTALS.map((_, i) => i).filter((i) => i !== focus).concat(focus >= 0 ? [focus] : []), [focus]);
+  if (!FX.nexusStage || !FX.nexusPortal || !FX.nexusRoxi || !FX.nexusGlobe) return null;
+
+  return (
+    <GestureDetector gesture={pan}>
+      <View style={StyleSheet.absoluteFill}>
+        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Fill>
+            <Shader source={FX.nexusStage} uniforms={room} />
+          </Fill>
+          {PORTALS.map((p, i) => <Plate key={`b-${p.id}`} i={i} layer="back" world={world} image={plates[i]} unit={st.unit} width={st.w} />)}
+          {roxi ? <Roxi image={roxi} world={world} st={st} recede={recede} mirror /> : null}
+          {roxi ? <Roxi image={roxi} world={world} st={st} recede={recede} /> : null}
+          {PORTALS.map((p, i) => <Plate key={`f-${p.id}`} i={i} layer="front" world={world} image={plates[i]} unit={st.unit} width={st.w} />)}
+          {globe ? <Globe image={globe} world={world} st={st} atlas={atlas} top={top} /> : null}
+        </Canvas>
+        {mode === 'nexus' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Roxi"
+            accessibilityHint="Habla con Roxi"
+            onPress={onRoxi}
+            style={{ position: 'absolute', left: st.roxiX - st.roxiH * K.roxiHitW * HALF, width: st.roxiH * K.roxiHitW, top: st.floorY - st.roxiH, height: st.roxiH * K.roxiHitH }}
+          />
+        ) : null}
+        {order.map((i) => (
+          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} focused={i === focus && mode === 'nexus'} onPress={tap} onPressIn={touch} />
+        ))}
+      </View>
+    </GestureDetector>
+  );
+}
+
+function fresh(st: Stage): World {
+  const w = makeWorld(N, st);
+  if (memory.seen) {
+    w.entry = ENTRY_RESUME;
+    if (Number.isFinite(memory.phase)) w.phase = memory.phase;
+    if (memory.focus >= 0) w.phase = phaseFor(memory.focus, N, w.phase);
+  }
+  return w;
+}
+
+/** The sixteen portal scenes, loaded once. The list never changes length, so the hooks stay in order. */
+function usePlates(): (SkImage | null)[] {
+  return PORTALS.map((p) => useImage(PORTAL_ART[p.id])); // eslint-disable-line react-hooks/rules-of-hooks
+}
+
+/**
+ * One portal plate on the GPU. It is drawn twice in the scene order, behind
+ * Roxi and in front of her; each copy collapses to nothing when the plate is
+ * on the other side of her, so depth is right without re-sorting the canvas.
+ */
+function Plate({ i, layer, world, image, unit, width }: { i: number; layer: 'back' | 'front'; world: SharedValue<World>; image: SkImage | null; unit: number; width: number }) {
+  const transform = useDerivedValue(() => {
+    const b = world.value.bodies;
+    const o = i * BODY;
+    const front = b[o + B.z] >= 0;
+    const show = layer === 'front' ? front : !front;
+    const s = show && b[o + B.a] > K.shown ? b[o + B.s] * unit : 0;
+    return [{ translateX: b[o + B.x] }, { translateY: b[o + B.y] }, { scale: s }];
+  });
+  const opacity = useDerivedValue(() => Math.min(1, Math.max(0, world.value.bodies[i * BODY + B.a])));
+  const uniforms = useDerivedValue(() => {
+    const w = world.value;
+    const m = i * MAT;
+    const age = w.t - w.mats[m + M.pressAt];
+    const pressed = w.mats[m + M.pressAt] > 0 && age < RIPPLE_S ? 1 : 0;
+    return {
+      time: w.t,
+      accent: ACCENTS[i],
+      parallax: [((w.bodies[i * BODY + B.x] - width * HALF) / width) * K.parallax, 0],
+      active: w.mats[m + M.active],
+      circuit: w.mats[m + M.circuit],
+      materialize: w.mats[m + M.materialize],
+      press: [w.mats[m + M.pressX], w.mats[m + M.pressY], pressed],
+      pressAge: Math.max(0, age),
+      open: w.mats[m + M.open],
+      pointy: w.mats[m + M.pointy],
+      fog: w.mats[m + M.fog],
+    };
+  });
+  if (!image || !FX.nexusPortal) return null;
+  return (
+    <Group transform={transform} opacity={opacity}>
+      <Rect x={BOX.x} y={BOX.y} width={BOX.width} height={BOX.height}>
+        <Shader source={FX.nexusPortal} uniforms={uniforms}>
+          <ImageShader image={image} fit="cover" rect={BOX} />
+        </Shader>
+      </Rect>
+    </Group>
+  );
+}
+
+/** Roxi as photographed: breathing, lit from behind, and mirrored on the floor. */
+function Roxi({ image, world, st, recede, mirror = false }: { image: SkImage; world: SharedValue<World>; st: Stage; recede: SharedValue<{ a: number; s: number; dx: number }>; mirror?: boolean }) {
+  const w0 = image.width();
+  const h0 = image.height();
+  const transform = useDerivedValue(() => {
+    const r = recede.value;
+    const k = (st.roxiH / h0) * r.s * (1 + BREATH * Math.sin(world.value.t * BREATH_RATE));
+    const x = st.roxiX + r.dx * st.w - w0 * k * HALF;
+    return [{ translateX: x }, { translateY: st.floorY }, { scaleX: k }, { scaleY: mirror ? -k : k }, { translateY: -h0 }];
+  });
+  const opacity = useDerivedValue(() => recede.value.a);
+  const uniforms = useDerivedValue(() => {
+    const w = world.value;
+    const f = w.focus >= 0 && w.mode === 0 ? ACCENTS[w.focus] : GOLD_RGB;
+    return {
+      size: [w0, h0],
+      time: w.t,
+      rimColor: f.map((c, ch) => (c + GOLD_RGB[ch]) * HALF),
+      rim: RIM_ROXI,
+      materialize: Math.min(1, w.entry * K.entryBoost),
+      mirror: mirror ? 1 : 0,
+    };
+  });
+  if (!FX.nexusRoxi) return null;
+  return (
+    <Group transform={transform} opacity={opacity}>
+      <Rect x={0} y={0} width={w0} height={h0}>
+        <Shader source={FX.nexusRoxi} uniforms={uniforms}>
+          <ImageShader image={image} fit="fill" rect={{ x: 0, y: 0, width: w0, height: h0 }} />
+        </Shader>
+      </Rect>
+    </Group>
+  );
+}
+
+/** The Atlas globe: top right at home, the centre of the room in Atlas. */
+function Globe({ image, world, st, atlas, top }: { image: SkImage; world: SharedValue<World>; st: Stage; atlas: SharedValue<number>; top: number }) {
+  const transform = useDerivedValue(() => {
+    const a = atlas.value;
+    const x = (st.w - NX.globeRight) * (1 - a) + st.w * HALF * a;
+    const y = (top - NX.stageTop + NX.globeDown) * (1 - a) + st.cy * a;
+    const s = NX.globe * (1 - a) + K.globeAtlas * a;
+    return [{ translateX: x }, { translateY: y }, { scale: s }];
+  });
+  const uniforms = useDerivedValue(() => {
+    const w = world.value;
+    return { time: w.t, spin: GLOBE_HOME + GLOBE_SWAY * Math.sin(w.t * GLOBE_RATE), energy: atlas.value };
+  });
+  if (!FX.nexusGlobe) return null;
+  return (
+    <Group transform={transform}>
+      <Rect x={BOX.x} y={BOX.y} width={BOX.width} height={BOX.height}>
+        <Shader source={FX.nexusGlobe} uniforms={uniforms}>
+          <ImageShader image={image} fit="fill" rect={{ x: 0, y: 0, width: image.width(), height: image.height() }} />
+        </Shader>
+      </Rect>
+    </Group>
+  );
+}
+
+/** A portal's touch target and its name, following the plate. */
+function Hit({ i, world, unit, focused, onPress, onPressIn }: {
+  i: number; world: SharedValue<World>; unit: number; focused: boolean;
+  onPress: (i: number) => void; onPressIn: (i: number, e: GestureResponderEvent) => void;
+}) {
+  const p = PORTALS[i];
+  const box = useAnimatedStyle(() => {
+    const b = world.value.bodies;
+    const o = i * BODY;
+    return {
+      opacity: Math.min(1, Math.max(0, b[o + B.a] * K.labelFade - K.labelFloor)),
+      transform: [{ translateX: b[o + B.x] - NX.hitW * HALF }, { translateY: b[o + B.y] - NX.hitH * HALF }],
+    };
+  });
+  const label = useAnimatedStyle(() => ({ transform: [{ translateY: NX.labelAt * world.value.bodies[i * BODY + B.s] * unit }] }));
+  return (
+    <Animated.View style={[styles.hit, box]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${p.name}. ${p.line}`}
+        accessibilityHint={p.open.kind === 'district' ? 'Abre el distrito' : 'Abre el espacio'}
+        onPressIn={(e) => onPressIn(i, e)}
+        onPress={() => onPress(i)}
+        style={StyleSheet.absoluteFill}
+      >
+        <Animated.View style={[styles.labelWrap, label]} pointerEvents="none">
+          <Text numberOfLines={2} style={[focused ? styles.labelFocus : styles.label, LABEL_SHADOW]}>{p.name}</Text>
+        </Animated.View>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+/* eslint-disable ts-patterns/no-magic-numbers -- a style table: label sizes and the label's overhang past the touch box */
+const styles = StyleSheet.create({
+  hit: { position: 'absolute', left: 0, top: 0, width: NX.hitW, height: NX.hitH },
+  labelWrap: { position: 'absolute', left: -12, right: -12, top: NX.hitH * HALF - 8, alignItems: 'center' },
+  label: { fontFamily: 'Geist_500Medium', fontSize: 12, lineHeight: 14, color: '#FFFFFF', textAlign: 'center' },
+  labelFocus: { fontFamily: 'Geist_600SemiBold', fontSize: 18, lineHeight: 21, color: '#FFFFFF', textAlign: 'center' },
+});

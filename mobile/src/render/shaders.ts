@@ -20,6 +20,8 @@ float fbm(float2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) 
  * nebula in the current district's colour, a holographic floor receding to a
  * lit horizon, and three depths of particles that move with the phone.
  */
+import { NEXUS_SHADERS } from './nexusShaders.ts';
+
 export const ATMOSPHERE_SKSL = `
 uniform float2 size; uniform float time; uniform float3 accent; uniform float accentMix; uniform float2 tilt; uniform float dust; uniform float level;
 ${NOISE}
@@ -433,6 +435,100 @@ half4 main(float2 xy) {
   return half4(half3(min(rgb, float3(outA))), outA);
 }`;
 
+/**
+ * Aether light ribbons (the owner's reference GIFs, REFERENCE_MATRIX C50):
+ * soft silk ribbons of light that drift slowly across a scene, tinted by the
+ * scene's colour. Each ribbon twists as it travels: face-on it is a dim glowing
+ * sheet, edge-on a bright filament, always with two lit edges and a halo.
+ * Output is premultiplied light (alpha = brightness), so over the hero art it
+ * adds light like a screen blend. `base` paints a deep tinted night behind the
+ * ribbons when a scene has no art yet; `scrim` darkens the top and bottom so
+ * the title and the bar read. `time` frozen = a still frame (low tier, reduced motion).
+ */
+export const AETHER_RIBBONS_SKSL = `
+uniform float2 size; uniform float time; uniform float3 accent; uniform float intensity; uniform float base; uniform float scrim; uniform float seed;
+${NOISE}
+float h1(float n) { return fract(sin(n * 127.1 + 311.7) * 43758.5453); }
+half4 main(float2 xy) {
+  float2 uv = xy / size;
+  float aspect = size.x / size.y;
+  float2 p = float2(xy.x / size.y, uv.y);
+  float3 warm = float3(1.0, 0.93, 0.78);
+  float3 col = float3(0.0);
+  for (int i = 0; i < 5; i++) {
+    float fi = float(i);
+    float h = h1(fi * 3.17 + seed * 7.1);
+    float c = 0.24 + 0.135 * fi + (h - 0.5) * 0.08;
+    float a = 0.07 + 0.09 * h;
+    float f = 1.5 + 2.3 * fract(h * 13.7);
+    float s = 0.10 + 0.10 * fract(h * 7.3);
+    float ph = h * 6.2831;
+    float w1 = p.x * f + time * s + ph;
+    float w2 = p.x * f * 2.3 - time * s * 1.7 + ph * 2.0;
+    float y = c + a * sin(w1) + 0.03 * sin(w2);
+    float dydx = a * f * cos(w1) + 0.03 * f * 2.3 * cos(w2);
+    float d = abs(p.y - y) / sqrt(1.0 + dydx * dydx);
+    float twist = sin(p.x * (1.2 + h) + time * 0.33 * (1.0 + h) + ph * 1.7);
+    float tw = abs(twist);
+    float hw = (0.0025 + 0.017 * tw) * (0.7 + 0.3 * h);
+    float sheet = smoothstep(hw, hw * 0.3, d) * (0.18 + 0.5 * tw);
+    float edges = exp(-pow((d - hw) / 0.0019, 2.0)) * (0.55 + 0.45 * tw);
+    float core = exp(-pow(d / 0.0018, 2.0)) * (1.0 - tw) * 1.3;
+    float strand = exp(-pow((abs(p.y - y - 0.011 * sin(w1 * 1.7 + time * 0.2)) ) / 0.0011, 2.0)) * 0.55;
+    float halo = exp(-d * 30.0) * 0.14 + exp(-d * 7.0) * 0.035;
+    float xn = p.x / aspect;
+    float env = smoothstep(-0.05, 0.22, xn) * smoothstep(1.05, 0.78, xn);
+    float pulse = 0.55 + 0.45 * sin(p.x * 2.6 - time * 0.8 + ph);
+    float3 rc = mix(accent, warm, 0.22 + 0.3 * fract(h * 3.1));
+    col += rc * (sheet + edges + strand) * env * pulse + mix(rc, warm, 0.6) * core * env * pulse + accent * halo * env;
+  }
+  col *= intensity;
+  float2 q = float2(p.x - 0.5 * aspect, p.y - 0.46);
+  float n = fbm(float2(p.x * 1.6, p.y * 1.6) + float2(time * 0.01, -time * 0.006));
+  float3 bg = accent * (0.11 * exp(-dot(q, q) * 7.0) + 0.035 * smoothstep(0.45, 0.95, n)) + float3(0.006, 0.0055, 0.005);
+  bg += accent * 0.06 * exp(-pow((uv.y - 0.86) * 7.0, 2.0)) * exp(-q.x * q.x * 4.0);
+  float ra = clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0);
+  float3 rgb = col + bg * base * (1.0 - ra);
+  float alpha = max(ra, base);
+  float sc = scrim * clamp(smoothstep(0.5, 1.0, uv.y) * 0.85 + smoothstep(0.2, 0.0, uv.y) * 0.6, 0.0, 1.0);
+  rgb *= (1.0 - sc);
+  alpha = alpha * (1.0 - sc) + sc;
+  return half4(half3(min(rgb, float3(alpha))), alpha);
+}`;
+
+/**
+ * Aether sparkles and dust: three depths of light motes that rise slowly and
+ * twinkle; the nearest are four-pointed glints. Premultiplied light, drawn in
+ * the same canvas as the ribbons. `density` 0 draws nothing (low tier).
+ */
+export const AETHER_SPARKLE_SKSL = `
+uniform float2 size; uniform float time; uniform float3 accent; uniform float density;
+${NOISE}
+float layer(float2 p, float scale, float dens, float speed, float seed, float flare) {
+  float2 g = p * scale + float2(sin(time * 0.07 + seed) * 0.6, time * speed);
+  float2 cell = floor(g); float2 f = fract(g) - 0.5;
+  float h = hash(cell + seed);
+  if (h < 1.0 - dens) { return 0.0; }
+  float2 o = float2(hash(cell + seed + 3.1), hash(cell + seed + 7.7)) - 0.5;
+  float2 dv = f - o * 0.6;
+  float tw = pow(0.5 + 0.5 * sin(time * (1.2 + 2.8 * h) + h * 50.0), 3.0);
+  float r2 = dot(dv, dv);
+  float dotL = exp(-r2 * 520.0);
+  float glint = (exp(-abs(dv.x) * 38.0) * exp(-abs(dv.y) * 420.0) + exp(-abs(dv.y) * 38.0) * exp(-abs(dv.x) * 420.0)) * flare;
+  return (dotL + glint) * (0.25 + 0.75 * tw);
+}
+half4 main(float2 xy) {
+  float2 p = xy / size.y;
+  float v = layer(p, 64.0, 0.30, -0.25, 1.0, 0.0) * 0.5
+          + layer(p, 24.0, 0.18, -0.12, 4.0, 0.4) * 0.9
+          + layer(p, 9.0, 0.12, -0.05, 9.0, 1.0) * 1.2;
+  float3 rgb = mix(accent, float3(1.0, 0.95, 0.85), 0.55) * v * density;
+  float a = clamp(max(rgb.r, max(rgb.g, rgb.b)), 0.0, 1.0);
+  return half4(half3(min(rgb, float3(a))), a);
+}`;
+
 export const SHADERS = {
+  ...NEXUS_SHADERS,
   ROXI_HOLO_SKSL, ATMOSPHERE_SKSL, EDGE_SKSL, OBJECT_SKSL, RECON_SKSL, AWAKEN_SKSL, AETHER_GLASS_SKSL,
+  AETHER_RIBBONS_SKSL, AETHER_SPARKLE_SKSL,
 } as const;

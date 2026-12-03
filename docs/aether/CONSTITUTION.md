@@ -401,3 +401,25 @@ Create an identity consistency specification.
 All character assets, materials, facial animations and rendering variants must preserve the same recognizable identity.
 
 Push main 
+
+---
+
+[The owner, 27 November 2026, after seeing app 0.5.0; stored exactly as sent. It overrides every cautious reading in AX-D024, AX-D037, AX-D039 and VISUAL_LANGUAGE: the interface is rebuilt from all references, not recoloured]
+
+My apologies.
+This wasn't what I ment.
+Everything I sent, all gifs, all descriptions.
+
+Everything needs to be put in.
+It was to be made into a complete different interface 
+Not keeping the interface we have on the app at all 
+Uts supposed to completely redo it 
+
+Do not limit yourself at all.
+
+I wasted credits and effort on something that was a total waste.
+Hours and hours for nothibg.
+
+Use everything you have access too 
+We will get paid plans plans later
+
