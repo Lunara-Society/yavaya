@@ -125,7 +125,7 @@ float noise(float2 p) {
   float2 i = floor(p); float2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), f.x), mix(hash(i + float2(0.0, 1.0)), hash(i + float2(1.0, 1.0)), f.x), f.y);
 }
-// Signed distance to a hexagon with flat top and bottom, apothem r (after Inigo Quilez).
+// Signed distance to a hexagon with level top and bottom, apothem r (after Inigo Quilez).
 float sdHex(float2 p, float r) {
   const float3 k = float3(-0.866025404, 0.5, 0.577350269);
   p = abs(p);
@@ -133,7 +133,7 @@ float sdHex(float2 p, float r) {
   p -= float2(clamp(p.x, -k.z * r, k.z * r), r);
   return length(p) * sign(p.y);
 }
-// The plate: a wide flat hexagon that turns into a pointy crystal as 'pointy' rises.
+// The plate: a wide, level hexagon that turns into a pointy crystal as 'pointy' rises.
 float plate(float2 p) {
   float a = pointy * 0.5235988;
   float2 q = float2(cos(a) * p.x + sin(a) * p.y, -sin(a) * p.x + cos(a) * p.y);

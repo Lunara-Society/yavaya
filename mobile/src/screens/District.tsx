@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Icon } from '../design/icons';
+import type { DistrictId } from '../design/tokens';
+import { useQuality } from '../performance/Quality';
+import { SECTIONS, topicLine } from '../aether/data';
+import { SCENE_ART } from '../nexus/art';
+import { GOLD } from '../nexus/theme';
 import { Screen } from './Screen';
 import { Button, Field } from '../design/controls';
 import { T } from '../design/Text';
 import { radius, space } from '../design/tokens';
 import { usePalette } from '../design/palette';
 import { districtById, type District as DistrictInfo } from '../districts/registry';
-import { DistrictObject } from '../render/DistrictObject';
-import { CrystalEmblem } from '../render/CrystalEmblem';
 import { HoloPanel } from '../render/HoloPanel';
 import { useNav } from '../navigation/Navigator';
 import { ago, fetchFeed, hasFeed, type FeedItem } from '../business/feed';
@@ -28,31 +35,94 @@ const PUBLISH: Record<string, { label: string; path: string }> = {
   animals: { label: 'Reportar perdido o encontrado', path: '/animals/lost' },
 };
 const PHOTO_DISTRICTS = new Set(['mercadito', 'animals']);
-const HERO_OBJECT = 150;
+/** The scene: its share of the screen, a slow push-in, and room for the bar. */
+const HERO_SHARE = 0.62;
+const KEN_BURNS_MS = 18000;
+const KEN_BURNS_ZOOM = 0.08;
+const KEN_BURNS_RISE = 10;
+const BOTTOM_ROOM = 120;
 const TILE_GAP = space[3];
 const PHOTO_RATIO = 1;
 const LINE_GAP = 2;
 
 export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: number; y: number }> }) {
   const nav = useNav();
-  const palette = usePalette();
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const heroH = height * HERO_SHARE;
+  const { reducedMotion } = useQuality();
   const d = districtById(id);
+  const drift = useSharedValue(0);
+  useEffect(() => {
+    if (!reducedMotion) drift.value = withRepeat(withTiming(1, { duration: KEN_BURNS_MS, easing: Easing.inOut(Easing.sin) }), -1, true);
+  }, [drift, reducedMotion]);
+  const kenBurns = useAnimatedStyle(() => ({ transform: [{ scale: 1 + drift.value * KEN_BURNS_ZOOM }, { translateY: -drift.value * KEN_BURNS_RISE }] }));
   if (!d) return <Screen title="Distrito"><T>No encontrado.</T></Screen>;
   const publish = PUBLISH[d.id];
+  const art = SCENE_ART[d.id];
+  const sections = SECTIONS[d.id as DistrictId] ?? [];
   return (
-    <Screen overline="Distrito" title={d.name.es} accent={d.accent}>
-      <HoloPanel tilt={tilt} accent={d.accent} focus style={{ padding: space[4], flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-        {palette.look === 'aether' ? <CrystalEmblem accent={d.accent} glyph={d.glyph} size={HERO_OBJECT} lit /> : <DistrictObject accent={d.accent} size={HERO_OBJECT} focus={1} />}
-        <View style={{ flex: 1, gap: space[2] }}>
-          <T variant="headline">{d.line.es}</T>
-          {publish ? <Button label={publish.label} accent={d.accent} onPress={() => nav.push({ name: 'web', path: publish.path })} /> : null}
-          <Button label={`Abrir ${d.name.es} completo`} kind="secondary" onPress={() => nav.push({ name: 'web', path: d.webPath })} />
+    <ScrollView style={{ flex: 1, backgroundColor: '#000' }} contentContainerStyle={{ paddingBottom: insets.bottom + BOTTOM_ROOM }} showsVerticalScrollIndicator={false}>
+      <View style={{ height: heroH, overflow: 'hidden' }}>
+        {art ? <Animated.Image source={art} style={[{ position: 'absolute', left: 0, top: 0, width, height: heroH }, kenBurns]} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+        <Svg width={width} height={heroH} style={StyleSheet.absoluteFill} pointerEvents="none">
+          <Defs>
+            <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#000" stopOpacity={0.55} />
+              <Stop offset="0.35" stopColor="#000" stopOpacity={0} />
+              <Stop offset="0.7" stopColor="#000" stopOpacity={0.55} />
+              <Stop offset="1" stopColor="#000" stopOpacity={1} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" fill="url(#shade)" />
+        </Svg>
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" onPress={() => nav.back()} style={[styles.back, { top: insets.top + space[2] }]}>
+          <Icon name="back" size={22} tint="#FFFFFF" />
+        </Pressable>
+        <View style={styles.heroText}>
+          <Text style={[styles.overline, { color: d.accent }]}>DISTRITO</Text>
+          <Text accessibilityRole="header" style={[styles.title, { textShadowColor: d.accent }]}>{d.name.es}</Text>
+          <Text style={styles.topics}>{topicLine(d.id as DistrictId)}</Text>
+          <View style={styles.actions}>
+            {publish ? <Button label={publish.label} accent={d.accent} onPress={() => nav.push({ name: 'web', path: publish.path })} /> : null}
+            <Button label={`Abrir ${d.name.es} completo`} kind="secondary" onPress={() => nav.push({ name: 'web', path: d.webPath })} />
+          </View>
         </View>
-      </HoloPanel>
-      {hasFeed(d.id) ? <DistrictFeed d={d} tilt={tilt} /> : <NotNativeYet d={d} />}
-    </Screen>
+      </View>
+      <View style={{ paddingHorizontal: space[4], gap: space[4] }}>
+        {sections.length ? (
+          <View style={styles.sections}>
+            <Text style={styles.sectionHead}>EXPLORAR</Text>
+            {sections.map((sec) => (
+              <Pressable key={sec.path} accessibilityRole="button" accessibilityLabel={sec.label} onPress={() => nav.push({ name: 'web', path: sec.path })} style={({ pressed }) => [styles.sectionRow, pressed && { backgroundColor: 'rgba(240,146,12,0.08)' }]}>
+                <View style={[styles.dot, { backgroundColor: d.accent, boxShadow: `0 0 10px ${d.accent}` }]} />
+                <Text style={styles.sectionLabel}>{sec.label}</Text>
+                <Icon name="chevron" size={18} tint={GOLD.ink} />
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+        {hasFeed(d.id) ? <DistrictFeed d={d} tilt={tilt} /> : <NotNativeYet d={d} />}
+      </View>
+    </ScrollView>
   );
 }
+
+/* eslint-disable ts-patterns/no-magic-numbers -- a style table for the district scene */
+const styles = StyleSheet.create({
+  back: { position: 'absolute', left: space[3], width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)', borderWidth: 1, borderColor: 'rgba(250,210,110,0.5)' },
+  heroText: { position: 'absolute', left: space[4], right: space[4], bottom: space[4], gap: 6 },
+  overline: { fontFamily: 'Geist_600SemiBold', fontSize: 12, letterSpacing: 2.2 },
+  title: { fontFamily: 'Geist_300Light', fontSize: 46, lineHeight: 52, letterSpacing: -1, color: '#FFFFFF', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 22 },
+  topics: { fontFamily: 'Geist_400Regular', fontSize: 15, lineHeight: 21, color: 'rgba(243,241,236,0.85)' },
+  actions: { gap: space[2], marginTop: space[2] },
+  sections: { borderRadius: 20, paddingHorizontal: space[3], paddingVertical: space[2], backgroundColor: 'rgba(10,9,8,0.86)', borderWidth: 1, borderColor: 'rgba(250,225,114,0.2)', borderTopColor: 'rgba(250,210,110,0.5)' },
+  sectionHead: { fontFamily: 'Geist_600SemiBold', fontSize: 12, letterSpacing: 1.6, color: GOLD.ink, marginTop: 6, marginBottom: 2 },
+  sectionRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(250,225,114,0.14)' },
+  dot: { width: 9, height: 9, borderRadius: 5 },
+  sectionLabel: { flex: 1, fontFamily: 'Geist_500Medium', fontSize: 16, color: '#F3F1EC' },
+});
+/* eslint-enable ts-patterns/no-magic-numbers */
 
 function DistrictFeed({ d, tilt }: { d: DistrictInfo; tilt: SharedValue<{ x: number; y: number }> }) {
   const nav = useNav();

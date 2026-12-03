@@ -18,8 +18,6 @@ export const FX = {
   awaken: compile(SHADERS.AWAKEN_SKSL),
   roxi: compile(SHADERS.ROXI_HOLO_SKSL),
   aetherGlass: compile(SHADERS.AETHER_GLASS_SKSL),
-  ribbons: compile(SHADERS.AETHER_RIBBONS_SKSL),
-  sparkle: compile(SHADERS.AETHER_SPARKLE_SKSL),
   nexusStage: compile(SHADERS.NEXUS_STAGE_SKSL),
   nexusPortal: compile(SHADERS.NEXUS_PORTAL_SKSL),
   nexusGlobe: compile(SHADERS.NEXUS_GLOBE_SKSL),

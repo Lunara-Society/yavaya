@@ -60,7 +60,7 @@ const P = {
   cy: 0.555, rx: 0.395, ry: 0.29,
   focusY: 0.56,
   gridTop: 0.30, gridSide: 16, cellRatio: 0.86,
-  horizon: 0.30,
+  horizon: 0.05,
 } as const;
 
 export function stageOf(w: number, h: number, top: number, bottom: number): Stage {
@@ -293,4 +293,26 @@ export function step(w: World, n: number, st: Stage, dt0: number, still: boolean
   }
   w.news = focused;
   return focused;
+}
+
+/**
+ * Which portal a finger at (x, y) touches: the nearest plate under it, the
+ * one in front winning where two overlap. -1 when it touches none.
+ */
+export function pickAt(w: World, n: number, x: number, y: number, unit: number): number {
+  'worklet';
+  let best = -1;
+  let bestZ = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const b = i * BODY;
+    if (w.bodies[b + A] < 0.25) continue;
+    const s = w.bodies[b + S] * unit;
+    const dx = (x - w.bodies[b + X]) / (PLATE.w * 0.5 * s * 0.92);
+    const dy = (y - w.bodies[b + Y]) / (PLATE.h * 0.5 * s * 0.88);
+    if (dx * dx + dy * dy <= 1 && w.bodies[b + Z] > bestZ) {
+      best = i;
+      bestZ = w.bodies[b + Z];
+    }
+  }
+  return best;
 }

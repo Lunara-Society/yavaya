@@ -30,10 +30,7 @@ export function Settings({ onReplayAwakening }: { onReplayAwakening: () => void 
           </View>
         ) : null}
         <Toggle label="Vibración" icon="haptic" value={prefs.haptics} onChange={(haptics) => setPrefs({ haptics })} />
-        <Toggle label="Synapse (apágalo para la vista Clásica)" icon="lab" value={prefs.look !== 'classic'} onChange={(on) => setPrefs({ look: on ? 'synapse' : 'classic' })} />
-        {prefs.look !== 'classic' ? (
-          <Toggle label="Aspecto nuevo Aether (prueba)" icon="lab" value={prefs.look === 'aether'} onChange={(on) => setPrefs({ look: on ? 'aether' : 'synapse' })} />
-        ) : null}
+        <Toggle label="Vista clásica (el sitio web de siempre)" icon="lab" value={prefs.look === 'classic'} onChange={(on) => setPrefs({ look: on ? 'classic' : 'aether' })} />
       </HoloPanel>
       <HoloPanel depth="panel" style={{ paddingHorizontal: space[4] }}>
         <Row icon="roxi" title="Ver el despertar otra vez" onPress={() => { void writeJson(KEYS.awakened, { done: false }); onReplayAwakening(); }} />

@@ -11,7 +11,6 @@ import { KEYS, readJson, writeJson } from './core/store';
 import { QualityProvider, useQuality } from './performance/Quality';
 import { NavigationProvider, useNav } from './navigation/Navigator';
 import type { Route } from './navigation/routes';
-import { Environment, neutralAccent } from './render/Environment';
 import { PaletteProvider } from './design/palette';
 import { ToastProvider } from './render/SpatialToast';
 import { useTilt } from './render/useTilt';
@@ -28,7 +27,7 @@ import { RoxiScreen } from './screens/RoxiScreen';
 import { Settings } from './screens/Settings';
 import { Lab } from './screens/Lab';
 import { SampleListing, SampleProfile } from './screens/Sample';
-import { Dock } from './screens/Dock';
+import { NexusShell } from './nexus/Shell';
 import { Awakening } from './screens/Awakening';
 import WebScreen from './screens/WebScreen';
 import Classic from './screens/Classic';
@@ -50,6 +49,7 @@ export default function AppRoot() {
     Geist_600SemiBold: require('@expo-google-fonts/geist/600SemiBold/Geist_600SemiBold.ttf'),
     GeistMono_400Regular: require('@expo-google-fonts/geist-mono/400Regular/GeistMono_400Regular.ttf'),
     GeistMono_500Medium: require('@expo-google-fonts/geist-mono/500Medium/GeistMono_500Medium.ttf'),
+    Cinzel_700Bold: require('../assets/fonts/Cinzel-Bold.ttf'),
   });
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: color.void }}>
@@ -89,13 +89,15 @@ function Shell({ fonts }: { fonts: boolean }) {
   }, []);
   if (!ready || !fonts) return null;
   if (!flags.synapseShell || prefs.look === 'classic') return <Classic />;
-  // Aether (AX-04) is the new look, chosen in Settings; Synapse stays the default.
+  // The rebuilt interface (AX-04R) is the app; Classic (the website view) stays one switch away.
   return (
-    <PaletteProvider look={prefs.look === 'aether' ? 'aether' : 'synapse'}>
+    <PaletteProvider look="aether">
       <NavigationProvider>
         <RoxiVoiceProvider>
           <ToastProvider>
-            <Synapse />
+            <NexusShell>
+              <Synapse />
+            </NexusShell>
           </ToastProvider>
         </RoxiVoiceProvider>
       </NavigationProvider>
@@ -103,25 +105,12 @@ function Shell({ fonts }: { fonts: boolean }) {
   );
 }
 
-function accentOf(route: Route): [number, number, number] | null {
-  if (route.name === 'district') return rgb01(districtAccent[route.id as keyof typeof districtAccent] ?? color.signal);
-  if (route.name === 'listing') return rgb01(districtAccent[route.district as keyof typeof districtAccent] ?? color.signal);
-  if (route.name === 'roxi') return rgb01(color.roxi);
-  if (route.name === 'map') return rgb01(districtAccent.yavayago);
-  return null;
-}
-
-/** Converts the quality budget's dust count to the atmosphere shader's density. */
-const DUST_SCALE = 400;
-
 function Synapse() {
   const { width, height } = useWindowDimensions();
   const { flags, prefs } = useConfig();
   const { budget } = useQuality();
   const nav = useNav();
   const tilt = useTilt(flags.parallax && budget.parallax);
-  const accent = useSharedValue<[number, number, number]>(neutralAccent);
-  const accentMix = useSharedValue(0);
   const [awaken, setAwaken] = useState(false);
   const firstFrame = useRef(false);
 
@@ -129,12 +118,6 @@ function Synapse() {
     if (!flags.awakening) return;
     readJson(KEYS.awakened, { done: false }).then((v) => setAwaken(!v.done));
   }, [flags.awakening]);
-
-  useEffect(() => {
-    const a = accentOf(nav.top);
-    if (a) accent.value = a;
-    accentMix.value = withTiming(a ? 1 : 0, { duration: 520 });
-  }, [nav.top, accent, accentMix]);
 
   const onLayout = useCallback(() => {
     if (firstFrame.current) return;
@@ -149,7 +132,7 @@ function Synapse() {
 
   const render = (route: Route) => {
     switch (route.name) {
-      case 'home': return <Home tilt={tilt} />;
+      case 'home': return <Home />;
       case 'district': return <District id={route.id} tilt={tilt} />;
       case 'listing': return <SampleListing district={route.district} />;
       case 'profile': return <SampleProfile />;
@@ -164,10 +147,8 @@ function Synapse() {
 
   return (
     <View style={{ flex: 1, backgroundColor: color.void }} onLayout={onLayout}>
-      {/* Aether starts from absolute black: no atmosphere, no dust (VISUAL_LANGUAGE §1). */}
-      {prefs.look === 'aether' ? null : <Environment width={width} height={height} accent={accent} accentMix={accentMix} tilt={tilt} dust={budget.dust / DUST_SCALE} />}
+      {/* The home draws its own room; every other place starts from black. */}
       <SceneHost render={render} width={width} height={height} />
-      {nav.top.name !== 'web' ? <Dock /> : null}
       <RoxiIsland />
       {awaken ? (
         <Awakening

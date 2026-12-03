@@ -1,14 +1,14 @@
 /* eslint-disable ts-patterns/no-param-reassign -- Reanimated's SharedValue.modify hands the one world object to a worklet that changes it in place: no copy, no garbage, sixty times a second */
 import { Canvas, Fill, Group, ImageShader, Rect, Shader, useImage, type SkImage } from '@shopify/react-native-skia';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { FX } from '../render/effects';
 import { rgb01 } from '../design/tokens';
 import { cue } from '../motion/cues';
 import { useQuality } from '../performance/Quality';
-import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, makeWorld, phaseFor, stageOf, step, type Mode, type Stage, type World } from './gravity';
+import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, makeWorld, phaseFor, pickAt, stageOf, step, type Mode, type Stage, type World } from './gravity';
 import { PORTALS, type Portal } from './portals';
 import { GLOBE_MAP, PORTAL_ART, ROXI_ART } from './art';
 import { GOLD, LABEL_SHADOW, NX } from './theme';
@@ -51,6 +51,9 @@ const K = {
   shown: 0.01,
   labelFade: 1.4,
   labelFloor: 0.2,
+  /** A tap this soon after a swipe is the swipe's own finger lifting, not a choice. */
+  tapAfterDragMs: 450,
+  tapSlop: 10,
   parallax: 0.8,
   entryBoost: 1.3,
   globeAtlas: 1.95,
@@ -87,6 +90,15 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const atlas = useSharedValue(mode === 'atlas' ? 1 : 0);
   const [focus, setFocus] = useState(memory.focus);
   const pending = useRef(-1);
+  const lastDrag = useRef(0);
+  const dragStarted = useCallback(() => {
+    lastDrag.current = Date.now();
+    pending.current = -1;
+    setFocus(-1);
+  }, []);
+  const dragEnded = useCallback(() => {
+    lastDrag.current = Date.now();
+  }, []);
   const roxi = useImage(ROXI_ART);
   const globe = useImage(GLOBE_MAP);
   const plates = usePlates();
@@ -144,6 +156,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   }, [world]);
 
   const tap = useCallback((i: number) => {
+    if (Date.now() - lastDrag.current < K.tapAfterDragMs) return;
     cue('tap');
     if (mode !== 'nexus' || world.value.focus === i) {
       open(i);
@@ -160,54 +173,74 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     });
   }, [mode, open, world]);
 
-  const touch = useCallback((i: number, e: GestureResponderEvent) => {
-    const b = world.value.bodies;
-    const s = Math.max(b[i * BODY + B.s], K.minScale) * st.unit;
-    const lx = (e.nativeEvent.locationX - NX.hitW * HALF) / s;
-    const ly = (e.nativeEvent.locationY - NX.hitH * HALF) / s;
-    world.modify((w) => {
-      'worklet';
-      const m = i * MAT;
-      w.mats[m + M.pressX] = lx;
-      w.mats[m + M.pressY] = ly;
-      w.mats[m + M.pressAt] = w.t;
-      w.lastTouch = w.t;
-      return w;
-    });
-  }, [world, st.unit]);
+  // Built once per mode: a gesture rebuilt mid-swipe (any re-render) would drop the finger's movement.
+  const pan = useMemo(() => Gesture.Pan()
+      .enabled(mode === 'nexus')
+      .activeOffsetX(K.panX)
+      .failOffsetY(K.panFailY)
+      .onStart(() => {
+        runOnJS(dragStarted)();
+        world.modify((w) => {
+          'worklet';
+          w.dragging = 1;
+          w.snapping = 0;
+          w.phaseVel = 0;
+          w.lastTouch = w.t;
+          dragFrom.value = w.phase;
+          return w;
+        });
+      })
+      .onUpdate((e) => {
+        world.modify((w) => {
+          'worklet';
+          w.phase = dragFrom.value + e.translationX / SPAN;
+          w.lastTouch = w.t;
+          return w;
+        });
+      })
+      .onEnd((e) => {
+        runOnJS(dragEnded)();
+        world.modify((w) => {
+          'worklet';
+          w.dragging = 0;
+          w.phaseVel = e.velocityX / SPAN;
+          w.lastTouch = w.t;
+          return w;
+        });
+      }), [mode, world, dragFrom, dragStarted, dragEnded]);
 
-  const pan = Gesture.Pan()
-    .enabled(mode === 'nexus')
-    .activeOffsetX(K.panX)
-    .failOffsetY(K.panFailY)
-    .onStart(() => {
+  const tapAt = useCallback((x: number, y: number, hit: number) => {
+    if (hit >= 0) {
+      tap(hit);
+      return;
+    }
+    const inRoxi = Math.abs(x - st.roxiX) < st.roxiH * K.roxiHitW * HALF && y > st.floorY - st.roxiH && y < st.floorY - st.roxiH * (1 - K.roxiHitH);
+    if (inRoxi && mode === 'nexus') onRoxi();
+  }, [tap, st, mode, onRoxi]);
+
+  // One detector for the whole room: a finger that moves turns the loop, one that lifts in place
+  // touches the portal under it. Nested detectors would cancel each other's gestures.
+  const touchRoom = useMemo(() => Gesture.Tap()
+    .maxDistance(K.tapSlop)
+    .onBegin((e) => {
       world.modify((w) => {
         'worklet';
-        w.dragging = 1;
-        w.snapping = 0;
-        w.phaseVel = 0;
+        const i = pickAt(w, N, e.x, e.y, st.unit);
+        if (i >= 0) {
+          const s = Math.max(w.bodies[i * BODY + B.s], K.minScale) * st.unit;
+          const m = i * MAT;
+          w.mats[m + M.pressX] = (e.x - w.bodies[i * BODY + B.x]) / s;
+          w.mats[m + M.pressY] = (e.y - w.bodies[i * BODY + B.y]) / s;
+          w.mats[m + M.pressAt] = w.t;
+        }
         w.lastTouch = w.t;
-        dragFrom.value = w.phase;
         return w;
       });
     })
-    .onUpdate((e) => {
-      world.modify((w) => {
-        'worklet';
-        w.phase = dragFrom.value + e.translationX / SPAN;
-        w.lastTouch = w.t;
-        return w;
-      });
-    })
-    .onEnd((e) => {
-      world.modify((w) => {
-        'worklet';
-        w.dragging = 0;
-        w.phaseVel = e.velocityX / SPAN;
-        w.lastTouch = w.t;
-        return w;
-      });
-    });
+    .onEnd((e, ok) => {
+      if (ok) runOnJS(tapAt)(e.x, e.y, pickAt(world.value, N, e.x, e.y, st.unit));
+    }), [world, st.unit, tapAt]);
+  const gesture = useMemo(() => Gesture.Race(pan, touchRoom), [pan, touchRoom]);
 
   const room = useDerivedValue(() => {
     const w = world.value;
@@ -227,7 +260,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   if (!FX.nexusStage || !FX.nexusPortal || !FX.nexusRoxi || !FX.nexusGlobe) return null;
 
   return (
-    <GestureDetector gesture={pan}>
+    <GestureDetector gesture={gesture}>
       <View style={StyleSheet.absoluteFill}>
         <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
           <Fill>
@@ -240,16 +273,19 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           {globe ? <Globe image={globe} world={world} st={st} atlas={atlas} top={top} /> : null}
         </Canvas>
         {mode === 'nexus' ? (
-          <Pressable
+          <View
+            pointerEvents="none"
+            accessible
             accessibilityRole="button"
             accessibilityLabel="Roxi"
             accessibilityHint="Habla con Roxi"
-            onPress={onRoxi}
+            accessibilityActions={ACTIVATE}
+            onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && onRoxi()}
             style={{ position: 'absolute', left: st.roxiX - st.roxiH * K.roxiHitW * HALF, width: st.roxiH * K.roxiHitW, top: st.floorY - st.roxiH, height: st.roxiH * K.roxiHitH }}
           />
         ) : null}
         {order.map((i) => (
-          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} focused={i === focus && mode === 'nexus'} onPress={tap} onPressIn={touch} />
+          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas'} onPress={tap} />
         ))}
       </View>
     </GestureDetector>
@@ -378,37 +414,39 @@ function Globe({ image, world, st, atlas, top }: { image: SkImage; world: Shared
 }
 
 /** A portal's touch target and its name, following the plate. */
-function Hit({ i, world, unit, focused, onPress, onPressIn }: {
-  i: number; world: SharedValue<World>; unit: number; focused: boolean;
-  onPress: (i: number) => void; onPressIn: (i: number, e: GestureResponderEvent) => void;
+function Hit({ i, world, unit, focused, hidden, onPress }: {
+  i: number; world: SharedValue<World>; unit: number; focused: boolean; hidden: boolean; onPress: (i: number) => void;
 }) {
   const p = PORTALS[i];
   const box = useAnimatedStyle(() => {
     const b = world.value.bodies;
     const o = i * BODY;
     return {
-      opacity: Math.min(1, Math.max(0, b[o + B.a] * K.labelFade - K.labelFloor)),
+      opacity: Math.min(1, Math.max(0, b[o + B.a] * K.labelFade - K.labelFloor)) * world.value.mats[i * MAT + M.materialize],
       transform: [{ translateX: b[o + B.x] - NX.hitW * HALF }, { translateY: b[o + B.y] - NX.hitH * HALF }],
     };
   });
   const label = useAnimatedStyle(() => ({ transform: [{ translateY: NX.labelAt * world.value.bodies[i * BODY + B.s] * unit }] }));
+  if (hidden) return null;
   return (
-    <Animated.View style={[styles.hit, box]}>
-      <Pressable
+      <Animated.View
+        style={[styles.hit, box]}
+        pointerEvents="none"
+        accessible
         accessibilityRole="button"
         accessibilityLabel={`${p.name}. ${p.line}`}
         accessibilityHint={p.open.kind === 'district' ? 'Abre el distrito' : 'Abre el espacio'}
-        onPressIn={(e) => onPressIn(i, e)}
-        onPress={() => onPress(i)}
-        style={StyleSheet.absoluteFill}
+        accessibilityActions={ACTIVATE}
+        onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && onPress(i)}
       >
         <Animated.View style={[styles.labelWrap, label]} pointerEvents="none">
           <Text numberOfLines={2} style={[focused ? styles.labelFocus : styles.label, LABEL_SHADOW]}>{p.name}</Text>
         </Animated.View>
-      </Pressable>
-    </Animated.View>
+      </Animated.View>
   );
 }
+
+const ACTIVATE = [{ name: 'activate' as const }];
 
 /* eslint-disable ts-patterns/no-magic-numbers -- a style table: label sizes and the label's overhang past the touch box */
 const styles = StyleSheet.create({

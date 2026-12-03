@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- test fixtures: a 390 x 844 phone and its safe areas */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BODY, M, MAT, PHYS, frontOf, makeWorld, phaseFor, poseOf, separate, slotOf, snapPhase, spring, stageOf, step } from './gravity.ts';
+import { BODY, M, MAT, PHYS, frontOf, makeWorld, phaseFor, pickAt, poseOf, separate, slotOf, snapPhase, spring, stageOf, step } from './gravity.ts';
 import { PORTALS } from './portals.ts';
 
 const N = PORTALS.length;
@@ -86,4 +86,19 @@ test('a swipe coasts, slows and settles on a portal in front', () => {
   assert.ok(Math.abs(after.phaseVel) < 0.02);
   const b = after.focus * BODY;
   assert.ok(Math.abs(after.bodies[b] - st.focusX) < 8, 'the focused plate floats in front of her');
+});
+
+test('a finger finds the plate under it, the front one where two overlap, and nothing in empty space', () => {
+  const { w } = run(3);
+  const f = w.focus;
+  const fb = f * BODY;
+  assert.equal(pickAt(w, N, w.bodies[fb], w.bodies[fb + 1], st.unit), f);
+  assert.equal(pickAt(w, N, 2, 2, st.unit), -1);
+  PORTALS.forEach((_, i) => {
+    const b = i * BODY;
+    if (w.bodies[b + 4] > 0.5 && i !== f) {
+      const got = pickAt(w, N, w.bodies[b], w.bodies[b + 1], st.unit);
+      assert.ok(got === i || w.bodies[got * BODY + 2] >= w.bodies[b + 2], `portal ${i} hidden behind ${got}`);
+    }
+  });
 });
