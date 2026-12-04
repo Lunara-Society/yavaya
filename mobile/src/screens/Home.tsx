@@ -33,7 +33,7 @@ export function Home() {
   const globeY = insets.top + NX.globeDown;
 
   // The district grows out of the portal that was touched (Chapter 17).
-  const open = useCallback((p: Portal, origin: Rect) => {
+  const open = useCallback((p: Portal, origin: Rect | undefined) => {
     if (p.open.kind === 'district') nav.push({ name: 'district', id: p.open.id }, { origin });
     else nav.push({ name: 'web', path: p.open.path }, { origin });
   }, [nav]);

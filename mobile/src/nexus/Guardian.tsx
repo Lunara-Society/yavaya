@@ -1,11 +1,9 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- a geometry table: the Guardian's shoulder pivots in its 840 px drawing frame, and the size of its glow */
-import { useImage } from '@shopify/react-native-skia';
 import { useEffect, useRef, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated, { Easing, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 import { GUARDIAN } from './art';
 import { MOTION, admit, onGuardian, type GuardianEvent, type Key } from './guardianMotion';
-import { ReconstructCanvas } from '../render/Reconstruct';
 import { useQuality } from '../performance/Quality';
 
 /** Where each wing joins the body, as a share of the 840 px frame the website's parts share. */
@@ -31,7 +29,7 @@ function play(sv: SharedValue<number>, keys: readonly Key[]) {
  * platform/public/first-light/guardian2-*), never redrawn and never replaced
  * by another mark (owner's directive, chapter 02). Chapter 20: it is still
  * until something happens. It reconstructs and unfolds its wings when it first
- * appears, beats once when an action succeeds, and sends gold toward Roxi when
+ * appears out of its own gold light, beats once when an action succeeds, and sends gold toward Roxi when
  * she is summoned (guardianMotion.ts). A true 3D Guardian needs a rigged model
  * made from this drawing; until one exists the original parts move in 2D.
  */
@@ -43,7 +41,6 @@ export function Guardian({ size, still = false, place = 'top' }: { size: number;
   const glow = useSharedValue(0);
   const built = useSharedValue(awaking ? 0 : 1);
   const last = useRef<Partial<Record<GuardianEvent, number>>>({});
-  const whole = useImage(awaking ? GUARDIAN.whole : null);
 
   useEffect(() => {
     const run = (e: GuardianEvent) => {
@@ -66,7 +63,7 @@ export function Guardian({ size, still = false, place = 'top' }: { size: number;
   const left = useAnimatedStyle(() => ({ transform: [{ rotate: `${wing.value}deg` }] }));
   const right = useAnimatedStyle(() => ({ transform: [{ rotate: `${-wing.value}deg` }] }));
   const body = useAnimatedStyle(() => ({ transform: [{ translateY: lift.value }] }));
-  const parts = useAnimatedStyle(() => ({ opacity: interpolate(built.value, [0.7, 1], [0, 1], 'clamp'), transform: [{ translateY: lift.value }] }));
+  const parts = useAnimatedStyle(() => ({ opacity: interpolate(built.value, [0, 0.6], [0, 1], 'clamp'), transform: [{ translateY: lift.value }, { scale: interpolate(built.value, [0, 1], [0.86, 1]) }] }));
   const halo = useAnimatedStyle(() => ({ opacity: glow.value * 0.55, transform: [{ scale: 0.55 + glow.value * 0.5 }] }));
   const layer = [StyleSheet.absoluteFill, { width: size, height: size }];
   return (
@@ -80,11 +77,6 @@ export function Guardian({ size, still = false, place = 'top' }: { size: number;
           <Image source={GUARDIAN.body} style={layer} resizeMode="contain" />
         </Animated.View>
       </Animated.View>
-      {awaking ? (
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <ReconstructCanvas image={whole} progress={built} technique="light" accent={CHARGE} width={size} height={size} fit="contain" />
-        </View>
-      ) : null}
     </View>
   );
 }

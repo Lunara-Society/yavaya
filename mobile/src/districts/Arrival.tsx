@@ -22,7 +22,6 @@ import { ROXI_ART } from '../nexus/art';
  * and reduced motion shows the finished page at once.
  */
 const ARRIVE_MS = 1150;
-const FAR_BLUR = 14;
 
 export type Arrival = { arrive: SharedValue<number>; settled: boolean };
 
@@ -58,7 +57,7 @@ export function ArrivalLayers({ art, width, height, accent, arrival }: { art: Im
   const image = useImage(settled ? null : (art as number | undefined) ?? null);
   const build = useDerivedValue(() => interpolate(arrive.value, [0.08, 0.86], [0, 1], Extrapolation.CLAMP));
   const far = useAnimatedStyle(() => ({
-    opacity: interpolate(arrive.value, [0, 0.25, 0.9], [0, 0.7, 0], Extrapolation.CLAMP),
+    opacity: interpolate(arrive.value, [0, 0.25, 0.9], [0, 0.45, 0], Extrapolation.CLAMP),
     transform: [{ scale: interpolate(arrive.value, [0, 1], [1, 1.22]) }, { translateY: interpolate(arrive.value, [0, 1], [0, -22]) }],
   }));
   const frame = useAnimatedStyle(() => ({
@@ -69,7 +68,7 @@ export function ArrivalLayers({ art, width, height, accent, arrival }: { art: Im
   if (settled) return null;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      {art ? <Animated.Image source={art} blurRadius={FAR_BLUR} style={[{ position: 'absolute', width, height }, far]} resizeMode="cover" /> : null}
+      {art ? <Animated.Image source={art} style={[{ position: 'absolute', width, height }, far]} resizeMode="cover" /> : null}
       <Animated.View style={[StyleSheet.absoluteFill, canvas]}>
         <ReconstructCanvas image={image} progress={build} technique="mesh" accent={accent} origin={[0.5, 0.55]} width={width} height={height} />
       </Animated.View>

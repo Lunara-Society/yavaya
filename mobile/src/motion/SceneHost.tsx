@@ -81,7 +81,7 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
     if (d > 0) return { opacity: 1, transform: [{ translateX: d * width }, { scale: 1 - d * 0.04 }], borderRadius: d * 28 };
     switch (k) {
       case 'spatial':
-        if (o) {
+        if (o && o.width > 0 && Number.isFinite(o.x + o.y + o.width + o.height)) {
           const sx = interpolate(p, [0, 1], [o.width / width, 1]);
           return {
             opacity: interpolate(p, [0, 0.25, 1], [0, 1, 1]),

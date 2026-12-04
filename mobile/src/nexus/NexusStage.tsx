@@ -25,6 +25,8 @@ const N = PORTALS.length;
 const ACCENTS = PORTALS.map((p) => rgb01(p.accent));
 const GOLD_RGB = rgb01(GOLD.mid);
 const HALF = 0.5;
+/** Smallest portal rectangle the district may grow from, in points. */
+const MIN_ORIGIN = 8;
 const BOX = { x: -PLATE.w * HALF, y: -PLATE.h * HALF, width: PLATE.w, height: PLATE.h };
 const MS = 1000;
 const FPS = 60;
@@ -112,7 +114,7 @@ export type StageApi = { focus: (id: string) => void };
  */
 export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, onRoxi }: {
   mode: Mode; top: number; bottom: number; width: number; height: number;
-  onOpen: (p: Portal, origin: ScreenRect) => void; onFocus: (p: Portal) => void; onRoxi: () => void;
+  onOpen: (p: Portal, origin: ScreenRect | undefined) => void; onFocus: (p: Portal) => void; onRoxi: () => void;
 }) {
   const { reducedMotion } = useQuality();
   const still = reducedMotion;
@@ -212,11 +214,14 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   }, []);
 
   /** Where portal i sits on the screen now: the district grows out of this rectangle. */
-  const originOf = useCallback((i: number): ScreenRect => {
+  // Android refuses a view scale that is not a number, so a rectangle that is not finite and visible is not used (AX-D056).
+  const originOf = useCallback((i: number): ScreenRect | undefined => {
     const b = world.value.bodies;
     const o = i * BODY;
     const s = Math.max(b[o + B.s], 0) * st.unit;
-    return { x: b[o + B.x] - PLATE.w * s * HALF, y: b[o + B.y] - PLATE.h * s * HALF, width: PLATE.w * s, height: PLATE.h * s };
+    const r = { x: b[o + B.x] - PLATE.w * s * HALF, y: b[o + B.y] - PLATE.h * s * HALF, width: PLATE.w * s, height: PLATE.h * s };
+    const sane = [r.x, r.y, r.width, r.height].every(Number.isFinite) && r.width >= MIN_ORIGIN && r.height >= MIN_ORIGIN;
+    return sane ? r : undefined;
   }, [world, st]);
 
   // Chapter 17: the route opens on the tap itself. The room's choreography (the
