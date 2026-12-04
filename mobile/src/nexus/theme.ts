@@ -18,7 +18,7 @@ export const NX = {
   /** A portal's touch box and the label under its centre. */
   hitW: 96,
   hitH: 84,
-  labelAt: 36,
+  labelAt: 70,
   orb: 60,
   radius: 20,
   globe: 0.6,

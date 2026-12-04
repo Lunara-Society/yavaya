@@ -25,13 +25,13 @@ export type Phase = 'idle' | StageName | 'done' | 'returning';
 export const BEATS: Record<StageName, { full: number; body?: 'look' | 'turn' | 'reach' }> = {
   look: { full: 0.28, body: 'look' },
   turn: { full: 0.32, body: 'turn' },
-  approach: { full: 0.42 },
+  approach: { full: 0.34 },
   align: { full: 0.18, body: 'reach' },
-  stabilize: { full: 0.22 },
-  reposition: { full: 0.2 },
-  present: { full: 0.34 },
+  stabilize: { full: 0.16 },
+  reposition: { full: 0.14 },
+  present: { full: 0.28 },
   activate: { full: 0.2, body: 'reach' },
-  reconstruct: { full: 0.45 },
+  reconstruct: { full: 0.4 },
 };
 const STILL_BEAT = 0.06;
 const RETURN_S = 0.6;

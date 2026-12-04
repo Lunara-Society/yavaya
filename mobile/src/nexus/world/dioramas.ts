@@ -1,0 +1,405 @@
+/* eslint-disable ts-patterns/no-magic-numbers -- sixteen hand-placed miniature worlds: every coordinate is a place in the model, named by what stands there */
+/* eslint-disable ts-patterns/no-param-reassign -- three.js animation moves scene objects in place every frame; that is the engine's model */
+/**
+ * Sixteen genuine miniature worlds (directive, chapter 09): one per district,
+ * built from geometry, lit by the scene, with parts that move. They show what
+ * each district IS, never what is happening on the platform: no counts, no
+ * listings, no invented activity.
+ *
+ * Model space: the world stands on y = 0 inside a circle of radius 0.4. The
+ * vitrine scales it to fit its glass.
+ */
+import * as THREE from 'three';
+import { Kit, piece, type P3 } from './kit';
+
+type Build = (k: Kit) => void;
+const TAU = Math.PI * 2;
+const ring = (n: number, r: number, y = 0, phase = 0): P3[] => Array.from({ length: n }, (_, i) => {
+  const a = (i / n) * TAU + phase;
+  return [Math.cos(a) * r, y, Math.sin(a) * r];
+});
+
+/** Mercadito: a market square, striped awnings breathing in the breeze, string lights. */
+const mercadito: Build = (k) => {
+  k.box(0.72, 0.006, 0.52, '#6b5a44', [0, 0, 0]);
+  const stalls: [number, number, string, string][] = [[-0.2, -0.1, '#e8553f', '#ffffff'], [0.02, -0.14, '#3fd69b', '#f5f0e0'], [0.22, -0.08, '#f2b13c', '#ffffff'], [-0.12, 0.13, '#5aa0f2', '#f5f0e0'], [0.14, 0.14, '#e86fa6', '#ffffff']];
+  stalls.forEach(([x, z, a, b], i) => {
+    k.box(0.12, 0.05, 0.07, '#8a6a46', [x, 0.006, z]);
+    Array.from({ length: 4 }).forEach((_, j) => k.ball(0.011, ['#e8553f', '#f2c33c', '#7ac943', '#ff9a3c'][(i + j) % 4], [x - 0.04 + j * 0.027, 0.064, z + 0.012]));
+    [-0.055, 0.055].forEach((dx) => k.cyl(0.003, 0.003, 0.11, '#3a2a1a', [x + dx, 0.006, z - 0.03], 4));
+    const awning = k.part([x, 0.12, z - 0.005], (p) => {
+      Array.from({ length: 4 }).forEach((_, s) => p.box(0.03, 0.004, 0.09, s % 2 ? b : a, [-0.045 + s * 0.03, 0, 0], [0.28, 0, 0]));
+    });
+    k.animate((t) => {
+      awning.rotation.x = Math.sin(t * 2.1 + i * 1.3) * 0.08;
+      awning.scale.y = 1 + Math.sin(t * 3.3 + i) * 0.25;
+    });
+  });
+  const lights = k.part([0, 0, 0], (p) => {
+    Array.from({ length: 13 }).forEach((_, i) => {
+      const x = -0.3 + i * 0.05;
+      p.ball(0.006, i % 2 ? '#ffd27a' : '#ffefb0', [x, 0.2 - Math.sin((i / 12) * Math.PI) * 0.04, 0.02], 0, true);
+    });
+  });
+  k.animate((t) => { lights.scale.setScalar(1 + Math.sin(t * 6) * 0.02); });
+  [-0.32, 0.32].forEach((x) => k.cyl(0.004, 0.004, 0.2, '#2a2622', [x, 0, 0.02], 4));
+  piece.person(k, [-0.05, 0.006, 0.03], '#c95f3f');
+  piece.person(k, [0.1, 0.006, 0.0], '#3f6fc9');
+};
+
+/** YavayaGo: a loop road with a moto and a van making their rounds, a little store. */
+const yavayago: Build = (k) => {
+  const road = new THREE.TorusGeometry(0.27, 0.035, 3, 40);
+  k.add(road, '#2b2b30', [0, 0.004, 0], [Math.PI / 2, 0, 0], [1, 1, 0.12]);
+  Array.from({ length: 20 }).forEach((_, i) => {
+    const a = (i / 20) * TAU;
+    k.box(0.018, 0.002, 0.004, '#f5d76e', [Math.cos(a) * 0.27, 0.009, Math.sin(a) * 0.27], [0, -a, 0], true);
+  });
+  k.box(0.13, 0.08, 0.1, '#ff8c4a', [0, 0, 0]);
+  k.box(0.14, 0.012, 0.11, '#3a2a20', [0, 0.08, 0]);
+  k.box(0.07, 0.03, 0.003, '#ffe8c0', [0, 0.03, 0.051], undefined, true);
+  piece.palm(k, [0.12, 0, -0.1]);
+  piece.palm(k, [-0.13, 0, 0.09], 0.8);
+  const van = k.part([0, 0.008, 0], (p) => {
+    p.box(0.07, 0.04, 0.04, '#f5f0e6', [0, 0, 0]);
+    p.box(0.02, 0.025, 0.038, '#ff8c4a', [0.035, 0.01, 0]);
+    [-0.022, 0.022].forEach((x) => [-0.022, 0.022].forEach((z) => p.cyl(0.009, 0.009, 0.006, '#1a1a1a', [x, -0.004, z], 8, [Math.PI / 2, 0, 0])));
+    p.ball(0.005, '#fff2b0', [0.047, 0.02, 0.012], 0, true);
+  });
+  const moto = k.part([0, 0.008, 0], (p) => {
+    p.box(0.04, 0.012, 0.01, '#ff8c4a', [0, 0.012, 0]);
+    p.box(0.012, 0.02, 0.012, '#f2f2f2', [-0.006, 0.024, 0]);
+    [-0.016, 0.016].forEach((x) => p.cyl(0.009, 0.009, 0.004, '#1a1a1a', [x, 0.004, 0], 8, [Math.PI / 2, 0, 0]));
+  });
+  const drive = (g: THREE.Group, speed: number, phase: number, r: number) => (t: number) => {
+    const a = t * speed + phase;
+    g.position.set(Math.cos(a) * r, 0.008, Math.sin(a) * r);
+    g.rotation.y = -a - Math.PI / 2 * Math.sign(speed);
+  };
+  k.animate(drive(van, 0.45, 0, 0.255));
+  k.animate(drive(moto, -0.7, 2, 0.285));
+};
+
+/** Servicios: a workshop where gears turn and a wrench keeps working. */
+const services: Build = (k) => {
+  k.box(0.5, 0.006, 0.4, '#3a4250', [0, 0, 0]);
+  k.box(0.22, 0.14, 0.14, '#5d6f88', [-0.1, 0.006, -0.08]);
+  k.box(0.24, 0.02, 0.16, '#2c3440', [-0.1, 0.146, -0.08]);
+  k.box(0.1, 0.07, 0.003, '#bfe0ff', [-0.1, 0.04, -0.009], undefined, true);
+  k.box(0.12, 0.06, 0.06, '#c0392b', [0.14, 0.006, 0.1]);
+  const gearAt = (r: number, teeth: number, color: string) => (p: Kit) => {
+    p.cyl(r, r, 0.02, color, [0, -0.01, 0], 16, [Math.PI / 2, 0, 0]);
+    Array.from({ length: teeth }).forEach((_, i) => {
+      const a = (i / teeth) * TAU;
+      p.box(0.016, 0.022, 0.022, color, [Math.cos(a) * r, Math.sin(a) * r - 0.011, 0], [0, 0, a]);
+    });
+    p.cyl(r * 0.3, r * 0.3, 0.024, '#2a2f38', [0, -0.012, 0], 8, [Math.PI / 2, 0, 0]);
+  };
+  const g1 = k.part([0.12, 0.17, -0.08], gearAt(0.065, 10, '#6fb2ff'));
+  const g2 = k.part([0.205, 0.235, -0.08], gearAt(0.042, 7, '#e8c87a'));
+  k.animate((t) => { g1.rotation.z = t * 0.9; g2.rotation.z = -t * 0.9 * (0.065 / 0.042) + 0.2; });
+  const wrench = k.part([0.0, 0.07, 0.12], (p) => {
+    p.box(0.1, 0.012, 0.016, '#c8ccd2', [0.04, 0, 0]);
+    p.cyl(0.018, 0.018, 0.012, '#c8ccd2', [0.095, -0.006, 0], 8, [Math.PI / 2, 0, 0]);
+  });
+  k.animate((t) => { wrench.rotation.y = Math.sin(t * 1.6) * 0.9; });
+  piece.person(k, [-0.04, 0.006, 0.1], '#2f5fa8');
+};
+
+/** Trabajo: office towers whose windows light up, and a crane slowly turning. */
+const work: Build = (k) => {
+  k.box(0.56, 0.006, 0.44, '#404040', [0, 0, 0]);
+  const towers: [number, number, number, number][] = [[-0.16, -0.08, 0.1, 0.3], [0.0, -0.12, 0.09, 0.42], [0.15, -0.05, 0.1, 0.24], [-0.05, 0.1, 0.11, 0.16]];
+  const windows: THREE.Group[] = [];
+  towers.forEach(([x, z, w, h], i) => {
+    k.box(w, h, w, ['#3c4552', '#495567', '#3a4048', '#535d6b'][i], [x, 0.006, z]);
+    windows.push(k.part([x, 0.006, z + w / 2 + 0.002], (p) => {
+      Array.from({ length: Math.floor(h / 0.04) }).forEach((_, r) => [-1, 0, 1].forEach((cIdx) => {
+        if ((r * 3 + cIdx + i) % 3 === 0) return;
+        p.box(w * 0.18, 0.016, 0.002, '#ffd98a', [cIdx * w * 0.28, 0.02 + r * 0.04, 0], undefined, true);
+      }));
+    }));
+  });
+  k.animate((t) => windows.forEach((g, i) => { g.visible = Math.sin(t * 0.7 + i * 2.1) > -0.6; }));
+  k.box(0.012, 0.36, 0.012, '#ebc062', [0.22, 0.006, 0.12]);
+  const jib = k.part([0.22, 0.37, 0.12], (p) => {
+    p.box(0.28, 0.012, 0.012, '#ebc062', [-0.06, 0, 0]);
+    p.box(0.03, 0.03, 0.03, '#555', [0.07, -0.02, 0]);
+    p.cyl(0.0015, 0.0015, 0.12, '#222', [-0.16, -0.12, 0], 3);
+    p.box(0.03, 0.02, 0.02, '#ebc062', [-0.16, -0.13, 0]);
+  });
+  k.animate((t) => { jib.rotation.y = Math.sin(t * 0.25) * 1.2; });
+};
+
+/** Comunidad: a plaza with a kiosk, a fountain whose water rises and falls, neighbours. */
+const community: Build = (k) => {
+  k.cyl(0.36, 0.36, 0.006, '#9a8a74', [0, 0, 0], 24);
+  k.cyl(0.08, 0.09, 0.03, '#d8d0c0', [0, 0.006, 0], 16);
+  k.cyl(0.07, 0.07, 0.004, '#4fb8e8', [0, 0.033, 0], 16, undefined, true);
+  const jets = k.part([0, 0.04, 0], (p) => {
+    ring(6, 0.03).forEach((at) => p.ball(0.006, '#bfeaff', at, 0, true));
+    p.cyl(0.004, 0.004, 0.06, '#bfeaff', [0, 0, 0], 4, undefined, true);
+  });
+  k.animate((t) => { jets.scale.y = 0.6 + Math.abs(Math.sin(t * 2.4)) * 0.8; });
+  k.cyl(0.07, 0.07, 0.008, '#f27da9', [-0.2, 0.006, -0.12], 6);
+  ring(6, 0.06).forEach(([x, , z]) => k.cyl(0.004, 0.004, 0.09, '#f5e6ee', [-0.2 + x, 0.014, -0.12 + z], 4));
+  k.cone(0.09, 0.06, '#c94f86', [-0.2, 0.104, -0.12], 6);
+  [[0.18, 0.1], [0.2, -0.12], [-0.15, 0.17]].forEach(([x, z]) => k.box(0.08, 0.012, 0.02, '#7a5a3a', [x, 0.02, z]));
+  ring(5, 0.18, 0.006, 0.4).forEach((at, i) => piece.person(k, at, ['#e86fa6', '#5aa0f2', '#f2b13c', '#7ac943', '#c95f3f'][i]));
+  [[-0.28, 0.05], [0.27, 0.02], [0.05, -0.28]].forEach(([x, z]) => piece.tree(k, [x, 0.006, z], 1.1, '#4f9a58'));
+};
+
+/** Santuario: a white chapel with a bell tower, candles flickering at the door. */
+const sanctuary: Build = (k) => {
+  k.box(0.6, 0.006, 0.46, '#8f8676', [0, 0, 0]);
+  k.box(0.22, 0.14, 0.16, '#f4ecd8', [0, 0.006, -0.05]);
+  k.add(new THREE.ConeGeometry(0.16, 0.08, 4), '#b4573f', [0, 0.186, -0.05], [0, Math.PI / 4, 0], [1, 1, 0.75]);
+  k.box(0.07, 0.24, 0.07, '#f4ecd8', [0.13, 0.006, -0.09]);
+  k.cone(0.055, 0.08, '#b4573f', [0.13, 0.246, -0.09], 4, [0, Math.PI / 4, 0]);
+  k.cyl(0.002, 0.002, 0.05, '#e8c87a', [0.13, 0.32, -0.09], 4);
+  k.box(0.03, 0.006, 0.003, '#e8c87a', [0.13, 0.35, -0.09]);
+  const bell = k.part([0.13, 0.21, -0.054], (p) => p.cone(0.014, 0.02, '#e8c87a', [0, -0.02, 0], 8));
+  k.animate((t) => { bell.rotation.z = Math.sin(t * 1.4) * 0.35; });
+  k.add(new THREE.CircleGeometry(0.035, 12, 0, Math.PI), '#4a3a28', [0, 0.006, 0.031]);
+  k.box(0.04, 0.035, 0.003, '#ffcf7a', [-0.06, 0.06, 0.031], undefined, true);
+  k.box(0.04, 0.035, 0.003, '#ffcf7a', [0.06, 0.06, 0.031], undefined, true);
+  const flames: THREE.Group[] = [];
+  [-0.06, -0.03, 0.03, 0.06].forEach((x, i) => {
+    k.cyl(0.005, 0.005, 0.02, '#f8f2e4', [x, 0.006, 0.09], 6);
+    flames.push(k.part([x, 0.03, 0.09], (p) => p.ball(0.006, '#ffb347', [0, 0, 0], 0, true)));
+    k.animate((t) => { flames[i].scale.set(1, 1 + Math.sin(t * 13 + i * 2) * 0.35, 1); });
+  });
+  piece.tree(k, [-0.22, 0.006, 0.05], 1.2, '#3f6f48');
+  piece.tree(k, [0.24, 0.006, 0.08], 0.9, '#3f6f48');
+};
+
+/** Animales: a meadow with a dog house, a pond, and birds circling above. */
+const animals: Build = (k) => {
+  k.cyl(0.38, 0.38, 0.006, '#5f9a3e', [0, 0, 0], 24);
+  k.cyl(0.09, 0.09, 0.003, '#4fa8d8', [0.15, 0.006, 0.1], 16, undefined, true);
+  k.box(0.09, 0.06, 0.08, '#c2402e', [-0.12, 0.006, -0.08]);
+  k.add(new THREE.ConeGeometry(0.075, 0.05, 4), '#6b3a22', [-0.12, 0.091, -0.08], [0, Math.PI / 4, 0], [1, 1, 0.9]);
+  k.box(0.03, 0.035, 0.003, '#1a1210', [-0.12, 0.006, -0.039]);
+  const dog = k.part([-0.04, 0.006, 0.0], (p) => {
+    p.box(0.05, 0.025, 0.022, '#d9a25e', [0, 0.02, 0]);
+    p.box(0.022, 0.022, 0.02, '#d9a25e', [0.03, 0.035, 0]);
+    [-0.018, 0.018].forEach((x) => [-0.008, 0.008].forEach((z) => p.box(0.006, 0.02, 0.006, '#b07f44', [x, 0, z])));
+  });
+  const tail = k.part([-0.068, 0.04, 0.0], (p) => p.box(0.022, 0.005, 0.005, '#d9a25e', [-0.01, 0, 0]));
+  k.animate((t) => { dog.position.x = -0.04 + Math.sin(t * 0.8) * 0.05; tail.position.x = dog.position.x - 0.028; tail.rotation.y = Math.sin(t * 14) * 0.6; });
+  const birds = k.part([0, 0.3, 0], (p) => ring(3, 0.18).forEach((at) => {
+    p.box(0.04, 0.002, 0.008, '#2a2a2a', at, [0, 0, 0.3]);
+    p.box(0.04, 0.002, 0.008, '#2a2a2a', [at[0], at[1], at[2] + 0.004], [0, 0, -0.3]);
+  }));
+  k.animate((t) => { birds.rotation.y = t * 0.5; birds.position.y = 0.3 + Math.sin(t * 1.3) * 0.015; });
+  [[0.25, -0.15], [-0.27, 0.12], [0.02, -0.28]].forEach(([x, z]) => piece.tree(k, [x, 0.006, z], 1.15, '#3f8a44'));
+};
+
+/** Hogar: a house that builds itself, comes apart and builds again. */
+const hogar: Build = (k) => {
+  k.box(0.56, 0.006, 0.46, '#7a9a5a', [0, 0, 0]);
+  k.box(0.3, 0.012, 0.24, '#b8a890', [0, 0.006, 0]);
+  const walls = k.part([0, 0.018, 0], (p) => {
+    p.box(0.26, 0.12, 0.004, '#efe2cc', [0, 0, 0.1]);
+    p.box(0.26, 0.12, 0.004, '#efe2cc', [0, 0, -0.1]);
+    p.box(0.004, 0.12, 0.2, '#e6d6bc', [0.13, 0, 0]);
+    p.box(0.004, 0.12, 0.2, '#e6d6bc', [-0.13, 0, 0]);
+    p.box(0.05, 0.04, 0.003, '#ffd27a', [-0.06, 0.05, 0.103], undefined, true);
+    p.box(0.05, 0.04, 0.003, '#ffd27a', [0.06, 0.05, 0.103], undefined, true);
+  });
+  const roof = k.part([0, 0.138, 0], (p) => p.add(new THREE.ConeGeometry(0.2, 0.09, 4), '#a8553a', [0, 0.045, 0], [0, Math.PI / 4, 0], [1, 1, 0.78]));
+  k.animate((t) => {
+    const cyc = (t * 0.18) % 1;
+    const build = Math.min(1, cyc * 3);
+    const hold = cyc < 0.85 ? 1 : 1 - (cyc - 0.85) / 0.15;
+    walls.scale.y = Math.max(0.02, Math.min(build, hold));
+    roof.position.y = 0.138 + (1 - Math.min(1, Math.max(0, cyc * 3 - 1.2))) * 0.25 * (cyc < 0.85 ? 1 : 0) + (cyc >= 0.85 ? (1 - hold) * 0.25 : 0);
+    roof.rotation.y = (1 - hold) * 0.6;
+  });
+  piece.tree(k, [0.22, 0.006, 0.12], 1.1, '#4a8a3f');
+  piece.tree(k, [-0.22, 0.006, -0.12], 0.9, '#4a8a3f');
+  k.box(0.04, 0.003, 0.12, '#cfc3ad', [0, 0.006, 0.17]);
+};
+
+/** Movilidad: a road with a bus that comes and goes, a stop, a traffic light that changes. */
+const movilidad: Build = (k) => {
+  k.box(0.6, 0.006, 0.44, '#5a7a5a', [0, 0, 0]);
+  k.box(0.6, 0.004, 0.14, '#2b2b30', [0, 0.006, 0]);
+  Array.from({ length: 6 }).forEach((_, i) => k.box(0.05, 0.002, 0.006, '#f5f5f5', [-0.25 + i * 0.1, 0.0105, 0], undefined, true));
+  k.box(0.12, 0.004, 0.05, '#9a9a9a', [0.05, 0.006, -0.11]);
+  k.box(0.1, 0.08, 0.004, '#4fd4f0', [0.05, 0.01, -0.13], undefined, true);
+  k.box(0.1, 0.006, 0.05, '#2a3a44', [0.05, 0.09, -0.11]);
+  k.cyl(0.004, 0.004, 0.16, '#222', [-0.15, 0.006, -0.09], 5);
+  k.box(0.022, 0.06, 0.02, '#1a1a1a', [-0.15, 0.13, -0.09]);
+  const red = k.part([-0.15, 0.175, -0.079], (p) => p.ball(0.008, '#ff3b30', [0, 0, 0], 0, true));
+  const green = k.part([-0.15, 0.145, -0.079], (p) => p.ball(0.008, '#34e07a', [0, 0, 0], 0, true));
+  const bus = k.part([0, 0.01, 0.03], (p) => {
+    p.box(0.18, 0.06, 0.05, '#4fd4f0', [0, 0.008, 0]);
+    p.box(0.16, 0.02, 0.052, '#dff8ff', [0, 0.035, 0], undefined, true);
+    [-0.06, 0.06].forEach((x) => [-0.026, 0.026].forEach((z) => p.cyl(0.012, 0.012, 0.006, '#111', [x, 0.004, z], 8, [Math.PI / 2, 0, 0])));
+  });
+  k.animate((t) => {
+    const cyc = (t * 0.12) % 1;
+    bus.position.x = -0.42 + cyc * 0.84;
+    const go = Math.sin(t * 0.9) > 0;
+    red.visible = !go;
+    green.visible = go;
+  });
+  piece.tree(k, [0.24, 0.006, -0.16]);
+  piece.tree(k, [-0.25, 0.006, 0.16]);
+};
+
+/** Salud y Bienestar: a clinic with its cross, a heartbeat line, plants. */
+const salud: Build = (k) => {
+  k.box(0.56, 0.006, 0.44, '#b8d8cc', [0, 0, 0]);
+  k.box(0.26, 0.13, 0.15, '#f4fbf8', [0, 0.006, -0.06]);
+  k.box(0.28, 0.012, 0.17, '#8cefd6', [0, 0.136, -0.06]);
+  k.box(0.012, 0.05, 0.004, '#ff4a5a', [0, 0.07, 0.016], undefined, true);
+  k.box(0.05, 0.012, 0.004, '#ff4a5a', [0, 0.089, 0.016], undefined, true);
+  k.box(0.06, 0.05, 0.003, '#cfeff8', [-0.08, 0.02, 0.016], undefined, true);
+  k.box(0.06, 0.05, 0.003, '#cfeff8', [0.08, 0.02, 0.016], undefined, true);
+  const pulse = k.part([0, 0.21, 0.02], (p) => {
+    const pts: [number, number][] = [[-0.12, 0], [-0.05, 0], [-0.03, 0.03], [-0.01, -0.04], [0.01, 0.05], [0.03, 0], [0.12, 0]];
+    pts.slice(1).forEach(([x, y], i) => {
+      const [x0, y0] = pts[i];
+      const len = Math.hypot(x - x0, y - y0);
+      p.box(len, 0.004, 0.004, '#8cefd6', [(x + x0) / 2, (y + y0) / 2 - 0.002, 0], [0, 0, Math.atan2(y - y0, x - x0)], true);
+    });
+  });
+  k.animate((t) => { pulse.scale.set(1, 1 + Math.max(0, Math.sin(t * 5)) * 0.6, 1); });
+  [[-0.2, 0.12], [0.2, 0.12], [0.22, -0.14]].forEach(([x, z]) => {
+    k.cyl(0.02, 0.016, 0.03, '#d9b48a', [x, 0.006, z], 8);
+    k.ball(0.035, '#5fbf7a', [x, 0.06, z], 1);
+  });
+  piece.person(k, [-0.06, 0.006, 0.1], '#8cefd6');
+};
+
+/** Aprender: a school with a stack of books that opens, and letters that float. */
+const aprender: Build = (k) => {
+  k.box(0.56, 0.006, 0.44, '#6f8a5a', [0, 0, 0]);
+  k.box(0.24, 0.12, 0.14, '#e8d6b8', [-0.08, 0.006, -0.08]);
+  k.add(new THREE.ConeGeometry(0.17, 0.07, 4), '#ff7584', [-0.08, 0.161, -0.08], [0, Math.PI / 4, 0], [1, 1, 0.6]);
+  k.cyl(0.02, 0.02, 0.004, '#f5f5f5', [-0.08, 0.1, -0.009], 12, [Math.PI / 2, 0, 0], true);
+  Array.from({ length: 3 }).forEach((_, i) => k.box(0.04, 0.035, 0.003, '#ffe2a8', [-0.16 + i * 0.08, 0.035, -0.009], undefined, true));
+  const books: [string, number][] = [['#ff7584', 0], ['#5aa0f2', 0.02], ['#f2c33c', 0.04]];
+  books.forEach(([col, y]) => k.box(0.1, 0.018, 0.07, col, [0.16, 0.006 + y, 0.08], [0, y * 4, 0]));
+  const cover = k.part([0.11, 0.07, 0.08], (p) => p.box(0.05, 0.004, 0.07, '#fdf6e8', [0.025, 0, 0]));
+  const page = k.part([0.21, 0.07, 0.08], (p) => p.box(0.05, 0.004, 0.07, '#fdf6e8', [-0.025, 0, 0]));
+  k.animate((t) => { const o = 0.4 + Math.sin(t * 0.8) * 0.4; cover.rotation.z = o; page.rotation.z = -o; });
+  const letters = k.part([0.16, 0.16, 0.08], (p) => ring(5, 0.06).forEach((at, i) => p.box(0.012, 0.016, 0.003, ['#ff7584', '#5aa0f2', '#f2c33c', '#7ac943', '#ffffff'][i], at, undefined, true)));
+  k.animate((t) => { letters.rotation.y = t * 0.6; letters.position.y = 0.16 + Math.sin(t * 1.2) * 0.02; });
+  piece.tree(k, [0.22, 0.006, -0.16], 1.1);
+};
+
+/** Negocios: a storefront with columns and a growing signpost of bars. */
+const negocios: Build = (k) => {
+  k.box(0.56, 0.006, 0.44, '#59626e', [0, 0, 0]);
+  k.box(0.3, 0.02, 0.16, '#d6dde6', [0, 0.006, -0.06]);
+  Array.from({ length: 5 }).forEach((_, i) => k.cyl(0.012, 0.012, 0.12, '#eef2f6', [-0.12 + i * 0.06, 0.026, 0.0], 8));
+  k.box(0.32, 0.02, 0.18, '#d6dde6', [0, 0.146, -0.06]);
+  k.add(new THREE.ConeGeometry(0.2, 0.05, 3), '#a9bdd3', [0, 0.191, -0.06], [0, 0, 0], [1, 1, 0.5]);
+  k.box(0.26, 0.11, 0.004, '#2a3442', [0, 0.026, -0.12]);
+  k.box(0.06, 0.08, 0.003, '#ffe2a8', [0, 0.026, -0.117], undefined, true);
+  const bars = [0, 1, 2, 3].map((i) => k.part([0.13 + i * 0.03, 0.006, 0.14], (p) => p.box(0.02, 0.1, 0.02, ['#a9bdd3', '#7f9cbf', '#5f82ad', '#e8c87a'][i], [0, 0, 0])));
+  k.animate((t) => bars.forEach((b, i) => { b.scale.y = 0.3 + (Math.sin(t * 0.8 + i * 0.7) * 0.5 + 0.5) * (0.3 + i * 0.25); }));
+  piece.person(k, [-0.12, 0.006, 0.12], '#2a3a50');
+  piece.person(k, [-0.07, 0.006, 0.14], '#a9bdd3');
+};
+
+/** Campo: crop rows swaying in the wind, a windmill turning, a volcano on the horizon. */
+const campo: Build = (k) => {
+  k.cyl(0.38, 0.38, 0.006, '#7a6a3e', [0, 0, 0], 24);
+  k.cone(0.12, 0.16, '#5a5048', [-0.18, 0.006, -0.2], 10);
+  k.cone(0.03, 0.03, '#8a5a3a', [-0.18, 0.15, -0.2], 8);
+  const smoke = k.part([-0.18, 0.2, -0.2], (p) => [0, 1, 2].forEach((i) => p.ball(0.018 + i * 0.006, '#d8d0c8', [i * 0.01, i * 0.025, 0])));
+  k.animate((t) => { smoke.position.y = 0.2 + ((t * 0.02) % 0.04); smoke.rotation.y = t * 0.2; });
+  const rows = Array.from({ length: 5 }, (_, r) => k.part([-0.05 + r * 0.06, 0.006, 0.06], (p) => {
+    Array.from({ length: 6 }).forEach((__, i) => {
+      p.cyl(0.003, 0.004, 0.06, '#7fa83a', [0, 0, -0.15 + i * 0.05], 4);
+      p.ball(0.012, '#dde07a', [0, 0.065, -0.15 + i * 0.05]);
+    });
+  }));
+  k.animate((t) => rows.forEach((g, r) => { g.rotation.x = Math.sin(t * 1.8 + r * 0.6) * 0.12; g.rotation.z = Math.sin(t * 1.3 + r) * 0.05; }));
+  k.cyl(0.012, 0.02, 0.22, '#e8e0d0', [0.24, 0.006, -0.12], 6);
+  const blades = k.part([0.24, 0.22, -0.1], (p) => [0, 1, 2, 3].forEach((i) => p.box(0.1, 0.012, 0.004, '#f5f0e6', [Math.cos((i * Math.PI) / 2) * 0.05, Math.sin((i * Math.PI) / 2) * 0.05, 0], [0, 0, (i * Math.PI) / 2])));
+  k.animate((t) => { blades.rotation.z = t * 1.4; });
+  k.box(0.07, 0.05, 0.05, '#b4573f', [0.22, 0.006, 0.2]);
+  k.cone(0.055, 0.04, '#6b3a22', [0.22, 0.056, 0.2], 4, [0, Math.PI / 4, 0]);
+};
+
+/** Barrio: a street of colourful colonial houses, a lamp lighting up, a tree. */
+const barrio: Build = (k) => {
+  k.box(0.6, 0.006, 0.46, '#8a7a66', [0, 0, 0]);
+  k.box(0.6, 0.003, 0.1, '#6a5f54', [0, 0.006, 0.08]);
+  const colors = ['#e58bea', '#f2c33c', '#5ab8e8', '#7ac943', '#ff8c4a'];
+  colors.forEach((col, i) => piece.house(k, [-0.24 + i * 0.12, 0.006, -0.08], 0.1, 0.09 + (i % 2) * 0.03, col, '#a8553a'));
+  const lamps = [-0.18, 0.06, 0.24].map((x) => {
+    k.cyl(0.004, 0.005, 0.13, '#2a2622', [x, 0.006, 0.15], 5);
+    return k.part([x, 0.14, 0.15], (p) => p.ball(0.014, '#ffd88a', [0, 0, 0], 0, true));
+  });
+  k.animate((t) => lamps.forEach((l, i) => { l.scale.setScalar(0.9 + Math.sin(t * 2 + i) * 0.12); }));
+  piece.tree(k, [-0.05, 0.006, 0.17], 1.2, '#4f9a58');
+  piece.person(k, [0.13, 0.006, 0.09], '#e58bea');
+  piece.person(k, [0.17, 0.006, 0.07], '#5ab8e8');
+};
+
+/** Diáspora: a turning globe with arcs of light reaching the countries where family lives. */
+const diaspora: Build = (k) => {
+  k.cyl(0.18, 0.22, 0.03, '#2a3a3a', [0, 0, 0], 16);
+  k.cyl(0.02, 0.03, 0.06, '#c8a85a', [0, 0.03, 0], 8);
+  const globe = k.part([0, 0.25, 0], (p) => {
+    p.ball(0.16, '#1d5f7a', [0, 0, 0], 2);
+    const lands: [number, number, number][] = [[0.3, 1.9, 0.08], [0.1, 1.5, 0.05], [-0.4, 1.0, 0.07], [0.7, 0.2, 0.06], [0.5, 3.6, 0.09], [-0.2, 4.6, 0.05]];
+    lands.forEach(([lat, lon, s]) => p.ball(s, '#4faf7a', [Math.cos(lat) * Math.cos(lon) * 0.13, Math.sin(lat) * 0.13, Math.cos(lat) * Math.sin(lon) * 0.13], 1));
+    const home: P3 = [Math.cos(0.25) * Math.cos(1.7) * 0.165, Math.sin(0.25) * 0.165, Math.cos(0.25) * Math.sin(1.7) * 0.165];
+    p.ball(0.01, '#ffd27a', home, 0, true);
+    [[0.7, 0.3], [0.5, 3.5], [-0.3, 4.4], [0.9, 5.4]].forEach(([lat, lon]) => {
+      const to = new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)).multiplyScalar(0.165);
+      const from = new THREE.Vector3(...home);
+      const mid = from.clone().add(to).multiplyScalar(0.5).normalize().multiplyScalar(0.26);
+      const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
+      p.add(new THREE.TubeGeometry(curve, 16, 0.003, 4, false), '#ffd27a', [0, 0, 0], undefined, undefined, true);
+      p.ball(0.007, '#ffefb0', [to.x, to.y, to.z], 0, true);
+    });
+  });
+  k.animate((t) => { globe.rotation.y = t * 0.3; });
+};
+
+/** Espacio Violeta: a protected garden under a dome of light, lotus flowers opening. */
+const violeta: Build = (k) => {
+  k.cyl(0.36, 0.36, 0.006, '#3a2a4a', [0, 0, 0], 24);
+  k.cyl(0.1, 0.1, 0.004, '#6a4a9a', [0, 0.006, 0], 20, undefined, true);
+  const lotus = (at: P3, s: number, phase: number) => {
+    const g = k.part(at, (p) => {
+      Array.from({ length: 8 }).forEach((_, i) => {
+        const a = (i / 8) * TAU;
+        p.add(new THREE.SphereGeometry(0.03, 6, 4), i % 2 ? '#c59bff' : '#e8d4ff', [Math.cos(a) * 0.022, 0.02, Math.sin(a) * 0.022], [0, -a, 0.6], [0.5, 1, 0.3]);
+      });
+      p.ball(0.012, '#ffe27a', [0, 0.03, 0], 0, true);
+    });
+    g.scale.setScalar(s);
+    k.animate((t) => { g.scale.setScalar(s * (0.85 + Math.sin(t * 0.9 + phase) * 0.15)); });
+  };
+  lotus([0, 0.01, 0], 1.3, 0);
+  ring(5, 0.2, 0.006, 0.3).forEach((at, i) => lotus(at, 0.8, i));
+  const dome = k.part([0, 0.006, 0], (p) => p.add(new THREE.SphereGeometry(0.33, 16, 8, 0, TAU, 0, Math.PI / 2), '#c59bff', [0, 0, 0], undefined, [1, 0.85, 1], true));
+  dome.traverse((o) => {
+    if (o instanceof THREE.Mesh) o.material = new THREE.MeshBasicMaterial({ color: '#c59bff', transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide });
+  });
+  k.animate((t) => { dome.rotation.y = t * 0.1; });
+  [[-0.25, 0.15], [0.26, -0.1]].forEach(([x, z]) => piece.tree(k, [x, 0.006, z], 1, '#5a4a8a'));
+};
+
+export const DIORAMAS: Record<string, Build> = {
+  mercadito, yavayago, services, work, community, sanctuary, animals, hogar,
+  movilidad, salud, aprender, negocios, campo, barrio, diaspora, violeta,
+};
+
+/** Build one district's world: a group to place, and the animation to run. */
+export function buildDiorama(id: string): { group: THREE.Group; animate: (t: number) => void } {
+  const k = new Kit();
+  (DIORAMAS[id] ?? community)(k);
+  const group = k.finish();
+  const anims = k.anims;
+  return { group, animate: (t) => anims.forEach((a) => a(t)) };
+}

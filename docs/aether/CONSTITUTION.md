@@ -423,3 +423,133 @@ Hours and hours for nothibg.
 Use everything you have access too 
 We will get paid plans plans later
 
+
+---
+
+## 4 December 2026: Obsidian Gravity, chapters 09 to 16 (word for word)
+
+The owner sent these after testing app 0.6.0 ("Love it ... looks amazing. We th this new direction."). Chapters 01 to 07 of the same directive arrived on 3 December with the concept image; they are summarised in AX-D044 and were not copied here. No chapter 08 was received.
+
+CHAPTER 09 — Genuine Miniature Worlds
+Districts must contain actual three-dimensional environments, not photographs placed inside glass.
+Build miniature geometry, architectural structures, environmental lighting and subtle animated elements.
+Allow users to perceive genuine depth through movement, perspective and parallax.
+Examples:
+Mercadito contains miniature market architecture and moving environmental elements.
+YavayaGo contains vehicles traveling along dimensional roads.
+Campo contains vegetation responding to wind.
+Hogar contains architectural models capable of expanding and reconstructing.
+Diáspora contains a rotating geographical globe with international connections.
+These environments represent district identities, not fabricated real platform activity.
+CHAPTER 10 — District Movement Library
+Every district must support reusable movement behaviors:
+Materialize.
+Float naturally.
+Approach.
+Retreat.
+Rotate.
+Tilt.
+Orbit.
+Enlarge.
+Shrink.
+Follow.
+Align.
+Separate.
+Combine.
+Transfer between hands.
+Expand into environments.
+Return to its previous position.
+Dissolve.
+Movement must exhibit believable acceleration, deceleration and physical continuity.
+Use independent transforms and procedural animation rather than individual prerecorded sequences.
+CHAPTER 11 — Intelligent District Positioning
+Never permanently arrange districts into two vertical columns.
+Calculate positioning dynamically according to:
+Roxi's current position.
+Her intended movement.
+Her available hand reach.
+Camera perspective.
+User-selected district.
+Screen dimensions.
+District relevance.
+Visual readability.
+Object collision boundaries.
+Available interaction space.
+Keep important district labels readable.
+Prevent panels from obstructing Roxi's face, hands or essential controls.
+Reserve substantial open space for her physical movement.
+All sixteen destinations must remain immediately accessible through Directo.
+CHAPTER 12 — Roxi's Physical Environment
+Roxi must exist inside the same coordinate system as the district portals.
+She requires sufficient space to walk, turn, reach, bend, approach, inspect and manipulate objects.
+Never permanently anchor her to a corner, rectangular container or fixed screen position.
+Her interaction environment must include:
+Walking zones.
+Object presentation zones.
+Hand interaction targets.
+Safe movement boundaries.
+Camera-aware positioning.
+Collision avoidance.
+Dynamic object placement.
+The interface adapts to Roxi. Roxi must not be trapped inside the interface.
+CHAPTER 13 — Roxi's Human Movement Engine
+Build a comprehensive reusable human animation system.
+Include:
+Natural idle behavior.
+Breathing and blinking.
+Independent eye movement.
+Facial micro-expressions.
+Natural weight transfer.
+Walking and turning.
+Direction changes.
+Accurate foot placement.
+Shoulder and hip movement.
+Reaching and gripping.
+Finger articulation.
+Conversational gestures.
+Listening and thinking.
+Smiling and reacting.
+Hair and clothing movement.
+Target the fluidity and physical credibility of advanced AAA game characters.
+Eliminate robotic movement, frozen expressions, foot sliding, artificial posing and abrupt animation transitions.
+CHAPTER 14 — Procedural Object Interaction
+Roxi must interact with arbitrary objects that were never available during her original creation.
+Implement reusable interaction primitives:
+Reach: Identify an object and calculate a natural reaching movement.
+Hold: Attach an object to an appropriate hand-relative interaction anchor.
+Press: Align a finger with an interactive surface.
+Grab: Establish a grip and synchronize object movement.
+Rotate: Manipulate an object's orientation.
+Present: Position an object toward the user's camera.
+Expand: Increase an object's scale through coordinated two-hand movement.
+Release: Transfer the object back to spatial physics.
+Inspect: Coordinate gaze, head movement and body posture.
+Use inverse kinematics, animation blending, hand constraints and procedural interaction targets.
+Never create separate hardcoded animations for every possible listing.
+CHAPTER 15 — Roxi and District Choreography
+When Roxi selects Mercadito:
+She naturally looks toward the portal.
+Her body turns toward it.
+The portal approaches her interaction space.
+She reaches toward it.
+Her hand aligns beneath the portal.
+The portal stabilizes above her palm.
+Surrounding districts intelligently reposition.
+She presents Mercadito toward the user.
+She activates it with her other hand.
+The portal reconstructs into the marketplace experience.
+Every stage must be independently interruptible.
+Apply the same interaction architecture to every district.
+CHAPTER 16 — Physical Touch Technology
+Every interactive surface must know where contact occurs.
+When Roxi presses an obsidian panel:
+Her finger aligns with its surface.
+A localized optical ripple appears.
+Internal circuitry activates from the contact point.
+Light travels through the material.
+The interface responds immediately.
+The selected action begins.
+Surrounding objects react when appropriate.
+Apply equivalent effects to user touchscreen interactions.
+Use raycasting, interaction coordinates, shader uniforms and synchronized animation events.
+The technology must appear physically connected.

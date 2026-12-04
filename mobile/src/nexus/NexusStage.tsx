@@ -8,10 +8,14 @@ import { FX } from '../render/effects';
 import { rgb01 } from '../design/tokens';
 import { cue } from '../motion/cues';
 import { useQuality } from '../performance/Quality';
+import { useTilt } from '../render/useTilt';
 import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, makeWorld, phaseFor, pickAt, stageOf, step, type Mode, type Stage, type World } from './gravity';
 import { PORTALS, type Portal } from './portals';
 import { GLOBE_MAP, PORTAL_ART, ROXI_ART } from './art';
 import { GOLD, LABEL_SHADOW, NX } from './theme';
+import { NexusWorld, type WorldApi } from './NexusWorld';
+import { SNAP_BODY, SNAP_MAT, type Snap } from './world/scene';
+import type { Phase } from './choreo';
 
 const N = PORTALS.length;
 const ACCENTS = PORTALS.map((p) => rgb01(p.accent));
@@ -62,6 +66,9 @@ const K = {
 const ENTRY_RESUME = 0.55;
 const OPEN_TO_ROUTE_MS = NX.openMs;
 const RIM_ROXI = 0.85;
+/** Material numbers the 3D room reads per portal, in its order: active, materialize, open, pointy. */
+const SNAP_MATS = [M.active, M.materialize, M.open, M.pointy];
+type Gl = 'trying' | 'ready' | 'failed';
 const ENERGY_S = 2;
 
 /** What the home remembers between visits: the loop's turn and its focus. */
@@ -99,6 +106,12 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const dragEnded = useCallback(() => {
     lastDrag.current = Date.now();
   }, []);
+  const [gl, setGl] = useState<Gl>('trying');
+  const glOn = useSharedValue(1);
+  const tilt = useTilt(!still);
+  const [choosing, setChoosing] = useState(false);
+  const snapRef = useRef<Snap | null>(null);
+  const apiRef = useRef<WorldApi | null>(null);
   const roxi = useImage(ROXI_ART);
   const globe = useImage(GLOBE_MAP);
   const plates = usePlates();
@@ -107,7 +120,31 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     stage.value = st;
   }, [st, stage]);
 
+  const glReady = useCallback(() => setGl('ready'), []);
+  const glFailed = useCallback(() => {
+    glOn.value = 0;
+    setGl('failed');
+  }, [glOn]);
+  const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }) => {
+    snapRef.current = {
+      t, mode, focus, entry, bodies, mats, clear: st.clear, tilt: lean,
+      roxi: { x: st.roxiX, floorY: st.floorY, h: st.roxiH, a: r.a, s: r.s, dx: r.dx },
+    };
+  }, [st]);
+  const touch3d = useCallback((x: number, y: number) => {
+    apiRef.current?.touchAt(x, y);
+  }, []);
+  const stopChoosing = useCallback(() => {
+    apiRef.current?.stop();
+  }, []);
+
   const open = useCallback((i: number) => {
+    if (gl === 'ready' && apiRef.current) {
+      apiRef.current.choose(i);
+      setChoosing(true);
+      cue('districtOpen');
+      return;
+    }
     world.modify((w) => {
       'worklet';
       w.opening = i;
@@ -116,6 +153,20 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     });
     cue('districtOpen');
     setTimeout(() => onOpen(PORTALS[i]), OPEN_TO_ROUTE_MS);
+  }, [onOpen, world, gl]);
+
+  // The choreography reports its stages: the room dims as the district reconstructs, and the route opens when it is done.
+  const onPhase = useCallback((p: Phase, i: number) => {
+    if (p === 'reconstruct') {
+      world.modify((w) => {
+        'worklet';
+        w.opening = i;
+        w.openAt = w.t;
+        return w;
+      });
+    }
+    if (p === 'done' && i >= 0) onOpen(PORTALS[i]);
+    if (p === 'idle') setChoosing(false);
   }, [onOpen, world]);
 
   const arrived = useCallback((i: number) => {
@@ -146,8 +197,13 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       step(w, N, stage.value, dt, still);
       return w;
     });
-    const news = world.value.news;
-    if (news >= 0) runOnJS(arrived)(news);
+    const w = world.value;
+    if (w.news >= 0) runOnJS(arrived)(w.news);
+    if (glOn.value === 1) {
+      const bodies = Array.from({ length: N * SNAP_BODY }, (_, k) => w.bodies[Math.floor(k / SNAP_BODY) * BODY + (k % SNAP_BODY)]);
+      const mats = Array.from({ length: N * SNAP_MAT }, (_, k) => w.mats[Math.floor(k / SNAP_MAT) * MAT + SNAP_MATS[k % SNAP_MAT]]);
+      runOnJS(pushSnap)(w.t, w.mode, w.focus, w.entry, bodies, mats, recede.value, tilt.value);
+    }
   });
 
   useEffect(() => () => {
@@ -157,6 +213,10 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
 
   const tap = useCallback((i: number) => {
     if (Date.now() - lastDrag.current < K.tapAfterDragMs) return;
+    if (choosing) {
+      stopChoosing();
+      return;
+    }
     cue('tap');
     if (mode !== 'nexus' || world.value.focus === i) {
       open(i);
@@ -171,7 +231,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       w.lastTouch = w.t;
       return w;
     });
-  }, [mode, open, world]);
+  }, [mode, open, world, choosing, stopChoosing]);
 
   // Built once per mode: a gesture rebuilt mid-swipe (any re-render) would drop the finger's movement.
   const pan = useMemo(() => Gesture.Pan()
@@ -180,6 +240,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       .failOffsetY(K.panFailY)
       .onStart(() => {
         runOnJS(dragStarted)();
+        runOnJS(stopChoosing)();
         world.modify((w) => {
           'worklet';
           w.dragging = 1;
@@ -207,7 +268,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           w.lastTouch = w.t;
           return w;
         });
-      }), [mode, world, dragFrom, dragStarted, dragEnded]);
+      }), [mode, world, dragFrom, dragStarted, dragEnded, stopChoosing]);
 
   const tapAt = useCallback((x: number, y: number, hit: number) => {
     if (hit >= 0) {
@@ -223,6 +284,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const touchRoom = useMemo(() => Gesture.Tap()
     .maxDistance(K.tapSlop)
     .onBegin((e) => {
+      runOnJS(touch3d)(e.x, e.y);
       world.modify((w) => {
         'worklet';
         const i = pickAt(w, N, e.x, e.y, st.unit);
@@ -239,7 +301,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     })
     .onEnd((e, ok) => {
       if (ok) runOnJS(tapAt)(e.x, e.y, pickAt(world.value, N, e.x, e.y, st.unit));
-    }), [world, st.unit, tapAt]);
+    }), [world, st.unit, tapAt, touch3d]);
   const gesture = useMemo(() => Gesture.Race(pan, touchRoom), [pan, touchRoom]);
 
   const room = useDerivedValue(() => {
@@ -256,6 +318,8 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     };
   });
 
+  /** Until the 3D room is drawing (or if it cannot), the stage shows its 2D portals and Roxi. */
+  const flat = gl !== 'ready';
   const order = useMemo(() => PORTALS.map((_, i) => i).filter((i) => i !== focus).concat(focus >= 0 ? [focus] : []), [focus]);
   if (!FX.nexusStage || !FX.nexusPortal || !FX.nexusRoxi || !FX.nexusGlobe) return null;
 
@@ -266,12 +330,13 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           <Fill>
             <Shader source={FX.nexusStage} uniforms={room} />
           </Fill>
-          {PORTALS.map((p, i) => <Plate key={`b-${p.id}`} i={i} layer="back" world={world} image={plates[i]} unit={st.unit} width={st.w} />)}
+          {flat ? PORTALS.map((p, i) => <Plate key={`b-${p.id}`} i={i} layer="back" world={world} image={plates[i]} unit={st.unit} width={st.w} />) : null}
           {roxi ? <Roxi image={roxi} world={world} st={st} recede={recede} mirror /> : null}
-          {roxi ? <Roxi image={roxi} world={world} st={st} recede={recede} /> : null}
-          {PORTALS.map((p, i) => <Plate key={`f-${p.id}`} i={i} layer="front" world={world} image={plates[i]} unit={st.unit} width={st.w} />)}
+          {roxi && flat ? <Roxi image={roxi} world={world} st={st} recede={recede} /> : null}
+          {flat ? PORTALS.map((p, i) => <Plate key={`f-${p.id}`} i={i} layer="front" world={world} image={plates[i]} unit={st.unit} width={st.w} />) : null}
           {globe ? <Globe image={globe} world={world} st={st} atlas={atlas} top={top} /> : null}
         </Canvas>
+        {gl === 'failed' ? null : <NexusWorld snap={snapRef} apiRef={apiRef} onPhase={onPhase} onReady={glReady} onFail={glFailed} still={still} />}
         {mode === 'nexus' ? (
           <View
             pointerEvents="none"
@@ -285,7 +350,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           />
         ) : null}
         {order.map((i) => (
-          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas'} onPress={tap} />
+          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas' || choosing} onPress={tap} />
         ))}
       </View>
     </GestureDetector>
