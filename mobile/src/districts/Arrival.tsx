@@ -1,9 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- a choreography table: each number is a moment (0–1 of the arrival) or a depth in points */
-import { useImage } from '@shopify/react-native-skia';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
-import Animated, { Easing, Extrapolation, interpolate, runOnJS, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import { ReconstructCanvas } from '../render/Reconstruct';
+import Animated, { Easing, Extrapolation, interpolate, runOnJS, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useQuality } from '../performance/Quality';
 import { useNav } from '../navigation/Navigator';
 import { ROXI_ART } from '../nexus/art';
@@ -15,7 +13,7 @@ import { useSceneRole } from '../motion/sceneRole';
  * from the first frame: this is only the picture of arriving. The scene
  * host grows the page out of the portal that was touched; here, in the same
  * movement, the portal's optical layers separate, its glass frame passes the
- * camera, the place is rebuilt on the GPU as geometry, the camera settles,
+ * camera, the place opens out of it, the camera settles,
  * Roxi steps from the centre of the room to the corner where she waits as a
  * guide, and the district's information materializes line by line.
  *
@@ -61,28 +59,35 @@ export function useCameraStyle(arrive: SharedValue<number>) {
   }));
 }
 
-/** The layers that exist only while arriving; they unmount once the scene is whole. */
+/**
+ * The layers that exist only while arriving; they unmount once the scene is
+ * whole. Plain views and transforms only: 0.7.4–0.7.7 drew a full-screen GPU
+ * shader and an animated glow here, and on the owner's phone every district
+ * then opened to a black screen (AX-D059).
+ */
 export function ArrivalLayers({ art, width, height, accent, arrival }: { art: ImageSourcePropType | undefined; width: number; height: number; accent: string; arrival: Arrival }) {
   const { arrive, settled } = arrival;
-  const image = useImage(settled ? null : (art as number | undefined) ?? null);
-  const build = useDerivedValue(() => interpolate(arrive.value, [0.08, 0.86], [0, 1], Extrapolation.CLAMP));
+  // The portal's back plane: it drifts away and dissolves as the place opens out of it.
   const far = useAnimatedStyle(() => ({
-    opacity: interpolate(arrive.value, [0, 0.25, 0.9], [0, 0.45, 0], Extrapolation.CLAMP),
-    transform: [{ scale: interpolate(arrive.value, [0, 1], [1, 1.22]) }, { translateY: interpolate(arrive.value, [0, 1], [0, -22]) }],
+    opacity: interpolate(arrive.value, [0, 0.2, 0.75], [0, 0.5, 0], Extrapolation.CLAMP),
+    transform: [{ scale: interpolate(arrive.value, [0, 1], [0.7, 1.25]) }, { translateY: interpolate(arrive.value, [0, 1], [-10, -26]) }],
   }));
+  // The portal's front plane: it comes toward the camera and passes it.
+  const near = useAnimatedStyle(() => ({
+    opacity: interpolate(arrive.value, [0, 0.15, 0.55], [0, 0.55, 0], Extrapolation.CLAMP),
+    transform: [{ scale: interpolate(arrive.value, [0, 0.6], [0.55, 1.6], Extrapolation.CLAMP) }, { translateY: interpolate(arrive.value, [0, 0.6], [12, 30], Extrapolation.CLAMP) }],
+  }));
+  // The portal's glass frame passes the camera.
   const frame = useAnimatedStyle(() => ({
-    opacity: interpolate(arrive.value, [0, 0.12, 0.55], [0, 0.95, 0], Extrapolation.CLAMP),
+    opacity: interpolate(arrive.value, [0, 0.12, 0.55], [0, 0.9, 0], Extrapolation.CLAMP),
     transform: [{ scale: interpolate(arrive.value, [0, 0.55], [0.6, 1.55], Extrapolation.CLAMP) }],
   }));
-  const canvas = useAnimatedStyle(() => ({ opacity: interpolate(arrive.value, [0.82, 1], [1, 0], Extrapolation.CLAMP) }));
   if (settled) return null;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {art ? <Animated.Image source={art} style={[{ position: 'absolute', width, height }, far]} resizeMode="cover" /> : null}
-      <Animated.View style={[StyleSheet.absoluteFill, canvas]}>
-        <ReconstructCanvas image={image} progress={build} technique="mesh" accent={accent} origin={[0.5, 0.55]} width={width} height={height} />
-      </Animated.View>
-      <Animated.View style={[styles.frame, { left: width * 0.18, right: width * 0.18, top: height * 0.2, bottom: height * 0.2, borderColor: accent, boxShadow: `0 0 24px ${accent}` }, frame]} />
+      {art ? <Animated.Image source={art} style={[{ position: 'absolute', left: width * 0.2, top: height * 0.22, width: width * 0.6, height: height * 0.56, borderRadius: 22 }, near]} resizeMode="cover" /> : null}
+      <Animated.View style={[styles.frame, { left: width * 0.18, right: width * 0.18, top: height * 0.2, bottom: height * 0.2, borderColor: accent }, frame]} />
     </View>
   );
 }

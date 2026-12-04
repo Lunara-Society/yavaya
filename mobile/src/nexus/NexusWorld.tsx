@@ -101,7 +101,16 @@ function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onFail, still }: Pr
       return;
     }
     w.drawn += 1;
-    if (w.drawn === SAFE_FRAMES) onDrawn();
+    if (w.drawn === SAFE_FRAMES) {
+      // Drawn frames are not proof: on the owner's phone the room 'drew' and the screen stayed
+      // empty (AX-D059). Unless pixels really landed, the stage keeps its 2D portals.
+      if (!drewSomething(state.gl.getContext())) {
+        w.broken = true;
+        onFail('blank: the room drew no pixels');
+        return;
+      }
+      onDrawn();
+    }
     if (w.done) return;
     w.frames += 1;
     w.seconds += dt;
@@ -112,6 +121,24 @@ function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onFail, still }: Pr
   }, DRAWS);
 
   return <primitive object={built.root} dispose={null} />;
+}
+
+/** Points of the screen (shares of width and height) probed for drawn pixels: Roxi, the ring, the floor. */
+const PROBES: readonly (readonly [number, number])[] = [[0.5, 0.5], [0.5, 0.35], [0.5, 0.65], [0.3, 0.5], [0.7, 0.5], [0.25, 0.3], [0.75, 0.3], [0.25, 0.7], [0.75, 0.7]];
+
+/** Whether the frame just drawn left any pixel on the screen. A probe that cannot read counts as drawn (nothing is known). */
+function drewSomething(gl: WebGLRenderingContext): boolean {
+  try {
+    const px = new Uint8Array(PROBES.length * 4);
+    const w = gl.drawingBufferWidth;
+    const h = gl.drawingBufferHeight;
+    PROBES.forEach(([fx, fy], k) => {
+      gl.readPixels(Math.floor(w * fx), Math.floor(h * fy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px.subarray(k * 4, k * 4 + 4));
+    });
+    return px.some((v) => v > 0);
+  } catch {
+    return true;
+  }
 }
 
 /** If the GPU path throws, say so once and let the stage fall back to its 2D portals. */
