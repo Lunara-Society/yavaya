@@ -12,6 +12,7 @@ import type { Route } from '../navigation/routes';
 import { DRAWER_GROUPS, PUBLISH } from '../aether/data';
 import { districtById } from '../districts/registry';
 import { Guardian } from './Guardian';
+import { emitGuardian } from './guardianMotion';
 import type { Mode } from './gravity';
 import { GLASS, GOLD, INK, NX } from './theme';
 
@@ -106,11 +107,12 @@ function BottomBar() {
           accessibilityHint="Habla con Roxi"
           onPress={() => {
             cue('roxi');
+            emitGuardian('transmit');
             nav.push({ name: 'roxi' });
           }}
           style={[styles.orb, at === 'roxi' && styles.orbLit]}
         >
-          <Guardian size={NX.orb - 8} still={at !== 'home'} />
+          <Guardian size={NX.orb - 8} place="orb" />
         </Pressable>
         {RIGHT.map(item)}
       </View>

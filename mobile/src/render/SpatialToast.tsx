@@ -7,6 +7,7 @@ import { T } from '../design/Text';
 import { color, space } from '../design/tokens';
 import { cue } from '../motion/cues';
 import { announce } from '../a11y/a11y';
+import { emitGuardian } from '../nexus/guardianMotion';
 
 type Toast = { id: number; title: string; body?: string; tone: 'info' | 'success' | 'error'; accent?: string };
 const ToastContext = createContext<(t: Omit<Toast, 'id'>) => void>(() => undefined);
@@ -24,6 +25,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const id = (serial.current += 1);
     cue(t.tone === 'success' ? 'success' : t.tone === 'error' ? 'error' : 'notify');
     announce(t.body ? `${t.title}. ${t.body}` : t.title);
+    // The Guardian confirms a success with one beat (Chapter 20).
+    if (t.tone === 'success') emitGuardian('confirm');
     setToasts((all) => [...all.slice(-2), { ...t, id }]);
     setTimeout(() => setToasts((all) => all.filter((x) => x.id !== id)), 3600);
   }, []);

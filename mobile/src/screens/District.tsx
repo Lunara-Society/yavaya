@@ -20,6 +20,7 @@ import { useNav } from '../navigation/Navigator';
 import { ago, fetchFeed, hasFeed, type FeedItem } from '../business/feed';
 import { useAuth } from '../business/auth';
 import type { SharedValue } from 'react-native-reanimated';
+import { Appear, ArrivalLayers, ArrivalRoxi, useArrival, useCameraStyle } from '../districts/Arrival';
 
 /**
  * A district, native: its object, its actions, and its newest items exactly as
@@ -57,6 +58,8 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
     if (!reducedMotion) drift.value = withRepeat(withTiming(1, { duration: KEN_BURNS_MS, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [drift, reducedMotion]);
   const kenBurns = useAnimatedStyle(() => ({ transform: [{ scale: 1 + drift.value * KEN_BURNS_ZOOM }, { translateY: -drift.value * KEN_BURNS_RISE }] }));
+  const arrival = useArrival(id);
+  const camera = useCameraStyle(arrival.arrive);
   if (!d) return <Screen title="Distrito"><T>No encontrado.</T></Screen>;
   const publish = PUBLISH[d.id];
   const art = SCENE_ART[d.id];
@@ -64,7 +67,10 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
   return (
     <ScrollView style={{ flex: 1, backgroundColor: '#000' }} contentContainerStyle={{ paddingBottom: insets.bottom + BOTTOM_ROOM }} showsVerticalScrollIndicator={false}>
       <View style={{ height: heroH, overflow: 'hidden' }}>
-        {art ? <Animated.Image source={art} style={[{ position: 'absolute', left: 0, top: 0, width, height: heroH }, kenBurns]} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+        <Animated.View style={[StyleSheet.absoluteFill, camera]}>
+          {art ? <Animated.Image source={art} style={[{ position: 'absolute', left: 0, top: 0, width, height: heroH }, kenBurns]} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+        </Animated.View>
+        <ArrivalLayers art={art} width={width} height={heroH} accent={d.accent} arrival={arrival} />
         <Svg width={width} height={heroH} style={StyleSheet.absoluteFill} pointerEvents="none">
           <Defs>
             <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
@@ -79,18 +85,22 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
         <Pressable accessibilityRole="button" accessibilityLabel="Volver" onPress={() => nav.back()} style={[styles.back, { top: insets.top + space[2] }]}>
           <Icon name="back" size={22} tint="#FFFFFF" />
         </Pressable>
+        <ArrivalRoxi width={width} heroH={heroH} top={insets.top + space[2]} arrive={arrival.arrive} onPress={() => nav.push({ name: 'roxi' })} label={`Preguntar a Roxi sobre ${d.name.es}`} />
         <View style={styles.heroText}>
-          <Text style={[styles.overline, { color: d.accent }]}>DISTRITO</Text>
-          <Text accessibilityRole="header" style={[styles.title, { textShadowColor: d.accent }]}>{d.name.es}</Text>
-          <Text style={styles.topics}>{topicLine(d.id as DistrictId)}</Text>
-          <View style={styles.actions}>
-            {publish ? <Button label={publish.label} accent={d.accent} onPress={() => nav.push({ name: 'web', path: publish.path })} /> : null}
-            <Button label={`Abrir ${d.name.es} completo`} kind="secondary" onPress={() => nav.push({ name: 'web', path: d.webPath })} />
-          </View>
+          <Appear arrive={arrival.arrive} at={0.38}><Text style={[styles.overline, { color: d.accent }]}>DISTRITO</Text></Appear>
+          <Appear arrive={arrival.arrive} at={0.46}><Text accessibilityRole="header" style={[styles.title, { textShadowColor: d.accent }]}>{d.name.es}</Text></Appear>
+          <Appear arrive={arrival.arrive} at={0.54}><Text style={styles.topics}>{topicLine(d.id as DistrictId)}</Text></Appear>
+          <Appear arrive={arrival.arrive} at={0.62}>
+            <View style={styles.actions}>
+              {publish ? <Button label={publish.label} accent={d.accent} onPress={() => nav.push({ name: 'web', path: publish.path })} /> : null}
+              <Button label={`Abrir ${d.name.es} completo`} kind="secondary" onPress={() => nav.push({ name: 'web', path: d.webPath })} />
+            </View>
+          </Appear>
         </View>
       </View>
       <View style={{ paddingHorizontal: space[4], gap: space[4] }}>
         {sections.length ? (
+          <Appear arrive={arrival.arrive} at={0.7}>
           <View style={styles.sections}>
             <Text style={styles.sectionHead}>EXPLORAR</Text>
             {sections.map((sec) => (
@@ -101,8 +111,11 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
               </Pressable>
             ))}
           </View>
+          </Appear>
         ) : null}
-        {hasFeed(d.id) ? <DistrictFeed d={d} tilt={tilt} /> : <NotNativeYet d={d} />}
+        <Appear arrive={arrival.arrive} at={0.76}>
+          {hasFeed(d.id) ? <DistrictFeed d={d} tilt={tilt} /> : <NotNativeYet d={d} />}
+        </Appear>
       </View>
     </ScrollView>
   );

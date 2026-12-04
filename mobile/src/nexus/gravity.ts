@@ -249,6 +249,7 @@ const ACTIVE_BY_MODE: Record<number, number | undefined> = { 1: 0.3, 2: 1 };
 
 export type World = {
   t: number;
+  /** snapping: 0 free, 1 turning to a chosen portal, 2 settling after a swipe. */
   phase: number; phaseVel: number; dragging: number; snapping: number;
   focus: number; idle: number; lastTouch: number;
   mode: number; opening: number; openAt: number;
@@ -281,12 +282,20 @@ export function step(w: World, n: number, st: Stage, dt0: number, still: boolean
   w.t += dt;
   w.entry = still ? 1 : Math.min(1, w.entry + dt / 1.6);
   let focused = -1;
+  // A finger on the loop, or a loop coasting after a swipe, lets go of the portal it held:
+  // otherwise the old one would float back to her hand while the loop still turns.
+  let coasting = false;
+  if (w.mode === 0 && w.dragging !== 0) w.focus = -1;
   // The loop's phase: dragged, coasting with friction, then settling on a portal.
   if (w.mode === 0 && w.dragging === 0) {
     if (Math.abs(w.phaseVel) > PHYS.settleVel && w.snapping === 0) {
+      coasting = true;
+      w.focus = -1;
       w.phase += w.phaseVel * dt;
       w.phaseVel *= Math.exp(-PHYS.friction * dt);
     } else {
+      // Once a swipe's loop starts settling it stays settling (2), so it cannot slip back into coasting.
+      if (w.snapping === 0 && w.focus < 0) w.snapping = 2;
       const target = w.snapping !== 0 && w.focus >= 0 ? phaseFor(w.focus, n, w.phase) : snapPhase(n, w.phase);
       const r = spring(w.phase, w.phaseVel, target, PHYS.snapOmega, dt);
       w.phase = r[0]; w.phaseVel = r[1];
@@ -298,7 +307,12 @@ export function step(w: World, n: number, st: Stage, dt0: number, still: boolean
     }
   }
   w.idle = w.mode === 0 && w.dragging === 0 && !still ? Math.min(1, Math.max(0, (w.t - w.lastTouch - PHYS.idleAfter) / 3)) : 0;
-  const swarmFocus = w.dragging !== 0 || Math.abs(w.phaseVel) > PHYS.settleVel * 4 ? -1 : w.focus;
+  // The portal at her hand: none while the loop moves fast; the chosen one once it slows; and
+  // after a swipe, the one the loop is settling on, so the new portal rises as the loop stops.
+  const slow = Math.abs(w.phaseVel) <= PHYS.settleVel * 4;
+  const landing = w.mode === 0 && w.focus < 0 && w.snapping !== 1 && w.dragging === 0 && !coasting ? frontOf(n, snapPhase(n, w.phase)) : -1;
+  const held = Math.max(w.focus, landing);
+  const swarmFocus = w.dragging !== 0 || coasting || !slow ? -1 : held;
   const pose = [0, 0, 0, 0, 0, 0];
   for (let i = 0; i < n; i++) {
     poseOf(w.mode, i, n, w.phase, swarmFocus, w.idle, w.t, st, pose);

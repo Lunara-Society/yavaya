@@ -2,6 +2,7 @@ import { putDraft, type RoxiForm } from './drafts';
 import { apiRequest } from '../business/api';
 import { matchPlace, type PlaceCandidate } from './places';
 import { tidyField } from './tidy';
+import type { RoxiCard } from '../listing/schema';
 
 /**
  * THE APP'S COPY of platform/src/ui/roxi/tools.ts (keep the two in step: the
@@ -26,7 +27,8 @@ import { tidyField } from './tidy';
 /** The app sends no photos yet; the type keeps the website's signatures. */
 type File = never;
 
-export type RoxiResultCard = { title: string; detail: string; url: string };
+/** One result: what Roxi reads out, plus the record's own photo, price and place when the server sends them. */
+export type RoxiResultCard = RoxiCard;
 
 export type ToolContext = {
   navigate: (path: string) => void;
@@ -264,8 +266,9 @@ export function roxiTools(ctx: ToolContext): Record<string, (parameters: Record<
       }
       const { ok, status, body } = await getJson(`/api/roxi/search?${query}`);
       if (!ok) return reply({ ok: false, error: status === 429 ? 'too_many_lookups' : status === 401 ? 'signed_out' : 'failed' });
-      const result = body as { items: RoxiResultCard[]; more: boolean; place: string | null };
-      ctx.showResults(result.items, result.more);
+      const result = body as { items: RoxiResultCard[]; more: boolean; place: string | null; scope?: string };
+      const scope = result.scope ?? query.get('scope') ?? undefined;
+      ctx.showResults(result.items.map((item) => ({ ...item, scope })), result.more);
       return reply({ ok: true, place: result.place, results: result.items, more: result.more });
     },
 

@@ -88,6 +88,28 @@ test('a swipe coasts, slows and settles on a portal in front', () => {
   assert.ok(Math.abs(after.bodies[b] - st.focusX) < 8, 'the focused plate floats in front of her');
 });
 
+test('after a swipe the old portal never floats back to her hand before the new one arrives', () => {
+  const { w } = run(3);
+  const old = w.focus;
+  assert.ok(old >= 0);
+  w.dragging = 1;
+  Array.from({ length: 9 }).forEach(() => {
+    w.phase += 0.012;
+    step(w, N, st, FRAME, false);
+  });
+  w.dragging = 0;
+  w.phaseVel = 0.9;
+  const near = (i: number) => Math.hypot(w.bodies[i * BODY] - st.focusX, w.bodies[i * BODY + 1] - st.focusY);
+  let closestOld = Infinity;
+  Array.from({ length: 180 }).forEach(() => {
+    step(w, N, st, FRAME, false);
+    if (w.focus !== old) closestOld = Math.min(closestOld, near(old));
+  });
+  assert.notEqual(w.focus, old, 'the swipe lands on another portal');
+  assert.ok(near(w.focus) < 8, 'the new portal is at her hand');
+  assert.ok(closestOld > 60, `the old portal came back to her hand (${closestOld.toFixed(0)} px)`);
+});
+
 test('a finger finds the plate under it, the front one where two overlap, and nothing in empty space', () => {
   const { w } = run(3);
   const f = w.focus;

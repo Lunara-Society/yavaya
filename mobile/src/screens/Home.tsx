@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useNav } from '../navigation/Navigator';
+import { useNav, type Rect } from '../navigation/Navigator';
 import { NexusStage } from '../nexus/NexusStage';
 import { AtlasControls, Greeting, ModeTabs, RoxiCard, TopBar } from '../nexus/Chrome';
 import { LiveLine, Showcase, useHomeData } from '../nexus/Pulse';
@@ -32,9 +32,10 @@ export function Home() {
   const globeX = width - NX.globeRight;
   const globeY = insets.top + NX.globeDown;
 
-  const open = useCallback((p: Portal) => {
-    if (p.open.kind === 'district') nav.push({ name: 'district', id: p.open.id });
-    else nav.push({ name: 'web', path: p.open.path });
+  // The district grows out of the portal that was touched (Chapter 17).
+  const open = useCallback((p: Portal, origin: Rect) => {
+    if (p.open.kind === 'district') nav.push({ name: 'district', id: p.open.id }, { origin });
+    else nav.push({ name: 'web', path: p.open.path }, { origin });
   }, [nav]);
   const focused = useCallback((p: Portal) => {
     setFocus(p);

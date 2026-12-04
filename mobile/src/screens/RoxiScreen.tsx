@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '../design/controls';
@@ -12,8 +12,12 @@ import { RoxiHologram } from '../render/RoxiHologram';
 import { useNav } from '../navigation/Navigator';
 import { useQuality } from '../performance/Quality';
 import { useAuth } from '../business/auth';
+import { emitGuardian } from '../nexus/guardianMotion';
 import { useRoxi } from '../roxi/voice-context';
 import { AccountPanel } from './Account';
+import { ListingStage } from '../listing/ListingStage';
+import { fromRoxi } from '../listing/schema';
+import { SERVER_URL } from '../core/env';
 
 /**
  * Roxi, present: her hologram standing in the space, her live state in light
@@ -35,7 +39,6 @@ const ARRIVE = Easing.bezier(0.2, 0, 0, 1);
 /** Older lines fade: the newest is fully lit, the oldest at the floor. */
 const LINE_FLOOR = 0.45;
 const LINE_RANGE = 1 - LINE_FLOOR;
-const RESULT_WIDTH = 0.62;
 const INPUT_SIZE = 16;
 const ORB_RING = 2;
 const ORB_GLOW = { opacity: 0.9, radius: 18, elevation: 12 };
@@ -62,6 +65,10 @@ export function RoxiScreen({ tilt }: { tilt?: SharedValue<{ x: number; y: number
 
   const orbStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + roxi.level.value * ORB_GROW }] }));
   const live = roxi.phase === 'live';
+  // When her voice goes live the Guardian sends her its gold (Chapter 20).
+  useEffect(() => {
+    if (live) emitGuardian('transmit');
+  }, [live]);
   const figureHeight = height * FIGURE_SHARE;
   const lines = roxi.lines.slice(-VISIBLE_LINES);
 
@@ -99,14 +106,7 @@ export function RoxiScreen({ tilt }: { tilt?: SharedValue<{ x: number; y: number
         ) : null}
 
         {roxi.results.length > 0 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space[2] }}>
-            {roxi.results.map((card) => (
-              <HoloPanel key={card.url} lite depth="panel" accent={palette.roxi} onPress={() => nav.push({ name: 'web', path: card.url })} accessibilityLabel={card.title} style={{ padding: space[3], width: width * RESULT_WIDTH, gap: space[1] }}>
-                <T variant="label" numberOfLines={1}>{card.title}</T>
-                <T variant="caption" tone="secondary" numberOfLines={2}>{card.detail}</T>
-              </HoloPanel>
-            ))}
-          </ScrollView>
+          <ListingStage listings={roxi.results.map((card) => fromRoxi(card, SERVER_URL))} accent={palette.roxi} onOpen={(l) => nav.push({ name: 'web', path: l.source.path })} />
         ) : null}
 
         {roxi.note ? <T variant="caption" color={color.caution} style={{ textAlign: 'center' }}>{roxi.note}</T> : null}

@@ -105,9 +105,26 @@ const pick = <T extends string>(allowed: readonly T[], value: string | undefined
 export type RoxiSearchResult = {
   scope: RoxiScope;
   place: string | null;
-  items: Array<{ title: string; detail: string; url: string }>;
+  items: RoxiResultItem[];
   more: boolean;
 };
+
+/**
+ * One result. title/detail/url are what Roxi reads out; the optional fields are the same
+ * record's own data (never derived or guessed), so the app can present it: its cover photo,
+ * its price as stored (minor units and currency), and its place.
+ */
+export type RoxiResultItem = {
+  title: string;
+  detail: string;
+  url: string;
+  image?: string | null;
+  price?: { minor: number; currency: string } | null;
+  place?: string | null;
+};
+
+/** A stored photo's public address (the /media route serves it with the item's own visibility). */
+const mediaPath = (id: string | null | undefined): string | null => (id ? `/media/${id}` : null);
 
 /**
  * One look-up in one district, as the member would see it there: the same
@@ -163,6 +180,9 @@ export async function roxiSearch(
             .filter(Boolean)
             .join(' · '),
           url: `/mercadito/${item.id}`,
+          image: mediaPath(item.coverMediaId),
+          price: { minor: item.priceMinor, currency: item.currencyCode },
+          place: item.placeName,
         })),
         result.hasMore,
       );
@@ -188,7 +208,7 @@ export async function roxiSearch(
       return done(
         result.items
           .filter((post) => matches(`${post.title} ${post.description}`))
-          .map((post) => ({ title: post.title, detail: [post.payText, post.placeName, post.companyName ?? post.employerName].join(' · '), url: `/work/posts/${post.id}` })),
+          .map((post) => ({ title: post.title, detail: [post.payText, post.placeName, post.companyName ?? post.employerName].join(' · '), url: `/work/posts/${post.id}`, place: post.placeName })),
         result.hasMore,
       );
     }
@@ -201,6 +221,8 @@ export async function roxiSearch(
             title: animal.name,
             detail: [t(`animals.species.${animal.species}` as MessageKey), animal.placeName, animal.rescuerName].join(' · '),
             url: `/animals/${animal.id}`,
+            image: mediaPath(animal.photoId),
+            place: animal.placeName,
           })),
         result.hasMore,
       );

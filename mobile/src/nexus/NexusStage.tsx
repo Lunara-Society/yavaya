@@ -19,6 +19,7 @@ import { SNAP_BODY, SNAP_MAT, type Snap } from './world/snap';
 import { aborted, mayStart, reasonOf, settled, starting } from './world/guard';
 import { loadSafely } from '../diagnostics/safeRequire';
 import type { Phase } from './choreo';
+import type { Rect as ScreenRect } from '../navigation/Navigator';
 
 const N = PORTALS.length;
 const ACCENTS = PORTALS.map((p) => rgb01(p.accent));
@@ -67,7 +68,6 @@ const K = {
 } as const;
 /* eslint-enable ts-patterns/no-magic-numbers */
 const ENTRY_RESUME = 0.55;
-const OPEN_TO_ROUTE_MS = NX.openMs;
 const RIM_ROXI = 0.85;
 /** Material numbers the 3D room reads per portal, in its order: active, materialize, open, pointy. */
 const SNAP_MATS = [M.active, M.materialize, M.open, M.pointy];
@@ -112,7 +112,7 @@ export type StageApi = { focus: (id: string) => void };
  */
 export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, onRoxi }: {
   mode: Mode; top: number; bottom: number; width: number; height: number;
-  onOpen: (p: Portal) => void; onFocus: (p: Portal) => void; onRoxi: () => void;
+  onOpen: (p: Portal, origin: ScreenRect) => void; onFocus: (p: Portal) => void; onRoxi: () => void;
 }) {
   const { reducedMotion } = useQuality();
   const still = reducedMotion;
@@ -211,24 +211,34 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     apiRef.current?.stop();
   }, []);
 
+  /** Where portal i sits on the screen now: the district grows out of this rectangle. */
+  const originOf = useCallback((i: number): ScreenRect => {
+    const b = world.value.bodies;
+    const o = i * BODY;
+    const s = Math.max(b[o + B.s], 0) * st.unit;
+    return { x: b[o + B.x] - PLATE.w * s * HALF, y: b[o + B.y] - PLATE.h * s * HALF, width: PLATE.w * s, height: PLATE.h * s };
+  }, [world, st]);
+
+  // Chapter 17: the route opens on the tap itself. The room's choreography (the
+  // 3D look-and-reconstruct, or the flat plate opening) is only the picture and
+  // plays out behind the arriving district; nothing waits for it to finish.
   const open = useCallback((i: number) => {
+    const origin = originOf(i);
     if (gl === 'ready' && apiRef.current) {
       apiRef.current.choose(i);
       setChoosing(true);
-      cue('districtOpen');
-      return;
+    } else {
+      world.modify((w) => {
+        'worklet';
+        w.opening = i;
+        w.openAt = w.t;
+        return w;
+      });
     }
-    world.modify((w) => {
-      'worklet';
-      w.opening = i;
-      w.openAt = w.t;
-      return w;
-    });
-    cue('districtOpen');
-    setTimeout(() => onOpen(PORTALS[i]), OPEN_TO_ROUTE_MS);
-  }, [onOpen, world, gl]);
+    onOpen(PORTALS[i], origin);
+  }, [onOpen, world, gl, originOf]);
 
-  // The choreography reports its stages: the room dims as the district reconstructs, and the route opens when it is done.
+  // The choreography reports its stages: the room dims as the district reconstructs. The route has already opened.
   const onPhase = useCallback((p: Phase, i: number) => {
     if (p === 'reconstruct') {
       world.modify((w) => {
@@ -238,9 +248,8 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
         return w;
       });
     }
-    if (p === 'done' && i >= 0) onOpen(PORTALS[i]);
     if (p === 'idle') setChoosing(false);
-  }, [onOpen, world]);
+  }, [world]);
 
   const arrived = useCallback((i: number) => {
     memory.focus = i;
