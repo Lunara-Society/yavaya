@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- test fixtures: a 390 x 844 phone and its safe areas */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BODY, M, MAT, PHYS, frontOf, makeWorld, phaseFor, pickAt, poseOf, separate, slotOf, snapPhase, spring, stageOf, step } from './gravity.ts';
+import { BODY, M, MAT, PHYS, ZONE, frontOf, keepClear, makeWorld, phaseFor, pickAt, poseOf, separate, slotOf, snapPhase, spring, stageOf, step, zonesOf } from './gravity.ts';
 import { PORTALS } from './portals.ts';
 
 const N = PORTALS.length;
@@ -101,4 +101,30 @@ test('a finger finds the plate under it, the front one where two overlap, and no
       assert.ok(got === i || w.bodies[got * BODY + 2] >= w.bodies[b + 2], `portal ${i} hidden behind ${got}`);
     }
   });
+});
+
+test('chapter 11: no portal in front of Roxi covers her face or hands, however the ring turns', () => {
+  const { w } = run(2);
+  const zones = st.clear;
+  Array.from({ length: 24 }).forEach((_, k) => {
+    w.phase = k / 24;
+    w.phaseVel = 0.4;
+    const { w: after } = run(1, w);
+    PORTALS.forEach((_p, i) => {
+      const o = i * 6;
+      if (i === after.focus || after.poses[o + 2] < 0) return;
+      Array.from({ length: zones.length / ZONE }).forEach((__, z) => {
+        const q = z * ZONE;
+        const inside = Math.abs(after.poses[o] - zones[q]) < zones[q + 2] && Math.abs(after.poses[o + 1] - zones[q + 1]) < zones[q + 3];
+        assert.ok(!inside, `portal ${i} over zone ${z} at turn ${k}`);
+      });
+    });
+  });
+});
+
+test('keepClear moves a plate out sideways, toward the side it is on', () => {
+  const zones = zonesOf(200, 700, 500);
+  const poses = [zones[0] - 2, zones[1], 0.5, 1, 1, 0];
+  keepClear(poses, 1, st.unit, -1, zones);
+  assert.ok(poses[0] < zones[0] - zones[2]);
 });

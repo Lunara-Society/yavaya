@@ -52,7 +52,20 @@ export type Stage = {
   horizonY: number;
   /** px per local unit at scale 1. */
   unit: number;
+  /** Places no portal may cover while Roxi stands there (chapter 11): her face and both hands. */
+  clear: number[];
 };
+
+/** Roxi's face and hands as shares of her figure (the owner's image 2, 646 x 2048): centre x, centre y, half width, half height. */
+export const ROXI_ZONES = [
+  [-0.015, 0.1, 0.16, 0.085],
+  [-0.425, 0.53, 0.12, 0.06],
+  [0.43, 0.53, 0.12, 0.06],
+] as const;
+/** Her width as a share of her height, from the same image. */
+export const ROXI_ASPECT = 646 / 2048;
+/** Numbers per clear zone: centre x, centre y, half width, half height. */
+export const ZONE = 4;
 
 /** Stage proportions, measured on the owner's concept (image 1, 941 x 1672). */
 const P = {
@@ -75,7 +88,35 @@ export function stageOf(w: number, h: number, top: number, bottom: number): Stag
     gridTop: at(P.gridTop), gridLeft: P.gridSide, cellW, cellH: cellW * P.cellRatio,
     horizonY: at(P.horizon),
     unit: w * PLATE.unitPerWidth,
+    clear: zonesOf(w / 2, at(P.floor), usable * P.roxiH),
   };
+}
+
+/** Her face and hands in screen px, from where she stands and how tall she is. */
+export function zonesOf(x: number, floorY: number, height: number): number[] {
+  const top = floorY - height;
+  const width = height * ROXI_ASPECT;
+  return ROXI_ZONES.flatMap(([cx, cy, hw, hh]) => [x + cx * width, top + cy * height, hw * width, hh * height]);
+}
+
+/**
+ * Chapter 11: a portal in front of Roxi may not sit over her face or her
+ * hands. Any that does slides sideways, out of the zone, on the side it is
+ * already on. The focused portal is exempt: it is meant to float at her hand.
+ */
+export function keepClear(poses: number[], n: number, unit: number, skip: number, clear: number[]): void {
+  'worklet';
+  for (let i = 0; i < n; i++) {
+    const o = i * 6;
+    if (i === skip || poses[o + 2] < 0 || poses[o + 4] < 0.05) continue;
+    const r = PLATE.w * 0.5 * unit * poses[o + 3] * 0.8;
+    for (let z = 0; z < clear.length; z += ZONE) {
+      const dx = poses[o] - clear[z];
+      const reachX = clear[z + 2] + r;
+      if (Math.abs(dx) >= reachX || Math.abs(poses[o + 1] - clear[z + 1]) >= clear[z + 3] + r * 0.85) continue;
+      poses[o] = clear[z] + (dx < 0 ? -reachX : reachX);
+    }
+  }
 }
 
 /** The loop leaves a gap above her head; this is half the arc it covers. */
@@ -269,7 +310,10 @@ export function step(w: World, n: number, st: Stage, dt0: number, still: boolean
     }
     for (let k = 0; k < 6; k++) w.poses[i * 6 + k] = pose[k];
   }
-  if (w.mode === 0) separate(w.poses, n, st.unit, swarmFocus);
+  if (w.mode === 0) {
+    separate(w.poses, n, st.unit, swarmFocus);
+    keepClear(w.poses, n, st.unit, swarmFocus, st.clear);
+  }
   for (let i = 0; i < n; i++) {
     const b = i * BODY;
     const om = (still ? 60 : PHYS.omega) / Math.sqrt(massOf(i));
