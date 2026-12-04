@@ -22,6 +22,8 @@ import { ROXI_ART } from '../nexus/art';
  * and reduced motion shows the finished page at once.
  */
 const ARRIVE_MS = 1150;
+/** The page is forced whole after this many arrival lengths. */
+const SURE_AFTER = 2;
 
 export type Arrival = { arrive: SharedValue<number>; settled: boolean };
 
@@ -32,10 +34,16 @@ export function useArrival(id: string): Arrival {
   const arrive = useSharedValue(plays ? 0 : 1);
   const [settled, setSettled] = useState(!plays);
   useEffect(() => {
-    if (!plays) return;
+    if (!plays) return undefined;
     arrive.value = withTiming(1, { duration: ARRIVE_MS, easing: Easing.bezier(0.22, 0, 0, 1) }, (done) => {
       if (done) runOnJS(setSettled)(true);
     });
+    // Whatever happens to the animation, the page is whole shortly after: it never stays dark.
+    const sure = setTimeout(() => {
+      arrive.value = 1;
+      setSettled(true);
+    }, ARRIVE_MS * SURE_AFTER);
+    return () => clearTimeout(sure);
   }, [plays, arrive]);
   return { arrive, settled };
 }
