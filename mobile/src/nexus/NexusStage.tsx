@@ -17,6 +17,7 @@ import { GOLD, LABEL_SHADOW, NX } from './theme';
 import type { WorldApi } from './NexusWorld';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './world/snap';
 import { aborted, mayStart, reasonOf, settled, starting } from './world/guard';
+import { loadSafely } from '../diagnostics/safeRequire';
 import type { Phase } from './choreo';
 
 const N = PORTALS.length;
@@ -74,9 +75,25 @@ const SNAP_MATS = [M.active, M.materialize, M.open, M.pointy];
 type Gl = 'checking' | 'trying' | 'ready' | 'failed' | 'paused';
 type WorldView = typeof import('./NexusWorld')['NexusWorld'];
 let worldView: WorldView | null = null;
-/** The 3D room's code (three.js, react-three-fiber, expo-gl) loads only when it is about to draw, so a fault there cannot stop the app opening. */
+/** Why the 3D room's code failed to load in this session, if it did: it is not tried again until the next launch. */
+let worldFault: Error | null = null;
+/** The member has been told, once this session, that the home is showing without 3D. */
+let faultShown = false;
+/**
+ * The 3D room's code (three.js, react-three-fiber, expo-gl) loads only when it is about to draw.
+ * loadSafely turns a fault while it first runs into an ordinary error (Metro would otherwise
+ * close the app, AX-D054), so the caller falls back to the 2D stage.
+ */
 function loadWorld(): WorldView {
-  if (!worldView) worldView = (require('./NexusWorld') as typeof import('./NexusWorld')).NexusWorld;
+  if (worldFault) throw worldFault;
+  if (!worldView) {
+    try {
+      worldView = loadSafely(() => require('./NexusWorld') as typeof import('./NexusWorld')).NexusWorld;
+    } catch (e) {
+      worldFault = e instanceof Error ? e : new Error(String(e));
+      throw worldFault;
+    }
+  }
   return worldView;
 }
 const ENERGY_S = 2;
@@ -139,7 +156,10 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     live.current = false;
     setGl('failed');
     void settled(false, reason);
-  }, [glOn]);
+    if (faultShown) return;
+    faultShown = true;
+    toast({ title: 'Inicio sin 3D', body: `La sala 3D no pudo abrirse y el inicio sigue en 2D. Motivo: ${reason}`, tone: 'info' });
+  }, [glOn, toast]);
   const glDrawn = useCallback(() => {
     live.current = false;
     void settled(true);
