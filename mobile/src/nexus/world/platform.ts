@@ -4,8 +4,8 @@ import * as THREE from 'three';
 
 export { Canvas, useFrame, useThree } from '@react-three/fiber';
 
-export function loadTexture(mod: number): THREE.Texture {
-  const tex = new THREE.TextureLoader().load(Asset.fromModule(mod).uri);
+export function loadTexture(mod: number, onError: (e: unknown) => void): THREE.Texture {
+  const tex = new THREE.TextureLoader().load(Asset.fromModule(mod).uri, undefined, undefined, onError);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }

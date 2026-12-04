@@ -4,6 +4,12 @@
  * and the off-phone renderer never load images.
  */
 export const ROXI_ART = require('../../assets/nexus/roxi.webp');
+/**
+ * The same Roxi, pixel for pixel, as a PNG for the 3D room: expo-gl decodes only
+ * PNG and JPEG, and a WebP there reached the graphics driver as an empty pointer
+ * and crashed app 0.7.0 on the phone (AX-D052).
+ */
+export const ROXI_GL = require('../../assets/nexus/roxi.png');
 export const GLOBE_MAP = require('../../assets/nexus/globe.png');
 export const WORDMARK = require('../../assets/nexus/wordmark.webp');
 export const GUARDIAN = {

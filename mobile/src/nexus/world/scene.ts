@@ -16,6 +16,7 @@ import { STAGES, advance, begin, choreo, cueOf, interrupt, progressOf, PHOTO_ROX
 import { body3, drive, type Body3, type V3 } from '../motion';
 import { PLATE, ROXI_ASPECT, ZONE } from '../gravity';
 import { CASE, ageTouch, makeVitrine, setStates, touch, type Vitrine } from './vitrine';
+import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 
 export const ROOM = {
   fov: 34,
@@ -30,21 +31,7 @@ export const ROOM = {
   neighbourPush: 0.55,
 } as const;
 
-/** What the UI thread hands over each frame: the gravity world, flattened. */
-export type Snap = {
-  t: number; mode: number; focus: number; entry: number;
-  /** Per portal: x, y, z, s, a. */
-  bodies: number[];
-  /** Per portal: active, materialize, open, pointy. */
-  mats: number[];
-  /** Roxi's place on screen and how far she has stepped back. */
-  roxi: { x: number; floorY: number; h: number; a: number; s: number; dx: number };
-  clear: number[];
-  /** The phone's lean in [-1, 1], from the app's one tilt sensor (AX-D034). */
-  tilt: { x: number; y: number };
-};
-export const SNAP_BODY = 5;
-export const SNAP_MAT = 4;
+export { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 
 type Built = { root: THREE.Group; vitrines: Vitrine[]; roxi: THREE.Mesh; roxiMat: THREE.ShaderMaterial };
 let cache: Built | null = null;

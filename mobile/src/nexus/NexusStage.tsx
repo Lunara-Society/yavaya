@@ -9,12 +9,14 @@ import { rgb01 } from '../design/tokens';
 import { cue } from '../motion/cues';
 import { useQuality } from '../performance/Quality';
 import { useTilt } from '../render/useTilt';
+import { useToast } from '../render/SpatialToast';
 import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, makeWorld, phaseFor, pickAt, stageOf, step, type Mode, type Stage, type World } from './gravity';
 import { PORTALS, type Portal } from './portals';
 import { GLOBE_MAP, PORTAL_ART, ROXI_ART } from './art';
 import { GOLD, LABEL_SHADOW, NX } from './theme';
-import { NexusWorld, type WorldApi } from './NexusWorld';
-import { SNAP_BODY, SNAP_MAT, type Snap } from './world/scene';
+import type { WorldApi } from './NexusWorld';
+import { SNAP_BODY, SNAP_MAT, type Snap } from './world/snap';
+import { aborted, mayStart, reasonOf, settled, starting } from './world/guard';
 import type { Phase } from './choreo';
 
 const N = PORTALS.length;
@@ -68,7 +70,15 @@ const OPEN_TO_ROUTE_MS = NX.openMs;
 const RIM_ROXI = 0.85;
 /** Material numbers the 3D room reads per portal, in its order: active, materialize, open, pointy. */
 const SNAP_MATS = [M.active, M.materialize, M.open, M.pointy];
-type Gl = 'trying' | 'ready' | 'failed';
+/** checking: reading the safety net; paused: the last start on this version crashed the app, so the 2D stage stays until the next version. */
+type Gl = 'checking' | 'trying' | 'ready' | 'failed' | 'paused';
+type WorldView = typeof import('./NexusWorld')['NexusWorld'];
+let worldView: WorldView | null = null;
+/** The 3D room's code (three.js, react-three-fiber, expo-gl) loads only when it is about to draw, so a fault there cannot stop the app opening. */
+function loadWorld(): WorldView {
+  if (!worldView) worldView = (require('./NexusWorld') as typeof import('./NexusWorld')).NexusWorld;
+  return worldView;
+}
 const ENERGY_S = 2;
 
 /** What the home remembers between visits: the loop's turn and its focus. */
@@ -106,8 +116,11 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const dragEnded = useCallback(() => {
     lastDrag.current = Date.now();
   }, []);
-  const [gl, setGl] = useState<Gl>('trying');
-  const glOn = useSharedValue(1);
+  const [gl, setGl] = useState<Gl>('checking');
+  const [World, setWorld] = useState<WorldView | null>(null);
+  const live = useRef(false);
+  const toast = useToast();
+  const glOn = useSharedValue(0);
   const tilt = useTilt(!still);
   const [choosing, setChoosing] = useState(false);
   const snapRef = useRef<Snap | null>(null);
@@ -121,10 +134,50 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   }, [st, stage]);
 
   const glReady = useCallback(() => setGl('ready'), []);
-  const glFailed = useCallback(() => {
+  const glFailed = useCallback((reason: string) => {
     glOn.value = 0;
+    live.current = false;
     setGl('failed');
+    void settled(false, reason);
   }, [glOn]);
+  const glDrawn = useCallback(() => {
+    live.current = false;
+    void settled(true);
+  }, []);
+  /** Remember the start before drawing, then load and draw the room; any fault on the way leaves the 2D stage. */
+  const startWorld = useCallback(async (alive: () => boolean) => {
+    await starting();
+    if (!alive()) {
+      void aborted();
+      return;
+    }
+    try {
+      const view = loadWorld();
+      live.current = true;
+      glOn.value = 1;
+      setWorld(() => view);
+      setGl('trying');
+    } catch (e) {
+      glFailed(reasonOf(e));
+    }
+  }, [glOn, glFailed]);
+  useEffect(() => {
+    let gone = false;
+    (async () => {
+      const ok = await mayStart();
+      if (gone) return;
+      if (ok) {
+        await startWorld(() => !gone);
+        return;
+      }
+      setGl('paused');
+      toast({ title: 'Sala 3D en pausa', body: 'Se cerró al abrirse la última vez. Mientras la revisamos, el inicio se muestra sin 3D.', tone: 'info' });
+    })();
+    return () => {
+      gone = true;
+      if (live.current) void aborted();
+    };
+  }, [startWorld, toast]);
   const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }) => {
     snapRef.current = {
       t, mode, focus, entry, bodies, mats, clear: st.clear, tilt: lean,
@@ -336,7 +389,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           {flat ? PORTALS.map((p, i) => <Plate key={`f-${p.id}`} i={i} layer="front" world={world} image={plates[i]} unit={st.unit} width={st.w} />) : null}
           {globe ? <Globe image={globe} world={world} st={st} atlas={atlas} top={top} /> : null}
         </Canvas>
-        {gl === 'failed' ? null : <NexusWorld snap={snapRef} apiRef={apiRef} onPhase={onPhase} onReady={glReady} onFail={glFailed} still={still} />}
+        {World && (gl === 'trying' || gl === 'ready') ? <World snap={snapRef} apiRef={apiRef} onPhase={onPhase} onReady={glReady} onDrawn={glDrawn} onFail={glFailed} still={still} /> : null}
         {mode === 'nexus' ? (
           <View
             pointerEvents="none"

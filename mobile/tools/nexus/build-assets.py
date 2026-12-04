@@ -32,6 +32,9 @@ cut = im.crop(box); cut.putalpha(m.crop(box))
 H = 2048
 cut = cut.resize((round(cut.width * H / cut.height), H), Image.LANCZOS)
 cut.save(os.path.join(OUT, 'roxi.webp'), 'WEBP', quality=90, method=6)
+# The phone's 3D room uploads Roxi through expo-gl, whose decoder reads only PNG and
+# JPEG (a WebP there crashed app 0.7.0). Same pixels, decoded from the WebP above.
+Image.open(os.path.join(OUT, 'roxi.webp')).convert('RGBA').save(os.path.join(OUT, 'roxi.png'), optimize=True)
 print('roxi', cut.size, 'crop', box)
 
 # The Guardian, in parts (so the wings can move) and whole.
