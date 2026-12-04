@@ -34,6 +34,7 @@ import Classic from './screens/Classic';
 import { AuthProvider } from './business/auth';
 import { RoxiVoiceProvider } from './roxi/RoxiVoiceProvider';
 import { RoxiIsland } from './roxi/RoxiIsland';
+import { CrashReport } from './diagnostics/CrashReport';
 
 /**
  * The app's root (Chapter 02): providers in dependency order, then either the
@@ -55,6 +56,7 @@ export default function AppRoot() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: color.void }}>
       <SafeAreaProvider>
         <StatusBar style="light" />
+        <CrashReport />
         <ConfigProvider>
           <QualityProvider>
             <AuthProvider>

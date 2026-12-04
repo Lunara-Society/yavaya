@@ -1,0 +1,7 @@
+{
+  "name": "yavaya-diagnostics",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reads why the app last closed (Android ApplicationExitInfo) so a crash can be reported without a cable",
+  "main": "index.ts"
+}

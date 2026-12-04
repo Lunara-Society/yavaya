@@ -1,0 +1,25 @@
+diff --git a/node_modules/expo-gl/android/src/main/java/expo/modules/gl/GLModule.kt b/node_modules/expo-gl/android/src/main/java/expo/modules/gl/GLModule.kt
+index 8752ff6..c64a09d 100644
+--- a/node_modules/expo-gl/android/src/main/java/expo/modules/gl/GLModule.kt
++++ b/node_modules/expo-gl/android/src/main/java/expo/modules/gl/GLModule.kt
+@@ -26,15 +26,11 @@ class GLModule : Module() {
+   override fun definition() = ModuleDefinition {
+     Name("ExpoGL")
+ 
+-    OnCreate {
+-      val runtime = appContext.runtime as? MainRuntime ?: return@OnCreate
+-      val jsRuntimePointer = runtime.reactContext?.javaScriptContextHolder?.get() ?: 0L
+-      if (jsRuntimePointer != 0L) {
+-        runtime.schedule {
+-          EXGL.EXGLInstallWebGLBindings(jsRuntimePointer)
+-        }
+-      }
+-    }
++    // Yavaya (AX-D053): no WebGL install at module creation. Expo creates every
++    // module when the app starts, so this ran on every launch even when no GL
++    // view is ever shown, and it is the only native code new since app 0.6.0.
++    // A GL context installs the same constructors itself when it is created
++    // (createWebGLRenderer -> installWebGLConstructorsAndConstants).
+ 
+     AsyncFunction("destroyObjectAsync") { exglObjId: Int ->
+       val glObject = mGLObjects[exglObjId]
