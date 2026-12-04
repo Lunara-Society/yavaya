@@ -10,6 +10,7 @@ import { spring, touch } from '../design/tokens';
 import { useQuality } from '../performance/Quality';
 import { cue } from './cues';
 import { SceneBoundary } from './SceneBoundary';
+import { SceneRoleContext, type SceneRole } from './sceneRole';
 
 const KINDS: TransitionKind[] = ['spatial', 'return', 'swipe', 'focus', 'summon', 'dive', 'lateral', 'fade'];
 
@@ -26,7 +27,11 @@ type Scenes = { current: Route; previous: Route | null; kind: TransitionKind; or
  */
 export function SceneHost({ render: renderRoute, width, height }: { render: (route: Route) => ReactNode; width: number; height: number }) {
   const nav = useNav();
-  const render = (route: Route) => <SceneBoundary key={routeKey(route)} onBack={() => (nav.state.stack.length > 1 ? nav.back() : nav.home())}>{renderRoute(route)}</SceneBoundary>;
+  const render = (route: Route, role: SceneRole) => (
+    <SceneRoleContext.Provider value={role}>
+      <SceneBoundary key={routeKey(route)} onBack={() => (nav.state.stack.length > 1 ? nav.back() : nav.home())}>{renderRoute(route)}</SceneBoundary>
+    </SceneRoleContext.Provider>
+  );
   const { reducedMotion, reportFrame } = useQuality();
   const [scenes, setScenes] = useState<Scenes>({ current: nav.top, previous: null, kind: 'fade', origin: null, serial: 0 });
   const [peek, setPeek] = useState(false);
@@ -147,16 +152,16 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
     <View style={StyleSheet.absoluteFill}>
       {peek && parent && !scenes.previous ? (
         <Animated.View key={`under:${routeKey(parent)}`} style={[StyleSheet.absoluteFill, under]} pointerEvents="none">
-          {render(parent)}
+          {render(parent, 'under')}
         </Animated.View>
       ) : null}
       {scenes.previous ? (
         <Animated.View key={`out:${routeKey(scenes.previous)}:${scenes.serial}`} style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, outgoing]} pointerEvents="none">
-          {render(scenes.previous)}
+          {render(scenes.previous, 'outgoing')}
         </Animated.View>
       ) : null}
       <Animated.View key={`in:${routeKey(scenes.current)}`} style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, incoming]}>
-        {render(scenes.current)}
+        {render(scenes.current, 'current')}
       </Animated.View>
       {canGoBack ? (
         <GestureDetector gesture={swipe}>

@@ -19,6 +19,7 @@ import { SNAP_BODY, SNAP_MAT, type Snap } from './world/snap';
 import { aborted, mayStart, reasonOf, settled, starting } from './world/guard';
 import { loadSafely } from '../diagnostics/safeRequire';
 import type { Phase } from './choreo';
+import { useSceneRole } from '../motion/sceneRole';
 import type { Rect as ScreenRect } from '../navigation/Navigator';
 
 const N = PORTALS.length;
@@ -136,6 +137,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     lastDrag.current = Date.now();
   }, []);
   const [gl, setGl] = useState<Gl>('checking');
+  const onScreen = useSceneRole() === 'current';
   const [World, setWorld] = useState<WorldView | null>(null);
   const live = useRef(false);
   const toast = useToast();
@@ -184,6 +186,12 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     }
   }, [glOn, glFailed]);
   useEffect(() => {
+    // A copy of the home fading out (or peeking under a swipe) stays 2D: starting a second 3D room
+    // for half a second, while the first is torn down, blacked out the screen (AX-D058).
+    if (!onScreen) {
+      setGl('paused');
+      return undefined;
+    }
     let gone = false;
     (async () => {
       const ok = await mayStart();
@@ -199,7 +207,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       gone = true;
       if (live.current) void aborted();
     };
-  }, [startWorld, toast]);
+  }, [startWorld, toast, onScreen]);
   const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }) => {
     snapRef.current = {
       t, mode, focus, entry, bodies, mats, clear: st.clear, tilt: lean,
@@ -229,19 +237,16 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   // plays out behind the arriving district; nothing waits for it to finish.
   const open = useCallback((i: number) => {
     const origin = originOf(i);
-    if (gl === 'ready' && apiRef.current) {
-      apiRef.current.choose(i);
-      setChoosing(true);
-    } else {
-      world.modify((w) => {
-        'worklet';
-        w.opening = i;
-        w.openAt = w.t;
-        return w;
-      });
-    }
+    // The home leaves the screen in this same frame (the scene host mounts a fresh copy to fade out),
+    // so the 3D room is not asked to play a choreography it would be torn down in the middle of.
+    world.modify((w) => {
+      'worklet';
+      w.opening = i;
+      w.openAt = w.t;
+      return w;
+    });
     onOpen(PORTALS[i], origin);
-  }, [onOpen, world, gl, originOf]);
+  }, [onOpen, world, originOf]);
 
   // The choreography reports its stages: the room dims as the district reconstructs. The route has already opened.
   const onPhase = useCallback((p: Phase, i: number) => {

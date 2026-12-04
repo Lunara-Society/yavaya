@@ -7,6 +7,7 @@ import { ReconstructCanvas } from '../render/Reconstruct';
 import { useQuality } from '../performance/Quality';
 import { useNav } from '../navigation/Navigator';
 import { ROXI_ART } from '../nexus/art';
+import { useSceneRole } from '../motion/sceneRole';
 
 /**
  * Chapter 17, district reconstruction. The route is already open when this
@@ -30,7 +31,8 @@ export type Arrival = { arrive: SharedValue<number>; settled: boolean };
 export function useArrival(id: string): Arrival {
   const nav = useNav();
   const { reducedMotion } = useQuality();
-  const [plays] = useState(() => !reducedMotion && nav.state.direction === 'forward' && nav.top.name === 'district' && nav.top.id === id);
+  const onScreen = useSceneRole() === 'current';
+  const [plays] = useState(() => onScreen && !reducedMotion && nav.state.direction === 'forward' && nav.top.name === 'district' && nav.top.id === id);
   const arrive = useSharedValue(plays ? 0 : 1);
   const [settled, setSettled] = useState(!plays);
   useEffect(() => {

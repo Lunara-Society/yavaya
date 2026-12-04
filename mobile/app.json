@@ -3,7 +3,7 @@
     "name": "Yavaya",
     "slug": "yavaya",
     "owner": "yavaya",
-    "version": "0.7.6",
+    "version": "0.7.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "yavaya",
