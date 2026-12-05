@@ -117,3 +117,5 @@ This release adds the atmosphere and light around them; no paid AI was added.
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
 update on the `preview` channel, for the 0.8.2 APK's runtime fingerprint
 `6de36af0…`, the same way as 0.9.0 and 0.9.1 (`OMNIS_II_IV.md`, Delivery).
+`eas fingerprint:compare` confirmed the match, and it was published as update
+group `a8f21822-65be-46ea-9e6b-3e9418a1a629`.
