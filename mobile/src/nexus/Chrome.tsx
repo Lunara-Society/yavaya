@@ -4,6 +4,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { Icon, type IconName } from '../design/icons';
 import { cue } from '../motion/cues';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../business/auth';
 import { WORDMARK } from './art';
 import { Guardian } from './Guardian';
@@ -14,12 +15,12 @@ import { GLASS, GOLD, INK, LABEL_SHADOW, NX } from './theme';
 const WORD_RATIO = 146 / 790;
 
 /** The top of the home: menu, the Guardian over the gold YAVAYA, the bell and the member. */
-export function TopBar({ top, onMenu, onBell, onMember }: { top: number; onMenu: () => void; onBell: () => void; onMember: () => void }) {
+export function TopBar({ top, onBell, onMember }: { top: number; onBell: () => void; onMember: () => void }) {
   const { member } = useAuth();
   const initial = member?.firstName?.trim().charAt(0).toUpperCase() ?? '';
   return (
     <View pointerEvents="box-none" style={[styles.top, { top }]}>
-      <RoundButton icon="menu" label="Menú" hint="Todos los distritos" onPress={onMenu} />
+      <View style={styles.round} />
       <View style={styles.logo} pointerEvents="none" accessibilityRole="header" accessibilityLabel="Yavaya">
         <Guardian size={NX.logoGuardian} />
         <Image source={WORDMARK} style={{ width: NX.logoWord, height: NX.logoWord * WORD_RATIO, marginTop: -6 }} resizeMode="contain" />
@@ -66,10 +67,20 @@ function RoundButton({ icon, label, hint, onPress }: { icon: IconName; label: st
  */
 export function Greeting({ top, visible }: { top: number; visible: boolean }) {
   const { member } = useAuth();
-  const [shown, setShown] = useState(true);
+  // Once a day, not every time the home comes back (owner's review of the 0.8.0 video, AX-D062).
+  const [shown, setShown] = useState(false);
   useEffect(() => {
-    const id = setTimeout(() => setShown(false), GREETING_MS);
-    return () => clearTimeout(id);
+    let alive = true;
+    let id: ReturnType<typeof setTimeout> | undefined;
+    void greetToday().then((yes) => {
+      if (!alive || !yes) return;
+      setShown(true);
+      id = setTimeout(() => setShown(false), GREETING_MS);
+    });
+    return () => {
+      alive = false;
+      if (id) clearTimeout(id);
+    };
   }, []);
   if (!visible || !shown) return null;
   return (
@@ -82,6 +93,26 @@ export function Greeting({ top, visible }: { top: number; visible: boolean }) {
       <Text style={[styles.ask, LABEL_SHADOW]}>¿Qué necesitas hoy?</Text>
     </Animated.View>
   );
+}
+
+const GREETED_KEY = 'yavaya.greeted.day';
+/** In this run the greeting is decided once; across runs, the day it was last shown is kept. */
+let decided: Promise<boolean> | null = null;
+/** Whether to greet now: the first time the home appears on a calendar day. */
+function greetToday(): Promise<boolean> {
+  if (decided) return Promise.resolve(false);
+  decided = (async () => {
+    const today = new Date().toDateString();
+    try {
+      const last = await AsyncStorage.getItem(GREETED_KEY);
+      if (last === today) return false;
+      await AsyncStorage.setItem(GREETED_KEY, today);
+    } catch {
+      /* without storage, greet once per run */
+    }
+    return true;
+  })();
+  return decided;
 }
 
 /** How long the greeting stays before it withdraws. */
@@ -171,21 +202,8 @@ export function AtlasControls({ mode, globeX, globeY, bottom, goText, onAtlas, o
       </Animated.View>
     );
   }
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Atlas"
-      accessibilityHint="Muestra el globo"
-      onPress={() => {
-        cue('tap');
-        onAtlas();
-      }}
-      style={[styles.atlasTag, { left: globeX - 48, top: globeY + 46 }]}
-    >
-      <Icon name="location" size={14} tint={INK.text} />
-      <Text style={styles.atlasText}>ATLAS</Text>
-    </Pressable>
-  );
+  // The globe and the Atlas tab open Atlas; the separate ATLAS button is gone (owner's review, AX-D062).
+  return null;
 }
 
 const styles = StyleSheet.create({

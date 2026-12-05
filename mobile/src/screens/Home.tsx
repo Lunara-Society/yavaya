@@ -3,13 +3,12 @@ import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNav, type Rect } from '../navigation/Navigator';
 import { NexusStage } from '../nexus/NexusStage';
-import { AtlasControls, Greeting, ModeTabs, RoxiCard, TopBar } from '../nexus/Chrome';
+import { AtlasControls, Greeting, ModeTabs, TopBar } from '../nexus/Chrome';
 import { LiveLine, Showcase, useHomeData } from '../nexus/Pulse';
 import { useShell } from '../nexus/Shell';
 import type { Portal } from '../nexus/portals';
 import { NX } from '../nexus/theme';
 
-const ROXI_CARD_BELOW = 88;
 const ROW_GAP = 6;
 
 /**
@@ -23,7 +22,7 @@ export function Home() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const nav = useNav();
-  const { mode, setMode, openSheet } = useShell();
+  const { mode, setMode } = useShell();
   const { live, go } = useHomeData();
   const [focus, setFocus] = useState<Portal | null>(null);
   const top = insets.top + NX.stageTop;
@@ -45,15 +44,12 @@ export function Home() {
 
   return (
     <View style={styles.room}>
-      <NexusStage mode={mode} top={top} bottom={tabsBottom + NX.tabs} width={width} height={height} onOpen={open} onFocus={focused} onRoxi={roxi} />
-      <TopBar
-        top={insets.top + ROW_GAP}
-        onMenu={() => openSheet('menu')}
-        onBell={() => nav.push({ name: 'web', path: '/notifications' })}
-        onMember={() => nav.push({ name: 'settings' })}
-      />
+      <NexusStage mode={mode} top={top} bottom={tabsBottom + NX.tabs} width={width} height={height} onOpen={open} onFocus={focused} onRoxi={roxi} onGlobe={() => setMode('atlas')} />
+      {/* One way to each thing (owner's review, AX-D062): Roxi is tapped herself or opened from the Guardian in
+          the bar, so the ROXI button and card are gone; the districts are the ring and Directo, so the menu is gone;
+          Atlas is the globe and its tab, so the ATLAS button is gone. */}
+      <TopBar top={insets.top + ROW_GAP} onBell={() => nav.push({ name: 'web', path: '/notifications' })} onMember={() => nav.push({ name: 'settings' })} />
       <Greeting top={top} visible={mode !== 'atlas'} />
-      <RoxiCard top={top + ROXI_CARD_BELOW} width={width} visible={mode === 'nexus'} onPress={roxi} />
       <AtlasControls
         mode={mode}
         globeX={globeX}

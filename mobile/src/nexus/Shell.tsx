@@ -51,11 +51,13 @@ const LEFT: readonly Item[] = [
 ];
 const RIGHT: readonly Item[] = [
   { key: 'publish', icon: 'plus', label: 'Publicar', hint: 'Elige dónde publicar' },
-  { key: 'districts', icon: 'grid', label: 'Distritos', hint: 'Todos los distritos, en orden' },
   { key: 'more', icon: 'sliders', label: 'Más', hint: 'Tu cuenta, ajustes y la vista clásica' },
 ];
 
-/** Inicio, Buscar, the Guardian (Roxi), Publicar, Distritos and Más, under the thumb on every place. */
+/**
+ * Inicio, Buscar, the Guardian (Roxi), Publicar and Más, under the thumb on every place. The "Distritos" tab
+ * was the same grid as Directo and is gone (owner's review of the 0.8.0 video, AX-D062).
+ */
 function BottomBar() {
   const nav = useNav();
   const insets = useSafeAreaInsets();
@@ -65,7 +67,6 @@ function BottomBar() {
     home: at === 'home' && mode !== 'directo' && !sheet,
     search: at === 'search',
     publish: sheet === 'publish',
-    districts: at === 'home' && mode === 'directo' && !sheet,
     more: sheet === 'more' || at === 'settings',
   };
   const goHome = (m: Mode) => {
@@ -76,7 +77,6 @@ function BottomBar() {
     home: () => goHome('nexus'),
     search: () => nav.push({ name: 'search' }),
     publish: () => openSheet('publish'),
-    districts: () => goHome('directo'),
     more: () => openSheet('more'),
   };
   const item = (it: Item) => (

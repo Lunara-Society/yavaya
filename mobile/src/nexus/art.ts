@@ -11,6 +11,8 @@ export const ROXI_ART = require('../../assets/nexus/roxi.webp');
  */
 export const ROXI_GL = require('../../assets/nexus/roxi-gl.png');
 export const GLOBE_MAP = require('../../assets/nexus/globe.png');
+/** The monumental black studio, built and rendered in Blender (tools/blender/studio.py). */
+export const STUDIO_ART = require('../../assets/nexus/studio.webp');
 export const WORDMARK = require('../../assets/nexus/wordmark.webp');
 export const GUARDIAN = {
   wingL: require('../../assets/nexus/guardian/wing-l.webp'),

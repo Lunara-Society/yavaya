@@ -100,14 +100,20 @@ test('after a swipe the old portal never floats back to her hand before the new 
   w.dragging = 0;
   w.phaseVel = 0.9;
   const near = (i: number) => Math.hypot(w.bodies[i * BODY] - st.focusX, w.bodies[i * BODY + 1] - st.focusY);
-  let closestOld = Infinity;
+  // Once the focus has moved on, the old portal only travels away from her hand: it never turns back toward it.
+  let farthest = 0;
+  let worstReturn = 0;
   Array.from({ length: 180 }).forEach(() => {
     step(w, N, st, FRAME, false);
-    if (w.focus !== old) closestOld = Math.min(closestOld, near(old));
+    if (w.focus === old) return;
+    const d = near(old);
+    farthest = Math.max(farthest, d);
+    worstReturn = Math.max(worstReturn, farthest - d);
   });
   assert.notEqual(w.focus, old, 'the swipe lands on another portal');
   assert.ok(near(w.focus) < 8, 'the new portal is at her hand');
-  assert.ok(closestOld > 60, `the old portal came back to her hand (${closestOld.toFixed(0)} px)`);
+  assert.ok(near(old) > 60, `the old portal rests away from her hand (${near(old).toFixed(0)} px)`);
+  assert.ok(worstReturn < 12, `the old portal turned back toward her hand by ${worstReturn.toFixed(0)} px`);
 });
 
 test('a finger finds the plate under it, the front one where two overlap, and nothing in empty space', () => {

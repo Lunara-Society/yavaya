@@ -70,7 +70,8 @@ export const ZONE = 4;
 /** Stage proportions, measured on the owner's concept (image 1, 941 x 1672). */
 const P = {
   floor: 0.90, roxiH: 0.84,
-  cy: 0.555, rx: 0.395, ry: 0.29,
+  // The ring sits higher and flatter than before, so her legs and the projected floor stay visible (owner's review, AX-D062).
+  cy: 0.5, rx: 0.4, ry: 0.255,
   focusY: 0.56,
   gridTop: 0.30, gridSide: 16, cellRatio: 0.86,
   horizon: 0.05,
@@ -199,7 +200,7 @@ export function poseOf(mode: number, i: number, n: number, phase: number, focus:
   out[0] = st.cx + st.rx * tighten * Math.sin(ang);
   out[1] = st.cy + st.ry * tighten * z + Math.sin(t * 0.6 + i * 1.7) * 3 * (0.4 + idle);
   out[2] = z;
-  out[3] = 0.7 + 0.3 * (z + 1) * 0.5;
+  out[3] = 0.64 + 0.28 * (z + 1) * 0.5;
   const edge = Math.min(1, Math.max(0, (ARC - Math.abs(ang)) / 0.4));
   out[4] = edge * edge * (3 - 2 * edge);
   out[5] = (1 - (z + 1) * 0.5) * 0.45;

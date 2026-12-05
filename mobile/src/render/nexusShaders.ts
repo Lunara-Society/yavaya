@@ -24,6 +24,8 @@
  */
 
 export const NEXUS_STAGE_SKSL = `
+uniform shader backdrop;
+uniform float hasBackdrop;
 uniform float2 size;
 uniform float time;
 uniform float3 accent;
@@ -125,6 +127,11 @@ half4 main(float2 fc) {
   float recede = 1.0 - 0.55 * horizon;
   float3 tint = mix(GOLD, accent, 0.35 * focus);
   float3 col = float3(0.010, 0.009, 0.012);
+  // The monumental studio rendered in Blender (tools/blender/studio.py), lit by the studio's state; the
+  // procedural seams and arches below step back so the architecture is not drawn twice.
+  float3 bd = float3(backdrop.eval(fc).rgb);
+  col = mix(col, bd * mix(0.42, 1.08, clamp(light, 0.0, 1.2)) * mix(1.0, 0.55, horizon), hasBackdrop);
+  float procedural = 1.0 - hasBackdrop * 0.85;
   float2 core = (fc - float2(size.x * 0.5, size.y * 0.47)) / size.y;
   col += GOLD * 0.10 * exp(-dot(core, core) * 9.0) * recede * light;
   // Light seams on the walls, leaning toward a vanishing point above her head; their strength is the studio's state.
@@ -139,15 +146,15 @@ half4 main(float2 fc) {
     float env = smoothstep(0.02, 0.22, uv.y) * smoothstep(0.80, 0.50, uv.y);
     float flick = 0.75 + 0.25 * sin(time * (0.7 + k * 0.31) + fi * 2.1);
     float3 c = (i == 2 || i == 5) ? CYAN : tint;
-    col += c * glowLine(d, 1.2 + k) * env * flick * (0.55 - k * 0.12) * recede * 0.4 * seams;
-    col += c * glowLine(d, 14.0) * env * 0.02 * recede * seams;
+    col += c * glowLine(d, 1.2 + k) * env * flick * (0.55 - k * 0.12) * recede * 0.4 * seams * procedural;
+    col += c * glowLine(d, 14.0) * env * 0.02 * recede * seams * procedural;
   }
   // Two arches overhead.
   for (int j = 0; j < 2; j++) {
     float fj = float(j);
     float2 a = (fc - float2(size.x * 0.5, size.y * (0.47 + fj * 0.02))) / float2(size.x * (0.52 + fj * 0.06), size.y * (0.40 + fj * 0.04));
     float upper = smoothstep(0.05, -0.25, a.y);
-    col += tint * glowLine((length(a) - 1.0) * size.y * 0.4, 1.6) * upper * 0.18 * recede * seams;
+    col += tint * glowLine((length(a) - 1.0) * size.y * 0.4, 1.6) * upper * 0.18 * recede * seams * procedural;
   }
   // The floor: its rings, and the district's projection; with nothing to show it returns to darkness.
   float2 f = (fc - floorAt) / float2(size.x * 0.5, size.x * 0.13);
@@ -187,7 +194,7 @@ half4 main(float2 fc) {
   float tw = 0.5 + 0.5 * sin(time * (1.0 + h * 2.0) + h * 40.0);
   float2 dm = fc - mote;
   col += mix(GOLD_HI, CYAN, step(0.8, h)) * exp(-dot(dm, dm) / 2.2) * tw * step(0.55, h) * 0.9 * motes;
-  col *= mix(0.55, 1.0, clamp(light, 0.0, 1.0));
+  col *= mix(mix(0.55, 1.0, clamp(light, 0.0, 1.0)), 1.0, hasBackdrop);
   float2 v = uv - 0.5;
   col *= 1.0 - dot(v, v) * 1.1;
   return half4(half3(col), 1.0);

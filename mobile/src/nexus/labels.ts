@@ -10,9 +10,10 @@
 export type LabelBox = { cx: number; top: number; w: number; h: number };
 
 /** Approximate advance of one character of the name at its size (Geist Medium ~0.55 em). */
-const CHAR_EM = 0.56;
-/** Space kept between two names, in points. */
-export const LABEL_GAP = 4;
+const CHAR_EM = 0.6;
+/** Space kept between two names, in points: across, and above or below (text shadows and descenders need more). */
+export const LABEL_GAP = 6;
+export const LABEL_GAP_Y = 9;
 /** Names wrap to at most this many lines, as drawn. */
 const MAX_LINES = 2;
 /** Box widths add on both sides of the centre line, so the gap is counted twice. */
@@ -29,7 +30,7 @@ export function measure(name: string, fontSize: number, lineHeight: number, maxW
 function overlaps(a: LabelBox, b: LabelBox): boolean {
   'worklet';
   const apart = Math.abs(a.cx - b.cx) * BOTH_SIDES >= a.w + b.w + LABEL_GAP * BOTH_SIDES;
-  return !apart && a.top < b.top + b.h + LABEL_GAP && b.top < a.top + a.h + LABEL_GAP;
+  return !apart && a.top < b.top + b.h + LABEL_GAP_Y && b.top < a.top + a.h + LABEL_GAP_Y;
 }
 
 /**
