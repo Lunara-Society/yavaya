@@ -7,6 +7,7 @@ import { cue } from '../motion/cues';
 import { useAuth } from '../business/auth';
 import { WORDMARK } from './art';
 import { Guardian } from './Guardian';
+import { Assemble, Dissolve } from '../render/materialize';
 import type { Mode } from './gravity';
 import { GLASS, GOLD, INK, LABEL_SHADOW, NX } from './theme';
 
@@ -106,7 +107,7 @@ export function RoxiCard({ top, width, visible, onPress }: { top: number; width:
       style={[styles.cardWrap, { top }]}
     >
       {open ? (
-        <Animated.View key="card" entering={FadeIn.duration(500).delay(900)} exiting={FadeOut.duration(260)} style={[styles.card, { width: width * NX.roxiCardW }]}>
+        <Animated.View key="card" entering={Assemble} exiting={Dissolve} style={[styles.card, { width: width * NX.roxiCardW }]}>
           <Text style={styles.cardTitle}>ROXI</Text>
           <Text style={styles.cardText}>Te acompaño. Explora, publica, conecta y haz más en cualquier distrito de Yavaya.</Text>
         </Animated.View>

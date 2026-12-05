@@ -31,6 +31,11 @@ uniform float focus;
 uniform float horizon;
 uniform float2 floorAt;
 uniform float energy;
+uniform float light;
+uniform float seams;
+uniform float floorAmt;
+uniform float floorKind;
+uniform float motes;
 
 const float3 GOLD = float3(1.0, 0.60, 0.14);
 const float3 GOLD_HI = float3(1.0, 0.86, 0.50);
@@ -38,6 +43,82 @@ const float3 CYAN = float3(0.30, 0.62, 1.0);
 
 float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float glowLine(float d, float w) { return exp(-(d * d) / (w * w)); }
+float noise(float2 p) {
+  float2 i = floor(p); float2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), f.x), mix(hash(i + float2(0.0, 1.0)), hash(i + float2(1.0, 1.0)), f.x), f.y);
+}
+float seg(float2 p, float2 a, float2 b) {
+  float2 pa = p - a; float2 ba = b - a;
+  float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+bool is(float k) { return abs(floorKind - k) < 0.5; }
+
+// The floor as a temporary projection surface (Omnis 04). q: the floor ellipse as a unit disc.
+float projection(float2 q, float px) {
+  float v = 0.0;
+  if (is(2.0)) {
+    // Commerce: a field of product cells, a few lit with their specification lines, and a slow scan.
+    float2 g = q * float2(5.0, 3.2);
+    float2 c = fract(g) - 0.5;
+    float2 id = floor(g);
+    float d = max(abs(c.x), abs(c.y));
+    float box = glowLine((d - 0.40) * px * 0.25, 1.1);
+    float lit = step(0.72, hash(id + floor(time * 0.25)));
+    float spec = lit * glowLine((c.y + 0.12) * px * 0.3, 0.9) * step(abs(c.x), 0.26) + lit * glowLine((c.y - 0.05) * px * 0.3, 0.9) * step(abs(c.x + 0.08), 0.18);
+    float scan = glowLine((q.x - (fract(time * 0.12) * 2.4 - 1.2)) * px * 0.4, 6.0);
+    v = box * (0.35 + lit * 0.65) + spec * 0.8 + scan * box * 0.8;
+  } else if (is(3.0)) {
+    // Mobility: routes across the city with light travelling along them.
+    for (int k = 0; k < 3; k++) {
+      float fk = float(k);
+      float y = sin(q.x * (2.2 + fk * 0.9) + fk * 1.7) * (0.28 - fk * 0.05) + (fk - 1.0) * 0.32;
+      float line = glowLine((q.y - y) * px * 0.35, 1.2);
+      float run = smoothstep(0.82, 1.0, fract(q.x * 1.5 - time * (0.35 + fk * 0.1) + fk * 0.33));
+      v += line * (0.45 + run * 1.6);
+    }
+  } else if (is(4.0)) {
+    // Homes: an architectural floor plan, walls with door gaps, drawn in thin light.
+    float2 g = q * float2(3.0, 2.0) + 0.5;
+    float2 c = fract(g);
+    float2 id = floor(g);
+    float wallX = glowLine(min(c.x, 1.0 - c.x) * px * 0.32, 0.9) * step(0.35, hash(id + 2.0));
+    float wallY = glowLine(min(c.y, 1.0 - c.y) * px * 0.32, 0.9) * step(0.3, hash(id + 5.0));
+    float door = step(abs(c.y - 0.5), 0.14) + step(abs(c.x - 0.5), 0.14);
+    float ticks = glowLine(min(c.x, 1.0 - c.x) * px * 0.32, 0.6) * step(0.92, fract(c.y * 10.0));
+    v = (wallX + wallY) * (1.0 - clamp(door, 0.0, 1.0) * 0.85) + ticks * 0.4;
+  } else if (is(5.0)) {
+    // Communities: people as nodes, joined by photonic threads, with light passing between them.
+    float2 g = q * float2(4.0, 2.6);
+    float2 id = floor(g);
+    for (int ox = -1; ox <= 1; ox++) {
+      for (int oy = -1; oy <= 1; oy++) {
+        float2 cid = id + float2(float(ox), float(oy));
+        float2 pA = cid + 0.2 + 0.6 * float2(hash(cid), hash(cid + 3.1));
+        float2 cB = cid + float2(1.0, 0.0);
+        float2 pB = cB + 0.2 + 0.6 * float2(hash(cB), hash(cB + 3.1));
+        float2 cC = cid + float2(0.0, 1.0);
+        float2 pC = cC + 0.2 + 0.6 * float2(hash(cC), hash(cC + 3.1));
+        v += glowLine(length(g - pA) * px * 0.08, 1.6) * 1.2;
+        float pulse = 0.5 + 0.5 * sin(time * 1.4 + hash(cid) * 6.28);
+        v += glowLine(seg(g, pA, pB) * px * 0.08, 0.7) * (0.25 + 0.35 * pulse);
+        v += glowLine(seg(g, pA, pC) * px * 0.08, 0.7) * (0.2 + 0.3 * (1.0 - pulse));
+      }
+    }
+  } else if (is(6.0)) {
+    // Atlas: a dot-matrix map with its meridians.
+    float2 g = q * float2(14.0, 8.0);
+    float2 c = fract(g) - 0.5;
+    float land = step(0.46, noise(floor(g) * 0.35 + float2(3.0, 1.0)));
+    v = land * glowLine(length(c) * px * 0.06, 1.3) * 0.9;
+    v += glowLine(abs(fract(q.x * 3.0) - 0.5) * px * 0.25, 0.7) * 0.25 + glowLine(abs(fract(q.y * 2.0) - 0.5) * px * 0.25, 0.7) * 0.25;
+  } else if (is(7.0)) {
+    // Rest and care: slow waves, like breath on still water.
+    float r = length(q);
+    v = (0.5 + 0.5 * sin(r * 16.0 - time * 0.7)) * smoothstep(1.0, 0.2, r) * 0.45;
+  }
+  return v;
+}
 
 half4 main(float2 fc) {
   float2 uv = fc / size;
@@ -45,8 +126,8 @@ half4 main(float2 fc) {
   float3 tint = mix(GOLD, accent, 0.35 * focus);
   float3 col = float3(0.010, 0.009, 0.012);
   float2 core = (fc - float2(size.x * 0.5, size.y * 0.47)) / size.y;
-  col += GOLD * 0.10 * exp(-dot(core, core) * 9.0) * recede;
-  // Light seams on the walls, leaning toward a vanishing point above her head.
+  col += GOLD * 0.10 * exp(-dot(core, core) * 9.0) * recede * light;
+  // Light seams on the walls, leaning toward a vanishing point above her head; their strength is the studio's state.
   float lean = 0.42 - uv.y;
   for (int i = 0; i < 6; i++) {
     float fi = float(i);
@@ -58,38 +139,46 @@ half4 main(float2 fc) {
     float env = smoothstep(0.02, 0.22, uv.y) * smoothstep(0.80, 0.50, uv.y);
     float flick = 0.75 + 0.25 * sin(time * (0.7 + k * 0.31) + fi * 2.1);
     float3 c = (i == 2 || i == 5) ? CYAN : tint;
-    col += c * glowLine(d, 1.2 + k) * env * flick * (0.55 - k * 0.12) * recede * 0.4;
-    col += c * glowLine(d, 14.0) * env * 0.02 * recede;
+    col += c * glowLine(d, 1.2 + k) * env * flick * (0.55 - k * 0.12) * recede * 0.4 * seams;
+    col += c * glowLine(d, 14.0) * env * 0.02 * recede * seams;
   }
   // Two arches overhead.
   for (int j = 0; j < 2; j++) {
     float fj = float(j);
     float2 a = (fc - float2(size.x * 0.5, size.y * (0.47 + fj * 0.02))) / float2(size.x * (0.52 + fj * 0.06), size.y * (0.40 + fj * 0.04));
     float upper = smoothstep(0.05, -0.25, a.y);
-    col += tint * glowLine((length(a) - 1.0) * size.y * 0.4, 1.6) * upper * 0.18 * recede;
+    col += tint * glowLine((length(a) - 1.0) * size.y * 0.4, 1.6) * upper * 0.18 * recede * seams;
   }
-  // The mirror floor and its rings, turning, under her feet.
+  // The floor: its rings, and the district's projection; with nothing to show it returns to darkness.
   float2 f = (fc - floorAt) / float2(size.x * 0.5, size.x * 0.13);
   float rr = length(f);
   float ang = atan(f.y, f.x);
   float onFloor = smoothstep(floorAt.y - size.x * 0.20, floorAt.y - size.x * 0.05, fc.y);
+  float ringAmt = is(1.0) ? floorAmt : floorAmt * 0.15;
   for (int r = 0; r < 4; r++) {
     float fr = float(r);
     float dir = mod(fr, 2.0) * 2.0 - 1.0;
-    float seg = fract(ang / 6.2831853 * (6.0 + fr * 4.0) + time * (0.04 - fr * 0.008) * dir);
-    float dash = smoothstep(0.0, 0.06, seg) * smoothstep(0.75, 0.62, seg);
+    float sg = fract(ang / 6.2831853 * (6.0 + fr * 4.0) + time * (0.04 - fr * 0.008) * dir);
+    float dash = smoothstep(0.0, 0.06, sg) * smoothstep(0.75, 0.62, sg);
     float3 c = mod(fr, 2.0) < 0.5 ? tint : CYAN;
     float line = glowLine((rr - (0.30 + fr * 0.22)) * size.x * 0.5, 1.3 + fr * 0.4);
-    col += c * line * mix(0.35, 1.0, dash) * (0.9 - fr * 0.15) * (0.7 + 0.6 * energy);
+    col += c * line * mix(0.35, 1.0, dash) * (0.9 - fr * 0.15) * (0.7 + 0.6 * energy) * ringAmt;
   }
-  col += GOLD_HI * exp(-rr * rr * 18.0) * 0.55 * onFloor;
-  col += tint * exp(-rr * 2.2) * 0.10 * onFloor;
+  float2 fq = (fc - floorAt) / float2(size.x * 0.62, size.x * 0.2);
+  float rq = length(fq);
+  float projecting = (floorAmt > 0.01 && !is(1.0)) ? 1.0 : 0.0;
+  if (rq < 1.05 && projecting > 0.5) {
+    float edge = smoothstep(1.0, 0.45, rq);
+    col += mix(tint, accent, 0.55) * projection(fq, size.x) * edge * floorAmt * 1.15;
+  }
+  col += GOLD_HI * exp(-rr * rr * 18.0) * 0.55 * onFloor * max(0.25, floorAmt) * (1.0 - projecting * 0.6);
+  col += tint * exp(-rr * 2.2) * 0.10 * onFloor * light;
   float below = fc.y - (floorAt.y - size.x * 0.25);
   if (below > 0.0) {
     float depth = 60.0 / (below + 6.0);
     float gx = abs(fract((fc.x - size.x * 0.5) * depth * 0.02) - 0.5);
     float gz = abs(fract(depth * 1.5 - time * 0.05) - 0.5);
-    col += tint * (smoothstep(0.48, 0.5, gx) + smoothstep(0.47, 0.5, gz)) * smoothstep(0.0, 120.0, below) * 0.05 * recede;
+    col += tint * (smoothstep(0.48, 0.5, gx) + smoothstep(0.47, 0.5, gz)) * smoothstep(0.0, 120.0, below) * 0.05 * recede * floorAmt;
   }
   // Dust in the light: one mote per cell, drifting up, twinkling.
   float2 cell = floor(fc / 34.0);
@@ -97,7 +186,8 @@ half4 main(float2 fc) {
   float2 mote = (cell + float2(hash(cell + 7.1), fract(hash(cell + 3.3) - time * 0.02 * (0.5 + h)))) * 34.0;
   float tw = 0.5 + 0.5 * sin(time * (1.0 + h * 2.0) + h * 40.0);
   float2 dm = fc - mote;
-  col += mix(GOLD_HI, CYAN, step(0.8, h)) * exp(-dot(dm, dm) / 2.2) * tw * step(0.55, h) * 0.9;
+  col += mix(GOLD_HI, CYAN, step(0.8, h)) * exp(-dot(dm, dm) / 2.2) * tw * step(0.55, h) * 0.9 * motes;
+  col *= mix(0.55, 1.0, clamp(light, 0.0, 1.0));
   float2 v = uv - 0.5;
   col *= 1.0 - dot(v, v) * 1.1;
   return half4(half3(col), 1.0);

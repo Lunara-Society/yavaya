@@ -1,5 +1,5 @@
 /* eslint-disable ts-patterns/no-param-reassign -- Reanimated's SharedValue.modify hands the one world object to a worklet that changes it in place: no copy, no garbage, sixty times a second */
-import { Canvas, Fill, Group, ImageShader, Rect, Shader, useImage, type SkImage } from '@shopify/react-native-skia';
+import { Canvas, DashPathEffect, Fill, Group, ImageShader, Path, Rect, Shader, Skia, useImage, type SkImage } from '@shopify/react-native-skia';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -20,6 +20,8 @@ import { aborted, mayStart, reasonOf, settled, starting } from './world/guard';
 import { loadSafely } from '../diagnostics/safeRequire';
 import type { Phase } from './choreo';
 import { useSceneRole } from '../motion/sceneRole';
+import { LOOK_TABLE, floorId, stateId, studioNow } from './studio';
+import { importance, measure, placeLabels, type LabelBox } from './labels';
 import type { Rect as ScreenRect } from '../navigation/Navigator';
 
 const N = PORTALS.length;
@@ -127,6 +129,9 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const dragFrom = useSharedValue(0);
   const recede = useSharedValue(ROXI_RECEDE[mode]);
   const atlas = useSharedValue(mode === 'atlas' ? 1 : 0);
+  /** The living studio's eased look (Omnis 04), and each name's eased visibility (Omnis 06). */
+  const studio = useSharedValue({ light: 1, seams: 1, floor: 0, kind: floorId('rings'), motes: 1, inactive: 0 });
+  const labelVis = useSharedValue<number[]>(PORTALS.map(() => 1));
   const [focus, setFocus] = useState(memory.focus);
   const pending = useRef(-1);
   const lastDrag = useRef(0);
@@ -292,6 +297,49 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       return w;
     });
     const w = world.value;
+    const now = studioNow(w.mode, w.focus, w.t - w.lastTouch, false);
+    const look = LOOK_TABLE[now.state];
+    const ease = Math.min(1, dt * STUDIO_EASE);
+    studio.modify((v) => {
+      'worklet';
+      v.light += (look[0] - v.light) * ease;
+      v.seams += (look[1] - v.seams) * ease;
+      v.motes += (look[3] - v.motes) * ease;
+      v.inactive += ((now.state === INACTIVE ? 1 : 0) - v.inactive) * ease;
+      // A projection fades out before the next one comes in; with nothing to show, the floor goes dark.
+      if (now.floor !== FLOOR_NONE && now.floor !== v.kind) {
+        v.floor = Math.max(0, v.floor - dt * FLOOR_SWAP);
+        if (v.floor <= 0) v.kind = now.floor;
+      } else {
+        v.floor += ((now.floor === FLOOR_NONE ? 0 : look[2]) - v.floor) * ease;
+      }
+      return v;
+    });
+    const st0 = stage.value;
+    const boxes: LabelBox[] = [];
+    const depth: number[] = [];
+    const skip: boolean[] = [];
+    for (let i = 0; i < N; i += 1) {
+      const o = i * BODY;
+      const big = i === w.focus && w.mode === 0;
+      const size = big ? NAME_BIG[i] : NAME_SMALL[i];
+      const behind = Math.min(1, Math.max(0, (K.labelBack - w.bodies[o + B.z]) / (K.labelBack * 2)));
+      const k = 1 - behind * BACK_SHRINK;
+      boxes.push({ cx: labelLeft(w.bodies[o + B.x], st0.w) + NX.hitW * HALF, top: w.bodies[o + B.y] - LABEL_LIFT + NX.labelAt * w.bodies[o + B.s] * st0.unit, w: size.w * k, h: size.h * k });
+      depth.push(w.bodies[o + B.z]);
+      skip.push(w.bodies[o + B.a] < K.labelFloor);
+    }
+    const shown = placeLabels(boxes, importance(w.mode === 0 ? w.focus : -1, depth), skip);
+    const lk = Math.min(1, dt * LABEL_EASE);
+    const dim = studio.value.inactive * INACTIVE_LABEL_DIM;
+    labelVis.modify((v) => {
+      'worklet';
+      for (let i = 0; i < N; i += 1) {
+        const target = (shown[i] ? 1 : 0) * (i === w.focus ? 1 : 1 - dim);
+        v[i] = (v[i] ?? 1) + (target - (v[i] ?? 1)) * lk;
+      }
+      return v;
+    });
     if (w.news >= 0) runOnJS(arrived)(w.news);
     if (glOn.value === 1) {
       const bodies = Array.from({ length: N * SNAP_BODY }, (_, k) => w.bodies[Math.floor(k / SNAP_BODY) * BODY + (k % SNAP_BODY)]);
@@ -409,8 +457,41 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       horizon: atlas.value,
       floorAt: [st.roxiX, st.floorY],
       energy: Math.max(0, 1 - (w.t - w.lastTouch) / ENERGY_S),
+      light: studio.value.light,
+      seams: studio.value.seams,
+      floorAmt: studio.value.floor,
+      floorKind: studio.value.kind,
+      motes: studio.value.motes,
     };
   });
+  // Photonic threads (Omnis 03): each district joined to the next around the ring, and the one in front
+  // of Roxi joined to the floor under her, with light travelling along them. Nexus only.
+  const threads = useDerivedValue(() => {
+    const w = world.value;
+    const path = Skia.PathBuilder.Make();
+    if (w.mode !== 0) return path.build();
+    const s0 = stage.value;
+    for (let i = 0; i < N; i += 1) {
+      const j = (i + 1) % N;
+      const a = i * BODY;
+      const c = j * BODY;
+      if (w.bodies[a + B.a] < THREAD_MIN_A || w.bodies[c + B.a] < THREAD_MIN_A) continue;
+      const mx = (w.bodies[a + B.x] + w.bodies[c + B.x]) * HALF;
+      const my = (w.bodies[a + B.y] + w.bodies[c + B.y]) * HALF;
+      const dx = mx - s0.cx;
+      const dy = my - s0.cy;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      path.moveTo(w.bodies[a + B.x], w.bodies[a + B.y]);
+      path.quadTo(mx + (dx / len) * THREAD_BOW, my + (dy / len) * THREAD_BOW, w.bodies[c + B.x], w.bodies[c + B.y]);
+    }
+    if (w.focus >= 0) {
+      const f = w.focus * BODY;
+      path.moveTo(w.bodies[f + B.x], w.bodies[f + B.y]);
+      path.quadTo(w.bodies[f + B.x], s0.floorY, s0.roxiX, s0.floorY);
+    }
+    return path.build();
+  });
+  const threadPhase = useDerivedValue(() => -world.value.t * THREAD_SPEED);
 
   /** Until the 3D room is drawing (or if it cannot), the stage shows its 2D portals and Roxi. */
   const flat = gl !== 'ready';
@@ -424,6 +505,10 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           <Fill>
             <Shader source={FX.nexusStage} uniforms={room} />
           </Fill>
+          <Path path={threads} style="stroke" strokeWidth={1} color="rgba(250,214,140,0.13)" />
+          <Path path={threads} style="stroke" strokeWidth={1.5} strokeCap="round" color="rgba(255,236,196,0.6)">
+            <DashPathEffect intervals={THREAD_DASH} phase={threadPhase} />
+          </Path>
           {flat ? PORTALS.map((p, i) => <Plate key={`b-${p.id}`} i={i} layer="back" world={world} image={plates[i]} unit={st.unit} width={st.w} />) : null}
           {roxi ? <Roxi image={roxi} world={world} st={st} recede={recede} mirror /> : null}
           {roxi && flat ? <Roxi image={roxi} world={world} st={st} recede={recede} /> : null}
@@ -444,7 +529,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           />
         ) : null}
         {order.map((i) => (
-          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} width={st.w} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas' || choosing} onPress={tap} />
+          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} width={st.w} vis={labelVis} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas' || choosing} onPress={tap} />
         ))}
       </View>
     </GestureDetector>
@@ -497,7 +582,8 @@ function Plate({ i, layer, world, image, unit, width }: { i: number; layer: 'bac
       pressAge: Math.max(0, age),
       open: w.mats[m + M.open],
       pointy: w.mats[m + M.pointy],
-      fog: w.mats[m + M.fog],
+      // Atmosphere: the plates behind Roxi sit further into the dark (Omnis 02).
+      fog: Math.max(w.mats[m + M.fog], Math.min(1, Math.max(0, (DEPTH_FOG_FROM - w.bodies[i * BODY + B.z]) / DEPTH_FOG_SPAN)) * DEPTH_FOG),
     };
   });
   if (!image || !FX.nexusPortal) return null;
@@ -573,8 +659,8 @@ function Globe({ image, world, st, atlas, top }: { image: SkImage; world: Shared
 }
 
 /** A portal's touch target and its name, following the plate. */
-function Hit({ i, world, unit, width, focused, hidden, onPress }: {
-  i: number; world: SharedValue<World>; unit: number; width: number; focused: boolean; hidden: boolean; onPress: (i: number) => void;
+function Hit({ i, world, unit, width, vis, focused, hidden, onPress }: {
+  i: number; world: SharedValue<World>; unit: number; width: number; vis: SharedValue<number[]>; focused: boolean; hidden: boolean; onPress: (i: number) => void;
 }) {
   const p = PORTALS[i];
   // Readability (owner's review, AX-D060): a name never runs past the screen's edge, and the names
@@ -583,9 +669,9 @@ function Hit({ i, world, unit, width, focused, hidden, onPress }: {
     const b = world.value.bodies;
     const o = i * BODY;
     const behind = Math.min(1, Math.max(0, (K.labelBack - b[o + B.z]) / (K.labelBack * 2)));
-    const x = Math.min(width - LABEL_MARGIN - LABEL_OVERHANG - NX.hitW, Math.max(LABEL_MARGIN + LABEL_OVERHANG, b[o + B.x] - NX.hitW * HALF));
+    const x = labelLeft(b[o + B.x], width);
     return {
-      opacity: Math.min(1, Math.max(0, b[o + B.a] * K.labelFade - K.labelFloor)) * world.value.mats[i * MAT + M.materialize] * (1 - behind * BACK_DIM),
+      opacity: Math.min(1, Math.max(0, b[o + B.a] * K.labelFade - K.labelFloor)) * world.value.mats[i * MAT + M.materialize] * (1 - behind * BACK_DIM) * (vis.value[i] ?? 1),
       transform: [{ translateX: x }, { translateY: b[o + B.y] - NX.hitH * HALF }, { scale: 1 - behind * BACK_SHRINK }],
     };
   });
@@ -616,6 +702,36 @@ const LABEL_OVERHANG = 12;
 /** How much quieter and smaller the names of the plates behind Roxi are. */
 const BACK_DIM = 0.55;
 const BACK_SHRINK = 0.18;
+/** Name sizes as drawn (styles.label and styles.labelFocus), for the layout that keeps names apart. */
+const LABEL_SMALL = { size: 12, line: 14 };
+const LABEL_BIG = { size: 18, line: 21 };
+const LABEL_MAX_W = NX.hitW + LABEL_OVERHANG * 2;
+const LABEL_LIFT = 8;
+const NAME_SMALL = PORTALS.map((p) => measure(p.name, LABEL_SMALL.size, LABEL_SMALL.line, LABEL_MAX_W));
+const NAME_BIG = PORTALS.map((p) => measure(p.name, LABEL_BIG.size, LABEL_BIG.line, LABEL_MAX_W));
+/** How fast names fade in or out when they make room for each other (per second), and how far quiet names dim when the studio is inactive. */
+const LABEL_EASE = 6;
+const INACTIVE_LABEL_DIM = 0.75;
+/** The studio eases toward its state's look at this rate (per second); a floor projection fades out at this rate before the next one comes in. */
+const STUDIO_EASE = 1.6;
+const FLOOR_SWAP = 2.2;
+const FLOOR_NONE = floorId('none');
+const INACTIVE = stateId('inactivity');
+/** Photonic threads: how far a thread bows away from the ring's centre, its visibility floor, and the speed of the light travelling along it. */
+const THREAD_BOW = 18;
+const THREAD_MIN_A = 0.35;
+const THREAD_SPEED = 26;
+const THREAD_DASH = [3, 26];
+/** Atmosphere on the plates behind Roxi: depth (cos of the ring angle) where it starts, and how thick it gets. */
+const DEPTH_FOG_FROM = 0.2;
+const DEPTH_FOG_SPAN = 1.2;
+const DEPTH_FOG = 0.55;
+
+/** Where a name sits horizontally: over its plate, but never past the screen's edge. */
+function labelLeft(bx: number, width: number): number {
+  'worklet';
+  return Math.min(width - LABEL_MARGIN - LABEL_OVERHANG - NX.hitW, Math.max(LABEL_MARGIN + LABEL_OVERHANG, bx - NX.hitW * HALF));
+}
 
 /* eslint-disable ts-patterns/no-magic-numbers -- a style table: label sizes and the label's overhang past the touch box */
 const styles = StyleSheet.create({

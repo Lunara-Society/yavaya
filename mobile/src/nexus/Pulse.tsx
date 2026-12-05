@@ -1,11 +1,12 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- a style and timing table: the live line's beat and the showcase's measures, each named once below */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { fetchGoMap, fetchLive, type GoLiveMap, type LiveItem } from '../business/public';
 import { fetchFeed, hasFeed, type FeedItem } from '../business/feed';
 import { cue } from '../motion/cues';
 import { GLASS, GOLD, INK, LABEL_SHADOW, NX } from './theme';
+import { Assemble, Dissolve } from '../render/materialize';
 
 const LINE_MS = 4200;
 const SHOWCASE_ITEMS = 6;
@@ -96,7 +97,7 @@ export function Showcase({ district, bottom, onOpen, fallback }: { district: str
   }, [district]);
   if (!items || items.length === 0) return fallback;
   return (
-    <Animated.View key={district} entering={FadeInDown.duration(450)} exiting={FadeOut.duration(200)} style={[styles.showcase, { bottom }]}>
+    <Animated.View key={district} entering={Assemble} exiting={Dissolve} style={[styles.showcase, { bottom }]}>
       <Text style={styles.showTitle}>LO NUEVO</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: NX.side }}>
         {items.map((it) => (
