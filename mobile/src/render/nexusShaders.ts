@@ -58,15 +58,15 @@ half4 main(float2 fc) {
     float env = smoothstep(0.02, 0.22, uv.y) * smoothstep(0.80, 0.50, uv.y);
     float flick = 0.75 + 0.25 * sin(time * (0.7 + k * 0.31) + fi * 2.1);
     float3 c = (i == 2 || i == 5) ? CYAN : tint;
-    col += c * glowLine(d, 1.2 + k) * env * flick * (0.55 - k * 0.12) * recede;
-    col += c * glowLine(d, 14.0) * env * 0.05 * recede;
+    col += c * glowLine(d, 1.2 + k) * env * flick * (0.55 - k * 0.12) * recede * 0.4;
+    col += c * glowLine(d, 14.0) * env * 0.02 * recede;
   }
   // Two arches overhead.
   for (int j = 0; j < 2; j++) {
     float fj = float(j);
     float2 a = (fc - float2(size.x * 0.5, size.y * (0.47 + fj * 0.02))) / float2(size.x * (0.52 + fj * 0.06), size.y * (0.40 + fj * 0.04));
     float upper = smoothstep(0.05, -0.25, a.y);
-    col += tint * glowLine((length(a) - 1.0) * size.y * 0.4, 1.6) * upper * 0.45 * recede;
+    col += tint * glowLine((length(a) - 1.0) * size.y * 0.4, 1.6) * upper * 0.18 * recede;
   }
   // The mirror floor and its rings, turning, under her feet.
   float2 f = (fc - floorAt) / float2(size.x * 0.5, size.x * 0.13);
@@ -170,21 +170,15 @@ half4 main(float2 p) {
   col *= mix(1.0, 0.42, smoothstep(10.0, 70.0, pp.y));
   float sheen = clamp(1.0 - abs((pp.x * 0.6 + pp.y) / 140.0 + 0.55 - 0.08 * sin(time * 0.25)) * 3.0, 0.0, 1.0);
   col += float3(1.0) * sheen * sheen * 0.06 * (0.4 + active);
-  col += mix(accent, float3(1.0), 0.3) * rimT * rimT * rimT * 0.35 * (0.3 + active);
+  col += mix(accent, float3(1.0), 0.3) * rimT * rimT * rimT * 0.12 * active;
   // The metal bevel: a hairline lit top left, deep bottom right.
   float bevel = smoothstep(2.4, 0.0, abs(d + 1.6));
   float lit = clamp(0.5 - (pp.x * 0.4 + pp.y) / 180.0, 0.0, 1.0);
-  col = mix(col, mix(GOLD_DEEP, GOLD, lit) * (0.6 + 0.8 * active), bevel * 0.9);
-  col += accent * smoothstep(1.0, 0.0, abs(d + 9.0)) * 0.35 * (0.3 + active);
-  // Awakening: circuitry near the rim lights from the centre outward.
-  float2 g = pp / 14.0;
-  float2 gc = floor(g); float2 gf = fract(g) - 0.5;
-  float h = hash(gc);
-  float trace = (h > 0.5 ? smoothstep(0.08, 0.0, abs(gf.y)) : smoothstep(0.08, 0.0, abs(gf.x))) * step(0.35, hash(gc + 9.0));
-  float node = smoothstep(0.16, 0.08, length(gf));
-  float reveal = smoothstep(circuit * 130.0, circuit * 130.0 - 30.0, length(pp)) * (1.0 - 0.8 * materialize * active);
-  float pulse = 0.5 + 0.5 * sin(time * 2.0 - length(pp) * 0.08 + h * 6.0);
-  col += accent * (trace * 0.45 + node * 0.6) * reveal * smoothstep(-22.0, -5.0, d) * pulse * circuit;
+  // Gold marks the plate in front of her only; the others keep a thin obsidian-glass edge (owner's review, AX-D060).
+  float3 glassEdge = float3(0.30, 0.30, 0.33) * (0.5 + lit);
+  col = mix(col, mix(glassEdge, mix(GOLD_DEEP, GOLD, lit) * 1.3, active * active), bevel * 0.9);
+  col += accent * smoothstep(1.0, 0.0, abs(d + 9.0)) * 0.14 * active * active;
+  // (The circuitry lightning that ran over the plates is gone: owner's review, AX-D060.)
   col += mix(accent, float3(1.0), 0.5) * wave * 0.6;
   col += mix(GOLD, float3(1.0), 0.4) * front * 2.0 * inside;
   col += float3(1.0, 0.9, 0.7) * open * 0.5;

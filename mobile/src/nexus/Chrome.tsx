@@ -1,8 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- a style and motion table: the home's chrome measures and timings, each named once below */
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, FadeOut, useAnimatedProps, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { Icon, type IconName } from '../design/icons';
 import { cue } from '../motion/cues';
 import { useAuth } from '../business/auth';
@@ -11,7 +10,6 @@ import { Guardian } from './Guardian';
 import type { Mode } from './gravity';
 import { GLASS, GOLD, INK, LABEL_SHADOW, NX } from './theme';
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
 const WORD_RATIO = 146 / 790;
 
 /** The top of the home: menu, the Guardian over the gold YAVAYA, the bell and the member. */
@@ -60,10 +58,19 @@ function RoundButton({ icon, label, hint, onPress }: { icon: IconName; label: st
   );
 }
 
-/** "Hola, <name>" from the signed-in member (no name when nobody is signed in), and Roxi's voice line. */
+/**
+ * "Hola, <name>" from the signed-in member (no name when nobody is signed in).
+ * It greets, then withdraws so the room breathes (owner's review: elements
+ * appear when relevant and withdraw when not, AX-D060).
+ */
 export function Greeting({ top, visible }: { top: number; visible: boolean }) {
   const { member } = useAuth();
-  if (!visible) return null;
+  const [shown, setShown] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => setShown(false), GREETING_MS);
+    return () => clearTimeout(id);
+  }, []);
+  if (!visible || !shown) return null;
   return (
     <Animated.View entering={FadeInDown.duration(600).delay(250)} exiting={FadeOut.duration(200)} pointerEvents="none" style={[styles.greeting, { top }]}>
       <Text style={[styles.hello, LABEL_SHADOW]} accessibilityRole="header">
@@ -72,37 +79,12 @@ export function Greeting({ top, visible }: { top: number; visible: boolean }) {
         {member?.firstName ? <Text style={{ color: '#FFF6E2' }}>{member.firstName}</Text> : null}
       </Text>
       <Text style={[styles.ask, LABEL_SHADOW]}>¿Qué necesitas hoy?</Text>
-      <VoiceLine />
     </Animated.View>
   );
 }
 
-const WAVE_W = 150;
-const WAVE_H = 18;
-const WAVE_STEPS = 48;
-
-/** A thin gold line that carries Roxi's voice: always breathing a little, as if she were about to speak. */
-function VoiceLine() {
-  const t = useSharedValue(0);
-  useEffect(() => {
-    t.value = withRepeat(withTiming(1, { duration: 4000, easing: Easing.linear }), -1, false);
-  }, [t]);
-  const props = useAnimatedProps(() => {
-    const ph = t.value * Math.PI * 2;
-    const pts = Array.from({ length: WAVE_STEPS + 1 }, (_, i) => {
-      const u = i / WAVE_STEPS;
-      const env = Math.sin(u * Math.PI) ** 2;
-      const y = WAVE_H / 2 + env * (Math.sin(u * 22 + ph * 3) * 0.6 + Math.sin(u * 9 - ph * 2) * 0.4) * (WAVE_H * 0.42);
-      return `${i === 0 ? 'M' : 'L'}${(u * WAVE_W).toFixed(1)} ${y.toFixed(1)}`;
-    });
-    return { d: pts.join(' ') };
-  });
-  return (
-    <Svg width={WAVE_W} height={WAVE_H} style={{ marginTop: 6 }}>
-      <AnimatedPath animatedProps={props} stroke={GOLD.mid} strokeWidth={1.4} fill="none" />
-    </Svg>
-  );
-}
+/** How long the greeting stays before it withdraws. */
+const GREETING_MS = 6000;
 
 /** Roxi introduces herself for a few seconds, then folds into a small chip that still opens her. */
 export function RoxiCard({ top, width, visible, onPress }: { top: number; width: number; visible: boolean; onPress: () => void }) {
@@ -199,7 +181,7 @@ export function AtlasControls({ mode, globeX, globeY, bottom, goText, onAtlas, o
       }}
       style={[styles.atlasTag, { left: globeX - 48, top: globeY + 46 }]}
     >
-      <Icon name="location" size={14} tint={GOLD.ink} />
+      <Icon name="location" size={14} tint={INK.text} />
       <Text style={styles.atlasText}>ATLAS</Text>
     </Pressable>
   );
@@ -212,7 +194,7 @@ const styles = StyleSheet.create({
   right: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   member: {
     width: 42, height: 42, borderRadius: 21, marginTop: 2, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#0B0906', borderWidth: 1.5, borderColor: 'rgba(250,210,110,0.85)', boxShadow: '0 0 14px rgba(240,146,12,0.5)',
+    backgroundColor: '#0B0906', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)',
   },
   initial: { fontFamily: 'Cinzel_700Bold', fontSize: 18, color: GOLD.ink },
   greeting: { position: 'absolute', left: NX.side },
@@ -220,14 +202,13 @@ const styles = StyleSheet.create({
   ask: { fontFamily: 'Geist_400Regular', fontSize: 15, lineHeight: 20, color: INK.text },
   cardWrap: { position: 'absolute', left: NX.side },
   card: {
-    padding: 12, borderRadius: 16, backgroundColor: 'rgba(6,8,14,0.72)', borderWidth: 1, borderColor: 'rgba(110,150,255,0.45)',
-    borderTopColor: 'rgba(250,210,110,0.7)', boxShadow: '0 0 22px rgba(80,120,255,0.25)',
+    padding: 12, borderRadius: 16, backgroundColor: 'rgba(6,8,14,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
   },
   cardTitle: { fontFamily: 'Cinzel_700Bold', fontSize: 14, letterSpacing: 2, color: GOLD.ink, marginBottom: 4 },
   cardText: { fontFamily: 'Geist_400Regular', fontSize: 13, lineHeight: 18, color: INK.text },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 14, borderRadius: 22,
-    backgroundColor: 'rgba(6,8,14,0.72)', borderWidth: 1, borderColor: 'rgba(250,210,110,0.55)',
+    backgroundColor: 'rgba(6,8,14,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',
   },
   chipDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: GOLD.light, boxShadow: '0 0 10px rgba(250,225,114,0.9)' },
   chipText: { fontFamily: 'Cinzel_700Bold', fontSize: 13, letterSpacing: 2, color: GOLD.ink },
@@ -237,13 +218,13 @@ const styles = StyleSheet.create({
     backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.edge,
   },
   tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 13, minHeight: 36 },
-  tabOn: { backgroundColor: 'rgba(240,146,12,0.18)', borderWidth: 1, borderColor: 'rgba(250,210,110,0.9)', boxShadow: '0 0 16px rgba(240,146,12,0.55)' },
+  tabOn: { backgroundColor: 'rgba(240,146,12,0.16)', borderWidth: 1, borderColor: 'rgba(250,210,110,0.85)', boxShadow: '0 0 10px rgba(240,146,12,0.3)' },
   tabLabel: { fontFamily: 'Geist_600SemiBold', fontSize: 14 },
   atlasTag: {
     position: 'absolute', width: 96, height: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-    borderRadius: 16, backgroundColor: 'rgba(6,5,3,0.75)', borderWidth: 1, borderColor: 'rgba(250,210,110,0.75)',
+    borderRadius: 16, backgroundColor: 'rgba(6,5,3,0.75)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',
   },
-  atlasText: { fontFamily: 'Geist_600SemiBold', fontSize: 12, letterSpacing: 1.6, color: GOLD.ink },
+  atlasText: { fontFamily: 'Geist_600SemiBold', fontSize: 12, letterSpacing: 1.6, color: INK.text },
   mapWrap: { position: 'absolute', left: NX.side, right: NX.side, alignItems: 'center', gap: 10 },
   goText: { fontFamily: 'GeistMono_400Regular', fontSize: 13, lineHeight: 18, color: GOLD.ink, textAlign: 'center' },
   atlasLead: { fontFamily: 'Geist_400Regular', fontSize: 14, lineHeight: 20, color: INK.text, textAlign: 'center' },

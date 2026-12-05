@@ -40,7 +40,9 @@ export function LiveLine({ items, bottom, onDistrict }: { items: LiveItem[] | nu
     return () => clearInterval(id);
   }, [items]);
   const item = items && items.length ? items[i % items.length] : null;
-  const text = items === null ? 'Consultando…' : item?.text ?? 'Sin actividad reciente. Aquí solo aparece lo que de verdad pasa.';
+  // Shown only when something real is happening: no loading line, no "nothing happened" line (owner's review, AX-D060).
+  if (!item) return null;
+  const text = item.text;
   return (
     <Pressable
       accessibilityRole={item?.district ? 'button' : 'text'}

@@ -62,6 +62,8 @@ const K = {
   shown: 0.01,
   labelFade: 1.4,
   labelFloor: 0.2,
+  /** Depth (cos of the ring angle) where a name starts to recede behind Roxi. */
+  labelBack: 0.3,
   /** A tap this soon after a swipe is the swipe's own finger lifting, not a choice. */
   tapAfterDragMs: 450,
   tapSlop: 10,
@@ -442,7 +444,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           />
         ) : null}
         {order.map((i) => (
-          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas' || choosing} onPress={tap} />
+          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} width={st.w} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas' || choosing} onPress={tap} />
         ))}
       </View>
     </GestureDetector>
@@ -571,16 +573,20 @@ function Globe({ image, world, st, atlas, top }: { image: SkImage; world: Shared
 }
 
 /** A portal's touch target and its name, following the plate. */
-function Hit({ i, world, unit, focused, hidden, onPress }: {
-  i: number; world: SharedValue<World>; unit: number; focused: boolean; hidden: boolean; onPress: (i: number) => void;
+function Hit({ i, world, unit, width, focused, hidden, onPress }: {
+  i: number; world: SharedValue<World>; unit: number; width: number; focused: boolean; hidden: boolean; onPress: (i: number) => void;
 }) {
   const p = PORTALS[i];
+  // Readability (owner's review, AX-D060): a name never runs past the screen's edge, and the names
+  // of plates behind Roxi are smaller and quieter, so the front ones read first and do not collide.
   const box = useAnimatedStyle(() => {
     const b = world.value.bodies;
     const o = i * BODY;
+    const behind = Math.min(1, Math.max(0, (K.labelBack - b[o + B.z]) / (K.labelBack * 2)));
+    const x = Math.min(width - LABEL_MARGIN - LABEL_OVERHANG - NX.hitW, Math.max(LABEL_MARGIN + LABEL_OVERHANG, b[o + B.x] - NX.hitW * HALF));
     return {
-      opacity: Math.min(1, Math.max(0, b[o + B.a] * K.labelFade - K.labelFloor)) * world.value.mats[i * MAT + M.materialize],
-      transform: [{ translateX: b[o + B.x] - NX.hitW * HALF }, { translateY: b[o + B.y] - NX.hitH * HALF }],
+      opacity: Math.min(1, Math.max(0, b[o + B.a] * K.labelFade - K.labelFloor)) * world.value.mats[i * MAT + M.materialize] * (1 - behind * BACK_DIM),
+      transform: [{ translateX: x }, { translateY: b[o + B.y] - NX.hitH * HALF }, { scale: 1 - behind * BACK_SHRINK }],
     };
   });
   const label = useAnimatedStyle(() => ({ transform: [{ translateY: NX.labelAt * world.value.bodies[i * BODY + B.s] * unit }] }));
@@ -604,6 +610,12 @@ function Hit({ i, world, unit, focused, hidden, onPress }: {
 }
 
 const ACTIVATE = [{ name: 'activate' as const }];
+/** Points kept between a name and the screen's edge, and how far a name's box reaches past the touch box. */
+const LABEL_MARGIN = 6;
+const LABEL_OVERHANG = 12;
+/** How much quieter and smaller the names of the plates behind Roxi are. */
+const BACK_DIM = 0.55;
+const BACK_SHRINK = 0.18;
 
 /* eslint-disable ts-patterns/no-magic-numbers -- a style table: label sizes and the label's overhang past the touch box */
 const styles = StyleSheet.create({

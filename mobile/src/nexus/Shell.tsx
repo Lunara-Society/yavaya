@@ -112,7 +112,10 @@ function BottomBar() {
           }}
           style={[styles.orb, at === 'roxi' && styles.orbLit]}
         >
-          <Guardian size={NX.orb - 8} place="orb" />
+          {/* The Guardian's second appearance on the home is quieter than the one over the wordmark (owner's review). */}
+          <View style={{ opacity: at === 'roxi' ? 1 : ORB_GUARDIAN_DIM }}>
+            <Guardian size={NX.orb - ORB_GUARDIAN_INSET} place="orb" />
+          </View>
         </Pressable>
         {RIGHT.map(item)}
       </View>
@@ -223,19 +226,24 @@ function SheetHost({ kind, onClose }: { kind: Exclude<SheetKind, null>; onClose:
   );
 }
 
+/** The bar's Guardian: smaller inside its orb and dimmed until Roxi's place is open. */
+const ORB_GUARDIAN_INSET = 18;
+const ORB_GUARDIAN_DIM = 0.78;
+
 const styles = StyleSheet.create({
   barWrap: { position: 'absolute', left: NX.side - 4, right: NX.side - 4 },
   bar: {
     height: NX.bottomBar, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around',
-    backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.edge, borderTopColor: 'rgba(250,210,110,0.45)',
-    boxShadow: '0 0 28px rgba(240,146,12,0.22)',
+    // Obsidian glass; gold is kept for what is active (owner's review: gold means importance, AX-D060).
+    backgroundColor: GLASS.fillStrong, borderWidth: 1, borderColor: GLASS.edge,
+    boxShadow: '0 10px 28px rgba(0,0,0,0.55)',
   },
   item: { minWidth: 52, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 16, paddingHorizontal: 4 },
-  itemGlow: { position: 'absolute', left: 2, right: 2, top: 4, bottom: 4, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(250,210,110,0.8)', backgroundColor: 'rgba(240,146,12,0.14)', boxShadow: '0 0 18px rgba(240,146,12,0.55)' },
+  itemGlow: { position: 'absolute', left: 2, right: 2, top: 4, bottom: 4, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(250,210,110,0.8)', backgroundColor: 'rgba(240,146,12,0.14)', boxShadow: '0 0 12px rgba(240,146,12,0.35)' },
   itemLabel: { fontFamily: 'Geist_500Medium', fontSize: 12, lineHeight: 14 },
   orb: {
     width: NX.orb, height: NX.orb, marginTop: -22, borderRadius: NX.orb / 2, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#050403', borderWidth: 1.5, borderColor: 'rgba(250,210,110,0.85)', boxShadow: '0 0 24px rgba(240,146,12,0.6)',
+    backgroundColor: '#050403', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',
   },
   orbLit: { borderColor: GOLD.light, boxShadow: '0 0 34px rgba(250,225,114,0.85)' },
   sheet: {

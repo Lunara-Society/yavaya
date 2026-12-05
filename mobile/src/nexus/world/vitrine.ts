@@ -58,9 +58,11 @@ void main() {
   float n = hash(floor(vLocal * 40.0));
   if (n > uMaterialize * 1.15) discard;
   vec3 col = mix(uGold, uAccent, 0.55) * (0.25 + fres * 1.6) * (0.55 + uActive * 0.6);
-  col += uAccent * trace * (0.08 + uActive * 0.22);
-  col += mix(uAccent, vec3(1.0), 0.5) * (ripple * 1.6 + flood * 1.2 + hot * 2.0);
-  float alpha = clamp(0.03 + fres * 0.42 + trace * 0.12 * uActive + ripple + flood * 0.6 + hot, 0.0, 1.0);
+  // Clear obsidian glass: a soft fresnel and the touch ripple only. The circuitry traces and the
+  // lightning that flooded them are gone (owner's review, AX-D060).
+  col = mix(vec3(0.62, 0.64, 0.70), uAccent, 0.25) * fres * (0.35 + uActive * 0.5);
+  col += mix(uAccent, vec3(1.0), 0.5) * ripple * 1.2;
+  float alpha = clamp(0.02 + fres * 0.26 + ripple * 0.8, 0.0, 1.0);
   alpha *= (1.0 - uOpen) * smoothstep(0.0, 0.2, uMaterialize);
   gl_FragColor = vec4(col, alpha);
 }`;
@@ -130,7 +132,8 @@ export function setStates(v: Vitrine, t: number, active: number, materialize: nu
   v.uniforms.uMaterialize.value = materialize;
   v.uniforms.uOpen.value = open;
   const edge = v.edges.material as THREE.LineBasicMaterial;
-  edge.opacity = (0.35 + active * 0.6) * Math.min(1, materialize * 1.4) * (1 - open);
+  // Gold edges only on the case in front of her; the others keep a faint line (selective gold, AX-D060).
+  edge.opacity = (0.08 + active * active * 0.8) * Math.min(1, materialize * 1.4) * (1 - open);
   v.world.visible = materialize > 0.05;
 }
 
