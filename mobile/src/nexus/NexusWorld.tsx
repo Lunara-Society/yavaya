@@ -9,6 +9,7 @@ import { GOLD } from './theme';
 import { Canvas, loadTexture, useFrame, useThree } from './world/platform';
 import { ROOM, buildRoom, choose, frame, makeRoom, stop, touchAt, type Snap } from './world/scene';
 import { reasonOf } from './world/guard';
+import { advanceWatch, makeWatch, probed, type Verdict } from './world/watch';
 
 export type WorldApi = { choose: (i: number) => void; stop: () => boolean; touchAt: (x: number, y: number) => number };
 type Props = {
@@ -16,23 +17,22 @@ type Props = {
   apiRef: MutableRefObject<WorldApi | null>;
   onPhase: (p: Phase, portal: number) => void;
   onReady: () => void;
-  /** The first frames are on screen: the start is safe (AX-D052). */
+  /** The room's pixels are on screen: the start is safe (AX-D052). */
   onDrawn: () => void;
+  /** The room drew and kept up: remember this phone, so it is not tested for speed again. */
+  onProven: () => void;
   onFail: (reason: string) => void;
   still: boolean;
+  /** This phone already passed on this app version: speed is not judged. */
+  proven: boolean;
 };
 
 const IDS = PORTALS.map((p) => p.id);
 const ACCENTS = PORTALS.map((p) => p.accent);
 const FPS_FLOOR = 20;
 const MAX_DT = 1 / FPS_FLOOR;
-/** The room watches its first seconds on a phone; slower than this many frames a second, it hands back to the 2D portals (AX-D030). */
-const WATCH_S = 4;
-const SLOWEST_FPS = 24;
 /** Pixel ratio: sharp on a phone, capped so the GPU is not asked for 3x. */
 const MAX_DPR = 2;
-/** Frames drawn without fault before the start counts as safe. */
-const SAFE_FRAMES = 30;
 /** Above zero, this frame callback draws the scene itself (react-three-fiber stops drawing), so a drawing fault is caught here. */
 const DRAWS = 1;
 const DPR: [number, number] = [1, MAX_DPR];
@@ -62,7 +62,7 @@ export function NexusWorld(props: Props) {
   );
 }
 
-function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onFail, still }: Props) {
+function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onProven, onFail, still, proven }: Props) {
   const { camera, size } = useThree();
   const phaseRef = useRef(onPhase);
   phaseRef.current = onPhase;
@@ -87,55 +87,50 @@ function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onFail, still }: Pr
     };
   }, [room, apiRef, onReady]);
 
-  const watch = useRef({ frames: 0, seconds: 0, done: Platform.OS === 'web', drawn: 0, broken: false });
+  // When the room hands back to 2D is decided by plain, tested rules (world/watch.ts): pixels are
+  // looked for once the entry has finished, and speed is judged after a warm-up, until proven.
+  const watch = useRef(makeWatch(proven || Platform.OS === 'web'));
+  const broken = useRef(false);
   useFrame((state, dt) => {
-    const w = watch.current;
-    if (w.broken) return;
+    if (broken.current) return;
+    const s = snap.current;
     try {
-      const s = snap.current;
       if (s) frame(room, s, Math.min(dt, MAX_DT));
       state.gl.render(state.scene, state.camera);
     } catch (e) {
-      w.broken = true;
+      broken.current = true;
       onFail(`draw: ${reasonOf(e)}`);
       return;
     }
-    w.drawn += 1;
-    if (w.drawn === SAFE_FRAMES) {
-      // Drawn frames are not proof: on the owner's phone the room 'drew' and the screen stayed
-      // empty (AX-D059). Unless pixels really landed, the stage keeps its 2D portals.
-      if (!drewSomething(state.gl.getContext())) {
-        w.broken = true;
-        onFail('blank: the room drew no pixels');
-        return;
-      }
-      onDrawn();
-    }
-    if (w.done) return;
-    w.frames += 1;
-    w.seconds += dt;
-    if (w.seconds < WATCH_S) return;
-    w.done = true;
-    const fps = w.frames / w.seconds;
-    if (fps < SLOWEST_FPS) onFail(`slow: ${Math.round(fps)} fps`);
+    const a = advanceWatch(watch.current, dt, s?.entry ?? 0);
+    const look = a.probe ? probed(a.w, drewSomething(state.gl.getContext())) : { w: a.w, verdict: 'none' as Verdict };
+    watch.current = look.w;
+    [a.verdict, look.verdict].forEach((v) => {
+      if (v === 'drawn') onDrawn();
+      if (v === 'proven') onProven();
+      if (v !== 'blank' && v !== 'slow') return;
+      broken.current = true;
+      onFail(v === 'blank' ? 'blank: the room drew no pixels' : `slow: ${Math.round(look.w.frames / Math.max(look.w.measured, MAX_DT))} fps`);
+    });
   }, DRAWS);
 
   return <primitive object={built.root} dispose={null} />;
 }
 
-/** Points of the screen (shares of width and height) probed for drawn pixels: Roxi, the ring, the floor. */
-const PROBES: readonly (readonly [number, number])[] = [[0.5, 0.5], [0.5, 0.35], [0.5, 0.65], [0.3, 0.5], [0.7, 0.5], [0.25, 0.3], [0.75, 0.3], [0.25, 0.7], [0.75, 0.7]];
+/** Rows of the screen (shares of its height) read across their full width for drawn pixels: Roxi, the ring, the floor. */
+// eslint-disable-next-line ts-patterns/no-magic-numbers -- shares of the screen height, read for pixels
+const ROWS: readonly number[] = [0.3, 0.42, 0.5, 0.58, 0.7];
 
-/** Whether the frame just drawn left any pixel on the screen. A probe that cannot read counts as drawn (nothing is known). */
+/** Whether the frame just drawn left any pixel on the screen. A read that fails counts as drawn (nothing is known). */
 function drewSomething(gl: WebGLRenderingContext): boolean {
   try {
-    const px = new Uint8Array(PROBES.length * 4);
     const w = gl.drawingBufferWidth;
     const h = gl.drawingBufferHeight;
-    PROBES.forEach(([fx, fy], k) => {
-      gl.readPixels(Math.floor(w * fx), Math.floor(h * fy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px.subarray(k * 4, k * 4 + 4));
+    const px = new Uint8Array(w * 4);
+    return ROWS.some((fy) => {
+      gl.readPixels(0, Math.floor(h * fy), w, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return px.some((v) => v > 0);
     });
-    return px.some((v) => v > 0);
   } catch {
     return true;
   }

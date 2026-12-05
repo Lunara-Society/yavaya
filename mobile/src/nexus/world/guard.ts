@@ -12,6 +12,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 
 const KEY = 'yavaya.gl3d.v1';
+/** This phone once ran the room on this app version: pixels on screen and fast enough. */
+const PROVEN_KEY = 'yavaya.gl3d.proven.v1';
 const VERSION = Constants.expoConfig?.version ?? '0.0.0';
 /** Longest note kept (an error message, cut short). */
 const NOTE_MAX = 200;
@@ -60,6 +62,24 @@ export async function aborted(): Promise<void> {
     await AsyncStorage.removeItem(KEY);
   } catch {
     /* best-effort */
+  }
+}
+
+/** Has this phone already run the room well on this app version? Then a slow moment never switches the home to 2D. */
+export async function isProven(): Promise<boolean> {
+  try {
+    return (await AsyncStorage.getItem(PROVEN_KEY)) === VERSION;
+  } catch {
+    return false;
+  }
+}
+
+/** Remember that the room drew and kept up on this phone and app version. */
+export async function prove(): Promise<void> {
+  try {
+    await AsyncStorage.setItem(PROVEN_KEY, VERSION);
+  } catch {
+    /* best-effort: the next start simply measures again */
   }
 }
 

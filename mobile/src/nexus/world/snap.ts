@@ -16,6 +16,8 @@ export type Snap = {
   clear: number[];
   /** The phone's lean in [-1, 1], from the app's one tilt sensor (AX-D034). */
   tilt: { x: number; y: number };
+  /** Roxi's attention, eased on the UI thread: drives her body language in 3D as in 2D (nexus/roxiPuppet.ts). */
+  mind: { look: number; nodAt: number; engage: number };
 };
 export const SNAP_BODY = 5;
 export const SNAP_MAT = 4;

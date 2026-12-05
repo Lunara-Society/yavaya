@@ -16,7 +16,7 @@ import { GLOBE_MAP, PORTAL_ART, ROXI_ART, STUDIO_ART } from './art';
 import { GOLD, LABEL_SHADOW, NX } from './theme';
 import type { WorldApi } from './NexusWorld';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './world/snap';
-import { aborted, mayStart, reasonOf, settled, starting } from './world/guard';
+import { aborted, isProven, mayStart, prove, reasonOf, settled, starting } from './world/guard';
 import { loadSafely } from '../diagnostics/safeRequire';
 import type { Phase } from './choreo';
 import { useSceneRole } from '../motion/sceneRole';
@@ -87,6 +87,8 @@ let worldView: WorldView | null = null;
 let worldFault: Error | null = null;
 /** The member has been told, once this session, that the home is showing without 3D. */
 let faultShown = false;
+/** The room failed once since the app opened: the home stays 2D until the app is reopened, instead of switching back and forth on every visit. */
+let failedThisRun = false;
 /**
  * The 3D room's code (three.js, react-three-fiber, expo-gl) loads only when it is about to draw.
  * loadSafely turns a fault while it first runs into an ordinary error (Metro would otherwise
@@ -159,6 +161,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const onScreen = useSceneRole() === 'current';
   const [World, setWorld] = useState<WorldView | null>(null);
   const live = useRef(false);
+  const [proven, setProven] = useState(false);
   const toast = useToast();
   const glOn = useSharedValue(0);
   const tilt = useTilt(!still);
@@ -179,6 +182,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     glOn.value = 0;
     live.current = false;
     setGl('failed');
+    failedThisRun = true;
     void settled(false, reason);
     if (faultShown) return;
     faultShown = true;
@@ -188,6 +192,11 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     live.current = false;
     void settled(true);
   }, []);
+  const glProven = useCallback(() => {
+    if (proven) return;
+    setProven(true);
+    void prove();
+  }, [proven]);
   /** Remember the start before drawing, then load and draw the room; any fault on the way leaves the 2D stage. */
   const startWorld = useCallback(async (alive: () => boolean) => {
     await starting();
@@ -212,10 +221,15 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       setGl('paused');
       return undefined;
     }
+    if (failedThisRun) {
+      setGl('failed');
+      return undefined;
+    }
     let gone = false;
     (async () => {
-      const ok = await mayStart();
+      const [ok, known] = await Promise.all([mayStart(), isProven()]);
       if (gone) return;
+      setProven(known);
       if (ok) {
         await startWorld(() => !gone);
         return;
@@ -228,9 +242,9 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       if (live.current) void aborted();
     };
   }, [startWorld, toast, onScreen]);
-  const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }) => {
+  const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }, attention: Mind) => {
     snapRef.current = {
-      t, mode, focus, entry, bodies, mats, clear: st.clear, tilt: lean,
+      t, mode, focus, entry, bodies, mats, clear: st.clear, tilt: lean, mind: attention,
       roxi: { x: st.roxiX, floorY: st.floorY, h: st.roxiH, a: r.a, s: r.s, dx: r.dx },
     };
   }, [st]);
@@ -368,7 +382,8 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     if (glOn.value === 1) {
       const bodies = Array.from({ length: N * SNAP_BODY }, (_, k) => w.bodies[Math.floor(k / SNAP_BODY) * BODY + (k % SNAP_BODY)]);
       const mats = Array.from({ length: N * SNAP_MAT }, (_, k) => w.mats[Math.floor(k / SNAP_MAT) * MAT + SNAP_MATS[k % SNAP_MAT]]);
-      runOnJS(pushSnap)(w.t, w.mode, w.focus, w.entry, bodies, mats, recede.value, tilt.value);
+      const m = mind.value;
+      runOnJS(pushSnap)(w.t, w.mode, w.focus, w.entry, bodies, mats, recede.value, tilt.value, { look: m.look, nodAt: m.nodAt, engage: m.engage });
     }
   });
 
@@ -585,7 +600,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           </Group>
           {globe ? <Globe image={globe} world={world} st={st} atlas={atlas} top={top} /> : null}
         </Canvas>
-        {World && (gl === 'trying' || gl === 'ready') ? <World snap={snapRef} apiRef={apiRef} onPhase={onPhase} onReady={glReady} onDrawn={glDrawn} onFail={glFailed} still={still} /> : null}
+        {World && (gl === 'trying' || gl === 'ready') ? <World snap={snapRef} apiRef={apiRef} onPhase={onPhase} onReady={glReady} onDrawn={glDrawn} onProven={glProven} onFail={glFailed} still={still} proven={proven} /> : null}
         {mode === 'nexus' ? (
           <View
             pointerEvents="none"

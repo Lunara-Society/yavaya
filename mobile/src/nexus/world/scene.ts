@@ -17,6 +17,7 @@ import { body3, drive, type Body3, type V3 } from '../motion';
 import { PLATE, ROXI_ASPECT, ZONE } from '../gravity';
 import { CASE, ageTouch, makeVitrine, setStates, touch, type Vitrine } from './vitrine';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
+import { CALM_MIND, INDICES as ROXI_INDICES, PHOTO, TEX as ROXI_TEX, deform, poseAt } from '../roxiPuppet';
 
 export const ROOM = {
   fov: 34,
@@ -63,6 +64,41 @@ void main() {
   gl_FragColor = vec4(col, uAlpha);
 }`;
 
+/**
+ * Roxi's photograph on the same fine mesh as in 2D (nexus/roxiPuppet.ts), so
+ * she breathes, shifts her weight, turns toward a district and nods in the 3D
+ * room too. Every pixel is still her photograph; only the mesh bends. A unit
+ * tall plane centred on the origin, like the plane it replaces.
+ */
+function puppetGeometry(): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry();
+  const pos = new Float32Array(ROXI_TEX.length * 3);
+  const uv = new Float32Array(ROXI_TEX.length * 2);
+  ROXI_TEX.forEach((t, k) => {
+    pos[k * 3] = t.x / PHOTO.w - 0.5;
+    pos[k * 3 + 1] = 0.5 - t.y / PHOTO.h;
+    uv[k * 2] = t.x / PHOTO.w;
+    uv[k * 2 + 1] = 1 - t.y / PHOTO.h;
+  });
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  // The 2D mesh's triangles turn clockwise on screen; three.js draws only counter-clockwise faces
+  // by default, so each triangle's last two corners are swapped (otherwise she would be invisible).
+  g.setIndex(ROXI_INDICES.map((_, k) => ROXI_INDICES[k - (k % 3) + [0, 2, 1][k % 3]]));
+  return g;
+}
+
+/** Bend Roxi's mesh to her pose at time t. */
+function bendRoxi(mesh: THREE.Mesh, t: number, snap: Snap, still: boolean): void {
+  const attr = mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+  const arr = attr.array as Float32Array;
+  deform(poseAt(t, snap.mind ?? CALM_MIND, still)).forEach((p, k) => {
+    arr[k * 3] = p.x / PHOTO.w - 0.5;
+    arr[k * 3 + 1] = 0.5 - p.y / PHOTO.h;
+  });
+  attr.needsUpdate = true;
+}
+
 /** Build the room once and keep it: a second visit reuses the same objects. */
 export function buildRoom(ids: readonly string[], accents: readonly string[], gold: string, roxiTexture: THREE.Texture): Built {
   if (cache) {
@@ -89,8 +125,10 @@ export function buildRoom(ids: readonly string[], accents: readonly string[], go
     },
     vertexShader: ROXI_VERT, fragmentShader: ROXI_FRAG, transparent: true,
   });
-  const roxi = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), roxiMat);
+  const roxi = new THREE.Mesh(puppetGeometry(), roxiMat);
   roxi.renderOrder = 1;
+  // The mesh moves a little every frame; never culled for a stale bounding box.
+  roxi.frustumCulled = false;
   root.add(roxi);
   cache = { root, vitrines, roxi, roxiMat };
   return cache;
@@ -160,8 +198,8 @@ export function frame(r: Room, snap: Snap, dt: number): void {
   r.camera.lookAt(0, 0, -ROOM.roxiDepth);
   // Roxi, in the same space as the districts.
   const R = snap.roxi;
-  const breath = 1 + 0.0045 * Math.sin(t * 1.25);
-  const hWorld = R.h * unitsPerPx(r, ROOM.roxiDepth) * R.s * breath;
+  // Her breathing and body language come from the bent mesh, not from scaling the whole picture.
+  const hWorld = R.h * unitsPerPx(r, ROOM.roxiDepth) * R.s;
   screenToRoom(r, R.x + R.dx * r.w, R.floorY - (R.h * R.s) / 2, ROOM.roxiDepth, tmp);
   roxi.position.copy(tmp);
   roxi.scale.set(hWorld * ROXI_ASPECT, hWorld, 1);
@@ -169,6 +207,7 @@ export function frame(r: Room, snap: Snap, dt: number): void {
   roxiMat.uniforms.uMaterialize.value = Math.min(1, snap.entry * 1.3);
   roxiMat.uniforms.uAlpha.value = R.a;
   roxi.visible = R.a > 0.02;
+  if (roxi.visible) bendRoxi(roxi, t, snap, r.still);
 
   // The choreography, if a district is being chosen.
   const entered = r.c.phase === 'idle' ? [] : advance(r.c, t, PHOTO_ROXI);
