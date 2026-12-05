@@ -2,23 +2,27 @@
 import { Canvas, Group, ImageShader, Oval, RadialGradient, Shader, Vertices, useClock, useImage, vec } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { Image, View } from 'react-native';
-import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
+import { useDerivedValue, useFrameCallback, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { FX } from './effects';
 import { ROXI_ART } from '../nexus/art';
 import { INDICES, PHOTO, TEX, deform, poseAt, type Pose } from '../nexus/roxiPuppet';
+import { REST_BEHAVIOR, behave, mindOf, type Behavior, type Voice } from '../roxi/behavior';
 import { rgb01 } from '../design/tokens';
 
 /** Her definitive photograph's proportions (the same picture as the home: 646 × 2048). */
 export const ROXI_ASPECT = PHOTO.w / PHOTO.h;
 const GOLD = rgb01('#E7B45A');
+/** Her screen's voice states (0 resting, 1 listening, 2 thinking, 3 speaking) as the behaviour machine names them. */
+const VOICE: readonly Voice[] = ['none', 'listening', 'thinking', 'speaking'];
 
 /**
  * Roxi on her own screen (and at the start), exactly as she is on the home:
  * her definitive photograph, never a drawing of her (owner's direction: her
  * appearance stays the same; she moves). The photograph is bent by the same
- * mesh as on the home (nexus/roxiPuppet.ts), driven here by what she is doing:
- * resting she breathes; listening she tilts her head toward you; thinking she
- * looks aside; speaking her head moves with her real voice (`level`). `form`
+ * mesh as on the home (nexus/roxiPuppet.ts), driven by the same behaviour
+ * machine as the home (roxi/behavior.ts): resting she breathes; listening she
+ * turns to you, engaged; thinking she looks aside; speaking her head moves
+ * with her real voice (`level`). `form`
  * builds her from light on arrival. A soft projector glow under her feet
  * brightens as she speaks. `tilt` is accepted for older callers and ignored.
  */
@@ -39,15 +43,24 @@ export function RoxiHologram({ width, height, figureHeight, top, level, state, f
   const w0 = figure?.width() ?? PHOTO.w;
   const h0 = figure?.height() ?? PHOTO.h;
   const textures = useMemo(() => TEX.map((t) => ({ x: (t.x * w0) / PHOTO.w, y: (t.y * h0) / PHOTO.h })), [w0, h0]);
+  // One behaviour for Roxi everywhere: her voice state drives the same state machine as the home.
+  const behavior = useSharedValue<Behavior>({ ...REST_BEHAVIOR });
+  useFrameCallback((f) => {
+    const dt = Math.min(0.05, (f.timeSincePreviousFrame ?? 16) / 1000);
+    behavior.value = behave(behavior.value, {
+      t: clock.value / 1000, dt, target: 0, attending: false, examine: 0, news: false,
+      voice: VOICE[state.value] ?? 'none', emotion: 'warm', still: false,
+    });
+  });
   const vertices = useDerivedValue(() => {
     const t = clock.value / 1000;
     const s = state.value;
     const v = level.value;
-    const base = poseAt(t, { look: s === 2 ? -0.35 : 0, nodAt: -100, engage: s === 0 ? 0 : 1 }, false);
+    const base = poseAt(t, mindOf(behavior.value), false);
     const pose: Pose = {
       ...base,
       sway: base.sway * 0.6,
-      tilt: base.tilt + (s === 1 ? 0.55 : 0) + (s === 2 ? -0.2 : 0),
+      tilt: base.tilt + (s === 1 ? 0.55 : 0),
       // Speaking: the head follows the rhythm of her real voice, a little.
       nod: s === 3 ? Math.min(1, v * 1.6) * (0.5 + 0.5 * Math.sin(t * 7.5)) * 0.55 : base.nod,
       turn: base.turn + (s === 3 ? Math.sin(t * 1.3) * 0.25 : 0),

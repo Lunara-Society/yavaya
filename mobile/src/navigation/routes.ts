@@ -9,7 +9,7 @@ export type Route =
   | { name: 'profile'; yayId: string }
   | { name: 'search'; q?: string }
   | { name: 'map'; iso?: string }
-  | { name: 'roxi' }
+  | { name: 'roxi'; ask?: string }
   | { name: 'settings' }
   | { name: 'lab'; section?: string }
   | { name: 'web'; path: string };

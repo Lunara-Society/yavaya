@@ -1,9 +1,10 @@
-import { DISTRICTS } from '../districts/registry.ts';
+import { CIVILIZATIONS } from '../civilizations/registry.ts';
 
 /**
- * The sixteen portals of the Nexus home: the fifteen districts as the website
- * has them, plus Espacio Violeta (the website's own space at /violeta). Words
- * come from the district registry; nothing here is a count or a listing.
+ * The portals of the Nexus home: the fifteen civilizations of Omnis chapter II,
+ * in the owner's order (civilizations/registry.ts). YavayaGo is not a portal of
+ * its own; it lives inside Movilidad. Words come from the registry; nothing
+ * here is a count or a listing.
  */
 export type Portal = {
   id: string;
@@ -14,11 +15,6 @@ export type Portal = {
   open: { kind: 'district'; id: string } | { kind: 'web'; path: string };
 };
 
-const VIOLET = '#C59BFF';
-
-export const PORTALS: readonly Portal[] = [
-  ...DISTRICTS.map((d): Portal => ({ id: d.id, name: d.name.es, line: d.line.es, accent: d.accent, open: { kind: 'district', id: d.id } })),
-  { id: 'violeta', name: 'Espacio Violeta', line: 'Un lugar protegido para mujeres', accent: VIOLET, open: { kind: 'web', path: '/violeta' } },
-];
+export const PORTALS: readonly Portal[] = CIVILIZATIONS.map((c): Portal => ({ id: c.id, name: c.name, line: c.line, accent: c.accent, open: c.open }));
 
 export const portalById = (id: string): Portal | undefined => PORTALS.find((p) => p.id === id);

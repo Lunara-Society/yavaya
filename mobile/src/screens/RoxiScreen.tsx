@@ -47,7 +47,7 @@ const LINE_COLOR: Record<'roxi' | 'you' | 'note', string> = { roxi: color.text, 
 
 const STATUS: Record<string, string> = { idle: 'Lista para hablar', starting: 'Conectando…', live: 'En conversación', unsupported: 'Solo en la app instalada' };
 
-export function RoxiScreen({ tilt }: { tilt?: SharedValue<{ x: number; y: number }> }) {
+export function RoxiScreen({ tilt, ask }: { tilt?: SharedValue<{ x: number; y: number }>; ask?: string }) {
   const palette = usePalette();
   const nav = useNav();
   const auth = useAuth();
@@ -65,6 +65,14 @@ export function RoxiScreen({ tilt }: { tilt?: SharedValue<{ x: number; y: number
 
   const orbStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + roxi.level.value * ORB_GROW }] }));
   const live = roxi.phase === 'live';
+  // A question handed over by Roxi Core (Buscar → "Pregúntale a Roxi"): sent once her voice is live.
+  // Starting her voice is the member's own tap: it uses their plan, so it never starts by itself.
+  const [pendingAsk, setPendingAsk] = useState(ask?.trim() || null);
+  useEffect(() => {
+    if (!live || !pendingAsk) return;
+    roxi.say(pendingAsk);
+    setPendingAsk(null);
+  }, [live, pendingAsk, roxi]);
   // When her voice goes live the Guardian sends her its gold (Chapter 20).
   useEffect(() => {
     if (live) emitGuardian('transmit');
@@ -84,6 +92,7 @@ export function RoxiScreen({ tilt }: { tilt?: SharedValue<{ x: number; y: number
           <T variant="micro" color={palette.roxi}>Presencia</T>
           <T variant="title" accessibilityRole="header">Roxi</T>
           <T variant="caption" color={live ? palette.roxi : color.textSecondary} accessibilityLiveRegion="polite">{STATUS[roxi.phase]}</T>
+          {pendingAsk ? <T variant="caption" color={palette.roxi}>Tu pregunta: «{pendingAsk}». Toca para hablar y se la paso.</T> : null}
         </View>
       </View>
 

@@ -25,6 +25,11 @@ import { importance, measure, placeLabels, type LabelBox } from './labels';
 import { CALM_MIND, INDICES as ROXI_INDICES, PHOTO, TEX as ROXI_TEX, deform, poseAt, type Mind } from './roxiPuppet';
 import { onGuardian } from './guardianMotion';
 import type { Rect as ScreenRect } from '../navigation/Navigator';
+import { listenForVisits, useArrangement } from '../civilizations/useArrangement';
+import { emitCiv, type RoxiAct } from '../civilizations/events';
+import { REST_BEHAVIOR, behave, mindOf, type Act, type Behavior } from '../roxi/behavior';
+import { examineOf } from './world/living';
+import type { CivilizationId } from '../civilizations/registry';
 
 const N = PORTALS.length;
 const ACCENTS = PORTALS.map((p) => rgb01(p.accent));
@@ -137,13 +142,17 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const labelVis = useSharedValue<number[]>(PORTALS.map(() => 1));
   /** What moves Roxi (roxiPuppet.ts): where her attention is, how engaged she is, when she last nodded. */
   const mind = useSharedValue<Mind>({ ...CALM_MIND });
+  /** Her behaviour (roxi/behavior.ts): one state machine that turns what happens into how she moves. */
+  const behavior = useSharedValue<Behavior>({ ...REST_BEHAVIOR });
+  /** The world in front of her and since when (room clock), for her examination of it. */
+  const facing = useSharedValue({ idx: -1, at: 0 });
   // A success anywhere in the app (the same signal that makes the Guardian beat): she nods.
   useEffect(() => onGuardian((e) => {
     if (e !== 'confirm') return;
-    mind.modify((m) => {
+    behavior.modify((b) => {
       'worklet';
-      m.nodAt = world.value.t;
-      return m;
+      b.nodAt = world.value.t;
+      return b;
     });
   }), [mind, world]);
   const [focus, setFocus] = useState(memory.focus);
@@ -172,6 +181,8 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const studioArt = useImage(STUDIO_ART);
   const globe = useImage(GLOBE_MAP);
   const plates = usePlates();
+  const { arrangement, first: firstArrangement } = useArrangement(onScreen);
+  const activity = useSharedValue<number[]>(PORTALS.map(() => 0));
 
   useEffect(() => {
     stage.value = st;
@@ -242,9 +253,9 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       if (live.current) void aborted();
     };
   }, [startWorld, toast, onScreen]);
-  const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }, attention: Mind) => {
+  const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }, attention: Mind, touchedAt: number) => {
     snapRef.current = {
-      t, mode, focus, entry, bodies, mats, clear: st.clear, tilt: lean, mind: attention,
+      t, mode, focus, entry, bodies, mats, clear: st.clear, tilt: lean, mind: attention, touchedAt, activity: activity.value,
       roxi: { x: st.roxiX, floorY: st.floorY, h: st.roxiH, a: r.a, s: r.s, dx: r.dx },
     };
   }, [st]);
@@ -279,6 +290,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       w.openAt = w.t;
       return w;
     });
+    emitCiv({ type: 'open', id: PORTALS[i].id as CivilizationId, by: 'member' });
     onOpen(PORTALS[i], origin);
   }, [onOpen, world, originOf]);
 
@@ -295,9 +307,14 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     if (p === 'idle') setChoosing(false);
   }, [world]);
 
+  /** Her acts reach the event line, so the rest of the app can respond to what she does. */
+  const roxiActed = useCallback((act: RoxiAct, i: number) => {
+    emitCiv({ type: 'roxi', act, id: i >= 0 ? (PORTALS[i].id as CivilizationId) : null });
+  }, []);
   const arrived = useCallback((i: number) => {
     memory.focus = i;
     setFocus(i);
+    emitCiv({ type: 'focus', id: PORTALS[i].id as CivilizationId, by: 'member' });
     onFocus(PORTALS[i]);
     if (pending.current === i) {
       pending.current = -1;
@@ -370,20 +387,22 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     const focusX = w.focus >= 0 && w.mode === 0 ? w.bodies[w.focus * BODY + B.x] : st0.roxiX;
     const lookTo = Math.max(-1, Math.min(1, (focusX - st0.roxiX) / (st0.w * LOOK_SPAN)));
     const engaged = w.mode === 0 && (Math.abs(w.phaseVel) > ENGAGE_SPIN || w.t - w.lastTouch < ENGAGE_TOUCH_S) ? 1 : 0;
-    mind.modify((m) => {
-      'worklet';
-      m.look += (lookTo - m.look) * Math.min(1, dt * LOOK_EASE);
-      m.engage += (engaged - m.engage) * Math.min(1, dt * ENGAGE_EASE);
-      // A district arriving in her hand: she acknowledges it with a small nod.
-      if (w.news >= 0 && w.mode === 0) m.nodAt = w.t;
-      return m;
+    if (w.focus !== facing.value.idx) facing.value = { idx: w.focus, at: w.t };
+    const examine = w.mode === 0 && w.focus >= 0 && w.opening < 0 ? examineOf(w.t, facing.value.at, w.lastTouch) : 0;
+    const before = behavior.value;
+    const next = behave(before, {
+      t: w.t, dt, target: lookTo, attending: engaged === 1, examine,
+      news: w.news >= 0 && w.mode === 0, voice: 'none', emotion: 'calm', still,
     });
+    behavior.value = next;
+    mind.value = mindOf(next);
+    if (next.act !== before.act && ACT_EVENT[next.act]) runOnJS(roxiActed)(ACT_EVENT[next.act] as RoxiAct, w.focus);
     if (w.news >= 0) runOnJS(arrived)(w.news);
     if (glOn.value === 1) {
       const bodies = Array.from({ length: N * SNAP_BODY }, (_, k) => w.bodies[Math.floor(k / SNAP_BODY) * BODY + (k % SNAP_BODY)]);
       const mats = Array.from({ length: N * SNAP_MAT }, (_, k) => w.mats[Math.floor(k / SNAP_MAT) * MAT + SNAP_MATS[k % SNAP_MAT]]);
       const m = mind.value;
-      runOnJS(pushSnap)(w.t, w.mode, w.focus, w.entry, bodies, mats, recede.value, tilt.value, { look: m.look, nodAt: m.nodAt, engage: m.engage });
+      runOnJS(pushSnap)(w.t, w.mode, w.focus, w.entry, bodies, mats, recede.value, tilt.value, { look: m.look, nodAt: m.nodAt, engage: m.engage }, w.lastTouch);
     }
   });
 
@@ -391,6 +410,27 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     memory.phase = world.value.phase;
     memory.seen = true;
   }, [world]);
+
+  // Omnis II: emphasis follows this member's habits and the day's real activity; positions never move.
+  // The first arrangement (from this phone's own usage) may turn a fresh wheel to the most relevant place.
+  useEffect(() => {
+    listenForVisits();
+    if (!arrangement) return;
+    const scale = [...arrangement.scale];
+    activity.value = [...arrangement.activity];
+    const turn = firstArrangement && !memory.seen;
+    const lead = arrangement.lead;
+    world.modify((w) => {
+      'worklet';
+      w.scale = scale;
+      if (turn && w.lastTouch === 0 && w.dragging === 0 && w.focus !== lead) {
+        w.focus = lead;
+        w.snapping = 1;
+        w.phaseVel = 0;
+      }
+      return w;
+    });
+  }, [arrangement, firstArrangement, world, activity]);
 
   const tap = useCallback((i: number) => {
     if (Date.now() - lastDrag.current < K.tapAfterDragMs) return;
@@ -614,7 +654,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           />
         ) : null}
         {order.map((i) => (
-          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} width={st.w} vis={labelVis} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas' || choosing} onPress={tap} />
+          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} width={st.w} vis={labelVis} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas' || choosing} onPress={tap} today={arrangement?.activity[i] ?? 0} />
         ))}
       </View>
     </GestureDetector>
@@ -763,8 +803,10 @@ function Globe({ image, world, st, atlas, top }: { image: SkImage; world: Shared
 }
 
 /** A portal's touch target and its name, following the plate. */
-function Hit({ i, world, unit, width, vis, focused, hidden, onPress }: {
+function Hit({ i, world, unit, width, vis, focused, hidden, onPress, today }: {
   i: number; world: SharedValue<World>; unit: number; width: number; vis: SharedValue<number[]>; focused: boolean; hidden: boolean; onPress: (i: number) => void;
+  /** Real events today in this civilization (live feed, non-demo); 0 shows nothing. */
+  today: number;
 }) {
   const p = PORTALS[i];
   // Readability (owner's review, AX-D060): a name never runs past the screen's edge, and the names
@@ -787,14 +829,15 @@ function Hit({ i, world, unit, width, vis, focused, hidden, onPress }: {
         pointerEvents="none"
         accessible
         accessibilityRole="button"
-        accessibilityLabel={`${p.name}. ${p.line}`}
+        accessibilityLabel={today > 0 ? `${p.name}. ${p.line}. ${today} ${today === 1 ? 'novedad' : 'novedades'} hoy` : `${p.name}. ${p.line}`}
         accessibilityHint={p.open.kind === 'district' ? 'Abre el distrito' : 'Abre el espacio'}
         accessibilityActions={ACTIVATE}
         onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && onPress(i)}
       >
         <Animated.View style={[styles.labelWrap, label]} pointerEvents="none">
           <Text numberOfLines={2} style={[focused ? styles.labelFocus : styles.label, LABEL_SHADOW]}>{p.name}</Text>
-          {focused ? <Animated.Text entering={FadeIn.duration(LINE_IN_MS).delay(LINE_DELAY_MS)} numberOfLines={1} style={[styles.labelLine, LABEL_SHADOW]}>{p.line.toUpperCase()}</Animated.Text> : null}
+          {today > 0 && !focused ? <Text style={[styles.today, LABEL_SHADOW]}>● {today} hoy</Text> : null}
+          {focused ? <Animated.Text entering={FadeIn.duration(LINE_IN_MS).delay(LINE_DELAY_MS)} numberOfLines={1} style={[styles.labelLine, LABEL_SHADOW]}>{p.line.toUpperCase()}{today > 0 ? ` · ${today} HOY` : ''}</Animated.Text> : null}
         </Animated.View>
       </Animated.View>
   );
@@ -845,8 +888,8 @@ const HUD_SPIN = 18;
 const GLOBE_HIT = 1.2;
 /** Roxi's attention: how far to either side (share of the screen width) counts as fully left or right, and how fast it follows (per second). */
 const LOOK_SPAN = 0.42;
-const LOOK_EASE = 2.4;
-const ENGAGE_EASE = 3;
+/** Which of her acts are announced on the civilizations' event line. */
+const ACT_EVENT: Partial<Record<Act, RoxiAct>> = { examining: 'examine', acknowledging: 'acknowledge', anticipating: 'look' };
 /** She is engaged while a district swings toward her or for this long after a touch (seconds). */
 const ENGAGE_TOUCH_S = 2.5;
 const ENGAGE_SPIN = 0.05;
@@ -862,6 +905,7 @@ const styles = StyleSheet.create({
   hit: { position: 'absolute', left: 0, top: 0, width: NX.hitW, height: NX.hitH },
   labelWrap: { position: 'absolute', left: -12, right: -12, top: NX.hitH * HALF - 8, alignItems: 'center' },
   label: { fontFamily: 'Geist_500Medium', fontSize: 12, lineHeight: 14, color: '#FFFFFF', textAlign: 'center' },
+  today: { fontFamily: 'GeistMono_400Regular', fontSize: 9, lineHeight: 12, letterSpacing: 0.6, color: 'rgba(255,214,130,0.95)', textAlign: 'center' },
   labelFocus: { fontFamily: 'Geist_600SemiBold', fontSize: 18, lineHeight: 21, color: '#FFFFFF', textAlign: 'center' },
   labelLine: { position: 'absolute', top: 24, left: (NX.hitW + 24) / 2 - 120, width: 240, fontFamily: 'GeistMono_400Regular', fontSize: 9, lineHeight: 12, letterSpacing: 1.2, color: 'rgba(255,226,160,0.85)', textAlign: 'center' },
 });

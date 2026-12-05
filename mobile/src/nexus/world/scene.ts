@@ -15,7 +15,8 @@ import * as THREE from 'three';
 import { STAGES, advance, begin, choreo, cueOf, interrupt, progressOf, PHOTO_ROXI, type Phase } from '../choreo';
 import { body3, drive, type Body3, type V3 } from '../motion';
 import { PLATE, ROXI_ASPECT, ZONE } from '../gravity';
-import { CASE, ageTouch, makeVitrine, setStates, touch, type Vitrine } from './vitrine';
+import { CASE, ageTouch, live, makeVitrine, poke, setStates, touch, type Vitrine } from './vitrine';
+import { detailOf, examineOf } from './living';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 import { CALM_MIND, INDICES as ROXI_INDICES, PHOTO, TEX as ROXI_TEX, deform, poseAt } from '../roxiPuppet';
 
@@ -147,13 +148,16 @@ export type Room = {
   /** Reduced motion: the worlds stand still. */
   still: boolean;
   onPhase: (p: Phase, portal: number) => void;
+  /** The world in focus and when it came into focus (room clock), for Roxi's examination. */
+  focusIdx: number;
+  focusAt: number;
 };
 
 export function makeRoom(built: Built, camera: THREE.PerspectiveCamera, onPhase: Room['onPhase']): Room {
   return {
     built, camera, w: 1, h: 1, c: choreo(), body: null, baseScale: 1,
     recoil: built.vitrines.map(() => ({ off: new THREE.Vector3(), vel: new THREE.Vector3(), delay: -1, impulse: new THREE.Vector3() })),
-    lastT: 0, still: false, onPhase,
+    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0,
   };
 }
 
@@ -224,6 +228,10 @@ export function frame(r: Room, snap: Snap, dt: number): void {
   // Choreography distances are in metres of a 1.7 m Roxi; the room's units follow her drawn height.
   const clearR = (cue?.clearRadius ?? 0) * (hWorld / 1.7);
   tmp2.set(...a.palm);
+  if (snap.focus !== r.focusIdx) {
+    r.focusIdx = snap.focus;
+    r.focusAt = t;
+  }
 
   vitrines.forEach((v, i) => {
     const b = i * SNAP_BODY;
@@ -267,7 +275,12 @@ export function frame(r: Room, snap: Snap, dt: number): void {
     const open = chosen && r.c.phase === 'reconstruct' ? progressOf(r.c, t, PHOTO_ROXI) : snap.mats[m + 2];
     setStates(v, t, chosen ? 1 : snap.mats[m], snap.mats[m + 1], open);
     ageTouch(v, dt);
-    if (!r.still && v.root.visible && (alpha > 0.3 || chosen)) v.animate(t);
+    // Levels of detail and the living layer (Omnis II, world/living.ts).
+    const focused = i === snap.focus && snap.mode === 0;
+    const detail = detailOf(z, alpha, focused || chosen);
+    const examine = focused && !chosen ? examineOf(t, r.focusAt, snap.touchedAt ?? 0) : 0;
+    if (!r.still && v.root.visible && detail > 0) v.animate(t);
+    live(v, t, dt, snap.activity?.[i] ?? 0, examine, r.still);
   });
   r.lastT = t;
 }
@@ -300,6 +313,7 @@ export function touchAt(r: Room, x: number, y: number): number {
   if (!hit) return -1;
   const i = r.built.vitrines.findIndex((v) => v.glass === hit.object);
   const v = r.built.vitrines[i];
+  poke(v);
   touch(v, v.root.worldToLocal(hit.point.clone()));
   const here = v.root.position;
   r.built.vitrines.forEach((o, j) => {

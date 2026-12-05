@@ -16,6 +16,8 @@ import { radius, space } from '../design/tokens';
 import { usePalette } from '../design/palette';
 import { districtById, type District as DistrictInfo } from '../districts/registry';
 import { HoloPanel } from '../render/HoloPanel';
+import { civilizationById } from '../civilizations/registry';
+import { Row } from '../design/controls';
 import { useNav } from '../navigation/Navigator';
 import { ago, fetchFeed, hasFeed, type FeedItem } from '../business/feed';
 import { useAuth } from '../business/auth';
@@ -172,8 +174,15 @@ function DistrictFeed({ d, tilt }: { d: DistrictInfo; tilt: SharedValue<{ x: num
   }, [load, auth.status]);
 
   const photos = PHOTO_DISTRICTS.has(d.id);
+  // Places that live inside this civilization (YavayaGo inside Movilidad) stay one tap away.
+  const wings = (civilizationById(d.id)?.wings ?? []).map((w) => districtById(w)).filter((w): w is DistrictInfo => Boolean(w));
   return (
     <View style={{ gap: space[3] }}>
+      {wings.length ? (
+        <HoloPanel depth="panel" accent={d.accent} style={{ paddingHorizontal: space[4] }}>
+          {wings.map((w) => <Row key={w.id} icon={w.glyph} title={w.name.es} detail={w.line.es} onPress={() => nav.push({ name: 'district', id: w.id })} />)}
+        </HoloPanel>
+      ) : null}
       {d.id === 'mercadito' ? (
         <Field placeholder="Buscar en Mercadito" value={query} onChangeText={setQuery} returnKeyType="search" onSubmitEditing={() => void load(1, query.trim())} />
       ) : null}

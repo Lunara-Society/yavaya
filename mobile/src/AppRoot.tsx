@@ -140,7 +140,7 @@ function Synapse() {
       case 'profile': return <SampleProfile />;
       case 'search': return <Search q={route.q} />;
       case 'map': return <MapScreen iso={route.iso} />;
-      case 'roxi': return <RoxiScreen tilt={tilt} />;
+      case 'roxi': return <RoxiScreen tilt={tilt} ask={route.ask} />;
       case 'settings': return <Settings onReplayAwakening={() => setAwaken(true)} />;
       case 'lab': return <Lab section={route.section} tilt={tilt} />;
       case 'web': return <WebScreen path={route.path} />;

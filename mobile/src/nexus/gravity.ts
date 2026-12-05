@@ -258,6 +258,12 @@ export type World = {
   /** The portal that came into focus on the last step, or -1. */
   news: number;
   bodies: number[]; mats: number[]; poses: number[];
+  /**
+   * Per portal, how large it stands when it is not the one in focus (Omnis II,
+   * civilizations/arrange.ts): 1 for the places this member uses most, a little
+   * less for the rest. Positions never change; only emphasis does.
+   */
+  scale: number[];
 };
 
 export function makeWorld(n: number, st: Stage): World {
@@ -270,6 +276,7 @@ export function makeWorld(n: number, st: Stage): World {
     focus: -1, idle: 0, lastTouch: 0,
     mode: 0, opening: -1, openAt: 0, entry: 0, news: -1,
     bodies, mats: new Array(n * MAT).fill(0), poses: new Array(n * 6).fill(0),
+    scale: new Array(n).fill(1),
   };
 }
 
@@ -323,6 +330,8 @@ export function step(w: World, n: number, st: Stage, dt0: number, still: boolean
     } else if (w.opening >= 0) {
       pose[4] *= 0.3;
     }
+    // Emphasis: the places used most stand full size; the one in focus always does.
+    if (w.mode === 0 && i !== swarmFocus && i !== w.opening) pose[3] *= w.scale[i] ?? 1;
     for (let k = 0; k < 6; k++) w.poses[i * 6 + k] = pose[k];
   }
   if (w.mode === 0) {

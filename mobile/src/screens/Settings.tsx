@@ -1,5 +1,6 @@
 import * as Updates from 'expo-updates';
 import Constants from 'expo-constants';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Screen } from './Screen';
 import { Chip, Row, Toggle } from '../design/controls';
@@ -12,11 +13,24 @@ import { useNav } from '../navigation/Navigator';
 import { KEYS, writeJson } from '../core/store';
 import { cue } from '../motion/cues';
 import { AccountPanel } from './Account';
+import { setUsageOn, usageOn } from '../civilizations/usage';
+import { forgetSearches } from '../roxi/core/memory';
 
 /** Sound, vibration and the look are the person's choice; nothing is mandatory. */
 export function Settings({ onReplayAwakening }: { onReplayAwakening: () => void }) {
   const { prefs, setPrefs, flags } = useConfig();
   const nav = useNav();
+  // Roxi Core's memory on this phone (Omnis IV): the places used most and the last searches.
+  // It never leaves the device; turning it off erases it.
+  const [remember, setRemember] = useState(true);
+  useEffect(() => {
+    void (async () => setRemember(await usageOn()))();
+  }, []);
+  const toggleRemember = (on: boolean) => {
+    setRemember(on);
+    void setUsageOn(on);
+    if (!on) void forgetSearches();
+  };
   return (
     <Screen overline="Ajustes" title="Tu Yavaya">
       <AccountPanel />
@@ -31,6 +45,8 @@ export function Settings({ onReplayAwakening }: { onReplayAwakening: () => void 
         ) : null}
         <Toggle label="Vibración" icon="haptic" value={prefs.haptics} onChange={(haptics) => setPrefs({ haptics })} />
         <Toggle label="Vista clásica (el sitio web de siempre)" icon="lab" value={prefs.look === 'classic'} onChange={(on) => setPrefs({ look: on ? 'classic' : 'aether' })} />
+        <Toggle label="Recordar mis preferencias (solo en este teléfono)" icon="roxi" value={remember} onChange={toggleRemember} />
+        <T variant="caption" tone="tertiary" style={{ paddingBottom: space[2] }}>Los distritos que más usas pasan al frente y Buscar recuerda tus últimas búsquedas. Nada sale de tu teléfono; al apagarlo se borra.</T>
       </HoloPanel>
       <HoloPanel depth="panel" style={{ paddingHorizontal: space[4] }}>
         <Row icon="roxi" title="Ver el despertar otra vez" onPress={() => { void writeJson(KEYS.awakened, { done: false }); onReplayAwakening(); }} />

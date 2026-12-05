@@ -18,6 +18,10 @@ export type Snap = {
   tilt: { x: number; y: number };
   /** Roxi's attention, eased on the UI thread: drives her body language in 3D as in 2D (nexus/roxiPuppet.ts). */
   mind: { look: number; nodAt: number; engage: number };
+  /** Per portal: real events today (live feed); 0 when none. */
+  activity: number[];
+  /** When the member last touched the home, on the room clock (seconds). */
+  touchedAt: number;
 };
 export const SNAP_BODY = 5;
 export const SNAP_MAT = 4;

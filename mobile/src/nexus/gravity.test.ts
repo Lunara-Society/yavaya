@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- test fixtures: a 390 x 844 phone and its safe areas */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BODY, M, MAT, PHYS, ZONE, frontOf, keepClear, makeWorld, phaseFor, pickAt, poseOf, separate, slotOf, snapPhase, spring, stageOf, step, zonesOf } from './gravity.ts';
+import { B, BODY, M, MAT, PHYS, ZONE, frontOf, keepClear, makeWorld, phaseFor, pickAt, poseOf, separate, slotOf, snapPhase, spring, stageOf, step, zonesOf } from './gravity.ts';
 import { PORTALS } from './portals.ts';
 
 const N = PORTALS.length;
@@ -12,8 +12,8 @@ const run = (seconds: number, w = makeWorld(N, st)) => {
   return { w, focused };
 };
 
-test('sixteen portals: fifteen districts and Espacio Violeta, unique ids', () => {
-  assert.equal(N, 16);
+test('fifteen portals: the fifteen civilizations of Omnis II, unique ids', () => {
+  assert.equal(N, 15);
   assert.equal(new Set(PORTALS.map((p) => p.id)).size, N);
 });
 
@@ -155,4 +155,22 @@ test('keepClear moves a plate out sideways, toward the side it is on', () => {
   const poses = [zones[0] - 2, zones[1], 0.5, 1, 1, 0];
   keepClear(poses, 1, st.unit, -1, zones);
   assert.ok(poses[0] < zones[0] - zones[2]);
+});
+
+test('emphasis: a receding place stands smaller than a front one, and the one in focus is always full size', () => {
+  const w = makeWorld(N, st);
+  w.entry = 1;
+  w.scale = PORTALS.map((_, i) => (i % 2 ? 0.8 : 1));
+  Array.from({ length: 240 }).forEach(() => step(w, N, st, 1 / 60, false));
+  const focus = w.focus;
+  const sizeOf = (i: number) => w.bodies[i * BODY + B.s];
+  const plain = makeWorld(N, st);
+  plain.entry = 1;
+  Array.from({ length: 240 }).forEach(() => step(plain, N, st, 1 / 60, false));
+  PORTALS.forEach((_, i) => {
+    if (i === focus) return;
+    const ratio = sizeOf(i) / plain.bodies[i * BODY + B.s];
+    assert.ok(Math.abs(ratio - w.scale[i]) < 0.05, `portal ${i}: ${ratio.toFixed(3)}`);
+  });
+  assert.ok(Math.abs(sizeOf(focus) - plain.bodies[focus * BODY + B.s]) < 1e-6 || focus < 0);
 });

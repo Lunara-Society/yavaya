@@ -131,6 +131,14 @@ export type Mind = {
   nodAt: number;
   /** How engaged she is (a district is coming to her or was just touched), eased 0..1. */
   engage: number;
+  /** Where her body is turned, -1..1; lags her gaze (roxi/behavior.ts). Defaults to `look`. */
+  body?: number;
+  /** Head lowered over a world she is examining, 0..1. */
+  hold?: number;
+  /** Share of her idle weight shift kept (emotion: less when focused), 0..1. Defaults to 1. */
+  sway?: number;
+  /** A little warmth toward the member: a slight tilt and lean, 0..~0.15. */
+  warmth?: number;
 };
 export const CALM_MIND: Mind = { look: 0, nodAt: -100, engage: 0 };
 
@@ -143,15 +151,19 @@ export function poseAt(t: number, mind: Mind, still: boolean): Pose {
   'worklet';
   const breath = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * BREATH_HZ);
   if (still) return { breath: breath * 0.5, sway: 0, lean: 0, tilt: 0, turn: 0, nod: 0 };
-  const idleSway = Math.sin(t * Math.PI * 2 * SWAY_HZ) * (1 - mind.engage * 0.6);
+  const keep = mind.sway ?? 1;
+  const warmth = mind.warmth ?? 0;
+  const idleSway = Math.sin(t * Math.PI * 2 * SWAY_HZ) * (1 - mind.engage * 0.6) * keep;
   const since = t - mind.nodAt;
-  const nod = since >= 0 && since < NOD_S ? Math.sin((since / NOD_S) * Math.PI) : 0;
+  const pulse = since >= 0 && since < NOD_S ? Math.sin((since / NOD_S) * Math.PI) : 0;
   return {
     breath,
     sway: idleSway * 0.8 + mind.look * 0.35,
-    lean: mind.look * mind.engage * 0.6,
-    tilt: mind.look * 0.7 + Math.sin(t * 0.37) * 0.15,
+    // The body follows the gaze a beat later (roxi/behavior.ts), and leans in a little with warmth.
+    lean: (mind.body ?? mind.look) * mind.engage * 0.6 + warmth * 0.5,
+    tilt: mind.look * 0.7 + Math.sin(t * 0.37) * 0.15 * keep + warmth,
     turn: mind.look * (0.4 + mind.engage * 0.6),
-    nod,
+    // A nod, or her head lowered over a world she is examining.
+    nod: Math.max(pulse, (mind.hold ?? 0) * 0.35),
   };
 }

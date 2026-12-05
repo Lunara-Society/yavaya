@@ -221,32 +221,80 @@ const hogar: Build = (k) => {
   k.box(0.04, 0.003, 0.12, '#cfc3ad', [0, 0.006, 0.17]);
 };
 
-/** Movilidad: a road with a bus that comes and goes, a stop, a traffic light that changes. */
+/**
+ * Movilidad: an intelligent transport network (Omnis II). A ring road where a
+ * moto and a van make their rounds (YavayaGo, which lives inside Movilidad),
+ * an avenue across it where the bus runs and waits at the light, a stop with
+ * its screen, and pulses of light travelling the ring like routes being
+ * planned.
+ */
 const movilidad: Build = (k) => {
-  k.box(0.6, 0.006, 0.44, '#5a7a5a', [0, 0, 0]);
-  k.box(0.6, 0.004, 0.14, '#2b2b30', [0, 0.006, 0]);
-  Array.from({ length: 6 }).forEach((_, i) => k.box(0.05, 0.002, 0.006, '#f5f5f5', [-0.25 + i * 0.1, 0.0105, 0], undefined, true));
-  k.box(0.12, 0.004, 0.05, '#9a9a9a', [0.05, 0.006, -0.11]);
-  k.box(0.1, 0.08, 0.004, '#4fd4f0', [0.05, 0.01, -0.13], undefined, true);
-  k.box(0.1, 0.006, 0.05, '#2a3a44', [0.05, 0.09, -0.11]);
-  k.cyl(0.004, 0.004, 0.16, '#222', [-0.15, 0.006, -0.09], 5);
-  k.box(0.022, 0.06, 0.02, '#1a1a1a', [-0.15, 0.13, -0.09]);
-  const red = k.part([-0.15, 0.175, -0.079], (p) => p.ball(0.008, '#ff3b30', [0, 0, 0], 0, true));
-  const green = k.part([-0.15, 0.145, -0.079], (p) => p.ball(0.008, '#34e07a', [0, 0, 0], 0, true));
-  const bus = k.part([0, 0.01, 0.03], (p) => {
-    p.box(0.18, 0.06, 0.05, '#4fd4f0', [0, 0.008, 0]);
-    p.box(0.16, 0.02, 0.052, '#dff8ff', [0, 0.035, 0], undefined, true);
-    [-0.06, 0.06].forEach((x) => [-0.026, 0.026].forEach((z) => p.cyl(0.012, 0.012, 0.006, '#111', [x, 0.004, z], 8, [Math.PI / 2, 0, 0])));
+  k.box(0.74, 0.006, 0.58, '#4f6b55', [0, 0, 0]);
+  // The ring road, with its lane marks.
+  k.add(new THREE.TorusGeometry(0.27, 0.035, 3, 48), '#2b2b30', [0, 0.004, 0], [Math.PI / 2, 0, 0], [1, 1, 0.12]);
+  Array.from({ length: 22 }).forEach((_, i) => {
+    const a = (i / 22) * TAU;
+    k.box(0.016, 0.002, 0.004, '#f5d76e', [Math.cos(a) * 0.27, 0.009, Math.sin(a) * 0.27], [0, -a, 0], true);
   });
+  // The avenue across the ring, and its centre line.
+  k.box(0.74, 0.005, 0.1, '#26262b', [0, 0.006, 0.0]);
+  Array.from({ length: 7 }).forEach((_, i) => k.box(0.045, 0.002, 0.005, '#f5f5f5', [-0.3 + i * 0.1, 0.0105, 0], undefined, true));
+  // The stop, with its screen, north of the avenue at the centre.
+  k.box(0.12, 0.004, 0.045, '#9a9a9a', [0.0, 0.006, -0.078]);
+  k.box(0.1, 0.07, 0.004, '#4fd4f0', [0.0, 0.01, -0.098], undefined, true);
+  k.box(0.11, 0.006, 0.05, '#2a3a44', [0.0, 0.082, -0.08]);
+  // The light at the west crossing.
+  k.cyl(0.004, 0.004, 0.15, '#222', [-0.2, 0.006, -0.07], 5);
+  k.box(0.022, 0.055, 0.02, '#1a1a1a', [-0.2, 0.12, -0.07]);
+  const red = k.part([-0.2, 0.135, -0.059], (p) => p.ball(0.008, '#ff3b30', [0, 0, 0], 0, true));
+  const green = k.part([-0.2, 0.108, -0.059], (p) => p.ball(0.008, '#34e07a', [0, 0, 0], 0, true));
+  // The bus on the avenue: it runs, stops at the light while it is red, then goes on.
+  const bus = k.part([0, 0.01, 0.024], (p) => {
+    p.box(0.15, 0.05, 0.042, '#4fd4f0', [0, 0.008, 0]);
+    p.box(0.13, 0.016, 0.044, '#dff8ff', [0, 0.03, 0], undefined, true);
+    [-0.05, 0.05].forEach((x) => [-0.022, 0.022].forEach((z) => p.cyl(0.01, 0.01, 0.006, '#111', [x, 0.004, z], 8, [Math.PI / 2, 0, 0])));
+  });
+  // YavayaGo's van and moto on the ring, going opposite ways.
+  const van = k.part([0, 0.008, 0], (p) => {
+    p.box(0.06, 0.035, 0.034, '#f5f0e6', [0, 0, 0]);
+    p.box(0.018, 0.022, 0.032, '#ff8c4a', [0.03, 0.008, 0]);
+    [-0.019, 0.019].forEach((x) => [-0.018, 0.018].forEach((z) => p.cyl(0.008, 0.008, 0.005, '#1a1a1a', [x, -0.004, z], 8, [Math.PI / 2, 0, 0])));
+    p.ball(0.004, '#fff2b0', [0.04, 0.016, 0.01], 0, true);
+  });
+  const moto = k.part([0, 0.008, 0], (p) => {
+    p.box(0.036, 0.011, 0.009, '#ff8c4a', [0, 0.011, 0]);
+    p.box(0.011, 0.018, 0.011, '#f2f2f2', [-0.006, 0.022, 0]);
+    [-0.014, 0.014].forEach((x) => p.cyl(0.008, 0.008, 0.004, '#1a1a1a', [x, 0.004, 0], 8, [Math.PI / 2, 0, 0]));
+  });
+  const around = (g: THREE.Group, speed: number, phase: number, r: number) => (t: number) => {
+    const a = t * speed + phase;
+    g.position.set(Math.cos(a) * r, 0.008, Math.sin(a) * r);
+    g.rotation.y = -a - (Math.PI / 2) * Math.sign(speed);
+  };
+  k.animate(around(van, 0.42, 0, 0.256));
+  k.animate(around(moto, -0.66, 2, 0.286));
+  // Route pulses: points of light running the ring, like journeys being planned.
+  const pulses = Array.from({ length: 4 }, (_, i) => ({ g: k.part([0, 0.03, 0], (p) => p.ball(0.007, '#7fe8ff', [0, 0, 0], 0, true)), phase: (i / 4) * TAU }));
+  k.animate((t) => pulses.forEach(({ g, phase }) => {
+    const a = t * 0.9 + phase;
+    g.position.set(Math.cos(a) * 0.27, 0.03 + Math.sin(t * 3 + phase) * 0.006, Math.sin(a) * 0.27);
+  }));
+  // The light changes every few seconds; the bus waits before the crossing while it is red, then goes on.
+  const run = { x: -0.42, last: Number.NaN };
   k.animate((t) => {
-    const cyc = (t * 0.12) % 1;
-    bus.position.x = -0.42 + cyc * 0.84;
-    const go = Math.sin(t * 0.9) > 0;
+    const go = Math.sin(t * 0.7) > 0;
     red.visible = !go;
     green.visible = go;
+    const dt = Number.isFinite(run.last) ? Math.min(0.1, Math.max(0, t - run.last)) : 0;
+    run.last = t;
+    const waiting = !go && run.x > -0.36 && run.x < -0.33;
+    if (!waiting) run.x += dt * 0.085;
+    if (run.x > 0.42) run.x = -0.42;
+    bus.position.x = run.x;
   });
-  piece.tree(k, [0.24, 0.006, -0.16]);
-  piece.tree(k, [-0.25, 0.006, 0.16]);
+  piece.palm(k, [0.3, 0.006, -0.2], 0.8);
+  piece.tree(k, [-0.31, 0.006, 0.2]);
+  piece.tree(k, [0.32, 0.006, 0.19], 0.8);
 };
 
 /** Salud y Bienestar: a clinic with its cross, a heartbeat line, plants. */
@@ -325,6 +373,35 @@ const campo: Build = (k) => {
   k.animate((t) => { blades.rotation.z = t * 1.4; });
   k.box(0.07, 0.05, 0.05, '#b4573f', [0.22, 0.006, 0.2]);
   k.cone(0.055, 0.04, '#6b3a22', [0.22, 0.056, 0.2], 4, [0, Math.PI / 4, 0]);
+  // A tractor working the edge of the field, back and forth (Omnis II: a farm ecosystem, not a picture).
+  const tractor = k.part([0, 0.006, 0.24], (p) => {
+    p.box(0.045, 0.022, 0.026, '#3fa34a', [0, 0.016, 0]);
+    p.box(0.018, 0.022, 0.024, '#dfe8d0', [-0.008, 0.036, 0], undefined, true);
+    p.cyl(0.014, 0.014, 0.008, '#1a1a1a', [-0.015, 0.014, 0.016], 10, [Math.PI / 2, 0, 0]);
+    p.cyl(0.014, 0.014, 0.008, '#1a1a1a', [-0.015, 0.014, -0.016], 10, [Math.PI / 2, 0, 0]);
+    p.cyl(0.008, 0.008, 0.006, '#1a1a1a', [0.017, 0.008, 0.015], 8, [Math.PI / 2, 0, 0]);
+    p.cyl(0.008, 0.008, 0.006, '#1a1a1a', [0.017, 0.008, -0.015], 8, [Math.PI / 2, 0, 0]);
+  });
+  k.animate((t) => {
+    const u = Math.sin(t * 0.35);
+    tractor.position.x = -0.04 + u * 0.13;
+    tractor.rotation.y = Math.cos(t * 0.35) >= 0 ? 0 : Math.PI;
+  });
+  // Cattle grazing by the barn: heads dip now and then.
+  [[0.3, 0.06, 0.6], [0.29, -0.03, -0.9]].forEach(([x, z, rot], i) => {
+    const cow = k.part([x, 0.006, z], (p) => {
+      p.box(0.034, 0.018, 0.016, '#f2ece2', [0, 0.02, 0]);
+      p.box(0.01, 0.006, 0.017, '#2a2622', [0.004, 0.026, 0]);
+      [[-0.012, -0.006], [-0.012, 0.006], [0.012, -0.006], [0.012, 0.006]].forEach(([lx, lz]) => p.box(0.004, 0.012, 0.004, '#2a2622', [lx, 0.006, lz]));
+    });
+    cow.rotation.y = rot;
+    const head = k.part([x + Math.cos(rot) * 0.022, 0.03, z - Math.sin(rot) * 0.022], (p) => p.box(0.012, 0.011, 0.011, '#e8e0d4', [0, 0, 0]));
+    head.rotation.y = rot;
+    k.animate((t) => {
+      head.position.y = 0.03 - Math.max(0, Math.sin(t * 0.5 + i * 2)) * 0.014;
+      cow.rotation.y = rot + Math.sin(t * 0.2 + i) * 0.1;
+    });
+  });
 };
 
 /** Barrio: a street of colourful colonial houses, a lamp lighting up, a tree. */

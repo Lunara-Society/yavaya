@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDiorama } from './dioramas';
+import { LIVING, beaconHeight, hopScale } from './living';
 
 const GLASS_VERT = /* glsl */ `
 varying vec3 vLocal;
@@ -79,6 +80,12 @@ export type Vitrine = {
   world: THREE.Group;
   animate: (t: number) => void;
   edges: THREE.LineSegments;
+  /** A thin column of light over the case when the civilization had real events today. */
+  beacon: THREE.Mesh;
+  /** Seconds since the world was last tapped (large when at rest). */
+  hopAge: number;
+  /** How far the miniature has turned while Roxi examines it, radians. */
+  spin: number;
 };
 
 /** Case size in its own units: radius 1, glass height 0.74, plinth 0.16. */
@@ -122,7 +129,38 @@ export function makeVitrine(id: string, accent: string, gold: string): Vitrine {
   const edges = new THREE.LineSegments(new THREE.EdgesGeometry(wall), new THREE.LineBasicMaterial({ color: gold, transparent: true, opacity: 0.85, toneMapped: false }));
   edges.position.copy(glass.position);
   root.add(edges);
-  return { root, glass, uniforms, world: d.group, animate: d.animate, edges };
+  const beacon = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.012, 1, 8, 1, true),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(accent).lerp(new THREE.Color(gold), 0.5), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
+  );
+  beacon.visible = false;
+  root.add(beacon);
+  return { root, glass, uniforms, world: d.group, animate: d.animate, edges, beacon, hopAge: 99, spin: 0 };
+}
+
+/**
+ * The living layer of one case (world/living.ts): the activity column for
+ * today's real events, the slow turn while Roxi examines it (0..1), and the
+ * hop after a tap. `still` (reduced motion) keeps the column but no movement.
+ */
+export function live(v: Vitrine, t: number, dt: number, events: number, examine: number, still: boolean): void {
+  const h = beaconHeight(events);
+  v.beacon.visible = h > 0 && v.world.visible;
+  if (v.beacon.visible) {
+    v.beacon.scale.set(1, h, 1);
+    v.beacon.position.y = CASE.plinth + CASE.h + h / 2;
+    (v.beacon.material as THREE.MeshBasicMaterial).opacity = still ? 0.45 : 0.32 + 0.18 * Math.sin(t * 2.2);
+  }
+  if (still) return;
+  v.spin += dt * examine * LIVING.examineTurn * Math.PI * 2;
+  v.world.rotation.y = v.spin;
+  v.hopAge += dt;
+  v.world.scale.setScalar(CASE.worldScale * hopScale(v.hopAge));
+}
+
+/** A finger landed on this world: it hops once. */
+export function poke(v: Vitrine): void {
+  v.hopAge = 0;
 }
 
 /** Set the material states from the gravity engine's numbers. */
