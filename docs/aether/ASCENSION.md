@@ -116,6 +116,10 @@ This release adds the atmosphere and light around them; no paid AI was added.
 
 The owner asked to remove the squares and rectangles and the dripping particles (AX-D066). Gone: the product boxes and floor plan projected on the floor, the Atlas floor's grid lines, the faint tiles below the floor, and the photonic threads (the dashes that ran down to Roxi's feet). The gold rings, the 3D motes and the small 2D lights stay.
 
+## 0.10.2: glass miniatures
+
+Chosen by the owner from a screen recording (AX-D067). The world cases are dark obsidian glass with a very fine champagne edge, no gold or orange outlines, and a warm pool of light inside. Every world has soft shadows under what stands on its ground and warm light from above, baked into the models (no per-frame cost). Servicios is now a real workshop; Negocios and Aprender gained a street and a schoolyard. The 2D fallback pictures of the worlds are unchanged.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

@@ -20,21 +20,107 @@ export const SOLID = new THREE.MeshLambertMaterial({ vertexColors: true, flatSha
 /** Things that give light: windows, lamps, screens, candles. */
 export const GLOW = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 
+/**
+ * The miniature look (AX-D067), baked into the models so it costs the phone nothing per frame:
+ * - contact shade: each thing standing on the ground darkens toward its foot (ambient occlusion);
+ * - warm light from above: faces turned up take a warm tint, faces turned down fall into shadow;
+ * - a soft shadow on the ground under each standing thing, leaning away from the key light.
+ */
+export const LOOK = {
+  /** How dark a thing is at its foot, and how high the darkening reaches (model metres). */
+  aoFloor: 0.84,
+  aoReach: 0.03,
+  /** Things flatter than this (floors, slabs) get no foot shading. */
+  flat: 0.012,
+  warmTop: [1.1, 1.04, 0.95] as const,
+  under: 0.78,
+  /** Which faces count as turned up or down (normal y). */
+  facing: 0.5,
+  shadow: {
+    /** Only things whose foot is this close to the ground cast a ground shadow. */
+    lowest: -0.002,
+    highest: 0.03,
+    /** Things wider than this (slabs, domes) cast none. */
+    widest: 0.36,
+    /** The shadow is this much larger than the footprint, plus a margin, just above the ground. */
+    grow: 1.5,
+    pad: 0.02,
+    lift: 0.0015,
+    /** How far it leans away from the key light, per metre of height. */
+    lean: 0.35,
+    darkness: 0.42,
+  },
+} as const;
+/** The key light's direction across the ground (world/scene.ts puts it up, left and in front). */
+const AWAY_FROM_KEY: readonly [number, number] = [0.45, -0.89];
+
+const SHADE_VERT = /* glsl */ `
+varying vec2 vUv;
+void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const SHADE_FRAG = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  float r = length(vUv - 0.5) * 2.0;
+  gl_FragColor = vec4(0.0, 0.0, 0.0, (1.0 - smoothstep(0.25, 1.0, r)) * ${LOOK.shadow.darkness.toFixed(2)});
+}`;
+/** Soft ground shadows: one merged mesh per world (and per moving part that stands on the ground). */
+export const SHADE = new THREE.ShaderMaterial({
+  vertexShader: SHADE_VERT, fragmentShader: SHADE_FRAG,
+  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+});
+
+const smooth = (a: number, b: number, x: number): number => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+
+/** A soft shadow under a standing thing, or null if it does not stand on the ground. */
+function shadowFor(g: THREE.BufferGeometry): THREE.BufferGeometry | null {
+  g.computeBoundingBox();
+  const bb = g.boundingBox;
+  if (!bb) return null;
+  const S = LOOK.shadow;
+  const height = bb.max.y - bb.min.y;
+  const w = bb.max.x - bb.min.x;
+  const d = bb.max.z - bb.min.z;
+  if (bb.min.y < S.lowest || bb.min.y > S.highest || height < LOOK.flat || Math.max(w, d) > S.widest) return null;
+  const lean = height * S.lean;
+  const quad = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  quad.scale(w * S.grow + S.pad, 1, d * S.grow + S.pad);
+  quad.translate((bb.min.x + bb.max.x) / 2 + AWAY_FROM_KEY[0] * lean, bb.min.y + S.lift, (bb.min.z + bb.max.z) / 2 + AWAY_FROM_KEY[1] * lean);
+  return quad;
+}
+
 const ZERO: P3 = [0, 0, 0];
 const scratch = new THREE.Matrix4();
 const q = new THREE.Quaternion();
 const e = new THREE.Euler();
 const c = new THREE.Color();
 
-function prepare(src: THREE.BufferGeometry, color: THREE.ColorRepresentation, at: P3, rot: P3, scale: P3): THREE.BufferGeometry {
+function prepare(src: THREE.BufferGeometry, color: THREE.ColorRepresentation, at: P3, rot: P3, scale: P3, lit: boolean): THREE.BufferGeometry {
   const g = src.index ? src.toNonIndexed() : src;
   g.deleteAttribute('uv');
   scratch.compose(new THREE.Vector3(...at), q.setFromEuler(e.set(...rot)), new THREE.Vector3(...scale));
   g.applyMatrix4(scratch);
   c.set(color);
-  const n = g.getAttribute('position').count;
+  const pos = g.getAttribute('position');
+  const nor = g.getAttribute('normal');
+  const n = pos.count;
+  g.computeBoundingBox();
+  const foot = g.boundingBox?.min.y ?? 0;
+  const tall = (g.boundingBox?.max.y ?? 0) - foot >= LOOK.flat;
   const colors = new Float32Array(n * 3);
-  Array.from({ length: n }).forEach((_, i) => colors.set([c.r, c.g, c.b], i * 3));
+  Array.from({ length: n }).forEach((_, i) => {
+    if (lit) {
+      colors.set([c.r, c.g, c.b], i * 3);
+      return;
+    }
+    const ao = tall ? LOOK.aoFloor + (1 - LOOK.aoFloor) * smooth(0, LOOK.aoReach, pos.getY(i) - foot) : 1;
+    const ny = nor ? nor.getY(i) : 0;
+    const warm = ny > LOOK.facing ? LOOK.warmTop : [1, 1, 1];
+    const shade = ny < -LOOK.facing ? LOOK.under : 1;
+    colors.set([c.r * ao * shade * warm[0], c.g * ao * shade * warm[1], c.b * ao * shade * warm[2]], i * 3);
+  });
   g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   return g;
 }
@@ -44,9 +130,13 @@ export class Kit {
   readonly anims: Anim[] = [];
   private solid: THREE.BufferGeometry[] = [];
   private glow: THREE.BufferGeometry[] = [];
+  private shade: THREE.BufferGeometry[] = [];
 
   add(geo: THREE.BufferGeometry, color: THREE.ColorRepresentation, at: P3, rot: P3 = ZERO, scale: P3 = [1, 1, 1], lit = false): this {
-    (lit ? this.glow : this.solid).push(prepare(geo, color, at, rot, scale));
+    const g = prepare(geo, color, at, rot, scale, lit);
+    (lit ? this.glow : this.solid).push(g);
+    const under = lit ? null : shadowFor(g);
+    if (under) this.shade.push(under);
     return this;
   }
 
@@ -87,15 +177,22 @@ export class Kit {
     const meshes = [
       [this.solid, SOLID],
       [this.glow, GLOW],
+      [this.shade, SHADE],
     ] as const;
     meshes.forEach(([list, mat]) => {
       if (list.length === 0) return;
       const merged = mergeGeometries([...list], false);
-      if (merged) this.group.add(new THREE.Mesh(merged, mat));
+      if (merged) {
+        const mesh = new THREE.Mesh(merged, mat);
+        // Ground shadows draw after the solid worlds and before the glass (renderOrder 2).
+        if (mat === SHADE) mesh.renderOrder = 1;
+        this.group.add(mesh);
+      }
       list.forEach((g) => g.dispose());
     });
     this.solid = [];
     this.glow = [];
+    this.shade = [];
     return this.group;
   }
 }

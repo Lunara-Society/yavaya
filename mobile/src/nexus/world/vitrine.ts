@@ -43,7 +43,6 @@ varying vec3 vViewDir;
 float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 
 void main() {
-  float fres = pow(1.0 - abs(dot(normalize(vNormalW), normalize(vViewDir))), 2.2);
   // Circuitry: a fine grid of traces on the panes, lit by activity.
   vec2 g = abs(fract(vec2(atan(vLocal.z, vLocal.x) * 3.0, vLocal.y * 9.0)) - 0.5);
   float trace = smoothstep(0.47, 0.5, max(g.x, g.y));
@@ -58,7 +57,6 @@ void main() {
   // Materialise: the glass condenses out of noise.
   float n = hash(floor(vLocal * 40.0));
   if (n > uMaterialize * 1.15) discard;
-  vec3 col = mix(uGold, uAccent, 0.55) * (0.25 + fres * 1.6) * (0.55 + uActive * 0.6);
   // Ultra-thin optical obsidian (Ascension 02): physically shaped light, not decoration.
   // A sharp Schlick edge (thin glass shows light only at its edges), reflections of an analytic
   // studio (a soft top light and two long light bars), the key light's highlight, and a faint
@@ -74,13 +72,39 @@ void main() {
   vec3 L = normalize(vec3(-2.0, 6.0, 4.0));
   float spec = pow(max(dot(N, normalize(L + V)), 0.0), 120.0) * 1.4;
   vec3 film = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + (1.0 - ndv) * 1.3 + uTime * 0.015));
-  col = (env * thin + spec * vec3(1.0, 0.96, 0.88)) * (0.55 + uActive * 0.6);
-  col += film * thin * 0.18 * (0.4 + uActive);
-  col += mix(vec3(0.62, 0.64, 0.70), uAccent, 0.25) * fres * 0.16;
-  col += mix(uAccent, vec3(1.0), 0.5) * ripple * 1.2;
-  float alpha = clamp(0.015 + thin * 0.3 + (top * 0.1 + bars * 0.2) * thin + spec * 0.5 + ripple * 0.8, 0.0, 1.0);
-  alpha *= (1.0 - uOpen) * smoothstep(0.0, 0.2, uMaterialize);
-  gl_FragColor = vec4(col, alpha);
+  // Smoky obsidian (the owner, 5 Dec 2026: glass, not a wire cage): a faint dark body that
+  // deepens toward the grazing edges, so the case reads as a solid block of dark glass with the
+  // miniature clear inside. Output is premultiplied: the body darkens what is behind it, the
+  // reflections add light on top.
+  float body = 0.04 + 0.28 * thin;
+  vec3 light = (env * thin + spec * vec3(1.0, 0.96, 0.88)) * (0.55 + uActive * 0.6);
+  light += film * thin * 0.12 * (0.4 + uActive);
+  light += mix(uAccent, vec3(1.0), 0.5) * ripple * 1.2;
+  vec3 obsidian = vec3(0.022, 0.02, 0.024);
+  float fade = (1.0 - uOpen) * smoothstep(0.0, 0.2, uMaterialize);
+  // Reflections only where thin glass shows them: the edges, the studio lights, the key highlight.
+  float shine = clamp(0.015 + thin * 0.3 + (top * 0.1 + bars * 0.2) * thin + spec * 0.5 + ripple * 0.8, 0.0, 1.0);
+  float alpha = clamp(body + spec * 0.3 + ripple * 0.5, 0.0, 1.0) * fade;
+  gl_FragColor = vec4((obsidian * body + light * shine) * fade, alpha);
+}`;
+
+/** The fine edge: champagne, a whisper on cases at the back, a fine line on the one in front. */
+const EDGE_CHAMPAGNE = '#efe2c4';
+const EDGE = { rest: 0.03, front: 0.42, sharpness: 4 } as const;
+/** The warm light inside every case. */
+const WARM_POOL = '#ffcf8a';
+
+const POOL_VERT = /* glsl */ `
+varying vec3 vLocal;
+void main() { vLocal = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const POOL_FRAG = /* glsl */ `
+uniform vec3 uBase;
+uniform vec3 uWarm;
+varying vec3 vLocal;
+void main() {
+  float r = length(vLocal.xz);
+  // The floor is unlit, so it carries the brightness the room's lights gave it before, plus the pool.
+  gl_FragColor = vec4(uBase * (1.8 + 0.6 * (1.0 - r)) + uWarm * exp(-r * r * 3.2) * 0.28, 1.0);
 }`;
 
 export type Vitrine = {
@@ -122,7 +146,11 @@ export function makeVitrine(id: string, accent: string, gold: string): Vitrine {
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(CASE.r * 1.04, CASE.r * 1.1, CASE.plinth, 6), plinthMat);
   plinth.position.y = CASE.plinth / 2;
   root.add(plinth);
-  const ground = new THREE.Mesh(new THREE.CylinderGeometry(CASE.r * 0.98, CASE.r * 0.98, 0.012, 6), new THREE.MeshLambertMaterial({ color: new THREE.Color(accent).multiplyScalar(0.18) }));
+  // The case floor, with a soft warm pool of light in the middle, as if lit from inside (AX-D067).
+  const ground = new THREE.Mesh(new THREE.CylinderGeometry(CASE.r * 0.98, CASE.r * 0.98, 0.012, 6), new THREE.ShaderMaterial({
+    uniforms: { uBase: { value: new THREE.Color(accent).multiplyScalar(0.18) }, uWarm: { value: new THREE.Color(WARM_POOL) } },
+    vertexShader: POOL_VERT, fragmentShader: POOL_FRAG,
+  }));
   ground.position.y = CASE.plinth + 0.006;
   root.add(ground);
 
@@ -136,12 +164,13 @@ export function makeVitrine(id: string, accent: string, gold: string): Vitrine {
   const glassGeo = mergeGeometries([wall.toNonIndexed(), lidGeo.toNonIndexed()], false) ?? wall;
   const glass = new THREE.Mesh(glassGeo, new THREE.ShaderMaterial({
     uniforms, vertexShader: GLASS_VERT, fragmentShader: GLASS_FRAG,
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: true,
   }));
   glass.position.y = CASE.plinth + CASE.h / 2;
   glass.renderOrder = 2;
   root.add(glass);
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(wall), new THREE.LineBasicMaterial({ color: gold, transparent: true, opacity: 0.85, toneMapped: false }));
+  // A very fine champagne line where the panes meet (not gold: the owner found the gold outlines heavy).
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(wall), new THREE.LineBasicMaterial({ color: EDGE_CHAMPAGNE, transparent: true, opacity: 0.3, toneMapped: false }));
   edges.position.copy(glass.position);
   root.add(edges);
   const beacon = new THREE.Mesh(
@@ -185,8 +214,8 @@ export function setStates(v: Vitrine, t: number, active: number, materialize: nu
   v.uniforms.uMaterialize.value = materialize;
   v.uniforms.uOpen.value = open;
   const edge = v.edges.material as THREE.LineBasicMaterial;
-  // Gold edges only on the case in front of her; the others keep a faint line (selective gold, AX-D060).
-  edge.opacity = (0.08 + active * active * 0.8) * Math.min(1, materialize * 1.4) * (1 - open);
+  // A fine line on the case in front of her; the others keep only a whisper of an edge (AX-D067).
+  edge.opacity = (EDGE.rest + active ** EDGE.sharpness * EDGE.front) * Math.min(1, materialize * 1.4) * (1 - open);
   v.world.visible = materialize > 0.05;
 }
 

@@ -10,7 +10,7 @@
  * vitrine scales it to fit its glass.
  */
 import * as THREE from 'three';
-import { Kit, piece, type P3 } from './kit';
+import { Kit, piece, type P3 } from './kit.ts';
 
 type Build = (k: Kit) => void;
 const TAU = Math.PI * 2;
@@ -95,30 +95,75 @@ const yavayago: Build = (k) => {
   k.animate(drive(moto, -0.7, 2, 0.285));
 };
 
-/** Servicios: a workshop where gears turn and a wrench keeps working. */
+/** Servicios: a neighbourhood workshop: the van back from a job, a mechanic at its wheel, sparks at the bench, the roll-up door, the shop's gears turning on its sign. */
 const services: Build = (k) => {
-  k.box(0.5, 0.006, 0.4, '#3a4250', [0, 0, 0]);
-  k.box(0.22, 0.14, 0.14, '#5d6f88', [-0.1, 0.006, -0.08]);
-  k.box(0.24, 0.02, 0.16, '#2c3440', [-0.1, 0.146, -0.08]);
-  k.box(0.1, 0.07, 0.003, '#bfe0ff', [-0.1, 0.04, -0.009], undefined, true);
-  k.box(0.12, 0.06, 0.06, '#c0392b', [0.14, 0.006, 0.1]);
+  // The yard: concrete, two painted bay lines, a stack of tyres, cones.
+  k.box(0.64, 0.006, 0.5, '#4b5059', [0, 0, 0]);
+  [-0.02, 0.28].forEach((x) => k.box(0.006, 0.0015, 0.2, '#f2c33c', [x, 0.006, 0.12]));
+  [0, 1, 2].forEach((i) => k.cyl(0.022, 0.022, 0.013, '#1c1e22', [0.21, 0.006 + i * 0.013, -0.02], 10));
+  [[0.31, 0.02], [0.27, 0.22]].forEach(([x, z]) => {
+    k.cone(0.015, 0.042, '#ff7a1a', [x, 0.006, z], 8);
+    k.cyl(0.0105, 0.012, 0.006, '#f5f5f5', [x, 0.024, z], 8);
+  });
+  // The workshop: walls, a flat roof with its air unit, the dark bay, a lit office window, a ladder.
+  k.box(0.34, 0.15, 0.17, '#d9cfbe', [-0.08, 0.006, -0.13]);
+  k.box(0.36, 0.014, 0.19, '#4f5864', [-0.08, 0.156, -0.13]);
+  k.box(0.07, 0.03, 0.05, '#9aa3ad', [0.02, 0.17, -0.15]);
+  k.cyl(0.012, 0.012, 0.03, '#7d8690', [-0.18, 0.17, -0.17], 8);
+  k.box(0.13, 0.1, 0.004, '#15181d', [-0.13, 0.006, -0.043]);
+  k.box(0.05, 0.012, 0.003, '#fff1c8', [-0.13, 0.09, -0.041], undefined, true);
+  k.box(0.07, 0.045, 0.003, '#ffe2a8', [0.03, 0.06, -0.043], undefined, true);
+  k.box(0.022, 0.08, 0.003, '#3a4250', [0.03, 0.006, -0.043]);
+  [-0.012, 0.012].forEach((dz) => k.box(0.005, 0.14, 0.005, '#c8ccd2', [0.1, 0.006, -0.1 + dz], [0, 0, -0.2]));
+  Array.from({ length: 5 }).forEach((_, i) => k.box(0.004, 0.004, 0.028, '#c8ccd2', [0.1 + i * 0.006, 0.02 + i * 0.026, -0.1]));
+  // The roll-up door, rolling slowly up and down from its top.
+  const door = k.part([-0.13, 0.106, -0.04], (p) => p.box(0.13, 0.1, 0.004, '#9aa6b4', [0, -0.1, 0]));
+  k.animate((t) => { door.scale.y = 0.45 + (Math.sin(t * 0.3) * 0.5 + 0.5) * 0.4; });
+  // The sign over the bay: a dark panel with two gears turning together.
+  k.box(0.17, 0.034, 0.006, '#22262d', [-0.07, 0.112, -0.042]);
   const gearAt = (r: number, teeth: number, color: string) => (p: Kit) => {
-    p.cyl(r, r, 0.02, color, [0, -0.01, 0], 16, [Math.PI / 2, 0, 0]);
+    p.cyl(r, r, 0.008, color, [0, -0.004, 0], 14, [Math.PI / 2, 0, 0]);
     Array.from({ length: teeth }).forEach((_, i) => {
       const a = (i / teeth) * TAU;
-      p.box(0.016, 0.022, 0.022, color, [Math.cos(a) * r, Math.sin(a) * r - 0.011, 0], [0, 0, a]);
+      p.box(0.008, 0.01, 0.009, color, [Math.cos(a) * r, Math.sin(a) * r - 0.005, 0], [0, 0, a]);
     });
-    p.cyl(r * 0.3, r * 0.3, 0.024, '#2a2f38', [0, -0.012, 0], 8, [Math.PI / 2, 0, 0]);
   };
-  const g1 = k.part([0.12, 0.17, -0.08], gearAt(0.065, 10, '#6fb2ff'));
-  const g2 = k.part([0.205, 0.235, -0.08], gearAt(0.042, 7, '#e8c87a'));
-  k.animate((t) => { g1.rotation.z = t * 0.9; g2.rotation.z = -t * 0.9 * (0.065 / 0.042) + 0.2; });
-  const wrench = k.part([0.0, 0.07, 0.12], (p) => {
-    p.box(0.1, 0.012, 0.016, '#c8ccd2', [0.04, 0, 0]);
-    p.cyl(0.018, 0.018, 0.012, '#c8ccd2', [0.095, -0.006, 0], 8, [Math.PI / 2, 0, 0]);
+  const g1 = k.part([-0.1, 0.129, -0.036], gearAt(0.013, 8, '#6fb2ff'));
+  const g2 = k.part([-0.077, 0.129, -0.036], gearAt(0.009, 6, '#e8c87a'));
+  k.animate((t) => { g1.rotation.z = t * 0.9; g2.rotation.z = -t * 0.9 * (0.013 / 0.009) + 0.3; });
+  // The service van, parked in its bay: white with a blue stripe, a ladder on the roof, a beacon.
+  const vx = 0.13;
+  const vz = 0.11;
+  k.box(0.16, 0.06, 0.085, '#f2f4f7', [vx, 0.024, vz]);
+  k.box(0.162, 0.012, 0.087, '#2f6fd0', [vx, 0.046, vz]);
+  k.box(0.05, 0.04, 0.083, '#f2f4f7', [vx + 0.1, 0.024, vz]);
+  k.box(0.004, 0.026, 0.07, '#2a3a4a', [vx + 0.126, 0.046, vz], [0, 0, 0.35]);
+  k.box(0.03, 0.022, 0.003, '#2a3a4a', [vx + 0.1, 0.04, vz + 0.042]);
+  [[-0.05, -0.046], [-0.05, 0.046], [0.1, -0.046], [0.1, 0.046]].forEach(([dx, dz]) => k.cyl(0.018, 0.018, 0.012, '#15171a', [vx + dx, 0.012, vz + dz], 10, [Math.PI / 2, 0, 0]));
+  [-0.025, 0.025].forEach((dz) => k.box(0.13, 0.004, 0.005, '#c8ccd2', [vx - 0.01, 0.086, vz + dz]));
+  Array.from({ length: 5 }).forEach((_, i) => k.box(0.004, 0.004, 0.05, '#c8ccd2', [vx - 0.065 + i * 0.027, 0.086, vz]));
+  const beacon = k.part([vx + 0.1, 0.066, vz], (p) => p.ball(0.008, '#ffb12e', [0, 0, 0], 0, true));
+  k.animate((t) => { beacon.scale.setScalar(Math.sin(t * 6) > 0.2 ? 1.25 : 0.7); });
+  // The mechanic at the van's wheel, wrench turning in his hand.
+  piece.person(k, [vx - 0.02, 0.006, vz + 0.08], '#2f5fa8');
+  const wrench = k.part([vx - 0.02, 0.05, vz + 0.064], (p) => {
+    p.box(0.04, 0.005, 0.007, '#c8ccd2', [0.02, 0, 0]);
+    p.cyl(0.007, 0.007, 0.005, '#c8ccd2', [0.04, -0.0025, 0], 8, [Math.PI / 2, 0, 0]);
   });
-  k.animate((t) => { wrench.rotation.y = Math.sin(t * 1.6) * 0.9; });
-  piece.person(k, [-0.04, 0.006, 0.1], '#2f5fa8');
+  k.animate((t) => { wrench.rotation.z = Math.sin(t * 3.2) * 0.7; });
+  // The bench: a vise, a worker, sparks flying where the grinder touches the metal.
+  k.box(0.12, 0.045, 0.05, '#7a5a3a', [-0.2, 0.006, 0.09]);
+  k.box(0.02, 0.016, 0.02, '#555c66', [-0.17, 0.051, 0.09]);
+  piece.person(k, [-0.2, 0.006, 0.04], '#c0392b');
+  const sparks = k.part([-0.17, 0.07, 0.1], (p) => ring(6, 0.012, 0).forEach((at, i) => p.ball(0.0025, i % 2 ? '#ffd27a' : '#fff1c8', [at[0] * (1 + i * 0.4), at[1] + i * 0.003, at[2] * (1 + i * 0.4)], 0, true)));
+  k.animate((t) => { const on = Math.sin(t * 2.1) > -0.2; sparks.visible = on; sparks.rotation.y = t * 7; sparks.scale.setScalar(on ? 0.8 + Math.abs(Math.sin(t * 23)) * 0.6 : 1); });
+  // The red tool chest with its drawers, a lamp post, a tree.
+  k.box(0.07, 0.07, 0.045, '#c0392b', [-0.3, 0.006, 0.1]);
+  [0.02, 0.038, 0.056].forEach((y) => k.box(0.06, 0.003, 0.002, '#7a1f17', [-0.3, 0.006 + y, 0.1235]));
+  piece.lamp(k, [0.3, 0.006, -0.17]);
+  piece.tree(k, [-0.3, 0.006, -0.06], 1.1);
+  // A customer walking along the front of the shop to the office and back.
+  walker(k, '#e86fa6', (u) => [-0.03 + (1 - Math.abs(u * 2 - 1)) * 0.18, 0], 0.05, 0.3);
 };
 
 /** Trabajo: office towers whose windows light up, and a crane slowly turning. */
@@ -366,6 +411,16 @@ const aprender: Build = (k) => {
   const letters = k.part([0.16, 0.16, 0.08], (p) => ring(5, 0.06).forEach((at, i) => p.box(0.012, 0.016, 0.003, ['#ff7584', '#5aa0f2', '#f2c33c', '#7ac943', '#ffffff'][i], at, undefined, true)));
   k.animate((t) => { letters.rotation.y = t * 0.6; letters.position.y = 0.16 + Math.sin(t * 1.2) * 0.02; });
   piece.tree(k, [0.22, 0.006, -0.16], 1.1);
+  // The schoolyard (AX-D067): a path to the door, a flag in the wind, a bench, two pupils walking to class.
+  k.box(0.05, 0.0015, 0.2, '#d8c9a8', [-0.08, 0.006, 0.09]);
+  k.cyl(0.004, 0.005, 0.2, '#c8ccd2', [-0.25, 0.006, -0.02], 6);
+  const flag = k.part([-0.25, 0.19, -0.02], (p) => p.box(0.05, 0.03, 0.003, '#f2c33c', [0.025, -0.03, 0]));
+  k.animate((t) => { flag.rotation.y = Math.sin(t * 1.7) * 0.35; flag.scale.x = 0.9 + Math.sin(t * 3.1) * 0.1; });
+  k.box(0.07, 0.01, 0.025, '#8a6a46', [0.0, 0.026, 0.16]);
+  [-0.03, 0.03].forEach((dx) => k.box(0.006, 0.02, 0.02, '#5a4a3a', [dx, 0.006, 0.16]));
+  piece.tree(k, [-0.24, 0.006, 0.15], 0.9, '#4c9a52');
+  walker(k, '#5aa0f2', (u) => [-0.08 + Math.sin(u * TAU) * 0.012, 0.18 - (1 - Math.abs(u * 2 - 1)) * 0.17], 0.07, 0);
+  walker(k, '#ff7584', (u) => [-0.06 + Math.sin(u * TAU) * 0.012, 0.18 - (1 - Math.abs(u * 2 - 1)) * 0.17], 0.07, 0.12);
 };
 
 /** Negocios: a storefront with columns and a growing signpost of bars. */
@@ -381,6 +436,26 @@ const negocios: Build = (k) => {
   k.animate((t) => bars.forEach((b, i) => { b.scale.y = 0.3 + (Math.sin(t * 0.8 + i * 0.7) * 0.5 + 0.5) * (0.3 + i * 0.25); }));
   piece.person(k, [-0.12, 0.006, 0.12], '#2a3a50');
   piece.person(k, [-0.07, 0.006, 0.14], '#a9bdd3');
+  // The street in front (AX-D067): a striped awning, lit shop windows, a cafe table, a planter, a courier.
+  k.box(0.56, 0.0015, 0.05, '#3c434d', [0, 0.006, 0.2]);
+  Array.from({ length: 6 }).forEach((_, i) => k.box(0.05, 0.004, 0.06, i % 2 ? '#f5f0e0' : '#1f6f8b', [-0.125 + i * 0.05, 0.118, 0.045], [0.35, 0, 0]));
+  [-0.08, 0.08].forEach((x) => k.box(0.05, 0.04, 0.003, '#ffe2a8', [x, 0.05, -0.117], undefined, true));
+  k.cyl(0.022, 0.022, 0.004, '#eef2f6', [-0.2, 0.04, 0.13], 10);
+  k.cyl(0.004, 0.004, 0.034, '#2a2622', [-0.2, 0.006, 0.13], 5);
+  piece.person(k, [-0.24, 0.006, 0.13], '#e8c87a');
+  piece.person(k, [-0.16, 0.006, 0.13], '#7f9cbf');
+  k.box(0.06, 0.03, 0.03, '#6b4a33', [0.23, 0.006, -0.02]);
+  [-0.015, 0.015].forEach((dx) => piece.tree(k, [0.23 + dx, 0.036, -0.02], 0.5, '#4c9a52'));
+  const courier = k.part([0, 0.006, 0], (p) => {
+    piece.person(p, [0, 0, 0], '#ff7a1a');
+    p.box(0.02, 0.016, 0.016, '#c9a36b', [0, 0.04, 0.014]);
+  });
+  k.animate((t) => {
+    const u = (t * 0.06) % 1;
+    const x = -0.26 + (1 - Math.abs(u * 2 - 1)) * 0.52;
+    courier.position.set(x, 0.006 + Math.abs(Math.sin(t * 9)) * 0.004, 0.2);
+    courier.rotation.y = u < 0.5 ? Math.PI / 2 : -Math.PI / 2;
+  });
 };
 
 /** Campo: crop rows swaying in the wind, a windmill turning, a volcano on the horizon. */
