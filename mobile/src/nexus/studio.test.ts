@@ -13,12 +13,19 @@ test('every district and Espacio Violeta has a state and a floor', () => {
   });
 });
 
-test('the floor follows the district: products, routes, a plan, a network, calm', () => {
-  assert.equal(studioNow(0, at('mercadito'), 0, false).floor, floorId('grid'));
+test('the floor follows the district: rings, routes, a network, calm', () => {
+  assert.equal(studioNow(0, at('mercadito'), 0, false).floor, floorId('rings'));
   assert.equal(studioNow(0, at('movilidad'), 0, false).floor, floorId('routes'));
-  assert.equal(studioNow(0, at('hogar'), 0, false).floor, floorId('plan'));
+  assert.equal(studioNow(0, at('hogar'), 0, false).floor, floorId('rings'));
   assert.equal(studioNow(0, at('community'), 0, false).floor, floorId('network'));
   assert.equal(studioNow(0, at('violeta'), 0, false).state, stateId('relaxation'));
+});
+
+test('no district projects squares or rectangles on the floor (the owner, 5 Dec 2026)', () => {
+  PORTALS.forEach((p) => {
+    assert.notEqual(floorOfDistrict(p.id), 'grid', p.id);
+    assert.notEqual(floorOfDistrict(p.id), 'plan', p.id);
+  });
 });
 
 test('Atlas is geographic with a map on the floor; Directo is quiet, with no projection', () => {

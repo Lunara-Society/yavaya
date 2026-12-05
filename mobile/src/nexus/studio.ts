@@ -24,7 +24,11 @@ export const STATES = ['resting', 'discovery', 'commerce', 'communication', 'geo
 export type StudioState = (typeof STATES)[number];
 const S = Object.fromEntries(STATES.map((s, i) => [s, i])) as Record<StudioState, number>;
 
-/** What the floor projects. */
+/**
+ * What the floor projects. The numbers are fixed (the stage shader reads them), so 'grid' (product
+ * boxes) and 'plan' (a floor plan) keep their places but are retired: the owner asked on 5 Dec 2026
+ * to remove the squares and rectangles from the floor, and no district uses them any more.
+ */
 export const FLOORS = ['none', 'rings', 'grid', 'routes', 'plan', 'network', 'map', 'calm'] as const;
 export type FloorKind = (typeof FLOORS)[number];
 const F = Object.fromEntries(FLOORS.map((f, i) => [f, i])) as Record<FloorKind, number>;
@@ -52,8 +56,8 @@ const STATE_OF_KIND: Readonly<Record<string, StudioState>> = {
 const CALM = new Set(['sanctuary', 'salud', 'violeta']);
 
 const FLOOR_OF_DISTRICT: Readonly<Record<string, FloorKind>> = {
-  mercadito: 'grid', campo: 'grid', negocios: 'grid', yavayago: 'grid', work: 'grid', services: 'grid',
-  movilidad: 'routes', hogar: 'plan',
+  mercadito: 'rings', campo: 'rings', negocios: 'rings', yavayago: 'rings', work: 'rings', services: 'rings',
+  movilidad: 'routes', hogar: 'rings',
   community: 'network', barrio: 'network', diaspora: 'network', aprender: 'network', animals: 'network',
   sanctuary: 'calm', salud: 'calm', violeta: 'calm',
 };

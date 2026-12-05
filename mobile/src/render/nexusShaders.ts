@@ -59,18 +59,7 @@ bool is(float k) { return abs(floorKind - k) < 0.5; }
 // The floor as a temporary projection surface (Omnis 04). q: the floor ellipse as a unit disc.
 float projection(float2 q, float px) {
   float v = 0.0;
-  if (is(2.0)) {
-    // Commerce: a field of product cells, a few lit with their specification lines, and a slow scan.
-    float2 g = q * float2(5.0, 3.2);
-    float2 c = fract(g) - 0.5;
-    float2 id = floor(g);
-    float d = max(abs(c.x), abs(c.y));
-    float box = glowLine((d - 0.40) * px * 0.25, 1.1);
-    float lit = step(0.72, hash(id + floor(time * 0.25)));
-    float spec = lit * glowLine((c.y + 0.12) * px * 0.3, 0.9) * step(abs(c.x), 0.26) + lit * glowLine((c.y - 0.05) * px * 0.3, 0.9) * step(abs(c.x + 0.08), 0.18);
-    float scan = glowLine((q.x - (fract(time * 0.12) * 2.4 - 1.2)) * px * 0.4, 6.0);
-    v = box * (0.35 + lit * 0.65) + spec * 0.8 + scan * box * 0.8;
-  } else if (is(3.0)) {
+  if (is(3.0)) {
     // Mobility: routes across the city with light travelling along them.
     for (int k = 0; k < 3; k++) {
       float fk = float(k);
@@ -79,16 +68,6 @@ float projection(float2 q, float px) {
       float run = smoothstep(0.82, 1.0, fract(q.x * 1.5 - time * (0.35 + fk * 0.1) + fk * 0.33));
       v += line * (0.45 + run * 1.6);
     }
-  } else if (is(4.0)) {
-    // Homes: an architectural floor plan, walls with door gaps, drawn in thin light.
-    float2 g = q * float2(3.0, 2.0) + 0.5;
-    float2 c = fract(g);
-    float2 id = floor(g);
-    float wallX = glowLine(min(c.x, 1.0 - c.x) * px * 0.32, 0.9) * step(0.35, hash(id + 2.0));
-    float wallY = glowLine(min(c.y, 1.0 - c.y) * px * 0.32, 0.9) * step(0.3, hash(id + 5.0));
-    float door = step(abs(c.y - 0.5), 0.14) + step(abs(c.x - 0.5), 0.14);
-    float ticks = glowLine(min(c.x, 1.0 - c.x) * px * 0.32, 0.6) * step(0.92, fract(c.y * 10.0));
-    v = (wallX + wallY) * (1.0 - clamp(door, 0.0, 1.0) * 0.85) + ticks * 0.4;
   } else if (is(5.0)) {
     // Communities: people as nodes, joined by photonic threads, with light passing between them.
     float2 g = q * float2(4.0, 2.6);
@@ -108,12 +87,11 @@ float projection(float2 q, float px) {
       }
     }
   } else if (is(6.0)) {
-    // Atlas: a dot-matrix map with its meridians.
+    // Atlas: a dot-matrix map (its meridian grid was removed with the floor's squares).
     float2 g = q * float2(14.0, 8.0);
     float2 c = fract(g) - 0.5;
     float land = step(0.46, noise(floor(g) * 0.35 + float2(3.0, 1.0)));
     v = land * glowLine(length(c) * px * 0.06, 1.3) * 0.9;
-    v += glowLine(abs(fract(q.x * 3.0) - 0.5) * px * 0.25, 0.7) * 0.25 + glowLine(abs(fract(q.y * 2.0) - 0.5) * px * 0.25, 0.7) * 0.25;
   } else if (is(7.0)) {
     // Rest and care: slow waves, like breath on still water.
     float r = length(q);
@@ -180,13 +158,6 @@ half4 main(float2 fc) {
   }
   col += GOLD_HI * exp(-rr * rr * 18.0) * 0.55 * onFloor * max(0.25, floorAmt) * (1.0 - projecting * 0.6);
   col += tint * exp(-rr * 2.2) * 0.10 * onFloor * light;
-  float below = fc.y - (floorAt.y - size.x * 0.25);
-  if (below > 0.0) {
-    float depth = 60.0 / (below + 6.0);
-    float gx = abs(fract((fc.x - size.x * 0.5) * depth * 0.02) - 0.5);
-    float gz = abs(fract(depth * 1.5 - time * 0.05) - 0.5);
-    col += tint * (smoothstep(0.48, 0.5, gx) + smoothstep(0.47, 0.5, gz)) * smoothstep(0.0, 120.0, below) * 0.05 * recede * floorAmt;
-  }
   // Dust in the light: one mote per cell, drifting up, twinkling.
   float2 cell = floor(fc / 34.0);
   float h = hash(cell);

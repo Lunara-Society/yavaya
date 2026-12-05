@@ -112,6 +112,10 @@ This release adds the atmosphere and light around them; no paid AI was added.
 2. `react-native-wgpu` only if real frame times show WebGL2 is the limit.
 3. Measure the room's frame times on the Samsung (owed since AX-D029) and tune the governor's tiers to them.
 
+## 0.10.1: less on the floor
+
+The owner asked to remove the squares and rectangles and the dripping particles (AX-D066). Gone: the product boxes and floor plan projected on the floor, the Atlas floor's grid lines, the faint tiles below the floor, and the photonic threads (the dashes that ran down to Roxi's feet). The gold rings, the 3D motes and the small 2D lights stay.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

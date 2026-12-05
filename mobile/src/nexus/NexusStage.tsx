@@ -572,34 +572,6 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       motes: studio.value.motes,
     };
   });
-  // Photonic threads (Omnis 03): each district joined to the next around the ring, and the one in front
-  // of Roxi joined to the floor under her, with light travelling along them. Nexus only.
-  const threads = useDerivedValue(() => {
-    const w = world.value;
-    const path = Skia.PathBuilder.Make();
-    if (w.mode !== 0) return path.build();
-    const s0 = stage.value;
-    for (let i = 0; i < N; i += 1) {
-      const j = (i + 1) % N;
-      const a = i * BODY;
-      const c = j * BODY;
-      if (w.bodies[a + B.a] < THREAD_MIN_A || w.bodies[c + B.a] < THREAD_MIN_A) continue;
-      const mx = (w.bodies[a + B.x] + w.bodies[c + B.x]) * HALF;
-      const my = (w.bodies[a + B.y] + w.bodies[c + B.y]) * HALF;
-      const dx = mx - s0.cx;
-      const dy = my - s0.cy;
-      const len = Math.max(1, Math.hypot(dx, dy));
-      path.moveTo(w.bodies[a + B.x], w.bodies[a + B.y]);
-      path.quadTo(mx + (dx / len) * THREAD_BOW, my + (dy / len) * THREAD_BOW, w.bodies[c + B.x], w.bodies[c + B.y]);
-    }
-    if (w.focus >= 0) {
-      const f = w.focus * BODY;
-      path.moveTo(w.bodies[f + B.x], w.bodies[f + B.y]);
-      path.quadTo(w.bodies[f + B.x], s0.floorY, s0.roxiX, s0.floorY);
-    }
-    return path.build();
-  });
-  const threadPhase = useDerivedValue(() => -world.value.t * THREAD_SPEED);
   // The targeting frame (Omnis, high technology with restraint): four corner brackets lock onto the district
   // in front of Roxi as it arrives, with a fine orbit turning around it. Nexus only, gone with the focus.
   const hud = useDerivedValue(() => {
@@ -644,10 +616,6 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
               {studioArt ? <ImageShader image={studioArt} fit="cover" rect={{ x: 0, y: 0, width: st.w, height: st.h }} /> : <ColorShader color="black" />}
             </Shader>
           </Fill>
-          <Path path={threads} style="stroke" strokeWidth={1} color="rgba(250,214,140,0.13)" />
-          <Path path={threads} style="stroke" strokeWidth={1.5} strokeCap="round" color="rgba(255,236,196,0.6)">
-            <DashPathEffect intervals={THREAD_DASH} phase={threadPhase} />
-          </Path>
           {flat ? PORTALS.map((p, i) => <Plate key={`b-${p.id}`} i={i} layer="back" world={world} image={plates[i]} unit={st.unit} width={st.w} />) : null}
           {roxi ? <Roxi image={roxi} world={world} st={st} recede={recede} mind={mind} still={still} mirror /> : null}
           {roxi && flat ? <Roxi image={roxi} world={world} st={st} recede={recede} mind={mind} still={still} /> : null}
@@ -888,11 +856,6 @@ const STUDIO_EASE = 1.6;
 const FLOOR_SWAP = 2.2;
 const FLOOR_NONE = floorId('none');
 const INACTIVE = stateId('inactivity');
-/** Photonic threads: how far a thread bows away from the ring's centre, its visibility floor, and the speed of the light travelling along it. */
-const THREAD_BOW = 18;
-const THREAD_MIN_A = 0.35;
-const THREAD_SPEED = 26;
-const THREAD_DASH = [3, 26];
 /** Atmosphere on the plates behind Roxi: depth (cos of the ring angle) where it starts, and how thick it gets. */
 const DEPTH_FOG_FROM = 0.2;
 const DEPTH_FOG_SPAN = 1.2;
