@@ -106,3 +106,15 @@ test('memory on the phone keeps the newest searches, without repeats, at most si
   assert.equal(list[0], 'maiz');
   assert.equal(list.filter((q) => q.toLowerCase() === 'moto').length, 1);
 });
+
+test('perception: she is told where the member was and, with consent, their last searches; nothing else', async () => {
+  const { contextLine } = await import('./perception.ts');
+  assert.equal(contextLine([], []), null);
+  const line = contextLine([{ type: 'focus', id: 'campo', by: 'member' }, { type: 'open', id: 'work', by: 'search' }], ['chofer', 'moto', 'casa', 'perro']) ?? '';
+  assert.ok(line.includes('Trabajo'));
+  assert.ok(line.includes('chofer, moto, casa'));
+  assert.ok(!line.includes('perro'));
+  assert.ok(line.includes('no lo leas en voz alta'));
+  const onlyWhere = contextLine([{ type: 'focus', id: 'salud', by: 'member' }], []) ?? '';
+  assert.ok(onlyWhere.includes('Salud y Bienestar') && !onlyWhere.includes('búsquedas'));
+});

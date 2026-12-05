@@ -26,6 +26,11 @@ export type RoxiVoice = {
   setMuted: (muted: boolean) => void;
   /** Writes to her instead of speaking (the conversation stays a voice one). */
   say: (text: string) => void;
+  /**
+   * Tells her what the member is doing without a turn in the conversation
+   * (Roxi Core perception, Omnis IV): she reads it, does not answer it aloud.
+   */
+  context: (text: string) => void;
 };
 
 export const RoxiVoiceContext = createContext<RoxiVoice | null>(null);

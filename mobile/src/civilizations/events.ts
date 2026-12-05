@@ -55,3 +55,18 @@ export function onCiv(l: Listener): () => void {
 export function recentCiv(): readonly CivEvent[] {
   return [...recent];
 }
+
+/**
+ * A summon Roxi was asked for while the home was not on screen ("llévame a Campo" on her own
+ * screen): the home takes it when it next appears, turns that world to her and opens it.
+ */
+let summon: CivilizationId | null = null;
+export function requestSummon(id: CivilizationId): void {
+  summon = id;
+  emitCiv({ type: 'roxi', act: 'summon', id });
+}
+export function takeSummon(): CivilizationId | null {
+  const id = summon;
+  summon = null;
+  return id;
+}

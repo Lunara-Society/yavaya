@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import { plan } from '../roxi/core/router';
+import { contextLine } from '../roxi/core/perception';
+import { recentSearches } from '../roxi/core/memory';
+import { recentCiv, requestSummon } from '../civilizations/events';
 import { Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -73,6 +77,50 @@ export function RoxiScreen({ tilt, ask }: { tilt?: SharedValue<{ x: number; y: n
     roxi.say(pendingAsk);
     setPendingAsk(null);
   }, [live, pendingAsk, roxi]);
+  // Perception (Omnis IV): the moment her voice goes live she is told, without a turn, where the
+  // member was and (only with memory allowed on this phone) their last searches.
+  useEffect(() => {
+    if (!live) return;
+    void (async () => {
+      const line = contextLine(recentCiv(), await recentSearches());
+      if (line) roxi.context(line);
+    })();
+    // Once per conversation: `roxi` changes with every line she says.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live]);
+  /** Roxi Core's answer to something typed while her voice is off: done on the phone, at no cost. */
+  const [reply, setReply] = useState<string | null>(null);
+  const send = (text: string) => {
+    const words = text.trim();
+    if (!words) return;
+    setDraft('');
+    // In a live conversation everything goes to her: she is already listening and has the tools.
+    if (live) {
+      roxi.say(words);
+      return;
+    }
+    const p = plan(words, { submitted: true, signedIn: auth.status === 'signed_in', agentAvailable: roxi.phase !== 'unsupported' });
+    const first = p.actions[0];
+    setReply(p.say);
+    if (first?.do === 'open') {
+      // She summons it: the home turns that world to her hand and opens it (the open is counted there).
+      requestSummon(first.civ);
+      nav.home();
+      return;
+    }
+    if (first?.do === 'home') {
+      nav.home();
+      return;
+    }
+    if (first?.do === 'search') {
+      nav.push({ name: 'search', q: words });
+      return;
+    }
+    if (first?.do === 'handoff') {
+      setPendingAsk(words);
+      setReply(null);
+    }
+  };
   // When her voice goes live the Guardian sends her its gold (Chapter 20).
   useEffect(() => {
     if (live) emitGuardian('transmit');
@@ -124,21 +172,19 @@ export function RoxiScreen({ tilt, ask }: { tilt?: SharedValue<{ x: number; y: n
           <AccountPanel reason="Entra a tu cuenta para hablar con Roxi: ella ve lo mismo que tú y nada más." />
         ) : (
           <>
-            {writing && live ? (
+            {reply ? <T variant="body" color={palette.roxi} accessibilityLiveRegion="polite">{reply}</T> : null}
+            {writing ? (
               <HoloPanel depth="overlay" accent={palette.roxi} style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: space[3] }}>
                 <TextInput
                   value={draft}
                   onChangeText={setDraft}
-                  placeholder="Escríbele a Roxi"
+                  placeholder={live ? 'Escríbele a Roxi' : 'Escríbele: "llévame a Campo", "busco un plomero"…'}
                   placeholderTextColor={color.textTertiary}
                   style={{ flex: 1, color: color.text, fontFamily: font.regular, fontSize: INPUT_SIZE, paddingVertical: space[3] }}
                   returnKeyType="send"
-                  onSubmitEditing={() => {
-                    roxi.say(draft);
-                    setDraft('');
-                  }}
+                  onSubmitEditing={() => send(draft)}
                 />
-                <IconButton icon="send" label="Enviar" onPress={() => { roxi.say(draft); setDraft(''); }} tint={palette.roxi} />
+                <IconButton icon="send" label="Enviar" onPress={() => send(draft)} tint={palette.roxi} />
               </HoloPanel>
             ) : null}
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space[4] }}>
@@ -173,7 +219,7 @@ export function RoxiScreen({ tilt, ask }: { tilt?: SharedValue<{ x: number; y: n
                   <Icon name={live ? 'close' : 'roxi'} size={ORB_ICON} tint={palette.roxi} />
                 </Pressable>
               </Animated.View>
-              <IconButton icon="keyboard" label="Escribirle" onPress={() => setWriting((w) => !w)} tint={writing ? palette.roxi : color.textSecondary} disabled={!live} />
+              <IconButton icon="keyboard" label="Escribirle" onPress={() => setWriting((w) => !w)} tint={writing ? palette.roxi : color.textSecondary} />
             </View>
             <T variant="caption" tone="tertiary" style={{ textAlign: 'center' }}>
               {live ? 'Habla con naturalidad. Ella prepara; tú decides y publicas.' : 'Toca para hablar. Nunca publica ni paga por ti.'}

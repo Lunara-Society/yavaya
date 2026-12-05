@@ -9,7 +9,7 @@ export function RoxiVoiceProvider({ children }: { children: ReactNode }) {
   const value = useMemo<RoxiVoice>(() => ({
     phase: 'unsupported', state, level, lines: [], results: [], muted: false,
     note: 'La voz de Roxi funciona en la app instalada.',
-    start: async () => undefined, end: () => undefined, setMuted: () => undefined, say: () => undefined,
+    start: async () => undefined, end: () => undefined, setMuted: () => undefined, say: () => undefined, context: () => undefined,
   }), [state, level]);
   return <RoxiVoiceContext.Provider value={value}>{children}</RoxiVoiceContext.Provider>;
 }

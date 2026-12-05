@@ -1,5 +1,5 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- the ARRANGE table names every weight; the rest are time units (a day, an hour, a minute) and halving */
-import { CIVILIZATIONS, civilizationOfLive, type CivilizationId } from './registry.ts';
+import { CIVILIZATIONS, civilizationById, civilizationOfLive, type CivilizationId } from './registry.ts';
 
 /**
  * Intelligent spatial organization (Omnis II). Pure, so it is tested.
@@ -60,6 +60,19 @@ export function activityOf(items: readonly { district?: string | null; at?: stri
     if (!civ || !Number.isFinite(at) || at < since || at > now + 60_000) return acc;
     return { ...acc, [civ.id]: (acc[civ.id] ?? 0) + 1 };
   }, {});
+}
+
+/**
+ * Real events of the last day for one district screen: a civilization counts its own live
+ * districts (Movilidad counts YavayaGo too); a wing such as YavayaGo counts only itself.
+ */
+export function todayFor(items: readonly { district?: string | null; at?: string }[], districtId: string, now: number, windowHours = 24): number {
+  const own = civilizationById(districtId)?.live ?? [districtId];
+  const since = now - windowHours * 3_600_000;
+  return items.filter((item) => {
+    const at = item.at ? Date.parse(item.at) : Number.NaN;
+    return Boolean(item.district) && own.includes(item.district as string) && Number.isFinite(at) && at >= since && at <= now + 60_000;
+  }).length;
 }
 
 export type Arrangement = {

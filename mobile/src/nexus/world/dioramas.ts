@@ -19,6 +19,18 @@ const ring = (n: number, r: number, y = 0, phase = 0): P3[] => Array.from({ leng
   return [Math.cos(a) * r, y, Math.sin(a) * r];
 });
 
+/** A person walking a closed path (u in 0..1 → a point), with a small step bob. */
+function walker(k: Kit, color: string, path: (u: number) => [number, number], speed: number, phase = 0): void {
+  const g = k.part([0, 0.006, 0], (p) => piece.person(p, [0, 0, 0], color));
+  k.animate((t) => {
+    const u = (((t * speed + phase) % 1) + 1) % 1;
+    const [x, z] = path(u);
+    const [nx, nz] = path((u + 0.01) % 1);
+    g.position.set(x, 0.006 + Math.abs(Math.sin(t * 9 + phase * 7)) * 0.004, z);
+    g.rotation.y = Math.atan2(nx - x, nz - z);
+  });
+}
+
 /** Mercadito: a market square, striped awnings breathing in the breeze, string lights. */
 const mercadito: Build = (k) => {
   k.box(0.72, 0.006, 0.52, '#6b5a44', [0, 0, 0]);
@@ -45,6 +57,9 @@ const mercadito: Build = (k) => {
   [-0.32, 0.32].forEach((x) => k.cyl(0.004, 0.004, 0.2, '#2a2622', [x, 0, 0.02], 4));
   piece.person(k, [-0.05, 0.006, 0.03], '#c95f3f');
   piece.person(k, [0.1, 0.006, 0.0], '#3f6fc9');
+  // Shoppers walking between the stalls (Omnis II: a commercial world that lives).
+  walker(k, '#f2c33c', (u) => [Math.cos(u * TAU) * 0.22, Math.sin(u * TAU) * 0.06 + 0.02], 0.05);
+  walker(k, '#7ac943', (u) => [-Math.cos(u * TAU) * 0.18, -Math.sin(u * TAU) * 0.05 + 0.03], 0.04, 0.5);
 };
 
 /** YavayaGo: a loop road with a moto and a van making their rounds, a little store. */
@@ -219,6 +234,20 @@ const hogar: Build = (k) => {
   piece.tree(k, [0.22, 0.006, 0.12], 1.1, '#4a8a3f');
   piece.tree(k, [-0.22, 0.006, -0.12], 0.9, '#4a8a3f');
   k.box(0.04, 0.003, 0.12, '#cfc3ad', [0, 0.006, 0.17]);
+  // A living home (Omnis II): someone comes up the path to the door and goes out again,
+  // and smoke rises from the chimney while the house stands.
+  walker(k, '#5aa0f2', (u) => [0, 0.23 - Math.abs(Math.sin(u * Math.PI)) * 0.1], 0.07);
+  k.box(0.02, 0.05, 0.02, '#8a4a32', [0.07, 0.17, -0.03]);
+  const smoke = k.part([0.07, 0.23, -0.03], (p) => [0, 1, 2].forEach((i) => p.ball(0.01 + i * 0.004, '#e8e2da', [i * 0.006, i * 0.018, 0])));
+  k.animate((t) => {
+    const standing = (t * 0.18) % 1 < 0.8 ? 1 : 0;
+    smoke.visible = standing === 1;
+    smoke.position.y = 0.23 + ((t * 0.03) % 0.03);
+    smoke.rotation.y = t * 0.3;
+  });
+  [-0.24, -0.16, -0.08, 0.08, 0.16, 0.24].forEach((x) => k.box(0.006, 0.03, 0.006, '#f2ece2', [x, 0.006, 0.21]));
+  k.box(0.2, 0.004, 0.004, '#f2ece2', [-0.16, 0.03, 0.21]);
+  k.box(0.2, 0.004, 0.004, '#f2ece2', [0.16, 0.03, 0.21]);
 };
 
 /**
@@ -418,6 +447,20 @@ const barrio: Build = (k) => {
   piece.tree(k, [-0.05, 0.006, 0.17], 1.2, '#4f9a58');
   piece.person(k, [0.13, 0.006, 0.09], '#e58bea');
   piece.person(k, [0.17, 0.006, 0.07], '#5ab8e8');
+  // Neighbours going up and down the street (Omnis II: a neighbourhood with people in it).
+  walker(k, '#f2c33c', (u) => [Math.sin(u * TAU) * 0.26, 0.06], 0.03);
+  walker(k, '#7ac943', (u) => [-Math.sin(u * TAU) * 0.22, 0.1], 0.025, 0.3);
+  const dog = k.part([0, 0.006, 0.12], (p) => {
+    p.box(0.022, 0.01, 0.009, '#a8743a', [0, 0.012, 0]);
+    p.box(0.009, 0.009, 0.008, '#a8743a', [0.014, 0.018, 0]);
+    [[-0.008, -0.003], [-0.008, 0.003], [0.008, -0.003], [0.008, 0.003]].forEach(([x, z]) => p.box(0.003, 0.008, 0.003, '#6b4a2a', [x, 0.004, z]));
+  });
+  k.animate((t) => {
+    const u = Math.sin(t * 0.4);
+    dog.position.x = u * 0.2;
+    dog.position.y = 0.006 + Math.abs(Math.sin(t * 12)) * 0.003;
+    dog.rotation.y = Math.cos(t * 0.4) >= 0 ? 0 : Math.PI;
+  });
 };
 
 /** Diáspora: a turning globe with arcs of light reaching the countries where family lives. */

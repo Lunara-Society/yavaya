@@ -192,9 +192,14 @@ function Voice({ children }: { children: ReactNode }) {
     conversation.sendUserMessage(text.trim());
   }, [phase, conversation, add]);
 
+  const context = useCallback((text: string) => {
+    if (phase !== 'live' || !text.trim()) return;
+    conversation.sendContextualUpdate(text.trim());
+  }, [phase, conversation]);
+
   const value = useMemo<RoxiVoice>(
-    () => ({ phase, state, level, lines, results, note, muted, start, end, setMuted, say }),
-    [phase, state, level, lines, results, note, muted, start, end, say],
+    () => ({ phase, state, level, lines, results, note, muted, start, end, setMuted, say, context }),
+    [phase, state, level, lines, results, note, muted, start, end, say, context],
   );
   return <RoxiVoiceContext.Provider value={value}>{children}</RoxiVoiceContext.Provider>;
 }

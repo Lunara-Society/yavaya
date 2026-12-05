@@ -15,6 +15,9 @@ Each capability carries its state, as `platform/CLAUDE.md` requires.
 | An independent 3D world per civilization, with its own moving parts | REAL (low-poly, procedural) | `nexus/world/dioramas.ts` |
 | Movilidad as a transport network: ring road, avenue, bus waiting at the light, YavayaGo's van and moto, a stop with a screen, route pulses | REAL | `dioramas.ts` |
 | Campo as a farm ecosystem: crops in the wind, a windmill, a volcano, a tractor working the field, grazing cattle | REAL | `dioramas.ts` |
+| People in the worlds (0.9.1): shoppers walking between Mercadito's stalls; someone coming up Hogar's path, with smoke from its chimney and a fence; neighbours and a dog in Barrio's street | REAL | `dioramas.ts` (`walker`) |
+| A district page shows "● N novedades hoy" from real events only (Movilidad counts YavayaGo; YavayaGo counts itself) | REAL | `arrange.ts` `todayFor`, `screens/District.tsx` |
+| Roxi summons a world: asked on her screen ("llévame a Campo"), she returns to the home, the world swings to her hand, and it opens | REAL | `events.ts` `requestSummon`, `NexusStage.tsx` |
 | Levels of detail: worlds behind Roxi or faded stand still; the focused one runs at full life | REAL | `world/living.ts` |
 | Contextual activity: a light column over a world, and "● N hoy" under its name, only for real events in the last 24 hours (`/api/live`, non-demo) | REAL | `civilizations/arrange.ts`, `world/vitrine.ts` |
 | Interactive objects: a tapped world hops; the glass ripples at the contact point | REAL | `vitrine.ts`, `scene.ts` |
@@ -57,6 +60,8 @@ NVIDIA ACE is not justified now. It streams a server-rendered or server-animated
 | When to speak: silent while the member types; one short line when they send | REAL | `router.ts` |
 | Memory with consent: places used most and the last searches, only on the phone, under one switch in Ajustes (erased when off). On by default because it never leaves the device; the owner can make it off by default | REAL | `civilizations/usage.ts`, `roxi/core/memory.ts`, `screens/Settings.tsx` |
 | Hand-off of a question from Search to Roxi's voice (sent once the member starts her voice; never started by itself) | REAL | `screens/RoxiScreen.tsx` |
+| Typing to Roxi without starting her voice (0.9.1): Roxi Core answers routine requests on the phone, free; questions wait for her voice | REAL | `screens/RoxiScreen.tsx` |
+| Perception at the start of a conversation: she is told, without a turn, where the member was and (with memory allowed) their last searches | REAL | `roxi/core/perception.ts`, `RoxiVoiceProvider.tsx` (`sendContextualUpdate`) |
 | Tool calling with the member's session, memory on the server, world and community summaries | REAL (existing) | `roxi/tools.ts`, `platform/src/app/api/roxi/*` |
 | Streaming speech recognition and low-latency synthesis | REAL (existing, ElevenLabs agent) | `roxi/RoxiVoiceProvider.tsx` |
 | Viseme lip-sync on her face | BLOCKED: needs the rigged face (chapter III) | — |

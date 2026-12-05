@@ -26,7 +26,7 @@ import { CALM_MIND, INDICES as ROXI_INDICES, PHOTO, TEX as ROXI_TEX, deform, pos
 import { onGuardian } from './guardianMotion';
 import type { Rect as ScreenRect } from '../navigation/Navigator';
 import { listenForVisits, useArrangement } from '../civilizations/useArrangement';
-import { emitCiv, type RoxiAct } from '../civilizations/events';
+import { emitCiv, takeSummon, type RoxiAct } from '../civilizations/events';
 import { REST_BEHAVIOR, behave, mindOf, type Act, type Behavior } from '../roxi/behavior';
 import { examineOf } from './world/living';
 import type { CivilizationId } from '../civilizations/registry';
@@ -418,7 +418,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     if (!arrangement) return;
     const scale = [...arrangement.scale];
     activity.value = [...arrangement.activity];
-    const turn = firstArrangement && !memory.seen;
+    const turn = firstArrangement && !memory.seen && pending.current < 0;
     const lead = arrangement.lead;
     world.modify((w) => {
       'worklet';
@@ -431,6 +431,26 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       return w;
     });
   }, [arrangement, firstArrangement, world, activity]);
+
+  // Roxi summons a world (Omnis II, "Roxi integration"): asked on her own screen, she turns it to
+  // her hand here and it opens, the same path as a tap, so the room's choreography plays.
+  useEffect(() => {
+    if (!onScreen) return undefined;
+    const id = takeSummon();
+    const i = id ? PORTALS.findIndex((p) => p.id === id) : -1;
+    if (i < 0) return undefined;
+    const timer = setTimeout(() => {
+      pending.current = i;
+      world.modify((w) => {
+        'worklet';
+        w.focus = i;
+        w.snapping = 1;
+        w.phaseVel = 0;
+        return w;
+      });
+    }, SUMMON_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [onScreen, world]);
 
   const tap = useCallback((i: number) => {
     if (Date.now() - lastDrag.current < K.tapAfterDragMs) return;
@@ -888,6 +908,8 @@ const HUD_SPIN = 18;
 const GLOBE_HIT = 1.2;
 /** Roxi's attention: how far to either side (share of the screen width) counts as fully left or right, and how fast it follows (per second). */
 const LOOK_SPAN = 0.42;
+/** A summoned world starts turning to her once the home has settled on screen (ms). */
+const SUMMON_AFTER_MS = 450;
 /** Which of her acts are announced on the civilizations' event line. */
 const ACT_EVENT: Partial<Record<Act, RoxiAct>> = { examining: 'examine', acknowledging: 'acknowledge', anticipating: 'look' };
 /** She is engaged while a district swings toward her or for this long after a touch (seconds). */

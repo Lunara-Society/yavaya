@@ -17,6 +17,7 @@ import { usePalette } from '../design/palette';
 import { districtById, type District as DistrictInfo } from '../districts/registry';
 import { HoloPanel } from '../render/HoloPanel';
 import { civilizationById } from '../civilizations/registry';
+import { useToday } from '../civilizations/useArrangement';
 import { Row } from '../design/controls';
 import { useNav } from '../navigation/Navigator';
 import { ago, fetchFeed, hasFeed, type FeedItem } from '../business/feed';
@@ -143,6 +144,8 @@ function DistrictFeed({ d, tilt }: { d: DistrictInfo; tilt: SharedValue<{ x: num
   const nav = useNav();
   const palette = usePalette();
   const auth = useAuth();
+  // Real activity today (Omnis II): from the live feed only; nothing shows when nothing happened.
+  const today = useToday(d.id);
   const [items, setItems] = useState<FeedItem[] | null>(null);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -186,6 +189,7 @@ function DistrictFeed({ d, tilt }: { d: DistrictInfo; tilt: SharedValue<{ x: num
       {d.id === 'mercadito' ? (
         <Field placeholder="Buscar en Mercadito" value={query} onChangeText={setQuery} returnKeyType="search" onSubmitEditing={() => void load(1, query.trim())} />
       ) : null}
+      {today > 0 && !query ? <T variant="micro" color={d.accent}>● {today} {today === 1 ? 'novedad' : 'novedades'} hoy</T> : null}
       <T variant="micro" tone="tertiary">{query ? `Resultados para “${query}”` : 'Lo más nuevo'}</T>
       {items === null ? <ActivityIndicator color={d.accent} /> : null}
       {failed ? <T variant="caption" color={palette.caution}>No se pudo cargar. Revisa tu conexión y vuelve a intentarlo.</T> : null}

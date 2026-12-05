@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CIVILIZATIONS, civilizationById, civilizationOfDistrict, civilizationOfLive } from './registry.ts';
-import { ARRANGE, activityOf, arrange, decayed, recordVisit, type Usage } from './arrange.ts';
-import { emitCiv, onCiv, recentCiv } from './events.ts';
+import { ARRANGE, activityOf, arrange, decayed, recordVisit, todayFor, type Usage } from './arrange.ts';
+import { emitCiv, onCiv, recentCiv, requestSummon, takeSummon } from './events.ts';
 
 const DAY = 86_400_000;
 const NOW = Date.parse('2026-12-05T12:00:00Z');
@@ -102,4 +102,19 @@ test('the event line reaches every listener, survives a faulty one, and keeps th
   emitCiv({ type: 'open', id: 'campo', by: 'search' });
   assert.deepEqual(seen, ['focus', 'roxi']);
   assert.equal(recentCiv().at(-1)?.type, 'open');
+});
+
+test("a district page counts today's real events: Movilidad with YavayaGo, YavayaGo alone", () => {
+  const at = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
+  const items = [{ district: 'yavayago', at: at(1) }, { district: 'movilidad', at: at(2) }, { district: 'movilidad', at: at(40) }, { district: 'work', at: at(1) }];
+  assert.equal(todayFor(items, 'movilidad', NOW), 2);
+  assert.equal(todayFor(items, 'yavayago', NOW), 1);
+  assert.equal(todayFor(items, 'campo', NOW), 0);
+});
+
+test('a summon asked away from the home is taken once by the home, and announced on the event line', () => {
+  requestSummon('campo');
+  assert.deepEqual(recentCiv().at(-1), { type: 'roxi', act: 'summon', id: 'campo' });
+  assert.equal(takeSummon(), 'campo');
+  assert.equal(takeSummon(), null);
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchLive } from '../business/public';
-import { activityOf, arrange, type Arrangement, type Usage } from './arrange';
+import { activityOf, arrange, todayFor, type Arrangement, type Usage } from './arrange';
 import { emitCiv, onCiv } from './events';
 import { readUsage, usageOn, noteVisit } from './usage';
 import { civilizationById } from './registry';
@@ -55,4 +55,28 @@ export function listenForVisits(): void {
   onCiv((e) => {
     if (e.type === 'open' && civilizationById(e.id)) void noteVisit(e.id);
   });
+}
+
+/**
+ * Real events today for one district screen (live feed, last 24 hours, non-demo): a
+ * civilization counts its wings too (Movilidad counts YavayaGo); a wing counts only itself.
+ * 0 when there are none or the feed cannot be read: nothing is ever invented.
+ */
+export function useToday(districtId: string): number {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const items = await fetchLive();
+        if (alive) setCount(todayFor(items, districtId, Date.now()));
+      } catch {
+        /* no feed, no number */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [districtId]);
+  return count;
 }
