@@ -11,6 +11,7 @@
  */
 import * as THREE from 'three';
 import { Kit, piece, type P3 } from './kit.ts';
+import { seasonAt, type Season } from './season.ts';
 
 type Build = (k: Kit) => void;
 const TAU = Math.PI * 2;
@@ -189,6 +190,10 @@ const work: Build = (k) => {
     p.box(0.03, 0.02, 0.02, '#ebc062', [-0.16, -0.13, 0]);
   });
   k.animate((t) => { jib.rotation.y = Math.sin(t * 0.25) * 1.2; });
+  // People going in and out of the towers, a lit entrance (AX-D069).
+  k.box(0.04, 0.05, 0.003, '#ffe2a8', [-0.05, 0.006, 0.157], undefined, true);
+  walker(k, '#e8c87a', (u) => [-0.25 + (1 - Math.abs(u * 2 - 1)) * 0.2, 0.2], 0.05, 0);
+  walker(k, '#5aa0f2', (u) => [0.2 - (1 - Math.abs(u * 2 - 1)) * 0.2, 0.2], 0.045, 0.4);
 };
 
 /** Comunidad: a plaza with a kiosk, a fountain whose water rises and falls, neighbours. */
@@ -253,6 +258,21 @@ const animals: Build = (k) => {
   }));
   k.animate((t) => { birds.rotation.y = t * 0.5; birds.position.y = 0.3 + Math.sin(t * 1.3) * 0.015; });
   [[0.25, -0.15], [-0.27, 0.12], [0.02, -0.28]].forEach(([x, z]) => piece.tree(k, [x, 0.006, z], 1.15, '#3f8a44'));
+  // A vet's corner with its green cross, and someone walking a dog around the meadow (AX-D069).
+  k.box(0.1, 0.07, 0.08, '#f4f4ee', [0.2, 0.006, -0.15]);
+  k.box(0.012, 0.035, 0.003, '#3fd69b', [0.2, 0.03, -0.109], undefined, true);
+  k.box(0.035, 0.012, 0.003, '#3fd69b', [0.2, 0.0415, -0.109], undefined, true);
+  walker(k, '#c95f3f', (u) => [Math.cos(u * TAU) * 0.3, Math.sin(u * TAU) * 0.3], 0.03, 0);
+  const pup = k.part([0, 0.006, 0], (p) => {
+    p.box(0.03, 0.016, 0.014, '#3a2a1a', [0, 0.012, 0]);
+    p.box(0.014, 0.014, 0.012, '#3a2a1a', [0.018, 0.022, 0]);
+  });
+  k.animate((t) => {
+    const u = t * 0.03 + 0.03;
+    const a = u * TAU;
+    pup.position.set(Math.cos(a) * 0.3, 0.006, Math.sin(a) * 0.3);
+    pup.rotation.y = -a;
+  });
 };
 
 /** Hogar: a house that builds itself, comes apart and builds again. */
@@ -394,6 +414,18 @@ const salud: Build = (k) => {
     k.ball(0.035, '#5fbf7a', [x, 0.06, z], 1);
   });
   piece.person(k, [-0.06, 0.006, 0.1], '#8cefd6');
+  // An ambulance at the door with its light turning, a garden with flowers and a bench (AX-D069).
+  k.box(0.1, 0.05, 0.05, '#ffffff', [0.12, 0.012, 0.175]);
+  k.box(0.102, 0.008, 0.052, '#ff4a5a', [0.12, 0.03, 0.175]);
+  [[-0.035, -0.026], [-0.035, 0.026], [0.035, -0.026], [0.035, 0.026]].forEach(([dx, dz]) => k.cyl(0.012, 0.012, 0.008, '#15171a', [0.12 + dx, 0.008, 0.175 + dz], 10, [Math.PI / 2, 0, 0]));
+  const siren = k.part([0.12, 0.066, 0.175], (p) => p.ball(0.007, '#4a8cff', [0, 0, 0], 0, true));
+  k.animate((t) => { siren.scale.setScalar(Math.sin(t * 5) > 0 ? 1.3 : 0.7); });
+  [[-0.25, 0.18], [-0.13, 0.18], [-0.26, 0.05]].forEach(([x, z], i) => {
+    k.cyl(0.03, 0.03, 0.01, '#5b4a3a', [x, 0.006, z], 8);
+    Array.from({ length: 4 }).forEach((_, j) => k.ball(0.006, ['#ff7584', '#f2c33c', '#e58bea', '#ffffff'][(i + j) % 4], [x + Math.cos(j * 1.6) * 0.016, 0.022, z + Math.sin(j * 1.6) * 0.016]));
+  });
+  k.box(0.06, 0.008, 0.02, '#8a6a46', [-0.07, 0.022, 0.2]);
+  walker(k, '#2f5fa8', (u) => [0.0, 0.19 - (1 - Math.abs(u * 2 - 1)) * 0.16], 0.06, 0.2);
 };
 
 /** Aprender: a school with a stack of books that opens, and letters that float. */
@@ -558,6 +590,17 @@ const diaspora: Build = (k) => {
     });
   });
   k.animate((t) => { globe.rotation.y = t * 0.3; });
+  // A small plane crossing over the globe, and travellers with their suitcases (AX-D069).
+  const plane = k.part([0, 0.32, 0], (p) => {
+    p.box(0.05, 0.008, 0.008, '#f5f5f5', [0.22, -0.004, 0]);
+    p.box(0.012, 0.003, 0.05, '#f5f5f5', [0.22, -0.0015, 0]);
+    p.box(0.006, 0.012, 0.003, '#ff4a5a', [0.198, 0.002, 0]);
+  });
+  k.animate((t) => { plane.rotation.y = -t * 0.45; plane.position.y = 0.32 + Math.sin(t * 0.9) * 0.02; });
+  [[0.24, 0.18, '#e86fa6', '#c9a36b'], [-0.22, 0.2, '#5aa0f2', '#3a4250']].forEach(([x, z, coat, bag]) => {
+    piece.person(k, [x as number, 0, z as number], coat as string);
+    k.box(0.018, 0.026, 0.01, bag as string, [(x as number) + 0.022, 0, z as number]);
+  });
 };
 
 /** Espacio Violeta: a protected garden under a dome of light, lotus flowers opening. */
@@ -585,15 +628,28 @@ const violeta: Build = (k) => {
   [[-0.25, 0.15], [0.26, -0.1]].forEach(([x, z]) => piece.tree(k, [x, 0.006, z], 1, '#5a4a8a'));
 };
 
+
+/** December (AX-D069): lights, trees and lanterns in the worlds where people gather. */
+const DECEMBER_DECOR: Partial<Record<string, Build>> = {
+  mercadito: (k) => piece.xmasTree(k, [0.3, 0.006, 0.18], 1.1),
+  community: (k) => piece.xmasTree(k, [0.08, 0.006, 0.26], 1.3),
+  barrio: (k) => {
+    piece.xmasTree(k, [-0.26, 0.006, 0.18], 1.1);
+    piece.stringLights(k, [-0.28, 0.12, -0.03], [0.28, 0.12, -0.03], 16, 0.025);
+  },
+  sanctuary: (k) => [[-0.24, 0.16], [0.24, 0.16], [-0.12, 0.19], [0.12, 0.19]].forEach(([x, z]) => piece.lantern(k, [x, 0.006, z])),
+};
+
 export const DIORAMAS: Record<string, Build> = {
   mercadito, yavayago, services, work, community, sanctuary, animals, hogar,
   movilidad, salud, aprender, negocios, campo, barrio, diaspora, violeta,
 };
 
 /** Build one district's world: a group to place, and the animation to run. */
-export function buildDiorama(id: string): { group: THREE.Group; animate: (t: number) => void } {
+export function buildDiorama(id: string, season: Season = seasonAt(new Date())): { group: THREE.Group; animate: (t: number) => void } {
   const k = new Kit();
   (DIORAMAS[id] ?? community)(k);
+  if (season.december) DECEMBER_DECOR[id]?.(k);
   const group = k.finish();
   const anims = k.anims;
   return { group, animate: (t) => anims.forEach((a) => a(t)) };

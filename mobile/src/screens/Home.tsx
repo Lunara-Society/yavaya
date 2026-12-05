@@ -25,6 +25,8 @@ export function Home() {
   const { mode, setMode } = useShell();
   const { live, go } = useHomeData();
   const [focus, setFocus] = useState<Portal | null>(null);
+  // While the member looks inside a world, the space under it belongs to its open button.
+  const [inside, setInside] = useState(false);
   const top = insets.top + NX.stageTop;
   const tabsBottom = insets.bottom + NX.bottomGap + NX.bottomBar + NX.tabsGap;
   const aboveTabs = tabsBottom + NX.tabs + ROW_GAP;
@@ -44,7 +46,7 @@ export function Home() {
 
   return (
     <View style={styles.room}>
-      <NexusStage mode={mode} top={top} bottom={tabsBottom + NX.tabs} width={width} height={height} onOpen={open} onFocus={focused} onRoxi={roxi} onGlobe={() => setMode('atlas')} />
+      <NexusStage mode={mode} top={top} bottom={tabsBottom + NX.tabs} width={width} height={height} onOpen={open} onFocus={focused} onRoxi={roxi} onGlobe={() => setMode('atlas')} onInside={setInside} />
       {/* One way to each thing (owner's review, AX-D062): Roxi is tapped herself or opened from the Guardian in
           the bar, so the ROXI button and card are gone; the districts are the ring and Directo, so the menu is gone;
           Atlas is the globe and its tab, so the ATLAS button is gone. */}
@@ -59,7 +61,7 @@ export function Home() {
         onAtlas={() => setMode('atlas')}
         onMap={() => nav.push({ name: 'map' })}
       />
-      {mode === 'atlas' ? null : (
+      {mode === 'atlas' || inside ? null : (
         <Showcase
           district={mode === 'nexus' ? focus?.id ?? null : null}
           name={focus?.name}

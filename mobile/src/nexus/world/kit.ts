@@ -219,6 +219,34 @@ export const piece = {
     k.add(new THREE.ConeGeometry(w * 0.78, h * 0.55, 4), roof, [at[0], at[1] + h + h * 0.27, at[2]], [0, rotY + Math.PI / 4, 0], [1, 1, 0.8]);
     k.box(w * 0.22, h * 0.32, 0.004, '#ffd27a', [at[0], at[1] + h * 0.3, at[2] + w * 0.4 + 0.002], [0, rotY, 0], true);
   },
+  /** A Christmas tree: three tiers, coloured baubles that twinkle, a gold star (December only). */
+  xmasTree(k: Kit, at: P3, s = 1): void {
+    k.cyl(0.008 * s, 0.01 * s, 0.025 * s, '#5a3a22', at, 5);
+    [0, 1, 2].forEach((i) => k.cone((0.062 - i * 0.016) * s, (0.06 - i * 0.008) * s, '#1f5f3a', [at[0], at[1] + (0.02 + i * 0.035) * s, at[2]], 8));
+    k.ball(0.009 * s, '#ffd27a', [at[0], at[1] + 0.155 * s, at[2]], 0, true);
+    const baubles = k.part([at[0], at[1], at[2]], (p) => {
+      Array.from({ length: 9 }).forEach((_, i) => {
+        const a = i * 2.4;
+        const y = (0.035 + (i % 3) * 0.035) * s;
+        const r = (0.05 - (i % 3) * 0.014) * s;
+        p.ball(0.0045 * s, ['#ff4a5a', '#ffd27a', '#5ab8e8'][i % 3], [Math.cos(a) * r, y, Math.sin(a) * r], 0, true);
+      });
+    });
+    k.animate((t) => { baubles.visible = Math.sin(t * 2.3 + at[0] * 10) > -0.5; });
+  },
+  /** A string of coloured lights hanging between two points, sagging in the middle. */
+  stringLights(k: Kit, from: P3, to: P3, n = 12, sag = 0.02): void {
+    Array.from({ length: n }).forEach((_, i) => {
+      const u = i / (n - 1);
+      const y = from[1] + (to[1] - from[1]) * u - Math.sin(u * Math.PI) * sag;
+      k.ball(0.004, ['#ff4a5a', '#ffd27a', '#7ac943', '#5ab8e8'][i % 4], [from[0] + (to[0] - from[0]) * u, y, from[2] + (to[2] - from[2]) * u], 0, true);
+    });
+  },
+  /** A lantern on a post, glowing warm. */
+  lantern(k: Kit, at: P3, s = 1): void {
+    k.cyl(0.003 * s, 0.004 * s, 0.07 * s, '#2a2622', at, 5);
+    k.box(0.016 * s, 0.02 * s, 0.016 * s, '#ffc46a', [at[0], at[1] + 0.07 * s, at[2]], undefined, true);
+  },
   lamp(k: Kit, at: P3, s = 1): void {
     k.cyl(0.004 * s, 0.005 * s, 0.12 * s, '#2a2622', at, 5);
     k.ball(0.014 * s, '#ffd88a', [at[0], at[1] + 0.125 * s, at[2]], 0, true);

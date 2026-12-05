@@ -124,6 +124,10 @@ Chosen by the owner from a screen recording (AX-D067). The world cases are dark 
 
 From the owner's second recording (AX-D068). The beige wedge between Roxi's legs is gone (the light shaft is removed and the wall behind her legs is shadowed), and so is the web of lines on the floor. The world in front rests between her hands, smaller, and the worlds behind stand in smokier glass. The "LO NUEVO" preview says plainly when a district has no posts yet and offers its publish page. The room follows the clock: golden mornings, warm evenings, glowing windows at night. The background's gold light bars are softer.
 
+## 0.10.4: look inside, December
+
+Every idea from the owner's third list except live weather (AX-D069). Tapping the world in front glides the camera into it, with a gold "Abrir" button; December brings trees, lights and lanterns, and fireworks at New Year's midnight; worlds hop and glow when a real new post arrives; the greeting follows the clock and Roxi nods; her edges take the colour of the world she holds; Diáspora, Salud, Trabajo and Animales gained detail; the front name is in gold Cinzel; the floor pool takes the world's colour.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

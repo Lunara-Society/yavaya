@@ -21,6 +21,7 @@ import { burstProgress, makeAtmosphere, setMoteCount, type Atmosphere } from './
 import { TIERS, type TierSpec } from './governor';
 import { GLOW } from './kit';
 import { dayLight, hourNow } from './daylight';
+import { seasonAt } from './season';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 import { CALM_MIND } from '../roxiPuppet';
 import { makePuppetAvatar, type PuppetAvatar } from '../../roxi/avatar/puppet';
@@ -48,6 +49,8 @@ type Built = {
   atmos: Atmosphere; key: THREE.DirectionalLight; palm: THREE.PointLight; accents: THREE.Color[]; keyBase: THREE.Color;
   /** The sky light, which day and night dims and brightens (world/daylight.ts). */
   sky: THREE.HemisphereLight;
+  /** Roxi's rim at rest (gold); the world she presents tints it (AX-D069). */
+  rimGold: THREE.Color;
 };
 let cache: Built | null = null;
 
@@ -79,7 +82,7 @@ export function buildRoom(ids: readonly string[], accents: readonly string[], go
   // The light a held world casts on her hand and its neighbours while she presents it.
   const palm = new THREE.PointLight(gold, 0, 3.2, 1.6);
   root.add(palm);
-  cache = { root, vitrines, roxi, atmos, key, palm, accents: accents.map((a) => new THREE.Color(a)), keyBase, sky };
+  cache = { root, vitrines, roxi, atmos, key, palm, accents: accents.map((a) => new THREE.Color(a)), keyBase, sky, rimGold: new THREE.Color(gold) };
   return cache;
 }
 
@@ -107,13 +110,22 @@ export type Room = {
   /** When the room last read the clock for day and night (room seconds), and the clock it reads (local hour). */
   dayAt: number;
   clock: () => number;
+  /** Real activity counts last seen per world, and the latest flash of light (news or a firework) (AX-D069). */
+  lastActivity: number[] | null;
+  flashAt: number;
+  flashPortal: number;
+  flashColor: THREE.Color;
+  fireworks: boolean;
+  /** Look inside (AX-D069): how far the camera has glided into a world (0..1), and which one. */
+  insideK: number;
+  insidePortal: number;
 };
 
 export function makeRoom(built: Built, camera: THREE.PerspectiveCamera, onPhase: Room['onPhase']): Room {
   return {
     built, camera, w: 1, h: 1, c: choreo(), body: null, baseScale: 1,
     recoil: built.vitrines.map(() => ({ off: new THREE.Vector3(), vel: new THREE.Vector3(), delay: -1, impulse: new THREE.Vector3() })),
-    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0, tier: TIERS.mid, dpr: TIERS.mid.dpr, burstAt: -100, dayAt: -1e9, clock: hourNow,
+    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0, tier: TIERS.mid, dpr: TIERS.mid.dpr, burstAt: -100, dayAt: -1e9, clock: hourNow, lastActivity: null, flashAt: -100, flashPortal: -1, flashColor: new THREE.Color(), fireworks: false, insideK: 0, insidePortal: -1,
   };
 }
 
@@ -159,7 +171,23 @@ export function frame(r: Room, snap: Snap, dt: number): void {
   const pushing = r.c.phase === 'reconstruct' ? progressOf(r.c, t, PHOTO_ROXI) : 0;
   const push = pushing * pushing * (3 - 2 * pushing);
   if (push > 0) r.camera.position.lerp(vitrines[r.c.portal].root.position, CAMERA_PUSH * push);
-  r.camera.lookAt(0, 0, -ROOM.roxiDepth);
+  // Look inside (AX-D069): the camera glides in front of the chosen world, a little above it, and
+  // looks down into it; it glides back when the member taps outside.
+  const wantIn = snap.inside !== undefined && snap.inside >= 0 && r.c.phase === 'idle' && vitrines[snap.inside]?.root.visible ? 1 : 0;
+  if (wantIn) r.insidePortal = snap.inside as number;
+  r.insideK += (wantIn - r.insideK) * Math.min(1, dt * INSIDE.ease);
+  lookAt.set(0, 0, -ROOM.roxiDepth);
+  if (r.insideK > INSIDE.rest && r.insidePortal >= 0) {
+    const v = vitrines[r.insidePortal];
+    const s = v.root.scale.x;
+    insideCenter.copy(v.root.position);
+    insideCenter.y += s * (CASE.plinth + CASE.h * INSIDE.aim);
+    insideEye.copy(insideCenter).add(insideOff.set(0, s * INSIDE.up, s * INSIDE.back));
+    const k = r.insideK * r.insideK * (3 - 2 * r.insideK);
+    r.camera.position.lerp(insideEye, k);
+    lookAt.lerp(insideCenter, k);
+  }
+  r.camera.lookAt(lookAt);
   const fov = ROOM.fov - CAMERA_ZOOM_DEG * push;
   if (Math.abs(r.camera.fov - fov) > 1e-3) {
     r.camera.fov = fov;
@@ -172,6 +200,11 @@ export function frame(r: Room, snap: Snap, dt: number): void {
   screenToRoom(r, R.x + R.dx * r.w, R.floorY, ROOM.roxiDepth, tmp);
   roxi.place(tmp, hWorld, R.a, Math.min(1, snap.entry * 1.3));
   roxi.drive({ t, dt, act: snap.act ?? 'idle', mind: snap.mind ?? CALM_MIND, still: r.still });
+  // The world she presents lights the edges of her photograph in its colour; her pixels never change.
+  const lit = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;
+  rimTarget.copy(r.built.rimGold);
+  if (lit >= 0) rimTarget.lerp(r.built.accents[lit], RIM_TINT).multiplyScalar(RIM_BOOST);
+  (roxi.material.uniforms.uRim.value as THREE.Color).lerp(rimTarget, Math.min(1, dt * RIM_EASE));
 
   // The choreography, if a district is being chosen.
   const entered = r.c.phase === 'idle' ? [] : advance(r.c, t, PHOTO_ROXI);
@@ -262,6 +295,29 @@ const SKY_INTENSITY = 1.7;
 /** How often the room reads the clock (seconds); the light changes over hours, not frames. */
 const DAY_EVERY_S = 30;
 const tint = new THREE.Color();
+const rimTarget = new THREE.Color();
+/** Look inside: how fast the camera glides, where it ends (case radii above and in front), what it aims at (share of the glass height). */
+const INSIDE = { ease: 2.6, rest: 0.001, up: 3.2, back: 7.5, aim: 0.35 } as const;
+const lookAt = new THREE.Vector3();
+const insideCenter = new THREE.Vector3();
+const insideEye = new THREE.Vector3();
+const insideOff = new THREE.Vector3();
+/** More worlds than this rising in one frame is a refresh of the day's counts, not news. */
+const NEWS_AT_ONCE = 2;
+/** Fireworks: one every so often, over the worlds in turn, in festive colours. */
+const FIREWORK_EVERY_S = 1.4;
+const FIREWORK_SEED = 7.31;
+const FESTIVE = ['#ff4a5a', '#ffd27a', '#7ac943', '#5ab8e8'].map((c) => new THREE.Color(c));
+
+function flash(r: Room, portal: number, color: THREE.Color, t: number): void {
+  r.flashPortal = portal;
+  r.flashAt = t;
+  r.flashColor.copy(color);
+}
+/** How much of the presented world's colour reaches her rim, how much brighter it gets, and how fast. */
+const RIM_TINT = 0.65;
+const RIM_BOOST = 1.5;
+const RIM_EASE = 3;
 
 /**
  * Operation Maximum Ascension (02): the air and light of the room, on top of the worlds.
@@ -284,6 +340,7 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
     key.intensity = KEY_INTENSITY * day.keyMul;
     r.built.sky.intensity = SKY_INTENSITY * day.skyMul;
     GLOW.color.setScalar(day.glow);
+    r.fireworks = seasonAt(new Date()).fireworks;
   }
   // The key light takes a little of the focused civilization's colour.
   const focus = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;
@@ -297,16 +354,40 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
     palm.position.copy(vitrines[r.c.portal].root.position);
     palm.color.copy(accents[r.c.portal]).lerp(keyBase, 0.3);
   }
-  // A reconstruction releases light from the chosen glass.
-  const progress = r.still ? 0 : burstProgress(t - r.burstAt);
-  atmos.burst.visible = progress > 0 && r.c.portal >= 0;
+  // Real news (AX-D069): a world whose real activity count just rose hops and releases its light.
+  // Several rising at once is a refresh of the day's counts, not news, and stays quiet.
+  const act = snap.activity ?? [];
+  const last = r.lastActivity;
+  const rose = last ? act.map((n, i) => n > (last[i] ?? 0) && vitrines[i]?.root.visible) : [];
+  if (last && rose.filter(Boolean).length <= NEWS_AT_ONCE) {
+    rose.forEach((up, i) => {
+      if (!up) return;
+      poke(vitrines[i]);
+      flash(r, i, accents[i], t);
+    });
+  }
+  r.lastActivity = act.slice();
+  // New Year: fireworks rise over the worlds in turn.
+  if (r.fireworks && !r.still && t - r.flashAt > FIREWORK_EVERY_S) {
+    const start = Math.floor(t * FIREWORK_SEED) % vitrines.length;
+    const pick = Array.from({ length: vitrines.length }, (_, j) => (start + j) % vitrines.length).find((j) => vitrines[j].root.visible);
+    if (pick !== undefined) flash(r, pick, FESTIVE[Math.floor(t) % FESTIVE.length], t);
+  }
+  // One burst of light at a time: a reconstruction first, else the latest flash.
+  const recon = r.still ? 0 : burstProgress(t - r.burstAt);
+  const flashed = r.still ? 0 : burstProgress(t - r.flashAt);
+  const portal = recon > 0 && r.c.portal >= 0 ? r.c.portal : flashed > 0 ? r.flashPortal : -1;
+  const progress = portal === r.c.portal && recon > 0 ? recon : flashed;
+  atmos.burst.visible = portal >= 0 && progress > 0;
   if (atmos.burst.visible) {
-    const v = vitrines[r.c.portal];
+    const v = vitrines[portal];
     (atmos.burstMat.uniforms.uCenter.value as THREE.Vector3).copy(v.root.position).add(tmp.set(0, v.root.scale.x * (CASE.plinth + CASE.h * 0.5), 0));
     atmos.burstMat.uniforms.uProgress.value = progress;
     atmos.burstMat.uniforms.uScale.value = v.root.scale.x;
     atmos.burstMat.uniforms.uSize.value = BURST_PX * r.dpr * (r.h / MOTE_REF_H);
-    (atmos.burstMat.uniforms.uColor.value as THREE.Color).copy(accents[r.c.portal]).lerp(keyBase, 0.4);
+    const color = atmos.burstMat.uniforms.uColor.value as THREE.Color;
+    if (portal === r.c.portal && recon > 0) color.copy(accents[portal]).lerp(keyBase, 0.4);
+    else color.copy(r.flashColor);
   }
 }
 

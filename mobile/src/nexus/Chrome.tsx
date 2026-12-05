@@ -1,5 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- a style and motion table: the home's chrome measures and timings, each named once below */
 import { useEffect, useState } from 'react';
+import { greetingFor } from './greeting';
+import { hourNow } from './world/daylight';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { Icon, type IconName } from '../design/icons';
@@ -86,7 +88,7 @@ export function Greeting({ top, visible }: { top: number; visible: boolean }) {
   return (
     <Animated.View entering={FadeInDown.duration(600).delay(250)} exiting={FadeOut.duration(200)} pointerEvents="none" style={[styles.greeting, { top }]}>
       <Text style={[styles.hello, LABEL_SHADOW]} accessibilityRole="header">
-        <Text style={{ color: GOLD.ink }}>Hola</Text>
+        <Text style={{ color: GOLD.ink }}>{greetingFor(hourNow())}</Text>
         {member?.firstName ? <Text style={{ color: GOLD.ink }}>, </Text> : null}
         {member?.firstName ? <Text style={{ color: '#FFF6E2' }}>{member.firstName}</Text> : null}
       </Text>

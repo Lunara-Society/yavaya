@@ -126,9 +126,11 @@ export type StageApi = { focus: (id: string) => void };
  * labels follow each portal, so every portal is a named button for screen
  * readers and fingers alike.
  */
-export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, onRoxi, onGlobe }: {
+export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, onRoxi, onGlobe, onInside }: {
   mode: Mode; top: number; bottom: number; width: number; height: number;
   onOpen: (p: Portal, origin: ScreenRect | undefined) => void; onFocus: (p: Portal) => void; onRoxi: () => void; onGlobe: () => void;
+  /** Told when the member starts or stops looking inside a world, so the home can clear the space below. */
+  onInside?: (on: boolean) => void;
 }) {
   const { reducedMotion } = useQuality();
   const still = reducedMotion;
@@ -142,6 +144,18 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const studio = useSharedValue({ light: 1, seams: 1, floor: 0, kind: floorId('rings'), motes: 1, inactive: 0 });
   // Day and night (AX-D068): the studio walls follow the phone's clock, read once a minute.
   const dayRoom = useSharedValue(dayLight(hourNow()).room);
+  const greeted = useSharedValue(false);
+  // Look inside (AX-D069): the world the camera has glided into, or -1.
+  const [inside, setInside] = useState(-1);
+  const insideRef = useRef(-1);
+  useEffect(() => {
+    insideRef.current = inside;
+    onInside?.(inside >= 0);
+  }, [inside, onInside]);
+  // Leaving Nexus (Atlas, Directo) comes back out of a world.
+  useEffect(() => {
+    if (mode !== 'nexus') setInside(-1);
+  }, [mode]);
   useEffect(() => {
     const id = setInterval(() => { dayRoom.value = dayLight(hourNow()).room; }, DAY_READ_MS);
     return () => clearInterval(id);
@@ -167,11 +181,13 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const lastDrag = useRef(0);
   const dragStarted = useCallback(() => {
     lastDrag.current = Date.now();
+    setInside(-1);
     pending.current = -1;
     setFocus(-1);
   }, []);
   const dragEnded = useCallback(() => {
     lastDrag.current = Date.now();
+    setInside(-1);
   }, []);
   const [gl, setGl] = useState<Gl>('checking');
   const onScreen = useSceneRole() === 'current';
@@ -263,7 +279,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }, attention: Mind, touchedAt: number) => {
     snapRef.current = {
       t, mode, focus, entry, bodies, mats, clear: st.clear, tilt: lean, mind: attention, touchedAt, activity: activity.value,
-      roxi: { x: st.roxiX, floorY: st.floorY, h: st.roxiH, a: r.a, s: r.s, dx: r.dx }, act: behavior.value.act,
+      roxi: { x: st.roxiX, floorY: st.floorY, h: st.roxiH, a: r.a, s: r.s, dx: r.dx }, act: behavior.value.act, inside: insideRef.current,
     };
   }, [st, behavior]);
   const touch3d = useCallback((x: number, y: number) => {
@@ -396,10 +412,13 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     const engaged = w.mode === 0 && (Math.abs(w.phaseVel) > ENGAGE_SPIN || w.t - w.lastTouch < ENGAGE_TOUCH_S) ? 1 : 0;
     if (w.focus !== facing.value.idx) facing.value = { idx: w.focus, at: w.t };
     const examine = w.mode === 0 && w.focus >= 0 && w.opening < 0 ? examineOf(w.t, facing.value.at, w.lastTouch) : 0;
+    // She nods once as the home finishes arriving, with the greeting (AX-D069).
+    const hello = !greeted.value && w.entry >= 1;
+    if (hello) greeted.value = true;
     const before = behavior.value;
     const next = behave(before, {
       t: w.t, dt, target: lookTo, attending: engaged === 1, examine,
-      news: w.news >= 0 && w.mode === 0, voice: 'none', emotion: 'calm', still,
+      news: (w.news >= 0 && w.mode === 0) || hello, voice: 'none', emotion: 'calm', still,
     });
     behavior.value = next;
     mind.value = mindOf(next);
@@ -466,10 +485,16 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       return;
     }
     cue('tap');
+    if (mode === 'nexus' && world.value.focus === i && gl === 'ready' && !still && insideRef.current !== i) {
+      setInside(i);
+      return;
+    }
     if (mode !== 'nexus' || world.value.focus === i) {
+      setInside(-1);
       open(i);
       return;
     }
+    setInside(-1);
     pending.current = i;
     world.modify((w) => {
       'worklet';
@@ -479,7 +504,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       w.lastTouch = w.t;
       return w;
     });
-  }, [mode, open, world, choosing, stopChoosing]);
+  }, [mode, open, world, choosing, stopChoosing, gl, still]);
 
   // Built once per mode: a gesture rebuilt mid-swipe (any re-render) would drop the finger's movement.
   const pan = useMemo(() => Gesture.Pan()
@@ -519,6 +544,20 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       }), [mode, world, dragFrom, dragStarted, dragEnded, stopChoosing]);
 
   const tapAt = useCallback((x: number, y: number, hit: number) => {
+    // Looking inside: the open button under her feet opens the world; any other tap off it comes back out.
+    if (insideRef.current >= 0) {
+      const by = st.floorY + INSIDE_GAP;
+      if (Math.abs(x - st.w * HALF) < INSIDE_HIT_W * HALF && y > by && y < by + INSIDE_HIT_H) {
+        const i = insideRef.current;
+        setInside(-1);
+        open(i);
+        return;
+      }
+      if (hit !== insideRef.current) {
+        setInside(-1);
+        return;
+      }
+    }
     if (hit >= 0) {
       tap(hit);
       return;
@@ -532,7 +571,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     }
     const inRoxi = Math.abs(x - st.roxiX) < st.roxiH * K.roxiHitW * HALF && y > st.floorY - st.roxiH && y < st.floorY - st.roxiH * (1 - K.roxiHitH);
     if (inRoxi && mode === 'nexus') onRoxi();
-  }, [tap, st, mode, onRoxi, onGlobe, top]);
+  }, [tap, st, mode, onRoxi, onGlobe, top, open]);
 
   // One detector for the whole room: a finger that moves turns the loop, one that lifts in place
   // touches the portal under it. Nested detectors would cancel each other's gestures.
@@ -649,8 +688,28 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           />
         ) : null}
         {order.map((i) => (
-          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} width={st.w} vis={labelVis} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas' || choosing} onPress={tap} today={arrangement?.activity[i] ?? 0} />
+          <Hit key={PORTALS[i].id} i={i} world={world} unit={st.unit} width={st.w} vis={labelVis} focused={i === focus && mode === 'nexus'} hidden={mode === 'atlas' || choosing || inside >= 0} onPress={tap} today={arrangement?.activity[i] ?? 0} />
         ))}
+        {inside >= 0 ? (
+          <Animated.View entering={FadeIn.duration(INSIDE_IN_MS).delay(INSIDE_DELAY_MS)} style={[styles.insideBar, { top: st.floorY + INSIDE_GAP }]} pointerEvents="none">
+            <View
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={`Abrir ${PORTALS[inside].name}`}
+              accessibilityActions={[{ name: 'activate' }]}
+              onAccessibilityAction={(e) => {
+                if (e.nativeEvent.actionName !== 'activate') return;
+                const i = inside;
+                setInside(-1);
+                open(i);
+              }}
+              style={styles.insideOpen}
+            >
+              <Text style={styles.insideOpenText}>Abrir {PORTALS[inside].name}</Text>
+            </View>
+            <Text style={[styles.insideHint, LABEL_SHADOW]}>Toca fuera para volver</Text>
+          </Animated.View>
+        ) : null}
       </View>
     </GestureDetector>
   );
@@ -847,14 +906,16 @@ const BACK_DIM = 0.55;
 const BACK_SHRINK = 0.18;
 /** Name sizes as drawn (styles.label and styles.labelFocus), for the layout that keeps names apart. */
 const LABEL_SMALL = { size: 12, line: 14 };
-const LABEL_BIG = { size: 18, line: 21 };
+const LABEL_BIG = { size: 17, line: 21 };
+/** Cinzel's capitals run wider than Geist: the front name is measured this much larger. */
+const SERIF_WIDTH = 1.15;
 const LABEL_MAX_W = NX.hitW + LABEL_OVERHANG * 2;
 const LABEL_LIFT = 8;
 /** The focused district's line fades in just after its name. */
 const LINE_IN_MS = 380;
 const LINE_DELAY_MS = 180;
 const NAME_SMALL = PORTALS.map((p) => measure(p.name, LABEL_SMALL.size, LABEL_SMALL.line, LABEL_MAX_W));
-const NAME_BIG = PORTALS.map((p) => measure(p.name, LABEL_BIG.size, LABEL_BIG.line, LABEL_MAX_W));
+const NAME_BIG = PORTALS.map((p) => measure(p.name, LABEL_BIG.size * SERIF_WIDTH, LABEL_BIG.line, LABEL_MAX_W));
 /** How fast names fade in or out when they make room for each other (per second), and how far quiet names dim when the studio is inactive. */
 const LABEL_EASE = 6;
 const INACTIVE_LABEL_DIM = 0.75;
@@ -895,11 +956,27 @@ function labelLeft(bx: number, width: number): number {
 }
 
 /* eslint-disable ts-patterns/no-magic-numbers -- a style table: label sizes and the label's overhang past the touch box */
+/** Look inside: the open button fades in once the camera has mostly arrived, just under her feet. */
+const INSIDE_IN_MS = 260;
+const INSIDE_DELAY_MS = 450;
+const INSIDE_GAP = 6;
+/** The open button's touch area (points), generous for a thumb. */
+const INSIDE_HIT_W = 240;
+const INSIDE_HIT_H = 48;
+
 const styles = StyleSheet.create({
+  insideBar: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 6 },
+  insideOpen: {
+    paddingHorizontal: 22, paddingVertical: 10, borderRadius: 22, backgroundColor: 'rgba(10,8,5,0.82)',
+    borderWidth: 1, borderColor: 'rgba(250,210,110,0.6)',
+  },
+  insideOpenText: { fontFamily: 'Cinzel_700Bold', fontSize: 15, letterSpacing: 1.2, color: GOLD.ink },
+  insideHint: { fontFamily: 'Geist_400Regular', fontSize: 12, color: 'rgba(255,246,226,0.75)' },
   hit: { position: 'absolute', left: 0, top: 0, width: NX.hitW, height: NX.hitH },
   labelWrap: { position: 'absolute', left: -12, right: -12, top: NX.hitH * HALF - 8, alignItems: 'center' },
   label: { fontFamily: 'Geist_500Medium', fontSize: 12, lineHeight: 14, color: '#FFFFFF', textAlign: 'center' },
   today: { fontFamily: 'GeistMono_400Regular', fontSize: 9, lineHeight: 12, letterSpacing: 0.6, color: 'rgba(255,214,130,0.95)', textAlign: 'center' },
-  labelFocus: { fontFamily: 'Geist_600SemiBold', fontSize: 18, lineHeight: 21, color: '#FFFFFF', textAlign: 'center' },
+  // The world in front is named in the gold Roman capitals of the YAVAYA letters (AX-D069).
+  labelFocus: { fontFamily: 'Cinzel_700Bold', fontSize: 17, lineHeight: 21, letterSpacing: 1, color: GOLD.ink, textAlign: 'center' },
   labelLine: { position: 'absolute', top: 24, left: (NX.hitW + 24) / 2 - 120, width: 240, fontFamily: 'GeistMono_400Regular', fontSize: 9, lineHeight: 12, letterSpacing: 1.2, color: 'rgba(255,226,160,0.85)', textAlign: 'center' },
 });

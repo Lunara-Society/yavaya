@@ -21,6 +21,8 @@ export type Snap = {
   mind: { look: number; nodAt: number; engage: number };
   /** What she is doing (roxi/behavior.ts): a rigged body plays the clip for it; her photograph reads only `mind`. */
   act?: Act;
+  /** The world the member is looking inside (AX-D069), or -1. */
+  inside?: number;
   /** Per portal: real events today (live feed); 0 when none. */
   activity: number[];
   /** When the member last touched the home, on the room clock (seconds). */

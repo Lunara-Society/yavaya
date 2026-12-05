@@ -147,7 +147,8 @@ half4 main(float2 fc) {
     float edge = smoothstep(1.0, 0.45, rq);
     col += mix(tint, accent, 0.55) * projection(fq, size.x) * edge * floorAmt * 1.15;
   }
-  col += GOLD_HI * exp(-rr * rr * 18.0) * 0.55 * onFloor * max(0.25, floorAmt) * (1.0 - projecting * 0.6);
+  // The pool under her takes the colour of the world she presents (AX-D069).
+  col += mix(GOLD_HI, accent, 0.65 * focus) * exp(-rr * rr * mix(18.0, 11.0, focus)) * 0.55 * onFloor * max(0.25, floorAmt) * (1.0 - projecting * 0.6);
   col += tint * exp(-rr * 2.2) * 0.10 * onFloor * light;
   // Dust in the light: one mote per cell, drifting up, twinkling.
   float2 cell = floor(fc / 34.0);
