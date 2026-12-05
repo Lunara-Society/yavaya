@@ -61,3 +61,15 @@ NVIDIA ACE is not justified now. It streams a server-rendered or server-animated
 | Streaming speech recognition and low-latency synthesis | REAL (existing, ElevenLabs agent) | `roxi/RoxiVoiceProvider.tsx` |
 | Viseme lip-sync on her face | BLOCKED: needs the rigged face (chapter III) | — |
 | Learning and adaptation beyond usage and recent searches | NOT IMPLEMENTED: anything more personal needs the owner's decision on consent and server storage | — |
+
+## Delivery
+
+The free Expo plan's 15 Android builds for December are used up (they reset
+on 1 January 2027). 0.9.0 changes no native code, so it reached the phone as
+an over-the-air update on the `preview` channel (update group
+`7e0f4ba2-8d43-41fc-b7cb-45f16fb79adb`). It is published for the 0.8.2 APK's
+runtime fingerprint `6de36af0…`, which `eas fingerprint:compare` confirmed
+matches. To publish it, the `package.json` test list was set back to 0.8.2's
+for that command only (scripts are part of the fingerprint). The repository
+keeps the full list. A phone still on 0.8.1 or older must install the 0.8.2
+APK first. The next native build will carry everything.
