@@ -5,8 +5,8 @@
  * smoothness, so the room stays fluid on a mid-range phone and does not cook
  * it. Pure, so it is tested.
  *
- * - Three tiers: high, mid, low. Each sets the pixel ratio, how many motes
- *   float in the air, and whether the light shaft is drawn.
+ * - Three tiers: high, mid, low. Each sets the pixel ratio and how many motes
+ *   float in the air.
  * - It judges in windows of frames, by the slow end (the 90th percentile),
  *   not the average: stutter is what people see.
  * - It steps down quickly when frames are slow, and up slowly, only after a
@@ -17,12 +17,12 @@
  */
 export type Tier = 'high' | 'mid' | 'low';
 
-export type TierSpec = { dpr: number; motes: number; shaft: boolean };
+export type TierSpec = { dpr: number; motes: number };
 
 export const TIERS: Readonly<Record<Tier, TierSpec>> = {
-  high: { dpr: 2, motes: 1800, shaft: true },
-  mid: { dpr: 1.5, motes: 900, shaft: true },
-  low: { dpr: 1, motes: 300, shaft: false },
+  high: { dpr: 2, motes: 1800 },
+  mid: { dpr: 1.5, motes: 900 },
+  low: { dpr: 1, motes: 300 },
 };
 
 const ORDER: readonly Tier[] = ['low', 'mid', 'high'];

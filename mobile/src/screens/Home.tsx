@@ -62,6 +62,7 @@ export function Home() {
       {mode === 'atlas' ? null : (
         <Showcase
           district={mode === 'nexus' ? focus?.id ?? null : null}
+          name={focus?.name}
           bottom={aboveTabs}
           onOpen={(path) => nav.push({ name: 'web', path })}
           fallback={<LiveLine items={live} bottom={aboveTabs} onDistrict={(id) => nav.push({ name: 'district', id })} />}

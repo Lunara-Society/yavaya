@@ -67,12 +67,17 @@ export const ROXI_ASPECT = 646 / 2048;
 /** Numbers per clear zone: centre x, centre y, half width, half height. */
 export const ZONE = 4;
 
+/** How large the world in front stands, against 1 for a world at the front of the ring. */
+export const FOCUS_SCALE = 1.12;
+
 /** Stage proportions, measured on the owner's concept (image 1, 941 x 1672). */
 const P = {
   floor: 0.90, roxiH: 0.84,
   // The ring sits higher and flatter than before, so her legs and the projected floor stay visible (owner's review, AX-D062).
   cy: 0.5, rx: 0.4, ry: 0.255,
-  focusY: 0.56,
+  // The world in front rests between her hands (her hands hang at about 53% of her height), smaller
+  // than before so her legs stay visible ("Roxi presents the world", AX-D068).
+  focusY: 0.5,
   gridTop: 0.30, gridSide: 16, cellRatio: 0.86,
   horizon: 0.05,
 } as const;
@@ -190,7 +195,7 @@ export function poseOf(mode: number, i: number, n: number, phase: number, focus:
   if (i === focus) {
     out[0] = st.focusX + Math.sin(t * 0.7) * 3;
     out[1] = st.focusY + Math.sin(t * 0.9) * 4;
-    out[2] = 1.2; out[3] = 1.42; out[4] = 1; out[5] = 0;
+    out[2] = 1.2; out[3] = FOCUS_SCALE; out[4] = 1; out[5] = 0;
     return;
   }
   const k = slotOf(i, n, phase + idle * PHYS.swarmDrift * t);
@@ -326,7 +331,7 @@ export function step(w: World, n: number, st: Stage, dt0: number, still: boolean
     poseOf(w.mode, i, n, w.phase, swarmFocus, w.idle, w.t, st, pose);
     if (i === w.opening) {
       const o = Math.min(1, (w.t - w.openAt) / 0.45);
-      pose[0] = st.w / 2; pose[1] = st.h * 0.46; pose[2] = 1.5; pose[3] = 1.42 + o * 2.2; pose[4] = 1 - Math.max(0, o - 0.7) / 0.3;
+      pose[0] = st.w / 2; pose[1] = st.h * 0.46; pose[2] = 1.5; pose[3] = FOCUS_SCALE + o * 2.2; pose[4] = 1 - Math.max(0, o - 0.7) / 0.3;
     } else if (w.opening >= 0) {
       pose[4] *= 0.3;
     }

@@ -76,7 +76,8 @@ void main() {
   // deepens toward the grazing edges, so the case reads as a solid block of dark glass with the
   // miniature clear inside. Output is premultiplied: the body darkens what is behind it, the
   // reflections add light on top.
-  float body = 0.04 + 0.28 * thin;
+  // Worlds at the back stand behind smokier glass, so the one in front is always clear (AX-D068).
+  float body = 0.04 + 0.28 * thin + (1.0 - clamp(uActive, 0.0, 1.0)) * 0.5;
   vec3 light = (env * thin + spec * vec3(1.0, 0.96, 0.88)) * (0.55 + uActive * 0.6);
   light += film * thin * 0.12 * (0.4 + uActive);
   light += mix(uAccent, vec3(1.0), 0.5) * ripple * 1.2;

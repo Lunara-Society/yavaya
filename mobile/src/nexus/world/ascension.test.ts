@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GOVERNOR, TIERS, govern, makeGovernor, p90, startTier, type Governor } from './governor.ts';
-import { ATMOS, burstDirections, burstProgress, moteField, seeded, shaftStrength } from './atmosphere.ts';
+import { ATMOS, burstDirections, burstProgress, moteField, seeded } from './atmosphere.ts';
 
 /** Feed `n` frames of `ms` each. */
 const feed = (g0: Governor, n: number, ms: number): { g: Governor; changes: number } =>
@@ -14,7 +14,6 @@ const feed = (g0: Governor, n: number, ms: number): { g: Governor; changes: numb
 test('tiers trade resolution and effects: high draws the most, low the least', () => {
   assert.ok(TIERS.high.dpr > TIERS.mid.dpr && TIERS.mid.dpr > TIERS.low.dpr);
   assert.ok(TIERS.high.motes > TIERS.mid.motes && TIERS.mid.motes > TIERS.low.motes);
-  assert.equal(TIERS.low.shaft, false);
   assert.ok(TIERS.high.motes <= ATMOS.maxMotes);
 });
 
@@ -83,10 +82,4 @@ test('burst light rises: every direction points up, and the burst runs once', ()
   assert.equal(burstProgress(-0.1), 0);
   assert.ok(burstProgress(ATMOS.burstS / 2) > 0.4);
   assert.equal(burstProgress(ATMOS.burstS + 0.1), 0);
-});
-
-test('the shaft eases in on the world in focus only', () => {
-  assert.equal(shaftStrength(5, false), 0);
-  assert.equal(shaftStrength(0, true), 0);
-  assert.equal(shaftStrength(ATMOS.shaftEaseS, true), 1);
 });

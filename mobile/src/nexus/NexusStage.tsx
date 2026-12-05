@@ -1,6 +1,7 @@
 /* eslint-disable ts-patterns/no-param-reassign -- Reanimated's SharedValue.modify hands the one world object to a worklet that changes it in place: no copy, no garbage, sixty times a second */
 import { Canvas, ColorShader, DashPathEffect, Fill, Group, ImageShader, Path, Rect, Shader, Skia, Vertices, useImage, type SkImage } from '@shopify/react-native-skia';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { dayLight, hourNow } from './world/daylight';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn, runOnJS, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -139,6 +140,12 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const atlas = useSharedValue(mode === 'atlas' ? 1 : 0);
   /** The living studio's eased look (Omnis 04), and each name's eased visibility (Omnis 06). */
   const studio = useSharedValue({ light: 1, seams: 1, floor: 0, kind: floorId('rings'), motes: 1, inactive: 0 });
+  // Day and night (AX-D068): the studio walls follow the phone's clock, read once a minute.
+  const dayRoom = useSharedValue(dayLight(hourNow()).room);
+  useEffect(() => {
+    const id = setInterval(() => { dayRoom.value = dayLight(hourNow()).room; }, DAY_READ_MS);
+    return () => clearInterval(id);
+  }, [dayRoom]);
   const labelVis = useSharedValue<number[]>(PORTALS.map(() => 1));
   /** What moves Roxi (roxiPuppet.ts): where her attention is, how engaged she is, when she last nodded. */
   const mind = useSharedValue<Mind>({ ...CALM_MIND });
@@ -565,7 +572,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       horizon: atlas.value,
       floorAt: [st.roxiX, st.floorY],
       energy: Math.max(0, 1 - (w.t - w.lastTouch) / ENERGY_S),
-      light: studio.value.light,
+      light: studio.value.light * dayRoom.value,
       seams: studio.value.seams,
       floorAmt: studio.value.floor,
       floorKind: studio.value.kind,
@@ -854,6 +861,8 @@ const INACTIVE_LABEL_DIM = 0.75;
 /** The studio eases toward its state's look at this rate (per second); a floor projection fades out at this rate before the next one comes in. */
 const STUDIO_EASE = 1.6;
 const FLOOR_SWAP = 2.2;
+/** How often the studio reads the clock for day and night (ms). */
+const DAY_READ_MS = 60000;
 const FLOOR_NONE = floorId('none');
 const INACTIVE = stateId('inactivity');
 /** Atmosphere on the plates behind Roxi: depth (cos of the ring angle) where it starts, and how thick it gets. */

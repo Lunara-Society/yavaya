@@ -120,6 +120,10 @@ The owner asked to remove the squares and rectangles and the dripping particles 
 
 Chosen by the owner from a screen recording (AX-D067). The world cases are dark obsidian glass with a very fine champagne edge, no gold or orange outlines, and a warm pool of light inside. Every world has soft shadows under what stands on its ground and warm light from above, baked into the models (no per-frame cost). Servicios is now a real workshop; Negocios and Aprender gained a street and a schoolyard. The 2D fallback pictures of the worlds are unchanged.
 
+## 0.10.3: Roxi presents the world
+
+From the owner's second recording (AX-D068). The beige wedge between Roxi's legs is gone (the light shaft is removed and the wall behind her legs is shadowed), and so is the web of lines on the floor. The world in front rests between her hands, smaller, and the worlds behind stand in smokier glass. The "LO NUEVO" preview says plainly when a district has no posts yet and offers its publish page. The room follows the clock: golden mornings, warm evenings, glowing windows at night. The background's gold light bars are softer.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

@@ -11,8 +11,6 @@
  *   phone (world/governor.ts).
  * - Reconstruction burst: when a world opens, points stream out of its glass
  *   and rise, as if the district were being rebuilt from light.
- * - Light shaft: a soft cone of light falls on the world in front of Roxi,
- *   tinted by that civilization's colour, never on the others.
  *
  * Pure helpers (positions, timings) are separated from the three.js objects
  * so they are tested under node.
@@ -29,10 +27,6 @@ export const ATMOS = {
   /** How far the burst reaches (case radii) and how long it lasts (s). */
   burstReach: 2.4,
   burstS: 1.1,
-  /** The shaft: its height and radius at the bottom, in case units, and how fast it fades in (s). */
-  shaftHeight: 3.2,
-  shaftRadius: 1.15,
-  shaftEaseS: 0.6,
 } as const;
 
 /** A small deterministic generator (mulberry32), so the field is the same every visit and in tests. */
@@ -83,13 +77,6 @@ export function burstProgress(age: number): number {
   return age / ATMOS.burstS;
 }
 
-/** The shaft's strength for the world in focus, `age` seconds after it came into focus. */
-export function shaftStrength(age: number, focused: boolean): number {
-  if (!focused || age < 0) return 0;
-  const k = Math.min(1, age / ATMOS.shaftEaseS);
-  return k * k * (3 - 2 * k);
-}
-
 const MOTE_VERT = /* glsl */ `
 attribute float aSeed;
 uniform float uTime;
@@ -135,41 +122,11 @@ void main() {
   gl_Position = projectionMatrix * mv;
 }`;
 
-const SHAFT_VERT = /* glsl */ `
-varying vec2 vUv;
-varying vec3 vNormalW;
-varying vec3 vViewDir;
-void main() {
-  vUv = uv;
-  vec4 world = modelMatrix * vec4(position, 1.0);
-  vNormalW = normalize(mat3(modelMatrix) * normal);
-  vViewDir = normalize(cameraPosition - world.xyz);
-  gl_Position = projectionMatrix * viewMatrix * world;
-}`;
-
-const SHAFT_FRAG = /* glsl */ `
-uniform vec3 uColor;
-uniform float uStrength;
-uniform float uTime;
-varying vec2 vUv;
-varying vec3 vNormalW;
-varying vec3 vViewDir;
-void main() {
-  // Bright where it meets the world, fading toward its source; softer at the silhouette edges.
-  float along = smoothstep(1.0, 0.0, vUv.y);
-  float facing = abs(dot(normalize(vNormalW), normalize(vViewDir)));
-  float dust = 0.85 + 0.15 * sin(vUv.y * 40.0 - uTime * 1.7 + vUv.x * 12.0);
-  float a = uStrength * along * pow(facing, 1.2) * dust * 0.42;
-  gl_FragColor = vec4(uColor * a, a);
-}`;
-
 export type Atmosphere = {
   motes: THREE.Points;
   moteMat: THREE.ShaderMaterial;
   burst: THREE.Points;
   burstMat: THREE.ShaderMaterial;
-  shaft: THREE.Mesh;
-  shaftMat: THREE.ShaderMaterial;
 };
 
 export function makeAtmosphere(gold: string): Atmosphere {
@@ -199,17 +156,7 @@ export function makeAtmosphere(gold: string): Atmosphere {
   burst.visible = false;
   burst.renderOrder = 4;
 
-  // An open cone whose tip is its source above the world and whose base rests on it.
-  const sg = new THREE.ConeGeometry(ATMOS.shaftRadius, ATMOS.shaftHeight, 28, 1, true).translate(0, ATMOS.shaftHeight / 2, 0);
-  const shaftMat = new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(gold) }, uStrength: { value: 0 }, uTime: { value: 0 } },
-    vertexShader: SHAFT_VERT, fragmentShader: SHAFT_FRAG,
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-  });
-  const shaft = new THREE.Mesh(sg, shaftMat);
-  shaft.visible = false;
-  shaft.renderOrder = 2;
-  return { motes, moteMat, burst, burstMat, shaft, shaftMat };
+  return { motes, moteMat, burst, burstMat };
 }
 
 /** How many motes to draw now (a tier of world/governor.ts). */

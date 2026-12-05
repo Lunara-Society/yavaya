@@ -9,8 +9,8 @@
 /** A name's box on screen: centre x, top y, width, height. */
 export type LabelBox = { cx: number; top: number; w: number; h: number };
 
-/** Approximate advance of one character of the name at its size (Geist Medium ~0.55 em). */
-const CHAR_EM = 0.6;
+/** Approximate advance of one character of the name at its size (Geist Medium ~0.55 em, with room for its shadow). */
+const CHAR_EM = 0.64;
 /** Space kept between two names, in points: across, and above or below (text shadows and descenders need more). */
 export const LABEL_GAP = 6;
 export const LABEL_GAP_Y = 9;

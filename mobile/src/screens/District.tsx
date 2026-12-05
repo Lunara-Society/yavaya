@@ -21,6 +21,7 @@ import { useToday } from '../civilizations/useArrangement';
 import { Row } from '../design/controls';
 import { useNav } from '../navigation/Navigator';
 import { ago, fetchFeed, hasFeed, type FeedItem } from '../business/feed';
+import { PUBLISH } from '../business/publish';
 import { useAuth } from '../business/auth';
 import type { SharedValue } from 'react-native-reanimated';
 import { Appear, ArrivalLayers, ArrivalRoxi, useArrival, useCameraStyle } from '../districts/Arrival';
@@ -31,13 +32,6 @@ import { Appear, ArrivalLayers, ArrivalRoxi, useArrival, useCameraStyle } from '
  * or writing to someone opens the real page inside the app, signed in.
  * Districts the server does not list natively yet open their full screen.
  */
-const PUBLISH: Record<string, { label: string; path: string }> = {
-  mercadito: { label: 'Publicar un anuncio', path: '/mercadito/publish' },
-  work: { label: 'Publicar un trabajo', path: '/work/posts/new' },
-  community: { label: 'Pedir u ofrecer ayuda', path: '/community/new' },
-  services: { label: 'Pedir un servicio', path: '/services/new' },
-  animals: { label: 'Reportar perdido o encontrado', path: '/animals/lost' },
-};
 const PHOTO_DISTRICTS = new Set(['mercadito', 'animals']);
 /** The scene: its share of the screen, a slow push-in, and room for the bar. */
 const HERO_SHARE = 0.62;

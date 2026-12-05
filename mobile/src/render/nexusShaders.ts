@@ -68,24 +68,6 @@ float projection(float2 q, float px) {
       float run = smoothstep(0.82, 1.0, fract(q.x * 1.5 - time * (0.35 + fk * 0.1) + fk * 0.33));
       v += line * (0.45 + run * 1.6);
     }
-  } else if (is(5.0)) {
-    // Communities: people as nodes, joined by photonic threads, with light passing between them.
-    float2 g = q * float2(4.0, 2.6);
-    float2 id = floor(g);
-    for (int ox = -1; ox <= 1; ox++) {
-      for (int oy = -1; oy <= 1; oy++) {
-        float2 cid = id + float2(float(ox), float(oy));
-        float2 pA = cid + 0.2 + 0.6 * float2(hash(cid), hash(cid + 3.1));
-        float2 cB = cid + float2(1.0, 0.0);
-        float2 pB = cB + 0.2 + 0.6 * float2(hash(cB), hash(cB + 3.1));
-        float2 cC = cid + float2(0.0, 1.0);
-        float2 pC = cC + 0.2 + 0.6 * float2(hash(cC), hash(cC + 3.1));
-        v += glowLine(length(g - pA) * px * 0.08, 1.6) * 1.2;
-        float pulse = 0.5 + 0.5 * sin(time * 1.4 + hash(cid) * 6.28);
-        v += glowLine(seg(g, pA, pB) * px * 0.08, 0.7) * (0.25 + 0.35 * pulse);
-        v += glowLine(seg(g, pA, pC) * px * 0.08, 0.7) * (0.2 + 0.3 * (1.0 - pulse));
-      }
-    }
   } else if (is(6.0)) {
     // Atlas: a dot-matrix map (its meridian grid was removed with the floor's squares).
     float2 g = q * float2(14.0, 8.0);
@@ -108,6 +90,15 @@ half4 main(float2 fc) {
   // The monumental studio rendered in Blender (tools/blender/studio.py), lit by the studio's state; the
   // procedural seams and arches below step back so the architecture is not drawn twice.
   float3 bd = float3(backdrop.eval(fc).rgb);
+  // Calmer walls (the owner, 5 Dec 2026): the studio's bright gold light bars are softened, more at
+  // the sides than in the middle, so the worlds and Roxi carry the screen. Dark stone is untouched.
+  float bright = dot(bd, float3(0.299, 0.587, 0.114));
+  float sideness = smoothstep(0.10, 0.32, abs(uv.x - 0.5));
+  bd *= mix(1.0, mix(0.62, 0.42, sideness), smoothstep(0.22, 0.75, bright));
+  // The bright corridor behind her showed through the gap between her legs as a beige wedge: the
+  // wall right behind her legs falls into shadow.
+  float2 lg = (fc - float2(floorAt.x, floorAt.y - size.y * 0.18)) / float2(size.x * 0.1, size.y * 0.17);
+  bd *= 1.0 - 0.72 * exp(-dot(lg, lg) * 1.1);
   col = mix(col, bd * mix(0.42, 1.08, clamp(light, 0.0, 1.2)) * mix(1.0, 0.55, horizon), hasBackdrop);
   float procedural = 1.0 - hasBackdrop * 0.85;
   float2 core = (fc - float2(size.x * 0.5, size.y * 0.47)) / size.y;

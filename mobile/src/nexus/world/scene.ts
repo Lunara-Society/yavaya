@@ -17,8 +17,10 @@ import { body3, drive, type Body3, type V3 } from '../motion';
 import { PLATE, ZONE } from '../gravity';
 import { CASE, ageTouch, live, makeVitrine, poke, setStates, touch, type Vitrine } from './vitrine';
 import { detailOf, examineOf } from './living';
-import { burstProgress, makeAtmosphere, setMoteCount, shaftStrength, type Atmosphere } from './atmosphere';
+import { burstProgress, makeAtmosphere, setMoteCount, type Atmosphere } from './atmosphere';
 import { TIERS, type TierSpec } from './governor';
+import { GLOW } from './kit';
+import { dayLight, hourNow } from './daylight';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 import { CALM_MIND } from '../roxiPuppet';
 import { makePuppetAvatar, type PuppetAvatar } from '../../roxi/avatar/puppet';
@@ -44,6 +46,8 @@ type Built = {
   roxi: PuppetAvatar;
   /** Operation Maximum Ascension: the air, the key light that answers the focused world, the light in her palm. */
   atmos: Atmosphere; key: THREE.DirectionalLight; palm: THREE.PointLight; accents: THREE.Color[]; keyBase: THREE.Color;
+  /** The sky light, which day and night dims and brightens (world/daylight.ts). */
+  sky: THREE.HemisphereLight;
 };
 let cache: Built | null = null;
 
@@ -54,9 +58,10 @@ export function buildRoom(ids: readonly string[], accents: readonly string[], go
     return cache;
   }
   const root = new THREE.Group();
-  root.add(new THREE.HemisphereLight('#fff1d6', '#2a1f14', 1.7));
+  const sky = new THREE.HemisphereLight('#fff1d6', '#2a1f14', SKY_INTENSITY);
+  root.add(sky);
   const keyBase = new THREE.Color('#ffe2b0');
-  const key = new THREE.DirectionalLight(keyBase.clone(), 2.6);
+  const key = new THREE.DirectionalLight(keyBase.clone(), KEY_INTENSITY);
   key.position.set(-2, 6, 4);
   root.add(key);
   const back = new THREE.DirectionalLight('#9fc4ff', 0.6);
@@ -70,11 +75,11 @@ export function buildRoom(ids: readonly string[], accents: readonly string[], go
   const roxi = makePuppetAvatar(roxiTexture, gold);
   root.add(roxi.object);
   const atmos = makeAtmosphere(gold);
-  root.add(atmos.motes, atmos.burst, atmos.shaft);
+  root.add(atmos.motes, atmos.burst);
   // The light a held world casts on her hand and its neighbours while she presents it.
   const palm = new THREE.PointLight(gold, 0, 3.2, 1.6);
   root.add(palm);
-  cache = { root, vitrines, roxi, atmos, key, palm, accents: accents.map((a) => new THREE.Color(a)), keyBase };
+  cache = { root, vitrines, roxi, atmos, key, palm, accents: accents.map((a) => new THREE.Color(a)), keyBase, sky };
   return cache;
 }
 
@@ -99,13 +104,16 @@ export type Room = {
   dpr: number;
   /** When the last reconstruction burst started (room clock), or a large negative. */
   burstAt: number;
+  /** When the room last read the clock for day and night (room seconds), and the clock it reads (local hour). */
+  dayAt: number;
+  clock: () => number;
 };
 
 export function makeRoom(built: Built, camera: THREE.PerspectiveCamera, onPhase: Room['onPhase']): Room {
   return {
     built, camera, w: 1, h: 1, c: choreo(), body: null, baseScale: 1,
     recoil: built.vitrines.map(() => ({ off: new THREE.Vector3(), vel: new THREE.Vector3(), delay: -1, impulse: new THREE.Vector3() })),
-    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0, tier: TIERS.mid, dpr: TIERS.mid.dpr, burstAt: -100,
+    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0, tier: TIERS.mid, dpr: TIERS.mid.dpr, burstAt: -100, dayAt: -1e9, clock: hourNow,
   };
 }
 
@@ -248,13 +256,18 @@ const KEY_TINT = 0.32;
 /** Her palm's light while she holds or presents a world. */
 const PALM_INTENSITY = 2.2;
 const PALM_EASE = 5;
+/** The key and sky lights at midday strength; day and night scales them (world/daylight.ts). */
+const KEY_INTENSITY = 2.6;
+const SKY_INTENSITY = 1.7;
+/** How often the room reads the clock (seconds); the light changes over hours, not frames. */
+const DAY_EVERY_S = 30;
 const tint = new THREE.Color();
 
 /**
  * Operation Maximum Ascension (02): the air and light of the room, on top of the worlds.
  * Motes drift (fewer on a slower tier), the key light answers the focused civilization's
- * colour, a shaft of light falls on the world in front of Roxi, her palm glows while she
- * holds one, and a reconstruction releases a burst of light from its glass.
+ * colour, her palm glows while she holds one, and a reconstruction releases a burst of light
+ * from its glass. (The light shaft of 0.10.0 was removed: on the phone it read as a solid wedge.)
  */
 function ascend(r: Room, snap: Snap, t: number, dt: number): void {
   const { atmos, key, palm, accents, keyBase, vitrines } = r.built;
@@ -263,24 +276,20 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
   atmos.moteMat.uniforms.uTime.value = r.still ? 0 : t;
   atmos.moteMat.uniforms.uSize.value = MOTE_PX * r.dpr * (r.h / MOTE_REF_H);
   atmos.motes.visible = snap.entry > 0.2;
+  // Day and night (AX-D068): the key and sky lights follow the clock; windows and lamps glow at night.
+  if (t - r.dayAt > DAY_EVERY_S || t < r.dayAt) {
+    r.dayAt = t;
+    const day = dayLight(r.clock());
+    r.built.keyBase.setRGB(day.key[0], day.key[1], day.key[2]);
+    key.intensity = KEY_INTENSITY * day.keyMul;
+    r.built.sky.intensity = SKY_INTENSITY * day.skyMul;
+    GLOW.color.setScalar(day.glow);
+  }
   // The key light takes a little of the focused civilization's colour.
   const focus = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;
   tint.copy(keyBase);
   if (focus >= 0) tint.lerp(accents[focus], KEY_TINT);
   key.color.lerp(tint, Math.min(1, dt * KEY_EASE));
-  // The shaft on the world in front of her (never while one is being chosen).
-  const shaftOn = r.tier.shaft && focus >= 0 && r.c.phase === 'idle' && vitrines[focus].root.visible;
-  const strength = shaftOn ? shaftStrength(t - r.focusAt, true) : 0;
-  atmos.shaft.visible = strength > 0.01;
-  if (atmos.shaft.visible) {
-    const v = vitrines[focus];
-    atmos.shaft.position.copy(v.root.position);
-    atmos.shaft.quaternion.copy(v.root.quaternion);
-    atmos.shaft.scale.setScalar(v.root.scale.x);
-    atmos.shaftMat.uniforms.uStrength.value = strength * snap.entry;
-    atmos.shaftMat.uniforms.uTime.value = t;
-    (atmos.shaftMat.uniforms.uColor.value as THREE.Color).copy(accents[focus]).lerp(keyBase, 0.45);
-  }
   // Her palm glows while she holds or presents a world.
   const holding = r.c.phase !== 'idle' && r.c.phase !== 'done' && r.c.phase !== 'returning';
   palm.intensity += ((holding ? PALM_INTENSITY : 0) - palm.intensity) * Math.min(1, dt * PALM_EASE);
