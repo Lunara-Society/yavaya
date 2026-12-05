@@ -59,11 +59,26 @@ void main() {
   float n = hash(floor(vLocal * 40.0));
   if (n > uMaterialize * 1.15) discard;
   vec3 col = mix(uGold, uAccent, 0.55) * (0.25 + fres * 1.6) * (0.55 + uActive * 0.6);
-  // Clear obsidian glass: a soft fresnel and the touch ripple only. The circuitry traces and the
-  // lightning that flooded them are gone (owner's review, AX-D060).
-  col = mix(vec3(0.62, 0.64, 0.70), uAccent, 0.25) * fres * (0.35 + uActive * 0.5);
+  // Ultra-thin optical obsidian (Ascension 02): physically shaped light, not decoration.
+  // A sharp Schlick edge (thin glass shows light only at its edges), reflections of an analytic
+  // studio (a soft top light and two long light bars), the key light's highlight, and a faint
+  // thin-film iridescence at grazing angles. The circuitry and lightning stay gone (AX-D060).
+  vec3 N = normalize(vNormalW);
+  vec3 V = normalize(vViewDir);
+  float ndv = abs(dot(N, V));
+  float thin = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
+  vec3 R = reflect(-V, N);
+  float top = smoothstep(0.55, 0.95, R.y);
+  float bars = exp(-pow((R.y - 0.18) * 18.0, 2.0)) * 0.6 + exp(-pow((R.y + 0.05) * 22.0, 2.0)) * 0.25;
+  vec3 env = vec3(1.0, 0.95, 0.86) * (top * 0.9 + bars);
+  vec3 L = normalize(vec3(-2.0, 6.0, 4.0));
+  float spec = pow(max(dot(N, normalize(L + V)), 0.0), 120.0) * 1.4;
+  vec3 film = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + (1.0 - ndv) * 1.3 + uTime * 0.015));
+  col = (env * thin + spec * vec3(1.0, 0.96, 0.88)) * (0.55 + uActive * 0.6);
+  col += film * thin * 0.18 * (0.4 + uActive);
+  col += mix(vec3(0.62, 0.64, 0.70), uAccent, 0.25) * fres * 0.16;
   col += mix(uAccent, vec3(1.0), 0.5) * ripple * 1.2;
-  float alpha = clamp(0.02 + fres * 0.26 + ripple * 0.8, 0.0, 1.0);
+  float alpha = clamp(0.015 + thin * 0.3 + (top * 0.1 + bars * 0.2) * thin + spec * 0.5 + ripple * 0.8, 0.0, 1.0);
   alpha *= (1.0 - uOpen) * smoothstep(0.0, 0.2, uMaterialize);
   gl_FragColor = vec4(col, alpha);
 }`;

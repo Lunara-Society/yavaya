@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-param-reassign -- the room's size and motion setting live on one long-lived object read by the render loop */
 import { Component, useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import type { PerspectiveCamera } from 'three';
+import { Fog, type PerspectiveCamera } from 'three';
 import type { Phase } from './choreo';
 import { PORTALS } from './portals';
 import { ROXI_GL } from './art';
@@ -10,6 +10,7 @@ import { Canvas, loadTexture, useFrame, useThree } from './world/platform';
 import { ROOM, buildRoom, choose, frame, makeRoom, stop, touchAt, type Snap } from './world/scene';
 import { reasonOf } from './world/guard';
 import { advanceWatch, makeWatch, probed, type Verdict } from './world/watch';
+import { TIERS, govern, makeGovernor, startTier } from './world/governor';
 
 export type WorldApi = { choose: (i: number) => void; stop: () => boolean; touchAt: (x: number, y: number) => number };
 type Props = {
@@ -36,6 +37,10 @@ const MAX_DPR = 2;
 /** Above zero, this frame callback draws the scene itself (react-three-fiber stops drawing), so a drawing fault is caught here. */
 const DRAWS = 1;
 const DPR: [number, number] = [1, MAX_DPR];
+const MS_PER_S = 1000;
+/** The studio's dark air: worlds from this depth on fade into it (room units). */
+// eslint-disable-next-line ts-patterns/no-magic-numbers -- a colour and two depths in room units
+const FOG = { color: '#07060a', near: 6.2, far: 12 } as const;
 // eslint-disable-next-line ts-patterns/no-magic-numbers -- camera clip planes, in room units
 const CAMERA = { fov: ROOM.fov, near: 0.05, far: 80, position: [0, 0, 0] as [number, number, number] };
 
@@ -63,7 +68,7 @@ export function NexusWorld(props: Props) {
 }
 
 function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onProven, onFail, still, proven }: Props) {
-  const { camera, size } = useThree();
+  const { camera, size, scene, setDpr } = useThree();
   const phaseRef = useRef(onPhase);
   phaseRef.current = onPhase;
   const failRef = useRef(onFail);
@@ -74,6 +79,22 @@ function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onProven, onFail, s
   room.w = size.width;
   room.h = size.height;
   room.still = still;
+
+  // Atmospheric depth (Ascension 02): worlds further back sink into the studio's dark air.
+  useEffect(() => {
+    scene.fog = new Fog(FOG.color, FOG.near, FOG.far);
+    return () => {
+      scene.fog = null;
+    };
+  }, [scene]);
+  // Adaptive quality (Ascension 06, world/governor.ts): resolution and effects follow how the phone keeps up.
+  const governor = useRef(makeGovernor(startTier(proven || Platform.OS === 'web')));
+  useEffect(() => {
+    const spec = TIERS[governor.current.tier];
+    room.tier = spec;
+    room.dpr = spec.dpr;
+    setDpr(spec.dpr);
+  }, [room, setDpr]);
 
   useEffect(() => {
     apiRef.current = {
@@ -101,6 +122,14 @@ function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onProven, onFail, s
       broken.current = true;
       onFail(`draw: ${reasonOf(e)}`);
       return;
+    }
+    const g = govern(governor.current, dt * MS_PER_S);
+    governor.current = g.g;
+    if (g.changed) {
+      const spec = TIERS[g.g.tier];
+      room.tier = spec;
+      room.dpr = spec.dpr;
+      setDpr(spec.dpr);
     }
     const a = advanceWatch(watch.current, dt, s?.entry ?? 0);
     const look = a.probe ? probed(a.w, drewSomething(state.gl.getContext())) : { w: a.w, verdict: 'none' as Verdict };

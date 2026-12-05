@@ -1,5 +1,7 @@
 # Omnis chapters II, III and IV: what is built (app 0.9.0)
 
+Operation Maximum Ascension (app 0.10.0) builds on this page: see `ASCENSION.md`.
+
 The owner's chapters II (Fifteen living civilizations), III (Genesis of Roxi)
 and IV (Roxi Core) are delivered on 5 December 2026, as far as they can be
 built with free tools on a phone, without a GPU and without paid services.

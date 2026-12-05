@@ -3,6 +3,7 @@
  * Kept apart from scene.ts so the home screen can read it without loading
  * three.js: the 3D room is only loaded when it is about to be drawn.
  */
+import type { Act } from '../../roxi/behavior';
 
 /** What the UI thread hands over each frame: the gravity world, flattened. */
 export type Snap = {
@@ -18,6 +19,8 @@ export type Snap = {
   tilt: { x: number; y: number };
   /** Roxi's attention, eased on the UI thread: drives her body language in 3D as in 2D (nexus/roxiPuppet.ts). */
   mind: { look: number; nodAt: number; engage: number };
+  /** What she is doing (roxi/behavior.ts): a rigged body plays the clip for it; her photograph reads only `mind`. */
+  act?: Act;
   /** Per portal: real events today (live feed); 0 when none. */
   activity: number[];
   /** When the member last touched the home, on the room clock (seconds). */

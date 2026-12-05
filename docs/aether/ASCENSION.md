@@ -1,0 +1,119 @@
+# Operation Maximum Ascension: what is built (app 0.10.0)
+
+The owner's directive "YAVAYA OMNI — Operation Maximum Ascension" asks to push
+the app to the limit of free, commercially usable, open-source and browser
+technology, without waiting for Unreal, MetaHuman, NVIDIA ACE or the Roxi
+Engine. This page records what was audited, what was chosen and why, what is
+built, and what is not, with the states `platform/CLAUDE.md` requires.
+Delivered on 5 December 2026.
+
+## 01. Technology audit
+
+Checked on the npm registry on 5 December 2026. A licence was read from the
+package itself; "needs WebAssembly" was checked against the phone's engine.
+
+**The deciding fact.** The app runs on Hermes (Expo SDK 58, React Native
+0.88). Hermes has no WebAssembly. Every library whose fast path is
+WebAssembly (physics, navigation meshes, compressed-texture and mesh
+decoders, Gaussian splats, on-device speech models through ONNX in
+JavaScript) cannot run inside the app as it is built today. Native modules
+that would bring these back need a new Android build, and the free Expo
+plan's builds for December are used up (they reset on 1 January 2027).
+
+| Technology | Version | Licence | Verdict | Why |
+|---|---|---|---|---|
+| three.js | 0.187.0 | MIT | IN USE | Already the room's engine |
+| react-three-fiber | 9.8.2 | MIT | IN USE | Already draws the room |
+| GLSL (our own shaders) | — | ours | IN USE, EXTENDED | Atmosphere, light shaft, burst and the new glass are written here (below) |
+| Drei | 10.7.9 | MIT | NOT ADDED | Its useful parts for us (environment maps, text, loaders) either need the DOM or duplicate what we wrote; it would add weight for little |
+| postprocessing / @react-three/postprocessing | 6.39.6 / 3.2.2 | Zlib / MIT | DEFERRED | Full-screen passes (bloom, depth of field) cost a mid-range phone more than the room's whole budget; we get glow from additive materials instead. Revisit after real frame times on the Samsung |
+| Lygia | 1.4.1 | Prosperity + Patron | REJECTED | Not free for commercial use. Must not be copied into the app |
+| WebGPU / TSL / WGSL | — | — | DEFERRED | expo-gl is WebGL2 only. A WebGPU path needs `react-native-wgpu` (MIT, native), so a new build |
+| PlayCanvas / SuperSplat | 2.24.3 | MIT | REJECTED | A second 3D engine next to three.js; the directive forbids redundant engines |
+| Spark (Gaussian splats) | 2.4.0 | MIT | DEFERRED | Needs WebAssembly and workers |
+| Rapier physics | 0.21.0 | Apache-2.0 | DEFERRED | WebAssembly. Our spring engine (`gravity.ts`, `motion.ts`) already covers what the room needs |
+| cannon-es | 0.20.0 | MIT | NOT ADDED | Pure JavaScript and would run, but nothing in the room needs rigid-body physics today |
+| Yuka | 0.7.8 | MIT | NOT ADDED | Steering agents; the worlds' walkers are deterministic paths, which is what we want |
+| Recast navigation | 0.44.0 | MIT | DEFERRED | WebAssembly |
+| XState / Zustand | 5.33.4 / 5.1.0 | MIT | NOT ADDED | Redundant: Roxi's behaviour, the choreography and the governor are pure, tested state machines already |
+| three-vrm | 3.6.1 | MIT | NOT ADDED | VRM is an anime-avatar format; Roxi's body will come as glTF from MetaHuman or Blender |
+| MediaPipe tasks | 1.3.0 | Apache-2.0 | DEFERRED | WebAssembly; also not needed for an app that never films the member |
+| Mesh2Motion | — | MIT code, CC0 animations | USABLE AS A TOOL | Its free animations can be retargeted onto a rigged Roxi in Blender; nothing to install in the app |
+| Mixamo | — | free commercial use | USABLE AS A TOOL | Animations may be used in a product; the raw files may not be redistributed, so they stay out of the repository |
+| FreeMoCap | — | AGPL-3.0 | OFFLINE TOOL ONLY | Never linked into the app; its recorded motion (our data) can be used |
+| glTF Transform | 4.5.1 | MIT | IN USE (build time) | `tools/avatar/optimize.mjs`: makes a body phone-ready (below) |
+| meshoptimizer / Draco / KTX2 | 1.3.0 / 1.5.9 / — | MIT / Apache-2.0 | DEFERRED for the phone | Their decoders are WebAssembly. We use KHR_mesh_quantization instead, which three.js reads with no decoder |
+| ONNX Runtime (React Native) | 1.24.3 | MIT | DEFERRED | Native module: next build |
+| whisper.rn (Whisper.cpp) | 0.7.4 | MIT | DEFERRED | Native module: next build. On-device speech-to-text would make listening free |
+| kokoro-js / Kokoro-82M | 1.2.1 | Apache-2.0 | DEFERRED | On-device voice; needs ONNX, so the next build. Roxi's voice stays the ElevenLabs agent until the owner chooses |
+
+Every package added was checked before install for code that runs at install
+time (Kenwea notary: none for the three glTF Transform packages).
+
+## 02. Visual evolution (3D room)
+
+| Capability | State | Where |
+|---|---|---|
+| Ultra-thin optical glass: edges bright and the centre clear (a thin Schlick edge), a studio reflection, the key light's highlight, and a faint thin-film colour | REAL | `nexus/world/vitrine.ts` |
+| Photonic motes: up to 1,800 points of champagne light drifting through the room, moved entirely on the GPU | REAL | `nexus/world/atmosphere.ts` |
+| Atmospheric depth: fog that swallows the far side of the ring | REAL | `nexus/NexusWorld.tsx` |
+| Reactive light: the key light takes on the focused civilization's colour; a light shaft falls on the world in front of Roxi | REAL | `world/scene.ts` `ascend` |
+| Reconstruction burst: when a world opens, light streams out of its glass and rises | REAL | `atmosphere.ts`, `scene.ts` |
+| Cinematic transition: the camera pushes in and narrows a little while a world reconstructs | REAL | `scene.ts` |
+| Light in her palm on the world she presents | REAL | `scene.ts` |
+| Volumetric ray-marched light, screen-space reflections, bloom | NOT IMPLEMENTED: too costly for a mid-range phone with no measured frame times yet | — |
+
+Checked in headless Chromium (SwiftShader) with the real gravity world and
+all fifteen civilizations: the glass, motes, fog and shaft render, and the
+room's Roxi renders pixel for pixel as before the avatar change. A phone's
+real frame times could not be measured here (no device, no emulator).
+
+## 06. Adaptive quality and thermal care
+
+| Capability | State | Where |
+|---|---|---|
+| Three quality tiers (pixel ratio 2 / 1.5 / 1, 1,800 / 900 / 300 motes, shaft on or off) | REAL | `nexus/world/governor.ts` |
+| Judged by the slow end of each 90-frame window (90th percentile), not the average | REAL | `governor.ts` (tested) |
+| Steps down after two slow windows; up only after eight easy ones and a 20 s cool-down | REAL | tested |
+| Thermal guard: after two step-downs in a session, the ceiling stays down until the app restarts | REAL | tested |
+| Pauses (app in the background, a hitch over 250 ms) never count as slow drawing | REAL | tested |
+| A phone already proven on this version starts high; a new one starts in the middle | REAL | `startTier`, `guard.ts` |
+| Actual frame rates on the owner's Samsung | NOT MEASURED: no device or emulator reachable from here | — |
+
+## 03. Roxi's interchangeable body
+
+| Capability | State | Where |
+|---|---|---|
+| One avatar interface between the room and her body: place her (feet, height, opacity, materialise) and drive her (act, state of mind, clock) | REAL | `mobile/src/roxi/avatar/adapter.ts` |
+| Her photograph is now one avatar behind that interface; the room no longer knows it is a photograph | REAL, unchanged on screen (pixel-identical render) | `roxi/avatar/puppet.ts` |
+| A rigged glTF body (MetaHuman, Blender or Unreal export): each of her acts plays its clip, changes of act blend over 0.35 s, her gaze is added on top (head leads, body follows, nods, head lowered while examining), and the rig's own axes come from the manifest | REAL in tests and in Chromium; NOT ON THE PHONE (no rigged Roxi exists yet) | `roxi/avatar/skeletal.ts` |
+| Which body appears is data: a manifest per body with its file, height, clip names per act, head bone and axes | REAL | `roxi/avatar/manifest.ts` |
+| Identity lock in code: the home shows only a definitive body, and a 3D body can only be definitive with the owner's approval date; interim and test bodies are for previews | REAL (tested) | `manifest.ts` `avatarFor` |
+| Her act reaches the 3D room each frame, so a rigged body knows what she is doing | REAL | `nexus/world/snap.ts`, `NexusStage.tsx` |
+| Asset gate: refuses files that need a decoder the phone cannot run, quantizes geometry, checks the manifest's bone and clip names and the phone budget (60,000 triangles, 2,048 px textures) | REAL (build-time tool) | `tools/avatar/optimize.mjs` |
+| Proven end to end with a neutral grey test mannequin made in Blender 4.5 (deliberately not Roxi): loaded through three.js's glTF loader, driven by the app's own code in four of her states; the optimised file (49% smaller) behaves identically | REAL (Chromium) | `tools/avatar/` |
+| Loading a textured glTF on the phone | NOT VERIFIED: the phone decodes pictures only as PNG or JPEG (AX-D052) and the loader path has not run on the device | — |
+| The rigged Roxi herself (face, hair, jacket with feathered shoulders, exact proportions) | BLOCKED: needs the digital-human route the owner has not yet approved (AX-D051; `OMNIS_II_IV.md`) | — |
+
+Swapping her body later means: run the file through `optimize.mjs`, check it
+with `tools/avatar/check`, add one manifest entry as `interim`, then mark it
+`definitive` with the owner's approval date. The room, her behaviour and
+Roxi Core do not change.
+
+## 04 and 05. Districts and intelligence
+
+The fifteen living worlds, Roxi's presenting and summoning, real activity and
+the deterministic Roxi Core shipped in 0.9.0 and 0.9.1 (`OMNIS_II_IV.md`).
+This release adds the atmosphere and light around them; no paid AI was added.
+
+## Next native build (from 1 January 2027, or earlier with the owner's approval of Expo Starter)
+
+1. `whisper.rn` for free on-device listening, and `onnxruntime-react-native` with Kokoro for an optional on-device voice: measured on the Samsung before any default changes.
+2. `react-native-wgpu` only if real frame times show WebGL2 is the limit.
+3. Measure the room's frame times on the Samsung (owed since AX-D029) and tune the governor's tiers to them.
+
+## Delivery
+
+0.10.0 changes no native code, so it reaches the phone as an over-the-air
+update on the `preview` channel, for the 0.8.2 APK's runtime fingerprint
+`6de36af0…`, the same way as 0.9.0 and 0.9.1 (`OMNIS_II_IV.md`, Delivery).

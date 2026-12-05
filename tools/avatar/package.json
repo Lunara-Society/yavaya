@@ -1,0 +1,14 @@
+{
+  "name": "yavaya-avatar-pipeline",
+  "private": true,
+  "description": "Build-time tools for Roxi's interchangeable 3D body: optimise a glTF and check it is phone-ready. Never shipped in the app.",
+  "type": "module",
+  "scripts": {
+    "optimize": "node optimize.mjs"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1"
+  }
+}

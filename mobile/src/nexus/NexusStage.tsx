@@ -256,9 +256,9 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }, attention: Mind, touchedAt: number) => {
     snapRef.current = {
       t, mode, focus, entry, bodies, mats, clear: st.clear, tilt: lean, mind: attention, touchedAt, activity: activity.value,
-      roxi: { x: st.roxiX, floorY: st.floorY, h: st.roxiH, a: r.a, s: r.s, dx: r.dx },
+      roxi: { x: st.roxiX, floorY: st.floorY, h: st.roxiH, a: r.a, s: r.s, dx: r.dx }, act: behavior.value.act,
     };
-  }, [st]);
+  }, [st, behavior]);
   const touch3d = useCallback((x: number, y: number) => {
     apiRef.current?.touchAt(x, y);
   }, []);

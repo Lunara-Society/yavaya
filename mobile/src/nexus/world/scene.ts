@@ -14,11 +14,14 @@
 import * as THREE from 'three';
 import { STAGES, advance, begin, choreo, cueOf, interrupt, progressOf, PHOTO_ROXI, type Phase } from '../choreo';
 import { body3, drive, type Body3, type V3 } from '../motion';
-import { PLATE, ROXI_ASPECT, ZONE } from '../gravity';
+import { PLATE, ZONE } from '../gravity';
 import { CASE, ageTouch, live, makeVitrine, poke, setStates, touch, type Vitrine } from './vitrine';
 import { detailOf, examineOf } from './living';
+import { burstProgress, makeAtmosphere, setMoteCount, shaftStrength, type Atmosphere } from './atmosphere';
+import { TIERS, type TierSpec } from './governor';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
-import { CALM_MIND, INDICES as ROXI_INDICES, PHOTO, TEX as ROXI_TEX, deform, poseAt } from '../roxiPuppet';
+import { CALM_MIND } from '../roxiPuppet';
+import { makePuppetAvatar, type PuppetAvatar } from '../../roxi/avatar/puppet';
 
 export const ROOM = {
   fov: 34,
@@ -35,80 +38,25 @@ export const ROOM = {
 
 export { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 
-type Built = { root: THREE.Group; vitrines: Vitrine[]; roxi: THREE.Mesh; roxiMat: THREE.ShaderMaterial };
+type Built = {
+  root: THREE.Group; vitrines: Vitrine[];
+  /** Roxi's body, through the avatar interface (roxi/avatar): today her photograph. */
+  roxi: PuppetAvatar;
+  /** Operation Maximum Ascension: the air, the key light that answers the focused world, the light in her palm. */
+  atmos: Atmosphere; key: THREE.DirectionalLight; palm: THREE.PointLight; accents: THREE.Color[]; keyBase: THREE.Color;
+};
 let cache: Built | null = null;
-
-const ROXI_VERT = /* glsl */ `
-varying vec2 vUv;
-void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const ROXI_FRAG = /* glsl */ `
-uniform sampler2D uMap;
-uniform vec3 uRim;
-uniform float uTime;
-uniform float uMaterialize;
-uniform float uAlpha;
-uniform vec2 uTexel;
-varying vec2 vUv;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-void main() {
-  vec4 c = texture2D(uMap, vUv);
-  if (c.a < 0.4) discard;
-  float edge = 0.0;
-  edge += 1.0 - texture2D(uMap, vUv + vec2(uTexel.x * 3.0, 0.0)).a;
-  edge += 1.0 - texture2D(uMap, vUv - vec2(uTexel.x * 3.0, 0.0)).a;
-  edge += 1.0 - texture2D(uMap, vUv + vec2(0.0, uTexel.y * 3.0)).a;
-  edge = clamp(edge, 0.0, 1.0);
-  float n = hash(floor(vUv * vec2(80.0, 250.0)));
-  float rise = uMaterialize * 1.25 - (1.0 - vUv.y) * 0.25;
-  if (n > rise) discard;
-  vec3 col = c.rgb + uRim * edge * (0.22 + 0.1 * sin(uTime * 1.3));
-  gl_FragColor = vec4(col, uAlpha);
-}`;
-
-/**
- * Roxi's photograph on the same fine mesh as in 2D (nexus/roxiPuppet.ts), so
- * she breathes, shifts her weight, turns toward a district and nods in the 3D
- * room too. Every pixel is still her photograph; only the mesh bends. A unit
- * tall plane centred on the origin, like the plane it replaces.
- */
-function puppetGeometry(): THREE.BufferGeometry {
-  const g = new THREE.BufferGeometry();
-  const pos = new Float32Array(ROXI_TEX.length * 3);
-  const uv = new Float32Array(ROXI_TEX.length * 2);
-  ROXI_TEX.forEach((t, k) => {
-    pos[k * 3] = t.x / PHOTO.w - 0.5;
-    pos[k * 3 + 1] = 0.5 - t.y / PHOTO.h;
-    uv[k * 2] = t.x / PHOTO.w;
-    uv[k * 2 + 1] = 1 - t.y / PHOTO.h;
-  });
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  // The 2D mesh's triangles turn clockwise on screen; three.js draws only counter-clockwise faces
-  // by default, so each triangle's last two corners are swapped (otherwise she would be invisible).
-  g.setIndex(ROXI_INDICES.map((_, k) => ROXI_INDICES[k - (k % 3) + [0, 2, 1][k % 3]]));
-  return g;
-}
-
-/** Bend Roxi's mesh to her pose at time t. */
-function bendRoxi(mesh: THREE.Mesh, t: number, snap: Snap, still: boolean): void {
-  const attr = mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
-  const arr = attr.array as Float32Array;
-  deform(poseAt(t, snap.mind ?? CALM_MIND, still)).forEach((p, k) => {
-    arr[k * 3] = p.x / PHOTO.w - 0.5;
-    arr[k * 3 + 1] = 0.5 - p.y / PHOTO.h;
-  });
-  attr.needsUpdate = true;
-}
 
 /** Build the room once and keep it: a second visit reuses the same objects. */
 export function buildRoom(ids: readonly string[], accents: readonly string[], gold: string, roxiTexture: THREE.Texture): Built {
   if (cache) {
-    (cache.roxiMat.uniforms.uMap.value as THREE.Texture) = roxiTexture;
+    cache.roxi.setTexture(roxiTexture);
     return cache;
   }
   const root = new THREE.Group();
   root.add(new THREE.HemisphereLight('#fff1d6', '#2a1f14', 1.7));
-  const key = new THREE.DirectionalLight('#ffe2b0', 2.6);
+  const keyBase = new THREE.Color('#ffe2b0');
+  const key = new THREE.DirectionalLight(keyBase.clone(), 2.6);
   key.position.set(-2, 6, 4);
   root.add(key);
   const back = new THREE.DirectionalLight('#9fc4ff', 0.6);
@@ -119,19 +67,14 @@ export function buildRoom(ids: readonly string[], accents: readonly string[], go
     root.add(v.root);
     return v;
   });
-  const roxiMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uMap: { value: roxiTexture }, uRim: { value: new THREE.Color(gold) }, uTime: { value: 0 },
-      uMaterialize: { value: 0 }, uAlpha: { value: 1 }, uTexel: { value: new THREE.Vector2(1 / 646, 1 / 2048) },
-    },
-    vertexShader: ROXI_VERT, fragmentShader: ROXI_FRAG, transparent: true,
-  });
-  const roxi = new THREE.Mesh(puppetGeometry(), roxiMat);
-  roxi.renderOrder = 1;
-  // The mesh moves a little every frame; never culled for a stale bounding box.
-  roxi.frustumCulled = false;
-  root.add(roxi);
-  cache = { root, vitrines, roxi, roxiMat };
+  const roxi = makePuppetAvatar(roxiTexture, gold);
+  root.add(roxi.object);
+  const atmos = makeAtmosphere(gold);
+  root.add(atmos.motes, atmos.burst, atmos.shaft);
+  // The light a held world casts on her hand and its neighbours while she presents it.
+  const palm = new THREE.PointLight(gold, 0, 3.2, 1.6);
+  root.add(palm);
+  cache = { root, vitrines, roxi, atmos, key, palm, accents: accents.map((a) => new THREE.Color(a)), keyBase };
   return cache;
 }
 
@@ -151,13 +94,18 @@ export type Room = {
   /** The world in focus and when it came into focus (room clock), for Roxi's examination. */
   focusIdx: number;
   focusAt: number;
+  /** The quality tier's effects (world/governor.ts), and the drawing buffer's pixel ratio. */
+  tier: TierSpec;
+  dpr: number;
+  /** When the last reconstruction burst started (room clock), or a large negative. */
+  burstAt: number;
 };
 
 export function makeRoom(built: Built, camera: THREE.PerspectiveCamera, onPhase: Room['onPhase']): Room {
   return {
     built, camera, w: 1, h: 1, c: choreo(), body: null, baseScale: 1,
     recoil: built.vitrines.map(() => ({ off: new THREE.Vector3(), vel: new THREE.Vector3(), delay: -1, impulse: new THREE.Vector3() })),
-    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0,
+    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0, tier: TIERS.mid, dpr: TIERS.mid.dpr, burstAt: -100,
   };
 }
 
@@ -195,27 +143,32 @@ function anchors(r: Room, snap: Snap): { palm: V3; otherHand: V3; eyes: V3; fron
 
 /** Advance and draw one frame of the room from the latest snapshot. */
 export function frame(r: Room, snap: Snap, dt: number): void {
-  const { vitrines, roxi, roxiMat } = r.built;
+  const { vitrines, roxi } = r.built;
   const t = snap.t;
-  // The camera leans with the phone (chapter 09: depth through movement).
+  // The camera leans with the phone (chapter 09: depth through movement), and pushes gently toward a
+  // world while it reconstructs (Ascension 02: cinematic transitions).
   r.camera.position.set(snap.tilt.x * ROOM.tilt.x, -snap.tilt.y * ROOM.tilt.y, 0);
+  const pushing = r.c.phase === 'reconstruct' ? progressOf(r.c, t, PHOTO_ROXI) : 0;
+  const push = pushing * pushing * (3 - 2 * pushing);
+  if (push > 0) r.camera.position.lerp(vitrines[r.c.portal].root.position, CAMERA_PUSH * push);
   r.camera.lookAt(0, 0, -ROOM.roxiDepth);
+  const fov = ROOM.fov - CAMERA_ZOOM_DEG * push;
+  if (Math.abs(r.camera.fov - fov) > 1e-3) {
+    r.camera.fov = fov;
+    r.camera.updateProjectionMatrix();
+  }
   // Roxi, in the same space as the districts.
   const R = snap.roxi;
-  // Her breathing and body language come from the bent mesh, not from scaling the whole picture.
+  // Her breathing and body language come from her body (the bent photograph today), not from scaling a picture.
   const hWorld = R.h * unitsPerPx(r, ROOM.roxiDepth) * R.s;
-  screenToRoom(r, R.x + R.dx * r.w, R.floorY - (R.h * R.s) / 2, ROOM.roxiDepth, tmp);
-  roxi.position.copy(tmp);
-  roxi.scale.set(hWorld * ROXI_ASPECT, hWorld, 1);
-  roxiMat.uniforms.uTime.value = t;
-  roxiMat.uniforms.uMaterialize.value = Math.min(1, snap.entry * 1.3);
-  roxiMat.uniforms.uAlpha.value = R.a;
-  roxi.visible = R.a > 0.02;
-  if (roxi.visible) bendRoxi(roxi, t, snap, r.still);
+  screenToRoom(r, R.x + R.dx * r.w, R.floorY, ROOM.roxiDepth, tmp);
+  roxi.place(tmp, hWorld, R.a, Math.min(1, snap.entry * 1.3));
+  roxi.drive({ t, dt, act: snap.act ?? 'idle', mind: snap.mind ?? CALM_MIND, still: r.still });
 
   // The choreography, if a district is being chosen.
   const entered = r.c.phase === 'idle' ? [] : advance(r.c, t, PHOTO_ROXI);
   entered.forEach((p) => r.onPhase(p, r.c.portal));
+  if (entered.includes('reconstruct')) r.burstAt = t;
   if (r.c.phase === 'idle') r.body = null;
   const a = anchors(r, snap);
   const cue = r.c.phase === 'idle' ? null : cueOf(r.c, a, t, PHOTO_ROXI);
@@ -282,8 +235,76 @@ export function frame(r: Room, snap: Snap, dt: number): void {
     if (!r.still && v.root.visible && detail > 0) v.animate(t);
     live(v, t, dt, snap.activity?.[i] ?? 0, examine, r.still);
   });
+  ascend(r, snap, t, dt);
   r.lastT = t;
 }
+
+/** The camera's push toward a reconstructing world (share of the way) and its narrowing (degrees). */
+const CAMERA_PUSH = 0.14;
+const CAMERA_ZOOM_DEG = 3.5;
+/** How quickly the key light takes the focused civilization's colour, and how much of it. */
+const KEY_EASE = 2.5;
+const KEY_TINT = 0.32;
+/** Her palm's light while she holds or presents a world. */
+const PALM_INTENSITY = 2.2;
+const PALM_EASE = 5;
+const tint = new THREE.Color();
+
+/**
+ * Operation Maximum Ascension (02): the air and light of the room, on top of the worlds.
+ * Motes drift (fewer on a slower tier), the key light answers the focused civilization's
+ * colour, a shaft of light falls on the world in front of Roxi, her palm glows while she
+ * holds one, and a reconstruction releases a burst of light from its glass.
+ */
+function ascend(r: Room, snap: Snap, t: number, dt: number): void {
+  const { atmos, key, palm, accents, keyBase, vitrines } = r.built;
+  // Motes: their whole motion is in the shader; reduced motion freezes them.
+  setMoteCount(atmos, r.tier.motes);
+  atmos.moteMat.uniforms.uTime.value = r.still ? 0 : t;
+  atmos.moteMat.uniforms.uSize.value = MOTE_PX * r.dpr * (r.h / MOTE_REF_H);
+  atmos.motes.visible = snap.entry > 0.2;
+  // The key light takes a little of the focused civilization's colour.
+  const focus = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;
+  tint.copy(keyBase);
+  if (focus >= 0) tint.lerp(accents[focus], KEY_TINT);
+  key.color.lerp(tint, Math.min(1, dt * KEY_EASE));
+  // The shaft on the world in front of her (never while one is being chosen).
+  const shaftOn = r.tier.shaft && focus >= 0 && r.c.phase === 'idle' && vitrines[focus].root.visible;
+  const strength = shaftOn ? shaftStrength(t - r.focusAt, true) : 0;
+  atmos.shaft.visible = strength > 0.01;
+  if (atmos.shaft.visible) {
+    const v = vitrines[focus];
+    atmos.shaft.position.copy(v.root.position);
+    atmos.shaft.quaternion.copy(v.root.quaternion);
+    atmos.shaft.scale.setScalar(v.root.scale.x);
+    atmos.shaftMat.uniforms.uStrength.value = strength * snap.entry;
+    atmos.shaftMat.uniforms.uTime.value = t;
+    (atmos.shaftMat.uniforms.uColor.value as THREE.Color).copy(accents[focus]).lerp(keyBase, 0.45);
+  }
+  // Her palm glows while she holds or presents a world.
+  const holding = r.c.phase !== 'idle' && r.c.phase !== 'done' && r.c.phase !== 'returning';
+  palm.intensity += ((holding ? PALM_INTENSITY : 0) - palm.intensity) * Math.min(1, dt * PALM_EASE);
+  if (holding && r.c.portal >= 0) {
+    palm.position.copy(vitrines[r.c.portal].root.position);
+    palm.color.copy(accents[r.c.portal]).lerp(keyBase, 0.3);
+  }
+  // A reconstruction releases light from the chosen glass.
+  const progress = r.still ? 0 : burstProgress(t - r.burstAt);
+  atmos.burst.visible = progress > 0 && r.c.portal >= 0;
+  if (atmos.burst.visible) {
+    const v = vitrines[r.c.portal];
+    (atmos.burstMat.uniforms.uCenter.value as THREE.Vector3).copy(v.root.position).add(tmp.set(0, v.root.scale.x * (CASE.plinth + CASE.h * 0.5), 0));
+    atmos.burstMat.uniforms.uProgress.value = progress;
+    atmos.burstMat.uniforms.uScale.value = v.root.scale.x;
+    atmos.burstMat.uniforms.uSize.value = BURST_PX * r.dpr * (r.h / MOTE_REF_H);
+    (atmos.burstMat.uniforms.uColor.value as THREE.Color).copy(accents[r.c.portal]).lerp(keyBase, 0.4);
+  }
+}
+
+/** Mote and burst point sizes in pixels at a reference screen height of MOTE_REF_H points. */
+const MOTE_PX = 26;
+const BURST_PX = 40;
+const MOTE_REF_H = 800;
 
 /** A district was chosen: the sequence starts from wherever its vitrine is now. */
 export function choose(r: Room, portal: number, t: number): void {
