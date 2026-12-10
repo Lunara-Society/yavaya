@@ -170,6 +170,8 @@ The owner heard no sounds and felt only some vibrations on their Samsung (AX-D07
 - **World sounds:** they were 10 dB under the other app sounds, which is faint on a phone speaker. Now they are about 6 dB under.
 - **Vibration:** Android pulses ran at 12 to 20 percent of the motor's strength, so the tick as worlds pass was never felt. They now use the phone's own vibration at its default strength, in short buzzes (14 ms for the tick).
 
+Published over the air for the 0.8.2 APK's runtime `6de36af0…` (fingerprint matched) as update group `63d44628-1c7f-4696-ae19-e62d240e21d2`.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
