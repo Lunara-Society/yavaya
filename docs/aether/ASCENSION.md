@@ -179,6 +179,8 @@ The owner could not find YavayaGo in the app (AX-D076). It is not one of the own
 - **On Movilidad's page:** a YavayaGo card in its own orange comes first, above "Explorar", and opens YavayaGo's page (trips, stores, orders, the live map, driving).
 - **Unchanged:** Search, the menu and Roxi already reached it.
 
+Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `60a6e5a9-171e-470d-9d0d-95f5190545b8`.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
