@@ -79,3 +79,19 @@ test('on a proven phone speed is never judged again', () => {
   assert.ok(!r.verdicts.includes('slow'));
   assert.deepEqual(r.verdicts, ['drawn', 'proven']);
 });
+
+test('AX-D070: coming back to the home (entry already finished), the room is not judged in its first moments', () => {
+  const finished = () => 1;
+  const early = run(WATCH.earliestFirstProbeS - 0.1, 60, finished, () => false);
+  assert.equal(early.looks, 0);
+  assert.deepEqual(early.verdicts, []);
+  const r = run(WATCH.earliestFirstProbeS + 0.1, 60, finished, () => true);
+  assert.equal(r.looks, 1);
+  assert.deepEqual(r.verdicts, ['drawn']);
+});
+
+test('AX-D070: a room that only starts drawing a second late on its return is kept', () => {
+  const r = run(4, 60, () => 1, (look) => look >= 1);
+  assert.ok(!r.verdicts.includes('blank'));
+  assert.ok(r.verdicts.includes('drawn'));
+});

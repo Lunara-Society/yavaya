@@ -11,7 +11,8 @@
  *
  * Now:
  * - the pixels are checked only once the entry has finished (or after a few
- *   seconds at most), and the screen counts as empty only after several
+ *   seconds at most), never sooner than the entry's length even when coming
+ *   back to the home, and the screen counts as empty only after several
  *   looks in a row find nothing;
  * - speed is measured after a warm-up, over a longer window, against a lower
  *   bar, and only until this phone has once passed on this app version
@@ -21,6 +22,12 @@
 export const WATCH = {
   /** Frames drawn before the first look at the pixels. */
   safeFrames: 30,
+  /**
+   * Never before this (seconds): the length of the entry. Coming back to the home, the entry is
+   * already finished, so without this floor the room was judged half a second after a fresh start
+   * of its GPU view, and fell back to 2D (AX-D070).
+   */
+  earliestFirstProbeS: 1.6,
   /** The first look waits for the entry to finish, or this long (seconds) at most. */
   latestFirstProbeS: 4,
   /** Looks that find nothing, in a row, before the screen counts as empty. */
@@ -53,6 +60,9 @@ export type Watch = Readonly<{
 
 export type Verdict = 'none' | 'drawn' | 'blank' | 'slow' | 'proven';
 
+/** The reason given when the room put no pixels on the screen; the stage retries once on it (AX-D070). */
+export const BLANK_REASON = 'blank: the room drew no pixels';
+
 export function makeWatch(skipSpeed: boolean): Watch {
   return { seconds: 0, drawn: 0, strikes: 0, nextProbeAt: 0, seen: false, frames: 0, measured: 0, speedDone: skipSpeed, over: false };
 }
@@ -69,7 +79,7 @@ export function advanceWatch(w: Watch, dt: number, entry: number): { w: Watch; v
   const slow = judged && frames / measured < WATCH.slowestFps;
   const speedDone = w.speedDone || judged;
   const proven = !slow && w.seen && speedDone;
-  const ready = entry >= 1 || seconds >= WATCH.latestFirstProbeS;
+  const ready = seconds >= WATCH.earliestFirstProbeS && (entry >= 1 || seconds >= WATCH.latestFirstProbeS);
   const probe = !slow && !w.seen && drawn >= WATCH.safeFrames && seconds >= w.nextProbeAt && ready;
   const next: Watch = { ...w, seconds, drawn, frames, measured, speedDone, over: slow || proven };
   if (slow) return { w: next, verdict: 'slow', probe: false };

@@ -9,7 +9,7 @@ import { GOLD } from './theme';
 import { Canvas, loadTexture, useFrame, useThree } from './world/platform';
 import { ROOM, buildRoom, choose, frame, makeRoom, stop, touchAt, type Snap } from './world/scene';
 import { reasonOf } from './world/guard';
-import { advanceWatch, makeWatch, probed, type Verdict } from './world/watch';
+import { BLANK_REASON, advanceWatch, makeWatch, probed, type Verdict } from './world/watch';
 import { TIERS, govern, makeGovernor, startTier } from './world/governor';
 
 export type WorldApi = { choose: (i: number) => void; stop: () => boolean; touchAt: (x: number, y: number) => number };
@@ -37,6 +37,13 @@ const MAX_DPR = 2;
 /** Above zero, this frame callback draws the scene itself (react-three-fiber stops drawing), so a drawing fault is caught here. */
 const DRAWS = 1;
 const DPR: [number, number] = [1, MAX_DPR];
+/**
+ * Only the web canvas can change its resolution. expo-gl draws at the screen's own pixel ratio
+ * (react-three-fiber sets it on every render), so asking the phone for another ratio only makes the
+ * GPU's picture and the screen disagree. It is the suspected cause of a second start, already at the
+ * high tier, drawing nothing (AX-D070). On the phone the governor now only thins the motes.
+ */
+const SETS_DPR = Platform.OS === 'web';
 const MS_PER_S = 1000;
 /** The studio's dark air: worlds from this depth on fade into it (room units). */
 // eslint-disable-next-line ts-patterns/no-magic-numbers -- a colour and two depths in room units
@@ -93,7 +100,7 @@ function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onProven, onFail, s
     const spec = TIERS[governor.current.tier];
     room.tier = spec;
     room.dpr = spec.dpr;
-    setDpr(spec.dpr);
+    if (SETS_DPR) setDpr(spec.dpr);
   }, [room, setDpr]);
 
   useEffect(() => {
@@ -129,7 +136,7 @@ function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onProven, onFail, s
       const spec = TIERS[g.g.tier];
       room.tier = spec;
       room.dpr = spec.dpr;
-      setDpr(spec.dpr);
+      if (SETS_DPR) setDpr(spec.dpr);
     }
     const a = advanceWatch(watch.current, dt, s?.entry ?? 0);
     const look = a.probe ? probed(a.w, drewSomething(state.gl.getContext())) : { w: a.w, verdict: 'none' as Verdict };
@@ -139,7 +146,7 @@ function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onProven, onFail, s
       if (v === 'proven') onProven();
       if (v !== 'blank' && v !== 'slow') return;
       broken.current = true;
-      onFail(v === 'blank' ? 'blank: the room drew no pixels' : `slow: ${Math.round(look.w.frames / Math.max(look.w.measured, MAX_DT))} fps`);
+      onFail(v === 'blank' ? BLANK_REASON : `slow: ${Math.round(look.w.frames / Math.max(look.w.measured, MAX_DT))} fps`);
     });
   }, DRAWS);
 

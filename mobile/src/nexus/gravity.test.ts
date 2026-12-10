@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- test fixtures: a 390 x 844 phone and its safe areas */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { B, BODY, M, MAT, PHYS, ZONE, frontOf, keepClear, makeWorld, phaseFor, pickAt, poseOf, separate, slotOf, snapPhase, spring, stageOf, step, zonesOf } from './gravity.ts';
+import { B, BODY, M, MAT, PHYS, ZONE, frontNow, frontOf, keepClear, makeWorld, phaseFor, pickAt, poseOf, separate, slotOf, snapPhase, spring, stageOf, step, zonesOf } from './gravity.ts';
 import { PORTALS } from './portals.ts';
 
 const N = PORTALS.length;
@@ -173,4 +173,25 @@ test('emphasis: a receding place stands smaller than a front one, and the one in
     assert.ok(Math.abs(ratio - w.scale[i]) < 0.05, `portal ${i}: ${ratio.toFixed(3)}`);
   });
   assert.ok(Math.abs(sizeOf(focus) - plain.bodies[focus * BODY + B.s]) < 1e-6 || focus < 0);
+});
+
+test('AX-D070: while a swipe settles, the world rising to her hand already counts as the one in front', () => {
+  const { w } = run(3);
+  w.dragging = 1;
+  step(w, N, st, FRAME, false);
+  assert.equal(frontNow(w, N), -1, 'nothing is in front while a finger turns the loop');
+  w.dragging = 0;
+  w.phaseVel = 0.6;
+  step(w, N, st, FRAME, false);
+  assert.equal(frontNow(w, N), -1, 'nothing is in front while the loop coasts');
+  const seen: number[] = [];
+  Array.from({ length: 240 }).forEach(() => {
+    step(w, N, st, FRAME, false);
+    if (w.focus < 0) seen.push(frontNow(w, N));
+  });
+  const settling = seen.filter((f) => f >= 0);
+  assert.ok(settling.length > 0, 'there is a moment when the loop settles but nothing is focused yet');
+  assert.ok(w.focus >= 0, 'the loop has settled');
+  settling.forEach((f) => assert.equal(f, w.focus, 'the world tapped while settling is the one that arrives'));
+  assert.equal(frontNow(w, N), w.focus);
 });

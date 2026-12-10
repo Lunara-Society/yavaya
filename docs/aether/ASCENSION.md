@@ -128,6 +128,10 @@ From the owner's second recording (AX-D068). The beige wedge between Roxi's legs
 
 Every idea from the owner's third list except live weather (AX-D069). Tapping the world in front glides the camera into it, with a gold "Abrir" button; December brings trees, lights and lanterns, and fireworks at New Year's midnight; worlds hop and glow when a real new post arrives; the greeting follows the clock and Roxi nods; her edges take the colour of the world she holds; Diáspora, Salud, Trabajo and Animales gained detail; the front name is in gold Cinzel; the floor pool takes the world's colour.
 
+## 0.10.5: two fixes from the owner's fourth recording
+
+The owner's recording showed a tap that opened Mercadito instead of looking inside, then the 3D room coming back empty and falling to 2D (AX-D070). The tap landed while the swiped loop was still settling, when no world was "in focus" yet, so it went down the old "bring it forward, then open it" path. Now the world rising into place counts as the one in front (`gravity.ts` `frontNow`, tested), and a world called forward from the back is looked into instead of opened. For the empty room: the phone no longer changes the 3D view's pixel ratio (the suspected cause; react-three-fiber notes expo-gl draws only at the screen's own ratio), the first pixel check waits the length of the entry even when coming back (tested), and an empty room is closed and opened once more before the home falls back to 2D. Whether the empty room is fixed can only be confirmed on the phone.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

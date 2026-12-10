@@ -11,13 +11,14 @@ import { cue } from '../motion/cues';
 import { useQuality } from '../performance/Quality';
 import { useTilt } from '../render/useTilt';
 import { useToast } from '../render/SpatialToast';
-import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, makeWorld, phaseFor, pickAt, poseOf, stageOf, step, type Mode, type Stage, type World } from './gravity';
+import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, frontNow, makeWorld, phaseFor, pickAt, poseOf, stageOf, step, type Mode, type Stage, type World } from './gravity';
 import { PORTALS, type Portal } from './portals';
 import { GLOBE_MAP, PORTAL_ART, ROXI_ART, STUDIO_ART } from './art';
 import { GOLD, LABEL_SHADOW, NX } from './theme';
 import type { WorldApi } from './NexusWorld';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './world/snap';
 import { aborted, isProven, mayStart, prove, reasonOf, settled, starting } from './world/guard';
+import { BLANK_REASON } from './world/watch';
 import { loadSafely } from '../diagnostics/safeRequire';
 import type { Phase } from './choreo';
 import { useSceneRole } from '../motion/sceneRole';
@@ -82,6 +83,8 @@ const K = {
 /* eslint-enable ts-patterns/no-magic-numbers */
 /** Coming back to the home, it is already whole: no rebuilding from nothing (owner's review of the 0.8.0 video, AX-D062). */
 const ENTRY_RESUME = 1;
+/** How long the closed 3D view rests before the one retry opens a fresh one (AX-D070). */
+const RETRY_AFTER_MS = 400;
 const RIM_ROXI = 0.85;
 /** Material numbers the 3D room reads per portal, in its order: active, materialize, open, pointy. */
 const SNAP_MATS = [M.active, M.materialize, M.open, M.pointy];
@@ -148,14 +151,12 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   // Look inside (AX-D069): the world the camera has glided into, or -1.
   const [inside, setInside] = useState(-1);
   const insideRef = useRef(-1);
+  /** Whether a tap looks inside a world first (Nexus, the 3D room drawing, motion allowed); read by tap and arrival. */
+  const lookRef = useRef(false);
   useEffect(() => {
     insideRef.current = inside;
     onInside?.(inside >= 0);
   }, [inside, onInside]);
-  // Leaving Nexus (Atlas, Directo) comes back out of a world.
-  useEffect(() => {
-    if (mode !== 'nexus') setInside(-1);
-  }, [mode]);
   useEffect(() => {
     const id = setInterval(() => { dayRoom.value = dayLight(hourNow()).room; }, DAY_READ_MS);
     return () => clearInterval(id);
@@ -190,6 +191,11 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     setInside(-1);
   }, []);
   const [gl, setGl] = useState<Gl>('checking');
+  // Looking inside needs Nexus and the 3D room on screen; leaving Nexus (Atlas, Directo), or the room stopping, comes back out.
+  useEffect(() => {
+    lookRef.current = mode === 'nexus' && gl === 'ready' && !still;
+    if (!lookRef.current) setInside(-1);
+  }, [mode, gl, still]);
   const onScreen = useSceneRole() === 'current';
   const [World, setWorld] = useState<WorldView | null>(null);
   const live = useRef(false);
@@ -212,12 +218,26 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   }, [st, stage]);
 
   const glReady = useCallback(() => setGl('ready'), []);
+  // One more try on an empty room (AX-D070): the view is closed first, and a fresh one opens a moment
+  // later, never two at once (AX-D058). A second empty room leaves the 2D stage for the rest of the run.
+  const [attempt, setAttempt] = useState(0);
+  const retried = useRef(false);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (retryTimer.current) clearTimeout(retryTimer.current);
+  }, []);
   const glFailed = useCallback((reason: string) => {
     glOn.value = 0;
     live.current = false;
+    void settled(false, reason);
+    if (reason === BLANK_REASON && !retried.current) {
+      retried.current = true;
+      setGl('checking');
+      retryTimer.current = setTimeout(() => setAttempt((a) => a + 1), RETRY_AFTER_MS);
+      return;
+    }
     setGl('failed');
     failedThisRun = true;
-    void settled(false, reason);
     if (faultShown) return;
     faultShown = true;
     toast({ title: 'Inicio sin 3D', body: `La sala 3D no pudo abrirse y el inicio sigue en 2D. Motivo: ${reason}`, tone: 'info' });
@@ -275,7 +295,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       gone = true;
       if (live.current) void aborted();
     };
-  }, [startWorld, toast, onScreen]);
+  }, [startWorld, toast, onScreen, attempt]);
   const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }, attention: Mind, touchedAt: number) => {
     snapRef.current = {
       t, mode, focus, entry, bodies, mats, clear: st.clear, tilt: lean, mind: attention, touchedAt, activity: activity.value,
@@ -341,6 +361,11 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     onFocus(PORTALS[i]);
     if (pending.current === i) {
       pending.current = -1;
+      // A world called forward from the back is looked into, like the one in front (AX-D070).
+      if (lookRef.current) {
+        setInside(i);
+        return;
+      }
       open(i);
     }
   }, [onFocus, open]);
@@ -485,11 +510,23 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       return;
     }
     cue('tap');
-    if (mode === 'nexus' && world.value.focus === i && gl === 'ready' && !still && insideRef.current !== i) {
+    // The world in front is also the one still rising to her hand while a swipe settles (AX-D070):
+    // before, a tap in that moment counted as a tap on a world at the back and opened it on arrival.
+    const front = frontNow(world.value, N);
+    if (lookRef.current && front === i && insideRef.current !== i) {
+      world.modify((w) => {
+        'worklet';
+        if (w.focus !== i) {
+          w.focus = i;
+          w.snapping = 1;
+        }
+        w.lastTouch = w.t;
+        return w;
+      });
       setInside(i);
       return;
     }
-    if (mode !== 'nexus' || world.value.focus === i) {
+    if (mode !== 'nexus' || front === i) {
       setInside(-1);
       open(i);
       return;
@@ -504,7 +541,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       w.lastTouch = w.t;
       return w;
     });
-  }, [mode, open, world, choosing, stopChoosing, gl, still]);
+  }, [mode, open, world, choosing, stopChoosing]);
 
   // Built once per mode: a gesture rebuilt mid-swipe (any re-render) would drop the finger's movement.
   const pan = useMemo(() => Gesture.Pan()

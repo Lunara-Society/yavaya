@@ -174,6 +174,20 @@ export function frontOf(n: number, phase: number): number {
   return ((i % n) + n) % n;
 }
 
+/**
+ * The portal she presents right now, as the member sees it: the one in focus,
+ * or, while a swipe's loop is still settling, the one it is settling on (it has
+ * already risen to her hand). -1 while the loop is dragged or coasting.
+ * A tap on this portal is a tap on the world in front (AX-D070).
+ */
+export function frontNow(w: Pick<World, 'mode' | 'focus' | 'dragging' | 'snapping' | 'phaseVel' | 'phase'>, n: number): number {
+  'worklet';
+  if (w.focus >= 0) return w.focus;
+  const coasting = w.snapping === 0 && Math.abs(w.phaseVel) > PHYS.settleVel;
+  if (w.mode !== 0 || w.dragging !== 0 || w.snapping === 1 || coasting) return -1;
+  return frontOf(n, snapPhase(n, w.phase));
+}
+
 /** The pose one body wants: [x, y, z, s, a, fog]. */
 export function poseOf(mode: number, i: number, n: number, phase: number, focus: number, idle: number, t: number, st: Stage, out: number[]): void {
   'worklet';
