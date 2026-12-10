@@ -26,8 +26,9 @@ test('audio: ducking and master volume, fades end exactly at the target', () => 
 });
 
 test('reconstruction: seven techniques with stable ids; district timing inside 400–700 ms; frequent is shorter', () => {
-  assert.equal(TECHNIQUES.length, 7);
-  assert.deepEqual(TECHNIQUES.map((t) => t.id), [0, 1, 2, 3, 4, 5, 6]);
+  assert.equal(TECHNIQUES.length, 6);
+  assert.deepEqual(TECHNIQUES.map((t) => t.id), [1, 2, 3, 4, 5, 6]);
+  assert.ok(!TECHNIQUES.some((t) => /particle/i.test(t.en)), 'no particle assembly (AX-D074)');
   assert.equal(techniqueId('light'), 3);
   assert.ok(PRESETS.district >= 400 && PRESETS.district <= 700);
   assert.ok(PRESETS.frequent < PRESETS.district);

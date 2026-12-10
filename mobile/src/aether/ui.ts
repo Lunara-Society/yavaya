@@ -73,8 +73,6 @@ export function alpha(hex: string, a: number): string {
 /** A soft outer glow (boxShadow: iOS, Android on the new architecture, web). */
 export const glow = (hex: string, strength = 0.55, radius = 22): string => `0 0 ${radius}px ${alpha(hex, strength)}`;
 
-/** Sparkle density per device tier: none on the light tier. */
-export const SPARKLE_BY_TIER: Record<'low' | 'mid' | 'high', number> = { low: 0, mid: 0.8, high: 1 };
 
 /** The standard curve: quick to begin, long to settle (design/tokens easing.standard). */
 export const EASE = Easing.bezier(0.2, 0, 0, 1);

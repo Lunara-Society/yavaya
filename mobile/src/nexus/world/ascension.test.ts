@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GOVERNOR, TIERS, govern, makeGovernor, p90, startTier, type Governor } from './governor.ts';
-import { ATMOS, burstDirections, burstProgress, moteField, seeded } from './atmosphere.ts';
+import { NEWS_LIGHT_S, newsLight } from './living.ts';
 
 /** Feed `n` frames of `ms` each. */
 const feed = (g0: Governor, n: number, ms: number): { g: Governor; changes: number } =>
@@ -11,10 +11,9 @@ const feed = (g0: Governor, n: number, ms: number): { g: Governor; changes: numb
     return { g: r.g, changes: acc.changes + (r.changed ? 1 : 0) };
   }, { g: g0, changes: 0 });
 
-test('tiers trade resolution and effects: high draws the most, low the least', () => {
+test('tiers trade resolution only; no tier draws particles (AX-D074)', () => {
   assert.ok(TIERS.high.dpr > TIERS.mid.dpr && TIERS.mid.dpr > TIERS.low.dpr);
-  assert.ok(TIERS.high.motes > TIERS.mid.motes && TIERS.mid.motes > TIERS.low.motes);
-  assert.ok(TIERS.high.motes <= ATMOS.maxMotes);
+  Object.values(TIERS).forEach((t) => assert.deepEqual(Object.keys(t), ['dpr']));
 });
 
 test('it judges by the slow end of a window, not the average', () => {
@@ -62,24 +61,10 @@ test('a proven phone starts high, a new one mid', () => {
   assert.equal(startTier(false), 'mid');
 });
 
-test('the mote field is the same every visit and stays inside its volume', () => {
-  const a = moteField(500);
-  const b = moteField(500);
-  assert.deepEqual(a.positions, b.positions);
-  const box = ATMOS.box;
-  Array.from({ length: 500 }).forEach((_, i) => {
-    assert.ok(Math.abs(a.positions[i * 3]) <= box.x);
-    assert.ok(Math.abs(a.positions[i * 3 + 1]) <= box.y);
-    const z = a.positions[i * 3 + 2];
-    assert.ok(z <= box.zNear && z >= box.zFar);
-  });
-  assert.notEqual(seeded(1)(), seeded(2)());
-});
-
-test('burst light rises: every direction points up, and the burst runs once', () => {
-  const d = burstDirections(200);
-  Array.from({ length: 200 }).forEach((_, i) => assert.ok(d[i * 3 + 1] > 0));
-  assert.equal(burstProgress(-0.1), 0);
-  assert.ok(burstProgress(ATMOS.burstS / 2) > 0.4);
-  assert.equal(burstProgress(ATMOS.burstS + 0.1), 0);
+test('real news lights a world once: up and back down, dark before and after (AX-D074)', () => {
+  assert.equal(newsLight(-0.1), 0);
+  assert.equal(newsLight(0), 0);
+  assert.ok(Math.abs(newsLight(NEWS_LIGHT_S / 2) - 1) < 1e-9);
+  assert.ok(newsLight(NEWS_LIGHT_S / 4) > 0 && newsLight(NEWS_LIGHT_S / 4) < 1);
+  assert.equal(newsLight(NEWS_LIGHT_S), 0);
 });

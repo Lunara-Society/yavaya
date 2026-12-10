@@ -7,6 +7,10 @@ keep them safe and fast. It replaces, for new work, the design notes in
 Written 27 Nov 2026 (AX-01, AX-02). Nothing here is in the app yet; every
 visible change ships behind **Classic**.
 
+**From AX-D074 (10 Dec 2026):** the owner's permanent [DESIGN_STANDARD.md](DESIGN_STANDARD.md)
+rules over this file and VISUAL_LANGUAGE.md wherever they disagree. In particular, no
+particles, sparks, dust, glowing dots, decorative circles or constant pulsing, anywhere.
+
 **From AX-04 (27 Nov 2026):** interface colour, materials, light,
 transformations, district navigation and touch are set by
 [VISUAL_LANGUAGE.md](VISUAL_LANGUAGE.md), which rules where the two disagree

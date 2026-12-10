@@ -18,17 +18,13 @@ test('December decorates; January does not; November does not', () => {
   assert.equal(seasonAt(new Date(2026, 10, 30, 12)).december, false);
 });
 
-test('fireworks only from 23:55 on New Year’s Eve to 00:30 on New Year’s Day', () => {
-  assert.equal(seasonAt(new Date(2026, 11, 31, 23, 54)).fireworks, false);
-  assert.equal(seasonAt(new Date(2026, 11, 31, 23, 55)).fireworks, true);
-  assert.equal(seasonAt(new Date(2027, 0, 1, 0, 29)).fireworks, true);
-  assert.equal(seasonAt(new Date(2027, 0, 1, 0, 30)).fireworks, false);
-  assert.equal(seasonAt(new Date(2026, 11, 25, 0, 10)).fireworks, false);
+test('there are no fireworks at any hour, New Year included (the design standard, AX-D074)', () => {
+  [new Date(2026, 11, 31, 23, 58), new Date(2027, 0, 1, 0, 5)].forEach((d) => assert.deepEqual(Object.keys(seasonAt(d)), ['december']));
 });
 
 test('in December the gathering places carry their decorations; other worlds are unchanged', () => {
-  const dec = { december: true, fireworks: false };
-  const off = { december: false, fireworks: false };
+  const dec = { december: true };
+  const off = { december: false };
   ['mercadito', 'community', 'barrio', 'sanctuary'].forEach((id) => assert.ok(count(buildDiorama(id, dec).group) > count(buildDiorama(id, off).group), id));
   assert.equal(count(buildDiorama('campo', dec).group), count(buildDiorama('campo', off).group));
 });

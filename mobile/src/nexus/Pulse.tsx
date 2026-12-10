@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     position: 'absolute', left: NX.side, right: NX.side, height: 34, flexDirection: 'row', alignItems: 'center', gap: 8,
     paddingHorizontal: 12, borderRadius: 17, backgroundColor: 'rgba(5,4,3,0.55)', borderWidth: 1, borderColor: GLASS.edge,
   },
-  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#5FE0A5', boxShadow: '0 0 8px #5FE0A5' },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#5FE0A5' },
   liveTag: { fontFamily: 'Geist_600SemiBold', fontSize: 12, letterSpacing: 1.4, color: GOLD.ink },
   liveText: { flex: 1, fontFamily: 'Geist_400Regular', fontSize: 13, color: INK.text },
   showcase: { position: 'absolute', left: NX.side, right: 0 },

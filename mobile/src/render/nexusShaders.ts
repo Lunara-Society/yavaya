@@ -3,8 +3,9 @@
  * directive, chapters 03 to 07). Every piece of the home is drawn by one of
  * these, live, every frame; nothing is a picture of an interface.
  *
- * - NEXUS_STAGE_SKSL: the black room: light seams on the walls, two arches,
- *   a mirror floor with turning rings under Roxi, dust in the light.
+ * - NEXUS_STAGE_SKSL: the black room: the studio, steady light seams, two
+ *   arches, a polished floor with a pool of light and her contact shadow.
+ *   No particles, dust or floor patterns (the design standard, AX-D074).
  * - NEXUS_PORTAL_SKSL: a district portal of optical obsidian with a living
  *   scene inside. One continuous material with the seven states of
  *   chapter 07 driven by uniforms: dormant (active 0), awakening (circuit),
@@ -14,7 +15,7 @@
  *   (materialize run backwards). Reversible and interruptible: every state is
  *   a number the gravity engine springs toward.
  * - NEXUS_GLOBE_SKSL: the Atlas globe, a real map (Natural Earth) with
- *   Central America lit in gold, a tilted orbit ring and an atmosphere.
+ *   Central America in polished gold, satin land, a thin atmosphere.
  * - NEXUS_ROXI_SKSL: Roxi as photographed, with a back light that finds her
  *   silhouette, an entrance that builds her from lines of light, and her
  *   reflection on the floor.
@@ -41,7 +42,6 @@ uniform float motes;
 
 const float3 GOLD = float3(1.0, 0.60, 0.14);
 const float3 GOLD_HI = float3(1.0, 0.86, 0.50);
-const float3 CYAN = float3(0.30, 0.62, 1.0);
 
 float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float glowLine(float d, float w) { return exp(-(d * d) / (w * w)); }
@@ -54,33 +54,9 @@ float seg(float2 p, float2 a, float2 b) {
   float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
   return length(pa - ba * h);
 }
-bool is(float k) { return abs(floorKind - k) < 0.5; }
 
-// The floor as a temporary projection surface (Omnis 04). q: the floor ellipse as a unit disc.
-float projection(float2 q, float px) {
-  float v = 0.0;
-  if (is(3.0)) {
-    // Mobility: routes across the city with light travelling along them.
-    for (int k = 0; k < 3; k++) {
-      float fk = float(k);
-      float y = sin(q.x * (2.2 + fk * 0.9) + fk * 1.7) * (0.28 - fk * 0.05) + (fk - 1.0) * 0.32;
-      float line = glowLine((q.y - y) * px * 0.35, 1.2);
-      float run = smoothstep(0.82, 1.0, fract(q.x * 1.5 - time * (0.35 + fk * 0.1) + fk * 0.33));
-      v += line * (0.45 + run * 1.6);
-    }
-  } else if (is(6.0)) {
-    // Atlas: a dot-matrix map (its meridian grid was removed with the floor's squares).
-    float2 g = q * float2(14.0, 8.0);
-    float2 c = fract(g) - 0.5;
-    float land = step(0.46, noise(floor(g) * 0.35 + float2(3.0, 1.0)));
-    v = land * glowLine(length(c) * px * 0.06, 1.3) * 0.9;
-  } else if (is(7.0)) {
-    // Rest and care: slow waves, like breath on still water.
-    float r = length(q);
-    v = (0.5 + 0.5 * sin(r * 16.0 - time * 0.7)) * smoothstep(1.0, 0.2, r) * 0.45;
-  }
-  return v;
-}
+// (The floor's projections (routes, a dot map, waves) are gone: the design standard, AX-D074. The
+// polished floor carries only light: the pool under her and her contact shadow.)
 
 half4 main(float2 fc) {
   float2 uv = fc / size;
@@ -116,10 +92,9 @@ half4 main(float2 fc) {
     float x = x0 + (0.5 - x0) * lean * 0.55;
     float d = (uv.x - x) * size.x;
     float env = smoothstep(0.02, 0.22, uv.y) * smoothstep(0.80, 0.50, uv.y);
-    float flick = 0.75 + 0.25 * sin(time * (0.7 + k * 0.31) + fi * 2.1);
-    float3 c = (i == 2 || i == 5) ? CYAN : tint;
-    col += c * glowLine(d, 1.2 + k) * env * flick * (0.55 - k * 0.12) * recede * 0.4 * seams * procedural;
-    col += c * glowLine(d, 14.0) * env * 0.02 * recede * seams * procedural;
+    // Steady architectural light in the room's own gold: no flicker, no cyan (AX-D074).
+    col += tint * glowLine(d, 1.2 + k) * env * (0.55 - k * 0.12) * recede * 0.4 * seams * procedural;
+    col += tint * glowLine(d, 14.0) * env * 0.02 * recede * seams * procedural;
   }
   // Two arches overhead.
   for (int j = 0; j < 2; j++) {
@@ -128,32 +103,16 @@ half4 main(float2 fc) {
     float upper = smoothstep(0.05, -0.25, a.y);
     col += tint * glowLine((length(a) - 1.0) * size.y * 0.4, 1.6) * upper * 0.18 * recede * seams * procedural;
   }
-  // The floor: its rings, and the district's projection; with nothing to show it returns to darkness.
+  // The floor: a pool of light under her, in the colour of the world she presents.
   float2 f = (fc - floorAt) / float2(size.x * 0.5, size.x * 0.13);
   float rr = length(f);
   float onFloor = smoothstep(floorAt.y - size.x * 0.20, floorAt.y - size.x * 0.05, fc.y);
-  // The neon rings are gone (AX-D072): the studio's own polished floor, which mirrors the arches, shows.
-  float2 fq = (fc - floorAt) / float2(size.x * 0.62, size.x * 0.2);
-  float rq = length(fq);
-  float projecting = (floorAmt > 0.01 && !is(1.0)) ? 1.0 : 0.0;
-  if (rq < 1.05 && projecting > 0.5) {
-    float edge = smoothstep(1.0, 0.45, rq);
-    col += mix(tint, accent, 0.55) * projection(fq, size.x) * edge * floorAmt * 0.7;
-  }
   // The pool under her takes the colour of the world she presents (AX-D069).
-  col += mix(GOLD_HI, accent, 0.55 * focus) * exp(-rr * rr * mix(18.0, 11.0, focus)) * 0.38 * onFloor * max(0.25, floorAmt) * (1.0 - projecting * 0.6);
+  col += mix(GOLD_HI, accent, 0.55 * focus) * exp(-rr * rr * mix(18.0, 11.0, focus)) * 0.38 * onFloor * max(0.25, floorAmt);
   col += tint * exp(-rr * 2.2) * 0.10 * onFloor * light;
   // Her contact shadow (AX-D072): the polished floor darkens where her boots stand, so she stands on it.
   float2 sh = (fc - floorAt - float2(0.0, size.x * 0.004)) / float2(size.x * 0.15, size.x * 0.022);
   col *= 1.0 - 0.62 * exp(-dot(sh, sh) * 1.6);
-  // Dust in the light: one mote per cell, drifting up, twinkling.
-  float2 cell = floor(fc / 34.0);
-  float h = hash(cell);
-  float2 mote = (cell + float2(hash(cell + 7.1), fract(hash(cell + 3.3) - time * 0.02 * (0.5 + h)))) * 34.0;
-  float tw = 0.5 + 0.5 * sin(time * (1.0 + h * 2.0) + h * 40.0);
-  float2 dm = fc - mote;
-  // Far fewer sparks, all warm (AX-D072): one cell in eight instead of nearly half.
-  col += GOLD_HI * exp(-dot(dm, dm) / 2.2) * tw * step(0.875, h) * 0.55 * motes;
   col *= mix(mix(0.55, 1.0, clamp(light, 0.0, 1.0)), 1.0, hasBackdrop);
   float2 v = uv - 0.5;
   col *= 1.0 - dot(v, v) * 1.1;
@@ -241,13 +200,7 @@ half4 main(float2 p) {
   col += float3(1.0, 0.9, 0.7) * open * 0.5;
   col = mix(col, float3(0.02, 0.02, 0.03), fog * 0.6);
   float a = inside * built * (1.0 - fog * 0.4);
-  // Particles gathering from outside while the plate materializes or dissolves.
-  float2 pc = floor(pp / 9.0);
-  float ph = hash(pc + 1.7);
-  float spark = step(0.86, ph) * smoothstep(0.35, 0.0, length(fract(pp / 9.0) - 0.5)) * (1.0 - materialize) * materialize * 4.0;
-  float3 add = mix(GOLD, accent, ph) * spark * smoothstep(-2.0, 12.0, d) * smoothstep(60.0, 0.0, d);
-  float aAdd = clamp(max(add.r, max(add.g, add.b)), 0.0, 1.0);
-  return half4(half3(min(col * a + add, float3(1.0))), clamp(a + aAdd * 0.6, 0.0, 1.0));
+  return half4(half3(min(col * a, float3(1.0))), clamp(a, 0.0, 1.0));
 }`;
 
 export const NEXUS_GLOBE_SKSL = `
@@ -274,31 +227,23 @@ half4 main(float2 p) {
     float lat = asin(clamp(q.y, -1.0, 1.0));
     float2 uv = float2(fract(lon / 6.2831853 + 0.5) * 1024.0, (0.5 - lat / 3.14159265) * 512.0);
     half4 t4 = map.eval(uv);
-    float2 dg = fract(uv / 5.0) - 0.5;
-    float dots = smoothstep(0.34, 0.14, length(dg));
-    float shade = 0.35 + 0.65 * n.z;
-    col = float3(0.030, 0.024, 0.017) * shade;
-    col += PALE * float(t4.r) * (0.18 + dots * 0.55) * shade;
-    col += GOLD * float(t4.g) * (0.7 + 0.3 * dots) * (1.05 + 0.25 * sin(time * 2.0)) * (0.8 + 0.4 * energy);
-    float gx = abs(fract(lon / 0.5235988) - 0.5);
-    float gy = abs(fract(lat / 0.5235988 + 0.5) - 0.5);
-    col += PALE * max(smoothstep(0.47, 0.5, gx), smoothstep(0.47, 0.5, gy)) * 0.10 * shade;
+    // Obsidian sea, satin champagne land, Central America in polished gold, lit from the upper left
+    // like the room (AX-D074): solid surfaces, no dot matrix, no grid, nothing pulsing.
+    float3 L = normalize(float3(-0.55, 0.6, 0.58));
+    float diffuse = 0.22 + 0.78 * max(dot(n, L), 0.0);
+    float spec = pow(max(dot(reflect(-L, n), float3(0.0, 0.0, 1.0)), 0.0), 36.0);
+    col = float3(0.030, 0.024, 0.017) * diffuse;
+    col += PALE * float(t4.r) * 0.42 * diffuse;
+    col += GOLD * float(t4.g) * (0.75 + 0.25 * energy) * diffuse;
+    col += float3(1.0, 0.94, 0.82) * spec * (0.18 + 0.5 * float(t4.g));
     float fres = pow(1.0 - n.z, 3.0);
-    col += PALE * fres * 0.55;
-    a = 0.88 + 0.12 * fres;
+    col += PALE * fres * 0.35;
+    a = 0.9 + 0.1 * fres;
   }
-  float halo = exp(-pow((r - R) * 0.14, 2.0)) * 0.32 + exp(-max(r - R, 0.0) * 0.06) * 0.07 * step(R, r);
+  // A thin atmosphere at the edge, falling off quickly (the wide halo and the orbit ring are gone, AX-D074).
+  float halo = exp(-pow((r - R) * 0.32, 2.0)) * 0.14;
   col += PALE * halo;
   a = max(a, halo);
-  // The orbit: a tilted ring whose far half passes behind the globe, a light running on it.
-  float2 e = float2(p.x, (p.y - p.x * 0.10 - 4.0) / 0.27);
-  float er = length(e);
-  float far = (r < R && e.y < 0.0) ? 0.0 : 1.0;
-  float ring = exp(-pow((er - R * 1.30) * 0.30, 2.0)) * far;
-  float run = fract(atan(e.y, e.x) / 6.2831853 - time * 0.07);
-  float runner = exp(-run * 18.0) * ring;
-  col += GOLD * (ring * 0.5 + runner * 0.9);
-  a = max(a, clamp(ring * 0.8 + runner, 0.0, 1.0));
   return half4(half3(min(col, float3(1.0))), a);
 }`;
 

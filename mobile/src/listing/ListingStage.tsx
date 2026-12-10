@@ -118,7 +118,7 @@ function Price({ text, accent, arrive, cheapest }: { text: string; accent: strin
   }));
   return (
     <Animated.View style={[styles.priceRow, lift]}>
-      <Text style={[styles.price, { color: accent, textShadowColor: accent }]}>{text}</Text>
+      <Text style={[styles.price, { color: accent }]}>{text}</Text>
       {cheapest ? <Text style={[styles.badge, { borderColor: accent, color: accent }]}>PRECIO MÁS BAJO</Text> : null}
     </Animated.View>
   );
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   pointer: { fontFamily: 'Geist_600SemiBold', fontSize: 10, letterSpacing: 1.6 },
   title: { fontFamily: 'Geist_500Medium', fontSize: 16, lineHeight: 20, color: '#F3F1EC' },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  price: { fontFamily: 'Geist_600SemiBold', fontSize: 22, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 12 },
+  price: { fontFamily: 'Geist_600SemiBold', fontSize: 22, textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
   badge: { fontFamily: 'Geist_600SemiBold', fontSize: 10, letterSpacing: 1.2, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   facts: { fontFamily: 'Geist_400Regular', fontSize: 13, color: 'rgba(243,241,236,0.7)' },
   summary: { fontFamily: 'Geist_400Regular', fontSize: 13, lineHeight: 18, color: 'rgba(243,241,236,0.8)' },

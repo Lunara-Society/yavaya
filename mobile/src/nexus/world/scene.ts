@@ -16,12 +16,10 @@ import { STAGES, advance, begin, choreo, cueOf, interrupt, progressOf, PHOTO_ROX
 import { body3, drive, type Body3, type V3 } from '../motion';
 import { PLATE, ZONE } from '../gravity';
 import { CASE, ageTouch, live, makeVitrine, poke, setStates, touch, type Vitrine } from './vitrine';
-import { detailOf, examineOf } from './living';
-import { burstProgress, makeAtmosphere, setMoteCount, type Atmosphere } from './atmosphere';
+import { detailOf, examineOf, newsLight } from './living';
 import { TIERS, type TierSpec } from './governor';
 import { GLOW } from './kit';
 import { dayLight, hourNow } from './daylight';
-import { seasonAt } from './season';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 import { CALM_MIND } from '../roxiPuppet';
 import { makePuppetAvatar, type PuppetAvatar } from '../../roxi/avatar/puppet';
@@ -45,8 +43,8 @@ type Built = {
   root: THREE.Group; vitrines: Vitrine[];
   /** Roxi's body, through the avatar interface (roxi/avatar): today her photograph. */
   roxi: PuppetAvatar;
-  /** Operation Maximum Ascension: the air, the key light that answers the focused world, the light in her palm. */
-  atmos: Atmosphere; key: THREE.DirectionalLight; palm: THREE.PointLight; accents: THREE.Color[]; keyBase: THREE.Color;
+  /** Operation Maximum Ascension: the key light that answers the focused world, the light in her palm (the air's motes are gone, AX-D074). */
+  key: THREE.DirectionalLight; palm: THREE.PointLight; accents: THREE.Color[]; keyBase: THREE.Color;
   /** The sky light, which day and night dims and brightens (world/daylight.ts). */
   sky: THREE.HemisphereLight;
   /** Roxi's rim at rest (gold); the world she presents tints it (AX-D069). */
@@ -77,12 +75,10 @@ export function buildRoom(ids: readonly string[], accents: readonly string[], go
   });
   const roxi = makePuppetAvatar(roxiTexture, gold);
   root.add(roxi.object);
-  const atmos = makeAtmosphere(gold);
-  root.add(atmos.motes, atmos.burst);
   // The light a held world casts on her hand and its neighbours while she presents it.
   const palm = new THREE.PointLight(gold, 0, 3.2, 1.6);
   root.add(palm);
-  cache = { root, vitrines, roxi, atmos, key, palm, accents: accents.map((a) => new THREE.Color(a)), keyBase, sky, rimGold: new THREE.Color(gold) };
+  cache = { root, vitrines, roxi, key, palm, accents: accents.map((a) => new THREE.Color(a)), keyBase, sky, rimGold: new THREE.Color(gold) };
   return cache;
 }
 
@@ -105,17 +101,13 @@ export type Room = {
   /** The quality tier's effects (world/governor.ts), and the drawing buffer's pixel ratio. */
   tier: TierSpec;
   dpr: number;
-  /** When the last reconstruction burst started (room clock), or a large negative. */
-  burstAt: number;
   /** When the room last read the clock for day and night (room seconds), and the clock it reads (local hour). */
   dayAt: number;
   clock: () => number;
-  /** Real activity counts last seen per world, and the latest flash of light (news or a firework) (AX-D069). */
+  /** Real activity counts last seen per world, and the world real news last lit, and when (AX-D069, AX-D074). */
   lastActivity: number[] | null;
   flashAt: number;
   flashPortal: number;
-  flashColor: THREE.Color;
-  fireworks: boolean;
   /** Look inside (AX-D069): how far the camera has glided into a world (0..1), and which one. */
   insideK: number;
   insidePortal: number;
@@ -125,7 +117,7 @@ export function makeRoom(built: Built, camera: THREE.PerspectiveCamera, onPhase:
   return {
     built, camera, w: 1, h: 1, c: choreo(), body: null, baseScale: 1,
     recoil: built.vitrines.map(() => ({ off: new THREE.Vector3(), vel: new THREE.Vector3(), delay: -1, impulse: new THREE.Vector3() })),
-    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0, tier: TIERS.mid, dpr: TIERS.mid.dpr, burstAt: -100, dayAt: -1e9, clock: hourNow, lastActivity: null, flashAt: -100, flashPortal: -1, flashColor: new THREE.Color(), fireworks: false, insideK: 0, insidePortal: -1,
+    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0, tier: TIERS.mid, dpr: TIERS.mid.dpr, dayAt: -1e9, clock: hourNow, lastActivity: null, flashAt: -100, flashPortal: -1, insideK: 0, insidePortal: -1,
   };
 }
 
@@ -209,7 +201,6 @@ export function frame(r: Room, snap: Snap, dt: number): void {
   // The choreography, if a district is being chosen.
   const entered = r.c.phase === 'idle' ? [] : advance(r.c, t, PHOTO_ROXI);
   entered.forEach((p) => r.onPhase(p, r.c.portal));
-  if (entered.includes('reconstruct')) r.burstAt = t;
   if (r.c.phase === 'idle') r.body = null;
   const a = anchors(r, snap);
   const cue = r.c.phase === 'idle' ? null : cueOf(r.c, a, t, PHOTO_ROXI);
@@ -304,34 +295,19 @@ const insideEye = new THREE.Vector3();
 const insideOff = new THREE.Vector3();
 /** More worlds than this rising in one frame is a refresh of the day's counts, not news. */
 const NEWS_AT_ONCE = 2;
-/** Fireworks: one every so often, over the worlds in turn, in festive colours. */
-const FIREWORK_EVERY_S = 1.4;
-const FIREWORK_SEED = 7.31;
-const FESTIVE = ['#ff4a5a', '#ffd27a', '#7ac943', '#5ab8e8'].map((c) => new THREE.Color(c));
-
-function flash(r: Room, portal: number, color: THREE.Color, t: number): void {
-  r.flashPortal = portal;
-  r.flashAt = t;
-  r.flashColor.copy(color);
-}
 /** How much of the presented world's colour reaches her rim, how much brighter it gets, and how fast. */
 const RIM_TINT = 0.65;
 const RIM_BOOST = 1.5;
 const RIM_EASE = 3;
 
 /**
- * Operation Maximum Ascension (02): the air and light of the room, on top of the worlds.
- * Motes drift (fewer on a slower tier), the key light answers the focused civilization's
- * colour, her palm glows while she holds one, and a reconstruction releases a burst of light
- * from its glass. (The light shaft of 0.10.0 was removed: on the phone it read as a solid wedge.)
+ * Operation Maximum Ascension (02): the light of the room, on top of the worlds. The key
+ * light answers the focused civilization's colour, her palm glows while she holds one, and
+ * a world real news reaches lights up from inside. Light only: the floating motes, the bursts
+ * of points and the New Year fireworks are gone (the design standard, AX-D074).
  */
 function ascend(r: Room, snap: Snap, t: number, dt: number): void {
-  const { atmos, key, palm, accents, keyBase, vitrines } = r.built;
-  // Motes: their whole motion is in the shader; reduced motion freezes them.
-  setMoteCount(atmos, r.tier.motes);
-  atmos.moteMat.uniforms.uTime.value = r.still ? 0 : t;
-  atmos.moteMat.uniforms.uSize.value = MOTE_PX * r.dpr * (r.h / MOTE_REF_H);
-  atmos.motes.visible = snap.entry > 0.2;
+  const { key, palm, accents, keyBase, vitrines } = r.built;
   // Day and night (AX-D068): the key and sky lights follow the clock; windows and lamps glow at night.
   if (t - r.dayAt > DAY_EVERY_S || t < r.dayAt) {
     r.dayAt = t;
@@ -340,7 +316,6 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
     key.intensity = KEY_INTENSITY * day.keyMul;
     r.built.sky.intensity = SKY_INTENSITY * day.skyMul;
     GLOW.color.setScalar(day.glow);
-    r.fireworks = seasonAt(new Date()).fireworks;
   }
   // The key light takes a little of the focused civilization's colour.
   const focus = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;
@@ -350,14 +325,7 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
   // Roxi takes the key light's colour (normalised, so it tints and never darkens her), AX-D072.
   const grade = r.built.roxi.material.uniforms.uGrade.value as THREE.Color;
   grade.copy(key.color).multiplyScalar(1 / Math.max(key.color.r, key.color.g, key.color.b, 1e-3));
-  // Her palm glows while she holds or presents a world.
-  const holding = r.c.phase !== 'idle' && r.c.phase !== 'done' && r.c.phase !== 'returning';
-  palm.intensity += ((holding ? PALM_INTENSITY : 0) - palm.intensity) * Math.min(1, dt * PALM_EASE);
-  if (holding && r.c.portal >= 0) {
-    palm.position.copy(vitrines[r.c.portal].root.position);
-    palm.color.copy(accents[r.c.portal]).lerp(keyBase, 0.3);
-  }
-  // Real news (AX-D069): a world whose real activity count just rose hops and releases its light.
+  // Real news (AX-D069): a world whose real activity count just rose hops, and lights up from inside.
   // Several rising at once is a refresh of the day's counts, not news, and stays quiet.
   const act = snap.activity ?? [];
   const last = r.lastActivity;
@@ -366,38 +334,21 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
     rose.forEach((up, i) => {
       if (!up) return;
       poke(vitrines[i]);
-      flash(r, i, accents[i], t);
+      r.flashPortal = i;
+      r.flashAt = t;
     });
   }
   r.lastActivity = act.slice();
-  // New Year: fireworks rise over the worlds in turn.
-  if (r.fireworks && !r.still && t - r.flashAt > FIREWORK_EVERY_S) {
-    const start = Math.floor(t * FIREWORK_SEED) % vitrines.length;
-    const pick = Array.from({ length: vitrines.length }, (_, j) => (start + j) % vitrines.length).find((j) => vitrines[j].root.visible);
-    if (pick !== undefined) flash(r, pick, FESTIVE[Math.floor(t) % FESTIVE.length], t);
-  }
-  // One burst of light at a time: a reconstruction first, else the latest flash.
-  const recon = r.still ? 0 : burstProgress(t - r.burstAt);
-  const flashed = r.still ? 0 : burstProgress(t - r.flashAt);
-  const portal = recon > 0 && r.c.portal >= 0 ? r.c.portal : flashed > 0 ? r.flashPortal : -1;
-  const progress = portal === r.c.portal && recon > 0 ? recon : flashed;
-  atmos.burst.visible = portal >= 0 && progress > 0;
-  if (atmos.burst.visible) {
-    const v = vitrines[portal];
-    (atmos.burstMat.uniforms.uCenter.value as THREE.Vector3).copy(v.root.position).add(tmp.set(0, v.root.scale.x * (CASE.plinth + CASE.h * 0.5), 0));
-    atmos.burstMat.uniforms.uProgress.value = progress;
-    atmos.burstMat.uniforms.uScale.value = v.root.scale.x;
-    atmos.burstMat.uniforms.uSize.value = BURST_PX * r.dpr * (r.h / MOTE_REF_H);
-    const color = atmos.burstMat.uniforms.uColor.value as THREE.Color;
-    if (portal === r.c.portal && recon > 0) color.copy(accents[portal]).lerp(keyBase, 0.4);
-    else color.copy(r.flashColor);
+  // Her palm glows while she holds or presents a world; otherwise it is the light of the latest news.
+  const holding = r.c.phase !== 'idle' && r.c.phase !== 'done' && r.c.phase !== 'returning';
+  const news = r.still || holding || r.flashPortal < 0 ? 0 : newsLight(t - r.flashAt);
+  palm.intensity += ((holding ? PALM_INTENSITY : PALM_INTENSITY * news) - palm.intensity) * Math.min(1, dt * PALM_EASE);
+  const lit = holding ? r.c.portal : news > 0 ? r.flashPortal : -1;
+  if (lit >= 0) {
+    palm.position.copy(vitrines[lit].root.position);
+    palm.color.copy(accents[lit]).lerp(keyBase, 0.3);
   }
 }
-
-/** Mote and burst point sizes in pixels at a reference screen height of MOTE_REF_H points. */
-const MOTE_PX = 26;
-const BURST_PX = 40;
-const MOTE_REF_H = 800;
 
 /** A district was chosen: the sequence starts from wherever its vitrine is now. */
 export function choose(r: Room, portal: number, t: number): void {

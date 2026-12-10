@@ -18,7 +18,8 @@ float fbm(float2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) 
  * seems to be almost non existing"). Still black at heart, but the space now
  * reads at a glance on a phone: a key light with volumetric rays, a slow
  * nebula in the current district's colour, a holographic floor receding to a
- * lit horizon, and three depths of particles that move with the phone.
+ * lit horizon. (Its particles are gone: the design standard, AX-D074; `dust` is kept
+ * only so callers need not change.)
  */
 import { NEXUS_SHADERS } from './nexusShaders.ts';
 
@@ -69,15 +70,6 @@ half4 main(float2 xy) {
     float fade = smoothstep(0.0, 0.05, depth) * smoothstep(0.30, 0.06, depth) * exp(-z * 0.03);
     col += tint * lines * fade * 0.30;
     col += tint * exp(-depth * 34.0) * 0.38;
-  }
-  // Particles at three depths; nearer ones move more with the phone.
-  if (dust > 0.0) {
-    float t = time;
-    float s = 0.0;
-    s += stars(p + tilt * 0.010 + float2(0.0, t * 0.010), 22.0, 0.22 * dust * 4.0, t, 1.0) * 0.55;
-    s += stars(p + tilt * 0.030 + float2(0.0, t * 0.022), 13.0, 0.16 * dust * 4.0, t, 9.0) * 0.85;
-    s += stars(p + tilt * 0.060 + float2(0.0, t * 0.040), 7.0, 0.10 * dust * 4.0, t, 21.0) * 1.0;
-    col += mix(float3(0.80, 0.86, 1.0), tint, 0.35) * s;
   }
   float v = smoothstep(1.35, 0.30, length(p * float2(0.85, 0.7)));
   return half4(half3(col * v * level), 1.0);
@@ -231,18 +223,8 @@ half4 main(float2 xy) {
   int T = int(technique + 0.5);
   half4 src = content.eval(xy);
   float appear = 0.0; float glow = 0.0;
-  if (T == 0) {
-    float2 c = floor(xy / cell); float h = hash(c);
-    float l = local(h * 0.6 + radial * 0.4, P, 0.55);
-    half4 pt = content.eval((c + 0.5) * cell);
-    float2 f = abs(fract(xy / cell) - 0.5);
-    float r = mix(0.10, 0.5, l);
-    float m = smoothstep(r, r - 0.08, max(f.x, f.y));
-    float sharp = smoothstep(0.75, 1.0, l);
-    src = mix(pt * m, src, sharp);
-    appear = l > 0.0 ? 1.0 : 0.0;
-    glow = (1.0 - sharp) * m * l * pt.a * 1.2;
-  } else if (T == 1) {
+  // (Technique 0, particle assembly, is gone: the design standard, AX-D074.)
+  if (T == 1) {
     float row = floor(xy.y / (cell * 2.0));
     float field = uv.y * 0.85 + hash(float2(row, 3.0)) * 0.15;
     float l = local(field, P, 0.18);
@@ -298,8 +280,7 @@ half4 main(float2 xy) {
     float l = local(n * 0.8 + radial * 0.2, P, 0.12);
     appear = smoothstep(0.0, 1.0, l);
     float band = smoothstep(0.0, 0.5, l) * smoothstep(1.0, 0.5, l);
-    float motes = step(0.985, hash(floor(xy / 2.0) + floor(time * 8.0))) * band;
-    glow = band * 1.2 + motes * 2.0;
+    glow = band * 1.2;
   }
   float3 lightRgb = accent * glow * float(max(src.a, 0.25)) * (0.6 + 0.4 * layers);
   half4 outc = src * half(appear);
@@ -307,133 +288,24 @@ half4 main(float2 xy) {
   return half4(half3(min(float3(outc.rgb) + lightRgb, float3(a))), a);
 }`;
 
-/** Awakening: points of light emerging from darkness and resolving into spatial structures. */
+/**
+ * Awakening (AX-D074): out of darkness, a soft light gathers where the
+ * Guardian and Roxi will form, and settles. No points of light, rings, spokes
+ * or sweeping beams: the design standard. `dawn` is the first light, `structures`
+ * the settling.
+ */
 export const AWAKEN_SKSL = `
-uniform float2 size; uniform float time; uniform float particles; uniform float structures; uniform float3 accent;
-${NOISE}
+uniform float2 size; uniform float time; uniform float dawn; uniform float structures; uniform float3 accent;
 half4 main(float2 xy) {
   float2 p = (xy - 0.5 * size) / size.y;
-  float3 col = float3(0.0);
-  for (int k = 0; k < 3; k++) {
-    float z = 1.0 + float(k) * 0.9;
-    float2 g = p * (26.0 + float(k) * 14.0) / z + float2(float(k) * 13.1, time * 0.04 * z);
-    float2 c = floor(g); float2 f = fract(g) - 0.5;
-    float h = hash(c + float(k) * 7.0);
-    float2 off = float2(hash(c + 1.3), hash(c + 5.9)) - 0.5;
-    float born = step(h, particles * (0.55 - float(k) * 0.12));
-    float r = length(f - off * 0.7);
-    float tw = 0.6 + 0.4 * sin(time * 2.0 + h * 50.0);
-    col += mix(float3(0.75, 0.82, 1.0), accent, 0.35) * born * smoothstep(0.08 / z, 0.0, r) * tw * (0.9 / z);
-  }
   float rr = length(p * float2(1.0, 1.15));
-  float ring1 = smoothstep(0.004, 0.0, abs(rr - 0.34)) * smoothstep(-0.2, 1.0, structures);
-  float ring2 = smoothstep(0.003, 0.0, abs(rr - 0.52)) * smoothstep(0.2, 1.0, structures);
-  float ang = atan(p.y, p.x);
-  float arcMask = step(fract(ang / 6.2831 + time * 0.02), structures);
-  float spokes = smoothstep(0.004, 0.0, abs(fract(ang / 6.2831 * 24.0) - 0.5) / 24.0 * rr * 6.2831) * step(0.36, rr) * step(rr, 0.5) * structures * 0.5;
-  // Halos make the rings read on a phone: thin cores of light inside soft glows.
-  float halo1 = exp(-pow((rr - 0.34) * 34.0, 2.0)) * smoothstep(-0.2, 1.0, structures);
-  float halo2 = exp(-pow((rr - 0.52) * 46.0, 2.0)) * smoothstep(0.2, 1.0, structures);
-  float3 ringLight = float3(0.62, 0.70, 0.95);
-  col += ringLight * (ring1 * 1.3 + ring2 * 0.9 + halo1 * 0.32 + halo2 * 0.22) * arcMask + accent * spokes * 0.6;
-  // A beam sweeps the rings once as they draw.
-  float sweep = exp(-pow(fract(ang / 6.2831 - time * 0.22) * 12.0, 2.0)) * step(rr, 0.56) * structures;
-  col += ringLight * sweep * 0.18;
-  // The core: light gathering where the Guardian and Roxi will form.
-  col += float3(0.55, 0.60, 0.85) * exp(-rr * rr * 7.0) * 0.22 * (structures + particles * 0.5);
+  float gather = clamp(structures + dawn * 0.5, 0.0, 1.5);
+  float3 warm = mix(float3(1.0, 0.86, 0.62), accent, 0.25);
+  float3 col = warm * exp(-rr * rr * 6.0) * 0.20 * gather;
+  col += warm * exp(-rr * rr * 26.0) * 0.10 * gather;
   return half4(half3(col), 1.0);
 }`;
 
-
-/**
- * Roxi as a hologram, from her own picture and its depth map. Her figure is
- * cut out of the black by depth and light (no box around her), graded towards
- * her violet, crossed by scanlines and a slow sweep of light, rimmed where her
- * outline meets the dark, and moved with the phone by depth (near parts more).
- * She stands on a projector disc whose light rises around her. `form` builds
- * her from points of light; `level` is her live voice; `state` is what she is
- * doing (0 resting, 1 listening, 2 thinking, 3 speaking).
- */
-export const ROXI_HOLO_SKSL = `
-uniform shader image;
-uniform shader depthMap;
-uniform float2 size; uniform float4 box; uniform float time; uniform float level; uniform float state; uniform float form; uniform float2 tilt; uniform float aether;
-const float3 VIOLET = float3(0.66, 0.50, 1.0);
-// Aether (AX-04): her light is champagne gold, steady, with no spinning ring and no sweep.
-const float3 CHAMP_LIT = float3(0.886, 0.761, 0.478);
-const float3 CHAMP_HOT = float3(0.957, 0.902, 0.769);
-const float3 CYAN = float3(0.55, 0.85, 1.0);
-const float3 GOLD = float3(0.98, 0.84, 0.52);
-float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float lum(half4 c) { return max(float(c.r), max(float(c.g), float(c.b))); }
-float maskAt(float2 q) {
-  half4 d = depthMap.eval(q);
-  half4 c = image.eval(q);
-  return smoothstep(0.03, 0.12, float(d.r)) * smoothstep(0.04, 0.14, lum(c)) * float(c.a);
-}
-half4 main(float2 xy) {
-  float2 local = (xy - box.xy) / box.zw;
-  float3 rgb = float3(0.0);
-  float alpha = 0.0;
-  float pulse = 0.5 + 0.5 * sin(time * 2.2);
-  float energy = 0.35 + 0.65 * level + (state > 2.5 ? 0.25 : 0.0) + (state > 0.5 && state < 1.5 ? 0.12 * pulse : 0.0);
-  float3 hueSynapse = mix(VIOLET, CYAN, state > 1.5 && state < 2.5 ? 0.5 + 0.5 * sin(time * 3.0) : 0.15);
-  float3 hueAether = state > 1.5 && state < 2.5 ? CHAMP_HOT : CHAMP_LIT;
-  float3 hue = mix(hueSynapse, hueAether, aether);
-
-  // The projector: a lit disc under her feet and a cone of light rising from it.
-  float2 base = float2(box.x + box.z * 0.5, box.y + box.w * 0.985);
-  float2 e = (xy - base) / float2(box.z * 0.42, box.z * 0.075);
-  float ring = exp(-pow((length(e) - 1.0) * 6.0, 2.0)) + 0.5 * exp(-dot(e, e) * 1.2);
-  float spin = 0.6 + 0.4 * sin(atan(e.y, e.x) * 6.0 + time * 1.6);
-  rgb += hue * ring * spin * (0.55 + 0.45 * energy) * smoothstep(1.4, 0.2, length(e) * 0.7) * (1.0 - aether);
-  float up = clamp((base.y - xy.y) / box.w, 0.0, 1.0);
-  float halfWidth = box.z * (0.32 + up * 0.22);
-  float beam = smoothstep(halfWidth, halfWidth * 0.2, abs(xy.x - base.x)) * (1.0 - up) * step(xy.y, base.y);
-  rgb += hue * beam * 0.10 * (0.6 + 0.4 * energy);
-
-  // Light rising through the beam.
-  float2 rg = float2((xy.x - base.x) / halfWidth * 6.0, (xy.y + time * 60.0) / 26.0);
-  float2 rc = floor(rg); float2 rf = fract(rg) - 0.5;
-  float rh = hash(rc);
-  rgb += hue * step(0.86, rh) * smoothstep(0.12, 0.0, length(rf)) * beam * 2.2;
-
-  if (local.x >= 0.0 && local.x <= 1.0 && local.y >= 0.0 && local.y <= 1.0) {
-    float depth = float(depthMap.eval(xy).r);
-    float2 q = xy + tilt * (depth - 0.45);
-    half4 c = image.eval(q);
-    float m = maskAt(q);
-    // Rim: where the figure meets the dark.
-    float px = 2.5;
-    float edge = clamp(abs(m - maskAt(q + float2(px, 0.0))) + abs(m - maskAt(q + float2(0.0, px))) + abs(m - maskAt(q - float2(px, 0.0))), 0.0, 1.0);
-    // Materialising: cells arrive from the heart outward as light, then settle.
-    float cellSize = 5.0;
-    float2 cell = floor(q / cellSize);
-    float h = hash(cell);
-    float fromHeart = length(local - float2(0.5, 0.38)) * 1.1;
-    float arrive = clamp((form * 1.35 - fromHeart * 0.75 - h * 0.35) / 0.25, 0.0, 1.0);
-    float spark = (1.0 - abs(arrive * 2.0 - 1.0)) * step(0.001, arrive);
-    float3 base3 = float3(c.rgb);
-    float l = lum(c);
-    float3 holo = mix(base3, hue * (l * 1.25 + 0.06), 0.42);
-    // Scanlines, a slow sweep, a rare flicker band.
-    float scan = 0.82 + 0.18 * sin(xy.y * 1.9 - time * (6.0 + 8.0 * level));
-    float sweepY = fract(time * 0.22) * 1.4 - 0.2;
-    float sweep = exp(-pow((local.y - sweepY) * 9.0, 2.0));
-    float band = step(0.985, hash(float2(floor(time * 9.0), floor(local.y * 40.0))));
-    holo *= scan;
-    holo += hue * sweep * 0.35 * (1.0 - aether) + hue * band * 0.25;
-    holo += hue * edge * (0.9 + 0.8 * energy);
-    holo *= 0.92 + 0.22 * energy;
-    float a = m * arrive * (0.88 + 0.08 * sin(time * 30.0 + local.y * 6.0) * band);
-    float3 sparkCol = mix(hue, GOLD, h) * spark * m * 1.6;
-    rgb = rgb * (1.0 - a) + holo * a + sparkCol;
-    alpha = max(alpha, a);
-  }
-  float glowA = clamp(max(max(rgb.r, rgb.g), rgb.b), 0.0, 1.0);
-  float outA = clamp(max(alpha, glowA), 0.0, 1.0);
-  return half4(half3(min(rgb, float3(outA))), outA);
-}`;
 
 /**
  * Aether light ribbons (the owner's reference GIFs, REFERENCE_MATRIX C50):
@@ -496,39 +368,8 @@ half4 main(float2 xy) {
   return half4(half3(min(rgb, float3(alpha))), alpha);
 }`;
 
-/**
- * Aether sparkles and dust: three depths of light motes that rise slowly and
- * twinkle; the nearest are four-pointed glints. Premultiplied light, drawn in
- * the same canvas as the ribbons. `density` 0 draws nothing (low tier).
- */
-export const AETHER_SPARKLE_SKSL = `
-uniform float2 size; uniform float time; uniform float3 accent; uniform float density;
-${NOISE}
-float layer(float2 p, float scale, float dens, float speed, float seed, float flare) {
-  float2 g = p * scale + float2(sin(time * 0.07 + seed) * 0.6, time * speed);
-  float2 cell = floor(g); float2 f = fract(g) - 0.5;
-  float h = hash(cell + seed);
-  if (h < 1.0 - dens) { return 0.0; }
-  float2 o = float2(hash(cell + seed + 3.1), hash(cell + seed + 7.7)) - 0.5;
-  float2 dv = f - o * 0.6;
-  float tw = pow(0.5 + 0.5 * sin(time * (1.2 + 2.8 * h) + h * 50.0), 3.0);
-  float r2 = dot(dv, dv);
-  float dotL = exp(-r2 * 520.0);
-  float glint = (exp(-abs(dv.x) * 38.0) * exp(-abs(dv.y) * 420.0) + exp(-abs(dv.y) * 38.0) * exp(-abs(dv.x) * 420.0)) * flare;
-  return (dotL + glint) * (0.25 + 0.75 * tw);
-}
-half4 main(float2 xy) {
-  float2 p = xy / size.y;
-  float v = layer(p, 64.0, 0.30, -0.25, 1.0, 0.0) * 0.5
-          + layer(p, 24.0, 0.18, -0.12, 4.0, 0.4) * 0.9
-          + layer(p, 9.0, 0.12, -0.05, 9.0, 1.0) * 1.2;
-  float3 rgb = mix(accent, float3(1.0, 0.95, 0.85), 0.55) * v * density;
-  float a = clamp(max(rgb.r, max(rgb.g, rgb.b)), 0.0, 1.0);
-  return half4(half3(min(rgb, float3(a))), a);
-}`;
-
 export const SHADERS = {
   ...NEXUS_SHADERS,
-  ROXI_HOLO_SKSL, ATMOSPHERE_SKSL, EDGE_SKSL, OBJECT_SKSL, RECON_SKSL, AWAKEN_SKSL, AETHER_GLASS_SKSL,
-  AETHER_RIBBONS_SKSL, AETHER_SPARKLE_SKSL,
+  ATMOSPHERE_SKSL, EDGE_SKSL, OBJECT_SKSL, RECON_SKSL, AWAKEN_SKSL, AETHER_GLASS_SKSL,
+  AETHER_RIBBONS_SKSL,
 } as const;

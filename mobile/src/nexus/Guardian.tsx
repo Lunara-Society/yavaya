@@ -64,11 +64,9 @@ export function Guardian({ size, still = false, place = 'top' }: { size: number;
   const right = useAnimatedStyle(() => ({ transform: [{ rotate: `${-wing.value}deg` }] }));
   const body = useAnimatedStyle(() => ({ transform: [{ translateY: lift.value }] }));
   const parts = useAnimatedStyle(() => ({ opacity: interpolate(built.value, [0, 0.6], [0, 1], 'clamp'), transform: [{ translateY: lift.value }, { scale: interpolate(built.value, [0, 1], [0.86, 1]) }] }));
-  const halo = useAnimatedStyle(() => ({ opacity: glow.value * 0.55, transform: [{ scale: 0.55 + glow.value * 0.5 }] }));
   const layer = [StyleSheet.absoluteFill, { width: size, height: size }];
   return (
     <View style={{ width: size, height: size }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Animated.View pointerEvents="none" style={[styles.halo, { width: size, height: size, borderRadius: size / 2, boxShadow: `0 0 ${Math.round(size * 0.5)}px ${CHARGE}` }, halo]} />
       <Animated.View style={[layer, parts]}>
         <Animated.Image source={GUARDIAN.wingL} style={[layer, { transformOrigin: PIVOT_L }, left]} resizeMode="contain" />
         <Animated.Image source={GUARDIAN.wingR} style={[layer, { transformOrigin: PIVOT_R }, right]} resizeMode="contain" />

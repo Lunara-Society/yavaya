@@ -34,7 +34,7 @@ const INPUT_WEIGHT = 0.6;
 const MAX_LINES = 40;
 const LEVEL_EASE_MS = 90;
 const SETTLE_MS = LEVEL_EASE_MS * 4;
-/** Her hologram's states (shaders.ts, ROXI_HOLO_SKSL). */
+/** Her states while she speaks. */
 const RESTING = 0;
 const LISTENING = 1;
 const THINKING = 2;

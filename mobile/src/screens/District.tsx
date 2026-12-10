@@ -92,7 +92,7 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
         <ArrivalRoxi width={width} heroH={heroH} top={insets.top + space[2]} arrive={arrival.arrive} onPress={() => nav.push({ name: 'roxi' })} label={`Preguntar a Roxi sobre ${d.name.es}`} />
         <View style={styles.heroText}>
           <Appear arrive={arrival.arrive} at={0.38}><Text style={[styles.overline, { color: d.accent }]}>DISTRITO</Text></Appear>
-          <Appear arrive={arrival.arrive} at={0.46}><Text accessibilityRole="header" style={[styles.title, { textShadowColor: d.accent }]}>{d.name.es}</Text></Appear>
+          <Appear arrive={arrival.arrive} at={0.46}><Text accessibilityRole="header" style={styles.title}>{d.name.es}</Text></Appear>
           <Appear arrive={arrival.arrive} at={0.54}><Text style={styles.topics}>{topicLine(d.id as DistrictId)}</Text></Appear>
           <Appear arrive={arrival.arrive} at={0.62}>
             <View style={styles.actions}>
@@ -109,7 +109,7 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
             <Text style={styles.sectionHead}>EXPLORAR</Text>
             {sections.map((sec) => (
               <Pressable key={sec.path} accessibilityRole="button" accessibilityLabel={sec.label} onPress={() => nav.push({ name: 'web', path: sec.path })} style={({ pressed }) => [styles.sectionRow, pressed && { backgroundColor: 'rgba(240,146,12,0.08)' }]}>
-                <View style={[styles.dot, { backgroundColor: d.accent, boxShadow: `0 0 10px ${d.accent}` }]} />
+                <View style={[styles.dot, { backgroundColor: d.accent }]} />
                 <Text style={styles.sectionLabel}>{sec.label}</Text>
                 <Icon name="chevron" size={18} tint={GOLD.ink} />
               </Pressable>
@@ -130,13 +130,14 @@ const styles = StyleSheet.create({
   back: { position: 'absolute', left: space[3], width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)', borderWidth: 1, borderColor: 'rgba(250,210,110,0.5)' },
   heroText: { position: 'absolute', left: space[4], right: space[4], bottom: space[4], gap: 6 },
   overline: { fontFamily: 'Geist_600SemiBold', fontSize: 12, letterSpacing: 2.2 },
-  title: { fontFamily: 'Geist_300Light', fontSize: 46, lineHeight: 52, letterSpacing: -1, color: '#FFFFFF', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 22 },
+  title: { fontFamily: 'Geist_300Light', fontSize: 46, lineHeight: 52, letterSpacing: -1, color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.65)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 14 },
   topics: { fontFamily: 'Geist_400Regular', fontSize: 15, lineHeight: 21, color: 'rgba(243,241,236,0.85)' },
   actions: { gap: space[2], marginTop: space[2] },
   sections: { borderRadius: 20, paddingHorizontal: space[3], paddingVertical: space[2], backgroundColor: 'rgba(10,9,8,0.86)', borderWidth: 1, borderColor: 'rgba(250,225,114,0.2)', borderTopColor: 'rgba(250,210,110,0.5)' },
   sectionHead: { fontFamily: 'Geist_600SemiBold', fontSize: 12, letterSpacing: 1.6, color: GOLD.ink, marginTop: 6, marginBottom: 2 },
   sectionRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(250,225,114,0.14)' },
-  dot: { width: 9, height: 9, borderRadius: 5 },
+  // A short accent rule, not a glowing dot (AX-D074).
+  dot: { width: 3, height: 16, borderRadius: 2 },
   sectionLabel: { flex: 1, fontFamily: 'Geist_500Medium', fontSize: 16, color: '#F3F1EC' },
 });
 /* eslint-enable ts-patterns/no-magic-numbers */

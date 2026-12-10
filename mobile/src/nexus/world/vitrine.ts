@@ -14,6 +14,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildDiorama } from './dioramas';
 import { LIVING, beaconHeight, hopScale } from './living';
+/** The activity shaft's light: steady and quiet (AX-D074). */
+const BEACON_OPACITY = 0.28;
 
 const GLASS_VERT = /* glsl */ `
 varying vec3 vLocal;
@@ -194,7 +196,8 @@ export function live(v: Vitrine, t: number, dt: number, events: number, examine:
   if (v.beacon.visible) {
     v.beacon.scale.set(1, h, 1);
     v.beacon.position.y = CASE.plinth + CASE.h + h / 2;
-    (v.beacon.material as THREE.MeshBasicMaterial).opacity = still ? 0.45 : 0.32 + 0.18 * Math.sin(t * 2.2);
+    // A steady, quiet shaft of light: real activity is shown by its height, never by pulsing (AX-D074).
+    (v.beacon.material as THREE.MeshBasicMaterial).opacity = BEACON_OPACITY;
   }
   if (still) return;
   v.spin += dt * examine * LIVING.examineTurn * Math.PI * 2;

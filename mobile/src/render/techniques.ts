@@ -1,9 +1,9 @@
 /**
  * The reconstruction techniques (Chapter 05) and their timing presets. Pure
- * data (tested). The ids match the `technique` uniform of RECON_SKSL.
+ * data (tested). The ids match the `technique` uniform of RECON_SKSL. Id 0,
+ * particle assembly, was removed (the design standard allows no particles, AX-D074).
  */
 export const TECHNIQUES = [
-  { id: 0, key: 'particles', es: 'Ensamblaje de partículas', en: 'Particle assembly' },
   { id: 1, key: 'data', es: 'Reconstrucción de datos', en: 'Spatial data reconstruction' },
   { id: 2, key: 'fragments', es: 'Fragmentación de superficie', en: 'Surface fragmentation' },
   { id: 3, key: 'light', es: 'Emergencia de luz', en: 'Volumetric light emergence' },

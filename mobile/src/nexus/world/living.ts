@@ -66,3 +66,16 @@ export function hopScale(age: number): number {
   const u = age / LIVING.hopS;
   return 1 + LIVING.hop * Math.sin(u * Math.PI) * (1 - u * 0.5);
 }
+
+/** How long a world stays lit when real news reaches it (seconds), AX-D074. */
+export const NEWS_LIGHT_S = 1.8;
+
+/**
+ * Real news lights the world from inside (AX-D074): the light rises and falls
+ * once, smoothly, 0 before and after. It replaces the burst of points of
+ * light, which the design standard does not allow.
+ */
+export function newsLight(age: number, seconds = NEWS_LIGHT_S): number {
+  if (age <= 0 || age >= seconds) return 0;
+  return Math.sin((Math.PI * age) / seconds);
+}

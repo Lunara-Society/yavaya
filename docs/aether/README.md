@@ -14,6 +14,7 @@ ecosystem for Android and iPhone: AETHER (the look and rendering) and ANIMA
    - [REFERENCE_MATRIX.md](REFERENCE_MATRIX.md): the 71 references (four sends), what each asks for and how to build it
    - [ROXI_CAPABILITIES.md](ROXI_CAPABILITIES.md) and [ROXI_PIPELINE.md](ROXI_PIPELINE.md): Roxi today, her primitives, how her 3D self gets made
    - [PRODUCTION_ARCHITECTURE.md](PRODUCTION_ARCHITECTURE.md): the nine layers on the code, the technology choice, degradation, assets (AX-04)
+   - [DESIGN_STANDARD.md](DESIGN_STANDARD.md): the owner's permanent design standard; it rules every visual document (AX-D074)
    - [VISUAL_LANGUAGE.md](VISUAL_LANGUAGE.md): the permanent look: colour, materials, light, transformations, districts, touch (AX-04)
    - [ROXI_ENGINE.md](ROXI_ENGINE.md) and [IDENTITY_SPEC.md](IDENTITY_SPEC.md): Roxi's twelve channels and what keeps her Roxi (AX-04)
    - [VISUAL_CONSTITUTION.md](VISUAL_CONSTITUTION.md): the references' measurements, identity, safety

@@ -144,6 +144,25 @@ The owner approved the whole visual list proposed after the 0.10.6 recording (AX
 
 The owner asked for five things (AX-D073). Each world now has its own short sound, played once, softly, as it comes to the front: a market murmur for Mercadito, birds and a rooster for Campo, bells for Santuario, a creek for Salud, a school bell for Aprender, and so on for all fifteen. They are 3.4 s, all at one quiet level, under the interface sounds, and silent when the member turns sound off, when Roxi speaks (ducked) and when the home is out of sight. Unlike the interface sounds, they come from ElevenLabs sound effects made on the owner's paid plan (480 credits). The prompts are kept in `tools/audio/make-world-sounds.py`. The phone also gives a tiny tick as each world passes the front during a swipe (at most one every 70 ms), and a firmer thump when a world opens. Product cards in a district catch the room's light: a slanted band of light crosses each card as it scrolls up the screen and is brightest a third of the way down. Production has no listings in any district today, so the cards show once there are real ones; it was checked in a browser with test items that never ship. For the 360° spin and "put it on your table": the fifteen worlds now export as real 3D models, 55–262 KB each, 35 cm across (`tools/3d/export-worlds.ts`). Android's Scene Viewer can place them on a table with no new app build, but the files and a small 3D page have to be on yavaya.lat first, which waits for the owner's approval. Turning a seller's photos into a 3D product needs a paid service and also waits for approval.
 
+## 0.10.9: the design standard
+
+The owner set a permanent design standard (DESIGN_STANDARD.md, AX-D074), with the instruction to use only what is truly excellent. Everything its absolute bans rule out was removed:
+- **The 3D room:** the floating motes, the burst of points when news arrived, the New Year fireworks, the Servicios sparks, and the blinking and pulsing details in the worlds.
+- **The stage:** the dust in the light and the floor patterns.
+- **The globe:** the orbit ring, the wide halo and the dot pattern.
+- **The start-up:** the points of light and rings.
+- **Transitions:** the particle-assembly technique.
+- **The interface:** every glowing dot and every glow shadow.
+
+What replaced them is light and material only:
+- Real news now lights its world from inside for 1.8 s.
+- The globe is a lit sphere of dark sea, satin land and polished gold.
+- The start-up is a soft light gathering in the dark.
+- The gold button stands on a real shadow.
+- The list bullets are short accent rules.
+
+A test (`mobile/src/design/standard.test.ts`) now fails if any of it comes back.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

@@ -51,10 +51,9 @@ const mercadito: Build = (k) => {
   const lights = k.part([0, 0, 0], (p) => {
     Array.from({ length: 13 }).forEach((_, i) => {
       const x = -0.3 + i * 0.05;
-      p.ball(0.006, i % 2 ? '#ffd27a' : '#ffefb0', [x, 0.2 - Math.sin((i / 12) * Math.PI) * 0.04, 0.02], 0, true);
+      p.ball(0.006, i % 2 ? '#e8c27a' : '#efe2b8', [x, 0.2 - Math.sin((i / 12) * Math.PI) * 0.04, 0.02], 0);
     });
   });
-  k.animate((t) => { lights.scale.setScalar(1 + Math.sin(t * 6) * 0.02); });
   [-0.32, 0.32].forEach((x) => k.cyl(0.004, 0.004, 0.2, '#2a2622', [x, 0, 0.02], 4));
   piece.person(k, [-0.05, 0.006, 0.03], '#c95f3f');
   piece.person(k, [0.1, 0.006, 0.0], '#3f6fc9');
@@ -143,8 +142,7 @@ const services: Build = (k) => {
   [[-0.05, -0.046], [-0.05, 0.046], [0.1, -0.046], [0.1, 0.046]].forEach(([dx, dz]) => k.cyl(0.018, 0.018, 0.012, '#15171a', [vx + dx, 0.012, vz + dz], 10, [Math.PI / 2, 0, 0]));
   [-0.025, 0.025].forEach((dz) => k.box(0.13, 0.004, 0.005, '#c8ccd2', [vx - 0.01, 0.086, vz + dz]));
   Array.from({ length: 5 }).forEach((_, i) => k.box(0.004, 0.004, 0.05, '#c8ccd2', [vx - 0.065 + i * 0.027, 0.086, vz]));
-  const beacon = k.part([vx + 0.1, 0.066, vz], (p) => p.ball(0.008, '#ffb12e', [0, 0, 0], 0, true));
-  k.animate((t) => { beacon.scale.setScalar(Math.sin(t * 6) > 0.2 ? 1.25 : 0.7); });
+  k.ball(0.008, '#d9901f', [vx + 0.1, 0.066, vz]);
   // The mechanic at the van's wheel, wrench turning in his hand.
   piece.person(k, [vx - 0.02, 0.006, vz + 0.08], '#2f5fa8');
   const wrench = k.part([vx - 0.02, 0.05, vz + 0.064], (p) => {
@@ -152,12 +150,10 @@ const services: Build = (k) => {
     p.cyl(0.007, 0.007, 0.005, '#c8ccd2', [0.04, -0.0025, 0], 8, [Math.PI / 2, 0, 0]);
   });
   k.animate((t) => { wrench.rotation.z = Math.sin(t * 3.2) * 0.7; });
-  // The bench: a vise, a worker, sparks flying where the grinder touches the metal.
+  // The bench: a vise and a worker at it.
   k.box(0.12, 0.045, 0.05, '#7a5a3a', [-0.2, 0.006, 0.09]);
   k.box(0.02, 0.016, 0.02, '#555c66', [-0.17, 0.051, 0.09]);
   piece.person(k, [-0.2, 0.006, 0.04], '#c0392b');
-  const sparks = k.part([-0.17, 0.07, 0.1], (p) => ring(6, 0.012, 0).forEach((at, i) => p.ball(0.0025, i % 2 ? '#ffd27a' : '#fff1c8', [at[0] * (1 + i * 0.4), at[1] + i * 0.003, at[2] * (1 + i * 0.4)], 0, true)));
-  k.animate((t) => { const on = Math.sin(t * 2.1) > -0.2; sparks.visible = on; sparks.rotation.y = t * 7; sparks.scale.setScalar(on ? 0.8 + Math.abs(Math.sin(t * 23)) * 0.6 : 1); });
   // The red tool chest with its drawers, a lamp post, a tree.
   k.box(0.07, 0.07, 0.045, '#c0392b', [-0.3, 0.006, 0.1]);
   [0.02, 0.038, 0.056].forEach((y) => k.box(0.06, 0.003, 0.002, '#7a1f17', [-0.3, 0.006 + y, 0.1235]));
@@ -202,8 +198,8 @@ const community: Build = (k) => {
   k.cyl(0.08, 0.09, 0.03, '#d8d0c0', [0, 0.006, 0], 16);
   k.cyl(0.07, 0.07, 0.004, '#4fb8e8', [0, 0.033, 0], 16, undefined, true);
   const jets = k.part([0, 0.04, 0], (p) => {
-    ring(6, 0.03).forEach((at) => p.ball(0.006, '#bfeaff', at, 0, true));
-    p.cyl(0.004, 0.004, 0.06, '#bfeaff', [0, 0, 0], 4, undefined, true);
+    ring(6, 0.03).forEach((at) => p.ball(0.006, '#a8d8ec', at, 0));
+    p.cyl(0.004, 0.004, 0.06, '#a8d8ec', [0, 0, 0], 4);
   });
   k.animate((t) => { jets.scale.y = 0.6 + Math.abs(Math.sin(t * 2.4)) * 0.8; });
   k.cyl(0.07, 0.07, 0.008, '#f27da9', [-0.2, 0.006, -0.12], 6);
@@ -367,12 +363,6 @@ const movilidad: Build = (k) => {
   };
   k.animate(around(van, 0.42, 0, 0.256));
   k.animate(around(moto, -0.66, 2, 0.286));
-  // Route pulses: points of light running the ring, like journeys being planned.
-  const pulses = Array.from({ length: 4 }, (_, i) => ({ g: k.part([0, 0.03, 0], (p) => p.ball(0.007, '#7fe8ff', [0, 0, 0], 0, true)), phase: (i / 4) * TAU }));
-  k.animate((t) => pulses.forEach(({ g, phase }) => {
-    const a = t * 0.9 + phase;
-    g.position.set(Math.cos(a) * 0.27, 0.03 + Math.sin(t * 3 + phase) * 0.006, Math.sin(a) * 0.27);
-  }));
   // The light changes every few seconds; the bus waits before the crossing while it is red, then goes on.
   const run = { x: -0.42, last: Number.NaN };
   k.animate((t) => {
@@ -418,8 +408,7 @@ const salud: Build = (k) => {
   k.box(0.1, 0.05, 0.05, '#ffffff', [0.12, 0.012, 0.175]);
   k.box(0.102, 0.008, 0.052, '#ff4a5a', [0.12, 0.03, 0.175]);
   [[-0.035, -0.026], [-0.035, 0.026], [0.035, -0.026], [0.035, 0.026]].forEach(([dx, dz]) => k.cyl(0.012, 0.012, 0.008, '#15171a', [0.12 + dx, 0.008, 0.175 + dz], 10, [Math.PI / 2, 0, 0]));
-  const siren = k.part([0.12, 0.066, 0.175], (p) => p.ball(0.007, '#4a8cff', [0, 0, 0], 0, true));
-  k.animate((t) => { siren.scale.setScalar(Math.sin(t * 5) > 0 ? 1.3 : 0.7); });
+  k.ball(0.007, '#3a6fd0', [0.12, 0.066, 0.175]);
   [[-0.25, 0.18], [-0.13, 0.18], [-0.26, 0.05]].forEach(([x, z], i) => {
     k.cyl(0.03, 0.03, 0.01, '#5b4a3a', [x, 0.006, z], 8);
     Array.from({ length: 4 }).forEach((_, j) => k.ball(0.006, ['#ff7584', '#f2c33c', '#e58bea', '#ffffff'][(i + j) % 4], [x + Math.cos(j * 1.6) * 0.016, 0.022, z + Math.sin(j * 1.6) * 0.016]));
@@ -550,7 +539,6 @@ const barrio: Build = (k) => {
     k.cyl(0.004, 0.005, 0.13, '#2a2622', [x, 0.006, 0.15], 5);
     return k.part([x, 0.14, 0.15], (p) => p.ball(0.014, '#ffd88a', [0, 0, 0], 0, true));
   });
-  k.animate((t) => lamps.forEach((l, i) => { l.scale.setScalar(0.9 + Math.sin(t * 2 + i) * 0.12); }));
   piece.tree(k, [-0.05, 0.006, 0.17], 1.2, '#4f9a58');
   piece.person(k, [0.13, 0.006, 0.09], '#e58bea');
   piece.person(k, [0.17, 0.006, 0.07], '#5ab8e8');
@@ -579,14 +567,14 @@ const diaspora: Build = (k) => {
     const lands: [number, number, number][] = [[0.3, 1.9, 0.08], [0.1, 1.5, 0.05], [-0.4, 1.0, 0.07], [0.7, 0.2, 0.06], [0.5, 3.6, 0.09], [-0.2, 4.6, 0.05]];
     lands.forEach(([lat, lon, s]) => p.ball(s, '#4faf7a', [Math.cos(lat) * Math.cos(lon) * 0.13, Math.sin(lat) * 0.13, Math.cos(lat) * Math.sin(lon) * 0.13], 1));
     const home: P3 = [Math.cos(0.25) * Math.cos(1.7) * 0.165, Math.sin(0.25) * 0.165, Math.cos(0.25) * Math.sin(1.7) * 0.165];
-    p.ball(0.01, '#ffd27a', home, 0, true);
+    p.ball(0.01, '#d9a94a', home, 0);
     [[0.7, 0.3], [0.5, 3.5], [-0.3, 4.4], [0.9, 5.4]].forEach(([lat, lon]) => {
       const to = new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)).multiplyScalar(0.165);
       const from = new THREE.Vector3(...home);
       const mid = from.clone().add(to).multiplyScalar(0.5).normalize().multiplyScalar(0.26);
       const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
       p.add(new THREE.TubeGeometry(curve, 16, 0.003, 4, false), '#ffd27a', [0, 0, 0], undefined, undefined, true);
-      p.ball(0.007, '#ffefb0', [to.x, to.y, to.z], 0, true);
+      p.ball(0.007, '#e8d6a0', [to.x, to.y, to.z], 0);
     });
   });
   k.animate((t) => { globe.rotation.y = t * 0.3; });
@@ -613,7 +601,7 @@ const violeta: Build = (k) => {
         const a = (i / 8) * TAU;
         p.add(new THREE.SphereGeometry(0.03, 6, 4), i % 2 ? '#c59bff' : '#e8d4ff', [Math.cos(a) * 0.022, 0.02, Math.sin(a) * 0.022], [0, -a, 0.6], [0.5, 1, 0.3]);
       });
-      p.ball(0.012, '#ffe27a', [0, 0.03, 0], 0, true);
+      p.ball(0.012, '#e8c45a', [0, 0.03, 0], 0);
     });
     g.scale.setScalar(s);
     k.animate((t) => { g.scale.setScalar(s * (0.85 + Math.sin(t * 0.9 + phase) * 0.15)); });

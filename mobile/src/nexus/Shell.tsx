@@ -210,7 +210,7 @@ function SheetHost({ kind, onClose }: { kind: Exclude<SheetKind, null>; onClose:
                   }}
                   style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
                 >
-                  {r.icon ? <Icon name={r.icon} size={20} tint={GOLD.ink} /> : <View style={[styles.dot, { backgroundColor: r.accent ?? GOLD.mid, boxShadow: `0 0 10px ${r.accent ?? GOLD.mid}` }]} />}
+                  {r.icon ? <Icon name={r.icon} size={20} tint={GOLD.ink} /> : <View style={[styles.dot, { backgroundColor: r.accent ?? GOLD.mid }]} />}
                   <View style={{ flex: 1 }}>
                     <Text style={styles.rowLabel}>{r.label}</Text>
                     {r.detail ? <Text style={styles.rowDetail}>{r.detail}</Text> : null}
@@ -239,13 +239,14 @@ const styles = StyleSheet.create({
     boxShadow: '0 10px 28px rgba(0,0,0,0.55)',
   },
   item: { minWidth: 52, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 16, paddingHorizontal: 4 },
-  itemGlow: { position: 'absolute', left: 2, right: 2, top: 4, bottom: 4, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(250,210,110,0.8)', backgroundColor: 'rgba(240,146,12,0.14)', boxShadow: '0 0 12px rgba(240,146,12,0.35)' },
+  itemGlow: { position: 'absolute', left: 2, right: 2, top: 4, bottom: 4, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(250,210,110,0.8)', backgroundColor: 'rgba(240,146,12,0.14)', boxShadow: '0 4px 10px rgba(0,0,0,0.4)' },
   itemLabel: { fontFamily: 'Geist_500Medium', fontSize: 12, lineHeight: 14 },
   orb: {
     width: NX.orb, height: NX.orb, marginTop: -22, borderRadius: NX.orb / 2, alignItems: 'center', justifyContent: 'center',
     backgroundColor: '#050403', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',
   },
-  orbLit: { borderColor: GOLD.light, boxShadow: '0 0 34px rgba(250,225,114,0.85)' },
+  // Lit by a gold edge, not a bloom (AX-D074).
+  orbLit: { borderColor: GOLD.light, borderWidth: 1.5 },
   sheet: {
     position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '82%', paddingTop: 18, paddingHorizontal: NX.side,
     borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: 'rgba(8,7,6,0.97)', borderWidth: 1, borderColor: GLASS.edge, borderTopColor: 'rgba(250,210,110,0.6)',

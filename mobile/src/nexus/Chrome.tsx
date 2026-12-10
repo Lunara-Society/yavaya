@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 14, borderRadius: 22,
     backgroundColor: 'rgba(6,8,14,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',
   },
-  chipDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: GOLD.light, boxShadow: '0 0 10px rgba(250,225,114,0.9)' },
+  chipDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: GOLD.light },
   chipText: { fontFamily: 'Cinzel_700Bold', fontSize: 13, letterSpacing: 2, color: GOLD.ink },
   switchWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   switch: {
@@ -257,7 +257,8 @@ const styles = StyleSheet.create({
   atlasLead: { fontFamily: 'Geist_400Regular', fontSize: 14, lineHeight: 20, color: INK.text, textAlign: 'center' },
   mapButton: {
     flexDirection: 'row', alignItems: 'center', gap: 8, height: 50, paddingHorizontal: 22, borderRadius: 25,
-    backgroundColor: GOLD.light, boxShadow: '0 0 26px rgba(250,225,114,0.6)',
+    // Polished gold that sits on the room with a contact shadow, not a bloom of light (AX-D074).
+    backgroundColor: GOLD.light, borderWidth: 1, borderColor: 'rgba(255,246,226,0.55)', boxShadow: '0 8px 18px rgba(0,0,0,0.55)',
   },
   mapButtonText: { fontFamily: 'Geist_600SemiBold', fontSize: 16, color: '#120B02' },
 });

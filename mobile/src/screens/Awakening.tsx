@@ -77,7 +77,7 @@ export function Awakening({ onDone }: { onDone: () => void }) {
   const field = useDerivedValue(() => ({
     size: [width, height],
     time: t.value / 1000,
-    particles: clamp01((t.value - 350) / 1050) * (1 - clamp01((t.value - 3800) / 700)),
+    dawn: clamp01((t.value - 350) / 1050) * (1 - clamp01((t.value - 3800) / 700)),
     structures: clamp01((t.value - 1000) / 1000) * (1 - clamp01((t.value - 3600) / 900)),
     accent: acc,
   }));
