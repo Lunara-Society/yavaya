@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Icon } from '../design/icons';
@@ -16,6 +16,7 @@ import { radius, space } from '../design/tokens';
 import { usePalette } from '../design/palette';
 import { districtById, type District as DistrictInfo } from '../districts/registry';
 import { HoloPanel } from '../render/HoloPanel';
+import { GlassSheen } from '../render/GlassSheen';
 import { civilizationById } from '../civilizations/registry';
 import { useToday } from '../civilizations/useArrangement';
 import { Row } from '../design/controls';
@@ -56,13 +57,19 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
   }, [drift, reducedMotion]);
   const kenBurns = useAnimatedStyle(() => ({ transform: [{ scale: 1 + drift.value * KEN_BURNS_ZOOM }, { translateY: -drift.value * KEN_BURNS_RISE }] }));
   const arrival = useArrival(id);
+  // The cards' glass catches the room's light as they scroll past it (AX-D073).
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+  const sheen: Sheen = { scrollY, screenH: height, still: reducedMotion };
   const camera = useCameraStyle(arrival.arrive);
   if (!d) return <Screen title="Distrito"><T>No encontrado.</T></Screen>;
   const publish = PUBLISH[d.id];
   const art = SCENE_ART[d.id];
   const sections = SECTIONS[d.id as DistrictId] ?? [];
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#000' }} contentContainerStyle={{ paddingBottom: insets.bottom + BOTTOM_ROOM }} showsVerticalScrollIndicator={false}>
+    <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={SCROLL_EVENT_MS} style={{ flex: 1, backgroundColor: '#000' }} contentContainerStyle={{ paddingBottom: insets.bottom + BOTTOM_ROOM }} showsVerticalScrollIndicator={false}>
       <View style={{ height: heroH, overflow: 'hidden' }}>
         <Animated.View style={[StyleSheet.absoluteFill, camera]}>
           {art ? <Animated.Image source={art} style={[{ position: 'absolute', left: 0, top: 0, width, height: heroH }, kenBurns]} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
@@ -111,10 +118,10 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
           </Appear>
         ) : null}
         <Appear arrive={arrival.arrive} at={0.76}>
-          {hasFeed(d.id) ? <DistrictFeed d={d} tilt={tilt} /> : <NotNativeYet d={d} />}
+          {hasFeed(d.id) ? <DistrictFeed d={d} tilt={tilt} sheen={sheen} /> : <NotNativeYet d={d} />}
         </Appear>
       </View>
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
@@ -134,7 +141,12 @@ const styles = StyleSheet.create({
 });
 /* eslint-enable ts-patterns/no-magic-numbers */
 
-function DistrictFeed({ d, tilt }: { d: DistrictInfo; tilt: SharedValue<{ x: number; y: number }> }) {
+/** What a card needs to catch the room's light: the scroll, the screen's height, and whether motion is reduced. */
+type Sheen = { scrollY: SharedValue<number>; screenH: number; still: boolean };
+/** The scroll reaches the cards' shine every frame. */
+const SCROLL_EVENT_MS = 16;
+
+function DistrictFeed({ d, tilt, sheen }: { d: DistrictInfo; tilt: SharedValue<{ x: number; y: number }>; sheen: Sheen }) {
   const nav = useNav();
   const palette = usePalette();
   const auth = useAuth();
@@ -196,11 +208,11 @@ function DistrictFeed({ d, tilt }: { d: DistrictInfo; tilt: SharedValue<{ x: num
       ) : null}
       {photos ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: TILE_GAP }}>
-          {items?.map((item) => <PhotoCard key={item.id} item={item} accent={d.accent} tilt={tilt} onOpen={() => nav.push({ name: 'web', path: item.path })} />)}
+          {items?.map((item) => <PhotoCard key={item.id} item={item} accent={d.accent} tilt={tilt} sheen={sheen} onOpen={() => nav.push({ name: 'web', path: item.path })} />)}
         </View>
       ) : (
         <View style={{ gap: TILE_GAP }}>
-          {items?.map((item) => <TextCard key={item.id} item={item} accent={d.accent} tilt={tilt} onOpen={() => nav.push({ name: 'web', path: item.path })} />)}
+          {items?.map((item) => <TextCard key={item.id} item={item} accent={d.accent} tilt={tilt} sheen={sheen} onOpen={() => nav.push({ name: 'web', path: item.path })} />)}
         </View>
       )}
       {hasMore ? <Button label={busy ? 'Cargando…' : 'Ver más'} kind="secondary" onPress={() => void load(page + 1, query.trim())} disabled={busy} /> : null}
@@ -208,7 +220,7 @@ function DistrictFeed({ d, tilt }: { d: DistrictInfo; tilt: SharedValue<{ x: num
   );
 }
 
-function PhotoCard({ item, accent, tilt, onOpen }: { item: FeedItem; accent: string; tilt: SharedValue<{ x: number; y: number }>; onOpen: () => void }) {
+function PhotoCard({ item, accent, tilt, sheen, onOpen }: { item: FeedItem; accent: string; tilt: SharedValue<{ x: number; y: number }>; sheen: Sheen; onOpen: () => void }) {
   const palette = usePalette();
   return (
     <View style={{ width: '47.5%' }}>
@@ -223,17 +235,19 @@ function PhotoCard({ item, accent, tilt, onOpen }: { item: FeedItem; accent: str
           <T variant="data" color={accent} numberOfLines={1}>{item.detail}</T>
           <T variant="caption" tone="tertiary" numberOfLines={1}>{[item.place, ago(item.at)].filter(Boolean).join(' · ')}</T>
         </View>
+        <GlassSheen {...sheen} tint={accent} radius={radius.panel} />
       </HoloPanel>
     </View>
   );
 }
 
-function TextCard({ item, accent, tilt, onOpen }: { item: FeedItem; accent: string; tilt: SharedValue<{ x: number; y: number }>; onOpen: () => void }) {
+function TextCard({ item, accent, tilt, sheen, onOpen }: { item: FeedItem; accent: string; tilt: SharedValue<{ x: number; y: number }>; sheen: Sheen; onOpen: () => void }) {
   return (
     <HoloPanel lite tilt={tilt} accent={accent} onPress={onOpen} accessibilityLabel={item.title} style={{ padding: space[4], gap: space[1] }}>
       <T variant="label" numberOfLines={2}>{item.title}</T>
       {item.detail ? <T variant="caption" color={accent} numberOfLines={2}>{item.detail}</T> : null}
       <T variant="caption" tone="tertiary" numberOfLines={1}>{[item.place, ago(item.at)].filter(Boolean).join(' · ')}</T>
+      <GlassSheen {...sheen} tint={accent} radius={radius.panel} />
     </HoloPanel>
   );
 }

@@ -24,3 +24,8 @@ export function fadeSteps(from: number, to: number, ms: number, hz = 60): number
   const n = Math.max(1, Math.round((ms / 1000) * hz));
   return Array.from({ length: n }, (_, i) => from + ((to - from) * (i + 1)) / n);
 }
+
+/** A world's own sound plays as it comes forward, but not again when the same world comes back within `gapMs` (AX-D073). */
+export function shouldHear(last: { id: string; at: number } | null, id: string, now: number, gapMs: number): boolean {
+  return last === null || last.id !== id || now - last.at >= gapMs;
+}

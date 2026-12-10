@@ -7,7 +7,8 @@ export type Pulse = { at: number; kind: 'selection' | 'light' | 'medium' | 'heav
 export const PATTERNS = {
   tap: [{ at: 0, kind: 'selection' }],
   open: [{ at: 0, kind: 'light' }],
-  districtOpen: [{ at: 0, kind: 'soft' }, { at: 260, kind: 'light' }],
+  // A soft thump as a world opens, then a light settle (AX-D073).
+  districtOpen: [{ at: 0, kind: 'medium' }, { at: 240, kind: 'soft' }],
   back: [{ at: 0, kind: 'selection' }],
   reconstruct: [{ at: 0, kind: 'soft' }, { at: 180, kind: 'soft' }, { at: 360, kind: 'light' }],
   dissolve: [{ at: 0, kind: 'soft' }],
@@ -19,6 +20,8 @@ export const PATTERNS = {
   notify: [{ at: 0, kind: 'light' }, { at: 120, kind: 'light' }],
   error: [{ at: 0, kind: 'error' }],
   longPress: [{ at: 0, kind: 'rigid' }],
+  // A tiny tick under the finger as each world passes the front of the home (AX-D073).
+  pass: [{ at: 0, kind: 'selection' }],
 } as const satisfies Record<string, readonly Pulse[]>;
 
 export type PatternName = keyof typeof PATTERNS;

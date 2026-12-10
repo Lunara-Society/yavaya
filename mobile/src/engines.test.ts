@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { admit, effectiveGain, fadeSteps, DUCKED, MAX_VOICES } from './audio/mix.ts';
+import { admit, effectiveGain, fadeSteps, shouldHear, DUCKED, MAX_VOICES } from './audio/mix.ts';
 import { PRESETS, remainingMs, SIGNATURE, TECHNIQUES, techniqueId } from './render/techniques.ts';
 import { DURATIONS, transitionFor, BUDGET } from './motion/specs.ts';
 import { FLAG_DEFAULTS, mergeFlags, parseRemoteConfig } from './core/flags.ts';
@@ -79,4 +79,17 @@ test('the app offers Roxi exactly the tools her agent is told about (platform/do
   const source = readFileSync(new URL('./roxi/tools.ts', import.meta.url), 'utf8');
   const offered = [...source.matchAll(/^    async ([a-z_]+)\(/gm)].map((m) => m[1]).sort();
   assert.deepEqual(offered, told);
+});
+
+test('a world sound plays as it comes forward, not again for the same world soon after (AX-D073)', () => {
+  const gap = 8000;
+  assert.equal(shouldHear(null, 'campo', 0, gap), true);
+  assert.equal(shouldHear({ id: 'campo', at: 0 }, 'campo', gap - 1, gap), false);
+  assert.equal(shouldHear({ id: 'campo', at: 0 }, 'campo', gap, gap), true);
+  assert.equal(shouldHear({ id: 'campo', at: 0 }, 'barrio', 1, gap), true);
+});
+
+test('the pass tick is one light pulse; opening a world starts with a firmer one (AX-D073)', () => {
+  assert.deepEqual(PATTERNS.pass, [{ at: 0, kind: 'selection' }]);
+  assert.equal(PATTERNS.districtOpen[0].kind, 'medium');
 });

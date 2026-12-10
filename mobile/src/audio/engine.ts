@@ -40,7 +40,10 @@ export async function initAudio(): Promise<void> {
 export function setAudioPrefs(on: boolean, volume: number) {
   enabled = on;
   master = Math.max(0, Math.min(1, volume));
-  if (!on) slots.forEach((s) => stop(s));
+  if (!on) {
+    slots.forEach((s) => stop(s));
+    quietWorld();
+  }
 }
 
 function stop(slot: Slot) {
@@ -84,5 +87,64 @@ export function setDucked(on: boolean): void {
   ducked = on;
   slots.forEach((s) => {
     if (s.voice) s.player.volume = effectiveGain(s.base, master, ducked);
+  });
+  const now = decks[live];
+  if (now) now.volume = effectiveGain(WORLD_GAIN, master, ducked);
+}
+
+/*
+ * The world in front's own sound (AX-D073). Two players take turns, so the
+ * next world fades in while the last one fades out instead of being cut.
+ * Quieter than the interface sounds, the same setting and silent mode.
+ */
+const WORLD_GAIN = 0.5;
+const WORLD_IN_MS = 120;
+const WORLD_OUT_MS = 380;
+const STEP_MS = 1000 / 60;
+const decks: (AudioPlayer | null)[] = [null, null];
+let live = 0;
+let worldSerial = 0;
+
+/** Fades a deck while `mine()` holds, so an older fade never fights a newer one on the same deck. */
+function fadeTo(player: AudioPlayer, to: number, ms: number, mine: () => boolean, then?: () => void) {
+  fadeSteps(player.volume, to, ms).forEach((v, i) => setTimeout(() => {
+    if (mine()) player.volume = Math.max(0, Math.min(1, v));
+  }, i * STEP_MS));
+  if (then) setTimeout(() => mine() && then(), ms + STEP_MS);
+}
+
+export function playWorld(file: number): void {
+  if (!enabled || master === 0) return;
+  try {
+    quietWorld();
+    live = 1 - live;
+    const serial = (worldSerial += 1);
+    const deck = decks[live] ?? createAudioPlayer(file);
+    if (decks[live]) deck.replace(file);
+    decks[live] = deck;
+    deck.volume = 0;
+    void deck.seekTo(0).then(() => {
+      if (serial !== worldSerial) return;
+      deck.play();
+      fadeTo(deck, effectiveGain(WORLD_GAIN, master, ducked), WORLD_IN_MS, () => serial === worldSerial);
+    }).catch(() => undefined);
+  } catch {
+    /* a missing sound never breaks the interface */
+  }
+}
+
+/** The world's sound fades away: the home went out of sight, or another world came forward. */
+export function quietWorld(): void {
+  const deck = decks[live];
+  if (!deck) return;
+  const serial = worldSerial;
+  // Once another world plays on this deck again, this fade and its pause are no longer its business.
+  const mine = () => deck !== decks[live] || serial === worldSerial;
+  fadeTo(deck, 0, WORLD_OUT_MS, mine, () => {
+    try {
+      deck.pause();
+    } catch {
+      /* already stopped */
+    }
   });
 }

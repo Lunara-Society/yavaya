@@ -11,6 +11,7 @@ import type { PatternName } from '../haptics/patterns';
  */
 export const CUES = {
   tap: { haptic: 'tap' },
+  pass: { haptic: 'pass' },
   open: { sound: 'expand', haptic: 'open' },
   districtOpen: { sound: 'districtInit', haptic: 'districtOpen' },
   back: { sound: 'back', haptic: 'back' },

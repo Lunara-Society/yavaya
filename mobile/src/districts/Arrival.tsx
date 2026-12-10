@@ -110,7 +110,8 @@ const ROXI_FROM_SCALE = 1.5;
  * Touching her asks her about this district.
  */
 export function ArrivalRoxi({ width, heroH, top, arrive, onPress, label }: { width: number; heroH: number; top: number; arrive: SharedValue<number>; onPress: () => void; label: string }) {
-  const src = Image.resolveAssetSource(ROXI_ART);
+  // The browser build has no resolveAssetSource; it falls back to her usual proportions below.
+  const src = Image.resolveAssetSource?.(ROXI_ART);
   const h = heroH * ROXI_SHARE;
   const w = src?.width && src.height ? (h * src.width) / src.height : h * 0.5;
   const endX = width - w - 6;

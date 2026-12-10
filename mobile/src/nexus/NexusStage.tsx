@@ -11,7 +11,7 @@ import { cue } from '../motion/cues';
 import { useQuality } from '../performance/Quality';
 import { useTilt } from '../render/useTilt';
 import { useToast } from '../render/SpatialToast';
-import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, comeBack, frontNow, makeWorld, phaseFor, pickAt, poseOf, stageOf, step, type Mode, type Stage, type World } from './gravity';
+import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, comeBack, frontNow, frontOf, makeWorld, phaseFor, pickAt, poseOf, stageOf, step, type Mode, type Stage, type World } from './gravity';
 import { PORTALS, type Portal } from './portals';
 import { GLOBE_MAP, PORTAL_ART, ROXI_ART, STUDIO_ART } from './art';
 import { GOLD, LABEL_SHADOW, NX } from './theme';
@@ -32,6 +32,9 @@ import { emitCiv, takeSummon, type RoxiAct } from '../civilizations/events';
 import { REST_BEHAVIOR, behave, mindOf, type Act, type Behavior } from '../roxi/behavior';
 import { examineOf } from './world/living';
 import type { CivilizationId } from '../civilizations/registry';
+import { playWorld, quietWorld } from '../audio/engine';
+import { shouldHear } from '../audio/mix';
+import { WORLD_SOUNDS } from '../audio/worlds';
 
 const N = PORTALS.length;
 const ACCENTS = PORTALS.map((p) => rgb01(p.accent));
@@ -87,6 +90,10 @@ const ENTRY_RESUME = 1;
 const RETRY_AFTER_MS = 400;
 /** The longest step the stage takes in one frame (seconds). */
 const MAX_STEP_S = 0.1;
+/** The ticks as worlds pass the front never come faster than this, so a hard flick feels like a purr, not a buzz. */
+const PASS_MIN_MS = 70;
+/** The same world coming back to the front within this long does not play its sound again. */
+const HEAR_AGAIN_MS = 8000;
 const RIM_ROXI = 0.85;
 /** Material numbers the 3D room reads per portal, in its order: active, materialize, open, pointy. */
 const SNAP_MATS = [M.active, M.materialize, M.open, M.pointy];
@@ -203,6 +210,22 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   }, [mode, gl, still]);
   const role = useSceneRole();
   const onScreen = role === 'current';
+  // A world's own sound plays only in Nexus with the home on screen; leaving either fades it (AX-D073).
+  const hearRef = useRef(false);
+  const heard = useRef<{ id: string; at: number } | null>(null);
+  useEffect(() => {
+    hearRef.current = mode === 'nexus' && onScreen;
+    if (!hearRef.current) quietWorld();
+  }, [mode, onScreen]);
+  // A tick under the finger as each world passes the front, never faster than PASS_MIN_MS.
+  const passed = useSharedValue(-1);
+  const lastPass = useRef(0);
+  const passTick = useCallback(() => {
+    const now = Date.now();
+    if (now - lastPass.current < PASS_MIN_MS) return;
+    lastPass.current = now;
+    cue('pass');
+  }, []);
   /** Seen at all (on screen, leaving, or peeked at): the stage moves and the room draws; resting hidden, both pause. */
   const shown = role !== 'kept';
   const [World, setWorld] = useState<WorldView | null>(null);
@@ -369,6 +392,12 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     setFocus(i);
     emitCiv({ type: 'focus', id: PORTALS[i].id as CivilizationId, by: 'member' });
     onFocus(PORTALS[i]);
+    const id = PORTALS[i].id as CivilizationId;
+    const at = Date.now();
+    if (hearRef.current && shouldHear(heard.current, id, at, HEAR_AGAIN_MS)) {
+      heard.current = { id, at };
+      playWorld(WORLD_SOUNDS[id]);
+    }
     if (summoned.current === i) {
       summoned.current = -1;
       open(i);
@@ -405,6 +434,10 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       return w;
     });
     const w = world.value;
+    const turning = w.mode === 0 && (w.dragging !== 0 || w.snapping === 1 || Math.abs(w.phaseVel) > PHYS.settleVel);
+    const front = turning ? frontOf(N, w.phase) : -1;
+    if (front >= 0 && passed.value >= 0 && front !== passed.value) runOnJS(passTick)();
+    passed.value = front;
     const now = studioNow(w.mode, w.focus, w.t - w.lastTouch, false);
     const look = LOOK_TABLE[now.state];
     const ease = Math.min(1, dt * STUDIO_EASE);
