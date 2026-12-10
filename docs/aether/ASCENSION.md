@@ -189,6 +189,8 @@ The owner asked for YavayaGo as its own world, with Roxi riding a delivery motor
 - **The model:** made in Blender from the owner's two pictures. The bike is a black and gold retro motorcycle with chrome, gold rims, a round headlight and the black YAVAYA box. Roxi wears her black jacket with the gold piping and scaled shoulders, open over a black top, with cargo trousers, boots and her long blonde hair. She wears a black helmet with a gold stripe, like the rider in the owner's picture. No maker's name and no invented logo.
 - **Movilidad:** back to transport only. Its line is "Vehículos y transporte", and a red car replaces the orange moto on its ring.
 
+Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `680328e2-f5c4-4f1d-bd3d-76e31824675d`.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
