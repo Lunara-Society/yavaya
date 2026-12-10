@@ -29,3 +29,15 @@ export function fadeSteps(from: number, to: number, ms: number, hz = 60): number
 export function shouldHear(last: { id: string; at: number } | null, id: string, now: number, gapMs: number): boolean {
   return last === null || last.id !== id || now - last.at >= gapMs;
 }
+
+/**
+ * How the app's audio sits with the phone. iOS: the silent switch mutes it.
+ * Android: it plays at the media volume whatever the ringer is set to, as
+ * games and video apps do; with `playsInSilentMode` false, expo-audio refuses
+ * every play unless the ringer is on "sound", so a phone kept on vibrate heard
+ * nothing at all (owner's report, 10 December 2026). Never in the background,
+ * and mixed with other apps' audio rather than stopping it.
+ */
+export function audioModeFor(os: string): { playsInSilentMode: boolean; interruptionMode: 'mixWithOthers'; shouldPlayInBackground: false } {
+  return { playsInSilentMode: os === 'android', interruptionMode: 'mixWithOthers', shouldPlayInBackground: false };
+}

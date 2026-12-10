@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { admit, effectiveGain, fadeSteps, shouldHear, DUCKED, MAX_VOICES } from './audio/mix.ts';
+import { admit, audioModeFor, effectiveGain, fadeSteps, shouldHear, DUCKED, MAX_VOICES } from './audio/mix.ts';
 import { PRESETS, remainingMs, SIGNATURE, TECHNIQUES, techniqueId } from './render/techniques.ts';
 import { DURATIONS, transitionFor, BUDGET } from './motion/specs.ts';
 import { FLAG_DEFAULTS, mergeFlags, parseRemoteConfig } from './core/flags.ts';
-import { PATTERNS } from './haptics/patterns.ts';
+import { ANDROID_PULSES, PATTERNS } from './haptics/patterns.ts';
 import { SHADERS } from './render/shaders.ts';
 
 test('audio: at most three voices; a stronger sound evicts the weakest, a weaker one is dropped', () => {
@@ -93,4 +93,25 @@ test('a world sound plays as it comes forward, not again for the same world soon
 test('the pass tick is one light pulse; opening a world starts with a firmer one (AX-D073)', () => {
   assert.deepEqual(PATTERNS.pass, [{ at: 0, kind: 'selection' }]);
   assert.equal(PATTERNS.districtOpen[0].kind, 'medium');
+});
+
+test('sounds play on an Android phone set to vibrate; the iPhone silent switch still mutes them', () => {
+  // On Android, expo-audio refuses every play unless the ringer is on "sound" when this is false.
+  assert.equal(audioModeFor('android').playsInSilentMode, true);
+  assert.equal(audioModeFor('ios').playsInSilentMode, false);
+  for (const os of ['android', 'ios'] as const) {
+    assert.equal(audioModeFor(os).interruptionMode, 'mixWithOthers');
+    assert.equal(audioModeFor(os).shouldPlayInBackground, false);
+  }
+});
+
+test('every haptic kind has an Android pulse at the phone\'s own strength, long enough to feel', () => {
+  const kinds = new Set(Object.values(PATTERNS).flatMap((p) => p.map((pulse) => pulse.kind)));
+  for (const kind of kinds) {
+    const pulse = ANDROID_PULSES[kind];
+    const buzzes = Array.isArray(pulse) ? pulse.filter((_, i) => i % 2 === 1) : [pulse];
+    assert.ok(buzzes.length > 0 && buzzes.every((ms) => ms >= 12 && ms <= 60), kind);
+  }
+  // The tick as a world passes stays the shortest pulse there is.
+  assert.equal(ANDROID_PULSES.selection, Math.min(...Object.values(ANDROID_PULSES).flat().filter((ms) => ms > 0)));
 });

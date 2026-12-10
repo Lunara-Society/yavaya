@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { Platform } from 'react-native';
-import { PATTERNS, type PatternName, type Pulse } from './patterns';
+import { Platform, Vibration } from 'react-native';
+import { ANDROID_PULSES, PATTERNS, type PatternName, type Pulse } from './patterns';
 
 let enabled = true;
 export const setHapticsEnabled = (on: boolean) => {
@@ -8,6 +8,12 @@ export const setHapticsEnabled = (on: boolean) => {
 };
 
 const fire = (kind: Pulse['kind']): Promise<void> => {
+  // Android: the phone's own vibration at full default strength (ANDROID_PULSES explains why).
+  if (Platform.OS === 'android') {
+    const pulse = ANDROID_PULSES[kind];
+    Vibration.vibrate(typeof pulse === 'number' ? pulse : [...pulse]);
+    return Promise.resolve();
+  }
   switch (kind) {
     case 'selection': return Haptics.selectionAsync();
     case 'success': return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);

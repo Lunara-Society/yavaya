@@ -25,3 +25,23 @@ export const PATTERNS = {
 } as const satisfies Record<string, readonly Pulse[]>;
 
 export type PatternName = keyof typeof PATTERNS;
+
+/**
+ * The same kinds on Android, as the phone's own vibration at its default
+ * strength (which follows the phone's vibration setting): a number is one
+ * buzz in ms, a list is wait, buzz, wait, buzz. expo-haptics plays Android
+ * pulses at 12 to 20 percent strength, which a Samsung barely shows: the owner
+ * felt only some of them and never the tick (10 December 2026). Short buzzes
+ * keep it a tick, not a rattle.
+ */
+export const ANDROID_PULSES: Record<Pulse['kind'], number | readonly number[]> = {
+  selection: 14,
+  light: 18,
+  soft: 18,
+  medium: 26,
+  rigid: 26,
+  heavy: 38,
+  success: [0, 22, 90, 32],
+  warning: [0, 28, 110, 40],
+  error: [0, 36, 90, 26, 70, 36],
+};

@@ -1,13 +1,15 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
-import { admit, effectiveGain, fadeSteps, type Voice } from './mix.ts';
+import { Platform } from 'react-native';
+import { admit, audioModeFor, effectiveGain, fadeSteps, type Voice } from './mix.ts';
 import { SOUNDS, type SoundName } from './sounds';
 
 /**
  * The audio engine. Players are created once and reused (low latency); at most
  * three interface sounds at once, by priority; Roxi's voice ducks everything
- * else; fades are stepped at ~60 Hz. Sound respects the silent switch (iOS) and
- * mixes with other apps' audio instead of stopping it. Nothing plays in the
- * background. Audio is never required to use any function.
+ * else; fades are stepped at ~60 Hz. Sound respects the silent switch on iOS
+ * and the media volume on Android (`audioModeFor`), and mixes with other apps'
+ * audio instead of stopping it. Nothing plays in the background. Audio is never
+ * required to use any function.
  */
 type Slot = { player: AudioPlayer; voice: Voice | null; base: number };
 
@@ -22,7 +24,7 @@ export async function initAudio(): Promise<void> {
   if (ready) return;
   ready = true;
   try {
-    await setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers', shouldPlayInBackground: false });
+    await setAudioModeAsync(audioModeFor(Platform.OS));
   } catch {
     /* audio mode is best-effort */
   }
@@ -95,9 +97,11 @@ export function setDucked(on: boolean): void {
 /*
  * The world in front's own sound (AX-D073). Two players take turns, so the
  * next world fades in while the last one fades out instead of being cut.
- * Quieter than the interface sounds, the same setting and silent mode.
+ * Quieter than the interface sounds, the same setting and silent mode: about
+ * 6 dB under them as heard (the clips are levelled to -25 dB RMS, the interface
+ * sounds sit near -18.5 dB; at 0.5 the worlds were 10 dB under, faint on a phone).
  */
-const WORLD_GAIN = 0.5;
+const WORLD_GAIN = 0.8;
 const WORLD_IN_MS = 120;
 const WORLD_OUT_MS = 380;
 const STEP_MS = 1000 / 60;

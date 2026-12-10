@@ -163,6 +163,13 @@ What replaced them is light and material only:
 
 A test (`mobile/src/design/standard.test.ts`) now fails if any of it comes back.
 
+## 0.10.10: sound and touch on Android
+
+The owner heard no sounds and felt only some vibrations on their Samsung (AX-D075).
+- **Sound:** the app asked the audio module to respect silent mode. On Android that module then refuses to play anything unless the ringer is set to sound, so a phone on vibrate stayed mute. On Android the app now plays at the media volume, like games and video apps; on iPhone the silent switch still mutes it.
+- **World sounds:** they were 10 dB under the other app sounds, which is faint on a phone speaker. Now they are about 6 dB under.
+- **Vibration:** Android pulses ran at 12 to 20 percent of the motor's strength, so the tick as worlds pass was never felt. They now use the phone's own vibration at its default strength, in short buzzes (14 ms for the tick).
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
