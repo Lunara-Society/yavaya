@@ -71,18 +71,18 @@ export const ZONE = 4;
  * How large the world in front stands, against 1 for a world at the front of the ring: about twice
  * the area of 0.10.6's 1.12, the hero of the screen, still between her hands (AX-D072).
  */
-export const FOCUS_SCALE = 1.62;
+export const FOCUS_SCALE = 1.45;
 /** Ring sizes by depth (AX-D072): the front arc larger, the worlds behind her smaller and darker. */
-export const RING = { back: 0.56, gain: 0.5, curve: 1.6, fog: 0.72 } as const;
+export const RING = { back: 0.42, gain: 0.48, curve: 1.6, fog: 0.72 } as const;
 
 /** Stage proportions, measured on the owner's concept (image 1, 941 x 1672). */
 const P = {
   floor: 0.90, roxiH: 0.84,
-  // The ring sits higher and flatter than before, so her legs and the projected floor stay visible (owner's review, AX-D062).
-  cy: 0.5, rx: 0.4, ry: 0.255,
-  // The world in front rests between her hands (her hands hang at about 53% of her height), smaller
-  // than before so her legs stay visible ("Roxi presents the world", AX-D068).
-  focusY: 0.5,
+  // The worlds stand on the floor in an oval round her feet (AX-D078, the owner's approval): her face,
+  // body and hands stay clear, and the far side of the oval passes behind her legs.
+  cy: 0.79, rx: 0.37, ry: 0.12,
+  // The world in front stands on the floor at her feet, in front of her boots.
+  focusY: 0.87,
   gridTop: 0.30, gridSide: 16, cellRatio: 0.86,
   horizon: 0.05,
 } as const;

@@ -40,7 +40,10 @@ void main() {
   // Lit by the room (AX-D072): a light grade toward the key light's colour, and her boots a little
   // darker where they meet the floor. Her pixels are only lit, never redrawn.
   vec3 lit = mix(c.rgb, c.rgb * uGrade, 0.2) * mix(0.8, 1.0, smoothstep(0.0, 0.07, vUv.y));
-  vec3 col = lit + uRim * edge * (0.22 + 0.1 * sin(uTime * 1.3));
+  // A warm light from above (AX-D078): her hair and shoulders catch it, so she stands out from the dark wall.
+  lit *= mix(vec3(1.0), vec3(1.1, 1.05, 0.96), smoothstep(0.6, 0.95, vUv.y));
+  // Her rim is steady light, no pulse (the design standard bans constant pulsing).
+  vec3 col = lit + uRim * edge * 0.3;
   gl_FragColor = vec4(col, uAlpha);
 }`;
 

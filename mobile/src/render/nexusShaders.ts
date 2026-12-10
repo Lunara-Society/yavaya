@@ -39,9 +39,22 @@ uniform float seams;
 uniform float floorAmt;
 uniform float floorKind;
 uniform float motes;
+uniform float3 skyTop;
+uniform float3 skyLow;
+uniform float3 skyGlow;
+uniform float skyGlowAmt;
+uniform float skyLand;
 
 const float3 GOLD = float3(1.0, 0.60, 0.14);
 const float3 GOLD_HI = float3(1.0, 0.86, 0.50);
+// The studio picture's own size, and its great arch in its pixels (AX-D078): the arch's circle
+// (centre x, spring line, radius) and the far floor line where the corridor met the floor.
+const float2 STUDIO = float2(720.0, 1560.0);
+const float ARCH_X = 360.0;
+const float ARCH_SPRING = 182.0;
+const float ARCH_R = 143.0;
+const float ARCH_FLOOR = 690.0;
+const float HORIZON = 530.0;
 
 float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float glowLine(float d, float w) { return exp(-(d * d) / (w * w)); }
@@ -53,6 +66,39 @@ float seg(float2 p, float2 a, float2 b) {
   float2 pa = p - a; float2 ba = b - a;
   float h = clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0);
   return length(pa - ba * h);
+}
+
+// A cone with a rounded summit: the height of a volcano's outline at x (studio pixels).
+float cone(float x, float cx, float peak, float slope, float round) {
+  float dx = x - cx;
+  return peak + sqrt(dx * dx + round * round) * slope - round * slope;
+}
+// The view through the arch (AX-D078): sky by the clock, Agua to the left of her, Fuego and
+// Acatenango to the right, the dark hills of the valley in front; p in studio pixels.
+float3 view(float2 p) {
+  float t = clamp((p.y - 40.0) / (HORIZON - 40.0), 0.0, 1.0);
+  float3 sky = mix(skyTop, skyLow, t * t);
+  float hz = (p.y - HORIZON) / 70.0;
+  sky += skyGlow * skyGlowAmt * exp(-hz * hz) * 0.55;
+  // Far ridge, hazy: low hills along the horizon.
+  float ridge = HORIZON - 28.0 + 10.0 * noise(float2(p.x * 0.018, 3.0)) + 6.0 * noise(float2(p.x * 0.06, 7.0));
+  // The volcanoes, nearer: Agua's single cone; Fuego with its twin Acatenango.
+  float agua = cone(p.x, 248.0, 318.0, 1.05, 16.0);
+  float fuego = min(cone(p.x, 470.0, 336.0, 1.12, 12.0), cone(p.x, 500.0, 326.0, 1.0, 14.0));
+  float peaks = min(agua, fuego);
+  // The valley's hills in front, darkest.
+  float hills = HORIZON + 34.0 + 14.0 * noise(float2(p.x * 0.025, 11.0)) + 5.0 * noise(float2(p.x * 0.09, 5.0));
+  float3 haze = mix(skyLow, skyTop, 0.25);
+  float3 farCol = mix(haze * 0.62, sky, 0.35);
+  // The volcanoes' faces catch the day's light from the left; at night they are outlines on the sky.
+  float side = clamp(0.5 - (p.x - (p.x < 360.0 ? 248.0 : 480.0)) / 120.0, 0.0, 1.0);
+  float3 volcCol = mix(skyLow * 0.12, mix(float3(0.20, 0.22, 0.24), skyLow * 0.55, 0.45), skyLand * (0.55 + 0.45 * side));
+  float3 hillCol = mix(float3(0.010, 0.012, 0.016), float3(0.07, 0.09, 0.06), skyLand);
+  float3 col = sky;
+  col = mix(col, farCol, smoothstep(ridge - 1.0, ridge + 1.0, p.y));
+  col = mix(col, volcCol, smoothstep(peaks - 1.0, peaks + 1.0, p.y));
+  col = mix(col, hillCol, smoothstep(hills - 1.0, hills + 1.0, p.y));
+  return col;
 }
 
 // (The floor's projections (routes, a dot map, waves) are gone: the design standard, AX-D074. The
@@ -72,12 +118,29 @@ half4 main(float2 fc) {
   float sideness = smoothstep(0.10, 0.32, abs(uv.x - 0.5));
   // The calm pass (AX-D072): the light bars and the thin lines on the floor fall further, and the
   // cool blue-white bars turn to the champagne of the rest, so one warm light carries the room.
-  bd *= mix(1.0, mix(0.48, 0.28, sideness), smoothstep(0.16, 0.62, bright));
+  bd *= mix(1.0, mix(0.36, 0.2, sideness), smoothstep(0.16, 0.62, bright));
+  // The calm wall (AX-D078): the dark stone falls a little further too, so she stands out from it.
+  bd *= mix(0.82, 1.0, smoothstep(0.12, 0.3, bright));
   bd = mix(bd, float3(1.0, 0.84, 0.62) * dot(bd, float3(0.299, 0.587, 0.114)) * 1.05, 0.55 * smoothstep(0.03, 0.25, bright));
   // The bright corridor behind her showed through the gap between her legs as a beige wedge: the
   // wall right behind her legs falls into shadow.
   float2 lg = (fc - float2(floorAt.x, floorAt.y - size.y * 0.18)) / float2(size.x * 0.1, size.y * 0.17);
   bd *= 1.0 - 0.72 * exp(-dot(lg, lg) * 1.1);
+  // The window (AX-D078): the great arch opens onto the volcanoes of home. Seen through smoked
+  // glass, darker toward the vault so the wordmark keeps its dark ground; the gold arch stays as
+  // its frame. The polished floor in front of it holds a faint reflection of the view.
+  float sc = max(size.x / STUDIO.x, size.y / STUDIO.y);
+  float2 sp = (fc - (size - STUDIO * sc) * 0.5) / sc;
+  float wx = sp.x - ARCH_X;
+  float wr = ARCH_R - 5.0;
+  float dArch = sp.y < ARCH_SPRING ? length(float2(wx, sp.y - ARCH_SPRING)) - wr : abs(wx) - wr;
+  float inWin = smoothstep(1.5, -1.5, max(dArch, sp.y - ARCH_FLOOR)) * hasBackdrop;
+  float vault = mix(0.30, 1.0, smoothstep(60.0, 300.0, sp.y));
+  float3 seen = view(sp) * 0.6 * vault;
+  bd = mix(bd, seen, inWin);
+  float below = sp.y - ARCH_FLOOR;
+  float inRefl = step(0.0, below) * smoothstep(1.5, -1.5, abs(wx) - wr) * hasBackdrop;
+  bd += view(float2(sp.x, ARCH_FLOOR - below)) * 0.16 * exp(-below / 90.0) * inRefl;
   col = mix(col, bd * mix(0.42, 1.08, clamp(light, 0.0, 1.2)) * mix(1.0, 0.55, horizon), hasBackdrop);
   float procedural = 1.0 - hasBackdrop * 0.85;
   float2 core = (fc - float2(size.x * 0.5, size.y * 0.47)) / size.y;

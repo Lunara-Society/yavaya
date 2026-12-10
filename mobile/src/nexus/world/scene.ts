@@ -19,7 +19,7 @@ import { CASE, ageTouch, live, makeVitrine, poke, setStates, touch, type Vitrine
 import { detailOf, examineOf, newsLight } from './living';
 import { TIERS, type TierSpec } from './governor';
 import { GLOW } from './kit';
-import { dayLight, hourNow } from './daylight';
+import { dayLight, hourNow, skyAt } from './daylight';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 import { CALM_MIND } from '../roxiPuppet';
 import { makePuppetAvatar, type PuppetAvatar } from '../../roxi/avatar/puppet';
@@ -194,7 +194,8 @@ export function frame(r: Room, snap: Snap, dt: number): void {
   roxi.drive({ t, dt, act: snap.act ?? 'idle', mind: snap.mind ?? CALM_MIND, still: r.still });
   // The world she presents lights the edges of her photograph in its colour; her pixels never change.
   const lit = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;
-  rimTarget.copy(r.built.rimGold);
+  // The window behind her lights her edges first (AX-D078): pink at dawn, orange at dusk, blue at night.
+  rimTarget.copy(r.built.rimGold).lerp(windowRim, WINDOW_RIM);
   if (lit >= 0) rimTarget.lerp(r.built.accents[lit], RIM_TINT).multiplyScalar(RIM_BOOST);
   (roxi.material.uniforms.uRim.value as THREE.Color).lerp(rimTarget, Math.min(1, dt * RIM_EASE));
 
@@ -287,6 +288,9 @@ const SKY_INTENSITY = 1.7;
 const DAY_EVERY_S = 30;
 const tint = new THREE.Color();
 const rimTarget = new THREE.Color();
+/** The light of the window behind her (AX-D078), read with the clock, and how much of her rim it gives. */
+const windowRim = new THREE.Color(1, 0.8, 0.5);
+const WINDOW_RIM = 0.45;
 /** Look inside: how fast the camera glides, where it ends (case radii above and in front), what it aims at (share of the glass height). */
 const INSIDE = { ease: 2.6, rest: 0.001, up: 3.2, back: 7.5, aim: 0.35 } as const;
 const lookAt = new THREE.Vector3();
@@ -316,6 +320,8 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
     key.intensity = KEY_INTENSITY * day.keyMul;
     r.built.sky.intensity = SKY_INTENSITY * day.skyMul;
     GLOW.color.setScalar(day.glow);
+    const sky = skyAt(r.clock());
+    windowRim.setRGB(...sky.low).lerp(new THREE.Color(...sky.glow), Math.min(1, sky.glowAmt));
   }
   // The key light takes a little of the focused civilization's colour.
   const focus = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;

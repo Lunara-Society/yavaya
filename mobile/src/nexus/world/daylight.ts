@@ -59,3 +59,54 @@ export function dayLight(hour: number): DayLight {
 export function hourNow(now: Date = new Date()): number {
   return now.getHours() + now.getMinutes() / 60;
 }
+
+/**
+ * The sky in the window behind Roxi (AX-D078): the studio's great arch opens onto the
+ * volcanoes of home, under a sky that follows the phone's clock. Dawn is pink and gold,
+ * day a soft blue, dusk deep orange, night dark blue with the volcanoes still outlined.
+ * Only colour: no sun disc, no moon, no stars (the design standard bans glowing dots).
+ */
+export type Sky = {
+  /** The colour high in the window, and down at the horizon. */
+  top: [number, number, number];
+  low: [number, number, number];
+  /** The warm light along the horizon (dawn and dusk), and how strong it is. */
+  glow: [number, number, number];
+  glowAmt: number;
+  /** How much light falls on the volcanoes' faces (0 at night: silhouettes). */
+  land: number;
+};
+
+type SkyAnchor = { h: number; top: string; low: string; glow: string; glowAmt: number; land: number };
+
+export const SKY: readonly SkyAnchor[] = [
+  { h: 0, top: '#05080f', low: '#1b2c52', glow: '#2a3c66', glowAmt: 0.4, land: 0.05 },
+  { h: 5, top: '#070b1a', low: '#33304e', glow: '#8a4c58', glowAmt: 0.5, land: 0.12 },
+  { h: 6.3, top: '#1a3160', low: '#e59a74', glow: '#ffb276', glowAmt: 0.9, land: 0.45 },
+  { h: 8.5, top: '#2c64ab', low: '#a9cbe6', glow: '#ffe2b4', glowAmt: 0.35, land: 0.8 },
+  { h: 12, top: '#2865b5', low: '#b4d3ee', glow: '#fff1d2', glowAmt: 0.25, land: 1 },
+  { h: 16.5, top: '#2a5ea4', low: '#d4c0a2', glow: '#ffd296', glowAmt: 0.45, land: 0.85 },
+  { h: 18.2, top: '#22386c', low: '#ee8448', glow: '#ff9048', glowAmt: 1, land: 0.5 },
+  { h: 19.4, top: '#10183a', low: '#5e3450', glow: '#b8523e', glowAmt: 0.6, land: 0.15 },
+  { h: 20.8, top: '#05080f', low: '#1b2c52', glow: '#2a3c66', glowAmt: 0.4, land: 0.05 },
+  { h: 24, top: '#05080f', low: '#1b2c52', glow: '#2a3c66', glowAmt: 0.4, land: 0.05 },
+];
+
+const mix3 = (a: [number, number, number], b: [number, number, number], k: number): [number, number, number] => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
+
+/** The window's sky at `hour` (0..24, local time; any number wraps). */
+export function skyAt(hour: number): Sky {
+  const h = ((hour % 24) + 24) % 24;
+  const i = Math.max(0, SKY.findIndex((a, j) => j < SKY.length - 1 && h >= a.h && h < SKY[j + 1].h));
+  const a = SKY[i];
+  const b = SKY[i + 1] ?? a;
+  const raw = b.h > a.h ? (h - a.h) / (b.h - a.h) : 0;
+  const k = raw * raw * (3 - 2 * raw);
+  return {
+    top: mix3(rgb(a.top), rgb(b.top), k),
+    low: mix3(rgb(a.low), rgb(b.low), k),
+    glow: mix3(rgb(a.glow), rgb(b.glow), k),
+    glowAmt: mix(a.glowAmt, b.glowAmt, k),
+    land: mix(a.land, b.land, k),
+  };
+}

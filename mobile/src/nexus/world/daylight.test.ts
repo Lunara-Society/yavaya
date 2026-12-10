@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- test fixtures: hours of the day */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY, dayLight, hourNow } from './daylight.ts';
+import { DAY, dayLight, hourNow, skyAt } from './daylight.ts';
 
 test('night: windows and lamps glow brighter and the room is lower than at midday', () => {
   const night = dayLight(23);
@@ -33,4 +33,21 @@ test('the light changes smoothly: no jump between neighbouring minutes, and the 
 
 test('the clock is read as local hours with minutes', () => {
   assert.equal(hourNow(new Date(2026, 11, 5, 19, 30)), 19.5);
+});
+
+test('AX-D078: the window sky follows the clock: blue at noon, warm at dusk, dark at night, no jumps', () => {
+  const noon = skyAt(12);
+  assert.ok(noon.top[2] > noon.top[0] * 2, 'a blue sky at midday');
+  const dusk = skyAt(18.2);
+  assert.ok(dusk.low[0] > dusk.low[2] * 2 && dusk.glowAmt > 0.9, 'an orange horizon at dusk');
+  const night = skyAt(2);
+  assert.ok(night.top.every((c) => c < 0.08) && night.land < 0.1, 'a dark sky and volcano silhouettes at night');
+  assert.deepEqual(skyAt(24 + 12), noon);
+  // A minute never changes the sky by more than a little: no jump at the anchors.
+  Array.from({ length: 24 * 60 }).forEach((_, m) => {
+    const a = skyAt(m / 60);
+    const b = skyAt((m + 1) / 60);
+    const step = Math.max(...a.top.map((c, i) => Math.abs(c - b.top[i])), ...a.low.map((c, i) => Math.abs(c - b.low[i])));
+    assert.ok(step < 0.03, `jump of ${step} at minute ${m}`);
+  });
 });

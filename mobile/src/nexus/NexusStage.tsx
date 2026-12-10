@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-param-reassign -- Reanimated's SharedValue.modify hands the one world object to a worklet that changes it in place: no copy, no garbage, sixty times a second */
 import { Canvas, ColorShader, Fill, Group, ImageShader, Rect, Shader, Vertices, useImage, type SkImage } from '@shopify/react-native-skia';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { dayLight, hourNow } from './world/daylight';
+import { dayLight, hourNow, skyAt } from './world/daylight';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn, runOnJS, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -156,6 +156,8 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const studio = useSharedValue({ light: 1, seams: 1, floor: 0, kind: floorId('rings'), motes: 1, inactive: 0 });
   // Day and night (AX-D068): the studio walls follow the phone's clock, read once a minute.
   const dayRoom = useSharedValue(dayLight(hourNow()).room);
+  // The window's sky (AX-D078), read with the clock like the walls.
+  const sky = useSharedValue(skyAt(hourNow()));
   const greeted = useSharedValue(false);
   // Look inside (AX-D069): the world the camera has glided into, or -1.
   const [inside, setInside] = useState(-1);
@@ -167,9 +169,12 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     onInside?.(inside >= 0);
   }, [inside, onInside]);
   useEffect(() => {
-    const id = setInterval(() => { dayRoom.value = dayLight(hourNow()).room; }, DAY_READ_MS);
+    const id = setInterval(() => {
+      dayRoom.value = dayLight(hourNow()).room;
+      sky.value = skyAt(hourNow());
+    }, DAY_READ_MS);
     return () => clearInterval(id);
-  }, [dayRoom]);
+  }, [dayRoom, sky]);
   const labelVis = useSharedValue<number[]>(PORTALS.map(() => 1));
   /** What moves Roxi (roxiPuppet.ts): where her attention is, how engaged she is, when she last nodded. */
   const mind = useSharedValue<Mind>({ ...CALM_MIND });
@@ -716,6 +721,11 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       floorAmt: studio.value.floor,
       floorKind: studio.value.kind,
       motes: studio.value.motes,
+      skyTop: sky.value.top,
+      skyLow: sky.value.low,
+      skyGlow: sky.value.glow,
+      skyGlowAmt: sky.value.glowAmt,
+      skyLand: sky.value.land,
     };
   });
   // The targeting frame (Omnis, high technology with restraint): four corner brackets lock onto the district
@@ -996,7 +1006,8 @@ const FOCUS_MIN_SCALE = 0.62;
 /** The phone's text-size setting may grow names only this much (larger ones wrapped and clipped, AX-D072). */
 const FONT_GROW = 1.15;
 /** Depth (cos of the ring angle) from which a world is named, and over how much depth its name fades in. */
-const NAMED_FROM = 0.02;
+// On the floor (AX-D078) only the worlds at the front of the oval carry names; the rest stay quiet.
+const NAMED_FROM = 0.5;
 const NAMED_FADE = 0.28;
 /** The focused district's line under its name (points). */
 const LINE_H = 14;

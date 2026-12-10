@@ -214,8 +214,8 @@ test('AX-D071: the kept home comes back whole after a world was opened', () => {
   Array.from({ length: N }).forEach((_, k) => assert.equal(w.mats[k * MAT + M.open], 0));
   const apart = () => Math.max(...Array.from({ length: N }).map((_, k) => Math.hypot(w.bodies[k * BODY + B.x] - twin.bodies[k * BODY + B.x], w.bodies[k * BODY + B.y] - twin.bodies[k * BODY + B.y])));
   // At once, each plate is back in its place on the loop, give or take the nudge that keeps
-  // neighbours apart (more worlds, more nudging); half a second later the two homes match.
-  assert.ok(apart() < 16, `every plate stands near where it stood (${apart().toFixed(1)} px)`);
+  // neighbours apart (more worlds and the flat floor oval of AX-D078 nudge more); half a second later the two homes match.
+  assert.ok(apart() < 22, `every plate stands near where it stood (${apart().toFixed(1)} px)`);
   Array.from({ length: 30 }).forEach(() => {
     step(w, N, st, FRAME, false);
     step(twin, N, st, FRAME, false);

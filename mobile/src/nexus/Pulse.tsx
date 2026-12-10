@@ -103,24 +103,23 @@ export function Showcase({ district, name, bottom, onOpen, fallback }: { distric
   if (!district || !shown) return fallback;
   const items = shown.items;
   if (items.length === 0) {
+    // No posts yet (AX-D078): the home does not announce an empty place. Only the way to be the
+    // first to post stays, as one gold button; signed out, or with nowhere to post, nothing shows.
     const publish = PUBLISH[district];
-    const line = shown.signedOut ? `Entra a tu cuenta para ver lo nuevo${name ? ` en ${name}` : ''}.` : `Aún no hay publicaciones${name ? ` en ${name}` : ''}.`;
+    if (!publish || shown.signedOut) return null;
     return (
       <Animated.View key={`empty-${district}`} entering={Assemble} exiting={Dissolve} style={[styles.empty, { bottom }]}>
-        <Text numberOfLines={2} style={styles.emptyText}>{line}</Text>
-        {publish && !shown.signedOut ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={publish.label}
-            onPress={() => {
-              cue('open');
-              onOpen(publish.path);
-            }}
-            style={styles.emptyButton}
-          >
-            <Text style={styles.emptyButtonText}>{publish.label}</Text>
-          </Pressable>
-        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${publish.label}${name ? ` en ${name}` : ''}`}
+          onPress={() => {
+            cue('open');
+            onOpen(publish.path);
+          }}
+          style={styles.emptyButton}
+        >
+          <Text style={styles.emptyButtonText}>{publish.label}</Text>
+        </Pressable>
       </Animated.View>
     );
   }
@@ -160,12 +159,8 @@ const styles = StyleSheet.create({
   liveTag: { fontFamily: 'Geist_600SemiBold', fontSize: 12, letterSpacing: 1.4, color: GOLD.ink },
   liveText: { flex: 1, fontFamily: 'Geist_400Regular', fontSize: 13, color: INK.text },
   showcase: { position: 'absolute', left: NX.side, right: 0 },
-  empty: {
-    position: 'absolute', left: NX.side, right: NX.side, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 22, backgroundColor: 'rgba(5,4,3,0.62)', borderWidth: 1, borderColor: GLASS.edge,
-  },
-  emptyText: { flex: 1, fontFamily: 'Geist_400Regular', fontSize: 13, color: INK.text },
-  emptyButton: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(250,210,110,0.55)', backgroundColor: 'rgba(250,210,110,0.10)' },
+  empty: { position: 'absolute', left: NX.side, right: NX.side, alignItems: 'center' },
+  emptyButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(250,210,110,0.55)', backgroundColor: 'rgba(12,9,5,0.72)' },
   emptyButtonText: { fontFamily: 'Geist_600SemiBold', fontSize: 12, color: GOLD.ink },
   showTitle: { fontFamily: 'Geist_600SemiBold', fontSize: 12, letterSpacing: 1.6, color: GOLD.ink, marginBottom: 6 },
   tile: {

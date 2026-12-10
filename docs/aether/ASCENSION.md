@@ -191,6 +191,14 @@ The owner asked for YavayaGo as its own world, with Roxi riding a delivery motor
 
 Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `680328e2-f5c4-4f1d-bd3d-76e31824675d`.
 
+## 0.12.0: a window to home, and Roxi free
+
+The owner approved the new home (AX-D078).
+- **The window:** the great arch behind Roxi opens onto the volcanoes of home: Agua on her left, Fuego and Acatenango on her right, under a sky that follows the phone's clock. Dawn is pink and gold, the day blue, dusk orange, and night dark blue with the volcanoes outlined. It is seen through smoked glass, and the polished floor reflects it faintly.
+- **The wall:** the gold light bars are softer and the stone darker, so Roxi stands out. The window's light rims her edges, and a warm light from above falls on her hair and shoulders.
+- **The worlds:** they stand on the floor in an oval round her feet, with the world in front at her feet. Her face, body and hands are no longer covered. Only the worlds at the front carry names.
+- **The bottom card:** a world with no posts no longer says "Aún no hay publicaciones". Only the gold button to post first stays.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
