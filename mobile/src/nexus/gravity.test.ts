@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- test fixtures: a 390 x 844 phone and its safe areas */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { B, BODY, M, MAT, PHYS, ZONE, frontNow, frontOf, keepClear, makeWorld, phaseFor, pickAt, poseOf, separate, slotOf, snapPhase, spring, stageOf, step, zonesOf } from './gravity.ts';
+import { B, BODY, M, MAT, PHYS, ZONE, comeBack, frontNow, frontOf, keepClear, makeWorld, phaseFor, pickAt, poseOf, separate, slotOf, snapPhase, spring, stageOf, step, zonesOf } from './gravity.ts';
 import { PORTALS } from './portals.ts';
 
 const N = PORTALS.length;
@@ -194,4 +194,23 @@ test('AX-D070: while a swipe settles, the world rising to her hand already count
   assert.ok(w.focus >= 0, 'the loop has settled');
   settling.forEach((f) => assert.equal(f, w.focus, 'the world tapped while settling is the one that arrives'));
   assert.equal(frontNow(w, N), w.focus);
+});
+
+test('AX-D071: the kept home comes back whole after a world was opened', () => {
+  const { w } = run(3);
+  const i = w.focus;
+  const before = Array.from(w.bodies);
+  w.opening = i;
+  w.openAt = w.t;
+  Array.from({ length: 60 }).forEach(() => step(w, N, st, FRAME, false));
+  assert.ok(w.mats[i * MAT + M.open] > 0.9, 'the world was opening');
+  comeBack(w, N, st);
+  assert.equal(w.opening, -1);
+  assert.equal(w.focus, i, 'the same world is still the one in front');
+  Array.from({ length: N }).forEach((_, k) => assert.equal(w.mats[k * MAT + M.open], 0));
+  const moved = Array.from({ length: N }).map((_, k) => Math.hypot(w.bodies[k * BODY + B.x] - before[k * BODY + B.x], w.bodies[k * BODY + B.y] - before[k * BODY + B.y]));
+  // Within a few pixels: the separation pass and her idle sway then settle them exactly.
+  assert.ok(Math.max(...moved) < 12, 'every plate stands where it stood before the world opened');
+  step(w, N, st, FRAME, false);
+  assert.equal(w.opening, -1);
 });

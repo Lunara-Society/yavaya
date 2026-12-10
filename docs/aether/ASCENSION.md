@@ -132,6 +132,10 @@ Every idea from the owner's third list except live weather (AX-D069). Tapping th
 
 The owner's recording showed a tap that opened Mercadito instead of looking inside, then the 3D room coming back empty and falling to 2D (AX-D070). The tap landed while the swiped loop was still settling, when no world was "in focus" yet, so it went down the old "bring it forward, then open it" path. Now the world rising into place counts as the one in front (`gravity.ts` `frontNow`, tested), and a world called forward from the back is looked into instead of opened. For the empty room: the phone no longer changes the 3D view's pixel ratio (the suspected cause; react-three-fiber notes expo-gl draws only at the screen's own ratio), the first pixel check waits the length of the entry even when coming back (tested), and an empty room is closed and opened once more before the home falls back to 2D. Whether the empty room is fixed can only be confirmed on the phone.
 
+## 0.10.6: one home, one 3D room
+
+The owner reported that the 3D room lasts a short while, then the home turns 2D and stays 2D (AX-D071). Every recording agrees: the first 3D view of a run always draws, and every later one (coming back from a district, and 0.10.5's retry) draws nothing. Instead of guessing further at the phone's graphics driver, the app now never opens a second view. The scene host keeps one home mounted at the bottom for the whole run. Opening a place fades that same home out with its room still drawing, then rests it hidden and paused (no drawing, no animation, no checks). Coming back fades the same home in, already whole: the world that opened is back in its place (`gravity.ts` `comeBack`, tested). Checked in a browser build: three trips into Mercadito and back, plus Buscar and Atlas, kept the same 3D view every time, with no fallback and no errors. Roxi's "take me to" still opens the world she brings forward.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

@@ -26,6 +26,8 @@ type Props = {
   still: boolean;
   /** This phone already passed on this app version: speed is not judged. */
   proven: boolean;
+  /** The home is resting hidden under another place: nothing is drawn, timed or checked (AX-D071). */
+  paused?: boolean;
 };
 
 const IDS = PORTALS.map((p) => p.id);
@@ -74,7 +76,7 @@ export function NexusWorld(props: Props) {
   );
 }
 
-function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onProven, onFail, still, proven }: Props) {
+function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onProven, onFail, still, proven, paused = false }: Props) {
   const { camera, size, scene, setDpr } = useThree();
   const phaseRef = useRef(onPhase);
   phaseRef.current = onPhase;
@@ -119,8 +121,10 @@ function RoomView({ snap, apiRef, onPhase, onReady, onDrawn, onProven, onFail, s
   // looked for once the entry has finished, and speed is judged after a warm-up, until proven.
   const watch = useRef(makeWatch(proven || Platform.OS === 'web'));
   const broken = useRef(false);
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   useFrame((state, dt) => {
-    if (broken.current) return;
+    if (broken.current || pausedRef.current) return;
     const s = snap.current;
     try {
       if (s) frame(room, s, Math.min(dt, MAX_DT));

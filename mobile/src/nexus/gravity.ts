@@ -303,6 +303,27 @@ export function makeWorld(n: number, st: Stage): World {
  * Advances the world by dt. Returns the portal that just came into focus
  * (or -1), so the shell can say its name.
  */
+/**
+ * The home is kept while a place is open (AX-D071), so it must not come back half-opened: the world
+ * that opened returns to its place, nothing is mid-opening, and every plate stands where it belongs.
+ */
+export function comeBack(w: World, n: number, st: Stage): void {
+  'worklet';
+  w.opening = -1;
+  w.lastTouch = w.t;
+  const pose = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    poseOf(w.mode, i, n, w.phase, w.focus, 0, w.t, st, pose);
+    const o = i * BODY;
+    w.bodies[o + B.x] = pose[0];
+    w.bodies[o + B.y] = pose[1];
+    w.bodies[o + B.z] = pose[2];
+    w.bodies[o + B.s] = pose[3];
+    w.bodies[o + B.a] = pose[4];
+    w.mats[i * MAT + M.open] = 0;
+  }
+}
+
 export function step(w: World, n: number, st: Stage, dt0: number, still: boolean): number {
   'worklet';
   const dt = Math.min(dt0, PHYS.maxDt);

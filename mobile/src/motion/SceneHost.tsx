@@ -39,6 +39,11 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
   const kind = useSharedValue(KINDS.indexOf('fade'));
   const origin = useSharedValue<Rect | null>(null);
   const drag = useSharedValue(0);
+  // The kept home (AX-D071): whether it is the place on screen, the place leaving, and whether a back swipe peeks at it.
+  const homeTop = useSharedValue(nav.top.name === 'home' ? 1 : 0);
+  const homePrev = useSharedValue(0);
+  const homeUnder = useSharedValue(nav.state.stack.length === 2 ? 1 : 0);
+  const peeking = useSharedValue(0);
   const recording = useSharedValue(0);
   const frames = useSharedValue<number[]>([]);
   const planned = useRef(0);
@@ -56,7 +61,11 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
     planned.current = DURATIONS[k];
     setScenes({ current: nav.top, previous: nav.state.previous, kind: k, origin: nav.meta.current.origin, serial: nav.state.serial });
     setPeek(false);
+    peeking.value = 0;
     drag.value = 0;
+    homeTop.value = nav.top.name === 'home' ? 1 : 0;
+    homePrev.value = nav.state.previous?.name === 'home' ? 1 : 0;
+    homeUnder.value = nav.state.stack.length === 2 ? 1 : 0;
     kind.value = KINDS.indexOf(k);
     origin.value = nav.meta.current.origin;
     stopCue.current();
@@ -78,51 +87,17 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
     recordTransition(KINDS[kind.value], scenes.current.name === nav.top.name ? nav.top.name : nav.top.name, planned.current, times, nav.meta.current.tapAt);
   }
 
-  const incoming = useAnimatedStyle(() => {
-    const p = progress.value;
-    const k = KINDS[kind.value];
-    const o = origin.value;
-    const d = drag.value;
-    if (d > 0) return { opacity: 1, transform: [{ translateX: d * width }, { scale: 1 - d * 0.04 }], borderRadius: d * 28 };
-    switch (k) {
-      case 'spatial':
-        if (o && o.width > 0 && Number.isFinite(o.x + o.y + o.width + o.height)) {
-          const sx = interpolate(p, [0, 1], [o.width / width, 1]);
-          return {
-            opacity: interpolate(p, [0, 0.25, 1], [0, 1, 1]),
-            borderRadius: interpolate(p, [0, 1], [24, 0]),
-            transform: [
-              { translateX: interpolate(p, [0, 1], [o.x + o.width / 2 - width / 2, 0]) },
-              { translateY: interpolate(p, [0, 1], [o.y + o.height / 2 - height / 2, 0]) },
-              { scale: sx },
-            ],
-          };
-        }
-        return { opacity: p, transform: [{ scale: interpolate(p, [0, 1], [0.92, 1]) }] };
-      case 'return': return { opacity: interpolate(p, [0, 1], [0.4, 1]), transform: [{ scale: interpolate(p, [0, 1], [1.05, 1]) }] };
-      case 'swipe': return { opacity: interpolate(p, [0, 1], [0.5, 1]), transform: [{ scale: interpolate(p, [0, 1], [0.95, 1]) }] };
-      case 'focus': return { opacity: p, transform: [{ translateY: interpolate(p, [0, 1], [-24, 0]) }] };
-      case 'summon': return { opacity: p, transform: [{ translateY: interpolate(p, [0, 1], [height * 0.18, 0]) }, { scale: interpolate(p, [0, 1], [0.8, 1]) }] };
-      case 'dive': return { opacity: p, transform: [{ scale: interpolate(p, [0, 1], [1.22, 1]) }] };
-      case 'lateral': return { opacity: p, transform: [{ translateX: interpolate(p, [0, 1], [16, 0]) }] };
-      default: return { opacity: p, transform: [] };
-    }
+  const incoming = useAnimatedStyle(() => incomingLook(progress.value, KINDS[kind.value], origin.value, drag.value, width, height));
+  const outgoing = useAnimatedStyle(() => outgoingLook(progress.value, KINDS[kind.value], width));
+  // The kept home takes the part it plays now; resting under other places it is invisible and paused.
+  const home = useAnimatedStyle(() => {
+    if (homeTop.value) return incomingLook(progress.value, KINDS[kind.value], origin.value, drag.value, width, height);
+    if (peeking.value && homeUnder.value) return underLook(drag.value);
+    if (homePrev.value && progress.value < 1) return outgoingLook(progress.value, KINDS[kind.value], width);
+    return { opacity: 0 };
   });
 
-  const outgoing = useAnimatedStyle(() => {
-    const p = progress.value;
-    switch (KINDS[kind.value]) {
-      case 'spatial': return { opacity: 1 - p, transform: [{ scale: interpolate(p, [0, 1], [1, 1.07]) }] };
-      case 'return': return { opacity: 1 - p, transform: [{ scale: interpolate(p, [0, 1], [1, 0.9]) }] };
-      case 'swipe': return { opacity: interpolate(p, [0, 1], [1, 0.2]), transform: [{ translateX: interpolate(p, [0, 1], [0, width]) }], borderRadius: 28 };
-      case 'focus': case 'summon': return { opacity: interpolate(p, [0, 1], [1, 0.0]), transform: [{ scale: interpolate(p, [0, 1], [1, 0.96]) }] };
-      case 'dive': return { opacity: 1 - p, transform: [{ scale: interpolate(p, [0, 1], [1, 0.9]) }] };
-      case 'lateral': return { opacity: 1 - p, transform: [{ translateX: interpolate(p, [0, 1], [0, -16]) }] };
-      default: return { opacity: 1 - p };
-    }
-  });
-
-  const under = useAnimatedStyle(() => ({ opacity: 0.5 + drag.value * 0.5, transform: [{ scale: 0.95 + drag.value * 0.05 }] }));
+  const under = useAnimatedStyle(() => underLook(drag.value));
 
   const canGoBack = nav.state.stack.length > 1;
   const parent = canGoBack ? nav.state.stack[nav.state.stack.length - 2] : null;
@@ -130,7 +105,10 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
     .enabled(canGoBack && !reducedMotion)
     .activeOffsetX(12)
     .failOffsetY([-14, 14])
-    .onBegin(() => runOnJS(setPeek)(true))
+    .onBegin(() => {
+      peeking.value = 1;
+      runOnJS(setPeek)(true);
+    })
     .onChange((e) => {
       drag.value = Math.max(0, Math.min(1, e.translationX / width));
     })
@@ -139,7 +117,10 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
       if (commit) {
         runOnJS(commitBack)(drag.value);
       } else {
-        drag.value = withSpring(0, spring.smooth, () => runOnJS(setPeek)(false));
+        drag.value = withSpring(0, spring.smooth, () => {
+          peeking.value = 0;
+          runOnJS(setPeek)(false);
+        });
       }
     });
 
@@ -148,21 +129,37 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
     nav.back();
   }
 
+  // One home for the whole run, at the bottom (AX-D071): opening a place fades it out and keeps it,
+  // paused; coming back fades the same home in, so its 3D room is never created twice.
+  const homeRoute = nav.state.stack[0];
+  const homeRole = homeRoleOf(scenes, peek && parent?.name === 'home');
+  const homeShown = homeRole === 'current';
+
   return (
     <View style={StyleSheet.absoluteFill}>
-      {peek && parent && !scenes.previous ? (
+      <Animated.View
+        key="home:kept"
+        style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, home]}
+        pointerEvents={homeShown ? 'auto' : 'none'}
+        aria-hidden={!homeShown}
+      >
+        {render(homeRoute, homeRole)}
+      </Animated.View>
+      {peek && parent && parent.name !== 'home' && !scenes.previous ? (
         <Animated.View key={`under:${routeKey(parent)}`} style={[StyleSheet.absoluteFill, under]} pointerEvents="none">
           {render(parent, 'under')}
         </Animated.View>
       ) : null}
-      {scenes.previous ? (
+      {scenes.previous && scenes.previous.name !== 'home' ? (
         <Animated.View key={`out:${routeKey(scenes.previous)}:${scenes.serial}`} style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, outgoing]} pointerEvents="none">
           {render(scenes.previous, 'outgoing')}
         </Animated.View>
       ) : null}
-      <Animated.View key={`in:${routeKey(scenes.current)}`} style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, incoming]}>
-        {render(scenes.current, 'current')}
-      </Animated.View>
+      {scenes.current.name !== 'home' ? (
+        <Animated.View key={`in:${routeKey(scenes.current)}`} style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, incoming]}>
+          {render(scenes.current, 'current')}
+        </Animated.View>
+      ) : null}
       {canGoBack ? (
         <GestureDetector gesture={swipe}>
           <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: touch.edgeGesture }} accessible={false} />
@@ -171,3 +168,66 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
     </View>
   );
 }
+
+/** The part the kept home plays: on screen, leaving, peeked at under a back swipe, or resting hidden. */
+function homeRoleOf(scenes: Scenes, peekedAt: boolean): SceneRole {
+  if (scenes.current.name === 'home') return 'current';
+  if (scenes.previous?.name === 'home') return 'outgoing';
+  return peekedAt ? 'under' : 'kept';
+}
+
+/* eslint-disable ts-patterns/no-magic-numbers -- transition curves: opacities, scales and offsets of each kind of move */
+type Look = { opacity: number; transform?: ({ translateX: number } | { translateY: number } | { scale: number })[]; borderRadius?: number };
+
+/** The place arriving, at progress p of a move of kind k (a back swipe in progress drags it with the finger). */
+function incomingLook(p: number, k: TransitionKind, o: Rect | null, d: number, width: number, height: number): Look {
+  'worklet';
+  if (d > 0) return { opacity: 1, transform: [{ translateX: d * width }, { scale: 1 - d * 0.04 }], borderRadius: d * 28 };
+  const fromTouch = o !== null && o.width > 0 && Number.isFinite(o.x + o.y + o.width + o.height);
+  if (k === 'spatial' && fromTouch) {
+    return {
+      opacity: interpolate(p, [0, 0.25, 1], [0, 1, 1]),
+      borderRadius: interpolate(p, [0, 1], [24, 0]),
+      transform: [
+        { translateX: interpolate(p, [0, 1], [o.x + o.width / 2 - width / 2, 0]) },
+        { translateY: interpolate(p, [0, 1], [o.y + o.height / 2 - height / 2, 0]) },
+        { scale: interpolate(p, [0, 1], [o.width / width, 1]) },
+      ],
+    };
+  }
+  const looks: Record<TransitionKind, () => Look> = {
+    spatial: () => ({ opacity: p, transform: [{ scale: interpolate(p, [0, 1], [0.92, 1]) }] }),
+    return: () => ({ opacity: interpolate(p, [0, 1], [0.4, 1]), transform: [{ scale: interpolate(p, [0, 1], [1.05, 1]) }] }),
+    swipe: () => ({ opacity: interpolate(p, [0, 1], [0.5, 1]), transform: [{ scale: interpolate(p, [0, 1], [0.95, 1]) }] }),
+    focus: () => ({ opacity: p, transform: [{ translateY: interpolate(p, [0, 1], [-24, 0]) }] }),
+    summon: () => ({ opacity: p, transform: [{ translateY: interpolate(p, [0, 1], [height * 0.18, 0]) }, { scale: interpolate(p, [0, 1], [0.8, 1]) }] }),
+    dive: () => ({ opacity: p, transform: [{ scale: interpolate(p, [0, 1], [1.22, 1]) }] }),
+    lateral: () => ({ opacity: p, transform: [{ translateX: interpolate(p, [0, 1], [16, 0]) }] }),
+    fade: () => ({ opacity: p, transform: [] }),
+  };
+  return looks[k]();
+}
+
+/** The place leaving, at progress p of a move of kind k. */
+function outgoingLook(p: number, k: TransitionKind, width: number): Look {
+  'worklet';
+  const shrink = (to: number): Look => ({ opacity: 1 - p, transform: [{ scale: interpolate(p, [0, 1], [1, to]) }] });
+  const looks: Record<TransitionKind, () => Look> = {
+    spatial: () => shrink(1.07),
+    return: () => shrink(0.9),
+    swipe: () => ({ opacity: interpolate(p, [0, 1], [1, 0.2]), transform: [{ translateX: interpolate(p, [0, 1], [0, width]) }], borderRadius: 28 }),
+    focus: () => ({ opacity: interpolate(p, [0, 1], [1, 0.0]), transform: [{ scale: interpolate(p, [0, 1], [1, 0.96]) }] }),
+    summon: () => ({ opacity: interpolate(p, [0, 1], [1, 0.0]), transform: [{ scale: interpolate(p, [0, 1], [1, 0.96]) }] }),
+    dive: () => shrink(0.9),
+    lateral: () => ({ opacity: 1 - p, transform: [{ translateX: interpolate(p, [0, 1], [0, -16]) }] }),
+    fade: () => ({ opacity: 1 - p }),
+  };
+  return looks[k]();
+}
+
+/** The parent place showing under a back swipe, d = how far the finger has dragged (0..1). */
+function underLook(d: number): Look {
+  'worklet';
+  return { opacity: 0.5 + d * 0.5, transform: [{ scale: 0.95 + d * 0.05 }] };
+}
+/* eslint-enable ts-patterns/no-magic-numbers */

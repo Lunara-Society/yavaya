@@ -11,7 +11,7 @@ import { cue } from '../motion/cues';
 import { useQuality } from '../performance/Quality';
 import { useTilt } from '../render/useTilt';
 import { useToast } from '../render/SpatialToast';
-import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, frontNow, makeWorld, phaseFor, pickAt, poseOf, stageOf, step, type Mode, type Stage, type World } from './gravity';
+import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, comeBack, frontNow, makeWorld, phaseFor, pickAt, poseOf, stageOf, step, type Mode, type Stage, type World } from './gravity';
 import { PORTALS, type Portal } from './portals';
 import { GLOBE_MAP, PORTAL_ART, ROXI_ART, STUDIO_ART } from './art';
 import { GOLD, LABEL_SHADOW, NX } from './theme';
@@ -85,6 +85,8 @@ const K = {
 const ENTRY_RESUME = 1;
 /** How long the closed 3D view rests before the one retry opens a fresh one (AX-D070). */
 const RETRY_AFTER_MS = 400;
+/** The longest step the stage takes in one frame (seconds). */
+const MAX_STEP_S = 0.1;
 const RIM_ROXI = 0.85;
 /** Material numbers the 3D room reads per portal, in its order: active, materialize, open, pointy. */
 const SNAP_MATS = [M.active, M.materialize, M.open, M.pointy];
@@ -179,11 +181,14 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   }), [mind, world]);
   const [focus, setFocus] = useState(memory.focus);
   const pending = useRef(-1);
+  /** A world Roxi was asked for on her own screen: it opens when it arrives, never just looked into. */
+  const summoned = useRef(-1);
   const lastDrag = useRef(0);
   const dragStarted = useCallback(() => {
     lastDrag.current = Date.now();
     setInside(-1);
     pending.current = -1;
+    summoned.current = -1;
     setFocus(-1);
   }, []);
   const dragEnded = useCallback(() => {
@@ -196,7 +201,10 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     lookRef.current = mode === 'nexus' && gl === 'ready' && !still;
     if (!lookRef.current) setInside(-1);
   }, [mode, gl, still]);
-  const onScreen = useSceneRole() === 'current';
+  const role = useSceneRole();
+  const onScreen = role === 'current';
+  /** Seen at all (on screen, leaving, or peeked at): the stage moves and the room draws; resting hidden, both pause. */
+  const shown = role !== 'kept';
   const [World, setWorld] = useState<WorldView | null>(null);
   const live = useRef(false);
   const [proven, setProven] = useState(false);
@@ -233,7 +241,10 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     if (reason === BLANK_REASON && !retried.current) {
       retried.current = true;
       setGl('checking');
-      retryTimer.current = setTimeout(() => setAttempt((a) => a + 1), RETRY_AFTER_MS);
+      retryTimer.current = setTimeout(() => {
+        started.current = false;
+        setAttempt((a) => a + 1);
+      }, RETRY_AFTER_MS);
       return;
     }
     setGl('failed');
@@ -268,33 +279,32 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       glFailed(reasonOf(e));
     }
   }, [glOn, glFailed]);
+  // The home is kept for the whole run (AX-D071): its room starts the first time the home is on screen
+  // and stays; leaving the home only pauses it. Only one 3D view is ever opened, except the one retry.
+  const started = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => () => {
+    mounted.current = false;
+    if (live.current) void aborted();
+  }, []);
   useEffect(() => {
-    // A copy of the home fading out (or peeking under a swipe) stays 2D: starting a second 3D room
-    // for half a second, while the first is torn down, blacked out the screen (AX-D058).
-    if (!onScreen) {
-      setGl('paused');
-      return undefined;
-    }
+    if (!onScreen || started.current) return;
     if (failedThisRun) {
       setGl('failed');
-      return undefined;
+      return;
     }
-    let gone = false;
-    (async () => {
+    started.current = true;
+    void (async () => {
       const [ok, known] = await Promise.all([mayStart(), isProven()]);
-      if (gone) return;
+      if (!mounted.current) return;
       setProven(known);
       if (ok) {
-        await startWorld(() => !gone);
+        await startWorld(() => mounted.current);
         return;
       }
       setGl('paused');
       toast({ title: 'Sala 3D en pausa', body: 'Se cerró al abrirse la última vez. Mientras la revisamos, el inicio se muestra sin 3D.', tone: 'info' });
     })();
-    return () => {
-      gone = true;
-      if (live.current) void aborted();
-    };
   }, [startWorld, toast, onScreen, attempt]);
   const pushSnap = useCallback((t: number, mode: number, focus: number, entry: number, bodies: number[], mats: number[], r: { a: number; s: number; dx: number }, lean: { x: number; y: number }, attention: Mind, touchedAt: number) => {
     snapRef.current = {
@@ -359,6 +369,11 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     setFocus(i);
     emitCiv({ type: 'focus', id: PORTALS[i].id as CivilizationId, by: 'member' });
     onFocus(PORTALS[i]);
+    if (summoned.current === i) {
+      summoned.current = -1;
+      open(i);
+      return;
+    }
     if (pending.current === i) {
       pending.current = -1;
       // A world called forward from the back is looked into, like the one in front (AX-D070).
@@ -381,8 +396,9 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     atlas.value = withTiming(mode === 'atlas' ? 1 : 0, { duration: K.atlasMs });
   }, [mode, world, recede, atlas]);
 
-  useFrameCallback((frame) => {
-    const dt = (frame.timeSincePreviousFrame ?? MS * FRAME_S) / MS;
+  const ticker = useFrameCallback((frame) => {
+    // After a pause (the home resting hidden) the first frame can be seconds long; the world steps one frame instead.
+    const dt = Math.min((frame.timeSincePreviousFrame ?? MS * FRAME_S) / MS, MAX_STEP_S);
     world.modify((w) => {
       'worklet';
       step(w, N, stage.value, dt, still);
@@ -456,6 +472,20 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       runOnJS(pushSnap)(w.t, w.mode, w.focus, w.entry, bodies, mats, recede.value, tilt.value, { look: m.look, nodAt: m.nodAt, engage: m.engage }, w.lastTouch);
     }
   });
+  // Resting hidden under another place, the home stops moving (AX-D071). It goes to rest already whole
+  // (the world it opened back in its place, nothing looked into), so it comes back as it was left.
+  useEffect(() => {
+    ticker.setActive(shown);
+    if (shown) return;
+    setInside(-1);
+    setChoosing(false);
+    apiRef.current?.stop();
+    world.modify((w) => {
+      'worklet';
+      comeBack(w, N, stage.value);
+      return w;
+    });
+  }, [ticker, shown, world, stage]);
 
   useEffect(() => () => {
     memory.phase = world.value.phase;
@@ -491,7 +521,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     const i = id ? PORTALS.findIndex((p) => p.id === id) : -1;
     if (i < 0) return undefined;
     const timer = setTimeout(() => {
-      pending.current = i;
+      summoned.current = i;
       world.modify((w) => {
         'worklet';
         w.focus = i;
@@ -711,7 +741,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           </Group>
           {globe ? <Globe image={globe} world={world} st={st} atlas={atlas} top={top} /> : null}
         </Canvas>
-        {World && (gl === 'trying' || gl === 'ready') ? <World snap={snapRef} apiRef={apiRef} onPhase={onPhase} onReady={glReady} onDrawn={glDrawn} onProven={glProven} onFail={glFailed} still={still} proven={proven} /> : null}
+        {World && (gl === 'trying' || gl === 'ready') ? <World snap={snapRef} apiRef={apiRef} onPhase={onPhase} onReady={glReady} onDrawn={glDrawn} onProven={glProven} onFail={glFailed} still={still} proven={proven} paused={!shown} /> : null}
         {mode === 'nexus' ? (
           <View
             pointerEvents="none"
