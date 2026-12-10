@@ -35,7 +35,7 @@ export const DISTRICTS: readonly District[] = [
   d('sanctuary', 'Santuario', 'Sanctuary', 'Iglesias y una vela por alguien', 'Churches and a candle for someone', 'candle'),
   d('animals', 'Animales', 'Animals', 'Adopción y rescate', 'Adoption and rescue', 'paw'),
   d('hogar', 'Hogar', 'Home', 'Casa, cuartos y arreglos', 'Homes, rooms and repairs', 'house'),
-  d('movilidad', 'Movilidad', 'Mobility', 'Vehículos y transporte', 'Vehicles and transport', 'route'),
+  d('movilidad', 'Movilidad', 'Mobility', 'Transporte y YavayaGo', 'Transport and YavayaGo', 'route'),
   d('salud', 'Salud y Bienestar', 'Health', 'Cuidado y bienestar', 'Care and wellbeing', 'pulse'),
   d('aprender', 'Aprender', 'Learn', 'Clases y cursos', 'Classes and courses', 'book'),
   d('negocios', 'Negocios', 'Business', 'Tiendas y proveedores', 'Shops and suppliers', 'store'),

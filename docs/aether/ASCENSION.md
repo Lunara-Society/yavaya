@@ -172,6 +172,13 @@ The owner heard no sounds and felt only some vibrations on their Samsung (AX-D07
 
 Published over the air for the 0.8.2 APK's runtime `6de36af0…` (fingerprint matched) as update group `63d44628-1c7f-4696-ae19-e62d240e21d2`.
 
+## 0.10.11: YavayaGo you can find
+
+The owner could not find YavayaGo in the app (AX-D076). It is not one of the owner's fifteen worlds and lives inside Movilidad (AX-D064), but the link sat low on Movilidad's page, under the list of topics. Now:
+- **On the home:** Movilidad's line reads "Transporte y YavayaGo".
+- **On Movilidad's page:** a YavayaGo card in its own orange comes first, above "Explorar", and opens YavayaGo's page (trips, stores, orders, the live map, driving).
+- **Unchanged:** Search, the menu and Roxi already reached it.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

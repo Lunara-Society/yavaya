@@ -19,7 +19,6 @@ import { HoloPanel } from '../render/HoloPanel';
 import { GlassSheen } from '../render/GlassSheen';
 import { civilizationById } from '../civilizations/registry';
 import { useToday } from '../civilizations/useArrangement';
-import { Row } from '../design/controls';
 import { useNav } from '../navigation/Navigator';
 import { ago, fetchFeed, hasFeed, type FeedItem } from '../business/feed';
 import { PUBLISH } from '../business/publish';
@@ -68,6 +67,9 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
   const publish = PUBLISH[d.id];
   const art = SCENE_ART[d.id];
   const sections = SECTIONS[d.id as DistrictId] ?? [];
+  // Places that live inside this civilization (YavayaGo inside Movilidad) come first, one tap
+  // away: the owner looked for YavayaGo and did not find it further down (10 December 2026).
+  const wings = (civilizationById(d.id)?.wings ?? []).map((w) => districtById(w)).filter((w): w is DistrictInfo => Boolean(w));
   return (
     <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={SCROLL_EVENT_MS} style={{ flex: 1, backgroundColor: '#000' }} contentContainerStyle={{ paddingBottom: insets.bottom + BOTTOM_ROOM }} showsVerticalScrollIndicator={false}>
       <View style={{ height: heroH, overflow: 'hidden' }}>
@@ -103,6 +105,18 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
         </View>
       </View>
       <View style={{ paddingHorizontal: space[4], gap: space[4] }}>
+        {wings.map((w) => (
+          <Appear key={w.id} arrive={arrival.arrive} at={0.66}>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Abrir ${w.name.es}: ${w.line.es}`} onPress={() => nav.push({ name: 'district', id: w.id })} style={({ pressed }) => [styles.sections, styles.wing, { borderTopColor: w.accent }, pressed && { backgroundColor: 'rgba(20,16,12,0.92)' }]}>
+              <View style={[styles.dot, styles.wingRule, { backgroundColor: w.accent }]} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.wingTitle}>{w.name.es}</Text>
+                <Text style={styles.wingLine}>{w.line.es}</Text>
+              </View>
+              <Icon name="chevron" size={20} tint={GOLD.ink} />
+            </Pressable>
+          </Appear>
+        ))}
         {sections.length ? (
           <Appear arrive={arrival.arrive} at={0.7}>
           <View style={styles.sections}>
@@ -139,6 +153,10 @@ const styles = StyleSheet.create({
   // A short accent rule, not a glowing dot (AX-D074).
   dot: { width: 3, height: 16, borderRadius: 2 },
   sectionLabel: { flex: 1, fontFamily: 'Geist_500Medium', fontSize: 16, color: '#F3F1EC' },
+  wing: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: space[3], borderTopWidth: 2 },
+  wingRule: { height: 36 },
+  wingTitle: { fontFamily: 'Geist_600SemiBold', fontSize: 20, color: '#FFFFFF' },
+  wingLine: { fontFamily: 'Geist_400Regular', fontSize: 14, lineHeight: 19, color: 'rgba(243,241,236,0.78)' },
 });
 /* eslint-enable ts-patterns/no-magic-numbers */
 
@@ -184,15 +202,8 @@ function DistrictFeed({ d, tilt, sheen }: { d: DistrictInfo; tilt: SharedValue<{
   }, [load, auth.status]);
 
   const photos = PHOTO_DISTRICTS.has(d.id);
-  // Places that live inside this civilization (YavayaGo inside Movilidad) stay one tap away.
-  const wings = (civilizationById(d.id)?.wings ?? []).map((w) => districtById(w)).filter((w): w is DistrictInfo => Boolean(w));
   return (
     <View style={{ gap: space[3] }}>
-      {wings.length ? (
-        <HoloPanel depth="panel" accent={d.accent} style={{ paddingHorizontal: space[4] }}>
-          {wings.map((w) => <Row key={w.id} icon={w.glyph} title={w.name.es} detail={w.line.es} onPress={() => nav.push({ name: 'district', id: w.id })} />)}
-        </HoloPanel>
-      ) : null}
       {d.id === 'mercadito' ? (
         <Field placeholder="Buscar en Mercadito" value={query} onChangeText={setQuery} returnKeyType="search" onSubmitEditing={() => void load(1, query.trim())} />
       ) : null}
