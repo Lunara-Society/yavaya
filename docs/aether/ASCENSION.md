@@ -199,6 +199,8 @@ The owner approved the new home (AX-D078).
 - **The worlds:** they stand on the floor in an oval round her feet, with the world in front at her feet. Her face, body and hands are no longer covered. Only the worlds at the front carry names.
 - **The bottom card:** a world with no posts no longer says "Aún no hay publicaciones". Only the gold button to post first stays.
 
+Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `415a3854-2f43-46d0-976e-35db668c61db`.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
