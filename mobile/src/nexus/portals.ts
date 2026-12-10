@@ -1,10 +1,10 @@
 import { CIVILIZATIONS } from '../civilizations/registry.ts';
 
 /**
- * The portals of the Nexus home: the fifteen civilizations of Omnis chapter II,
- * in the owner's order (civilizations/registry.ts). YavayaGo is not a portal of
- * its own; it lives inside Movilidad. Words come from the registry; nothing
- * here is a count or a listing.
+ * The portals of the Nexus home: the civilizations of Omnis chapter II, the
+ * owner's fifteen in his order and YavayaGo as the sixteenth (AX-D077;
+ * civilizations/registry.ts). Words come from the registry; nothing here is a
+ * count or a listing.
  */
 export type Portal = {
   id: string;

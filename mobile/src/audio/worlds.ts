@@ -22,4 +22,6 @@ export const WORLD_SOUNDS: Record<CivilizationId, number> = {
   campo: require('../../assets/audio/worlds/campo.m4a'),
   barrio: require('../../assets/audio/worlds/barrio.m4a'),
   diaspora: require('../../assets/audio/worlds/diaspora.m4a'),
+  // A retro motorcycle rolling past (AX-D077).
+  yavayago: require('../../assets/audio/worlds/yavayago.m4a'),
 };

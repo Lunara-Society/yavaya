@@ -1,7 +1,7 @@
 import type { CivilizationId } from './registry.ts';
 
 /**
- * One event line for the fifteen civilizations (Omnis II, "unified district
+ * One event line for the civilizations (Omnis II, "unified district
  * registry and event architecture"). The ring, the 3D worlds, Roxi's body and
  * Roxi Core all speak through it, so a district opened by a tap, by Search or
  * by Roxi is the same event, and everything that should react does.

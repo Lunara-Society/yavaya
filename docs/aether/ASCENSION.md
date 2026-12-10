@@ -181,6 +181,14 @@ The owner could not find YavayaGo in the app (AX-D076). It is not one of the own
 
 Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `60a6e5a9-171e-470d-9d0d-95f5190545b8`.
 
+## 0.11.0: YavayaGo, a world of its own
+
+The owner asked for YavayaGo as its own world, with Roxi riding a delivery motorcycle, made in Blender (AX-D077).
+- **On the home:** YavayaGo is the sixteenth world, after the owner's fifteen. It has its own sound: a retro motorcycle rolling past.
+- **The world:** Roxi rides the YAVAYA delivery bike round a loop road. A low black and gold depot stands in the middle, with parcels at its door. The bike leans into the curve, the wheels turn with the road, and her hair moves in the wind.
+- **The model:** made in Blender from the owner's two pictures. The bike is a black and gold retro motorcycle with chrome, gold rims, a round headlight and the black YAVAYA box. Roxi wears her black jacket with the gold piping and scaled shoulders, open over a black top, with cargo trousers, boots and her long blonde hair. She wears a black helmet with a gold stripe, like the rider in the owner's picture. No maker's name and no invented logo.
+- **Movilidad:** back to transport only. Its line is "Vehículos y transporte", and a red car replaces the orange moto on its ring.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

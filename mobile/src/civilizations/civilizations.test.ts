@@ -9,17 +9,17 @@ const DAY = 86_400_000;
 const NOW = Date.parse('2026-12-05T12:00:00Z');
 const idx = (id: string) => CIVILIZATIONS.findIndex((c) => c.id === id);
 
-test("the fifteen civilizations, in the owner's order, numbered 1 to 15", () => {
+test("the owner's fifteen civilizations in his order, then YavayaGo as the sixteenth (AX-D077)", () => {
   assert.deepEqual(CIVILIZATIONS.map((c) => c.name), [
     'Mercadito', 'Servicios', 'Comunidad', 'Santuario', 'Animales', 'Trabajo', 'Espacio Violeta',
-    'Hogar', 'Movilidad', 'Salud y Bienestar', 'Aprender', 'Negocios', 'Campo', 'Barrio', 'Diáspora',
+    'Hogar', 'Movilidad', 'Salud y Bienestar', 'Aprender', 'Negocios', 'Campo', 'Barrio', 'Diáspora', 'YavayaGo',
   ]);
-  assert.deepEqual(CIVILIZATIONS.map((c) => c.number), Array.from({ length: 15 }, (_, i) => i + 1));
+  assert.deepEqual(CIVILIZATIONS.map((c) => c.number), Array.from({ length: 16 }, (_, i) => i + 1));
 });
 
 test('every civilization has its own world, colour and words, and opens somewhere real', () => {
-  assert.equal(new Set(CIVILIZATIONS.map((c) => c.world)).size, 15);
-  assert.equal(new Set(CIVILIZATIONS.map((c) => c.accent)).size, 15);
+  assert.equal(new Set(CIVILIZATIONS.map((c) => c.world)).size, CIVILIZATIONS.length);
+  assert.equal(new Set(CIVILIZATIONS.map((c) => c.accent)).size, CIVILIZATIONS.length);
   CIVILIZATIONS.forEach((c) => {
     assert.ok(c.words.length >= 3, c.id);
     assert.ok(c.open.kind === 'web' || c.open.id === c.id, c.id);
@@ -27,11 +27,14 @@ test('every civilization has its own world, colour and words, and opens somewher
   assert.deepEqual(civilizationById('violeta')?.open, { kind: 'web', path: '/violeta' });
 });
 
-test('YavayaGo is not one of the fifteen: it lives inside Movilidad and stays reachable', () => {
-  assert.equal(civilizationById('yavayago'), undefined);
-  assert.equal(civilizationOfDistrict('yavayago')?.id, 'movilidad');
-  assert.ok(civilizationById('movilidad')?.scopes.includes('yavayago'));
-  assert.equal(civilizationOfLive('yavayago')?.id, 'movilidad');
+test('YavayaGo is a world of its own, and Movilidad is transport again (AX-D077)', () => {
+  assert.equal(civilizationById('yavayago')?.open.kind, 'district');
+  assert.equal(civilizationOfDistrict('yavayago')?.id, 'yavayago');
+  assert.equal(civilizationOfLive('yavayago')?.id, 'yavayago');
+  assert.deepEqual(civilizationById('yavayago')?.scopes, ['yavayago']);
+  assert.deepEqual(civilizationById('movilidad')?.scopes, ['movilidad']);
+  assert.deepEqual(civilizationById('movilidad')?.wings, []);
+  assert.equal(civilizationOfLive('movilidad')?.id, 'movilidad');
 });
 
 test('search scopes are only the ones the server has (no invented record search)', () => {
@@ -59,7 +62,7 @@ test('the places a member uses most come forward, and the wheel opens on the mos
   assert.equal(a.lead, idx('campo'));
   ['campo', 'salud', 'barrio'].forEach((id) => assert.equal(a.scale[idx(id)], 1, id));
   // Nothing is hidden: the rest recede but stay.
-  assert.equal(a.scale.length, 15);
+  assert.equal(a.scale.length, CIVILIZATIONS.length);
   assert.ok(a.scale.every((s) => s >= ARRANGE.backScale));
 });
 
@@ -88,7 +91,7 @@ test('activity counts only real events of the last day that belong to a civiliza
     { district: 'unknown', at: at(1) },
     { district: 'animals' },
   ], NOW);
-  assert.deepEqual(counts, { work: 2, movilidad: 1 });
+  assert.deepEqual(counts, { work: 2, yavayago: 1 });
 });
 
 test('the event line reaches every listener, survives a faulty one, and keeps the last events', () => {
@@ -104,10 +107,10 @@ test('the event line reaches every listener, survives a faulty one, and keeps th
   assert.equal(recentCiv().at(-1)?.type, 'open');
 });
 
-test("a district page counts today's real events: Movilidad with YavayaGo, YavayaGo alone", () => {
+test("a district page counts today's real events, its own only", () => {
   const at = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
   const items = [{ district: 'yavayago', at: at(1) }, { district: 'movilidad', at: at(2) }, { district: 'movilidad', at: at(40) }, { district: 'work', at: at(1) }];
-  assert.equal(todayFor(items, 'movilidad', NOW), 2);
+  assert.equal(todayFor(items, 'movilidad', NOW), 1);
   assert.equal(todayFor(items, 'yavayago', NOW), 1);
   assert.equal(todayFor(items, 'campo', NOW), 0);
 });

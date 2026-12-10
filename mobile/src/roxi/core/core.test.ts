@@ -65,13 +65,13 @@ test('without the agent, a question still becomes a useful local search', () => 
   assert.equal(p.actions[0]?.do, 'search');
 });
 
-test('a search in a civilization uses only its real server scopes (YavayaGo inside Movilidad)', () => {
+test('a search in a civilization uses only its real server scopes (a ride is YavayaGo, AX-D077)', () => {
   const p = plan('busco un viaje al aeropuerto', sent);
   const a = p.actions[0];
   assert.ok(a?.do === 'search');
   if (a?.do !== 'search') return;
-  assert.equal(a.civ, 'movilidad');
-  assert.deepEqual([...a.scopes], ['movilidad', 'yavayago']);
+  assert.equal(a.civ, 'yavayago');
+  assert.deepEqual([...a.scopes], ['yavayago']);
 });
 
 test('she stays silent while the member types, and says one short line when asked', () => {

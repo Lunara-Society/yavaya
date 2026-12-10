@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- sixteen hand-placed miniature worlds: every coordinate is a place in the model, named by what stands there */
 /* eslint-disable ts-patterns/no-param-reassign -- three.js animation moves scene objects in place every frame; that is the engine's model */
 /**
- * Sixteen genuine miniature worlds (directive, chapter 09): one per district,
+ * Sixteen genuine miniature worlds (directive, chapter 09): one per civilization,
  * built from geometry, lit by the scene, with parts that move. They show what
  * each district IS, never what is happening on the platform: no counts, no
  * listings, no invented activity.
@@ -10,7 +10,9 @@
  * vitrine scales it to fit its glass.
  */
 import * as THREE from 'three';
-import { Kit, piece, type P3 } from './kit.ts';
+import { AWAY_FROM_KEY, Kit, piece, type P3 } from './kit.ts';
+import { YAVAYAGO_RIDER } from './models/yavayagoRider.ts';
+import { decodePart } from './packed.ts';
 import { seasonAt, type Season } from './season.ts';
 
 type Build = (k: Kit) => void;
@@ -62,37 +64,68 @@ const mercadito: Build = (k) => {
   walker(k, '#7ac943', (u) => [-Math.cos(u * TAU) * 0.18, -Math.sin(u * TAU) * 0.05 + 0.03], 0.04, 0.5);
 };
 
-/** YavayaGo: a loop road with a moto and a van making their rounds, a little store. */
+/**
+ * YavayaGo (AX-D077): Roxi on the YAVAYA delivery bike, modelled in Blender from the owner's
+ * two references (tools/3d/blender/yavayago-rider.py), riding the loop road round the depot.
+ * Her wheels turn with the road, she leans into the curve, her hair moves in the wind.
+ */
 const yavayago: Build = (k) => {
-  const road = new THREE.TorusGeometry(0.27, 0.035, 3, 40);
-  k.add(road, '#2b2b30', [0, 0.004, 0], [Math.PI / 2, 0, 0], [1, 1, 0.12]);
-  Array.from({ length: 20 }).forEach((_, i) => {
-    const a = (i / 20) * TAU;
-    k.box(0.018, 0.002, 0.004, '#f5d76e', [Math.cos(a) * 0.27, 0.009, Math.sin(a) * 0.27], [0, -a, 0], true);
+  // Warm stone ground and a grey road, so the black bike stands out against both.
+  k.cyl(0.39, 0.39, 0.006, '#75674f', [0, 0, 0], 40);
+  // The loop road and its centre marks (painted, not lit).
+  k.add(new THREE.TorusGeometry(0.28, 0.05, 3, 48), '#3b3b41', [0, 0.004, 0], [Math.PI / 2, 0, 0], [1, 1, 0.12]);
+  Array.from({ length: 24 }).forEach((_, i) => {
+    const a = (i / 24) * TAU;
+    k.box(0.018, 0.002, 0.004, '#e6dcc4', [Math.cos(a) * 0.28, 0.0095, Math.sin(a) * 0.28], [0, -a, 0]);
   });
-  k.box(0.13, 0.08, 0.1, '#ff8c4a', [0, 0, 0]);
-  k.box(0.14, 0.012, 0.11, '#3a2a20', [0, 0.08, 0]);
-  k.box(0.07, 0.03, 0.003, '#ffe8c0', [0, 0.03, 0.051], undefined, true);
-  piece.palm(k, [0.12, 0, -0.1]);
-  piece.palm(k, [-0.13, 0, 0.09], 0.8);
-  const van = k.part([0, 0.008, 0], (p) => {
-    p.box(0.07, 0.04, 0.04, '#f5f0e6', [0, 0, 0]);
-    p.box(0.02, 0.025, 0.038, '#ff8c4a', [0.035, 0.01, 0]);
-    [-0.022, 0.022].forEach((x) => [-0.022, 0.022].forEach((z) => p.cyl(0.009, 0.009, 0.006, '#1a1a1a', [x, -0.004, z], 8, [Math.PI / 2, 0, 0])));
-    p.ball(0.005, '#fff2b0', [0.047, 0.02, 0.012], 0, true);
+  // The depot, low so she rides above it: black with a gold band like the bike, its doorway
+  // lit, parcels waiting at the door.
+  k.box(0.13, 0.06, 0.09, '#1d1c20', [0, 0.006, -0.02]);
+  k.box(0.14, 0.008, 0.1, '#141316', [0, 0.066, -0.02]);
+  k.box(0.132, 0.012, 0.004, '#c9a046', [0, 0.05, 0.0255]);
+  k.box(0.036, 0.04, 0.003, '#ffe2b0', [0, 0.006, 0.0265], undefined, true);
+  [[0.04, 0.045, 0.026], [0.062, 0.05, 0.02], [0.048, 0.048, 0.018]].forEach(([x, z, s], i) => {
+    k.box(s, s * 0.8, s, i === 1 ? '#a87c52' : '#b98a5a', [x, 0.006 + (i === 2 ? 0.026 * 0.8 : 0), z], [0, i * 0.4, 0]);
   });
-  const moto = k.part([0, 0.008, 0], (p) => {
-    p.box(0.04, 0.012, 0.01, '#ff8c4a', [0, 0.012, 0]);
-    p.box(0.012, 0.02, 0.012, '#f2f2f2', [-0.006, 0.024, 0]);
-    [-0.016, 0.016].forEach((x) => p.cyl(0.009, 0.009, 0.004, '#1a1a1a', [x, 0.004, 0], 8, [Math.PI / 2, 0, 0]));
+  piece.palm(k, [-0.15, 0.006, -0.08], 0.6);
+  piece.palm(k, [0.15, 0.006, -0.1], 0.55);
+  piece.lamp(k, [-0.09, 0.006, 0.05], 0.6);
+  // Roxi on the bike, scaled from metres to the miniature.
+  const S = 0.09;
+  const R = 0.285;
+  const ROAD_TOP = 0.0105;
+  const { palette, parts } = YAVAYAGO_RIDER;
+  const model = (name: string) => decodePart(parts[name], palette);
+  const pivot = (name: string): P3 => [parts[name].pivot[0] * S, parts[name].pivot[1] * S, parts[name].pivot[2] * S];
+  const spinning: THREE.Group[] = [];
+  const hair: THREE.Group[] = [];
+  const bike = k.part([0, ROAD_TOP, 0], (b) => {
+    b.painted(model('body'), [0, 0, 0], [0, 0, 0], [S, S, S]);
+    b.painted(model('glow'), [0, 0, 0], [0, 0, 0], [S, S, S], true);
+    ['frontWheel', 'rearWheel'].forEach((w) => spinning.push(b.part(pivot(w), (p) => p.painted(model(w), [0, 0, 0], [0, 0, 0], [S, S, S]))));
+    hair.push(b.part(pivot('hair'), (p) => p.painted(model('hair'), [0, 0, 0], [0, 0, 0], [S, S, S])));
   });
-  const drive = (g: THREE.Group, speed: number, phase: number, r: number) => (t: number) => {
-    const a = t * speed + phase;
-    g.position.set(Math.cos(a) * r, 0.008, Math.sin(a) * r);
-    g.rotation.y = -a - Math.PI / 2 * Math.sign(speed);
-  };
-  k.animate(drive(van, 0.45, 0, 0.255));
-  k.animate(drive(moto, -0.7, 2, 0.285));
+  bike.rotation.order = 'YXZ';
+  const shade = k.part([0, 0, 0], (p) => p.shadow(0.2, 0.07, [0, ROAD_TOP, 0]));
+  const speed = 0.5;
+  const turn = Math.sign(speed);
+  const wheelRadius = 0.336 * S;
+  // Shadows lean away from the key light, by her height.
+  const lean = 0.35 * 0.15;
+  k.animate((t) => {
+    const a = t * speed + 1.2;
+    const yaw = -a - (Math.PI / 2) * turn;
+    bike.position.set(Math.cos(a) * R, ROAD_TOP, Math.sin(a) * R);
+    // Into the curve, as a rider does: the top leans toward the centre of the loop.
+    bike.rotation.set(turn * 0.14, yaw, 0);
+    shade.position.set(Math.cos(a) * R + AWAY_FROM_KEY[0] * lean, 0, Math.sin(a) * R + AWAY_FROM_KEY[1] * lean);
+    shade.rotation.y = yaw;
+    spinning.forEach((w) => { w.rotation.z = (-t * Math.abs(speed) * R) / wheelRadius; });
+    hair.forEach((h) => {
+      h.rotation.y = Math.sin(t * 2.3) * 0.07;
+      h.rotation.z = Math.sin(t * 3.1 + 0.8) * 0.05;
+    });
+  });
 };
 
 /** Servicios: a neighbourhood workshop: the van back from a job, a mechanic at its wheel, sparks at the bench, the roll-up door, the shop's gears turning on its sign. */
@@ -313,7 +346,7 @@ const hogar: Build = (k) => {
 
 /**
  * Movilidad: an intelligent transport network (Omnis II). A ring road where a
- * moto and a van make their rounds (YavayaGo, which lives inside Movilidad),
+ * car and a van make their rounds (YavayaGo has its own world, AX-D077),
  * an avenue across it where the bus runs and waits at the light, a stop with
  * its screen, and pulses of light travelling the ring like routes being
  * planned.
@@ -344,17 +377,17 @@ const movilidad: Build = (k) => {
     p.box(0.13, 0.016, 0.044, '#dff8ff', [0, 0.03, 0], undefined, true);
     [-0.05, 0.05].forEach((x) => [-0.022, 0.022].forEach((z) => p.cyl(0.01, 0.01, 0.006, '#111', [x, 0.004, z], 8, [Math.PI / 2, 0, 0])));
   });
-  // YavayaGo's van and moto on the ring, going opposite ways.
+  // A van and a car on the ring, going opposite ways (YavayaGo has its own world now, AX-D077).
   const van = k.part([0, 0.008, 0], (p) => {
     p.box(0.06, 0.035, 0.034, '#f5f0e6', [0, 0, 0]);
-    p.box(0.018, 0.022, 0.032, '#ff8c4a', [0.03, 0.008, 0]);
+    p.box(0.018, 0.022, 0.032, '#3f86b8', [0.03, 0.008, 0]);
     [-0.019, 0.019].forEach((x) => [-0.018, 0.018].forEach((z) => p.cyl(0.008, 0.008, 0.005, '#1a1a1a', [x, -0.004, z], 8, [Math.PI / 2, 0, 0])));
     p.ball(0.004, '#fff2b0', [0.04, 0.016, 0.01], 0, true);
   });
-  const moto = k.part([0, 0.008, 0], (p) => {
-    p.box(0.036, 0.011, 0.009, '#ff8c4a', [0, 0.011, 0]);
-    p.box(0.011, 0.018, 0.011, '#f2f2f2', [-0.006, 0.022, 0]);
-    [-0.014, 0.014].forEach((x) => p.cyl(0.008, 0.008, 0.004, '#1a1a1a', [x, 0.004, 0], 8, [Math.PI / 2, 0, 0]));
+  const car = k.part([0, 0.008, 0], (p) => {
+    p.box(0.05, 0.016, 0.028, '#c23a46', [0, 0.002, 0]);
+    p.box(0.028, 0.014, 0.024, '#2a3a44', [-0.004, 0.018, 0]);
+    [-0.016, 0.016].forEach((x) => [-0.014, 0.014].forEach((z) => p.cyl(0.007, 0.007, 0.004, '#1a1a1a', [x, -0.002, z], 8, [Math.PI / 2, 0, 0])));
   });
   const around = (g: THREE.Group, speed: number, phase: number, r: number) => (t: number) => {
     const a = t * speed + phase;
@@ -362,7 +395,7 @@ const movilidad: Build = (k) => {
     g.rotation.y = -a - (Math.PI / 2) * Math.sign(speed);
   };
   k.animate(around(van, 0.42, 0, 0.256));
-  k.animate(around(moto, -0.66, 2, 0.286));
+  k.animate(around(car, -0.6, 2, 0.286));
   // The light changes every few seconds; the bus waits before the crossing while it is red, then goes on.
   const run = { x: -0.42, last: Number.NaN };
   k.animate((t) => {

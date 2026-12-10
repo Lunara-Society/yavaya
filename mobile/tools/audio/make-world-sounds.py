@@ -1,4 +1,4 @@
-"""The fifteen worlds' sounds (AX-D073): a short ambience per world, played once
+"""The worlds' sounds (AX-D073; YavayaGo's added with AX-D077): a short ambience per world, played once
 as it comes to the front of the home.
 
 Unlike the interface sounds (make-sounds.py, synthesised here), these start as
@@ -8,7 +8,9 @@ be made again. This script cuts the busiest 3.4 s of each source, fades it
 (quick in, long out), mixes it to mono, levels them all to one quiet loudness and
 encodes it to AAC with ffmpeg.
 
-  python3 -I tools/audio/make-world-sounds.py <folder of <id>.mp3> assets/audio/worlds
+  python3 -I tools/audio/make-world-sounds.py <folder of <id>.mp3> assets/audio/worlds [world ...]
+
+Name worlds to remake only those; without names it remakes all of them.
 """
 import json, os, subprocess, sys
 import numpy as np
@@ -32,6 +34,7 @@ PROMPTS = {
     'violeta': 'Soft glass wind chimes in a gentle breeze, calm and warm',
     'hogar': 'Cozy home kitchen, a kettle starting to simmer and a wooden spoon tapping a clay pot',
     'movilidad': 'City bus pulling away with a soft engine rumble and an air brake hiss, distant traffic',
+    'yavayago': 'A retro single-cylinder motorcycle rolling past at an easy, friendly speed: a warm low engine thrum that rises and fades, one soft gear change, quiet street ambience, no horn',
     'salud': 'Gentle creek flowing over stones, calm, a few soft birds far away',
     'aprender': 'School courtyard, a short school bell in the distance, then children chatting softly',
     'negocios': 'Old brass cash register drawer opening with a bright bell ding, coins dropping on a wooden counter',
@@ -90,9 +93,10 @@ def encode(seg, out):
 
 def main():
     src, out = sys.argv[1], sys.argv[2]
+    only = sys.argv[3:] or list(PROMPTS)
     os.makedirs(out, exist_ok=True)
     made = {}
-    for world in PROMPTS:
+    for world in only:
         seg = shape(decode(os.path.join(src, f'{world}.mp3')))
         path = os.path.join(out, f'{world}.m4a')
         encode(seg, path)

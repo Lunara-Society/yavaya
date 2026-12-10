@@ -12,8 +12,8 @@ const run = (seconds: number, w = makeWorld(N, st)) => {
   return { w, focused };
 };
 
-test('fifteen portals: the fifteen civilizations of Omnis II, unique ids', () => {
-  assert.equal(N, 15);
+test("sixteen portals: the owner's fifteen civilizations and YavayaGo (AX-D077), unique ids", () => {
+  assert.equal(N, 16);
   assert.equal(new Set(PORTALS.map((p) => p.id)).size, N);
 });
 
@@ -198,19 +198,28 @@ test('AX-D070: while a swipe settles, the world rising to her hand already count
 
 test('AX-D071: the kept home comes back whole after a world was opened', () => {
   const { w } = run(3);
+  // A twin home that never opened a world: where the plates should stand.
+  const { w: twin } = run(3);
   const i = w.focus;
-  const before = Array.from(w.bodies);
   w.opening = i;
   w.openAt = w.t;
-  Array.from({ length: 60 }).forEach(() => step(w, N, st, FRAME, false));
+  Array.from({ length: 60 }).forEach(() => {
+    step(w, N, st, FRAME, false);
+    step(twin, N, st, FRAME, false);
+  });
   assert.ok(w.mats[i * MAT + M.open] > 0.9, 'the world was opening');
   comeBack(w, N, st);
   assert.equal(w.opening, -1);
   assert.equal(w.focus, i, 'the same world is still the one in front');
   Array.from({ length: N }).forEach((_, k) => assert.equal(w.mats[k * MAT + M.open], 0));
-  const moved = Array.from({ length: N }).map((_, k) => Math.hypot(w.bodies[k * BODY + B.x] - before[k * BODY + B.x], w.bodies[k * BODY + B.y] - before[k * BODY + B.y]));
-  // Within a few pixels: the separation pass and her idle sway then settle them exactly.
-  assert.ok(Math.max(...moved) < 12, 'every plate stands where it stood before the world opened');
-  step(w, N, st, FRAME, false);
+  const apart = () => Math.max(...Array.from({ length: N }).map((_, k) => Math.hypot(w.bodies[k * BODY + B.x] - twin.bodies[k * BODY + B.x], w.bodies[k * BODY + B.y] - twin.bodies[k * BODY + B.y])));
+  // At once, each plate is back in its place on the loop, give or take the nudge that keeps
+  // neighbours apart (more worlds, more nudging); half a second later the two homes match.
+  assert.ok(apart() < 16, `every plate stands near where it stood (${apart().toFixed(1)} px)`);
+  Array.from({ length: 30 }).forEach(() => {
+    step(w, N, st, FRAME, false);
+    step(twin, N, st, FRAME, false);
+  });
+  assert.ok(apart() < 2.5, `the home settles exactly as if no world had opened (${apart().toFixed(2)} px)`);
   assert.equal(w.opening, -1);
 });

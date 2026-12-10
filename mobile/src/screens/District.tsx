@@ -67,8 +67,8 @@ export function District({ id, tilt }: { id: string; tilt: SharedValue<{ x: numb
   const publish = PUBLISH[d.id];
   const art = SCENE_ART[d.id];
   const sections = SECTIONS[d.id as DistrictId] ?? [];
-  // Places that live inside this civilization (YavayaGo inside Movilidad) come first, one tap
-  // away: the owner looked for YavayaGo and did not find it further down (10 December 2026).
+  // Places that live inside this civilization come first, one tap away (AX-D076). None do
+  // today: YavayaGo, the first, became a world of its own (AX-D077).
   const wings = (civilizationById(d.id)?.wings ?? []).map((w) => districtById(w)).filter((w): w is DistrictInfo => Boolean(w));
   return (
     <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={SCROLL_EVENT_MS} style={{ flex: 1, backgroundColor: '#000' }} contentContainerStyle={{ paddingBottom: insets.bottom + BOTTOM_ROOM }} showsVerticalScrollIndicator={false}>

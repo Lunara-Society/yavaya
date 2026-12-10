@@ -9,7 +9,7 @@ import { CIVILIZATIONS, civilizationById, civilizationOfLive, type CivilizationI
  * than it saves. What adapts is emphasis and where the wheel opens:
  * - the places a member uses most stand larger, toward the front;
  * - the rest recede a little (still one swipe or one tap away, and all
- *   fifteen stay in Search and the district list);
+ *   sixteen stay in Search and the district list);
  * - the wheel opens turned to the most relevant place;
  * - a place with real activity in the last day is lifted, so new
  *   opportunities are visible without anything being invented.

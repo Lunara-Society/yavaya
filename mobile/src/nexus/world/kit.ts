@@ -52,7 +52,7 @@ export const LOOK = {
   },
 } as const;
 /** The key light's direction across the ground (world/scene.ts puts it up, left and in front). */
-const AWAY_FROM_KEY: readonly [number, number] = [0.45, -0.89];
+export const AWAY_FROM_KEY: readonly [number, number] = [0.45, -0.89];
 
 const SHADE_VERT = /* glsl */ `
 varying vec2 vUv;
@@ -97,12 +97,16 @@ const q = new THREE.Quaternion();
 const e = new THREE.Euler();
 const c = new THREE.Color();
 
-function prepare(src: THREE.BufferGeometry, color: THREE.ColorRepresentation, at: P3, rot: P3, scale: P3, lit: boolean): THREE.BufferGeometry {
-  const g = src.index ? src.toNonIndexed() : src;
+/** `color` null: the geometry brings its own colour per vertex (a packed Blender model). */
+function prepare(src: THREE.BufferGeometry, color: THREE.ColorRepresentation | null, at: P3, rot: P3, scale: P3, lit: boolean): THREE.BufferGeometry {
+  // A shared geometry (a decoded model) is copied, never changed: toNonIndexed or clone.
+  const copy = (): THREE.BufferGeometry => (color === null ? src.clone() : src);
+  const g = src.index ? src.toNonIndexed() : copy();
   g.deleteAttribute('uv');
   scratch.compose(new THREE.Vector3(...at), q.setFromEuler(e.set(...rot)), new THREE.Vector3(...scale));
   g.applyMatrix4(scratch);
-  c.set(color);
+  const own = color === null ? g.getAttribute('color') : null;
+  if (color !== null) c.set(color);
   const pos = g.getAttribute('position');
   const nor = g.getAttribute('normal');
   const n = pos.count;
@@ -111,15 +115,16 @@ function prepare(src: THREE.BufferGeometry, color: THREE.ColorRepresentation, at
   const tall = (g.boundingBox?.max.y ?? 0) - foot >= LOOK.flat;
   const colors = new Float32Array(n * 3);
   Array.from({ length: n }).forEach((_, i) => {
+    const [r, gr, b] = own ? [own.getX(i), own.getY(i), own.getZ(i)] : [c.r, c.g, c.b];
     if (lit) {
-      colors.set([c.r, c.g, c.b], i * 3);
+      colors.set([r, gr, b], i * 3);
       return;
     }
     const ao = tall ? LOOK.aoFloor + (1 - LOOK.aoFloor) * smooth(0, LOOK.aoReach, pos.getY(i) - foot) : 1;
     const ny = nor ? nor.getY(i) : 0;
     const warm = ny > LOOK.facing ? LOOK.warmTop : [1, 1, 1];
     const shade = ny < -LOOK.facing ? LOOK.under : 1;
-    colors.set([c.r * ao * shade * warm[0], c.g * ao * shade * warm[1], c.b * ao * shade * warm[2]], i * 3);
+    colors.set([r * ao * shade * warm[0], gr * ao * shade * warm[1], b * ao * shade * warm[2]], i * 3);
   });
   g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   return g;
@@ -137,6 +142,24 @@ export class Kit {
     (lit ? this.glow : this.solid).push(g);
     const under = lit ? null : shadowFor(g);
     if (under) this.shade.push(under);
+    return this;
+  }
+
+  /**
+   * A model made in Blender (packed.ts) that brings its own colours: the miniature look is baked
+   * in as for any piece, but it casts no ground shadow of its own (a moving model places one with `shadow`).
+   */
+  painted(geo: THREE.BufferGeometry, at: P3 = ZERO, rot: P3 = ZERO, scale: P3 = [1, 1, 1], lit = false): this {
+    (lit ? this.glow : this.solid).push(prepare(geo, null, at, rot, scale, lit));
+    return this;
+  }
+
+  /** A soft ground shadow of a given footprint (w along x, d along z), centred at `at`. */
+  shadow(w: number, d: number, at: P3): this {
+    const quad = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    quad.scale(w, 1, d);
+    quad.translate(at[0], at[1] + LOOK.shadow.lift, at[2]);
+    this.shade.push(quad);
     return this;
   }
 

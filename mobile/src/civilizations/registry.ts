@@ -1,17 +1,16 @@
 import { districtById, type District } from '../districts/registry.ts';
 
 /**
- * YAVAYA OMNIS, chapter II: the fifteen living civilizations, in the owner's
- * order. This is the one register the ring, the 3D worlds, Roxi Core and the
+ * YAVAYA OMNIS, chapter II: the living civilizations, the owner's fifteen in his
+ * order and YavayaGo after them as the sixteenth (AX-D077: the owner made it a
+ * world of its own, 10 December 2026). This is the one register the ring, the 3D worlds, Roxi Core and the
  * activity layer all read, so a civilization means the same thing everywhere.
  *
  * Each entry says:
  * - what its world shows, before anyone reads its name (`world`);
  * - where it opens (a native district screen, or the website's own page);
- * - its wings: other places that live inside it. YavayaGo (rides and
- *   deliveries) is not one of the fifteen; it lives inside Movilidad, the
- *   transportation civilization, and stays reachable from there, from
- *   Search and from Roxi;
+ * - its wings: other district screens that live inside it (none today: YavayaGo
+ *   was Movilidad's wing until AX-D077);
  * - the search scopes of its real records (`/api/roxi/search?scope=`), as the
  *   server defines them (platform/src/server/domains/roxi/service.ts). A
  *   civilization without one has no record search, and Roxi says so instead
@@ -24,10 +23,10 @@ import { districtById, type District } from '../districts/registry.ts';
  */
 export type CivilizationId =
   | 'mercadito' | 'services' | 'community' | 'sanctuary' | 'animals' | 'work' | 'violeta'
-  | 'hogar' | 'movilidad' | 'salud' | 'aprender' | 'negocios' | 'campo' | 'barrio' | 'diaspora';
+  | 'hogar' | 'movilidad' | 'salud' | 'aprender' | 'negocios' | 'campo' | 'barrio' | 'diaspora' | 'yavayago';
 
 export type Civilization = {
-  /** The owner's number, 1..15. */
+  /** The owner's number, 1..16 (his fifteen, then YavayaGo). */
   number: number;
   id: CivilizationId;
   name: string;
@@ -69,8 +68,8 @@ const SPECS: readonly Spec[] = [
     words: ['violeta', 'espacio violeta', 'mujeres', 'mujer', 'protegida', 'women'], open: { kind: 'web', path: '/violeta' } },
   { id: 'hogar', world: 'a house that builds itself, room by room', wings: [], scopes: ['hogar'], live: ['hogar'],
     words: ['hogar', 'casa', 'cuarto', 'alquiler', 'alquilar', 'renta', 'apartamento', 'vivienda', 'home', 'house', 'room', 'rent'] },
-  { id: 'movilidad', world: 'an intelligent transport network: roads, a bus, a moto and a van on their rounds', wings: ['yavayago'], scopes: ['movilidad', 'yavayago'], live: ['movilidad', 'yavayago'],
-    words: ['movilidad', 'transporte', 'carro', 'auto', 'moto', 'bus', 'vehiculo', 'viaje', 'envio', 'entrega', 'mandado', 'yavayago', 'ride', 'delivery', 'car'] },
+  { id: 'movilidad', world: 'an intelligent transport network: roads, a bus at the light, a car and a van on their rounds', wings: [], scopes: ['movilidad'], live: ['movilidad'],
+    words: ['movilidad', 'transporte', 'carro', 'auto', 'moto', 'bus', 'vehiculo', 'vehiculos', 'car'] },
   { id: 'salud', world: 'a clinic with its cross, a heartbeat and plants', wings: [], scopes: ['salud'], live: ['salud'],
     words: ['salud', 'bienestar', 'medico', 'doctor', 'clinica', 'farmacia', 'cita', 'health', 'clinic'] },
   { id: 'aprender', world: 'a school with books that open and letters that float', wings: [], scopes: ['aprender'], live: ['aprender'],
@@ -83,6 +82,8 @@ const SPECS: readonly Spec[] = [
     words: ['barrio', 'aviso', 'avisos', 'corte de agua', 'corte de luz', 'apagon', 'vecindario', 'neighbourhood', 'neighborhood', 'notice'] },
   { id: 'diaspora', world: 'a turning globe with arcs of light to where family lives', wings: [], scopes: ['diaspora'], live: ['diaspora'],
     words: ['diaspora', 'familia afuera', 'desde lejos', 'exterior', 'extranjero', 'family abroad'] },
+  { id: 'yavayago', world: 'Roxi on the YAVAYA delivery bike, riding the loop road round the depot', wings: [], scopes: ['yavayago'], live: ['yavayago'],
+    words: ['yavayago', 'yavaya go', 'entrega', 'entregas', 'envio', 'mandado', 'domicilio', 'viaje', 'viajes', 'ride', 'delivery', 'pedido'] },
 ];
 
 function complete(s: Spec, index: number): Civilization {
@@ -97,7 +98,7 @@ export const CIVILIZATIONS: readonly Civilization[] = SPECS.map(complete);
 
 export const civilizationById = (id: string): Civilization | undefined => CIVILIZATIONS.find((c) => c.id === id);
 
-/** The civilization a district screen belongs to: itself, or the one it is a wing of (YavayaGo → Movilidad). */
+/** The civilization a district screen belongs to: itself, or the one it is a wing of. */
 export const civilizationOfDistrict = (districtId: string): Civilization | undefined =>
   civilizationById(districtId) ?? CIVILIZATIONS.find((c) => c.wings.includes(districtId));
 
