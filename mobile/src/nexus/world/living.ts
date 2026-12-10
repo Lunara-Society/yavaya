@@ -19,11 +19,12 @@ export const LIVING = {
   /** Worlds fainter than this stand still. */
   stillFainter: 0.3,
   /** Seconds a world must stay in focus, untouched, before Roxi examines it. */
-  examineAfterS: 2.6,
+  examineAfterS: 1.2,
   /** Seconds for the examination to ease in. */
   examineEaseS: 1.2,
   /** Turns per second of the miniature while examined. */
-  examineTurn: 0.06,
+  // A slow turntable (AX-D072): one turn in about 25 s, starting soon after the world arrives.
+  examineTurn: 0.04,
   /** Beacon height for one event, and per doubling of events, in case heights. */
   beaconBase: 0.35,
   beaconPerDoubling: 0.22,

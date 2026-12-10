@@ -3,7 +3,7 @@ import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNav, type Rect } from '../navigation/Navigator';
 import { NexusStage } from '../nexus/NexusStage';
-import { AtlasControls, Greeting, ModeTabs, TopBar } from '../nexus/Chrome';
+import { AtlasControls, Greeting, ModeSwitch, TopBar } from '../nexus/Chrome';
 import { LiveLine, Showcase, useHomeData } from '../nexus/Pulse';
 import { useShell } from '../nexus/Shell';
 import type { Portal } from '../nexus/portals';
@@ -28,8 +28,11 @@ export function Home() {
   // While the member looks inside a world, the space under it belongs to its open button.
   const [inside, setInside] = useState(false);
   const top = insets.top + NX.stageTop;
-  const tabsBottom = insets.bottom + NX.bottomGap + NX.bottomBar + NX.tabsGap;
-  const aboveTabs = tabsBottom + NX.tabs + ROW_GAP;
+  // One bar at the bottom (AX-D072): the mode switch moved under the wordmark, so the stage keeps its floor
+  // where it was and the live line sits just above the app's bar.
+  const barTop = insets.bottom + NX.bottomGap + NX.bottomBar;
+  const aboveBar = barTop + ROW_GAP;
+  const switchTop = insets.top + NX.modeSwitchTop;
   const globeX = width - NX.globeRight;
   const globeY = insets.top + NX.globeDown;
 
@@ -46,18 +49,18 @@ export function Home() {
 
   return (
     <View style={styles.room}>
-      <NexusStage mode={mode} top={top} bottom={tabsBottom + NX.tabs} width={width} height={height} onOpen={open} onFocus={focused} onRoxi={roxi} onGlobe={() => setMode('atlas')} onInside={setInside} />
+      <NexusStage mode={mode} top={top} bottom={barTop + NX.stageFoot} width={width} height={height} onOpen={open} onFocus={focused} onRoxi={roxi} onGlobe={() => setMode('atlas')} onInside={setInside} />
       {/* One way to each thing (owner's review, AX-D062): Roxi is tapped herself or opened from the Guardian in
           the bar, so the ROXI button and card are gone; the districts are the ring and Directo, so the menu is gone;
           Atlas is the globe and its tab, so the ATLAS button is gone. */}
       <TopBar top={insets.top + ROW_GAP} onBell={() => nav.push({ name: 'web', path: '/notifications' })} onMember={() => nav.push({ name: 'settings' })} />
-      <Greeting top={top} visible={mode !== 'atlas'} />
+      <Greeting top={switchTop + NX.modeSwitch + ROW_GAP} visible={mode !== 'atlas'} />
       <AtlasControls
         mode={mode}
         globeX={globeX}
         globeY={globeY}
-        bottom={aboveTabs}
-        goText={go ? `YavayaGo ahora: ${go.stores.length} tiendas · ${go.activeDeliveries} entregas activas` : null}
+        bottom={aboveBar}
+        goText={go ? `YavayaGo ahora: ${countOf(go.stores.length, 'tienda', 'tiendas')} · ${countOf(go.activeDeliveries, 'entrega activa', 'entregas activas')}` : null}
         onAtlas={() => setMode('atlas')}
         onMap={() => nav.push({ name: 'map' })}
       />
@@ -65,12 +68,12 @@ export function Home() {
         <Showcase
           district={mode === 'nexus' ? focus?.id ?? null : null}
           name={focus?.name}
-          bottom={aboveTabs}
+          bottom={aboveBar}
           onOpen={(path) => nav.push({ name: 'web', path })}
-          fallback={<LiveLine items={live} bottom={aboveTabs} onDistrict={(id) => nav.push({ name: 'district', id })} />}
+          fallback={<LiveLine items={live} bottom={aboveBar} onDistrict={(id) => nav.push({ name: 'district', id })} />}
         />
       )}
-      <ModeTabs bottom={tabsBottom} mode={mode} onMode={setMode} />
+      <ModeSwitch top={switchTop} mode={mode} onMode={setMode} />
     </View>
   );
 }
@@ -78,3 +81,8 @@ export function Home() {
 const styles = StyleSheet.create({
   room: { flex: 1, backgroundColor: '#000' },
 });
+
+/** "1 tienda", "3 tiendas": a count with its word in the right number. */
+function countOf(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}

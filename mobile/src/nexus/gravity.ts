@@ -67,8 +67,13 @@ export const ROXI_ASPECT = 646 / 2048;
 /** Numbers per clear zone: centre x, centre y, half width, half height. */
 export const ZONE = 4;
 
-/** How large the world in front stands, against 1 for a world at the front of the ring. */
-export const FOCUS_SCALE = 1.12;
+/**
+ * How large the world in front stands, against 1 for a world at the front of the ring: about twice
+ * the area of 0.10.6's 1.12, the hero of the screen, still between her hands (AX-D072).
+ */
+export const FOCUS_SCALE = 1.62;
+/** Ring sizes by depth (AX-D072): the front arc larger, the worlds behind her smaller and darker. */
+export const RING = { back: 0.56, gain: 0.5, curve: 1.6, fog: 0.72 } as const;
 
 /** Stage proportions, measured on the owner's concept (image 1, 941 x 1672). */
 const P = {
@@ -219,10 +224,11 @@ export function poseOf(mode: number, i: number, n: number, phase: number, focus:
   out[0] = st.cx + st.rx * tighten * Math.sin(ang);
   out[1] = st.cy + st.ry * tighten * z + Math.sin(t * 0.6 + i * 1.7) * 3 * (0.4 + idle);
   out[2] = z;
-  out[3] = 0.64 + 0.28 * (z + 1) * 0.5;
+  const near = (z + 1) * 0.5;
+  out[3] = RING.back + RING.gain * Math.pow(near, RING.curve);
   const edge = Math.min(1, Math.max(0, (ARC - Math.abs(ang)) / 0.4));
   out[4] = edge * edge * (3 - 2 * edge);
-  out[5] = (1 - (z + 1) * 0.5) * 0.45;
+  out[5] = (1 - near) * RING.fog;
 }
 
 /**

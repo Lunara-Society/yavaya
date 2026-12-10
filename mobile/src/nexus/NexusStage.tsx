@@ -1,5 +1,5 @@
 /* eslint-disable ts-patterns/no-param-reassign -- Reanimated's SharedValue.modify hands the one world object to a worklet that changes it in place: no copy, no garbage, sixty times a second */
-import { Canvas, ColorShader, DashPathEffect, Fill, Group, ImageShader, Path, Rect, Shader, Skia, Vertices, useImage, type SkImage } from '@shopify/react-native-skia';
+import { Canvas, ColorShader, Fill, Group, ImageShader, Rect, Shader, Vertices, useImage, type SkImage } from '@shopify/react-native-skia';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { dayLight, hourNow } from './world/daylight';
 import { StyleSheet, Text, View } from 'react-native';
@@ -435,7 +435,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       const k = 1 - behind * BACK_SHRINK;
       boxes.push({ cx: labelLeft(w.bodies[o + B.x], st0.w) + NX.hitW * HALF, top: w.bodies[o + B.y] - LABEL_LIFT + NX.labelAt * w.bodies[o + B.s] * st0.unit, w: size.w * k, h: size.h * k });
       depth.push(w.bodies[o + B.z]);
-      skip.push(w.bodies[o + B.a] < K.labelFloor);
+      skip.push(w.bodies[o + B.a] < K.labelFloor || (i !== w.focus && w.bodies[o + B.z] < NAMED_FROM));
     }
     const shown = placeLabels(boxes, importance(w.mode === 0 ? w.focus : -1, depth), skip);
     const lk = Math.min(1, dt * LABEL_EASE);
@@ -687,33 +687,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   });
   // The targeting frame (Omnis, high technology with restraint): four corner brackets lock onto the district
   // in front of Roxi as it arrives, with a fine orbit turning around it. Nexus only, gone with the focus.
-  const hud = useDerivedValue(() => {
-    const w = world.value;
-    const path = Skia.PathBuilder.Make();
-    if (w.mode !== 0 || w.focus < 0) return { corners: path.build(), orbit: Skia.PathBuilder.Make().build(), a: 0 };
-    const o = w.focus * BODY;
-    const lock = w.mats[w.focus * MAT + M.pointy];
-    const s0 = Math.max(w.bodies[o + B.s], K.minScale) * stage.value.unit;
-    const hw = PLATE.w * s0 * HALF * (1 + HUD_PAD * (2 - lock));
-    const hh = PLATE.h * s0 * HALF * (1 + HUD_PAD * (2 - lock));
-    const cx = w.bodies[o + B.x];
-    const cy = w.bodies[o + B.y];
-    const lx = hw * 2 * HUD_CORNER;
-    const ly = hh * 2 * HUD_CORNER;
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => {
-      path.moveTo(cx + sx * hw, cy + sy * (hh - ly));
-      path.lineTo(cx + sx * hw, cy + sy * hh);
-      path.lineTo(cx + sx * (hw - lx), cy + sy * hh);
-    });
-    const orbit = Skia.PathBuilder.Make();
-    const r = Math.max(hw, hh) * HUD_ORBIT * 1.5;
-    orbit.addCircle(cx, cy, r);
-    return { corners: path.build(), orbit: orbit.build(), a: lock };
-  });
-  const hudCorners = useDerivedValue(() => hud.value.corners);
-  const hudOrbit = useDerivedValue(() => hud.value.orbit);
-  const hudA = useDerivedValue(() => hud.value.a);
-  const hudPhase = useDerivedValue(() => world.value.t * HUD_SPIN);
+  // The gold corner brackets and the dashed circle around the world in front are gone (AX-D072, calm pass).
 
   /** Until the 3D room is drawing (or if it cannot), the stage shows its 2D portals and Roxi. */
   const flat = gl !== 'ready';
@@ -733,12 +707,6 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           {roxi ? <Roxi image={roxi} world={world} st={st} recede={recede} mind={mind} still={still} mirror /> : null}
           {roxi && flat ? <Roxi image={roxi} world={world} st={st} recede={recede} mind={mind} still={still} /> : null}
           {flat ? PORTALS.map((p, i) => <Plate key={`f-${p.id}`} i={i} layer="front" world={world} image={plates[i]} unit={st.unit} width={st.w} />) : null}
-          <Group opacity={hudA}>
-            <Path path={hudCorners} style="stroke" strokeWidth={1.6} strokeCap="square" color="rgba(255,226,160,0.9)" />
-            <Path path={hudOrbit} style="stroke" strokeWidth={0.8} color="rgba(255,226,160,0.32)">
-              <DashPathEffect intervals={HUD_DASH} phase={hudPhase} />
-            </Path>
-          </Group>
           {globe ? <Globe image={globe} world={world} st={st} atlas={atlas} top={top} /> : null}
         </Canvas>
         {World && (gl === 'trying' || gl === 'ready') ? <World snap={snapRef} apiRef={apiRef} onPhase={onPhase} onReady={glReady} onDrawn={glDrawn} onProven={glProven} onFail={glFailed} still={still} proven={proven} paused={!shown} /> : null}
@@ -938,7 +906,8 @@ function Hit({ i, world, unit, width, vis, focused, hidden, onPress, today }: {
     const behind = Math.min(1, Math.max(0, (K.labelBack - b[o + B.z]) / (K.labelBack * 2)));
     const x = labelLeft(b[o + B.x], width);
     return {
-      opacity: Math.min(1, Math.max(0, b[o + B.a] * K.labelFade - K.labelFloor)) * world.value.mats[i * MAT + M.materialize] * (1 - behind * BACK_DIM) * (vis.value[i] ?? 1),
+      // Only the worlds in front of her are named; the ones behind sink into the dark unnamed (AX-D072).
+      opacity: Math.min(1, Math.max(0, b[o + B.a] * K.labelFade - K.labelFloor)) * world.value.mats[i * MAT + M.materialize] * (1 - behind * BACK_DIM) * (vis.value[i] ?? 1) * Math.min(1, Math.max(0, (b[o + B.z] - NAMED_FROM) / NAMED_FADE)),
       transform: [{ translateX: x }, { translateY: b[o + B.y] - NX.hitH * HALF }, { scale: 1 - behind * BACK_SHRINK }],
     };
   });
@@ -956,9 +925,19 @@ function Hit({ i, world, unit, width, vis, focused, hidden, onPress, today }: {
         onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && onPress(i)}
       >
         <Animated.View style={[styles.labelWrap, label]} pointerEvents="none">
-          <Text numberOfLines={2} style={[focused ? styles.labelFocus : styles.label, LABEL_SHADOW]}>{p.name}</Text>
-          {today > 0 && !focused ? <Text style={[styles.today, LABEL_SHADOW]}>● {today} hoy</Text> : null}
-          {focused ? <Animated.Text entering={FadeIn.duration(LINE_IN_MS).delay(LINE_DELAY_MS)} numberOfLines={1} style={[styles.labelLine, LABEL_SHADOW]}>{p.line.toUpperCase()}{today > 0 ? ` · ${today} HOY` : ''}</Animated.Text> : null}
+          {focused ? (
+            // The front name has a line of its own, wide enough for "Salud y Bienestar", and shrinks
+            // rather than wrap; its line sits under it (it ran through two-line names, AX-D072).
+            <View style={styles.focusName}>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={FOCUS_MIN_SCALE} maxFontSizeMultiplier={FONT_GROW} style={[styles.labelFocus, LABEL_SHADOW]}>{p.name}</Text>
+              <Animated.Text entering={FadeIn.duration(LINE_IN_MS).delay(LINE_DELAY_MS)} numberOfLines={1} maxFontSizeMultiplier={FONT_GROW} style={[styles.labelLine, LABEL_SHADOW]}>{p.line.toUpperCase()}{today > 0 ? ` · ${today} HOY` : ''}</Animated.Text>
+            </View>
+          ) : (
+            <>
+              <Text numberOfLines={2} maxFontSizeMultiplier={FONT_GROW} style={[styles.label, LABEL_SHADOW]}>{p.name}</Text>
+              {today > 0 ? <Text maxFontSizeMultiplier={FONT_GROW} style={[styles.today, LABEL_SHADOW]}>● {today} hoy</Text> : null}
+            </>
+          )}
         </Animated.View>
       </Animated.View>
   );
@@ -972,17 +951,32 @@ const LABEL_OVERHANG = 12;
 const BACK_DIM = 0.55;
 const BACK_SHRINK = 0.18;
 /** Name sizes as drawn (styles.label and styles.labelFocus), for the layout that keeps names apart. */
-const LABEL_SMALL = { size: 12, line: 14 };
+const LABEL_SMALL = { size: 10.5, line: 13 };
 const LABEL_BIG = { size: 17, line: 21 };
 /** Cinzel's capitals run wider than Geist: the front name is measured this much larger. */
 const SERIF_WIDTH = 1.15;
+/** Small names are spaced capitals, wider than lower case: measured this much larger. */
+const CAPS_WIDTH = 1.3;
+/** The front name's own line (points); it shrinks to as little as this share before it would wrap. */
+const FOCUS_NAME_W = 260;
+const FOCUS_MIN_SCALE = 0.62;
+/** The phone's text-size setting may grow names only this much (larger ones wrapped and clipped, AX-D072). */
+const FONT_GROW = 1.15;
+/** Depth (cos of the ring angle) from which a world is named, and over how much depth its name fades in. */
+const NAMED_FROM = 0.02;
+const NAMED_FADE = 0.28;
+/** The focused district's line under its name (points). */
+const LINE_H = 14;
 const LABEL_MAX_W = NX.hitW + LABEL_OVERHANG * 2;
 const LABEL_LIFT = 8;
 /** The focused district's line fades in just after its name. */
 const LINE_IN_MS = 380;
 const LINE_DELAY_MS = 180;
-const NAME_SMALL = PORTALS.map((p) => measure(p.name, LABEL_SMALL.size, LABEL_SMALL.line, LABEL_MAX_W));
-const NAME_BIG = PORTALS.map((p) => measure(p.name, LABEL_BIG.size * SERIF_WIDTH, LABEL_BIG.line, LABEL_MAX_W));
+const NAME_SMALL = PORTALS.map((p) => measure(p.name, LABEL_SMALL.size * CAPS_WIDTH, LABEL_SMALL.line, LABEL_MAX_W));
+const NAME_BIG = PORTALS.map((p) => {
+  const m = measure(p.name, LABEL_BIG.size * SERIF_WIDTH, LABEL_BIG.line, FOCUS_NAME_W);
+  return { w: m.w, h: LABEL_BIG.line + LINE_H };
+});
 /** How fast names fade in or out when they make room for each other (per second), and how far quiet names dim when the studio is inactive. */
 const LABEL_EASE = 6;
 const INACTIVE_LABEL_DIM = 0.75;
@@ -1000,11 +994,6 @@ const DEPTH_FOG = 0.55;
 /** The globe's radius in its own units (NEXUS_GLOBE_SKSL), and how generous its touch area is. */
 const GLOBE_R = 70;
 /** Targeting frame on the district in front of Roxi: corner length and gap (shares of the plate), the orbit's radius and dash, its speed. */
-const HUD_CORNER = 0.22;
-const HUD_PAD = 0.12;
-const HUD_ORBIT = 0.78;
-const HUD_DASH = [2, 9];
-const HUD_SPIN = 18;
 const GLOBE_HIT = 1.2;
 /** Roxi's attention: how far to either side (share of the screen width) counts as fully left or right, and how fast it follows (per second). */
 const LOOK_SPAN = 0.42;
@@ -1041,9 +1030,11 @@ const styles = StyleSheet.create({
   insideHint: { fontFamily: 'Geist_400Regular', fontSize: 12, color: 'rgba(255,246,226,0.75)' },
   hit: { position: 'absolute', left: 0, top: 0, width: NX.hitW, height: NX.hitH },
   labelWrap: { position: 'absolute', left: -12, right: -12, top: NX.hitH * HALF - 8, alignItems: 'center' },
-  label: { fontFamily: 'Geist_500Medium', fontSize: 12, lineHeight: 14, color: '#FFFFFF', textAlign: 'center' },
+  // Quiet names (AX-D072): spaced champagne capitals; only the world in front is in big gold.
+  label: { fontFamily: 'Geist_500Medium', fontSize: 10.5, lineHeight: 13, letterSpacing: 1.3, textTransform: 'uppercase', color: 'rgba(238,220,182,0.9)', textAlign: 'center' },
   today: { fontFamily: 'GeistMono_400Regular', fontSize: 9, lineHeight: 12, letterSpacing: 0.6, color: 'rgba(255,214,130,0.95)', textAlign: 'center' },
   // The world in front is named in the gold Roman capitals of the YAVAYA letters (AX-D069).
   labelFocus: { fontFamily: 'Cinzel_700Bold', fontSize: 17, lineHeight: 21, letterSpacing: 1, color: GOLD.ink, textAlign: 'center' },
-  labelLine: { position: 'absolute', top: 24, left: (NX.hitW + 24) / 2 - 120, width: 240, fontFamily: 'GeistMono_400Regular', fontSize: 9, lineHeight: 12, letterSpacing: 1.2, color: 'rgba(255,226,160,0.85)', textAlign: 'center' },
+  focusName: { width: FOCUS_NAME_W, alignItems: 'center' },
+  labelLine: { marginTop: 2, width: FOCUS_NAME_W, fontFamily: 'GeistMono_400Regular', fontSize: 9, lineHeight: 12, letterSpacing: 1.2, color: 'rgba(255,226,160,0.85)', textAlign: 'center' },
 });

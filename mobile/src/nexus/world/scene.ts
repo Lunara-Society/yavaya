@@ -347,6 +347,9 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
   tint.copy(keyBase);
   if (focus >= 0) tint.lerp(accents[focus], KEY_TINT);
   key.color.lerp(tint, Math.min(1, dt * KEY_EASE));
+  // Roxi takes the key light's colour (normalised, so it tints and never darkens her), AX-D072.
+  const grade = r.built.roxi.material.uniforms.uGrade.value as THREE.Color;
+  grade.copy(key.color).multiplyScalar(1 / Math.max(key.color.r, key.color.g, key.color.b, 1e-3));
   // Her palm glows while she holds or presents a world.
   const holding = r.c.phase !== 'idle' && r.c.phase !== 'done' && r.c.phase !== 'returning';
   palm.intensity += ((holding ? PALM_INTENSITY : 0) - palm.intensity) * Math.min(1, dt * PALM_EASE);

@@ -94,7 +94,10 @@ half4 main(float2 fc) {
   // the sides than in the middle, so the worlds and Roxi carry the screen. Dark stone is untouched.
   float bright = dot(bd, float3(0.299, 0.587, 0.114));
   float sideness = smoothstep(0.10, 0.32, abs(uv.x - 0.5));
-  bd *= mix(1.0, mix(0.62, 0.42, sideness), smoothstep(0.22, 0.75, bright));
+  // The calm pass (AX-D072): the light bars and the thin lines on the floor fall further, and the
+  // cool blue-white bars turn to the champagne of the rest, so one warm light carries the room.
+  bd *= mix(1.0, mix(0.48, 0.28, sideness), smoothstep(0.16, 0.62, bright));
+  bd = mix(bd, float3(1.0, 0.84, 0.62) * dot(bd, float3(0.299, 0.587, 0.114)) * 1.05, 0.55 * smoothstep(0.03, 0.25, bright));
   // The bright corridor behind her showed through the gap between her legs as a beige wedge: the
   // wall right behind her legs falls into shadow.
   float2 lg = (fc - float2(floorAt.x, floorAt.y - size.y * 0.18)) / float2(size.x * 0.1, size.y * 0.17);
@@ -128,35 +131,29 @@ half4 main(float2 fc) {
   // The floor: its rings, and the district's projection; with nothing to show it returns to darkness.
   float2 f = (fc - floorAt) / float2(size.x * 0.5, size.x * 0.13);
   float rr = length(f);
-  float ang = atan(f.y, f.x);
   float onFloor = smoothstep(floorAt.y - size.x * 0.20, floorAt.y - size.x * 0.05, fc.y);
-  float ringAmt = is(1.0) ? floorAmt : floorAmt * 0.15;
-  for (int r = 0; r < 4; r++) {
-    float fr = float(r);
-    float dir = mod(fr, 2.0) * 2.0 - 1.0;
-    float sg = fract(ang / 6.2831853 * (6.0 + fr * 4.0) + time * (0.04 - fr * 0.008) * dir);
-    float dash = smoothstep(0.0, 0.06, sg) * smoothstep(0.75, 0.62, sg);
-    float3 c = mod(fr, 2.0) < 0.5 ? tint : CYAN;
-    float line = glowLine((rr - (0.30 + fr * 0.22)) * size.x * 0.5, 1.3 + fr * 0.4);
-    col += c * line * mix(0.35, 1.0, dash) * (0.9 - fr * 0.15) * (0.7 + 0.6 * energy) * ringAmt;
-  }
+  // The neon rings are gone (AX-D072): the studio's own polished floor, which mirrors the arches, shows.
   float2 fq = (fc - floorAt) / float2(size.x * 0.62, size.x * 0.2);
   float rq = length(fq);
   float projecting = (floorAmt > 0.01 && !is(1.0)) ? 1.0 : 0.0;
   if (rq < 1.05 && projecting > 0.5) {
     float edge = smoothstep(1.0, 0.45, rq);
-    col += mix(tint, accent, 0.55) * projection(fq, size.x) * edge * floorAmt * 1.15;
+    col += mix(tint, accent, 0.55) * projection(fq, size.x) * edge * floorAmt * 0.7;
   }
   // The pool under her takes the colour of the world she presents (AX-D069).
-  col += mix(GOLD_HI, accent, 0.65 * focus) * exp(-rr * rr * mix(18.0, 11.0, focus)) * 0.55 * onFloor * max(0.25, floorAmt) * (1.0 - projecting * 0.6);
+  col += mix(GOLD_HI, accent, 0.55 * focus) * exp(-rr * rr * mix(18.0, 11.0, focus)) * 0.38 * onFloor * max(0.25, floorAmt) * (1.0 - projecting * 0.6);
   col += tint * exp(-rr * 2.2) * 0.10 * onFloor * light;
+  // Her contact shadow (AX-D072): the polished floor darkens where her boots stand, so she stands on it.
+  float2 sh = (fc - floorAt - float2(0.0, size.x * 0.004)) / float2(size.x * 0.15, size.x * 0.022);
+  col *= 1.0 - 0.62 * exp(-dot(sh, sh) * 1.6);
   // Dust in the light: one mote per cell, drifting up, twinkling.
   float2 cell = floor(fc / 34.0);
   float h = hash(cell);
   float2 mote = (cell + float2(hash(cell + 7.1), fract(hash(cell + 3.3) - time * 0.02 * (0.5 + h)))) * 34.0;
   float tw = 0.5 + 0.5 * sin(time * (1.0 + h * 2.0) + h * 40.0);
   float2 dm = fc - mote;
-  col += mix(GOLD_HI, CYAN, step(0.8, h)) * exp(-dot(dm, dm) / 2.2) * tw * step(0.55, h) * 0.9 * motes;
+  // Far fewer sparks, all warm (AX-D072): one cell in eight instead of nearly half.
+  col += GOLD_HI * exp(-dot(dm, dm) / 2.2) * tw * step(0.875, h) * 0.55 * motes;
   col *= mix(mix(0.55, 1.0, clamp(light, 0.0, 1.0)), 1.0, hasBackdrop);
   float2 v = uv - 0.5;
   col *= 1.0 - dot(v, v) * 1.1;
@@ -259,7 +256,8 @@ uniform float time;
 uniform float spin;
 uniform float energy;
 
-const float3 CYAN = float3(0.35, 0.70, 1.0);
+// Champagne instead of electric blue (AX-D072): the globe belongs to the same warm light as the room.
+const float3 PALE = float3(0.93, 0.80, 0.58);
 const float3 GOLD = float3(1.0, 0.72, 0.25);
 const float R = 70.0;
 
@@ -279,18 +277,18 @@ half4 main(float2 p) {
     float2 dg = fract(uv / 5.0) - 0.5;
     float dots = smoothstep(0.34, 0.14, length(dg));
     float shade = 0.35 + 0.65 * n.z;
-    col = float3(0.010, 0.035, 0.09) * shade;
-    col += CYAN * float(t4.r) * (0.25 + dots * 0.75) * shade;
+    col = float3(0.030, 0.024, 0.017) * shade;
+    col += PALE * float(t4.r) * (0.18 + dots * 0.55) * shade;
     col += GOLD * float(t4.g) * (0.7 + 0.3 * dots) * (1.05 + 0.25 * sin(time * 2.0)) * (0.8 + 0.4 * energy);
     float gx = abs(fract(lon / 0.5235988) - 0.5);
     float gy = abs(fract(lat / 0.5235988 + 0.5) - 0.5);
-    col += CYAN * max(smoothstep(0.47, 0.5, gx), smoothstep(0.47, 0.5, gy)) * 0.22 * shade;
+    col += PALE * max(smoothstep(0.47, 0.5, gx), smoothstep(0.47, 0.5, gy)) * 0.10 * shade;
     float fres = pow(1.0 - n.z, 3.0);
-    col += CYAN * fres * 0.9;
+    col += PALE * fres * 0.55;
     a = 0.88 + 0.12 * fres;
   }
-  float halo = exp(-pow((r - R) * 0.12, 2.0)) * 0.6 + exp(-max(r - R, 0.0) * 0.05) * 0.14 * step(R, r);
-  col += CYAN * halo;
+  float halo = exp(-pow((r - R) * 0.14, 2.0)) * 0.32 + exp(-max(r - R, 0.0) * 0.06) * 0.07 * step(R, r);
+  col += PALE * halo;
   a = max(a, halo);
   // The orbit: a tilted ring whose far half passes behind the globe, a light running on it.
   float2 e = float2(p.x, (p.y - p.x * 0.10 - 4.0) / 0.27);
@@ -299,7 +297,7 @@ half4 main(float2 p) {
   float ring = exp(-pow((er - R * 1.30) * 0.30, 2.0)) * far;
   float run = fract(atan(e.y, e.x) / 6.2831853 - time * 0.07);
   float runner = exp(-run * 18.0) * ring;
-  col += GOLD * (ring * 0.75 + runner * 1.5);
+  col += GOLD * (ring * 0.5 + runner * 0.9);
   a = max(a, clamp(ring * 0.8 + runner, 0.0, 1.0));
   return half4(half3(min(col, float3(1.0))), a);
 }`;
@@ -329,8 +327,9 @@ half4 main(float2 p) {
   float a = ca * built;
   col = col * built + rimColor * scan * lines * ca * 1.5 * step(materialize, 0.999);
   if (mirror > 0.5) {
-    float fade = smoothstep(0.55, 1.0, y) * 0.22;
-    col *= fade * 0.7;
+    // Her reflection in the polished floor (AX-D072): clearer than before, fading with distance.
+    float fade = smoothstep(0.5, 1.0, y) * 0.32;
+    col *= fade * 0.85;
     a *= fade;
   }
   return half4(half3(min(col, float3(1.0))), clamp(a, 0.0, 1.0));

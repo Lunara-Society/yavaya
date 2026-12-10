@@ -49,7 +49,8 @@ const SETS_DPR = Platform.OS === 'web';
 const MS_PER_S = 1000;
 /** The studio's dark air: worlds from this depth on fade into it (room units). */
 // eslint-disable-next-line ts-patterns/no-magic-numbers -- a colour and two depths in room units
-const FOG = { color: '#07060a', near: 6.2, far: 12 } as const;
+// Closer and thicker than 0.10.6 (AX-D072): the worlds behind her sink into the dark.
+const FOG = { color: '#07060a', near: 5.7, far: 10.8 } as const;
 // eslint-disable-next-line ts-patterns/no-magic-numbers -- camera clip planes, in room units
 const CAMERA = { fov: ROOM.fov, near: 0.05, far: 80, position: [0, 0, 0] as [number, number, number] };
 

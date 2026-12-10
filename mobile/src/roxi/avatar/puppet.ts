@@ -23,6 +23,7 @@ uniform float uTime;
 uniform float uMaterialize;
 uniform float uAlpha;
 uniform vec2 uTexel;
+uniform vec3 uGrade;
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
@@ -36,7 +37,10 @@ void main() {
   float n = hash(floor(vUv * vec2(80.0, 250.0)));
   float rise = uMaterialize * 1.25 - (1.0 - vUv.y) * 0.25;
   if (n > rise) discard;
-  vec3 col = c.rgb + uRim * edge * (0.22 + 0.1 * sin(uTime * 1.3));
+  // Lit by the room (AX-D072): a light grade toward the key light's colour, and her boots a little
+  // darker where they meet the floor. Her pixels are only lit, never redrawn.
+  vec3 lit = mix(c.rgb, c.rgb * uGrade, 0.2) * mix(0.8, 1.0, smoothstep(0.0, 0.07, vUv.y));
+  vec3 col = lit + uRim * edge * (0.22 + 0.1 * sin(uTime * 1.3));
   gl_FragColor = vec4(col, uAlpha);
 }`;
 
@@ -69,6 +73,7 @@ export function makePuppetAvatar(texture: THREE.Texture, rim: string, manifest: 
     uniforms: {
       uMap: { value: texture }, uRim: { value: new THREE.Color(rim) }, uTime: { value: 0 },
       uMaterialize: { value: 0 }, uAlpha: { value: 1 }, uTexel: { value: new THREE.Vector2(1 / PHOTO.w, 1 / PHOTO.h) },
+      uGrade: { value: new THREE.Color(1, 1, 1) },
     },
     vertexShader: ROXI_VERT, fragmentShader: ROXI_FRAG, transparent: true,
   });

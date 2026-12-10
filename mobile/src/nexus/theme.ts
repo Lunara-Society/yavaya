@@ -11,8 +11,12 @@ export const NX = {
   logoWord: 138,
   bottomBar: 66,
   bottomGap: 8,
-  tabs: 44,
-  tabsGap: 10,
+  /** Room kept between the stage's floor and the bottom bar, where the mode tabs once stood (AX-D072). */
+  stageFoot: 54,
+  /** The slim Nexus · Atlas · Directo switch under the YAVAYA wordmark (AX-D072). */
+  modeSwitch: 26,
+  modeSwitchTop: 86,
+  modeSwitchW: 196,
   /** Where the stage's usable space starts under the top bar and logo. */
   stageTop: 84,
   /** A portal's touch box and the label under its centre. */

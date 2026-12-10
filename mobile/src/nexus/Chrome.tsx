@@ -160,11 +160,14 @@ const MODES: readonly { mode: Mode; icon: IconName; label: string; hint: string 
   { mode: 'directo', icon: 'grid', label: 'Directo', hint: 'Todos los distritos en una cuadrícula fija' },
 ];
 
-/** Nexus, Atlas and Directo: three states of the same room. */
-export function ModeTabs({ bottom, mode, onMode }: { bottom: number; mode: Mode; onMode: (m: Mode) => void }) {
+/**
+ * Nexus, Atlas and Directo: three states of the same room, as one slim switch
+ * under the wordmark, so the bottom keeps one bar (AX-D072).
+ */
+export function ModeSwitch({ top, mode, onMode }: { top: number; mode: Mode; onMode: (m: Mode) => void }) {
   return (
-    <View pointerEvents="box-none" style={[styles.tabsWrap, { bottom }]}>
-      <View style={styles.tabs} accessibilityRole="tablist">
+    <View pointerEvents="box-none" style={[styles.switchWrap, { top }]}>
+      <View style={styles.switch} accessibilityRole="tablist">
         {MODES.map((m) => {
           const on = m.mode === mode;
           return (
@@ -174,14 +177,14 @@ export function ModeTabs({ bottom, mode, onMode }: { bottom: number; mode: Mode;
               accessibilityState={{ selected: on }}
               accessibilityLabel={m.label}
               accessibilityHint={m.hint}
+              hitSlop={SWITCH_SLOP}
               onPress={() => {
                 cue('tap');
                 onMode(m.mode);
               }}
-              style={[styles.tab, on && styles.tabOn]}
+              style={[styles.switchItem, on && styles.switchOn]}
             >
-              <Icon name={m.icon} size={18} tint={on ? GOLD.light : INK.secondary} />
-              <Text style={[styles.tabLabel, { color: on ? '#FFF6E2' : INK.secondary }]}>{m.label}</Text>
+              <Text maxFontSizeMultiplier={1.2} style={[styles.switchLabel, { color: on ? GOLD.light : INK.secondary }]}>{m.label}</Text>
             </Pressable>
           );
         })}
@@ -189,6 +192,9 @@ export function ModeTabs({ bottom, mode, onMode }: { bottom: number; mode: Mode;
     </View>
   );
 }
+
+/** Each switch word is short, so its touch area grows past the slim pill to a full finger. */
+const SWITCH_SLOP = { top: 10, bottom: 10, left: 2, right: 2 } as const;
 
 /** The ATLAS tag under the globe, and in Atlas the way into the full map. */
 export function AtlasControls({ mode, globeX, globeY, bottom, goText, onAtlas, onMap }: { mode: Mode; globeX: number; globeY: number; bottom: number; goText: string | null; onAtlas: () => void; onMap: () => void }) {
@@ -233,14 +239,14 @@ const styles = StyleSheet.create({
   },
   chipDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: GOLD.light, boxShadow: '0 0 10px rgba(250,225,114,0.9)' },
   chipText: { fontFamily: 'Cinzel_700Bold', fontSize: 13, letterSpacing: 2, color: GOLD.ink },
-  tabsWrap: { position: 'absolute', left: NX.side + 18, right: NX.side + 18, alignItems: 'center' },
-  tabs: {
-    flexDirection: 'row', height: NX.tabs, borderRadius: 16, padding: 3, gap: 3, alignSelf: 'stretch',
-    backgroundColor: GLASS.fill, borderWidth: 1, borderColor: GLASS.edge,
+  switchWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  switch: {
+    flexDirection: 'row', width: NX.modeSwitchW, height: NX.modeSwitch, borderRadius: NX.modeSwitch / 2, padding: 2, gap: 2,
+    backgroundColor: 'rgba(8,6,4,0.55)', borderWidth: 1, borderColor: 'rgba(238,220,182,0.18)',
   },
-  tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 13, minHeight: 36 },
-  tabOn: { backgroundColor: 'rgba(240,146,12,0.16)', borderWidth: 1, borderColor: 'rgba(250,210,110,0.85)', boxShadow: '0 0 10px rgba(240,146,12,0.3)' },
-  tabLabel: { fontFamily: 'Geist_600SemiBold', fontSize: 14 },
+  switchItem: { flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: NX.modeSwitch / 2 - 2 },
+  switchOn: { backgroundColor: 'rgba(240,146,12,0.14)', borderWidth: 1, borderColor: 'rgba(250,210,110,0.6)' },
+  switchLabel: { fontFamily: 'Geist_600SemiBold', fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase' },
   atlasTag: {
     position: 'absolute', width: 96, height: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     borderRadius: 16, backgroundColor: 'rgba(6,5,3,0.75)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)',

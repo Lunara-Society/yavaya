@@ -20,9 +20,10 @@ export type Tier = 'high' | 'mid' | 'low';
 export type TierSpec = { dpr: number; motes: number };
 
 export const TIERS: Readonly<Record<Tier, TierSpec>> = {
-  high: { dpr: 2, motes: 1800 },
-  mid: { dpr: 1.5, motes: 900 },
-  low: { dpr: 1, motes: 300 },
+  // A third of the sparks of 0.10.0 (the calm pass, AX-D072): a few points of light, not a snowfall.
+  high: { dpr: 2, motes: 600 },
+  mid: { dpr: 1.5, motes: 360 },
+  low: { dpr: 1, motes: 140 },
 };
 
 const ORDER: readonly Tier[] = ['low', 'mid', 'high'];
