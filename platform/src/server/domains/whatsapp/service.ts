@@ -43,6 +43,35 @@ export function apiBase(): string {
 }
 
 /**
+ * A file someone sent, through the connection's media routes: its details
+ * (GET /<media id>), then the file from the address they give, both with
+ * Yavaya's own key. Anything not of the expected type (`image/`, `audio/`),
+ * or larger than allowed, is refused. Null on any failure: a file that cannot
+ * be fetched is left out, never guessed at.
+ */
+export async function downloadMedia(
+  mediaId: string,
+  expected: { type: string; fallbackMime: string; maxBytes: number },
+  fetcher: typeof fetch = fetch,
+): Promise<{ body: Buffer; mime: string } | null> {
+  const env = serverEnv();
+  if (!env.WHATSAPP_ACCESS_TOKEN) return null;
+  const auth = { authorization: `Bearer ${env.WHATSAPP_ACCESS_TOKEN}` };
+  const meta = await fetcher(`${apiBase()}/${encodeURIComponent(mediaId)}`, { headers: auth, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  if (!meta?.ok) return null;
+  const details = (await meta.json().catch(() => null)) as { url?: unknown; mime_type?: unknown; file_size?: unknown } | null;
+  const url = typeof details?.url === 'string' ? details.url : null;
+  const mime = typeof details?.mime_type === 'string' ? details.mime_type : expected.fallbackMime;
+  const size = typeof details?.file_size === 'number' ? details.file_size : 0;
+  if (!url || !url.startsWith('https://') || !mime.startsWith(expected.type) || size > expected.maxBytes) return null;
+  const file = await fetcher(url, { headers: auth, signal: AbortSignal.timeout(30_000) }).catch(() => null);
+  if (!file?.ok) return null;
+  const body = Buffer.from(await file.arrayBuffer().catch(() => new ArrayBuffer(0)));
+  if (body.length === 0 || body.length > expected.maxBytes) return null;
+  return { body, mime };
+}
+
+/**
  * Sends one text message and returns WhatsApp's id for it, or null when it was
  * not accepted. Nothing is stored here: callers store what was sent.
  */
@@ -159,7 +188,7 @@ export type ParsedMessage = {
   kind: string;
   text: string | null;
   sentAt: Date;
-  /** An image's media id and type (for a member's listing photos: whatsapp/listing.ts). */
+  /** An image's or voice note's media id and type (listing photos: whatsapp/listing.ts; voice notes: whatsapp/voice-in.ts). */
   media?: { id: string; mime: string };
 };
 export type ParsedStatus = { waMessageId: string; status: string };
@@ -201,9 +230,11 @@ function parseMessage(message: Raw, direction: 'in' | 'out'): ParsedMessage | nu
   if (!waMessageId || !waId || !Number.isFinite(seconds)) return null;
   const type = str(message.type, 32) ?? 'other';
   const kind = KINDS.has(type) ? type : 'other';
-  const image = kind === 'image' ? obj(message.image) : null;
-  const mediaId = image ? str(image.id, 200) : null;
-  const mime = image ? (str(image.mime_type, 64) ?? 'image/jpeg') : null;
+  // Images become listing photos (whatsapp/listing.ts); voice notes are heard by
+  // Roxi (whatsapp/voice-in.ts). Other media keeps no id: nothing reads it.
+  const file = kind === 'image' || kind === 'audio' ? obj(message[kind]) : null;
+  const mediaId = file ? str(file.id, 200) : null;
+  const mime = file ? (str(file.mime_type, 64) ?? (kind === 'image' ? 'image/jpeg' : 'audio/ogg')) : null;
   return {
     waMessageId,
     waId,

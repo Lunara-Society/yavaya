@@ -709,6 +709,18 @@ export const WHATSAPP_RULES = {
   voiceNotePauseSeconds: 0.6,
   voiceNoteEstimateTolerance: 0.25,
   voiceNoteMeasuredTolerance: 0.4,
+  /**
+   * Voice notes people send, which Roxi hears (whatsapp/voice-in.ts; owner's
+   * request, 10 December 2026). Yavaya's own defaults, not rules from a
+   * specification, to keep the ElevenLabs bill bounded:
+   * - a note larger than this is not transcribed (WhatsApp voice notes are
+   *   Opus at about 2 to 3 KB a second, so this is roughly ten minutes);
+   * - at most this many notes are transcribed for one answer, the newest;
+   * - the ElevenLabs speech-to-text model that turns them into words.
+   */
+  heardNoteMaxBytes: 2_000_000,
+  heardNotesPerAnswer: 3,
+  transcribeModel: 'scribe_v2',
 } as const;
 
 /**

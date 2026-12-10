@@ -1708,7 +1708,26 @@ The 12 hours, the few seconds' wait, 20 messages of context and 6 per hour are
 Yavaya's own defaults chosen when building it (`WHATSAPP_RULES`), not
 specified rules: retune them there if they feel wrong in practice.
 
-Photos and voice notes are not opened: Roxi is told only that one was sent.
+Photos are opened only for selling from WhatsApp (below); other files are not
+opened, and Roxi is told only that one was sent.
+
+**Voice notes (built 10 December 2026, owner's request).** When Roxi answers,
+the voice notes among the messages she is answering are fetched through the
+same WhatsApp connection and sent to ElevenLabs speech-to-text
+(`src/server/domains/whatsapp/voice-in.ts`, model `scribe_v2`) with the same
+`ELEVENLABS_API_KEY`; nothing new to set. She gets the words marked
+`[voice message, transcribed]` and answers them in writing. The words are
+sealed onto the message, like a text, so the inbox shows them and later
+answers read them without paying again; the audio itself is never stored. A
+note that cannot be heard (too large, ElevenLabs refuses, nothing said) reaches
+her as one she could not hear, with the instruction to ask the person to write
+it or send it again, in the message itself, so the agent's instructions did not
+change. While Roxi is off nothing is fetched or transcribed. It uses the
+owner's ElevenLabs plan (speech-to-text is billed by audio length). Yavaya's
+own defaults, not specified rules (`WHATSAPP_RULES`): a note over 2 MB (about
+ten minutes of WhatsApp voice) is not transcribed, and at most 3 notes, the
+newest, are transcribed for one answer. The log line `whatsapp.voice_in
+status=` gives the status of a refused transcription, never its words.
 
 **Looking things up (built 11 November 2026).** When the WhatsApp agent has a
 client tool named `search_yavaya_public` (parameters `scope`, `query`, `category`,

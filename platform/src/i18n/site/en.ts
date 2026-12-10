@@ -1020,7 +1020,7 @@ export const siteEn: SiteContent = {
           title: 'If you write to Yavaya on WhatsApp',
           text: 'Messages you send to Yavaya\'s WhatsApp number (+505 5836 5522) reach a private team inbox inside Yavaya, as well as the phone.',
           list: [
-            'We keep your number, your WhatsApp profile name and your text messages, with the team\'s replies. The name and the texts are stored **encrypted**. Photos, voice notes and documents are not downloaded: only the fact that you sent one is noted.',
+            'We keep your number, your WhatsApp profile name and your text messages, with the team\'s replies. The name and the texts are stored **encrypted**. When Roxi answers, **voice notes** are downloaded so she can understand them: they go through **ElevenLabs**, which turns them into text; the audio is not kept by Yavaya and the text is stored encrypted, like a written message. Photos are downloaded only if your number is tied to your account and Roxi drafts a Mercadito listing from them. Other files are not downloaded: only the fact that you sent one is noted.',
             'Only Yavaya staff allowed to handle WhatsApp see them. They are not linked to your Yavaya account, if you have one.',
             'You may be answered by **Roxi**, Yavaya\'s AI assistant: she says so, talks only about Yavaya and only answers what you write, within the following 24 hours. The team reads the conversations and can reply at any time; if you ask for a person, Roxi passes the conversation to the team. Yavaya sends no bulk or advertising WhatsApp messages.',
             'For Roxi to answer, the messages in that conversation and your profile name go through **ElevenLabs** and its language model, as in conversations with Roxi on the site, and the text is kept there for 30 days.',
@@ -1051,7 +1051,7 @@ export const siteEn: SiteContent = {
             '**Resend** sends verification emails: it receives your email address and the message content.',
             '**WhatsApp** (by Meta) and **Dualhook**, which connects Yavaya\'s number, carry the messages you send to that number to the team inbox.',
             '**Sentry** (United States) receives the platform\'s technical errors, so the team knows what failed and where: the kind of error, the page and the type of browser. It does not receive your name, your email, your YAY ID, your IP address, your cookies or what you type, and nothing from Espacio Violeta.',
-            '**ElevenLabs**, and the **OpenAI** and **Google** language models it uses, handle conversations with Roxi, on the site and on WhatsApp: they receive what is said in them (see «If you talk to Roxi» and «If you write to Yavaya on WhatsApp»).',
+            '**ElevenLabs**, and the **OpenAI** and **Google** language models it uses, handle conversations with Roxi, on the site and on WhatsApp: they receive what is said in them, and the voice notes you send to Yavaya\'s WhatsApp when Roxi answers (see «If you talk to Roxi» and «If you write to Yavaya on WhatsApp»).',
           ],
         },
         {

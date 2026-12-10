@@ -12,7 +12,7 @@ import { placeById, searchPlaces } from '@/server/domains/geography/places';
 import { createListingDraft, LISTING_DRAFT_FORM, ROXI_DRAFT_PURPOSE, roxiReviewOn } from '@/server/domains/roxi/drafts';
 import { formatPrice } from '@/ui/mercadito/format';
 import { matchPlace, MAX_PLACE_OPTIONS } from '@/ui/roxi/places';
-import { apiBase, sendSystemText } from './service';
+import { downloadMedia, sendSystemText } from './service';
 
 /**
  * Selling from WhatsApp: the flagship's second slice (docs/roxi/FLAGSHIP.md).
@@ -58,6 +58,8 @@ export async function waitingPhotos(executor: Executor, waId: string, now = new 
       and(
         eq(whatsappMessages.waId, waId),
         eq(whatsappMessages.direction, 'in'),
+        // Voice notes keep a media id too (whatsapp/voice-in.ts); only images are photos.
+        eq(whatsappMessages.kind, 'image'),
         isNotNull(whatsappMessages.mediaId),
         isNull(whatsappMessages.mediaUsedAt),
         gte(whatsappMessages.sentAt, new Date(now.getTime() - WHATSAPP_RULES.replyWindowHours * 3_600_000)),
@@ -68,29 +70,10 @@ export async function waitingPhotos(executor: Executor, waId: string, now = new 
   return rows.reverse().map((row) => ({ messageId: row.id, mediaId: row.mediaId!, mime: row.mime ?? 'image/jpeg' }));
 }
 
-/**
- * One photo's bytes, through the connection's media routes: its details
- * (GET /<media id>), then the file from the address they give, both with
- * Yavaya's own key. Anything that is not an image, or larger than a listing
- * photo may be, is refused. Null on any failure: a photo that cannot be
- * fetched is left out, never guessed at.
- */
+/** One photo's bytes (`downloadMedia`): only an image, at most as large as a listing photo may be. */
 export async function downloadPhoto(photo: WaitingPhoto, fetcher: typeof fetch = fetch): Promise<DownloadedPhoto | null> {
-  const env = serverEnv();
-  if (!env.WHATSAPP_ACCESS_TOKEN) return null;
-  const auth = { authorization: `Bearer ${env.WHATSAPP_ACCESS_TOKEN}` };
-  const meta = await fetcher(`${apiBase()}/${encodeURIComponent(photo.mediaId)}`, { headers: auth, signal: AbortSignal.timeout(15_000) }).catch(() => null);
-  if (!meta?.ok) return null;
-  const details = (await meta.json().catch(() => null)) as { url?: unknown; mime_type?: unknown; file_size?: unknown } | null;
-  const url = typeof details?.url === 'string' ? details.url : null;
-  const mime = typeof details?.mime_type === 'string' ? details.mime_type : photo.mime;
-  const size = typeof details?.file_size === 'number' ? details.file_size : 0;
-  if (!url || !/^https:\/\//.test(url) || !mime.startsWith('image/') || size > MEDIA_RULES.maxUploadBytes) return null;
-  const file = await fetcher(url, { headers: auth, signal: AbortSignal.timeout(30_000) }).catch(() => null);
-  if (!file?.ok) return null;
-  const body = Buffer.from(await file.arrayBuffer().catch(() => new ArrayBuffer(0)));
-  if (body.length === 0 || body.length > MEDIA_RULES.maxUploadBytes) return null;
-  return { messageId: photo.messageId, body, mime };
+  const file = await downloadMedia(photo.mediaId, { type: 'image/', fallbackMime: photo.mime, maxBytes: MEDIA_RULES.maxUploadBytes }, fetcher);
+  return file ? { messageId: photo.messageId, ...file } : null;
 }
 
 export async function downloadPhotos(photos: WaitingPhoto[], fetcher: typeof fetch = fetch): Promise<DownloadedPhoto[]> {

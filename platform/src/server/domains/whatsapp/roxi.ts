@@ -17,6 +17,7 @@ import { whatsappLookup, type Lookup } from './lookup';
 import { isOwner, recipientForOwner, saveContactForOwner, sendVoiceForOwner } from './owner';
 import { countryOfNumber, speechNotes, type NumberCountry } from './region';
 import { downloadPhotos, draftListingFromWhatsapp, waitingPhotos, whatsappSeller, type DownloadedPhoto } from './listing';
+import { hearVoiceNote } from './voice-in';
 import { countRoxiHelp } from '@/server/domains/roxi/help-stats';
 import sharp from 'sharp';
 
@@ -267,9 +268,51 @@ export const askRoxiOverWebSocket: AskRoxi = async (input) => {
 
 /** How a message reads in Roxi's context: its words, or what kind of thing it was. */
 function line(direction: string, kind: string, text: string | null): string {
-  const who = direction === 'in' ? 'Cliente' : 'Yavaya';
+  if (direction === 'out') return `Yavaya: ${text ?? (kind === 'audio' ? '[sent a voice message]' : said(kind, null))}`;
+  // An older note she could not hear is only noted: asking about it again is for the newest messages.
+  return `Cliente: ${kind === 'audio' && !text ? '[sent a voice message you could not hear]' : said(kind, text)}`;
+}
+
+/**
+ * One message from the person, for Roxi. A voice note's words are its
+ * transcript (whatsapp/voice-in.ts), marked so she knows it was spoken. One
+ * that could not be heard says so and what to do, in the message itself (as
+ * the photo notice does), so the agent's instructions need no change for it
+ * and she asks rather than guesses.
+ */
+function said(kind: string, text: string | null): string {
+  if (kind === 'audio') return text ? `[voice message, transcribed] ${text}` : '[sent a voice message you could not hear; ask them to write it or send it again]';
+  if (text) return text;
   const what = kind === 'other' ? 'a message WhatsApp could not show' : kind === 'image' ? 'a photo' : `a ${kind}`;
-  return `${who}: ${text ?? `[sent ${what}]`}`;
+  return `[sent ${what}]`;
+}
+
+type MessageRow = typeof whatsappMessages.$inferSelect;
+
+/**
+ * Hears the voice notes among the messages she is about to answer: each is
+ * transcribed once (the answer was claimed above, so a second call for the same
+ * messages stops before this), and its words are sealed onto its row, so the
+ * inbox and later answers read them without paying to hear it again. Only the
+ * newest few are heard (`heardNotesPerAnswer`); the rest read as not heard.
+ */
+async function hearVoiceNotes(executor: Executor, rows: MessageRow[], fetcher?: typeof fetch): Promise<Map<string, string>> {
+  const heard = new Map<string, string>();
+  const notes = rows.filter((m) => m.direction === 'in' && m.kind === 'audio' && m.mediaId && !m.bodySealed).slice(-WHATSAPP_RULES.heardNotesPerAnswer);
+  const [current] = keys();
+  await Promise.all(
+    notes.map(async (note) => {
+      const words = await hearVoiceNote({ mediaId: note.mediaId!, mime: note.mediaMime ?? 'audio/ogg' }, fetcher);
+      if (!words) return;
+      heard.set(note.id, words);
+      if (!current) return;
+      await executor
+        .update(whatsappMessages)
+        .set({ bodySealed: seal(current, PURPOSE, words) })
+        .where(and(eq(whatsappMessages.id, note.id), isNull(whatsappMessages.bodySealed)));
+    }),
+  );
+  return heard;
 }
 
 /**
@@ -357,9 +400,10 @@ export async function answerWithRoxi(executor: Executor, waId: string, deps: Dep
   // The person's messages since the last answer are what she answers; the rest is context.
   let split = rows.length;
   while (split > 0 && rows[split - 1]!.direction === 'in') split -= 1;
+  if (split === rows.length) return 'already_answered';
   const context = rows.slice(0, split).map((m) => line(m.direction, m.kind, open(m.bodySealed)));
-  const latest = rows.slice(split).map((m) => open(m.bodySealed) ?? line('in', m.kind, null).slice('Cliente: '.length));
-  if (latest.length === 0) return 'already_answered';
+  const heard = await hearVoiceNotes(executor, rows.slice(split), deps.fetcher);
+  const latest = rows.slice(split).map((m) => said(m.kind, heard.get(m.id) ?? open(m.bodySealed)));
 
   // Selling from WhatsApp: a number tied to an account with the flagship, and the photos waiting for a draft.
   const seller = await whatsappSeller(executor, contact);

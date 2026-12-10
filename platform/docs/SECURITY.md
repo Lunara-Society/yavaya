@@ -596,7 +596,12 @@ compared in constant time and a wrong one answers the same 404 as a missing
 route; the Meta signature is also checked when `WHATSAPP_APP_SECRET` is set
 (through Dualhook it may not be ours to hold). Bodies are capped at 512 KB and
 read strictly: anything malformed is skipped, unknown message types are kept
-only as "unsupported", and media are never fetched. Names and texts are sealed
+only as "unsupported". Media are fetched only by the server, through the
+connection's own media routes (`downloadMedia`): a member's listing photos and
+the voice notes Roxi answers, each refused unless of the expected type and
+under its size cap, and only for a media id of plain characters, so a delivery
+cannot steer the request elsewhere. A voice note's audio is never stored; its
+transcript is sealed like a text. Names and texts are sealed
 with `WHATSAPP_KEY` (rotatable; `reseal.ts` covers both tables). Every read and
 write of the inbox goes through `requirePermission(…, 'whatsapp.inbox')` in
 the service, not only the page. Replies are audited without their content. The
@@ -606,7 +611,7 @@ payment notifications.
 Roxi's WhatsApp answers run on the server only, after the delivery has been
 acknowledged. The ElevenLabs agent requires signed conversations (only the
 server, holding `ELEVENLABS_API_KEY`, can start one). Everything a person
-writes reaches her as the user's message, never as instructions, and her own
+writes, or says in a voice note, reaches her as the user's message, never as instructions, and her own
 instructions keep her to Yavaya topics, forbid asking for secrets, and send
 anything sensitive to the team. Replies go only to Meta's Graph API or
 Dualhook's Runtime API: `WHATSAPP_API_BASE` accepts no other host. An hourly
