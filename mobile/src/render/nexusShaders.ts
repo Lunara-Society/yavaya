@@ -383,13 +383,12 @@ half4 main(float2 p) {
   float edge = clamp(ca * 2.0 - aL - aR, 0.0, 1.0);
   float3 col = float3(c.rgb) + rimColor * edge * rim * 0.9 * ca;
   float y = p.y / size.y;
-  // Her entrance: lines of light build her from the head down.
-  float m = materialize * 1.12;
-  float built = smoothstep(m, m - 0.05, y);
-  float scan = exp(-pow((y - m + 0.025) * 60.0, 2.0));
-  float lines = 0.6 + 0.4 * sin(p.y * 1.4 + time * 6.0);
+  // Her entrance (AX-D080): she comes into view from the head down through a soft edge, the
+  // same in 2D and 3D. No line of light: on the phone it took the world's colour and read as neon.
+  float m = materialize * 1.14;
+  float built = smoothstep(m, m - 0.14, y);
   float a = ca * built;
-  col = col * built + rimColor * scan * lines * ca * 1.5 * step(materialize, 0.999);
+  col = col * built;
   if (mirror > 0.5) {
     // Her reflection in the polished floor (AX-D072): clearer than before, fading with distance.
     float fade = smoothstep(0.5, 1.0, y) * 0.32;

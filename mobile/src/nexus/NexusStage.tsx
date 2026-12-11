@@ -15,7 +15,7 @@ import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, comeBack, frontNow, frontOf, m
 import { PORTALS, type Portal } from './portals';
 import { GLOBE_MAP, PORTAL_ART, ROXI_ART, STUDIO_ART, STUDIO_SOFT } from './art';
 import { introFrame } from './intro';
-import { introClock } from './introClock';
+import { introClock, markStageSettled } from './introClock';
 import { GOLD, LABEL_SHADOW, NX } from './theme';
 import type { WorldApi } from './NexusWorld';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './world/snap';
@@ -292,7 +292,12 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const glDrawn = useCallback(() => {
     live.current = false;
     void settled(true);
+    markStageSettled();
   }, []);
+  // A run that stays in 2D is settled too: the film need not wait for a room that will not come.
+  useEffect(() => {
+    if (gl === 'failed' || gl === 'paused') markStageSettled();
+  }, [gl]);
   const glProven = useCallback(() => {
     if (proven) return;
     setProven(true);

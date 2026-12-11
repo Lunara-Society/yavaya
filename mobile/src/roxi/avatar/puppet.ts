@@ -25,7 +25,6 @@ uniform float uAlpha;
 uniform vec2 uTexel;
 uniform vec3 uGrade;
 varying vec2 vUv;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
   vec4 c = texture2D(uMap, vUv);
   if (c.a < 0.4) discard;
@@ -34,9 +33,12 @@ void main() {
   edge += 1.0 - texture2D(uMap, vUv - vec2(uTexel.x * 3.0, 0.0)).a;
   edge += 1.0 - texture2D(uMap, vUv + vec2(0.0, uTexel.y * 3.0)).a;
   edge = clamp(edge, 0.0, 1.0);
-  float n = hash(floor(vUv * vec2(80.0, 250.0)));
-  float rise = uMaterialize * 1.25 - (1.0 - vUv.y) * 0.25;
-  if (n > rise) discard;
+  // Her entrance (AX-D080): from the head down through a soft edge, exactly as the 2D stage draws
+  // it. The old block dissolve covered her face in squares on the phone (identity lock).
+  float fromTop = 1.0 - vUv.y;
+  float m = uMaterialize * 1.14;
+  float built = smoothstep(m, m - 0.14, fromTop);
+  if (built < 0.01) discard;
   // Lit by the room (AX-D072): a light grade toward the key light's colour, and her boots a little
   // darker where they meet the floor. Her pixels are only lit, never redrawn.
   vec3 lit = mix(c.rgb, c.rgb * uGrade, 0.2) * mix(0.8, 1.0, smoothstep(0.0, 0.07, vUv.y));
@@ -44,7 +46,7 @@ void main() {
   lit *= mix(vec3(1.0), vec3(1.1, 1.05, 0.96), smoothstep(0.6, 0.95, vUv.y));
   // Her rim is steady light, no pulse (the design standard bans constant pulsing).
   vec3 col = lit + uRim * edge * 0.3;
-  gl_FragColor = vec4(col, uAlpha);
+  gl_FragColor = vec4(col, uAlpha * built);
 }`;
 
 /** Below this opacity she is not drawn at all. */

@@ -29,10 +29,43 @@ export function onIntro(l: Listener): () => void {
 }
 
 /**
- * A guard: if nothing has decided within a few seconds (the overlay failed to start), the
- * home is let go rather than left black.
+ * Whether the home's stage has settled: the 3D room drew its first real frame, or the run
+ * stays in 2D. The film waits for it (AX-D080), because a room that arrives mid-film swaps
+ * Roxi's body from the 2D picture to the 3D one while she is still forming.
  */
-const WAIT_AT_MOST_MS = 4000;
+let stageSettled = false;
+const stageWaiters = new Set<() => void>();
+
+/** The stage calls this once it is settled; repeated calls change nothing. */
+export function markStageSettled(): void {
+  if (stageSettled) return;
+  stageSettled = true;
+  stageWaiters.forEach((w) => w());
+  stageWaiters.clear();
+}
+
+/** Resolves when the stage has settled, or after `limitMs`, so a slow room never holds the film for long. */
+export function whenStageSettled(limitMs: number): Promise<void> {
+  return new Promise((resolve) => {
+    if (stageSettled) {
+      resolve();
+      return;
+    }
+    const done = (): void => {
+      clearTimeout(timer);
+      stageWaiters.delete(done);
+      resolve();
+    };
+    const timer = setTimeout(done, limitMs);
+    stageWaiters.add(done);
+  });
+}
+
+/**
+ * A guard: if nothing has decided within a few seconds (the overlay failed to start), the
+ * home is let go rather than left black. It sits past the overlay's own longest wait.
+ */
+const WAIT_AT_MOST_MS = 6000;
 setTimeout(() => {
   if (introClock.value.kind === INTRO_WAIT) introClock.value = { kind: INTRO_NONE, s: 0, skip: 0 };
 }, WAIT_AT_MOST_MS);

@@ -212,6 +212,13 @@ The owner asked for all six cinematic ideas and a whole new intro (AX-D079).
 
 Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `8442ec8d-9389-4080-ae8d-1347b0d8ab31`.
 
+## 0.13.1: the intro, as the phone showed it
+
+The owner sent a recording of the intro from the phone (AX-D080). It showed three faults the browser had not:
+- **Roxi formed twice.** First with a green line of light, then with her face broken into squares, because the 3D room arrived in the middle of the film. The film now waits until the room is ready, and Roxi comes in one way only: a soft fade from her head down.
+- **Two Guardians.** The phone's launch badge was still fading in the middle while the film's Guardian already flew up. The Guardian now holds still a moment first, at the same size the phone draws it.
+- **"Saltar" over the bell.** It now leaves as the header comes in.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
