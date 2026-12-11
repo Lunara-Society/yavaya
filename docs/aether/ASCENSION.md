@@ -232,6 +232,8 @@ Published over the air for runtime `6de36af0…` (fingerprint matched) as update
 - **Roxi:** the thin green line around her is gone, everywhere (AX-D082).
 - **The window at night:** Fuego's crater glows faintly orange and lights the smoke above it, as the real volcano does after dark. By day it is gone.
 
+Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `967c19d8-ec00-4494-9208-ec08aa5d442c`.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
