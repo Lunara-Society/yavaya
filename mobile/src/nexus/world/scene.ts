@@ -15,11 +15,11 @@ import * as THREE from 'three';
 import { STAGES, advance, begin, choreo, cueOf, interrupt, progressOf, PHOTO_ROXI, type Phase } from '../choreo';
 import { body3, drive, type Body3, type V3 } from '../motion';
 import { PLATE, ZONE } from '../gravity';
-import { CASE, ageTouch, live, makeVitrine, poke, setStates, touch, type Vitrine } from './vitrine';
+import { CASE, ageTouch, live, makeVitrine, poke, setStates, touch, type Vitrine, GLASS_SKY } from './vitrine';
 import { detailOf, examineOf, newsLight } from './living';
 import { TIERS, type TierSpec } from './governor';
 import { GLOW } from './kit';
-import { dayLight, hourNow } from './daylight';
+import { dayLight, skyAt, skyHourNow } from './daylight';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 import { CALM_MIND } from '../roxiPuppet';
 import { makePuppetAvatar, type PuppetAvatar } from '../../roxi/avatar/puppet';
@@ -32,7 +32,7 @@ export const ROOM = {
   depthSpan: 0.3,
   /** Every case leans its top toward the member so the world inside is seen from above. */
   lean: 0.38,
-  tilt: { x: 0.18, y: 0.12 },
+  tilt: { x: 0.28, y: 0.12 },
   neighbourRadius: 2.2,
   neighbourPush: 0.55,
 } as const;
@@ -115,7 +115,7 @@ export function makeRoom(built: Built, camera: THREE.PerspectiveCamera, onPhase:
   return {
     built, camera, w: 1, h: 1, c: choreo(), body: null, baseScale: 1,
     recoil: built.vitrines.map(() => ({ off: new THREE.Vector3(), vel: new THREE.Vector3(), delay: -1, impulse: new THREE.Vector3() })),
-    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0, tier: TIERS.mid, dpr: TIERS.mid.dpr, dayAt: -1e9, clock: hourNow, lastActivity: null, flashAt: -100, flashPortal: -1, insideK: 0, insidePortal: -1,
+    lastT: 0, still: false, onPhase, focusIdx: -1, focusAt: 0, tier: TIERS.mid, dpr: TIERS.mid.dpr, dayAt: -1e9, clock: skyHourNow, lastActivity: null, flashAt: -100, flashPortal: -1, insideK: 0, insidePortal: -1,
   };
 }
 
@@ -155,12 +155,19 @@ function anchors(r: Room, snap: Snap): { palm: V3; otherHand: V3; eyes: V3; fron
 export function frame(r: Room, snap: Snap, dt: number): void {
   const { vitrines, roxi } = r.built;
   const t = snap.t;
-  // The camera leans with the phone (chapter 09: depth through movement), and pushes gently toward a
-  // world while it reconstructs (Ascension 02: cinematic transitions).
+  // The camera drifts a little sideways with the ring (AX-D083; the phone's own tilt is off), always
+  // looking at her, so the wall, Roxi and the worlds slide at different speeds: depth from movement.
   r.camera.position.set(snap.tilt.x * ROOM.tilt.x, -snap.tilt.y * ROOM.tilt.y, 0);
   const pushing = r.c.phase === 'reconstruct' ? progressOf(r.c, t, PHOTO_ROXI) : 0;
   const push = pushing * pushing * (3 - 2 * pushing);
-  if (push > 0) r.camera.position.lerp(vitrines[r.c.portal].root.position, CAMERA_PUSH * push);
+  // Flying into the world (AX-D083): as it opens, the camera goes through the glass, down to the
+  // miniature's own height, and the page arrives from inside it.
+  if (push > 0) {
+    const v = vitrines[r.c.portal];
+    flyTarget.copy(v.root.position);
+    flyTarget.y += v.root.scale.x * (CASE.plinth + CASE.h * FLY.aim);
+    r.camera.position.lerp(flyTarget, FLY.reach * push);
+  }
   // Look inside (AX-D069): the camera glides in front of the chosen world, a little above it, and
   // looks down into it; it glides back when the member taps outside.
   const wantIn = snap.inside !== undefined && snap.inside >= 0 && r.c.phase === 'idle' && vitrines[snap.inside]?.root.visible ? 1 : 0;
@@ -177,6 +184,7 @@ export function frame(r: Room, snap: Snap, dt: number): void {
     r.camera.position.lerp(insideEye, k);
     lookAt.lerp(insideCenter, k);
   }
+  if (push > 0) lookAt.lerp(flyTarget, push);
   r.camera.lookAt(lookAt);
   const fov = ROOM.fov - CAMERA_ZOOM_DEG * push;
   if (Math.abs(r.camera.fov - fov) > 1e-3) {
@@ -268,8 +276,10 @@ export function frame(r: Room, snap: Snap, dt: number): void {
 }
 
 /** The camera's push toward a reconstructing world (share of the way) and its narrowing (degrees). */
-const CAMERA_PUSH = 0.14;
-const CAMERA_ZOOM_DEG = 3.5;
+/** The fly into an opening world: how much of the way to the miniature the camera goes, and where it aims (share of the glass height). */
+const FLY = { reach: 0.92, aim: 0.3 } as const;
+const flyTarget = new THREE.Vector3();
+const CAMERA_ZOOM_DEG = 8;
 /** How quickly the key light takes the focused civilization's colour, and how much of it. */
 const KEY_EASE = 2.5;
 const KEY_TINT = 0.32;
@@ -307,6 +317,10 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
     key.intensity = KEY_INTENSITY * day.keyMul;
     r.built.sky.intensity = SKY_INTENSITY * day.skyMul;
     GLOW.color.setScalar(day.glow);
+    // The glass reflects the window's sky of the hour (AX-D083).
+    const sky = skyAt(r.clock());
+    GLASS_SKY.uSkyTop.value.setRGB(...sky.top);
+    GLASS_SKY.uSkyLow.value.setRGB(...sky.low);
   }
   // The key light takes a little of the focused civilization's colour.
   const focus = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;

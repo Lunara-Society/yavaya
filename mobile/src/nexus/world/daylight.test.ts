@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- test fixtures: hours of the day */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY, dayLight, hourNow, skyAt } from './daylight.ts';
+import { DAY, dayLight, hourNow, skyAt, skyHourNow, sunTimes } from './daylight.ts';
 
 test('night: windows and lamps glow brighter and the room is lower than at midday', () => {
   const night = dayLight(23);
@@ -50,4 +50,22 @@ test('AX-D078: the window sky follows the clock: blue at noon, warm at dusk, dar
     const step = Math.max(...a.top.map((c, i) => Math.abs(c - b.top[i])), ...a.low.map((c, i) => Math.abs(c - b.low[i])));
     assert.ok(step < 0.03, `jump of ${step} at minute ${m}`);
   });
+});
+
+test('the window follows the true sunrise and sunset over Antigua', () => {
+  // 11 Dec: sunrise about 6:15, sunset about 17:35 (Guatemala time, UTC-6).
+  const dec = sunTimes(new Date(Date.UTC(2026, 11, 11, 18, 0)));
+  assert.ok(dec.rise > 6.0 && dec.rise < 6.45, `December sunrise ${dec.rise}`);
+  assert.ok(dec.set > 17.35 && dec.set < 17.75, `December sunset ${dec.set}`);
+  // 21 Jun: sunrise about 5:35, sunset about 18:30.
+  const jun = sunTimes(new Date(Date.UTC(2026, 5, 21, 18, 0)));
+  assert.ok(jun.rise > 5.3 && jun.rise < 5.8, `June sunrise ${jun.rise}`);
+  assert.ok(jun.set > 18.2 && jun.set < 18.7, `June sunset ${jun.set}`);
+  // At the real sunrise the window shows the table's sunrise; noon stays near noon; the hour only moves forward.
+  const riseUtc = Date.UTC(2026, 11, 11, 0, 0) + (dec.rise + 6) * 3600e3;
+  assert.ok(Math.abs(skyHourNow(new Date(riseUtc)) - 6.3) < 0.02);
+  assert.ok(Math.abs(skyHourNow(new Date(Date.UTC(2026, 11, 11, 18, 0))) - 12.2) < 0.5);
+  const hours = Array.from({ length: 48 }, (_, k) => skyHourNow(new Date(Date.UTC(2026, 11, 11, 6, 0) + k * 1800e3)));
+  const steps = hours.slice(1).map((h, k) => (((h - hours[k]) % 24) + 24) % 24);
+  assert.ok(steps.every((d) => d > 0 && d < 1.5), 'the sky clock never runs backwards or jumps');
 });

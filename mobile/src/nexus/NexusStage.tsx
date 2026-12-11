@@ -1,7 +1,7 @@
 /* eslint-disable ts-patterns/no-param-reassign -- Reanimated's SharedValue.modify hands the one world object to a worklet that changes it in place: no copy, no garbage, sixty times a second */
-import { Canvas, ColorShader, Fill, Group, ImageShader, Rect, Shader, Vertices, useImage, type SkImage } from '@shopify/react-native-skia';
+import { Blur, Canvas, ColorShader, Fill, Group, ImageShader, Paint, Rect, Shader, Vertices, useImage, type SkImage } from '@shopify/react-native-skia';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { dayLight, hourNow, skyAt } from './world/daylight';
+import { dayLight, skyAt, skyHourNow, type Sky } from './world/daylight';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn, runOnJS, useAnimatedStyle, useDerivedValue, useFrameCallback, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -91,6 +91,8 @@ const ENTRY_RESUME = 1;
 /** The focus pull: how soft the room behind falls at most, and how fast it eases (per second). */
 const PULL_MAX = 0.8;
 const PULL_EASE = 2.2;
+/** The camera's drift with the ring (AX-D083): ring speed to drift, the most it swings, and how fast it follows. */
+const DRIFT = { gain: 0.9, max: 1, ease: 3 } as const;
 /** How long the closed 3D view rests before the one retry opens a fresh one (AX-D070). */
 const RETRY_AFTER_MS = 400;
 /** The longest step the stage takes in one frame (seconds). */
@@ -160,9 +162,9 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   /** The living studio's eased look (Omnis 04), and each name's eased visibility (Omnis 06). */
   const studio = useSharedValue({ light: 1, seams: 1, floor: 0, kind: floorId('rings'), motes: 1, inactive: 0 });
   // Day and night (AX-D068): the studio walls follow the phone's clock, read once a minute.
-  const dayRoom = useSharedValue(dayLight(hourNow()).room);
+  const dayRoom = useSharedValue(dayLight(skyHourNow()).room);
   // The window's sky (AX-D078), read with the clock like the walls.
-  const sky = useSharedValue(skyAt(hourNow()));
+  const sky = useSharedValue(skyAt(skyHourNow()));
   const greeted = useSharedValue(false);
   // Look inside (AX-D069): the world the camera has glided into, or -1.
   const [inside, setInside] = useState(-1);
@@ -175,8 +177,8 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   }, [inside, onInside]);
   useEffect(() => {
     const id = setInterval(() => {
-      dayRoom.value = dayLight(hourNow()).room;
-      sky.value = skyAt(hourNow());
+      dayRoom.value = dayLight(skyHourNow()).room;
+      sky.value = skyAt(skyHourNow());
     }, DAY_READ_MS);
     return () => clearInterval(id);
   }, [dayRoom, sky]);
@@ -252,6 +254,8 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const studioSoft = useImage(STUDIO_SOFT);
   // The focus pull (AX-D079): the room behind falls soft while a world stands settled in front.
   const pull = useSharedValue(0);
+  const drift = useSharedValue(0);
+  const lastPhase = useSharedValue(0);
   const globe = useImage(GLOBE_MAP);
   const plates = usePlates();
   const { arrangement, first: firstArrangement } = useArrangement(onScreen);
@@ -496,7 +500,11 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       // Names only once the ring has stopped (AX-D079): while it turns, or with no world in front, the plates stay quiet.
       skip.push(w.bodies[o + B.a] < K.labelFloor || (i !== w.focus && (turning || w.focus < 0 || w.bodies[o + B.z] < NAMED_FROM)));
     }
-    const shown = placeLabels(boxes, importance(w.mode === 0 ? w.focus : -1, depth), skip);
+    // Only the front world and its two nearest neighbours are named (AX-D083): faint names further
+    // back crowded the edges of the ring on the phone ("BIENES" under "APRENDER").
+    const nearest = depth.map((z, i) => ({ z, i })).filter((d) => d.i !== w.focus).sort((a, b) => b.z - a.z).slice(0, SIDE_NAMES).map((d) => d.i);
+    const quiet = skip.map((sk, i) => sk || (i !== w.focus && !nearest.includes(i)));
+    const shown = placeLabels(boxes, importance(w.mode === 0 ? w.focus : -1, depth), quiet);
     const lk = Math.min(1, dt * LABEL_EASE);
     const dim = studio.value.inactive * INACTIVE_LABEL_DIM;
     labelVis.modify((v) => {
@@ -516,6 +524,12 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     const hello = !greeted.value && w.entry >= 1 && w.rise >= 1 && w.held === 0;
     const settled = w.mode === 0 && w.focus >= 0 && !turning && w.opening < 0 ? 1 : 0;
     pull.value += (settled - pull.value) * Math.min(1, dt * PULL_EASE);
+    // The camera swings a little with the ring and settles back as it stops (none with reduced motion).
+    // Read from how far the ring actually moved this frame, so a finger dragging it counts as well as a fling.
+    const moved = dt > 0 ? (w.phase - lastPhase.value) / dt : 0;
+    lastPhase.value = w.phase;
+    const swing = still || w.mode !== 0 ? 0 : Math.max(-DRIFT.max, Math.min(DRIFT.max, moved * DRIFT.gain));
+    drift.value += (swing - drift.value) * Math.min(1, dt * DRIFT.ease);
     if (hello) greeted.value = true;
     const before = behavior.value;
     const next = behave(before, {
@@ -530,7 +544,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       const bodies = Array.from({ length: N * SNAP_BODY }, (_, k) => w.bodies[Math.floor(k / SNAP_BODY) * BODY + (k % SNAP_BODY)]);
       const mats = Array.from({ length: N * SNAP_MAT }, (_, k) => w.mats[Math.floor(k / SNAP_MAT) * MAT + SNAP_MATS[k % SNAP_MAT]]);
       const m = mind.value;
-      runOnJS(pushSnap)(w.t, w.mode, w.focus, w.entry, bodies, mats, recede.value, tilt.value, { look: m.look, nodAt: m.nodAt, engage: m.engage }, w.lastTouch);
+      runOnJS(pushSnap)(w.t, w.mode, w.focus, w.entry, bodies, mats, recede.value, { x: tilt.value.x + drift.value, y: tilt.value.y }, { look: m.look, nodAt: m.nodAt, engage: m.engage }, w.lastTouch);
     }
   });
   // Resting hidden under another place, the home stops moving (AX-D071). It goes to rest already whole
@@ -734,6 +748,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     return {
       hasBackdrop: hasBackdrop,
       focusPull: pull.value * PULL_MAX,
+      drift: drift.value,
       introSky: film.sky,
       introRoom: film.room,
       size: [st.w, st.h],
@@ -775,6 +790,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
             </Shader>
           </Fill>
           {flat ? PORTALS.map((p, i) => <Plate key={`b-${p.id}`} i={i} layer="back" world={world} image={plates[i]} unit={st.unit} width={st.w} />) : null}
+          {roxi ? <Roxi image={roxi} world={world} st={st} recede={recede} mind={mind} still={still} shadow={sky} /> : null}
           {roxi ? <Roxi image={roxi} world={world} st={st} recede={recede} mind={mind} still={still} mirror /> : null}
           {roxi && flat ? <Roxi image={roxi} world={world} st={st} recede={recede} mind={mind} still={still} /> : null}
           {flat ? PORTALS.map((p, i) => <Plate key={`f-${p.id}`} i={i} layer="front" world={world} image={plates[i]} unit={st.unit} width={st.w} />) : null}
@@ -895,9 +911,25 @@ function Plate({ i, layer, world, image, unit, width }: { i: number; layer: 'bac
   );
 }
 
-/** Roxi as photographed: breathing, lit from behind, and mirrored on the floor. */
-function Roxi({ image, world, st, recede, mind, still, mirror = false }: {
+/** Her shadow from the window (AX-D083): length and darkness by the hour's light. */
+const SHADOW = { base: 0.32, byLand: 0.28, byGold: 0.55, flatten: 0.42, dark: 0.16, darkByLand: 0.2, darkByGold: 0.14, blur: 7 } as const;
+const GOLD_FROM = 0.5;
+const GOLD_SPAN = 0.4;
+const LIT_FROM = 0.1;
+const LIT_SPAN = 0.3;
+/** How much of a golden hour the sky shows: a low warm sun with land still lit (0 at noon and at night). */
+function goldHour(sk: Sky): number {
+  'worklet';
+  const warm = Math.min(1, Math.max(0, (sk.glowAmt - GOLD_FROM) / GOLD_SPAN));
+  const lit = Math.min(1, Math.max(0, (sk.land - LIT_FROM) / LIT_SPAN));
+  return warm * lit;
+}
+
+/** Roxi as photographed: breathing, lit from behind, mirrored on the floor, and casting her shadow. */
+function Roxi({ image, world, st, recede, mind, still, mirror = false, shadow }: {
   image: SkImage; world: SharedValue<World>; st: Stage; recede: SharedValue<{ a: number; s: number; dx: number }>; mind: SharedValue<Mind>; still: boolean; mirror?: boolean;
+  /** Drawn as her shadow from the window (AX-D083), shaped by the sky of the hour. */
+  shadow?: SharedValue<Sky>;
 }) {
   const w0 = image.width();
   const h0 = image.height();
@@ -911,6 +943,12 @@ function Roxi({ image, world, st, recede, mind, still, mirror = false }: {
     const r = recede.value;
     const k = (st.roxiH / h0) * r.s;
     const x = st.roxiX + r.dx * st.w - w0 * k * HALF;
+    if (shadow) {
+      // Laid on the floor toward the viewer: longer when the sun is low behind the window, short at night.
+      const sk = shadow.value;
+      const long = SHADOW.base + SHADOW.byLand * sk.land + SHADOW.byGold * goldHour(sk);
+      return [{ translateX: x + w0 * k * HALF }, { translateY: st.floorY }, { scaleX: k }, { scaleY: -k * long * SHADOW.flatten }, { translateX: -w0 * HALF }, { translateY: -h0 }];
+    }
     return [{ translateX: x }, { translateY: st.floorY }, { scaleX: k }, { scaleY: mirror ? -k : k }, { translateY: -h0 }];
   });
   const opacity = useDerivedValue(() => recede.value.a);
@@ -924,10 +962,11 @@ function Roxi({ image, world, st, recede, mind, still, mirror = false }: {
       rim: RIM_ROXI,
       materialize: Math.min(1, w.entry * K.entryBoost),
       mirror: mirror ? 1 : 0,
+      shadow: shadow ? SHADOW.dark + SHADOW.darkByLand * shadow.value.land + SHADOW.darkByGold * goldHour(shadow.value) : 0,
     };
   });
   if (!FX.nexusRoxi) return null;
-  return (
+  const body = (
     <Group transform={transform} opacity={opacity}>
       <Vertices vertices={vertices} textures={textures} indices={ROXI_INDICES as number[]} mode="triangles">
         <Shader source={FX.nexusRoxi} uniforms={uniforms}>
@@ -936,7 +975,10 @@ function Roxi({ image, world, st, recede, mind, still, mirror = false }: {
       </Vertices>
     </Group>
   );
+  // A shadow is soft: blurred on screen, outside her transform, so the softness does not stretch with it.
+  return shadow ? <Group layer={<Paint><Blur blur={SHADOW.blur} /></Paint>}>{body}</Group> : body;
 }
+
 
 /** The Atlas globe: top right at home, the centre of the room in Atlas. */
 function Globe({ image, world, st, atlas, top }: { image: SkImage; world: SharedValue<World>; st: Stage; atlas: SharedValue<number>; top: number }) {
@@ -1039,6 +1081,8 @@ const FONT_GROW = 1.15;
 /** Depth (cos of the ring angle) from which a world is named, and over how much depth its name fades in. */
 // On the floor (AX-D078) only the worlds at the front of the oval carry names; the rest stay quiet.
 const NAMED_FROM = 0.5;
+/** Besides the front world, how many of the nearest worlds carry a name. */
+const SIDE_NAMES = 2;
 const NAMED_FADE = 0.28;
 /** The focused district's line under its name (points). */
 const LINE_H = 14;

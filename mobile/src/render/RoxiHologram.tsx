@@ -76,6 +76,7 @@ export function RoxiHologram({ width, height, figureHeight, top, level, state, f
     rim: 0.6 + level.value * 0.6,
     materialize: form.value,
     mirror: 0,
+    shadow: 0,
   }));
   const glow = useDerivedValue(() => 0.35 + Math.min(1, level.value * 1.4) * 0.5);
   const floorY = box.y + box.height;

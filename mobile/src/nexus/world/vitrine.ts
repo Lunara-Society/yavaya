@@ -38,57 +38,72 @@ uniform float uMaterialize;
 uniform float uOpen;
 uniform vec3 uContact;
 uniform float uContactAge;
+uniform vec3 uSkyTop;
+uniform vec3 uSkyLow;
 varying vec3 vLocal;
 varying vec3 vNormalW;
 varying vec3 vViewDir;
 
-float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+const float TAU = 6.2831853;
+const float PANE = TAU / 6.0;
+
+// The room as the glass sees it (AX-D083): a dark ceiling with one soft light, the gold columns all
+// around, the great window behind her with the sky of the hour, and the dark polished floor. The
+// panes reflect this, so as the ring turns the columns and the window slide across the glass.
+vec3 room(vec3 R) {
+  float az = atan(R.x, R.z);
+  float up = R.y;
+  vec3 ceiling = vec3(0.025, 0.022, 0.02) + vec3(1.0, 0.95, 0.86) * smoothstep(0.86, 0.98, up) * 0.32;
+  float cols = pow(abs(sin(az * 7.0)), 60.0) * smoothstep(0.75, 0.1, abs(up));
+  vec3 walls = vec3(0.035, 0.03, 0.026) + vec3(1.0, 0.82, 0.55) * cols * 0.55;
+  // The window: behind her (toward -z), an arch of sky between the columns.
+  float back = smoothstep(-0.55, -0.8, R.z);
+  float arch = back * smoothstep(0.42, 0.3, abs(R.x)) * smoothstep(-0.02, 0.06, up) * smoothstep(0.7, 0.45, up);
+  vec3 sky = mix(uSkyLow, uSkyTop, smoothstep(0.05, 0.6, up));
+  walls = mix(walls, sky * 0.9, arch);
+  vec3 floorC = vec3(0.02, 0.018, 0.016) + vec3(1.0, 0.85, 0.6) * 0.04 * smoothstep(-0.05, -0.4, up);
+  vec3 c = mix(floorC, walls, smoothstep(-0.12, 0.02, up));
+  return mix(c, ceiling, smoothstep(0.3, 0.7, up));
+}
 
 void main() {
-  // Circuitry: a fine grid of traces on the panes, lit by activity.
-  vec2 g = abs(fract(vec2(atan(vLocal.z, vLocal.x) * 3.0, vLocal.y * 9.0)) - 0.5);
-  float trace = smoothstep(0.47, 0.5, max(g.x, g.y));
-  // Touch: a ripple ring from the contact point, and light running out along the traces.
+  // Touch: a soft ring of light from the contact point.
   float d = distance(vLocal, uContact);
   float age = uContactAge;
   float alive = step(0.0, age) * (1.0 - smoothstep(0.9, 1.4, age));
-  float ringFront = age * 2.2;
-  float ripple = alive * exp(-pow((d - ringFront) * 14.0, 2.0)) * (1.0 - age * 0.6);
-  float flood = alive * smoothstep(ringFront, ringFront - 0.35, d) * trace;
-  float hot = alive * exp(-d * 24.0) * (1.0 - age);
-  // Materialise: the glass condenses out of noise.
-  float n = hash(floor(vLocal * 40.0));
-  if (n > uMaterialize * 1.15) discard;
-  // Ultra-thin optical obsidian (Ascension 02): physically shaped light, not decoration.
-  // A sharp Schlick edge (thin glass shows light only at its edges), reflections of an analytic
-  // studio (a soft top light and two long light bars), the key light's highlight, and a faint
-  // thin-film iridescence at grazing angles. The circuitry and lightning stay gone (AX-D060).
+  float ripple = alive * exp(-pow((d - age * 2.2) * 14.0, 2.0)) * (1.0 - age * 0.6);
   vec3 N = normalize(vNormalW);
   vec3 V = normalize(vViewDir);
   float ndv = abs(dot(N, V));
-  float thin = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
+  // Crystal (AX-D083): a thick, clear pane whose reflection grows at the grazing edges (Schlick).
+  float fres = 0.05 + 0.95 * pow(1.0 - ndv, 5.0);
   vec3 R = reflect(-V, N);
-  float top = smoothstep(0.55, 0.95, R.y);
-  float bars = exp(-pow((R.y - 0.18) * 18.0, 2.0)) * 0.6 + exp(-pow((R.y + 0.05) * 22.0, 2.0)) * 0.25;
-  vec3 env = vec3(1.0, 0.95, 0.86) * (top * 0.9 + bars);
+  vec3 env = room(R);
   vec3 L = normalize(vec3(-2.0, 6.0, 4.0));
-  float spec = pow(max(dot(N, normalize(L + V)), 0.0), 120.0) * 1.4;
-  vec3 film = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + (1.0 - ndv) * 1.3 + uTime * 0.015));
-  // Smoky obsidian (the owner, 5 Dec 2026: glass, not a wire cage): a faint dark body that
-  // deepens toward the grazing edges, so the case reads as a solid block of dark glass with the
-  // miniature clear inside. Output is premultiplied: the body darkens what is behind it, the
-  // reflections add light on top.
-  // Worlds at the back stand behind smokier glass, so the one in front is always clear (AX-D068).
-  float body = 0.04 + 0.28 * thin + (1.0 - clamp(uActive, 0.0, 1.0)) * 0.5;
-  vec3 light = (env * thin + spec * vec3(1.0, 0.96, 0.88)) * (0.55 + uActive * 0.6);
-  light += film * thin * 0.12 * (0.4 + uActive);
+  float spec = pow(max(dot(N, normalize(L + V)), 0.0), 160.0) * 1.6;
+  // Bevelled edges where two panes meet and along the top: thick crystal shows its edge as a fine
+  // bright line with a darker line inside it, and a faint split of warm and cool light (its fire).
+  float side = abs(N.y) < 0.5 ? 1.0 : 0.0;
+  float f = fract(atan(vLocal.x, vLocal.z) / PANE);
+  float toEdge = min(f, 1.0 - f) * 1.047;
+  float toTop = 0.37 - vLocal.y;
+  float e = side * min(toEdge, max(toTop, 0.0) * 1.4);
+  float bevel = smoothstep(0.022, 0.006, e);
+  float inner = smoothstep(0.05, 0.03, e) * (1.0 - bevel);
+  vec3 fire = mix(vec3(1.0, 0.86, 0.66), vec3(0.78, 0.86, 1.0), smoothstep(-0.2, 0.2, dot(N, normalize(vec3(1.0, 0.0, 1.0)))));
+  // A faint smoky body, deeper at the grazing edges; the worlds at the back stand behind smokier
+  // glass, so the one in front is always the clearest (AX-D068).
+  float body = 0.035 + 0.22 * fres + (1.0 - clamp(uActive, 0.0, 1.0)) * 0.5 + inner * 0.25;
+  float lift = 0.55 + uActive * 0.6;
+  vec3 light = (env * fres * 0.85 + spec * vec3(1.0, 0.96, 0.88)) * lift;
+  light += fire * bevel * (0.35 + 0.5 * fres) * lift;
   light += mix(uAccent, vec3(1.0), 0.5) * ripple * 1.2;
-  vec3 obsidian = vec3(0.022, 0.02, 0.024);
-  float fade = (1.0 - uOpen) * smoothstep(0.0, 0.2, uMaterialize);
-  // Reflections only where thin glass shows them: the edges, the studio lights, the key highlight.
-  float shine = clamp(0.015 + thin * 0.3 + (top * 0.1 + bars * 0.2) * thin + spec * 0.5 + ripple * 0.8, 0.0, 1.0);
-  float alpha = clamp(body + spec * 0.3 + ripple * 0.5, 0.0, 1.0) * fade;
-  gl_FragColor = vec4((obsidian * body + light * shine) * fade, alpha);
+  vec3 smoke = vec3(0.02, 0.018, 0.022);
+  // It appears with its world (no dissolve) and parts as the world opens.
+  float fade = (1.0 - uOpen) * smoothstep(0.0, 0.6, uMaterialize);
+  float shine = clamp(0.02 + fres * 0.4 + spec * 0.5 + bevel * 0.6 + ripple * 0.8, 0.0, 1.0);
+  float alpha = clamp(body + spec * 0.3 + bevel * 0.35 + ripple * 0.5, 0.0, 1.0) * fade;
+  gl_FragColor = vec4((smoke * body + light * shine) * fade, alpha);
 }`;
 
 /** The fine edge: champagne, a whisper on cases at the back, a fine line on the one in front. */
@@ -133,6 +148,12 @@ export type Vitrine = {
 /** Case size in its own units: radius 1, glass height 0.74, plinth 0.16. */
 export const CASE = { r: 1, h: 0.74, plinth: 0.16, worldScale: 2.15 } as const;
 
+/**
+ * The sky the glass reflects through the window (AX-D083), shared by every case; the room sets it
+ * with the clock (scene.ts), so one update recolours every reflection.
+ */
+export const GLASS_SKY = { uSkyTop: { value: new THREE.Color('#2865b5') }, uSkyLow: { value: new THREE.Color('#b4d3ee') } };
+
 export function makeVitrine(id: string, accent: string, gold: string): Vitrine {
   const root = new THREE.Group();
   const uniforms = {
@@ -144,11 +165,16 @@ export function makeVitrine(id: string, accent: string, gold: string): Vitrine {
     uOpen: { value: 0 },
     uContact: { value: new THREE.Vector3(0, -10, 0) },
     uContactAge: { value: -1 },
+    ...GLASS_SKY,
   };
   const plinthMat = new THREE.MeshStandardMaterial({ color: '#0b0a09', metalness: 0.7, roughness: 0.28 });
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(CASE.r * 1.04, CASE.r * 1.1, CASE.plinth, 6), plinthMat);
   plinth.position.y = CASE.plinth / 2;
   root.add(plinth);
+  // A fine band of polished gold where the glass meets its plinth (AX-D083): a jeweller's setting.
+  const trim = new THREE.Mesh(new THREE.CylinderGeometry(CASE.r * 1.042, CASE.r * 1.042, 0.016, 6, 1, true), new THREE.MeshStandardMaterial({ color: gold, metalness: 0.55, roughness: 0.3, side: THREE.DoubleSide }));
+  trim.position.y = CASE.plinth - 0.008;
+  root.add(trim);
   // The case floor, with a soft warm pool of light in the middle, as if lit from inside (AX-D067).
   const ground = new THREE.Mesh(new THREE.CylinderGeometry(CASE.r * 0.98, CASE.r * 0.98, 0.012, 6), new THREE.ShaderMaterial({
     uniforms: { uBase: { value: new THREE.Color(accent).multiplyScalar(0.18) }, uWarm: { value: new THREE.Color(WARM_POOL) } },
@@ -172,8 +198,8 @@ export function makeVitrine(id: string, accent: string, gold: string): Vitrine {
   glass.position.y = CASE.plinth + CASE.h / 2;
   glass.renderOrder = 2;
   root.add(glass);
-  // A very fine champagne line where the panes meet (not gold: the owner found the gold outlines heavy).
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(wall), new THREE.LineBasicMaterial({ color: EDGE_CHAMPAGNE, transparent: true, opacity: 0.3, toneMapped: false }));
+  // A whisper of a champagne line where the panes meet; the bevel in the glass itself now carries the edge (AX-D083).
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(wall), new THREE.LineBasicMaterial({ color: EDGE_CHAMPAGNE, transparent: true, opacity: 0.1, toneMapped: false }));
   edges.position.copy(glass.position);
   root.add(edges);
   const beacon = new THREE.Mesh(

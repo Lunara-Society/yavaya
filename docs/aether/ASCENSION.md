@@ -234,6 +234,16 @@ Published over the air for runtime `6de36af0…` (fingerprint matched) as update
 
 Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `967c19d8-ec00-4494-9208-ec08aa5d442c`.
 
+## 0.14.0: the sun comes into the room
+
+- **Roxi's shadow:** the window behind her throws her shadow across the floor toward you: long and soft at sunrise and sunset, faint at night.
+- **Sunbeams:** at the golden hours, soft shafts of light fall from the window past her. They are gone at midday and at night.
+- **Crystal cases:** the world cases are now clear crystal that reflects the room: the gold columns, the ceiling light and the window's sky slide across the glass as the ring turns. Bevelled edges catch the light, and a fine gold band sets each case on its base.
+- **The camera moves with the ring:** when you swipe, the camera drifts a little around Roxi, so the wall, Roxi and the worlds move at different speeds.
+- **Flying into a world:** opening a world flies the camera through the glass, down into the miniature, before its page arrives.
+- **The real sky of Guatemala:** the window follows today's true sunrise and sunset over Antigua, wherever you are. Live weather waits for the owner to accept the weather service's terms.
+- **Names:** only the front world and its two nearest neighbours carry a name, so names no longer pile up at the sides.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

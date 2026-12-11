@@ -48,6 +48,8 @@ uniform float skyLand;
 uniform float focusPull;
 uniform float introSky;
 uniform float introRoom;
+// The camera's drift as the ring turns (AX-D083), -1..1: the wall moves a little, the far view more.
+uniform float drift;
 
 const float3 GOLD = float3(1.0, 0.60, 0.14);
 const float3 GOLD_HI = float3(1.0, 0.86, 0.50);
@@ -154,7 +156,9 @@ half4 main(float2 fc) {
   // procedural seams and arches below step back so the architecture is not drawn twice.
   // The focus pull (AX-D079): while a world stands in front, the room behind falls slightly soft,
   // read from a blurred copy of the studio picture (one more texture read, no blur pass).
-  float3 bd = mix(float3(backdrop.eval(fc).rgb), float3(backdropSoft.eval(fc).rgb), focusPull * hasBackdrop);
+  // The drift (AX-D083): as the camera swings with the ring, the wall behind her slides a few points.
+  float2 fb = float2(clamp(fc.x - drift * 9.0, 0.5, size.x - 0.5), fc.y);
+  float3 bd = mix(float3(backdrop.eval(fb).rgb), float3(backdropSoft.eval(fb).rgb), focusPull * hasBackdrop);
   // Calmer walls (the owner, 5 Dec 2026): the studio's bright gold light bars are softened, more at
   // the sides than in the middle, so the worlds and Roxi carry the screen. Dark stone is untouched.
   float bright = dot(bd, float3(0.299, 0.587, 0.114));
@@ -173,7 +177,9 @@ half4 main(float2 fc) {
   // glass, darker toward the vault so the wordmark keeps its dark ground; the gold arch stays as
   // its frame. The polished floor in front of it holds a faint reflection of the view.
   float sc = max(size.x / STUDIO.x, size.y / STUDIO.y);
-  float2 sp = (fc - (size - STUDIO * sc) * 0.5) / sc;
+  float2 sp = (fb - (size - STUDIO * sc) * 0.5) / sc;
+  // The volcanoes are far away, so they slide further than the arch around them.
+  float2 vp = sp - float2(drift * 6.0, 0.0);
   float wx = sp.x - ARCH_X;
   float wr = ARCH_R - 5.0;
   float dArch = sp.y < ARCH_SPRING ? length(float2(wx, sp.y - ARCH_SPRING)) - wr : abs(wx) - wr;
@@ -182,10 +188,10 @@ half4 main(float2 fc) {
   // The view is drawn only inside the window (the rest of the screen never pays for it).
   float3 seen = float3(0.0);
   if (inWin > 0.0) {
-    seen = view(sp);
+    seen = view(vp);
     // Soft focus for the view as well: two more looks a few pixels above and below, blended in.
     if (focusPull > 0.01) {
-      seen = mix(seen, (view(sp + float2(0.0, 4.0)) + view(sp - float2(0.0, 4.0)) + seen) / 3.0, focusPull);
+      seen = mix(seen, (view(vp + float2(0.0, 4.0)) + view(vp - float2(0.0, 4.0)) + seen) / 3.0, focusPull);
     }
   }
   seen *= 0.6 * vault;
@@ -204,8 +210,17 @@ half4 main(float2 fc) {
   float patch = step(0.0, below) * smoothstep(spread, spread * 0.6, abs(wx)) * exp(-below / 520.0) * smoothstep(0.0, 40.0, below);
   float3 skyLight = mix(skyLow, skyGlow, 0.5 * skyGlowAmt);
   float3 floorLight = skyLight * patch * mix(0.035, 0.11, skyLand) * introSky * hasBackdrop;
-  bd += refl + floorLight;
-  winGlow += refl + floorLight;
+  // Sunbeams at the golden hours (AX-D083): soft shafts of the low sun falling from the window
+  // across the room toward the viewer. They drift very slowly with the light, never flicker,
+  // and are gone at midday and at night.
+  float2 bv = sp - float2(ARCH_X, ARCH_SPRING + 40.0);
+  float bang = atan(bv.x, max(bv.y, 1.0));
+  float shafts = smoothstep(0.3, 0.8, noise(float2(bang * 7.0, time * 0.015)));
+  float reach = smoothstep(0.0, 70.0, bv.y) * exp(-max(bv.y, 0.0) / 560.0) * smoothstep(0.95, 0.25, abs(bang));
+  float golden = smoothstep(0.5, 0.9, skyGlowAmt) * smoothstep(0.1, 0.4, skyLand);
+  float3 beams = mix(skyGlow, float3(1.0, 0.86, 0.62), 0.4) * shafts * reach * golden * 0.3 * introSky * hasBackdrop;
+  bd += refl + floorLight + beams;
+  winGlow += refl + floorLight + beams;
   col = mix(col, bd * mix(0.42, 1.08, clamp(light, 0.0, 1.2)) * mix(1.0, 0.55, horizon), hasBackdrop);
   float procedural = 1.0 - hasBackdrop * 0.85;
   float2 core = (fc - float2(size.x * 0.5, size.y * 0.47)) / size.y;
@@ -385,6 +400,7 @@ uniform float3 rimColor;
 uniform float rim;
 uniform float materialize;
 uniform float mirror;
+uniform float shadow;
 
 half4 main(float2 p) {
   half4 c = image.eval(p);
@@ -399,6 +415,12 @@ half4 main(float2 p) {
   float built = smoothstep(m, m - 0.14, y);
   float a = ca * built;
   col = col * built;
+  if (shadow > 0.0) {
+    // Her shadow from the window behind her (AX-D083): her silhouette laid on the floor toward the
+    // viewer, darkest at her boots and thinning toward her head. Only alpha: the floor goes darker.
+    float foot = mix(0.12, 1.0, smoothstep(0.2, 1.0, y));
+    return half4(0.0, 0.0, 0.0, clamp(ca * built * foot * shadow, 0.0, 1.0));
+  }
   if (mirror > 0.5) {
     // Her reflection in the polished floor (AX-D072): clearer than before, fading with distance.
     float fade = smoothstep(0.5, 1.0, y) * 0.32;
