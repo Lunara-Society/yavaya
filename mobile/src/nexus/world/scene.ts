@@ -19,7 +19,7 @@ import { CASE, ageTouch, live, makeVitrine, poke, setStates, touch, type Vitrine
 import { detailOf, examineOf, newsLight } from './living';
 import { TIERS, type TierSpec } from './governor';
 import { GLOW } from './kit';
-import { dayLight, hourNow, skyAt } from './daylight';
+import { dayLight, hourNow } from './daylight';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 import { CALM_MIND } from '../roxiPuppet';
 import { makePuppetAvatar, type PuppetAvatar } from '../../roxi/avatar/puppet';
@@ -47,8 +47,6 @@ type Built = {
   key: THREE.DirectionalLight; palm: THREE.PointLight; accents: THREE.Color[]; keyBase: THREE.Color;
   /** The sky light, which day and night dims and brightens (world/daylight.ts). */
   sky: THREE.HemisphereLight;
-  /** Roxi's rim at rest (gold); the world she presents tints it (AX-D069). */
-  rimGold: THREE.Color;
 };
 let cache: Built | null = null;
 
@@ -78,7 +76,7 @@ export function buildRoom(ids: readonly string[], accents: readonly string[], go
   // The light a held world casts on her hand and its neighbours while she presents it.
   const palm = new THREE.PointLight(gold, 0, 3.2, 1.6);
   root.add(palm);
-  cache = { root, vitrines, roxi, key, palm, accents: accents.map((a) => new THREE.Color(a)), keyBase, sky, rimGold: new THREE.Color(gold) };
+  cache = { root, vitrines, roxi, key, palm, accents: accents.map((a) => new THREE.Color(a)), keyBase, sky };
   return cache;
 }
 
@@ -192,12 +190,7 @@ export function frame(r: Room, snap: Snap, dt: number): void {
   screenToRoom(r, R.x + R.dx * r.w, R.floorY, ROOM.roxiDepth, tmp);
   roxi.place(tmp, hWorld, R.a, Math.min(1, snap.entry * 1.3));
   roxi.drive({ t, dt, act: snap.act ?? 'idle', mind: snap.mind ?? CALM_MIND, still: r.still });
-  // The world she presents lights the edges of her photograph in its colour; her pixels never change.
-  const lit = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;
-  // The window behind her lights her edges first (AX-D078): pink at dawn, orange at dusk, blue at night.
-  rimTarget.copy(r.built.rimGold).lerp(windowRim, WINDOW_RIM);
-  if (lit >= 0) rimTarget.lerp(r.built.accents[lit], RIM_TINT).multiplyScalar(RIM_BOOST);
-  (roxi.material.uniforms.uRim.value as THREE.Color).lerp(rimTarget, Math.min(1, dt * RIM_EASE));
+  // No coloured edge on her photograph (AX-D082): the owner asked for none; it read as a green outline.
 
   // The choreography, if a district is being chosen.
   const entered = r.c.phase === 'idle' ? [] : advance(r.c, t, PHOTO_ROXI);
@@ -289,10 +282,6 @@ const SKY_INTENSITY = 1.7;
 /** How often the room reads the clock (seconds); the light changes over hours, not frames. */
 const DAY_EVERY_S = 30;
 const tint = new THREE.Color();
-const rimTarget = new THREE.Color();
-/** The light of the window behind her (AX-D078), read with the clock, and how much of her rim it gives. */
-const windowRim = new THREE.Color(1, 0.8, 0.5);
-const WINDOW_RIM = 0.45;
 /** Look inside: how fast the camera glides, where it ends (case radii above and in front), what it aims at (share of the glass height). */
 const INSIDE = { ease: 2.6, rest: 0.001, up: 3.2, back: 7.5, aim: 0.35 } as const;
 const lookAt = new THREE.Vector3();
@@ -301,10 +290,6 @@ const insideEye = new THREE.Vector3();
 const insideOff = new THREE.Vector3();
 /** More worlds than this rising in one frame is a refresh of the day's counts, not news. */
 const NEWS_AT_ONCE = 2;
-/** How much of the presented world's colour reaches her rim, how much brighter it gets, and how fast. */
-const RIM_TINT = 0.65;
-const RIM_BOOST = 1.5;
-const RIM_EASE = 3;
 
 /**
  * Operation Maximum Ascension (02): the light of the room, on top of the worlds. The key
@@ -322,8 +307,6 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
     key.intensity = KEY_INTENSITY * day.keyMul;
     r.built.sky.intensity = SKY_INTENSITY * day.skyMul;
     GLOW.color.setScalar(day.glow);
-    const sky = skyAt(r.clock());
-    windowRim.setRGB(...sky.low).lerp(new THREE.Color(...sky.glow), Math.min(1, sky.glowAmt));
   }
   // The key light takes a little of the focused civilization's colour.
   const focus = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;

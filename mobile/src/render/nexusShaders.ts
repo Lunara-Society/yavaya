@@ -112,7 +112,16 @@ float3 view(float2 p) {
   float puff = fbm(float2((p.x - px) * 0.05, (p.y + time * 3.0) * 0.04));
   float plume = smoothstep(0.0, 6.0, above) * exp(-pow((p.x - px) / pw, 2.0)) * exp(-above / 190.0) * (0.6 + 0.5 * puff);
   float3 ash = mix(float3(0.42, 0.40, 0.40) * mix(0.25, 1.0, skyLand), skyGlow, 0.25 * skyGlowAmt);
+  // Fuego's crater after dark (AX-D082): the real Fuego glows at night. A faint, steady haze of light
+  // over the crater lights the underside of its plume; it fades out as the day comes. Wide and soft,
+  // never a point of light, and it drifts only with the plume's own slow noise.
+  float night = 1.0 - skyLand;
+  float3 lava = float3(1.0, 0.36, 0.08);
+  float fx = (p.x - 470.0) / 20.0;
+  float craterGlow = night * exp(-fx * fx) * exp(-max(above, 0.0) / 34.0) * smoothstep(-3.0, 2.0, above) * (0.8 + 0.2 * puff);
+  ash = mix(ash, lava * 0.55, night * exp(-max(above, 0.0) / 70.0) * 0.75);
   sky = mix(sky, ash, clamp(plume, 0.0, 1.0) * 0.85);
+  sky += lava * craterGlow * 0.6;
   // The valley's hills in front, darkest.
   float hills = HORIZON + 34.0 + 14.0 * noise(float2(p.x * 0.025, 11.0)) + 5.0 * noise(float2(p.x * 0.09, 5.0));
   float3 haze = mix(skyLow, skyTop, 0.25);
@@ -123,6 +132,8 @@ float3 view(float2 p) {
   float3 volcCol = mix(skyLow * 0.1, rock * mix(0.55, 1.25, lit), skyLand);
   // Near the top the faces take a little of the horizon's warm light at dawn and dusk.
   volcCol += skyGlow * skyGlowAmt * 0.12 * lit * smoothstep(HORIZON, 330.0, p.y);
+  // At night the crater's lip catches its own glow, just below the rim.
+  volcCol += lava * night * 0.35 * exp(-fx * fx * 2.0) * exp(-max(p.y - 334.0, 0.0) / 9.0);
   float3 hillCol = mix(float3(0.010, 0.012, 0.016), float3(0.07, 0.09, 0.06), skyLand);
   float3 col = sky;
   col = mix(col, farCol, smoothstep(ridge - 1.0, ridge + 1.0, p.y));
@@ -377,11 +388,10 @@ uniform float mirror;
 
 half4 main(float2 p) {
   half4 c = image.eval(p);
-  float aL = float(image.eval(p + float2(-5.0, 4.0)).a);
-  float aR = float(image.eval(p + float2(5.0, 4.0)).a);
   float ca = float(c.a);
-  float edge = clamp(ca * 2.0 - aL - aR, 0.0, 1.0);
-  float3 col = float3(c.rgb) + rimColor * edge * rim * 0.9 * ca;
+  // No coloured edge (AX-D082): the owner asked for none. rimColor and rim stay declared so every
+  // caller's uniforms still match; they no longer change her picture.
+  float3 col = float3(c.rgb);
   float y = p.y / size.y;
   // Her entrance (AX-D080): she comes into view from the head down through a soft edge, the
   // same in 2D and 3D. No line of light: on the phone it took the world's colour and read as neon.

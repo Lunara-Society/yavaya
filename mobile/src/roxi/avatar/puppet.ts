@@ -28,11 +28,6 @@ varying vec2 vUv;
 void main() {
   vec4 c = texture2D(uMap, vUv);
   if (c.a < 0.4) discard;
-  float edge = 0.0;
-  edge += 1.0 - texture2D(uMap, vUv + vec2(uTexel.x * 3.0, 0.0)).a;
-  edge += 1.0 - texture2D(uMap, vUv - vec2(uTexel.x * 3.0, 0.0)).a;
-  edge += 1.0 - texture2D(uMap, vUv + vec2(0.0, uTexel.y * 3.0)).a;
-  edge = clamp(edge, 0.0, 1.0);
   // Her entrance (AX-D080): from the head down through a soft edge, exactly as the 2D stage draws
   // it. The old block dissolve covered her face in squares on the phone (identity lock).
   float fromTop = 1.0 - vUv.y;
@@ -45,8 +40,8 @@ void main() {
   // A light from above (AX-D078): her hair and shoulders catch it, so she stands out from the dark wall.
   // Nearly white (AX-D081): the warmer one, on top of the missing colour conversion, reddened her face.
   lit *= mix(vec3(1.0), vec3(1.05, 1.04, 1.02), smoothstep(0.6, 0.95, vUv.y));
-  // Her rim is steady light, no pulse (the design standard bans constant pulsing).
-  vec3 col = lit + uRim * edge * 0.3;
+  // No coloured edge (AX-D082): the owner asked for none; it read as a green outline around her.
+  vec3 col = lit;
   gl_FragColor = vec4(col, uAlpha * built);
   // Her photograph is read as sRGB, which three.js turns into linear light; this turns it back for the
   // screen (AX-D081). Without it her picture was darkened twice and her skin went orange-red.

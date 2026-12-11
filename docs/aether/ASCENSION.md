@@ -227,6 +227,11 @@ The owner saw Roxi's face still reddish on the phone (AX-D081). Her picture was 
 
 Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `cd2300c5-0b12-482a-b4b8-0ca19a238c47`.
 
+## 0.13.3: no outline, and Fuego at night
+
+- **Roxi:** the thin green line around her is gone, everywhere (AX-D082).
+- **The window at night:** Fuego's crater glows faintly orange and lights the smoke above it, as the real volcano does after dark. By day it is gone.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
