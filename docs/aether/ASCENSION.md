@@ -210,6 +210,8 @@ The owner asked for all six cinematic ideas and a whole new intro (AX-D079).
 - **Focus:** when a world stands in front, the room behind it softens slightly, as a camera would.
 - **Opening a world:** the home glides into the world you touched while the screen fades through that world's colour, then its page arrives.
 
+Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `8442ec8d-9389-4080-ae8d-1347b0d8ab31`.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
