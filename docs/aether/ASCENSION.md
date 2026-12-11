@@ -221,6 +221,10 @@ The owner sent a recording of the intro from the phone (AX-D080). It showed thre
 
 Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `7de6e5e3-0ad1-4ad4-97de-82309efc24f7`.
 
+## 0.13.2: Roxi's true colours
+
+The owner saw Roxi's face still reddish on the phone (AX-D081). Her picture was being darkened twice in the 3D room, which made her skin orange-red. Her photograph now shows with its own colours, and the light from above her is nearly white instead of warm.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

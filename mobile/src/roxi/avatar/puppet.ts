@@ -42,11 +42,15 @@ void main() {
   // Lit by the room (AX-D072): a light grade toward the key light's colour, and her boots a little
   // darker where they meet the floor. Her pixels are only lit, never redrawn.
   vec3 lit = mix(c.rgb, c.rgb * uGrade, 0.2) * mix(0.8, 1.0, smoothstep(0.0, 0.07, vUv.y));
-  // A warm light from above (AX-D078): her hair and shoulders catch it, so she stands out from the dark wall.
-  lit *= mix(vec3(1.0), vec3(1.1, 1.05, 0.96), smoothstep(0.6, 0.95, vUv.y));
+  // A light from above (AX-D078): her hair and shoulders catch it, so she stands out from the dark wall.
+  // Nearly white (AX-D081): the warmer one, on top of the missing colour conversion, reddened her face.
+  lit *= mix(vec3(1.0), vec3(1.05, 1.04, 1.02), smoothstep(0.6, 0.95, vUv.y));
   // Her rim is steady light, no pulse (the design standard bans constant pulsing).
   vec3 col = lit + uRim * edge * 0.3;
   gl_FragColor = vec4(col, uAlpha * built);
+  // Her photograph is read as sRGB, which three.js turns into linear light; this turns it back for the
+  // screen (AX-D081). Without it her picture was darkened twice and her skin went orange-red.
+  #include <colorspace_fragment>
 }`;
 
 /** Below this opacity she is not drawn at all. */
