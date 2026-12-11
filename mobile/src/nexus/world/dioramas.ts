@@ -12,7 +12,8 @@
 import * as THREE from 'three';
 import { AWAY_FROM_KEY, Kit, piece, type P3 } from './kit.ts';
 import { YAVAYAGO_RIDER } from './models/yavayagoRider.ts';
-import { decodePart } from './packed.ts';
+import { WORLD_MODELS } from './models/worlds/index.ts';
+import { decodePart, type PackedModel } from './packed.ts';
 import { seasonAt, type Season } from './season.ts';
 
 type Build = (k: Kit) => void;
@@ -69,31 +70,12 @@ const mercadito: Build = (k) => {
  * two references (tools/3d/blender/yavayago-rider.py), riding the loop road round the depot.
  * Her wheels turn with the road, she leans into the curve, her hair moves in the wind.
  */
-const yavayago: Build = (k) => {
-  // Warm stone ground and a grey road, so the black bike stands out against both.
-  k.cyl(0.39, 0.39, 0.006, '#75674f', [0, 0, 0], 40);
-  // The loop road and its centre marks (painted, not lit).
-  k.add(new THREE.TorusGeometry(0.28, 0.05, 3, 48), '#3b3b41', [0, 0.004, 0], [Math.PI / 2, 0, 0], [1, 1, 0.12]);
-  Array.from({ length: 24 }).forEach((_, i) => {
-    const a = (i / 24) * TAU;
-    k.box(0.018, 0.002, 0.004, '#e6dcc4', [Math.cos(a) * 0.28, 0.0095, Math.sin(a) * 0.28], [0, -a, 0]);
-  });
-  // The depot, low so she rides above it: black with a gold band like the bike, its doorway
-  // lit, parcels waiting at the door.
-  k.box(0.13, 0.06, 0.09, '#1d1c20', [0, 0.006, -0.02]);
-  k.box(0.14, 0.008, 0.1, '#141316', [0, 0.066, -0.02]);
-  k.box(0.132, 0.012, 0.004, '#c9a046', [0, 0.05, 0.0255]);
-  k.box(0.036, 0.04, 0.003, '#ffe2b0', [0, 0.006, 0.0265], undefined, true);
-  [[0.04, 0.045, 0.026], [0.062, 0.05, 0.02], [0.048, 0.048, 0.018]].forEach(([x, z, s], i) => {
-    k.box(s, s * 0.8, s, i === 1 ? '#a87c52' : '#b98a5a', [x, 0.006 + (i === 2 ? 0.026 * 0.8 : 0), z], [0, i * 0.4, 0]);
-  });
-  piece.palm(k, [-0.15, 0.006, -0.08], 0.6);
-  piece.palm(k, [0.15, 0.006, -0.1], 0.55);
-  piece.lamp(k, [-0.09, 0.006, 0.05], 0.6);
-  // Roxi on the bike, scaled from metres to the miniature.
+/**
+ * Roxi on her YAVAYA bike riding the loop road (radius R) whose surface is at ROAD_TOP,
+ * scaled from metres to the miniature. Shared by the Blender world (AX-D085) and the old one.
+ */
+function rideTheLoop(k: Kit, R: number, ROAD_TOP: number): void {
   const S = 0.09;
-  const R = 0.285;
-  const ROAD_TOP = 0.0105;
   const { palette, parts } = YAVAYAGO_RIDER;
   const model = (name: string) => decodePart(parts[name], palette);
   const pivot = (name: string): P3 => [parts[name].pivot[0] * S, parts[name].pivot[1] * S, parts[name].pivot[2] * S];
@@ -126,6 +108,31 @@ const yavayago: Build = (k) => {
       h.rotation.z = Math.sin(t * 3.1 + 0.8) * 0.05;
     });
   });
+}
+
+const yavayago: Build = (k) => {
+  // Warm stone ground and a grey road, so the black bike stands out against both.
+  k.cyl(0.39, 0.39, 0.006, '#75674f', [0, 0, 0], 40);
+  // The loop road and its centre marks (painted, not lit).
+  k.add(new THREE.TorusGeometry(0.28, 0.05, 3, 48), '#3b3b41', [0, 0.004, 0], [Math.PI / 2, 0, 0], [1, 1, 0.12]);
+  Array.from({ length: 24 }).forEach((_, i) => {
+    const a = (i / 24) * TAU;
+    k.box(0.018, 0.002, 0.004, '#e6dcc4', [Math.cos(a) * 0.28, 0.0095, Math.sin(a) * 0.28], [0, -a, 0]);
+  });
+  // The depot, low so she rides above it: black with a gold band like the bike, its doorway
+  // lit, parcels waiting at the door.
+  k.box(0.13, 0.06, 0.09, '#1d1c20', [0, 0.006, -0.02]);
+  k.box(0.14, 0.008, 0.1, '#141316', [0, 0.066, -0.02]);
+  k.box(0.132, 0.012, 0.004, '#c9a046', [0, 0.05, 0.0255]);
+  k.box(0.036, 0.04, 0.003, '#ffe2b0', [0, 0.006, 0.0265], undefined, true);
+  [[0.04, 0.045, 0.026], [0.062, 0.05, 0.02], [0.048, 0.048, 0.018]].forEach(([x, z, s], i) => {
+    k.box(s, s * 0.8, s, i === 1 ? '#a87c52' : '#b98a5a', [x, 0.006 + (i === 2 ? 0.026 * 0.8 : 0), z], [0, i * 0.4, 0]);
+  });
+  piece.palm(k, [-0.15, 0.006, -0.08], 0.6);
+  piece.palm(k, [0.15, 0.006, -0.1], 0.55);
+  piece.lamp(k, [-0.09, 0.006, 0.05], 0.6);
+  // Roxi on the bike.
+  rideTheLoop(k, 0.285, 0.0105);
 };
 
 /** Servicios: a neighbourhood workshop: the van back from a job, a mechanic at its wheel, sparks at the bench, the roll-up door, the shop's gears turning on its sign. */
@@ -666,9 +673,69 @@ export const DIORAMAS: Record<string, Build> = {
   movilidad, salud, aprender, negocios, campo, barrio, diaspora, violeta,
 };
 
+/** A Blender world's metres in the case: its hexagon (circumradius 1) sits inside the pedestal's top. */
+const WORLD_SCALE = 0.45;
+/** Blender's axes to three.js: x stays, Blender y is three's -z, Blender z is three's y. */
+const AXIS: Record<string, ['x' | 'y' | 'z', number]> = { x: ['x', 1], y: ['z', -1], z: ['y', 1] };
+const SWAY_RATE = 1.5;
+const BOB_RATE = 1.1;
+
+/**
+ * A world modelled in Blender (AX-D085, tools/3d/blender/worlds): each part's name says how it
+ * moves (wkit.py): `body` and `lit` stand still, `spin_<axis>_<rate>` turns about its pivot,
+ * `sway_<amp>` rocks, `bob_<amp>` floats, `orbit_<rate>` circles the world's centre, and
+ * `december` (or `december_lit`) appears only in December (AX-D069).
+ */
+function packedWorld(k: Kit, model: PackedModel, season: Season): void {
+  const S = WORLD_SCALE;
+  const size: P3 = [S, S, S];
+  Object.entries(model.parts).forEach(([name, part], n) => {
+    const geo = decodePart(part, model.palette);
+    const at: P3 = [part.pivot[0] * S, part.pivot[1] * S, part.pivot[2] * S];
+    const [kind, a, b] = name.split('_');
+    const draw = (p: Kit): void => {
+      p.painted(geo, [0, 0, 0], [0, 0, 0], size, part.lit);
+    };
+    if (kind === 'december' && !season.december) return;
+    if (kind === 'spin') {
+      const [axis, sign] = AXIS[a] ?? AXIS.z;
+      const rate = Number(b) * sign;
+      const g = k.part(at, draw);
+      k.animate((t) => { g.rotation[axis] = t * rate; });
+      return;
+    }
+    if (kind === 'sway') {
+      const g = k.part(at, draw);
+      k.animate((t) => { g.rotation.y = Math.sin(t * SWAY_RATE + n) * Number(a); });
+      return;
+    }
+    if (kind === 'bob') {
+      const g = k.part(at, draw);
+      k.animate((t) => { g.position.y = at[1] + Math.sin(t * BOB_RATE + n) * Number(a) * S; });
+      return;
+    }
+    if (kind === 'orbit') {
+      const rate = Number(a);
+      const ring = k.part([0, 0, 0], (o) => { o.part(at, draw); });
+      k.animate((t) => { ring.rotation.y = t * rate; });
+      return;
+    }
+    k.painted(geo, at, [0, 0, 0], size, part.lit);
+  });
+}
+
 /** Build one district's world: a group to place, and the animation to run. */
 export function buildDiorama(id: string, season: Season = seasonAt(new Date())): { group: THREE.Group; animate: (t: number) => void } {
   const k = new Kit();
+  const model = WORLD_MODELS[id];
+  if (model) {
+    packedWorld(k, model, season);
+    // The Blender YavayaGo leaves its loop road clear for her: centre radius 0.633 m, surface at 0.056 m.
+    if (id === 'yavayago') rideTheLoop(k, 0.633 * WORLD_SCALE, 0.056 * WORLD_SCALE);
+    const group = k.finish();
+    const anims = k.anims;
+    return { group, animate: (t) => anims.forEach((f) => f(t)) };
+  }
   (DIORAMAS[id] ?? community)(k);
   if (season.december) DECEMBER_DECOR[id]?.(k);
   const group = k.finish();

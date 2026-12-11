@@ -51,7 +51,9 @@ export function useArrival(id: string): Arrival {
 /** The camera move on the scene itself: a slow dolly that settles as the place is rebuilt. */
 export function useCameraStyle(arrive: SharedValue<number>) {
   return useAnimatedStyle(() => ({
-    opacity: interpolate(arrive.value, [0.5, 0.92], [0, 1], Extrapolation.CLAMP),
+    // The picture is there from the first frame, dim, and brightens (AX-D085): starting from black
+    // left the phone on a black screen for a second or two after the home had gone.
+    opacity: interpolate(arrive.value, [0, 0.6], [0.4, 1], Extrapolation.CLAMP),
     transform: [
       { scale: interpolate(arrive.value, [0, 1], [1.14, 1]) },
       { translateY: interpolate(arrive.value, [0, 1], [16, 0]) },

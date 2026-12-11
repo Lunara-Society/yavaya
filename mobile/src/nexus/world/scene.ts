@@ -196,7 +196,8 @@ export function frame(r: Room, snap: Snap, dt: number): void {
   // Her breathing and body language come from her body (the bent photograph today), not from scaling a picture.
   const hWorld = R.h * unitsPerPx(r, ROOM.roxiDepth) * R.s;
   screenToRoom(r, R.x + R.dx * r.w, R.floorY, ROOM.roxiDepth, tmp);
-  roxi.place(tmp, hWorld, R.a, Math.min(1, snap.entry * 1.3));
+  // In the close look at a world she steps out of frame (AX-D085): the camera above the world only caught her boots.
+  roxi.place(tmp, hWorld, R.a * (1 - r.insideK), Math.min(1, snap.entry * 1.3));
   roxi.drive({ t, dt, act: snap.act ?? 'idle', mind: snap.mind ?? CALM_MIND, still: r.still });
   // No coloured edge on her photograph (AX-D082): the owner asked for none; it read as a green outline.
 
