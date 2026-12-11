@@ -252,6 +252,8 @@ The owner asked for the most luxurious choice that adds no clutter (AX-D084).
 - **No more glass:** in the phone recording the glass cases put a grey film over the worlds and many thin lines around the room. Each world now stands on a pedestal of polished black volcanic stone with a fine gold inlay, and the close-up view shows the miniature clear and bright. The white ring that flashed on every tap is gone; a touched world still hops.
 - **The camera breathes:** leave the home still for a few seconds and the whole room moves in a little, slowly, like a film shot. Any touch brings it back.
 
+Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `a492310d-e074-4524-a69c-e8828fab3b8f`.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
