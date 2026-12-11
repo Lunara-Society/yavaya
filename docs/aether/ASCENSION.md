@@ -219,6 +219,8 @@ The owner sent a recording of the intro from the phone (AX-D080). It showed thre
 - **Two Guardians.** The phone's launch badge was still fading in the middle while the film's Guardian already flew up. The Guardian now holds still a moment first, at the same size the phone draws it.
 - **"Saltar" over the bell.** It now leaves as the header comes in.
 
+Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `7de6e5e3-0ad1-4ad4-97de-82309efc24f7`.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
