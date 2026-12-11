@@ -91,6 +91,11 @@ const ENTRY_RESUME = 1;
 /** The focus pull: how soft the room behind falls at most, and how fast it eases (per second). */
 const PULL_MAX = 0.8;
 const PULL_EASE = 2.2;
+/**
+ * The camera breathes (AX-D084): after a few quiet seconds with a world in front, the whole room
+ * moves in a little, slowly, like a film shot; any touch brings it back at once.
+ */
+const BREATHE = { after: 6, scale: 0.04, slow: 0.12, back: 3 } as const;
 /** The camera's drift with the ring (AX-D083): ring speed to drift, the most it swings, and how fast it follows. */
 const DRIFT = { gain: 0.9, max: 1, ease: 3 } as const;
 /** How long the closed 3D view rests before the one retry opens a fresh one (AX-D070). */
@@ -255,6 +260,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   // The focus pull (AX-D079): the room behind falls soft while a world stands settled in front.
   const pull = useSharedValue(0);
   const drift = useSharedValue(0);
+  const breathe = useSharedValue(0);
   const lastPhase = useSharedValue(0);
   const globe = useImage(GLOBE_MAP);
   const plates = usePlates();
@@ -530,6 +536,8 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     lastPhase.value = w.phase;
     const swing = still || w.mode !== 0 ? 0 : Math.max(-DRIFT.max, Math.min(DRIFT.max, moved * DRIFT.gain));
     drift.value += (swing - drift.value) * Math.min(1, dt * DRIFT.ease);
+    const resting = !still && w.mode === 0 && w.focus >= 0 && w.opening < 0 && w.entry >= 1 && w.t - w.lastTouch > BREATHE.after ? 1 : 0;
+    breathe.value += (resting - breathe.value) * Math.min(1, dt * (resting ? BREATHE.slow : BREATHE.back));
     if (hello) greeted.value = true;
     const before = behavior.value;
     const next = behave(before, {
@@ -779,9 +787,11 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const order = useMemo(() => PORTALS.map((_, i) => i).filter((i) => i !== focus).concat(focus >= 0 ? [focus] : []), [focus]);
   if (!FX.nexusStage || !FX.nexusPortal || !FX.nexusRoxi || !FX.nexusGlobe) return null;
 
+  // The slow push-in (AX-D084): the room, Roxi and the worlds grow together toward her, a few per cent.
+  const breathing = useAnimatedStyle(() => ({ transform: [{ scale: 1 + breathe.value * BREATHE.scale }] }));
   return (
     <GestureDetector gesture={gesture}>
-      <View style={StyleSheet.absoluteFill}>
+      <Animated.View style={[StyleSheet.absoluteFill, breathing]}>
         <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
           <Fill>
             <Shader source={FX.nexusStage} uniforms={room}>
@@ -832,7 +842,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
             <Text style={[styles.insideHint, LABEL_SHADOW]}>Toca fuera para volver</Text>
           </Animated.View>
         ) : null}
-      </View>
+      </Animated.View>
     </GestureDetector>
   );
 }

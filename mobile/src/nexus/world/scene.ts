@@ -15,11 +15,11 @@ import * as THREE from 'three';
 import { STAGES, advance, begin, choreo, cueOf, interrupt, progressOf, PHOTO_ROXI, type Phase } from '../choreo';
 import { body3, drive, type Body3, type V3 } from '../motion';
 import { PLATE, ZONE } from '../gravity';
-import { CASE, ageTouch, live, makeVitrine, poke, setStates, touch, type Vitrine, GLASS_SKY } from './vitrine';
+import { CASE, live, makeVitrine, poke, setStates, type Vitrine } from './vitrine';
 import { detailOf, examineOf, newsLight } from './living';
 import { TIERS, type TierSpec } from './governor';
 import { GLOW } from './kit';
-import { dayLight, skyAt, skyHourNow } from './daylight';
+import { dayLight, skyHourNow } from './daylight';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './snap';
 import { CALM_MIND } from '../roxiPuppet';
 import { makePuppetAvatar, type PuppetAvatar } from '../../roxi/avatar/puppet';
@@ -206,12 +206,8 @@ export function frame(r: Room, snap: Snap, dt: number): void {
   if (r.c.phase === 'idle') r.body = null;
   const a = anchors(r, snap);
   const cue = r.c.phase === 'idle' ? null : cueOf(r.c, a, t, PHOTO_ROXI);
-  if (r.c.phase === 'activate' && r.c.contactAt >= 0 && entered.includes('activate')) {
-    const v = vitrines[r.c.portal];
-    tmp.set(...a.otherHand);
-    v.root.worldToLocal(tmp);
-    touch(v, tmp.setY(Math.min(Math.max(tmp.y, CASE.plinth), CASE.plinth + CASE.h)));
-  }
+  // When she activates a world, it hops as if her hand touched it (the glass's ring of light went with the glass, AX-D084).
+  if (r.c.phase === 'activate' && r.c.contactAt >= 0 && entered.includes('activate')) poke(vitrines[r.c.portal]);
   // Choreography distances are in metres of a 1.7 m Roxi; the room's units follow her drawn height.
   const clearR = (cue?.clearRadius ?? 0) * (hWorld / 1.7);
   tmp2.set(...a.palm);
@@ -262,8 +258,7 @@ export function frame(r: Room, snap: Snap, dt: number): void {
     v.root.rotation.set(ROOM.lean - (chosen ? 0.15 : 0), pointy * (Math.PI / 6) + Math.sin(t * 0.4 + i) * 0.08, 0);
     v.root.visible = (alpha > 0.03 && snap.mats[m + 1] > 0.005) || chosen;
     const open = chosen && r.c.phase === 'reconstruct' ? progressOf(r.c, t, PHOTO_ROXI) : snap.mats[m + 2];
-    setStates(v, t, chosen ? 1 : snap.mats[m], snap.mats[m + 1], open);
-    ageTouch(v, dt);
+    setStates(v, snap.mats[m + 1]);
     // Levels of detail and the living layer (Omnis II, world/living.ts).
     const focused = i === snap.focus && snap.mode === 0;
     const detail = detailOf(z, alpha, focused || chosen);
@@ -317,10 +312,6 @@ function ascend(r: Room, snap: Snap, t: number, dt: number): void {
     key.intensity = KEY_INTENSITY * day.keyMul;
     r.built.sky.intensity = SKY_INTENSITY * day.skyMul;
     GLOW.color.setScalar(day.glow);
-    // The glass reflects the window's sky of the hour (AX-D083).
-    const sky = skyAt(r.clock());
-    GLASS_SKY.uSkyTop.value.setRGB(...sky.top);
-    GLASS_SKY.uSkyLow.value.setRGB(...sky.low);
   }
   // The key light takes a little of the focused civilization's colour.
   const focus = snap.mode === 0 && snap.focus >= 0 ? snap.focus : -1;
@@ -372,19 +363,18 @@ const caster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 /**
  * Chapter 16: a touch knows where it lands. The finger's ray is cast into the
- * room; the glass it hits starts its ripple at that exact point, and the
- * districts around it feel it a moment later, the nearer ones first.
+ * room; the world it lands on hops, and the worlds around it feel it a moment
+ * later, the nearer ones first (no ring of light since AX-D084).
  */
 export function touchAt(r: Room, x: number, y: number): number {
   ndc.set((x / r.w) * 2 - 1, -(y / r.h) * 2 + 1);
   caster.setFromCamera(ndc, r.camera);
-  const glass = r.built.vitrines.map((v) => v.glass).filter((g) => g.parent?.visible);
-  const hit = caster.intersectObjects(glass, false)[0];
+  const volumes = r.built.vitrines.map((v) => v.hit).filter((g) => g.parent?.visible);
+  const hit = caster.intersectObjects(volumes, false)[0];
   if (!hit) return -1;
-  const i = r.built.vitrines.findIndex((v) => v.glass === hit.object);
+  const i = r.built.vitrines.findIndex((v) => v.hit === hit.object);
   const v = r.built.vitrines[i];
   poke(v);
-  touch(v, v.root.worldToLocal(hit.point.clone()));
   const here = v.root.position;
   r.built.vitrines.forEach((o, j) => {
     if (j === i || !o.root.visible) return;
@@ -395,8 +385,6 @@ export function touchAt(r: Room, x: number, y: number): number {
     const k = 1 - dist / reach;
     r.recoil[j].impulse.copy(away.normalize().multiplyScalar(k * 0.9 * v.root.scale.x));
     r.recoil[j].delay = dist / reach * 0.18;
-    touch(o, o.root.worldToLocal(here.clone().lerp(o.root.position, 0.8)));
-    o.uniforms.uContactAge.value = -dist / reach * 0.18;
   });
   return i;
 }
