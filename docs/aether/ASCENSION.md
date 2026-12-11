@@ -244,6 +244,8 @@ Published over the air for runtime `6de36af0…` (fingerprint matched) as update
 - **The real sky of Guatemala:** the window follows today's true sunrise and sunset over Antigua, wherever you are. Live weather waits for the owner to accept the weather service's terms.
 - **Names:** only the front world and its two nearest neighbours carry a name, so names no longer pile up at the sides.
 
+Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `61d727bd-e281-45bf-8a2f-fb4fc0fccfd9`.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
