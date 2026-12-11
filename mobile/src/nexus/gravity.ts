@@ -249,7 +249,8 @@ export function separate(poses: number[], n: number, unit: number, skip: number)
         const ra = PLATE.w * 0.5 * unit * poses[ia + 3] * 0.8;
         const rb = PLATE.w * 0.5 * unit * poses[ib + 3] * 0.8;
         const want = (ra + rb) * PHYS.separation;
-        const d2 = dx * dx * 0.55 + dy * dy;
+        // Neighbours on the floor oval stand side by side (AX-D079): their sideways gap counts more.
+        const d2 = dx * dx * 0.75 + dy * dy;
         if (d2 >= want * want || d2 < 1e-6) continue;
         const d = Math.sqrt(d2);
         const push = (want - d) / d;
@@ -280,6 +281,10 @@ export type World = {
   focus: number; idle: number; lastTouch: number;
   mode: number; opening: number; openAt: number;
   entry: number;
+  /** The worlds' own arrival (0..1): it follows entry, except while the intro holds the home (AX-D079). */
+  rise: number;
+  /** 1 while the intro film drives entry and rise; the world's own arrival clock waits. */
+  held: number;
   /** The portal that came into focus on the last step, or -1. */
   news: number;
   bodies: number[]; mats: number[]; poses: number[];
@@ -299,7 +304,7 @@ export function makeWorld(n: number, st: Stage): World {
   return {
     t: 0, phase: snapPhase(n, 0.5), phaseVel: 0, dragging: 0, snapping: 0,
     focus: -1, idle: 0, lastTouch: 0,
-    mode: 0, opening: -1, openAt: 0, entry: 0, news: -1,
+    mode: 0, opening: -1, openAt: 0, entry: 0, rise: 0, held: 0, news: -1,
     bodies, mats: new Array(n * MAT).fill(0), poses: new Array(n * 6).fill(0),
     scale: new Array(n).fill(1),
   };
@@ -334,7 +339,10 @@ export function step(w: World, n: number, st: Stage, dt0: number, still: boolean
   'worklet';
   const dt = Math.min(dt0, PHYS.maxDt);
   w.t += dt;
-  w.entry = still ? 1 : Math.min(1, w.entry + dt / 1.6);
+  if (w.held === 0) {
+    w.entry = still ? 1 : Math.min(1, w.entry + dt / 1.6);
+    w.rise = w.entry;
+  }
   let focused = -1;
   // A finger on the loop, or a loop coasting after a swipe, lets go of the portal it held:
   // otherwise the old one would float back to her hand while the loop still turns.
@@ -393,7 +401,7 @@ export function step(w: World, n: number, st: Stage, dt0: number, still: boolean
     }
     // Material states follow the body: the shader receives these numbers.
     const m = i * MAT;
-    const stagger = Math.min(1, Math.max(0, w.entry * 1.7 - i * 0.035));
+    const stagger = Math.min(1, Math.max(0, w.rise * 1.7 - i * 0.035));
     const isFocus = i === swarmFocus && w.mode === 0;
     const z = w.bodies[b + Z];
     const wantActive = isFocus ? 1 : ACTIVE_BY_MODE[w.mode] ?? 0.5 + 0.38 * (z + 1) * 0.5;

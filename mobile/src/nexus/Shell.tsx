@@ -1,7 +1,9 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- a style table: the bar's and sheets' measures, each named once in the StyleSheet below */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, SlideInDown, SlideInLeft, SlideOutDown, SlideOutLeft } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, SlideInDown, SlideInLeft, SlideOutDown, SlideOutLeft, useAnimatedStyle } from 'react-native-reanimated';
+import { INTRO_FULL, introFrame } from './intro';
+import { introClock, playIntro } from './introClock';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '../design/icons';
 import { districtAccent, type DistrictId } from '../design/tokens';
@@ -63,6 +65,8 @@ function BottomBar() {
   const insets = useSafeAreaInsets();
   const { mode, setMode, sheet, openSheet } = useShell();
   const at = nav.top.name;
+  // The bar comes last in the intro film (AX-D079).
+  const appear = useAnimatedStyle(() => ({ opacity: introFrame(introClock.value.kind, introClock.value.s, introClock.value.skip).nav }));
   const lit: Record<string, boolean> = {
     home: at === 'home' && mode !== 'directo' && !sheet,
     search: at === 'search',
@@ -98,7 +102,7 @@ function BottomBar() {
     </Pressable>
   );
   return (
-    <View pointerEvents="box-none" style={[styles.barWrap, { bottom: insets.bottom + NX.bottomGap }]}>
+    <Animated.View pointerEvents="box-none" style={[styles.barWrap, { bottom: insets.bottom + NX.bottomGap }, appear]}>
       <View style={styles.bar}>
         {LEFT.map(item)}
         <Pressable
@@ -119,7 +123,7 @@ function BottomBar() {
         </Pressable>
         {RIGHT.map(item)}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -160,6 +164,7 @@ function SheetHost({ kind, onClose }: { kind: Exclude<SheetKind, null>; onClose:
           { key: 'notifications', label: 'Avisos', icon: 'bell', go: to({ name: 'web', path: '/notifications' }) },
           { key: 'map', label: 'Mapa', icon: 'map', go: to({ name: 'map' }) },
           { key: 'help', label: 'Ayuda', icon: 'alert', go: to({ name: 'web', path: '/help' }) },
+          { key: 'intro', label: 'Ver la introducción', detail: 'La película de bienvenida, otra vez', icon: 'roxi', go: () => { onClose(); nav.home(); playIntro(INTRO_FULL); } },
           { key: 'classic', label: 'Vista clásica', detail: 'El sitio web de siempre, dentro de la app', icon: 'external', go: () => { onClose(); setPrefs({ look: 'classic' }); } },
         ],
       }],

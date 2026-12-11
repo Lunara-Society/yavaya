@@ -26,6 +26,7 @@
 
 export const NEXUS_STAGE_SKSL = `
 uniform shader backdrop;
+uniform shader backdropSoft;
 uniform float hasBackdrop;
 uniform float2 size;
 uniform float time;
@@ -44,6 +45,9 @@ uniform float3 skyLow;
 uniform float3 skyGlow;
 uniform float skyGlowAmt;
 uniform float skyLand;
+uniform float focusPull;
+uniform float introSky;
+uniform float introRoom;
 
 const float3 GOLD = float3(1.0, 0.60, 0.14);
 const float3 GOLD_HI = float3(1.0, 0.86, 0.50);
@@ -73,26 +77,52 @@ float cone(float x, float cx, float peak, float slope, float round) {
   float dx = x - cx;
   return peak + sqrt(dx * dx + round * round) * slope - round * slope;
 }
-// The view through the arch (AX-D078): sky by the clock, Agua to the left of her, Fuego and
-// Acatenango to the right, the dark hills of the valley in front; p in studio pixels.
+// Soft layered noise for clouds and the plume (three octaves).
+float fbm(float2 p) {
+  return noise(p) * 0.55 + noise(p * 2.03 + 17.0) * 0.3 + noise(p * 4.1 + 31.0) * 0.15;
+}
+// The view through the arch (AX-D078, AX-D079): sky by the clock with slow clouds; Agua to the
+// left of her, Fuego and Acatenango to the right, each with a lit and a shaded face and the dip
+// of its crater; Fuego's slow plume; the hazy ridge and the dark valley in front. p in studio
+// pixels. Everything moves slowly or not at all: drifting shapes, never points of light.
 float3 view(float2 p) {
   float t = clamp((p.y - 40.0) / (HORIZON - 40.0), 0.0, 1.0);
   float3 sky = mix(skyTop, skyLow, t * t);
   float hz = (p.y - HORIZON) / 70.0;
   sky += skyGlow * skyGlowAmt * exp(-hz * hz) * 0.55;
+  // Clouds: two thin bands drifting right, lit by the sky (white by day, orange at dusk, dim at night).
+  float drift = time * 2.2;
+  float band = smoothstep(120.0, 190.0, p.y) * smoothstep(380.0, 250.0, p.y);
+  float c = fbm(float2((p.x - drift) * 0.007, p.y * 0.016));
+  float cloud = smoothstep(0.44, 0.7, c) * band;
+  float3 cloudCol = mix(skyLow, float3(1.0), 0.35 * skyLand) + skyGlow * skyGlowAmt * 0.25;
+  sky = mix(sky, cloudCol * mix(0.35, 1.0, skyLand), cloud * 0.55);
   // Far ridge, hazy: low hills along the horizon.
   float ridge = HORIZON - 28.0 + 10.0 * noise(float2(p.x * 0.018, 3.0)) + 6.0 * noise(float2(p.x * 0.06, 7.0));
-  // The volcanoes, nearer: Agua's single cone; Fuego with its twin Acatenango.
-  float agua = cone(p.x, 248.0, 318.0, 1.05, 16.0);
-  float fuego = min(cone(p.x, 470.0, 336.0, 1.12, 12.0), cone(p.x, 500.0, 326.0, 1.0, 14.0));
-  float peaks = min(agua, fuego);
+  // The volcanoes: Agua's single cone with a shallow crater; Fuego with its notch, Acatenango beside it.
+  float agua = cone(p.x, 246.0, 312.0, 1.3, 7.0) + 3.0 * exp(-pow((p.x - 246.0) / 4.0, 2.0));
+  float fu = cone(p.x, 470.0, 330.0, 1.35, 5.0) + 4.0 * exp(-pow((p.x - 470.0) / 3.0, 2.0));
+  float aca = cone(p.x, 503.0, 322.0, 1.2, 7.0) + 2.0 * exp(-pow((p.x - 505.0) / 4.0, 2.0));
+  float peaks = min(agua, min(fu, aca));
+  float peakX = agua <= min(fu, aca) ? 248.0 : (fu <= aca ? 470.0 : 500.0);
+  // Fuego's plume: a soft column from its crater, leaning with the wind and rising slowly.
+  float above = 332.0 - p.y;
+  float px = 470.0 + above * 0.42 + sin(time * 0.15 + above * 0.025) * 5.0;
+  float pw = 6.0 + max(above, 0.0) * 0.26;
+  float puff = fbm(float2((p.x - px) * 0.05, (p.y + time * 3.0) * 0.04));
+  float plume = smoothstep(0.0, 6.0, above) * exp(-pow((p.x - px) / pw, 2.0)) * exp(-above / 190.0) * (0.6 + 0.5 * puff);
+  float3 ash = mix(float3(0.42, 0.40, 0.40) * mix(0.25, 1.0, skyLand), skyGlow, 0.25 * skyGlowAmt);
+  sky = mix(sky, ash, clamp(plume, 0.0, 1.0) * 0.85);
   // The valley's hills in front, darkest.
   float hills = HORIZON + 34.0 + 14.0 * noise(float2(p.x * 0.025, 11.0)) + 5.0 * noise(float2(p.x * 0.09, 5.0));
   float3 haze = mix(skyLow, skyTop, 0.25);
   float3 farCol = mix(haze * 0.62, sky, 0.35);
-  // The volcanoes' faces catch the day's light from the left; at night they are outlines on the sky.
-  float side = clamp(0.5 - (p.x - (p.x < 360.0 ? 248.0 : 480.0)) / 120.0, 0.0, 1.0);
-  float3 volcCol = mix(skyLow * 0.12, mix(float3(0.20, 0.22, 0.24), skyLow * 0.55, 0.45), skyLand * (0.55 + 0.45 * side));
+  // Faces: the side toward the light (left by day) catches it, the other falls into shade.
+  float lit = smoothstep(6.0, -6.0, p.x - peakX);
+  float3 rock = mix(float3(0.16, 0.17, 0.19), skyLow * 0.5, 0.45);
+  float3 volcCol = mix(skyLow * 0.1, rock * mix(0.55, 1.25, lit), skyLand);
+  // Near the top the faces take a little of the horizon's warm light at dawn and dusk.
+  volcCol += skyGlow * skyGlowAmt * 0.12 * lit * smoothstep(HORIZON, 330.0, p.y);
   float3 hillCol = mix(float3(0.010, 0.012, 0.016), float3(0.07, 0.09, 0.06), skyLand);
   float3 col = sky;
   col = mix(col, farCol, smoothstep(ridge - 1.0, ridge + 1.0, p.y));
@@ -111,7 +141,9 @@ half4 main(float2 fc) {
   float3 col = float3(0.010, 0.009, 0.012);
   // The monumental studio rendered in Blender (tools/blender/studio.py), lit by the studio's state; the
   // procedural seams and arches below step back so the architecture is not drawn twice.
-  float3 bd = float3(backdrop.eval(fc).rgb);
+  // The focus pull (AX-D079): while a world stands in front, the room behind falls slightly soft,
+  // read from a blurred copy of the studio picture (one more texture read, no blur pass).
+  float3 bd = mix(float3(backdrop.eval(fc).rgb), float3(backdropSoft.eval(fc).rgb), focusPull * hasBackdrop);
   // Calmer walls (the owner, 5 Dec 2026): the studio's bright gold light bars are softened, more at
   // the sides than in the middle, so the worlds and Roxi carry the screen. Dark stone is untouched.
   float bright = dot(bd, float3(0.299, 0.587, 0.114));
@@ -136,11 +168,33 @@ half4 main(float2 fc) {
   float dArch = sp.y < ARCH_SPRING ? length(float2(wx, sp.y - ARCH_SPRING)) - wr : abs(wx) - wr;
   float inWin = smoothstep(1.5, -1.5, max(dArch, sp.y - ARCH_FLOOR)) * hasBackdrop;
   float vault = mix(0.30, 1.0, smoothstep(60.0, 300.0, sp.y));
-  float3 seen = view(sp) * 0.6 * vault;
-  bd = mix(bd, seen, inWin);
+  // The view is drawn only inside the window (the rest of the screen never pays for it).
+  float3 seen = float3(0.0);
+  if (inWin > 0.0) {
+    seen = view(sp);
+    // Soft focus for the view as well: two more looks a few pixels above and below, blended in.
+    if (focusPull > 0.01) {
+      seen = mix(seen, (view(sp + float2(0.0, 4.0)) + view(sp - float2(0.0, 4.0)) + seen) / 3.0, focusPull);
+    }
+  }
+  seen *= 0.6 * vault;
+  // The intro (AX-D079) lights the window before the room: walls and window take their own reveal.
+  bd = mix(bd, seen * introSky, inWin);
+  float3 winGlow = seen * introSky * inWin;
   float below = sp.y - ARCH_FLOOR;
   float inRefl = step(0.0, below) * smoothstep(1.5, -1.5, abs(wx) - wr) * hasBackdrop;
-  bd += view(float2(sp.x, ARCH_FLOOR - below)) * 0.16 * exp(-below / 90.0) * inRefl;
+  float3 refl = float3(0.0);
+  if (inRefl > 0.0 && below < 420.0) {
+    refl = view(float2(sp.x, ARCH_FLOOR - below)) * 0.16 * exp(-below / 90.0) * inRefl * introSky;
+  }
+  // The window's light on the floor (AX-D079): a long soft patch falling toward the viewer and
+  // widening with the perspective, in the colour of the sky; stronger by day, faint at night.
+  float spread = wr + max(below, 0.0) * 0.5;
+  float patch = step(0.0, below) * smoothstep(spread, spread * 0.6, abs(wx)) * exp(-below / 520.0) * smoothstep(0.0, 40.0, below);
+  float3 skyLight = mix(skyLow, skyGlow, 0.5 * skyGlowAmt);
+  float3 floorLight = skyLight * patch * mix(0.035, 0.11, skyLand) * introSky * hasBackdrop;
+  bd += refl + floorLight;
+  winGlow += refl + floorLight;
   col = mix(col, bd * mix(0.42, 1.08, clamp(light, 0.0, 1.2)) * mix(1.0, 0.55, horizon), hasBackdrop);
   float procedural = 1.0 - hasBackdrop * 0.85;
   float2 core = (fc - float2(size.x * 0.5, size.y * 0.47)) / size.y;
@@ -179,6 +233,8 @@ half4 main(float2 fc) {
   col *= mix(mix(0.55, 1.0, clamp(light, 0.0, 1.0)), 1.0, hasBackdrop);
   float2 v = uv - 0.5;
   col *= 1.0 - dot(v, v) * 1.1;
+  // Before the room is lit (the intro), only the window and its light show.
+  col = mix(winGlow * mix(0.42, 1.08, clamp(light, 0.0, 1.2)), col, introRoom);
   return half4(half3(col), 1.0);
 }`;
 

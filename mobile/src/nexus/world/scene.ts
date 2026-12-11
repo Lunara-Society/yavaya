@@ -253,11 +253,13 @@ export function frame(r: Room, snap: Snap, dt: number): void {
       rc.vel.addScaledVector(rc.off, -60 * dt).multiplyScalar(Math.exp(-9 * dt));
       rc.off.addScaledVector(rc.vel, dt);
       v.root.position.copy(tmp).add(rc.off);
-      v.root.scale.setScalar(Math.max(0.0001, scale * Math.min(1, alpha * 1.6)));
+      // Each world rises onto the floor with its own arrival (AX-D079): the case grows from the floor as it builds.
+      const grow = Math.min(1, snap.mats[m + 1] * 2.2);
+      v.root.scale.setScalar(Math.max(0.0001, scale * Math.min(1, alpha * 1.6) * (grow * grow * (3 - 2 * grow))));
     }
     const pointy = snap.mats[m + 3];
     v.root.rotation.set(ROOM.lean - (chosen ? 0.15 : 0), pointy * (Math.PI / 6) + Math.sin(t * 0.4 + i) * 0.08, 0);
-    v.root.visible = alpha > 0.03 || chosen;
+    v.root.visible = (alpha > 0.03 && snap.mats[m + 1] > 0.005) || chosen;
     const open = chosen && r.c.phase === 'reconstruct' ? progressOf(r.c, t, PHOTO_ROXI) : snap.mats[m + 2];
     setStates(v, t, chosen ? 1 : snap.mats[m], snap.mats[m + 1], open);
     ageTouch(v, dt);

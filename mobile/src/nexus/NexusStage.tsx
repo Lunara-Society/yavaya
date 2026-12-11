@@ -13,7 +13,9 @@ import { useTilt } from '../render/useTilt';
 import { useToast } from '../render/SpatialToast';
 import { B, BODY, M, MAT, MODE_CODE, PHYS, PLATE, comeBack, frontNow, frontOf, makeWorld, phaseFor, pickAt, poseOf, stageOf, step, type Mode, type Stage, type World } from './gravity';
 import { PORTALS, type Portal } from './portals';
-import { GLOBE_MAP, PORTAL_ART, ROXI_ART, STUDIO_ART } from './art';
+import { GLOBE_MAP, PORTAL_ART, ROXI_ART, STUDIO_ART, STUDIO_SOFT } from './art';
+import { introFrame } from './intro';
+import { introClock } from './introClock';
 import { GOLD, LABEL_SHADOW, NX } from './theme';
 import type { WorldApi } from './NexusWorld';
 import { SNAP_BODY, SNAP_MAT, type Snap } from './world/snap';
@@ -86,6 +88,9 @@ const K = {
 /* eslint-enable ts-patterns/no-magic-numbers */
 /** Coming back to the home, it is already whole: no rebuilding from nothing (owner's review of the 0.8.0 video, AX-D062). */
 const ENTRY_RESUME = 1;
+/** The focus pull: how soft the room behind falls at most, and how fast it eases (per second). */
+const PULL_MAX = 0.8;
+const PULL_EASE = 2.2;
 /** How long the closed 3D view rests before the one retry opens a fresh one (AX-D070). */
 const RETRY_AFTER_MS = 400;
 /** The longest step the stage takes in one frame (seconds). */
@@ -244,6 +249,9 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const apiRef = useRef<WorldApi | null>(null);
   const roxi = useImage(ROXI_ART);
   const studioArt = useImage(STUDIO_ART);
+  const studioSoft = useImage(STUDIO_SOFT);
+  // The focus pull (AX-D079): the room behind falls soft while a world stands settled in front.
+  const pull = useSharedValue(0);
   const globe = useImage(GLOBE_MAP);
   const plates = usePlates();
   const { arrangement, first: firstArrangement } = useArrangement(onScreen);
@@ -435,6 +443,13 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     const dt = Math.min((frame.timeSincePreviousFrame ?? MS * FRAME_S) / MS, MAX_STEP_S);
     world.modify((w) => {
       'worklet';
+      // The intro film (AX-D079) holds the home and brings Roxi and the worlds in on its own clock.
+      const film = introFrame(introClock.value.kind, introClock.value.s, introClock.value.skip);
+      w.held = film.held ? 1 : 0;
+      if (film.held) {
+        w.entry = film.entry;
+        w.rise = film.rise;
+      }
       step(w, N, stage.value, dt, still);
       return w;
     });
@@ -473,7 +488,8 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
       const k = 1 - behind * BACK_SHRINK;
       boxes.push({ cx: labelLeft(w.bodies[o + B.x], st0.w) + NX.hitW * HALF, top: w.bodies[o + B.y] - LABEL_LIFT + NX.labelAt * w.bodies[o + B.s] * st0.unit, w: size.w * k, h: size.h * k });
       depth.push(w.bodies[o + B.z]);
-      skip.push(w.bodies[o + B.a] < K.labelFloor || (i !== w.focus && w.bodies[o + B.z] < NAMED_FROM));
+      // Names only once the ring has stopped (AX-D079): while it turns, or with no world in front, the plates stay quiet.
+      skip.push(w.bodies[o + B.a] < K.labelFloor || (i !== w.focus && (turning || w.focus < 0 || w.bodies[o + B.z] < NAMED_FROM)));
     }
     const shown = placeLabels(boxes, importance(w.mode === 0 ? w.focus : -1, depth), skip);
     const lk = Math.min(1, dt * LABEL_EASE);
@@ -492,7 +508,9 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
     if (w.focus !== facing.value.idx) facing.value = { idx: w.focus, at: w.t };
     const examine = w.mode === 0 && w.focus >= 0 && w.opening < 0 ? examineOf(w.t, facing.value.at, w.lastTouch) : 0;
     // She nods once as the home finishes arriving, with the greeting (AX-D069).
-    const hello = !greeted.value && w.entry >= 1;
+    const hello = !greeted.value && w.entry >= 1 && w.rise >= 1 && w.held === 0;
+    const settled = w.mode === 0 && w.focus >= 0 && !turning && w.opening < 0 ? 1 : 0;
+    pull.value += (settled - pull.value) * Math.min(1, dt * PULL_EASE);
     if (hello) greeted.value = true;
     const before = behavior.value;
     const next = behave(before, {
@@ -706,9 +724,13 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
   const hasBackdrop = studioArt ? 1 : 0;
   const room = useDerivedValue(() => {
     const w = world.value;
+    const film = introFrame(introClock.value.kind, introClock.value.s, introClock.value.skip);
     const f = w.focus >= 0 && w.mode === 0 ? w.focus : -1;
     return {
       hasBackdrop: hasBackdrop,
+      focusPull: pull.value * PULL_MAX,
+      introSky: film.sky,
+      introRoom: film.room,
       size: [st.w, st.h],
       time: w.t,
       accent: f >= 0 ? ACCENTS[f] : GOLD_RGB,
@@ -744,6 +766,7 @@ export function NexusStage({ mode, top, bottom, width, height, onOpen, onFocus, 
           <Fill>
             <Shader source={FX.nexusStage} uniforms={room}>
               {studioArt ? <ImageShader image={studioArt} fit="cover" rect={{ x: 0, y: 0, width: st.w, height: st.h }} /> : <ColorShader color="black" />}
+              {(studioSoft ?? studioArt) ? <ImageShader image={(studioSoft ?? studioArt) as SkImage} fit="cover" rect={{ x: 0, y: 0, width: st.w, height: st.h }} /> : <ColorShader color="black" />}
             </Shader>
           </Fill>
           {flat ? PORTALS.map((p, i) => <Plate key={`b-${p.id}`} i={i} layer="back" world={world} image={plates[i]} unit={st.unit} width={st.w} />) : null}
@@ -797,6 +820,7 @@ function fresh(st: Stage): World {
   const w = makeWorld(N, st);
   if (memory.seen) {
     w.entry = ENTRY_RESUME;
+    w.rise = ENTRY_RESUME;
     if (Number.isFinite(memory.phase)) w.phase = memory.phase;
     if (memory.focus >= 0) w.phase = phaseFor(memory.focus, N, w.phase);
     // Each plate starts where it belongs, built, not flying in from the centre.
@@ -911,6 +935,8 @@ function Roxi({ image, world, st, recede, mind, still, mirror = false }: {
 
 /** The Atlas globe: top right at home, the centre of the room in Atlas. */
 function Globe({ image, world, st, atlas, top }: { image: SkImage; world: SharedValue<World>; st: Stage; atlas: SharedValue<number>; top: number }) {
+  // The globe appears with the header at the end of the intro film (AX-D079).
+  const shown = useDerivedValue(() => introFrame(introClock.value.kind, introClock.value.s, introClock.value.skip).chrome);
   const transform = useDerivedValue(() => {
     const a = atlas.value;
     const x = (st.w - NX.globeRight) * (1 - a) + st.w * HALF * a;
@@ -924,7 +950,7 @@ function Globe({ image, world, st, atlas, top }: { image: SkImage; world: Shared
   });
   if (!FX.nexusGlobe) return null;
   return (
-    <Group transform={transform}>
+    <Group transform={transform} opacity={shown}>
       <Rect x={BOX.x} y={BOX.y} width={BOX.width} height={BOX.height}>
         <Shader source={FX.nexusGlobe} uniforms={uniforms}>
           <ImageShader image={image} fit="fill" rect={{ x: 0, y: 0, width: image.width(), height: image.height() }} />

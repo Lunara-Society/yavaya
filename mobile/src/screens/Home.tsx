@@ -1,5 +1,8 @@
 import { useCallback, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { introFrame } from '../nexus/intro';
+import { introClock } from '../nexus/introClock';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNav, type Rect } from '../navigation/Navigator';
 import { NexusStage } from '../nexus/NexusStage';
@@ -46,6 +49,8 @@ export function Home() {
     AccessibilityInfo.announceForAccessibility(`${p.name}. ${p.line}`);
   }, []);
   const roxi = useCallback(() => nav.push({ name: 'roxi' }), [nav]);
+  // The header and everything over the room appear at the end of the intro film (AX-D079).
+  const chrome = useAnimatedStyle(() => ({ opacity: introFrame(introClock.value.kind, introClock.value.s, introClock.value.skip).chrome }));
 
   return (
     <View style={styles.room}>
@@ -53,6 +58,7 @@ export function Home() {
       {/* One way to each thing (owner's review, AX-D062): Roxi is tapped herself or opened from the Guardian in
           the bar, so the ROXI button and card are gone; the districts are the ring and Directo, so the menu is gone;
           Atlas is the globe and its tab, so the ATLAS button is gone. */}
+      <Animated.View style={[StyleSheet.absoluteFill, chrome]} pointerEvents="box-none">
       <TopBar top={insets.top + ROW_GAP} onBell={() => nav.push({ name: 'web', path: '/notifications' })} onMember={() => nav.push({ name: 'settings' })} />
       <Greeting top={switchTop + NX.modeSwitch + ROW_GAP} visible={mode !== 'atlas'} />
       <AtlasControls
@@ -74,6 +80,7 @@ export function Home() {
         />
       )}
       <ModeSwitch top={switchTop} mode={mode} onMode={setMode} />
+      </Animated.View>
     </View>
   );
 }

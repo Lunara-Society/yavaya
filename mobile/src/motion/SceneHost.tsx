@@ -11,6 +11,7 @@ import { useQuality } from '../performance/Quality';
 import { cue } from './cues';
 import { SceneBoundary } from './SceneBoundary';
 import { SceneRoleContext, type SceneRole } from './sceneRole';
+import { districtById } from '../districts/registry';
 
 const KINDS: TransitionKind[] = ['spatial', 'return', 'swipe', 'focus', 'summon', 'dive', 'lateral', 'fade'];
 
@@ -88,16 +89,19 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
   }
 
   const incoming = useAnimatedStyle(() => incomingLook(progress.value, KINDS[kind.value], origin.value, drag.value, width, height));
-  const outgoing = useAnimatedStyle(() => outgoingLook(progress.value, KINDS[kind.value], width));
+  const outgoing = useAnimatedStyle(() => outgoingLook(progress.value, KINDS[kind.value], width, height, origin.value));
   // The kept home takes the part it plays now; resting under other places it is invisible and paused.
   const home = useAnimatedStyle(() => {
     if (homeTop.value) return incomingLook(progress.value, KINDS[kind.value], origin.value, drag.value, width, height);
     if (peeking.value && homeUnder.value) return underLook(drag.value);
-    if (homePrev.value && progress.value < 1) return outgoingLook(progress.value, KINDS[kind.value], width);
+    if (homePrev.value && progress.value < 1) return outgoingLook(progress.value, KINDS[kind.value], width, height, origin.value);
     return { opacity: 0 };
   });
 
   const under = useAnimatedStyle(() => underLook(drag.value));
+  // A world opened from the home fades through its own colour on the way in (AX-D079).
+  const tint = tintOf(scenes);
+  const veil = useAnimatedStyle(() => ({ opacity: tint ? veilAt(progress.value, KINDS[kind.value]) : 0 }));
 
   const canGoBack = nav.state.stack.length > 1;
   const parent = canGoBack ? nav.state.stack[nav.state.stack.length - 2] : null;
@@ -155,6 +159,9 @@ export function SceneHost({ render: renderRoute, width, height }: { render: (rou
           {render(scenes.previous, 'outgoing')}
         </Animated.View>
       ) : null}
+      {tint && scenes.previous?.name === 'home' ? (
+        <Animated.View key={`veil:${scenes.serial}`} pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint }, veil]} />
+      ) : null}
       {scenes.current.name !== 'home' ? (
         <Animated.View key={`in:${routeKey(scenes.current)}`} style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, incoming]}>
           {render(scenes.current, 'current')}
@@ -208,9 +215,35 @@ function incomingLook(p: number, k: TransitionKind, o: Rect | null, d: number, w
   return looks[k]();
 }
 
-/** The place leaving, at progress p of a move of kind k. */
-function outgoingLook(p: number, k: TransitionKind, width: number): Look {
+/** The colour a world's place fades through as it opens from the home: its accent, or none. */
+function tintOf(scenes: Scenes): string | null {
+  if (scenes.previous?.name !== 'home' || !scenes.origin) return null;
+  if (scenes.current.name === 'district') return districtById(scenes.current.id)?.accent ?? null;
+  if (scenes.current.name === 'web' && scenes.current.path === '/violeta') return VIOLET;
+  return null;
+}
+const VIOLET = '#C59BFF';
+
+/** How strong the colour veil is at progress p: it rises as the camera glides in, and clears as the place arrives. */
+function veilAt(p: number, k: TransitionKind): number {
   'worklet';
+  return k === 'spatial' ? interpolate(p, [0, 0.38, 0.72, 1], [0, 0.42, 0.18, 0], 'clamp') : 0;
+}
+
+/** The place leaving, at progress p of a move of kind k; from a touched world the camera glides into it. */
+function outgoingLook(p: number, k: TransitionKind, width: number, height = 0, o: Rect | null = null): Look {
+  'worklet';
+  const fromTouch = o !== null && o.width > 0 && Number.isFinite(o.x + o.y + o.width + o.height);
+  if (k === 'spatial' && fromTouch) {
+    // The camera glides into the world that was touched: the room grows around it, the world comes to the centre.
+    const zoom = interpolate(p, [0, 1], [1, 1.9]);
+    const cx = o.x + o.width / 2 - width / 2;
+    const cy = o.y + o.height / 2 - height / 2;
+    return {
+      opacity: interpolate(p, [0, 0.5, 1], [1, 0.75, 0], 'clamp'),
+      transform: [{ translateX: -cx * zoom * p }, { translateY: -cy * zoom * p }, { scale: zoom }],
+    };
+  }
   const shrink = (to: number): Look => ({ opacity: 1 - p, transform: [{ scale: interpolate(p, [0, 1], [1, to]) }] });
   const looks: Record<TransitionKind, () => Look> = {
     spatial: () => shrink(1.07),

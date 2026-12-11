@@ -49,7 +49,7 @@ export function Settings({ onReplayAwakening }: { onReplayAwakening: () => void 
         <T variant="caption" tone="tertiary" style={{ paddingBottom: space[2] }}>Los distritos que más usas pasan al frente y Buscar recuerda tus últimas búsquedas. Nada sale de tu teléfono; al apagarlo se borra.</T>
       </HoloPanel>
       <HoloPanel depth="panel" style={{ paddingHorizontal: space[4] }}>
-        <Row icon="roxi" title="Ver el despertar otra vez" onPress={() => { void writeJson(KEYS.awakened, { done: false }); onReplayAwakening(); }} />
+        <Row icon="roxi" title="Ver la introducción otra vez" onPress={onReplayAwakening} />
         {flags.lab ? <Row icon="lab" title="Laboratorio" detail="Diseño, holograma, reconstrucción, movimiento, sonido, arranque" onPress={() => nav.push({ name: 'lab' })} /> : null}
       </HoloPanel>
       <HoloPanel depth="structure" style={{ padding: space[4], gap: space[1] }}>

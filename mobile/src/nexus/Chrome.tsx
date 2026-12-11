@@ -1,5 +1,5 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- a style and motion table: the home's chrome measures and timings, each named once below */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { greetingFor } from './greeting';
 import { hourNow } from './world/daylight';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -13,6 +13,7 @@ import { Guardian } from './Guardian';
 import { Assemble, Dissolve } from '../render/materialize';
 import type { Mode } from './gravity';
 import { GLASS, GOLD, INK, LABEL_SHADOW, NX } from './theme';
+import { guardianSpot } from './introClock';
 
 const WORD_RATIO = 146 / 790;
 
@@ -20,11 +21,18 @@ const WORD_RATIO = 146 / 790;
 export function TopBar({ top, onBell, onMember }: { top: number; onBell: () => void; onMember: () => void }) {
   const { member } = useAuth();
   const initial = member?.firstName?.trim().charAt(0).toUpperCase() ?? '';
+  // Where the Guardian stands on screen: the intro film flies the launch Guardian here (AX-D079).
+  const spotRef = useRef<ComponentRef<typeof View>>(null);
+  const measureSpot = () => spotRef.current?.measureInWindow((x: number, y: number, w: number, h: number) => {
+    if (w > 0) guardianSpot.value = { x: x + w / 2, y: y + h / 2, size: w };
+  });
   return (
     <View pointerEvents="box-none" style={[styles.top, { top }]}>
       <View style={styles.round} />
       <View style={styles.logo} pointerEvents="none" accessibilityRole="header" accessibilityLabel="Yavaya">
-        <Guardian size={NX.logoGuardian} />
+        <View ref={spotRef} onLayout={measureSpot} collapsable={false}>
+          <Guardian size={NX.logoGuardian} />
+        </View>
         <Image source={WORDMARK} style={{ width: NX.logoWord, height: NX.logoWord * WORD_RATIO, marginTop: -6 }} resizeMode="contain" />
       </View>
       <View style={styles.right}>

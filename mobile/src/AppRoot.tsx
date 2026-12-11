@@ -28,7 +28,9 @@ import { Settings } from './screens/Settings';
 import { Lab } from './screens/Lab';
 import { SampleListing, SampleProfile } from './screens/Sample';
 import { NexusShell } from './nexus/Shell';
-import { Awakening } from './screens/Awakening';
+import { IntroOverlay } from './nexus/IntroOverlay';
+import { INTRO_FULL } from './nexus/intro';
+import { playIntro } from './nexus/introClock';
 import WebScreen from './screens/WebScreen';
 import Classic from './screens/Classic';
 import { AuthProvider } from './business/auth';
@@ -113,13 +115,7 @@ function Synapse() {
   const { budget } = useQuality();
   const nav = useNav();
   const tilt = useTilt(flags.parallax && budget.parallax);
-  const [awaken, setAwaken] = useState(false);
   const firstFrame = useRef(false);
-
-  useEffect(() => {
-    if (!flags.awakening) return;
-    readJson(KEYS.awakened, { done: false }).then((v) => setAwaken(!v.done));
-  }, [flags.awakening]);
 
   const onLayout = useCallback(() => {
     if (firstFrame.current) return;
@@ -141,7 +137,7 @@ function Synapse() {
       case 'search': return <Search q={route.q} />;
       case 'map': return <MapScreen iso={route.iso} />;
       case 'roxi': return <RoxiScreen tilt={tilt} ask={route.ask} />;
-      case 'settings': return <Settings onReplayAwakening={() => setAwaken(true)} />;
+      case 'settings': return <Settings onReplayAwakening={() => { nav.home(); playIntro(INTRO_FULL); }} />;
       case 'lab': return <Lab section={route.section} tilt={tilt} />;
       case 'web': return <WebScreen path={route.path} />;
     }
@@ -152,14 +148,8 @@ function Synapse() {
       {/* The home draws its own room; every other place starts from black. */}
       <SceneHost render={render} width={width} height={height} />
       <RoxiIsland />
-      {awaken ? (
-        <Awakening
-          onDone={() => {
-            setAwaken(false);
-            void writeJson(KEYS.awakened, { done: true });
-          }}
-        />
-      ) : null}
+      {/* The intro film (AX-D079) replaced the awakening: it plays on the real home. */}
+      <IntroOverlay enabled={flags.awakening} />
     </View>
   );
 }

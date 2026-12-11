@@ -22,5 +22,7 @@ export const KEYS = {
   remoteFlags: 'yavaya.flags.remote.v1',
   prefs: 'yavaya.prefs.v1',
   awakened: 'yavaya.awakened.v1',
+  /** The intro film (AX-D079): whether this install has seen the full one. A new key, so everyone sees the new film once. */
+  intro: 'yavaya.intro.v1',
   look: 'yavaya.look',
 } as const;

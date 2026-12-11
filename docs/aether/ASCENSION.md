@@ -201,6 +201,15 @@ The owner approved the new home (AX-D078).
 
 Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `415a3854-2f43-46d0-976e-35db668c61db`.
 
+## 0.13.0: a film to begin, and a room that breathes
+
+The owner asked for all six cinematic ideas and a whole new intro (AX-D079).
+- **The intro:** it starts where the phone's launch screen ends, with the small Guardian alone on black. The Guardian flies up to its place over YAVAYA and becomes the clear phoenix on the way. The sky in the window lights up, then the room. Roxi forms from her head down, the worlds rise from the floor one by one, the black film bars open, the header and the bar appear, and she nods. The full film (about 8 seconds) plays once; every later start plays a short version (under 3 seconds). A tap anywhere, or "Saltar", skips it. "Ver la introducción" in Más replays the full film.
+- **Names:** world names appear only once the ring has stopped, and the worlds in front have more room.
+- **The window:** the volcanoes have a lit side, a shaded side and crater notches. Fuego trails a slow plume, and soft clouds drift by. The window's light falls across the floor in a long soft patch.
+- **Focus:** when a world stands in front, the room behind it softens slightly, as a camera would.
+- **Opening a world:** the home glides into the world you touched while the screen fades through that world's colour, then its page arrives.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air

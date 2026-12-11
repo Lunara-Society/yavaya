@@ -8,7 +8,8 @@ import type { Direction, Route } from '../navigation/routes.ts';
 export type TransitionKind = 'spatial' | 'return' | 'swipe' | 'focus' | 'summon' | 'dive' | 'lateral' | 'fade';
 
 export const DURATIONS: Record<TransitionKind, number> = {
-  spatial: 460,
+  // A world opened from the home glides in and fades through its colour (AX-D079): the longest move the budget allows.
+  spatial: 520,
   return: 320,
   swipe: 220,
   focus: 300,
