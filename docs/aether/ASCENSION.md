@@ -254,6 +254,16 @@ The owner asked for the most luxurious choice that adds no clutter (AX-D084).
 
 Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `a492310d-e074-4524-a69c-e8828fab3b8f`.
 
+## 0.15.0: Central America, built in Blender
+
+The owner asked for all the worlds to be rebuilt in Blender as Central America of tomorrow (AX-D085).
+- **Mercadito, rebuilt:** Chichicastenango tomorrow. Market stalls in woven colours under three white sails, Santo Tomás on its stone steps, an ochre colonial arcade, a garden tower, a great ceiba, flower sellers, a fountain, a delivery drone and a quetzal circling. It sits exactly on its stone pedestal.
+- **The other worlds:** each has its own country and landmark planned (Guatemala, Belize, Honduras, El Salvador, Nicaragua, Costa Rica, Panama) and is being built; until each is finished it keeps its earlier model.
+- **No black screen:** opening a world now shows its picture at once, dim, brightening as it arrives.
+- **Close look:** Roxi steps out of the close-up view of a world, where only her boots showed.
+
+Published over the air for runtime `6de36af0…` (fingerprint matched) as update group `eb27fc1f-365b-446e-b52d-18a868e7e9c7`.
+
 ## Delivery
 
 0.10.0 changes no native code, so it reaches the phone as an over-the-air
