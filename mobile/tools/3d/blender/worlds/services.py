@@ -181,7 +181,11 @@ def build(k):
     # dyers' packed earth at the left, and a garden behind the workshop.
     k.poly(k.hexpoints(0.94), 0.003, top, GRASS)
     k.poly(k.hexpoints(0.88), 0.004, top, COBBLE)
-    k.poly([(-0.34, -0.44), (0.52, -0.44), (0.52, 0.3), (-0.34, 0.3)], 0.005, top, PAVING)
+    k.poly([(-0.34, -0.44), (0.52, -0.44), (0.52, 0.3), (-0.34, 0.3)], 0.005, top, "#9c917f")
+    k.poly([(-0.31, -0.41), (0.49, -0.41), (0.49, 0.3), (-0.31, 0.3)], 0.006, top, PAVING)
+    # a cobbled way from the street to the middle door, one outline so no joints overlap
+    k.poly([(-0.04, -0.46), (0.04, -0.46), (0.04, -0.34), (0.09, -0.22), (0.09, 0.3), (0.01, 0.3),
+            (0.01, -0.22), (-0.04, -0.34)], 0.0068, top, "#958b7e")
     k.poly([(-0.78, -0.27), (-0.36, -0.27), (-0.36, 0.16), (-0.78, 0.16)], 0.005, top, SAND)
     k.poly([(-0.44, 0.5), (0.54, 0.5), (0.0, 0.9)], 0.005, top, GRASS)
     for sx in (-0.09, 0.09):  # kerbs along the cobbled street in from the front corner
@@ -325,6 +329,18 @@ def build(k):
         k.cyl(0.0506 - i * 0.0028, 0.003, (qx, qy, z + 0.018 * (i + 1)), "#8e4a32", seg=16)
     k.cyl(0.035, 0.002, (qx, qy, z + 0.07), BASALT, seg=16)
 
+    # A cargo e-trike, its box loaded with bolts of indigo cloth for the shops.
+    at = frame(-0.2, -0.3, z, 0.35)
+    k.box(0.07, 0.05, 0.035, at(0.03, 0, 0.02), WOOD, rz=0.35)
+    for i in range(3):
+        rod(k, at(0.008 + i * 0.022, -0.022, 0.062), at(0.008 + i * 0.022, 0.022, 0.062), 0.008, INDIGO[i % 3 + 1], seg=8)
+    beam(k, at(-0.005, 0, 0.03), at(-0.06, 0, 0.034), 0.006, 0.006, GRAPHITE)
+    rod(k, at(-0.05, 0, 0.03), at(-0.045, 0, 0.065), 0.003, GRAPHITE, seg=4)
+    k.box(0.016, 0.01, 0.004, at(-0.045, 0, 0.065), GRAPHITE, rz=0.35)
+    for dx, dy in ((0.03, -0.028), (0.03, 0.028), (-0.065, 0)):
+        axle(k, 0.014, 0.005, at(dx, dy, 0.014), BASALT, seg=8, rz=0.35)
+    k.person((-0.27, -0.33, z), TURQUOISE, h=0.066)
+
     # A garden island at the front left: grass, an izote, a bench in the shade of the lamp.
     k.poly([(-0.66, -0.46), (-0.38, -0.46), (-0.38, -0.3), (-0.66, -0.3)], 0.006, top, GRASS)
     izote(k, -0.6, -0.4, z, s=1.1)
@@ -411,9 +427,10 @@ def build(k):
     k.tree((0.7, -0.1, z), h=0.24, colour=LEAF)
 
     # People at work and passing through.
-    for (x, y), col in zip(((0.26, -0.09), (-0.19, -0.12), (0.38, 0.2), (0.33, -0.33), (0.0, -0.3),
-                            (-0.05, -0.62), (0.06, -0.7), (0.2, 0.22)),
-                           (OCHRE, COBALT, CHEST_RED, WHITE, INDIGO[1], TERRACOTTA, TURQUOISE, GRAPHITE)):
+    for (x, y), col in zip(((0.26, -0.09), (-0.19, -0.12), (0.38, 0.2), (0.33, -0.33), (0.13, -0.3),
+                            (-0.05, -0.62), (0.06, -0.7), (0.2, 0.22), (-0.06, -0.08), (0.2, -0.4)),
+                           (OCHRE, COBALT, CHEST_RED, WHITE, INDIGO[1], TERRACOTTA, TURQUOISE, GRAPHITE,
+                            WHITE, OCHRE)):
         k.person((x, y, z), col, h=0.066)
 
 

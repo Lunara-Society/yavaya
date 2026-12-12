@@ -114,7 +114,7 @@ def local(cx, cy, z, rz):
 def person(k, at, colour, h=0.066, hat=None, part="body"):
     """One of the neighbours: a tapered figure and a head, sometimes a hat against the sun."""
     x, y, z = at
-    k.cyl(h * 0.17, h * 0.62, (x, y, z), colour, seg=6, r2=h * 0.12, part=part)
+    k.cyl(h * 0.17, h * 0.62, (x, y, z), colour, seg=5, r2=h * 0.12, part=part)
     k.blob(h * 0.13, (x, y, z + h * 0.78), "#a8774f", part=part)
     if hat:
         k.cyl(h * 0.24, h * 0.04, (x, y, z + h * 0.86), hat, seg=6, r2=h * 0.12, part=part)
@@ -132,8 +132,7 @@ def bench(k, x, y, z, rz):
     at = local(x, y, z, rz)
     k.box(0.07, 0.022, 0.006, at(0, 0, 0.016), WOOD, rz=rz)
     k.box(0.07, 0.004, 0.02, at(0, 0.011, 0.022), WOOD, rz=rz)
-    for dx in (-0.028, 0.028):
-        k.box(0.004, 0.02, 0.016, at(dx, 0.002), GRAPHITE, rz=rz)
+    k.box(0.058, 0.016, 0.016, at(0, 0.002), GRAPHITE, rz=rz)
 
 
 def malinche(k, x, y, z, h=0.2, r=0.1, part="body"):
@@ -143,10 +142,10 @@ def malinche(k, x, y, z, h=0.2, r=0.1, part="body"):
     for a in (0.5, 2.5, 4.4):
         k.box(r * 0.75, 0.006, 0.006, (x + math.cos(a) * r * 0.28, y + math.sin(a) * r * 0.28, z + h * 0.5), BARK, rz=a,
               ry=-0.5, part=part)
-    k.blob(r * 0.92, (x, y, z + h * 0.7), LEAF, scale=(1.3, 1.3, 0.3), part=part)
-    for i, (dx, dy, dz, s) in enumerate([(0, 0, 0.8, 0.82), (0.5, 0.18, 0.75, 0.52), (-0.45, 0.25, 0.76, 0.5),
-                                         (0.08, -0.5, 0.75, 0.52)]):
-        k.blob(r * s, (x + dx * r, y + dy * r, z + h * dz), MALINCHE[i % 3], scale=(1.35, 1.35, 0.42), part=part)
+    k.ball(r * 0.95, (x, y, z + h * 0.7), LEAF, seg=8, rings=3, scale=(1.2, 1.2, 0.32), part=part)
+    for i, (dx, dy, dz, s) in enumerate([(0.32, 0.22, 0.8, 0.6), (-0.36, 0.2, 0.79, 0.58), (0.02, -0.38, 0.78, 0.58),
+                                         (0.0, 0.04, 0.88, 0.52)]):
+        k.ball(r * s, (x + dx * r, y + dy * r, z + h * dz), MALINCHE[i % 3], seg=7, rings=3, scale=(1.15, 1.15, 0.5), part=part)
 
 
 def arcade_outline(L, H, n, seg=5):
@@ -163,7 +162,7 @@ def arcade_outline(L, H, n, seg=5):
     return pts + [(L / 2, 0), (L / 2, H), (-L / 2, H)]
 
 
-def arcade_house(k, cx, cy, z, rz, L, D, H, wall, trim, n=3, porch=0.045):
+def arcade_house(k, cx, cy, z, rz, L, D, H, wall, trim, n=3, porch=0.045, solar=False):
     """A colonial house fronting the park: an arcaded portal with a tiled floor, the door and
     lit windows in its shade, and one clay roof over house and portal. Front faces local -y."""
     at = local(cx, cy, z, rz)
@@ -178,9 +177,39 @@ def arcade_house(k, cx, cy, z, rz, L, D, H, wall, trim, n=3, porch=0.045):
         else:
             plate(k, rect(0.02, 0.032), at(u, fy, 0.024), LIT, rz, lit=True)
     k.box(L * 1.02, 0.02, 0.008, at(0, -D / 2 + 0.008, H - 0.003), trim, rz=rz)
-    k.box(L * 1.01, 0.016, 0.012, at(0, -D / 2 + 0.008), trim, rz=rz)
-    k.roof(L * 1.04, D * 1.08, H * 0.42, at(0, 0, H), ROOF, rz=rz)
+    rh, rd = H * 0.3, D * 1.08
+    k.roof(L * 1.04, rd, rh, at(0, 0, H), ROOF, rz=rz)
+    if solar:  # tomorrow, quietly: solar tiles on the slope away from the park
+        a = math.atan2(rh, rd / 2)
+        cx2, cy2, cz2 = at(0, rd / 4 + 0.0016 * math.sin(a), H + rh / 2 + 0.0016 * math.cos(a) - 0.0015)
+        k.box(L * 0.9, rd / 2 / math.cos(a) * 0.82, 0.003, (cx2, cy2, cz2), SOLAR, rz=rz, rx=-a)
     plate(k, rect(0.022, 0.03), at(0, D / 2 + 0.001, 0.035), LIT, rz + PI, lit=True)  # a lit window at the back
+
+
+def royal_palm(k, x, y, z, h=0.32):
+    """The royal palm: a straight pale trunk, a green crownshaft and arching fronds."""
+    k.cyl(0.011, h * 0.8, (x, y, z), "#a39a8c", seg=5, r2=0.008)
+    k.cyl(0.0095, h * 0.13, (x, y, z + h * 0.8), LEAF_LIGHT, seg=5, r2=0.007)
+    tz = z + h * 0.93
+    for j in range(7):
+        a = j * TAU_ / 7 + 0.3
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.026, radius2=0.0, depth=h * 0.42,
+                                        location=(x + math.cos(a) * h * 0.16, y + math.sin(a) * h * 0.16, tz - h * 0.04),
+                                        rotation=(0, math.radians(102), a))
+        ob = bpy.context.object
+        ob.scale = (1, 0.35, 1)
+        k.keep(ob, LEAF)
+
+
+def cafe_table(k, x, y, z, umbrella, seated=None):
+    """A café table under its parasol, two chairs, sometimes a neighbour taking a coffee."""
+    k.cyl(0.016, 0.022, (x, y, z), WHITE, seg=6)
+    k.cyl(0.0022, 0.07, (x, y, z + 0.022), STEEL, seg=4)
+    k.cyl(0.046, 0.016, (x, y, z + 0.078), umbrella, seg=6, r2=0.0)
+    for dx in (-0.026, 0.026):
+        k.box(0.014, 0.014, 0.016, (x + dx, y, z), WOOD)
+    if seated:
+        person(k, (x + 0.026, y, z + 0.006), seated, h=0.05)
 
 
 def bike(k, x, y, z, rz):
@@ -196,7 +225,7 @@ def bike(k, x, y, z, rz):
 def carriage(k, x, y, z, rz):
     """A Granada horse carriage waiting at the kerb: black body, white canopy, a bay horse."""
     at = local(x, y, z, rz)
-    k.box(0.034, 0.06, 0.02, at(0, 0.012, 0.016), "#2a2522", rz=rz, bevel=0.004)
+    k.box(0.034, 0.06, 0.02, at(0, 0.012, 0.016), "#2a2522", rz=rz)
     k.box(0.04, 0.05, 0.003, at(0, 0.02, 0.06), WHITE, rz=rz)
     for dx in (-0.017, 0.017):
         k.box(0.002, 0.002, 0.024, at(dx, 0.042, 0.036), GRAPHITE, rz=rz)
@@ -346,7 +375,7 @@ def greenhouse(k, cx, cy, z, rz):
     k.box(2 * r + 0.012, L + 0.012, 0.012, at(0, 0), STONE, rz=rz)
     prism(k, semi, L, at(0, 0, 0.012), GLASS, rz=rz)
     rib = [(p[0] * 1.06, p[1] * 1.06) for p in semi]
-    for dy in (-L / 2 + 0.004, -L / 6, L / 6, L / 2 - 0.004):
+    for dy in (-L / 2 + 0.004, 0.0, L / 2 - 0.004):
         prism(k, rib, 0.007, at(0, dy, 0.012), WHITE, rz=rz)
     plate(k, rect(0.03, 0.048), at(0, -L / 2 - 0.004, 0.012), WHITE, rz)
     plate(k, rect(0.022, 0.044), at(0, -L / 2 - 0.005, 0.012), "#4c7a3c", rz)
@@ -378,7 +407,8 @@ def cultural_house(k, cx, cy, z, rz):
     for u in (-0.1, 0.1):
         for v in (-0.04, 0.04):
             k.cyl(0.002, 0.04, at(u, v, H + 0.014), WOOD, seg=4)
-    k.box(0.21, 0.09, 0.004, at(0, 0, H + 0.054), WOOD, rz=rz)
+    for v in (-0.04, 0.0, 0.04):
+        k.box(0.21, 0.008, 0.004, at(0, v, H + 0.054), WOOD, rz=rz)
 
 
 def solar_market(k, cx, cy, z, rz):
@@ -390,18 +420,16 @@ def solar_market(k, cx, cy, z, rz):
         k.box(0.07, 0.04, 0.035, at(u, 0.01), WOOD, rz=rz)
         k.box(0.074, 0.044, 0.003, at(u, 0.01, 0.035), ACCENT, rz=rz)
         for j in range(3):
-            k.box(0.018, 0.03, 0.01, at(u - 0.022 + j * 0.022, 0.01, 0.038), produce[(n + j) % 6], rz=rz, bevel=0.003)
+            k.box(0.018, 0.03, 0.01, at(u - 0.022 + j * 0.022, 0.01, 0.038), produce[(n + j) % 6], rz=rz)
         person(k, at(u, 0.052), CLOTHES[(n * 2 + 1) % len(CLOTHES)], h=0.062)
-    for u, v in ((-0.05, -0.06), (0.06, -0.07)):
-        person(k, at(u, v), CLOTHES[(int(u * 100) + 9) % len(CLOTHES)], h=0.064)
 
 
 def bike_dock(k, cx, cy, z, rz):
     """The e-bike share dock: a docking rail, five bikes, a totem and a solar roof on two posts."""
     at = local(cx, cy, z, rz)
     k.box(0.27, 0.012, 0.016, at(0, 0.03), GRAPHITE, rz=rz)
-    for i in range(5):
-        bike(k, *at(-0.1 + i * 0.05, -0.002), rz=rz)
+    for i in range(4):
+        bike(k, *at(-0.085 + i * 0.055, -0.002), rz=rz)
     k.box(0.022, 0.014, 0.07, at(0.155, 0.03), GRAPHITE, rz=rz)
     plate(k, rect(0.012, 0.03), at(0.155, 0.022, 0.032), ACCENT, rz)
     for u in (-0.11, 0.11):
@@ -424,8 +452,8 @@ def build(k):
     pz = top + 0.0165
     k.ribbon([(0, -0.36), (0, 0.34)], 0.056, top, PAVING, h=0.0165)
     k.ribbon([(-0.4, 0.03), (0.4, 0.03)], 0.05, top, PAVING, h=0.0165)
-    k.cyl(0.172, 0.0165, (0, 0.03, top), PAVING, seg=16)
-    k.cyl(0.1, 0.0165, (0, -0.25, top), PAVING, seg=16)
+    k.cyl(0.172, 0.0165, (0, 0.03, top), PAVING, seg=12)
+    k.cyl(0.1, 0.0165, (0, -0.25, top), PAVING, seg=12)
 
     cathedral(k, z)
     bandstand(k, 0, 0.03, pz)
@@ -434,9 +462,9 @@ def build(k):
     # Malinches in the four lawns, royal palms at the front corners, planters at the gates.
     for x, y in ((-0.25, -0.2), (0.26, -0.19), (-0.26, 0.22), (0.25, 0.21)):
         malinche(k, x, y, pz, h=0.21 if y < 0 else 0.19, r=0.095)
-    for x in (-0.36, 0.36):
-        k.palm((x, -0.32, pz), h=0.34, lean=0.1 * (-1 if x > 0 else 1), colour=LEAF)
-    for x, y in ((-0.06, -0.39), (0.06, -0.39), (-0.36, 0.31), (0.36, 0.31)):
+    for x in (-0.69, 0.69):
+        royal_palm(k, x, -0.42, z, h=0.31)
+    for x, y in ((-0.06, -0.39), (0.06, -0.39)):
         k.cyl(0.018, 0.02, (x, y, pz), TERRACOTTA, seg=8)
         k.bush((x, y, pz + 0.02), r=0.02, colour=LEAF_LIGHT)
 
@@ -446,25 +474,21 @@ def build(k):
         bench(k, 0.205 * math.cos(a), 0.03 + 0.205 * math.sin(a), pz, rz=a - PI / 2)
     for x in (-0.115, 0.115):
         bench(k, x, -0.25, pz, rz=PI / 2 if x < 0 else -PI / 2)
-    for x, y in ((-0.05, -0.33), (0.05, -0.33), (-0.05, 0.3), (0.05, 0.3), (-0.37, 0.07), (0.37, 0.07),
-                 (-0.15, -0.1), (0.15, 0.16)):
+    for x, y in ((-0.05, -0.33), (0.05, -0.33), (-0.37, 0.07), (0.37, 0.07)):
         lantern(k, x, y, pz)
-    for x, y in ((-0.43, -0.4), (0.43, -0.4), (-0.43, 0.38), (0.43, 0.38), (-0.2, 0.41), (0.2, 0.41)):
+    for x, y in ((-0.43, -0.4), (0.43, -0.4), (-0.2, 0.41), (0.2, 0.41)):
         lantern(k, x, y, z, h=0.14)
 
     # Colonial houses in red, blue and yellow with their arcades facing the park.
     for i, (y, H) in enumerate(((-0.23, 0.105), (0.0, 0.118), (0.235, 0.11))):
         wall, trim = WALLS[i]
-        arcade_house(k, -0.625, y, z, PI / 2, 0.225, 0.2, H, wall, trim)
+        arcade_house(k, -0.625, y, z, PI / 2, 0.225, 0.2, H, wall, trim, solar=i != 1)
         wall, trim = WALLS[3 + i]
-        arcade_house(k, 0.625, -y, z, -PI / 2, 0.225, 0.2, H + 0.005, wall, trim)
+        arcade_house(k, 0.625, -y, z, -PI / 2, 0.225, 0.2, H + 0.005, wall, trim, solar=i == 1)
     for x, y in ((-0.79, -0.15), (-0.79, 0.12), (0.79, -0.05), (0.79, 0.22)):
         k.bush((x, y, top + 0.003), r=0.03, colour=MOSS)
     k.tree((0.79, -0.28, top + 0.003), h=0.17, colour=LEAF)
     k.tree((-0.79, 0.3, top + 0.003), h=0.16, colour=LEAF)
-    for y in (-0.26, 0.15):
-        k.ball(0.028, (-0.52, y, z + 0.108), "#d9468f", seg=6, rings=4, scale=(0.5, 1.3, 0.8))
-    k.ball(0.028, (0.52, 0.05, z + 0.11), "#d9468f", seg=6, rings=4, scale=(0.5, 1.3, 0.8))
 
     # Tomorrow round the edges: the greenhouse, the casa de cultura, the solar market, the bikes.
     greenhouse(k, -0.47, 0.52, z, -PI / 3)
@@ -476,8 +500,7 @@ def build(k):
     # Neighbours meeting in small groups, children by the fountain, a raspado cart.
     groups = [((-0.12, -0.08), (-0.09, -0.115), (-0.145, -0.118)),
               ((0.1, -0.225), (0.125, -0.255)),
-              ((0.08, 0.4), (0.11, 0.405), (0.095, 0.43)),
-              ((-0.12, 0.17), (-0.09, 0.19)),
+              ((0.08, 0.4), (0.11, 0.405)),
               ((0.16, -0.03), (0.13, -0.06))]
     n = 0
     for g in groups:
@@ -487,13 +510,17 @@ def build(k):
     for x, y in ((-0.04, -0.34), (0.035, -0.345)):
         person(k, (x, y, pz), CLOTHES[n % len(CLOTHES)], h=0.044)
         n += 1
-    for x, y in ((-0.47, 0.24), (0.47, -0.2), (0.46, 0.2), (-0.22, -0.43), (0.2, -0.44), (-0.08, -0.6)):
+    for x, y in ((-0.47, 0.24), (0.47, -0.2)):
         person(k, (x, y, z), CLOTHES[n % len(CLOTHES)], hat=STUCCO if n % 3 == 0 else None)
         n += 1
     k.box(0.04, 0.026, 0.03, (-0.12, -0.31, pz), WHITE, bevel=0.003)
     k.cyl(0.0025, 0.06, (-0.12, -0.31, pz + 0.03), STEEL, seg=4)
     dome(k, 0.034, (-0.12, -0.31, pz + 0.084), ACCENT, seg=8, rings=2, sz=0.45)
     person(k, (-0.15, -0.33, pz), CLOTHES[1], hat=STUCCO)
+
+    # A café terrace on the front plaza, as on Granada's Calle La Calzada: tables under parasols.
+    for i, (x, y) in enumerate(((-0.17, -0.55), (-0.06, -0.61), (0.06, -0.56), (-0.01, -0.69), (0.13, -0.66))):
+        cafe_table(k, x, y, z, ACCENT if i % 2 else STUCCO, seated=CLOTHES[(i * 3) % len(CLOTHES)] if i in (0, 3) else None)
 
     # Moving: the flag of Nicaragua, blue-white-blue, and two guardabarrancos circling the park.
     k.flag((0.17, -0.46, z), [NICA, WHITE, NICA], h=0.22)
@@ -525,12 +552,12 @@ def december(k, z, pz):
     k.box(0.024, 0.012, 0.014, (x - 0.03, y + 0.022, pz), "#8a8078", part=D, bevel=0.003)
     k.box(0.024, 0.012, 0.016, (x + 0.032, y + 0.02, pz), "#6a5040", part=D, bevel=0.003)
     # Poinsettias in clay pots: at the bandstand steps, the cathedral door and the fountain.
-    for px, py, pzz in ((-0.05, -0.12, pz), (0.05, -0.12, pz), (-0.06, 0.44, z), (0.06, 0.44, z), (-0.09, -0.19, pz),
+    for px, py, pzz in ((-0.05, -0.12, pz), (0.05, -0.12, pz), (-0.07, 0.437, z + 0.016), (0.07, 0.437, z + 0.016), (-0.09, -0.19, pz),
                         (0.09, -0.19, pz)):
         k.cyl(0.011, 0.014, (px, py, pzz), TERRACOTTA, seg=6, part=D)
         k.blob(0.014, (px, py, pzz + 0.022), "#c0262e", scale=(1.2, 1.2, 0.7), part=D)
     # A star piñata hanging from the front-left malinche, with two children waiting.
-    sx, sy, sz = -0.21, -0.25, pz + 0.12
+    sx, sy, sz = -0.2, -0.26, pz + 0.088
     k.box(0.0015, 0.0015, 0.04, (sx, sy, sz + 0.012), STUCCO, part=D)
     k.ball(0.016, (sx, sy, sz), ACCENT, seg=6, rings=4, part=D)
     for j in range(6):

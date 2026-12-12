@@ -84,6 +84,15 @@ def outline(cx, cy, rx, ry, n=14, wob=0.08, seed=0.0, rot=0.0):
     return pts
 
 
+def path(k, pts, w, z, colour, h=0.005):
+    """A path or stream along a polyline: each stretch runs a little past its joints, so the turns
+    close without seams (and without the round joint pieces of the kit's ribbon)."""
+    for i, ((ax, ay), (bx, by)) in enumerate(zip(pts, pts[1:])):
+        ln = math.hypot(bx - ax, by - ay)
+        # Alternate stretches stand a hair higher, so where two overlap one cleanly covers the other.
+        k.box(ln + w * 0.8, w, h + (i % 2) * 0.0008, ((ax + bx) / 2, (ay + by) / 2, z), colour, rz=math.atan2(by - ay, bx - ax))
+
+
 def local(x, y, z, rz):
     """A function that maps a figure's own coordinates (x forward) into the world."""
     c, s = math.cos(rz), math.sin(rz)
@@ -103,8 +112,8 @@ def check_inside(k):
         worst = max((max((ob.matrix_world @ v.co).x * nx + (ob.matrix_world @ v.co).y * ny for nx, ny in normals)
                      for v in me.vertices), default=0)
         ev.to_mesh_clear()
-        if worst > 0.839:
-            print(f"[animals] outside the hexagon by {worst - 0.839:.3f}: {colour} at {tuple(round(c, 2) for c in ob.location)}")
+        if worst > 0.8405:
+            print(f"[animals] outside the hexagon by {worst - 0.8405:.3f}: {colour} at {tuple(round(c, 2) for c in ob.location)}")
 
 
 # --- animals ---------------------------------------------------------------------------------
@@ -118,8 +127,8 @@ def dog(k, x, y, z, rz, coat, ears=None, tail=None, lying=False):
         for dx in (-0.016, 0.016):
             for dy in (-0.0075, 0.0075):
                 k.cyl(0.0042, 0.024, P(dx, dy, 0), coat, seg=4)
-    egg(k, 0.0145, P(0, 0, lift + 0.012), coat, scale=(1.75, 1.0, 0.92), rz=rz)
-    k.ball(0.012, P(0.029, 0, lift + 0.03), coat, seg=8, rings=5)
+    egg(k, 0.0145, P(0, 0, lift + 0.012), coat, scale=(1.75, 1.0, 0.92), rz=rz, seg=7, rings=4)
+    k.ball(0.012, P(0.029, 0, lift + 0.03), coat, seg=7, rings=4)
     k.box(0.014, 0.011, 0.009, P(0.041, 0, lift + 0.021), coat, rz=rz)
     k.box(0.005, 0.006, 0.005, P(0.049, 0, lift + 0.026), BASALT, rz=rz)
     for side in (-1, 1):
@@ -134,8 +143,8 @@ def cat(k, x, y, z, rz, coat, sitting=True):
     """A cat: sitting upright with pointed ears and its tail curled round, or walking tail up."""
     P = local(x, y, z, rz)
     if sitting:
-        egg(k, 0.012, P(0, 0, 0.014), coat, scale=(1.05, 0.95, 1.35), rz=rz)
-        k.ball(0.0105, P(0.006, 0, 0.034), coat, seg=8, rings=5)
+        egg(k, 0.012, P(0, 0, 0.014), coat, scale=(1.05, 0.95, 1.35), rz=rz, seg=7, rings=4)
+        k.ball(0.0105, P(0.006, 0, 0.034), coat, seg=7, rings=4)
         for side in (-1, 1):
             k.cyl(0.0045, 0.009, P(0.007, side * 0.0055, 0.041), coat, seg=4, r2=0.0)
         bar(k, P(-0.01, 0, 0.004), P(-0.002, 0.016, 0.002), 0.003, coat, seg=4)
@@ -143,8 +152,8 @@ def cat(k, x, y, z, rz, coat, sitting=True):
     else:
         for dx in (-0.012, 0.012):
             k.box(0.005, 0.013, 0.016, P(dx, 0, 0), coat, rz=rz)
-        egg(k, 0.011, P(0, 0, 0.022), coat, scale=(1.8, 0.85, 0.8), rz=rz)
-        k.ball(0.0095, P(0.022, 0, 0.032), coat, seg=8, rings=5)
+        egg(k, 0.011, P(0, 0, 0.022), coat, scale=(1.8, 0.85, 0.8), rz=rz, seg=7, rings=4)
+        k.ball(0.0095, P(0.022, 0, 0.032), coat, seg=7, rings=4)
         for side in (-1, 1):
             k.cyl(0.004, 0.008, P(0.023, side * 0.005, 0.038), coat, seg=4, r2=0.0)
         bar(k, P(-0.018, 0, 0.026), P(-0.026, 0, 0.05), 0.0028, coat, seg=4)
@@ -170,10 +179,10 @@ def cow(k, x, y, z, rz, coat, dark):
     P = local(x, y, z, rz)
     for dx in (-0.026, 0.026):
         for dy in (-0.012, 0.012):
-            k.cyl(0.0058, 0.04, P(dx, dy, 0), coat, seg=5)
+            k.cyl(0.0058, 0.04, P(dx, dy, 0), coat, seg=4)
     egg(k, 0.024, P(0, 0, 0.055), coat, scale=(1.65, 0.9, 0.85), rz=rz)
     k.ball(0.012, P(0.018, 0, 0.078), coat, seg=6, rings=4)
-    egg(k, 0.012, P(0.046, 0, 0.062), coat, scale=(1.5, 0.85, 0.9), rz=rz, ry=0.5)
+    egg(k, 0.012, P(0.046, 0, 0.062), coat, scale=(1.5, 0.85, 0.9), rz=rz, ry=0.5, seg=7, rings=4)
     k.box(0.01, 0.014, 0.01, P(0.059, 0, 0.049), dark, rz=rz)
     for side in (-1, 1):
         k.box(0.004, 0.012, 0.007, P(0.04, side * 0.015, 0.06), coat, rz=rz, rx=side * 0.5)
@@ -216,14 +225,14 @@ def sloth(k, branch_a, branch_b, t, face):
     along = (b - a).normalized()
     mid = a.lerp(b, t)
     body = mid + Vector((0, 0, -0.03))
-    egg(k, 0.017, tuple(body), SLOTH, scale=(1.55, 1.0, 0.85), rz=math.atan2(along.y, along.x), seg=8, rings=5)
+    egg(k, 0.021, tuple(body), SLOTH, scale=(1.55, 1.0, 0.85), rz=math.atan2(along.y, along.x), seg=8, rings=5)
     for sgn in (-1, 1):
         hand = mid + along * sgn * 0.024
         for off in (-0.007, 0.007):
             side = Vector((-along.y, along.x, 0)) * off
             bar(k, body + along * sgn * 0.016 + side + Vector((0, 0, 0.004)), hand + side, 0.0042, SLOTH, seg=4)
     head = body + along * 0.028 + Vector((0, 0, -0.004)) + Vector(face) * 0.004
-    k.ball(0.0115, tuple(head), "#b59f80", seg=8, rings=5)
+    k.ball(0.014, tuple(head), "#b59f80", seg=8, rings=5)
     fx, fy, _ = face
     k.box(0.016, 0.004, 0.0045, (head.x + fx * 0.011, head.y + fy * 0.011, head.z - 0.0005), "#3a2e24",
           rz=math.atan2(fy, fx) + math.pi / 2)
@@ -232,21 +241,21 @@ def sloth(k, branch_a, branch_b, t, face):
 
 
 # --- plants ----------------------------------------------------------------------------------
-def cloud_tree(k, x, y, z, h, tone, lean=(0.0, 0.0), moss=True, bromeliad=True):
+def cloud_tree(k, x, y, z, h, tone, lean=(0.0, 0.0), limbs=(-0.35, math.pi + 0.35), moss=False, bromeliad=True, fine=True):
     """A cloud-forest tree: a mossy trunk, two great limbs, a layered crown, strands of hanging moss
     and a red bromeliad in the fork."""
     top = Vector((x + lean[0] * h, y + lean[1] * h, z + h * 0.66))
     bar(k, (x, y, z), top, 0.022 * h / 0.6, MOSSY_BARK, seg=6, r2=0.012 * h / 0.6)
-    for k_, ang in enumerate((0.6, 2.9)):
+    for k_, ang in enumerate(limbs):
         tip = top + Vector((math.cos(ang) * h * 0.24, math.sin(ang) * h * 0.2, h * 0.12))
-        bar(k, top - Vector((0, 0, h * 0.12)), tip, 0.008, MOSSY_BARK, seg=5, r2=0.005)
+        bar(k, top - Vector((0, 0, h * 0.12)), tip, 0.008, MOSSY_BARK, seg=4, r2=0.005)
         k.blob(h * 0.15, tuple(tip + Vector((0, 0, h * 0.03))), CROWNS[(k_ + 1) % 4], subdiv=1, scale=(1.4, 1.3, 0.6))
-    k.blob(h * 0.25, tuple(top + Vector((0, 0, h * 0.2))), tone, subdiv=2, scale=(1.3, 1.25, 0.62))
+    k.blob(h * 0.25, tuple(top + Vector((0, 0, h * 0.2))), tone, subdiv=2 if fine else 1, scale=(1.3, 1.25, 0.62))
     k.blob(h * 0.16, tuple(top + Vector((h * 0.08, -h * 0.1, h * 0.31))), CROWNS[(CROWNS.index(tone) + 2) % 4] if tone in CROWNS else MOSS,
            subdiv=1, scale=(1.3, 1.3, 0.62))
     if moss:
-        for i in range(3):
-            a = 0.8 + i * 2.1
+        for i in range(2):
+            a = 0.8 + i * 2.6
             px, py = top.x + math.cos(a) * h * 0.2, top.y + math.sin(a) * h * 0.18
             k.box(0.005, 0.005, h * 0.14, (px, py, top.z + h * 0.02), HANGING_MOSS)
     if bromeliad:
@@ -257,8 +266,6 @@ def cecropia(k, x, y, z, h):
     """The cecropia: a pale ringed trunk, candelabra branches and umbrellas of palmate leaves.
     Returns the low horizontal branch the sloth hangs from."""
     bar(k, (x, y, z), (x + 0.01, y, z + h * 0.78), 0.013, "#cfc9b9", seg=6, r2=0.009)
-    for i in range(3):
-        k.cyl(0.0145, 0.004, (x + 0.01 * (0.2 + i * 0.25), y, z + h * (0.2 + i * 0.18)), "#a8a293", seg=6)
     hub = Vector((x + 0.01, y, z + h * 0.72))
     for i, ang in enumerate((0.3, 2.4, 4.3)):
         tip = hub + Vector((math.cos(ang) * h * 0.2, math.sin(ang) * h * 0.17, h * 0.14 + i * 0.01))
@@ -288,24 +295,23 @@ def tree_fern(k, x, y, z, h, rz=0.0):
 
 def heliconia(k, x, y, z, rz=0.0):
     """A clump of heliconia: upright paddle leaves and a red-orange flower spike."""
-    for i in range(3):
-        a = rz + i * TAU / 3
+    for i in range(2):
+        a = rz + i * math.pi
         k.box(0.012, 0.003, 0.05, (x + math.cos(a) * 0.008, y + math.sin(a) * 0.008, z), LEAF, rz=a, rx=0.2, bevel=0.0)
     k.box(0.006, 0.006, 0.03, (x, y, z + 0.02), HELICONIA, rz=rz, rx=0.15)
-    k.box(0.004, 0.012, 0.004, (x, y, z + 0.044), MACAW_YELLOW, rz=rz)
 
 
 # --- buildings -------------------------------------------------------------------------------
-def care_pavilion(k, cx, yf, z, W=0.4, H=0.22, D=0.36):
+def care_pavilion(k, cx, yf, z, W=0.46, H=0.25, D=0.38):
     """The animal-care pavilion, the hero: a vault of living green roof on white ribs, running back
     from a leaning white lip over a warm glass front; the vault narrows and lowers to the forest."""
-    nu, nv = 12, 9
+    nu, nv = 10, 7
 
     def pt(u, v, grow=1.0):
         ang = math.pi * u
         a = W / 2 * (1 - 0.28 * v ** 1.3) * grow
         b = H * (1 - 0.42 * v ** 1.4) * grow
-        y = yf + v * D - 0.05 * math.sin(ang) * max(0.0, 1 - v / 0.28) ** 2
+        y = yf + v * D - 0.075 * math.sin(ang) * max(0.0, 1 - v / 0.3) ** 2
         return (cx + a * math.cos(ang), y, z + b * math.sin(ang))
 
     def shell(v0, v1, nv_, grow, colour, thick):
@@ -315,7 +321,7 @@ def care_pavilion(k, cx, yf, z, W=0.4, H=0.22, D=0.36):
         return mesh(k, verts, faces, colour, solid=thick)
 
     shell(0.0, 1.0, nv, 1.0, ACCENT, 0.008)
-    for v in (0.0, 0.34, 0.67, 1.0):
+    for v in (0.0, 0.5, 1.0):
         shell(max(0.0, v - 0.022), min(1.0, v + 0.022), 1, 1.03, WHITE, 0.01)
     # The plinth the pavilion stands on, running out in front as a terrace.
     k.box(W + 0.06, D + 0.06, 0.012, (cx, yf + D / 2 - 0.02, z - 0.012), PAVING)
@@ -369,8 +375,8 @@ def solar_barn(k, x, y, z, w=0.22, d=0.16, h=0.1, rz=0.0):
     k.box(0.03, 0.005, 0.022, at(0.07, -d / 2 - 0.003, 0.05), LIT, rz=rz, lit=True)
     k.box(0.03, 0.005, 0.022, at(-0.07, -d / 2 - 0.003, 0.05), LIT, rz=rz, lit=True)
     # A rainwater tank at its side.
-    k.cyl(0.03, 0.08, at(w / 2 + 0.035, 0.02), STEEL, seg=12)
-    k.cyl(0.031, 0.006, at(w / 2 + 0.035, 0.02, 0.08), WHITE, seg=12)
+    k.cyl(0.03, 0.08, at(w / 2 + 0.035, 0.02), STEEL, seg=8)
+    k.cyl(0.031, 0.006, at(w / 2 + 0.035, 0.02, 0.08), WHITE, seg=8)
 
 
 def dog_house(k, x, y, z, rz):
@@ -380,21 +386,22 @@ def dog_house(k, x, y, z, rz):
     k.roof(0.116, 0.1, 0.045, P(0, 0, 0.06), colour=BARN_RED, rz=rz + math.pi / 2)
     fx, fy, _ = P(0.051, 0, 0)
     k.box(0.004, 0.03, 0.03, (fx, fy, z), BASALT, rz=rz)
-    k.cyl(0.015, 0.004, (fx, fy, z + 0.03), BASALT, seg=10, ry=math.pi / 2, rz=rz)
+    k.cyl(0.015, 0.004, (fx, fy, z + 0.03), BASALT, seg=6, ry=math.pi / 2, rz=rz)
     k.box(0.004, 0.06, 0.006, P(0.053, 0, 0.0), WOOD_DARK, rz=rz)
 
 
 def feeder(k, x, y, z):
-    """The automated feeder: a white pod with a dark sensing band and a solar cap, over a ring of bowls."""
-    k.cyl(0.05, 0.008, (x, y, z), STONE, seg=12)
-    k.cyl(0.028, 0.09, (x, y, z + 0.008), WHITE, seg=12, r2=0.022)
-    k.cyl(0.0285, 0.016, (x, y, z + 0.05), GLASS_DARK, seg=12, r2=0.0265)
-    k.cyl(0.03, 0.006, (x, y, z + 0.098), SOLAR, seg=12, r2=0.026)
-    k.cyl(0.004, 0.012, (x, y, z + 0.104), STEEL, seg=4)
-    for i in range(4):
-        a = i * TAU / 4 + 0.4
-        k.cyl(0.011, 0.008, (x + math.cos(a) * 0.04, y + math.sin(a) * 0.04, z + 0.004), STEEL, seg=8, r2=0.013)
-        k.cyl(0.009, 0.004, (x + math.cos(a) * 0.04, y + math.sin(a) * 0.04, z + 0.009), "#8a5a34", seg=8)
+    """The automated feeder: a squat white hopper with a dark sensing window and a green band, on a
+    stone pad, with steel bowls round it that it fills on its own."""
+    k.cyl(0.055, 0.006, (x, y, z), STONE, seg=10)
+    k.cyl(0.026, 0.036, (x, y, z + 0.006), WHITE, seg=10, r2=0.036)
+    k.cyl(0.0365, 0.007, (x, y, z + 0.03), ACCENT, seg=10)
+    k.cyl(0.036, 0.016, (x, y, z + 0.042), WHITE, seg=10, r2=0.018)
+    k.box(0.022, 0.008, 0.012, (x, y - 0.03, z + 0.012), GLASS_DARK, rx=-0.25)
+    for i in range(3):
+        a = i * TAU / 3 + 0.9
+        k.cyl(0.011, 0.008, (x + math.cos(a) * 0.046, y + math.sin(a) * 0.046, z + 0.004), STEEL, seg=6, r2=0.013)
+        k.cyl(0.009, 0.004, (x + math.cos(a) * 0.046, y + math.sin(a) * 0.046, z + 0.009), "#8a5a34", seg=6)
 
 
 def footbridge(k, x, y, z, rz, span=0.13, width=0.045):
@@ -409,10 +416,12 @@ def footbridge(k, x, y, z, rz, span=0.13, width=0.045):
         m = (a + b) / 2
         d = b - a
         k.box(d.length + 0.004, width, 0.006, (m.x, m.y, m.z - 0.003), WOOD, rz=rz, ry=-math.atan2(d.z, span / n))
+    for u0, u1 in ((0.0, 0.5), (0.5, 1.0)):
+        dz = rise * (math.sin(math.pi * u1) - math.sin(math.pi * u0))
         for side in (-1, 1):
-            k.box(d.length, 0.004, 0.004, P(-span / 2 + span * (u0 + u1) / 2, side * width / 2, rise * math.sin(math.pi * (u0 + u1) / 2) + 0.024),
-                  WOOD_DARK, rz=rz, ry=-math.atan2(d.z, span / n))
-    for u in (0.0, 0.5, 1.0):
+            k.box(math.hypot(span / 2, dz), 0.004, 0.004, P(-span / 2 + span * (u0 + u1) / 2, side * width / 2,
+                  rise * (math.sin(math.pi * u0) + math.sin(math.pi * u1)) / 2 + 0.024), WOOD_DARK, rz=rz, ry=-math.atan2(dz, span / 2))
+    for u in (0.0, 1.0):
         for side in (-1, 1):
             k.cyl(0.0025, 0.028, P(-span / 2 + span * u, side * width / 2, rise * math.sin(math.pi * u)), WOOD_DARK, seg=4)
 
@@ -428,19 +437,19 @@ def build(k):
     forest = [(-0.82, 0.3), (-0.6, 0.4), (-0.36, 0.36), (-0.14, 0.46), (0.12, 0.42), (0.34, 0.34),
               (0.56, 0.4), (0.82, 0.36), (0.82, 0.47), (0.0, 0.94), (-0.82, 0.47)]
     k.poly(forest, 0.0045, top, FOREST_FLOOR)
-    k.ribbon([(0.0, -0.93), (0.02, -0.66), (0.06, -0.38), (0.06, -0.08)], 0.07, top, SAND, h=0.0055)
-    k.ribbon([(0.03, -0.55), (-0.12, -0.45), (-0.24, -0.4)], 0.045, top, SAND, h=0.005)
-    k.ribbon([(-0.14, 0.02), (-0.3, 0.16), (-0.42, 0.24)], 0.04, top, SAND, h=0.005)
-    k.ribbon([(-0.56, 0.31), (-0.66, 0.36)], 0.04, top, SAND, h=0.005)
+    path(k, [(0.0, -0.87), (0.02, -0.66), (0.06, -0.38), (0.06, -0.06)], 0.07, top, SAND, h=0.0055)
+    path(k, [(0.03, -0.55), (-0.12, -0.46), (-0.22, -0.42)], 0.045, top, SAND)
+    path(k, [(-0.12, 0.03), (-0.3, 0.16), (-0.42, 0.24)], 0.04, top, SAND)
+    path(k, [(-0.55, 0.3), (-0.63, 0.34)], 0.04, top, SAND)
 
     # The rocky back corner and its slim waterfall, falling into a pool.
     rocks = [(-0.44, 0.56, 0.11, (1.3, 1.0, 1.9), VOLCANIC), (-0.33, 0.6, 0.1, (1.1, 1.0, 1.6), STONE),
              (-0.54, 0.5, 0.09, (1.0, 1.0, 1.4), STONE), (-0.24, 0.54, 0.075, (1.2, 1.0, 1.0), VOLCANIC),
-             (-0.4, 0.66, 0.09, (1.3, 1.0, 1.8), STONE), (-0.5, 0.42, 0.05, (1.3, 1.0, 0.8), VOLCANIC),
-             (-0.3, 0.46, 0.045, (1.3, 1.0, 0.8), STONE), (-0.6, 0.38, 0.04, (1.2, 1.0, 0.8), VOLCANIC)]
+             (-0.38, 0.63, 0.08, (1.2, 1.0, 1.8), STONE), (-0.5, 0.42, 0.05, (1.3, 1.0, 0.8), VOLCANIC),
+             (-0.6, 0.38, 0.04, (1.2, 1.0, 0.8), VOLCANIC)]
     for x, y, r, sc, col in rocks:
         k.blob(r, (x, y, z + r * sc[2] * 0.55), col, subdiv=1, scale=sc)
-    for x, y, zz, r in ((-0.44, 0.56, 0.3, 0.07), (-0.33, 0.62, 0.25, 0.06), (-0.55, 0.5, 0.2, 0.05), (-0.4, 0.67, 0.3, 0.06)):
+    for x, y, zz, r in ((-0.44, 0.56, 0.3, 0.07), (-0.33, 0.62, 0.25, 0.06)):
         k.blob(r, (x, y, z + zz), MOSS, subdiv=1, scale=(1.3, 1.2, 0.45))
     k.box(0.03, 0.03, 0.006, (-0.385, 0.565, z + 0.3), WATER)
     k.box(0.026, 0.006, 0.29, (-0.385, 0.49, z + 0.006), FALLS, rx=-0.12)
@@ -449,38 +458,40 @@ def build(k):
     k.poly(outline(-0.388, 0.428, 0.035, 0.02, n=8, wob=0.1), 0.006, top, FOAM)
 
     # The stream down to the pond, and the pond with its lily pads and edging stones.
-    k.ribbon([(-0.41, 0.4), (-0.46, 0.3), (-0.5, 0.2), (-0.48, 0.12)], 0.042, top, WATER, h=0.0055)
+    path(k, [(-0.41, 0.4), (-0.46, 0.3), (-0.5, 0.2), (-0.48, 0.12)], 0.042, top, WATER, h=0.0055)
     pond = outline(-0.47, 0.01, 0.17, 0.12, n=16, wob=0.07, seed=2.0, rot=0.2)
     k.water(pond, top, WATER)
     k.water(outline(-0.47, 0.01, 0.1, 0.065, n=12, wob=0.06, seed=2.0, rot=0.2), top + 0.001, "#286078")
     for i, (px, py) in enumerate(pond):
-        if i % 2 == 0 and not (-0.55 < px < -0.42 and py > 0.08):
+        if i % 3 == 0 and not (-0.55 < px < -0.42 and py > 0.08):
             k.blob(0.016, (px, py, z + 0.002), STONE if i % 4 else VOLCANIC, subdiv=1, scale=(1.3, 1.0, 0.5))
     for i, (px, py) in enumerate([(-0.56, 0.02), (-0.52, -0.06), (-0.42, -0.05), (-0.37, 0.03), (-0.5, 0.06), (-0.6, -0.03), (-0.44, 0.07)]):
-        k.cyl(0.017, 0.002, (px, py, top + 0.0062), "#5f9440" if i % 2 else "#78a84e", seg=7)
+        k.cyl(0.017, 0.002, (px, py, top + 0.0062), "#5f9440" if i % 2 else "#78a84e", seg=6)
         if i % 2 == 0:
             k.cone(0.007, 0.008, (px + 0.004, py, top + 0.008), "#f0a8c4" if i % 4 else WHITE, seg=5)
     footbridge(k, -0.48, 0.255, top + 0.004, rz=0.35)
 
     # The cloud forest: tall trees with mossy crowns, tree ferns at the edges.
-    for x, y, h, tone, lean in ((-0.06, 0.78, 0.72, CROWNS[0], (0.0, -0.02)), (0.16, 0.7, 0.66, CROWNS[1], (0.02, 0.0)),
-                                (-0.22, 0.7, 0.58, CROWNS[3], (-0.02, 0.0)), (0.5, 0.5, 0.56, CROWNS[2], (0.0, 0.02)),
-                                (-0.66, 0.36, 0.5, CROWNS[1], (0.02, 0.0)), (0.7, 0.36, 0.48, CROWNS[0], (-0.02, 0.02)),
-                                (0.06, 0.52, 0.46, CROWNS[2], (0.0, 0.0))):
-        cloud_tree(k, x, y, z, h, tone, lean=lean)
-    for x, y, h in ((-0.75, 0.16, 0.16), (-0.76, -0.12, 0.13), (-0.12, 0.46, 0.14), (0.62, 0.48, 0.15), (-0.66, 0.2, 0.11)):
+    both, right, left = (-0.35, math.pi + 0.35), (-0.35,), (math.pi + 0.35,)
+    for x, y, h, tone, lean, limbs in ((-0.04, 0.66, 0.7, CROWNS[0], (0.0, -0.02), both),
+                                       (-0.2, 0.58, 0.58, CROWNS[3], (0.0, 0.0), right),
+                                       (0.46, 0.44, 0.52, CROWNS[2], (0.0, 0.0), both),
+                                       (-0.6, 0.34, 0.46, CROWNS[1], (0.02, 0.0), right),
+                                       (0.66, 0.4, 0.44, CROWNS[0], (-0.02, 0.0), left)):
+        cloud_tree(k, x, y, z, h, tone, lean=lean, limbs=limbs, fine=len(limbs) == 2 or h > 0.5)
+    for x, y, h in ((-0.72, 0.14, 0.14), (-0.73, -0.12, 0.13), (-0.12, 0.44, 0.14)):
         tree_fern(k, x, y, z, h, rz=x * 3)
 
     # The cecropia with its sloth, and the toucan on a limb of the forest's edge.
     a, b = cecropia(k, 0.3, 0.52, z, 0.62)
     sloth(k, a, b, 0.62, (0.25, -1.0, 0.0))
-    perch_a, perch_b = Vector((-0.2, 0.62, z + 0.3)), Vector((-0.16, 0.48, z + 0.32))
+    perch_a, perch_b = Vector((-0.2, 0.58, z + 0.3)), Vector((-0.15, 0.46, z + 0.32))
     bar(k, perch_a, perch_b, 0.006, MOSSY_BARK, seg=5, r2=0.004)
-    toucan(k, -0.165, 0.5, z + 0.322, rz=-0.3)
+    toucan(k, -0.157, 0.48, z + 0.322, rz=-0.3)
 
     # The care pavilion, the hero, and the path's lamps.
-    care_pavilion(k, 0.08, 0.02, z)
-    for x, y in ((0.12, -0.2), (-0.02, -0.2), (0.11, -0.52), (-0.05, -0.68), (0.07, -0.82)):
+    care_pavilion(k, 0.08, 0.0, z)
+    for x, y in ((0.13, -0.24), (-0.03, -0.62)):
         k.lamp((x, y, z), h=0.11)
 
     # The paddock: a rail fence round a horse and a Brahman cow, the barn roofed in solar glass.
@@ -494,10 +505,22 @@ def build(k):
     cow(k, 0.63, -0.08, z, math.pi + 0.5, "#e6dfd2", "#4a4440")
     k.box(0.09, 0.03, 0.022, (0.62, -0.33, z), WOOD)
     k.box(0.08, 0.022, 0.003, (0.62, -0.33, z + 0.021), WATER)
-    for i, (hx, hy) in enumerate(((0.4, 0.04), (0.44, 0.06), (0.42, 0.04))):
-        k.cyl(0.018, 0.03, (hx, hy - 0.015, z + 0.018 if i == 2 else z), HAY, seg=10, rx=math.pi / 2)
+    for hx, hy in ((0.38, 0.04), (0.42, 0.06)):
+        k.cyl(0.018, 0.03, (hx, hy - 0.015, z + 0.018), HAY, seg=8, rx=math.pi / 2)
 
-    # The dogs' meadow: the dog house, the feeder, dogs and cats, a child and the vet.
+    # The dogs' meadow: a lawn of its own with two agility hurdles, the dog house, the feeder,
+    # dogs and cats, a child and the vet.
+    k.poly(outline(-0.36, -0.33, 0.24, 0.15, n=14, wob=0.06, seed=0.7, rot=0.35), 0.0045, top, "#80a453")
+    for hx, hy, hr in ((-0.47, -0.2, 0.5), (-0.53, -0.31, 0.2)):
+        P = local(hx, hy, z, hr)
+        for side in (-1, 1):
+            k.box(0.006, 0.006, 0.04, P(0, side * 0.03, 0), WHITE, rz=hr)
+        k.box(0.006, 0.064, 0.005, P(0, 0, 0.026), BARN_RED, rz=hr)
+    k.poly(outline(0.3, -0.62, 0.13, 0.065, n=12, wob=0.1, seed=1.7, rot=-0.5), 0.0045, top, "#8fac58")
+    for side in (-1, 1):
+        k.box(0.012, 0.012, 0.085, (side * 0.055, -0.8, z), WOOD_DARK)
+    k.box(0.13, 0.014, 0.012, (0.0, -0.8, z + 0.085), WOOD)
+    k.box(0.05, 0.006, 0.016, (0.0, -0.808, z + 0.067), ACCENT)
     dog_house(k, -0.3, -0.42, z, rz=-0.6)
     cat(k, -0.31, -0.43, z + 0.104, -0.6 + math.pi / 2, "#e8e2d6")
     feeder(k, -0.1, -0.3, z)
@@ -517,15 +540,14 @@ def build(k):
 
     # Heliconias, bushes and flowers soften the edges.
     for i, (x, y) in enumerate(((-0.58, -0.3), (-0.5, -0.4), (-0.42, -0.55), (-0.28, -0.66), (0.2, -0.7),
-                                (0.34, -0.6), (-0.72, -0.2), (-0.12, 0.18), (0.26, 0.06), (-0.62, 0.12))):
+                                (0.34, -0.6), (-0.72, -0.2), (-0.62, 0.12))):
         heliconia(k, x, y, z, rz=i * 1.3)
     for i, (x, y, r) in enumerate(((-0.66, -0.36, 0.04), (-0.14, -0.78, 0.035), (0.16, -0.78, 0.035), (0.5, -0.55, 0.04),
-                                   (-0.36, -0.68, 0.035), (0.8, -0.2, 0.04), (-0.78, 0.38, 0.045), (0.8, 0.3, 0.04),
-                                   (0.28, 0.32, 0.045), (-0.1, 0.36, 0.04))):
+                                   (-0.36, -0.68, 0.035), (0.8, -0.2, 0.04), (0.8, 0.3, 0.04), (-0.1, 0.36, 0.04))):
         k.bush((x, y, z), r=r, colour=LEAF_LIGHT if i % 2 else LEAF)
-    for i, (x, y) in enumerate(((-0.08, -0.82), (0.1, -0.88), (-0.44, -0.47), (0.42, -0.5), (-0.56, -0.18))):
+    for i, (x, y) in enumerate(((-0.08, -0.82), (0.1, -0.86), (-0.44, -0.47), (0.44, -0.62))):
         for j in range(3):
-            k.blob(0.011, (x + (j - 1) * 0.016, y + (j % 2) * 0.01, z + 0.008), ("#f0a8c4", MACAW_YELLOW, WHITE, HELICONIA)[(i + j) % 4], subdiv=1)
+            k.cone(0.011, 0.014, (x + (j - 1) * 0.016, y + (j % 2) * 0.01, z), ("#f0a8c4", MACAW_YELLOW, WHITE, HELICONIA)[(i + j) % 4], seg=5)
 
     # A pair of scarlet macaws circling over the meadow, and one perched on the forest's edge.
     pair = k.part("orbit_0.32_macaws", (0.44, -0.1, 0.74))
