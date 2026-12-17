@@ -5,7 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SERVER_URL } from '../../mobile/src/core/env';
-import { Mercadito } from './market/Mercadito';
+import { Districts } from './market/Districts';
 import { useAuth } from '../../mobile/src/business/auth';
 import { useRoxi } from '../../mobile/src/roxi/voice-context';
 import { BUTTON_RADIUS, BUTTON_SIZE, color, radius, space, timing, type } from './design/tokens';
@@ -79,12 +79,17 @@ export function Stage() {
     }
   };
 
-  // After the greeting she leaves on her own, unless the member started talking to her.
+  // Hand the greeting to the district presenter at the full-body match pose. Calls still use the departure clip.
   useEffect(() => {
     if (presence.phase !== 'idle' || talking) return undefined;
-    const timer = setTimeout(() => dispatch({ type: 'dismiss' }), timing.greetingStayMs);
+    const timer = setTimeout(() => {
+      if (opening.current) {
+        endOpening();
+        dispatch({ type: 'market' });
+      } else dispatch({ type: 'dismiss' });
+    }, opening.current ? 340 : timing.greetingStayMs);
     return () => clearTimeout(timer);
-  }, [presence.phase, talking]);
+  }, [presence.phase, talking, endOpening]);
 
   // When a conversation ends, she leaves.
   useEffect(() => {
@@ -117,8 +122,8 @@ export function Stage() {
   const needsSignIn = auth.status === 'signed_out' && voice.note === S.signIn;
 
   return (
-    <View style={[styles.root, market && { paddingTop: insets.top + space[3], justifyContent: 'center' }]}>
-      {market ? <Mercadito autoStart={firstVisit} browsing={browsing} /> :
+    <View style={[styles.root, market && { paddingTop: insets.top + (auth.status === 'signed_out' ? 60 : space[2]) }]}>
+      {market ? <Districts firstVisit={firstVisit} browsing={browsing} browse={() => void browse()} /> :
         <RoxiVideo
           phase={presence.phase}
           onAppeared={() => dispatch({ type: 'appeared' })}
@@ -130,7 +135,7 @@ export function Stage() {
           <GoogleButton onPress={() => void auth.signIn('google')} />
         </View>
       ) : null}
-      <View style={[styles.bottom, !market && styles.overlay, { paddingBottom: insets.bottom + space[5] }]}>
+      <View style={[styles.bottom, !market && styles.overlay, { paddingBottom: insets.bottom + (market ? space[3] : space[5]) }]}>
         {status ? <Text style={styles.status} numberOfLines={3}>{status}</Text> : null}
         {needsSignIn ? (
           <Pressable accessibilityRole="button" onPress={() => void auth.signIn()} style={styles.pill}>
@@ -152,7 +157,7 @@ export function Stage() {
             accessibilityRole="button"
             accessibilityLabel={calls ? S.roxiCall : S.roxiEnd}
             onPress={onButton}
-            style={({ pressed }) => [styles.roxi, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.roxi, market && styles.compact, pressed && styles.pressed]}
           >
             <Text style={styles.roxiText}>{calls ? S.roxiName : S.close}</Text>
           </Pressable>
@@ -180,7 +185,8 @@ const styles = StyleSheet.create({
   overlay: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   market: { minHeight: 54, flexShrink: 1, borderRadius: radius.pill, paddingHorizontal: space[5], gap: space[3], borderWidth: 1, borderColor: color.metalSoft, backgroundColor: color.glass, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   marketText: { flexShrink: 1, fontSize: type.status, color: color.metal },
-  enter: { backgroundColor: color.metal, borderColor: color.metal },
+  compact: { width: 54, height: 54 },
+  enter: { backgroundColor: '#E4C488', borderColor: color.metal },
   enterText: { flexShrink: 1, fontSize: type.status, color: color.void, fontWeight: '600' },
   bottom: { alignItems: 'center', gap: space[4], paddingHorizontal: space[5] },
   status: { color: color.text, fontSize: type.status, lineHeight: type.statusLine, textAlign: 'center', backgroundColor: color.glass, borderRadius: radius.panel, paddingHorizontal: space[4], paddingVertical: space[3], overflow: 'hidden' },

@@ -1,5 +1,12 @@
 /** Every word the new app shows or says, in one place (platform/CLAUDE.md: no hard-coded user-facing strings). */
 export const S = {
+  districts: 'Distritos',
+  districtNames: ["Mercadito","Santuario","Movilidad","Servicios","Trabajo","YavayaGo","Comunidad","Animales","Espacio Violeta","Hogar","Salud y Bienestar","Aprender","Negocios","Campo","Barrio","Diáspora"],
+  sample: 'Vista previa',
+  dismissDistrict: 'Bajar la mano',
+  cinema: 'Ver la película',
+  options: 'Opciones de reproducción',
+  backToDistricts: 'Volver a los distritos',
   market: 'Mercadito',
   enterMarket: 'Ver productos',
   marketStart: 'Ver video',
