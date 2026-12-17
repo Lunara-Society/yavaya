@@ -5,8 +5,9 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, radius, space } from '../design/tokens';
 import { S } from '../strings';
-import type { Selection } from './gesture';
-import { Miniature } from './Light';
+import { createDirector, type Selection } from './gesture';
+import { useDriver } from '../roxi/useDriver';
+import { colors, Miniature } from './Light';
 import { Mercadito } from './Mercadito';
 import { Presenter } from './Presenter';
 
@@ -18,6 +19,9 @@ type Props = {
 
 export function Districts({ firstVisit, browsing, browse }: Props) {
   const insets = useSafeAreaInsets();
+  const [direct] = useState(createDirector);
+  const { screen } = useDriver();
+  const covered = browsing || screen !== null;
   const [selected, select] = useState<Selection>(firstVisit ? 0 : null);
   const [grid, setGrid] = useState(false);
   const [cinema, setCinema] = useState(false);
@@ -50,11 +54,11 @@ export function Districts({ firstVisit, browsing, browse }: Props) {
     else if (id === 0) setCinema(true);
     else select(null);
   };
-  const live = foreground && !browsing && !grid && reduced === false;
+  const live = foreground && !covered && !grid && reduced === false;
   const toggleSound = () => setSound(on => !on);
 
   if (cinema) return (
-    <Mercadito autoStart browsing={browsing} sound={sound} toggleSound={toggleSound}
+    <Mercadito autoStart browsing={covered} sound={sound} toggleSound={toggleSound}
       browse={browse} close={() => setCinema(false)} />
   );
 
@@ -68,7 +72,7 @@ export function Districts({ firstVisit, browsing, browse }: Props) {
           <Text style={styles.label}>{S.sound}</Text>
         </Pressable>
       </View>
-      <Presenter active={foreground && !browsing && !grid && reduced !== null} selected={reduced === null ? null : selected} sound={sound}
+      <Presenter direct={direct} active={foreground && !covered && !grid && reduced !== null} selected={reduced === null ? null : selected} sound={sound}
         reduced={reduced !== false} onObject={() => { if (selected !== null) choose(selected); }} />
       <View style={styles.divider}>
         <Pressable style={styles.listButton} accessibilityRole="button" onPress={() => setGrid(true)}>
@@ -94,8 +98,8 @@ export function Districts({ firstVisit, browsing, browse }: Props) {
             accessibilityState={{selected: selected === id}} onPress={() => choose(id)}
             style={({pressed}) => [styles.tile, pressed && styles.down]}>
             <Miniature id={id} size={65} live={live && selected === id} />
-            <View style={[styles.reflection, selected === id && styles.highlight]} />
-            <Text style={[styles.title, selected === id && styles.chosen]} numberOfLines={1} adjustsFontSizeToFit>
+            <View style={[styles.reflection, selected === id && [styles.highlight, { backgroundColor: colors[id], shadowColor: colors[id] }]]} />
+            <Text style={[styles.title, selected === id && { color: colors[id] }]} numberOfLines={1} adjustsFontSizeToFit>
               {S.districtNames[id]}
             </Text>
           </Pressable>
@@ -146,7 +150,7 @@ const styles = StyleSheet.create({
   tile: { flex: 1, alignItems: 'center', paddingHorizontal: 4 },
   down: { opacity: .65, transform: [{scale: .96}] },
   reflection: { height: 3, width: 52, borderRadius: 26, backgroundColor: color.hairline, marginBottom: 6 },
-  highlight: { backgroundColor: color.metal, shadowOpacity: .8, shadowRadius: 5, shadowColor: color.metal },
+  highlight: { shadowOpacity: .8, shadowRadius: 5 },
   title: { fontFamily: 'serif', fontSize: 16, color: color.text },
   chosen: { color: '#FFE2A5' },
   veil: { flex: 1, backgroundColor: 'rgba(0,0,0,.88)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },

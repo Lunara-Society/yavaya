@@ -1,26 +1,42 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
+import { CLIP_ASPECT } from '../design/tokens';
 import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
 
 const illustrations = [
   require('../../assets/districts/nexus/mercado.png'),
   require('../../assets/districts/nexus/santuario.png'),
   require('../../assets/districts/nexus/movilidad.png'),
+  require('../../assets/districts/nexus/servicios.png'),
+  require('../../assets/districts/nexus/trabajo.png'),
+  require('../../assets/districts/nexus/yavayago.png'),
+  require('../../assets/districts/nexus/comunidad.png'),
+  require('../../assets/districts/nexus/animales.png'),
+  require('../../assets/districts/nexus/violeta.png'),
+  require('../../assets/districts/nexus/hogar.png'),
+  require('../../assets/districts/nexus/salud.png'),
+  require('../../assets/districts/nexus/aprender.png'),
+  require('../../assets/districts/nexus/negocios.png'),
+  require('../../assets/districts/nexus/campo.png'),
+  require('../../assets/districts/nexus/barrio.png'),
+  require('../../assets/districts/nexus/diaspora.png'),
 ];
-const symbols = require('../../assets/districts/nexus/symbols.png');
 const star = require('../../assets/districts/nexus/star.png');
 
 const frames = Array.from({ length: 16 }, (_, i) => i);
 const steps = frames.flatMap(i => i === 15 ? [15] : [i, i + .999]);
-const colors = ['#77E9EB', '#FFD286', '#FF8164'];
+export const colors = [
+  '#77E9EB', '#FFD286', '#FF8164', '#9CE1FF', '#FFD394', '#5CFCE3', '#99F2E6', '#FFE9AE',
+  '#F9A5FF', '#FFCC98', '#82F4F2', '#DFE4FF', '#93D9FD', '#BEE986', '#F8B782', '#A6D8FF',
+];
 
 export function Miniature({ id, size, live = false }: { id: number; size: number; live?: boolean }) {
   const animated = live && id < illustrations.length;
-  const still = [8, 7, 4][id] ?? id;
+  const still = [8, 7, 4][id] ?? 7;
   const index = useRef(new Animated.Value(still)).current;
   useEffect(() => {
     if (!animated) { index.setValue(still); return; }
     index.setValue(0);
-    const duration = [1480, 2400, 1890][id];
+    const duration = [1480, 2400, 1350][id] ?? 1710 + (id * 197) % 590;
     const to = (toValue: number) => Animated.timing(index, {
       toValue, duration, easing: Easing.inOut(Easing.sin), isInteraction: false, useNativeDriver: true,
     });
@@ -35,7 +51,7 @@ export function Miniature({ id, size, live = false }: { id: number; size: number
   });
   return (
     <View pointerEvents="none" style={{ overflow: 'hidden', width: size, height: size }}>
-      <Animated.Image source={illustrations[id] ?? symbols} resizeMode="stretch" fadeDuration={0}
+      <Animated.Image source={illustrations[id]} resizeMode="stretch" fadeDuration={0}
         style={{ width: size * 4, height: size * 4, transform: [
           { translateX: shift(true) }, { translateY: shift(false) },
         ] }} />
@@ -43,19 +59,37 @@ export function Miniature({ id, size, live = false }: { id: number; size: number
   );
 }
 
-export type Flight = { id: number; ms: number; seq: number };
+export type Flight = { id: number; ms: number; seq: number; point: { x: number; y: number } };
+
+/** Coloured contact under the miniature follows the wrist, including during the quiet holds. */
+export function PalmLight({ id, size }: { id: number; size: number }) {
+  const tintColor = colors[id];
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Image source={star} fadeDuration={0} style={{
+        position: 'absolute', width: size * 1.55, height: size * 1.55,
+        left: -size * .275, top: -size * .275, opacity: .28, tintColor,
+      }} />
+      <Image source={star} fadeDuration={0} resizeMode="stretch" style={{
+        position: 'absolute', width: size, height: size * .18,
+        top: size * .89, opacity: .73, tintColor,
+      }} />
+    </View>
+  );
+}
 export type Bounds = { width: number; height: number };
 /** The three front objects occupy equal thirds. Other choices depart from the district control. */
-function stream(width: number, height: number, plate: number, id: number) {
+function stream(width: number, height: number, plate: number, { id, point }: Flight) {
   const x0 = id < 3 ? width * (id + .5) / 3 : width / 2;
-  const x1 = width / 2 + plate * .315;
-  const y1 = height / 2 - plate * .50;
-  const y0 = height + (id < 3 ? 83 : 20);
+  const x1 = width / 2 + plate * (point.x - .5);
+  const y1 = height / 2 + plate * (point.y - .5) / CLIP_ASPECT;
+  const y0 = height + (id < 3 ? 79 : 20);
+  const bow = [.13, .09, -.096][id] ?? .07;
   return Array.from({ length: 25 }, (_, n) => {
     const p = n / 24, t = 1 - p, f = 3 * p * t;
     return {
-      x: x0 * t ** 3 + (x0 + 5) * t * f + (x1 + plate * .14) * p * f + x1 * p ** 3,
-      y: y0 * t ** 3 + (y0 - plate * .56) * t * f + (y1 + 50) * p * f + y1 * p ** 3,
+      x: x0 * t ** 3 + (x0 + 5) * t * f + (x1 + plate * bow) * p * f + x1 * p ** 3,
+      y: y0 * t ** 3 + (y0 - plate * (id === 1 ? .63 : .52)) * t * f + (y1 + 50) * p * f + y1 * p ** 3,
     };
   });
 }
@@ -65,19 +99,21 @@ export const Light = memo(function Light({ flight, bounds, plate }: { flight: Fl
   const progress = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const run = Animated.timing(progress, {
-      toValue: 1, duration: flight.ms + 95, easing: Easing.linear, useNativeDriver: true,
+      toValue: 1, duration: flight.ms + 110, easing: Easing.linear, useNativeDriver: true,
     });
     run.start();
     return () => run.stop();
   }, [flight, progress]);
-  const points = stream(bounds.width, bounds.height, plate, flight.id);
+  const points = useMemo(() => stream(bounds.width, bounds.height, plate, flight),
+    [bounds.width, bounds.height, plate, flight]);
+  const arrival = flight.ms / (flight.ms + 110);
   const tone = colors[flight.id] ?? '#FFD994';
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {Array.from({ length: 29 }, (_, i) => {
         const radius = i === 0 ? 43 : i < 4 ? 12 - i : 1.4 + (i % 4) * .86;
-        const delay = i / 182;
-        const inputRange = points.map((_, k) => delay + .805 * k / 24);
+        const delay = (i / 30) * (1 - arrival);
+        const inputRange = points.map((_, k) => delay + arrival * k / 24);
         const coordinate = (key: 'x' | 'y') => progress.interpolate({
           inputRange,
           outputRange: points.map((p, k) => p[key] - radius +
@@ -87,12 +123,12 @@ export const Light = memo(function Light({ flight, bounds, plate }: { flight: Fl
         return (
           <Animated.View key={i} style={{
             position: 'absolute', width: radius * 2, height: radius * 2,
-            opacity: progress.interpolate({ inputRange: [delay, delay + .07, .78, .998],
+            opacity: progress.interpolate({ inputRange: [delay, delay + .07, arrival + delay * .55, 1],
               outputRange: [0, 1 - i / 33, 1 - i / 34, 0], extrapolate: 'clamp' }),
             transform: [{ translateX: coordinate('x') }, { translateY: coordinate('y') }],
             borderRadius: radius, backgroundColor: i < 4 ? 'transparent' : i % 2 ? tone : '#FFE7A7',
           }}>
-            {i < 4 && <Image source={star} fadeDuration={0} style={{ width: 2 * radius, height: 2 * radius }} />}
+            {i < 4 && <Image source={star} fadeDuration={0} style={{ width: 2 * radius, height: 2 * radius, tintColor: i === 0 ? tone : undefined }} />}
           </Animated.View>
         );
       })}

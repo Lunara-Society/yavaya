@@ -38,8 +38,16 @@ The Mercadito shortcut skips the welcome. Calls retain their own departure.
 - Ver productos and tapping the cinema open the existing marketplace. Back returns to the selector.
 - The speaker setting affects the presentation and film. It does not mute calls or the welcome.
 
-The shared gesture is in assets/districts/nexus/presentation.mp4, a 720 × 1280 plate at 60 fps.
-src/market/gesture.ts describes its keyframe joins. palm.json holds one projected point per frame
-in 1080 × 1920 reference coordinates. Update them together when changing the movement. The light
-and the three moving objects are native layers. The other symbols are preliminary artwork.
-Check on ARM64 with Android Back, rapid taps, reduced motion, a voice call, and Google sign-in.
+The presenter uses one 720 × 1280 video at 60 fps. Its 2,594 frames are a library of 19
+short takes. Do not play the strip straight through. Each gesture.ts entry specifies the
+first frame, exclusive end and contact frame. The ten frames after each take provide
+a seek guard. palm.json follows the centre of the object in 1080 × 1920 camera space.
+Replace those assets together if changing the rig or the camera.
+
+Mercadito, Santuario and Movilidad each have two reaches and two exchanges. The other
+districts share one of those families. The director remembers the last choice for each
+district while this stage is mounted. The 16 individual transparent 4 × 4 sprite sheets
+are pre-rendered. Navigation into products remains exclusive to Mercadito.
+The shop, app background, district picker and motion setting pause the presenter.
+Check on ARM64 with Android Back, rapid taps during a reach and during release,
+returning from the shop and film, reduced motion, a voice call and Google sign-in.

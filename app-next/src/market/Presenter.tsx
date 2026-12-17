@@ -4,38 +4,46 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 import { CLIP_ASPECT } from '../design/tokens';
 import { S } from '../strings';
-import { after, anchor, arrivalMs, atSeam, retarget, segments, type Pose, type Selection } from './gesture';
-import { Light, Miniature, type Flight } from './Light';
+import {
+  after, anchor, arrivalMs, catchFrame, fps, retarget, takes, withinTake,
+  type createDirector, type Pose, type Selection, type Take,
+} from './gesture';
+import { Light, Miniature, PalmLight, type Flight } from './Light';
 
 const STRIP = require('../../assets/districts/nexus/presentation.mp4');
 const READY = require('../../assets/districts/nexus/ready.jpg');
 const HELD = require('../../assets/districts/nexus/hold.jpg');
 const track: number[][] = require('./palm.json');
+const palm = anchor(track, takes.hold[0].start);
 
 type Props = {
   selected: Selection;
   active: boolean;
   sound: boolean;
   reduced: boolean;
+  direct: ReturnType<typeof createDirector>;
   onObject: () => void;
 };
 
-/** Reuse one decoder. The sound, key light, fingers and palm rings share the same media clock. */
-export function Presenter({ selected, active, sound, reduced, onObject }: Props) {
+/** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
+export function Presenter({ selected, active, sound, reduced, direct, onObject }: Props) {
   const player = useVideoPlayer(STRIP, p => {
     p.muted = true;
     p.loop = false;
     p.audioMixingMode = 'mixWithOthers';
-    p.timeUpdateEventInterval = .04;
+    p.timeUpdateEventInterval = .025;
   });
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
   const [firstFrame, setFirstFrame] = useState(false);
   const [failed, setFailed] = useState(false);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [traveling, setTraveling] = useState(false);
-  const [object, setObject] = useState<Selection>(null);
   const target = useRef<Selection>(null);
   const pose = useRef<Pose>('ready');
+  const take = useRef<Take>(takes.ready[0]);
+  const lastFrame = useRef<number>(takes.ready[0].start);
+  const pending = useRef(false);
+  const seeking = useRef(false);
   const started = useRef(false);
   const seq = useRef(0);
   const reveal = useRef(new Animated.Value(0)).current;
@@ -45,25 +53,28 @@ export function Presenter({ selected, active, sound, reduced, onObject }: Props)
   const moving = active && !still;
   const plate = Math.min(bounds.width, bounds.height * CLIP_ASPECT);
   const height = plate / CLIP_ASPECT;
-  const palm = anchor(track, 4);
-  const size = plate * .282;
+  const size = plate * .277;
   const left = (bounds.width - plate) / 2;
   const top = (bounds.height - height) / 2;
 
-  const launch = useCallback((id: number, ms: number) => {
-    setFlight({ id, ms, seq: ++seq.current });
+  const launch = useCallback((id: number, frame: number) => {
+    const ms = arrivalMs(take.current, frame);
+    const end = Math.min(take.current.end - 1, frame + Math.round(ms * fps / 1000));
+    setFlight({ id, ms, seq: ++seq.current, point: anchor(track, end) });
   }, []);
 
   const playSection = useCallback((name: Pose) => {
-    const start = segments[name][0];
+    const section = direct(name, target.current);
+    const start = name === 'catchUp' ? catchFrame(lastFrame.current) : section.start;
+    take.current = section;
     pose.current = name;
-    player.currentTime = start;
-    if (name === 'lower' || name === 'ready') setFlight(null);
-    if ((name === 'receive' || name === 'exchange') && target.current !== null) {
-      launch(target.current, arrivalMs(name, start));
-    }
+    lastFrame.current = start;
+    seeking.current = true;
+    pending.current = name === 'receive' || name === 'exchange' || name === 'catchUp';
+    if (name !== 'hold') setFlight(null);
+    player.currentTime = start / fps;
     player.play();
-  }, [launch, player]);
+  }, [direct, player]);
 
   const begin = useCallback(() => {
     if (started.current || !moving || !plate || player.status !== 'readyToPlay') return;
@@ -78,17 +89,33 @@ export function Presenter({ selected, active, sound, reduced, onObject }: Props)
   });
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
     if (!started.current || !moving) return;
-    const part = pose.current;
-    if (atSeam(part, currentTime)) {
-      playSection(after(part, target.current));
-    } else if (part !== 'ready' && currentTime >= segments[part][0] && currentTime < segments[part][1]) {
-      const p = anchor(track, currentTime);
+    const frame = Math.round(currentTime * fps);
+    const section = take.current;
+    // Old frames can still arrive on Android after a seek.
+    if (frame < lastFrame.current) return;
+    if (!withinTake(section, frame)) {
+      // If the UI was blocked past the guard, do not run into an unrelated performance.
+      if (!seeking.current && frame >= section.end) playSection(after(pose.current, target.current));
+      return;
+    }
+    seeking.current = false;
+    lastFrame.current = frame;
+    if (pending.current) {
+      pending.current = false;
+      if (target.current !== null) launch(target.current, frame);
+    }
+    if (pose.current !== 'ready') {
+      const p = anchor(track, frame);
       xOffset.setValue((p.x - palm.x) * plate);
       yOffset.setValue((p.y - palm.y) * height);
     }
+    if (frame >= section.end - 2) playSection(after(pose.current, target.current));
   });
   useEventListener(player, 'playToEnd', () => {
-    if (moving && started.current && pose.current === 'ready') playSection(after('ready', target.current));
+    if (moving && started.current && pose.current === 'catchUp') {
+      if (pending.current && target.current !== null) launch(target.current, lastFrame.current);
+      playSection(after('catchUp', target.current));
+    }
   });
 
   useEffect(() => {
@@ -96,12 +123,18 @@ export function Presenter({ selected, active, sound, reduced, onObject }: Props)
     if (player.status === 'error') setFailed(true);
     if (!moving) {
       player.pause();
-      if (still) started.current = false;
+      if (still) {
+        started.current = false;
+        pending.current = false;
+        setFlight(null);
+        xOffset.setValue(0);
+        yOffset.setValue(0);
+      }
       return;
     }
     if (started.current) player.play();
     else begin();
-  }, [player, begin, moving, sound, still]);
+  }, [player, begin, moving, sound, still, xOffset, yOffset]);
 
   useEffect(() => {
     if (!moving || firstFrame) return;
@@ -112,42 +145,30 @@ export function Presenter({ selected, active, sound, reduced, onObject }: Props)
   useEffect(() => {
     if (!moving || !started.current || target.current === selected) return;
     target.current = selected;
-    const current = pose.current;
-    const next = retarget(current, selected);
-    if (current !== next) playSection(next);
-    else if (selected !== null && current !== 'lower') {
-      // Mid-reach, the new selection takes over without a rewind.
-      launch(selected, arrivalMs(current, player.currentTime));
-    } else setFlight(null);
-  }, [selected, player, moving, playSection, launch]);
+    const next = retarget(pose.current, selected, lastFrame.current);
+    if (pose.current !== next) playSection(next);
+    else if (selected !== null && !pending.current) launch(selected, lastFrame.current);
+    else setFlight(null);
+  }, [selected, moving, playSection, launch]);
 
   useEffect(() => {
-    if (still) {
-      xOffset.setValue(0);
-      yOffset.setValue(0);
-      setFlight(null);
-      setTraveling(false);
-      setObject(null);
-      return;
-    }
-    if (!flight || selected === null || flight.id !== selected) {
-      reveal.setValue(0);
-      setTraveling(false);
-      setObject(null);
-      return;
-    }
     reveal.setValue(0);
-    setObject(flight.id);
+    if (!flight || flight.id !== selected || still) {
+      setTraveling(false);
+      return;
+    }
     setTraveling(true);
     const animation = Animated.timing(reveal, {
-      delay: Math.round(flight.ms * .61), duration: Math.round(flight.ms * .48),
+      delay: Math.round(flight.ms * .73), duration: Math.round(flight.ms * .27) + 126,
       toValue: 1, useNativeDriver: true, easing: Easing.out(Easing.cubic),
     });
-    animation.start(({finished}) => { if (finished) setTraveling(false); });
+    animation.start(({finished}) => {
+      if (finished && flight.seq === seq.current) setTraveling(false);
+    });
     return () => animation.stop();
-  }, [flight, reveal, selected, still, xOffset, yOffset]);
+  }, [flight, reveal, selected, still]);
 
-  const visible = still ? selected : object === selected ? object : null;
+  const visible = still ? selected : flight?.id === selected ? selected : null;
   return (
     <View style={styles.container} onLayout={e => {
       const { width, height: h } = e.nativeEvent.layout;
@@ -162,18 +183,20 @@ export function Presenter({ selected, active, sound, reduced, onObject }: Props)
       {visible !== null && plate > 0 ? (
         <Animated.View style={{
           position: 'absolute', left: left + plate * palm.x - size / 2, top: top + height * palm.y - size / 2,
-          opacity: still ? 1 : reveal, transform: [
+          width: size, height: size, opacity: still ? 1 : reveal, transform: [
             { translateX: xOffset }, { translateY: yOffset },
-            { scale: still ? 1 : reveal.interpolate({inputRange: [0, .8, 1], outputRange: [.36, 1.036, 1]}) },
+            { scale: still ? 1 : reveal.interpolate({inputRange: [0, .8, 1], outputRange: [.32, 1.035, 1]}) },
           ],
         }}>
+          <PalmLight id={visible} size={size} />
           <Pressable accessibilityRole="button" accessibilityLabel={visible === 0 ? S.cinema : S.dismissDistrict}
             onPress={onObject} hitSlop={10}>
             <Miniature key={visible} size={size} id={visible} live={moving} />
           </Pressable>
         </Animated.View>
       ) : null}
-      {moving && traveling && flight && flight.id === selected && plate > 0 && <Light key={flight.seq} bounds={bounds} plate={plate} flight={flight} />}
+      {moving && traveling && flight && flight.id === selected && plate > 0 &&
+        <Light key={flight.seq} bounds={bounds} plate={plate} flight={flight} />}
     </View>
   );
 }

@@ -1,9 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { after, anchor, arrivalMs, atSeam, retarget, segments } from './gesture.ts';
 import { readFileSync } from 'node:fs';
+import {
+  after, anchor, arrivalMs, catchFrame, createDirector, families, fps, retarget, takes, withinTake,
+  type Pose, type Selection,
+} from './gesture.ts';
 
-test('all 16 districts can receive, exchange and release without replaying the intro', () => {
+const track: number[][] = JSON.parse(readFileSync('src/market/palm.json', 'utf8'));
+
+test('each district varies its reaches and exchanges independently', () => {
+  const direct = createDirector();
+  for (const pose of ['receive','exchange'] as const) {
+    const first = families.map((_, id) => direct(pose, id));
+    assert.equal(first.length, 16);
+    assert.equal(new Set(first.slice(0, 3)).size, 3);
+    for (let id = 15; id >= 0; --id) {
+      assert.notEqual(direct(pose, id), first[id]);
+      assert.equal(direct(pose, id), first[id]);
+    }
+  }
+  assert.equal(new Set(Array.from({ length: 3 }, () => direct('hold', 1))).size, 3);
+  assert.notEqual(direct('ready', null), direct('ready', null));
+});
+
+test('all 16 districts receive, exchange and release without replaying the intro', () => {
   for (let target = 0; target < 16; target++) {
     assert.equal(retarget('ready', target), 'receive');
     assert.equal(after('receive', target), 'hold');
@@ -11,38 +31,73 @@ test('all 16 districts can receive, exchange and release without replaying the i
     assert.equal(after('exchange', target), 'hold');
     assert.equal(retarget('hold', null), 'lower');
     assert.equal(after('lower', null), 'ready');
+    assert.equal(after('lower', target), 'receive');
   }
 });
 
-test('rapid taps update the destination, never reset the wrist mid-gesture', () => {
+test('rapid taps redirect light while the elbow or head is already moving', () => {
   assert.equal(retarget('receive', 4), 'receive');
   assert.equal(retarget('receive', null), 'receive');
   assert.equal(after('receive', null), 'lower');
-  assert.equal(retarget('lower', 2), 'lower');
-  assert.equal(after('lower', 5), 'receive');
   assert.equal(retarget('exchange', 11), 'exchange');
   assert.equal(after('exchange', null), 'lower');
+  assert.equal(retarget('hold', 2, takes.hold[1].start + 80), 'hold');
   assert.equal(after('hold', 0), 'hold');
   assert.equal(after('ready', null), 'ready');
 });
 
-test('timing, seek guard and idle seams follow the rendered plate', () => {
-  assert.equal(arrivalMs('receive', 0), 950);
-  assert.equal(arrivalMs('exchange', 2.1), 675);
-  assert.equal(arrivalMs('receive', 1.5), 335);
-  assert(!atSeam('receive', 10));
-  assert(atSeam('receive', 2.08));
-  assert(!atSeam('hold', 2.08));
-  const track: number[][] = JSON.parse(readFileSync('src/market/palm.json', 'utf8'));
-  assert.equal(track.length, 720);
-  for (const [start, end] of Object.values(segments)) {
-    assert(start < end && end <= 12);
-    for (const n of [start, end - 1 / 60]) {
-      const p = anchor(track, n);
-      assert(p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1);
+test('changing direction during descent picks up the same hand position at every frame', () => {
+  const lower = takes.lower[0];
+  assert.equal(retarget('lower', 2), 'catchUp');
+  for (let f = lower.start; f < lower.end; f++) {
+    assert.deepEqual(track[catchFrame(f)], track[f]);
+  }
+  assert.equal(catchFrame(lower.end + 5), takes.catchUp[0].start);
+  assert.equal(after('catchUp', null), 'lower');
+  assert.equal(after('catchUp', 0), 'hold');
+});
+
+test('all 19 takes join cleanly and reject stale frames after a seek', () => {
+  assert.equal(track.length, 2594);
+  const raised = track[takes.hold[0].start], down = track[0];
+  let start = 0;
+  for (const key of Object.keys(takes) as Pose[]) {
+    for (const section of takes[key]) {
+      assert.equal(section.start, start);
+      assert.equal(withinTake(section, start - 1), false);
+      assert.equal(withinTake(section, section.end + 10), false);
+      assert.deepEqual(track[start], ['ready', 'receive', 'catchUp'].includes(key) ? down : raised);
+      const finish = ['ready', 'lower'].includes(key) ? down : raised;
+      for (let f = section.end - 1; f < section.end + 10; f++) {
+        assert(withinTake(section, f));
+        assert.deepEqual(track[f], finish);
+      }
+      start = section.end + 10;
     }
   }
-  for (const [a,b] of [[125,240],[239,240],[431,240],[515,0],[719,0]]) {
-    assert(Math.hypot(track[a][0]-track[b][0],track[a][1]-track[b][1]) < 1);
+  assert.equal(start, track.length);
+});
+
+test('the contact frame fits the portrait and the light arrives on time', () => {
+  for (const take of [...takes.receive, ...takes.exchange]) {
+    const duration = arrivalMs(take, take.start);
+    assert(duration >= 500 && duration <= 1000);
+    assert.equal(Math.round(duration / 1000 * fps), take.contact - take.start);
+    assert.equal(arrivalMs(take, take.end - 4), 305);
+    for (let f = take.contact; f < take.end; ++f) {
+      const p = anchor(track, f);
+      assert(p.x + .277 / 2 < 1 && p.x > .70);
+      assert(p.y > .19 && p.y < .32);
+    }
+  }
+});
+
+test('all tap combinations end in the last selected state', () => {
+  const choices: Selection[] = [null, ...families.map((_, i) => i)];
+  for (const a of choices) for (const b of choices) for (const c of choices) {
+    let pose: Pose = 'ready';
+    for (const id of [a,b,c]) pose = retarget(pose, id);
+    pose = after(after(pose, c), c);
+    assert.equal(pose, c === null ? 'ready' : 'hold');
   }
 });

@@ -1,46 +1,79 @@
-/**
- * Seconds in presentation.mp4 at 60 fps. Every start is a keyframe.
- * ready/receive share the neutral pose. exchange/hold/lower share the open palm.
- */
-export const segments = {
-  receive: [0, 2.1],
-  exchange: [2.1, 4],
-  hold: [4, 7.2],
-  lower: [7.2, 8.6],
-  ready: [8.6, 12],
+/** Frame numbers in the 60 fps performance. Ten extra frames at each exit absorb decoder jitter. */
+export type Take = { start: number; end: number; contact: number };
+export const fps = 60;
+export const takes = {
+  receive: [
+    { start: 0, end: 110, contact: 52 }, { start: 120, end: 240, contact: 178 },
+    { start: 250, end: 351, contact: 297 }, { start: 361, end: 477, contact: 416 },
+    { start: 487, end: 598, contact: 540 }, { start: 608, end: 716, contact: 657 },
+  ],
+  exchange: [
+    { start: 726, end: 809, contact: 761 }, { start: 819, end: 915, contact: 861 },
+    { start: 925, end: 1001, contact: 956 }, { start: 1011, end: 1102, contact: 1050 },
+    { start: 1112, end: 1200, contact: 1150 }, { start: 1210, end: 1292, contact: 1244 },
+  ],
+  hold: [
+    { start: 1302, end: 1510, contact: 1302 }, { start: 1520, end: 1770, contact: 1520 },
+    { start: 1780, end: 1961, contact: 1780 },
+  ],
+  lower: [{ start: 1971, end: 2042, contact: 1971 }],
+  ready: [{ start: 2052, end: 2285, contact: 2052 }, { start: 2295, end: 2503, contact: 2295 }],
+  catchUp: [{ start: 2513, end: 2584, contact: 2574 }],
 } as const;
-export type Pose = keyof typeof segments;
+export type Pose = keyof typeof takes;
 export type Selection = number | null;
 
-/** A tap can redirect light in flight, but never restarts a moving elbow. */
-export function retarget(pose: Pose, selected: Selection): Pose {
+// Brisk, contemplative, or energetic. The first three are Mercadito, Santuario, Movilidad.
+export const families = [0, 1, 2, 0, 1, 2, 0, 0, 1, 1, 0, 1, 0, 1, 2, 0] as const;
+
+/** Each stage remembers the last performance per district, even when returning from the film. */
+export function createDirector() {
+  const previous = new Map<string, number>();
+  return (pose: Pose, id: Selection): Take => {
+    const choices = takes[pose];
+    const reaction = pose === 'receive' || pose === 'exchange';
+    const key = reaction ? pose + id : pose;
+    const first = reaction ? families[id ?? 0] ?? 0 : 0;
+    const stride = reaction ? 3 : 1;
+    const last = previous.get(key);
+    const index = last === undefined ? first : (last + stride) % choices.length;
+    previous.set(key, index);
+    return choices[index];
+  };
+}
+
+/** Redirect a reach already in flight. Re-engage a descending hand from its current height. */
+export function retarget(pose: Pose, selected: Selection, frame = -1): Pose {
   if (pose === 'ready' && selected !== null) return 'receive';
+  // During her second hold her eyes are already following her palm. Redirect
+  // the incoming object in place to avoid cutting a turned head back to centre.
+  const glance = takes.hold[1].start;
+  if (pose === 'hold' && selected !== null && frame >= glance + 48 && frame <= glance + 157) return 'hold';
   if (pose === 'hold') return selected === null ? 'lower' : 'exchange';
+  if (pose === 'lower' && selected !== null) return 'catchUp';
   return pose;
 }
 
-/** Always consult the latest intent, even if it changed twice during a reach. */
 export function after(pose: Pose, selected: Selection): Pose {
-  const raised = pose === 'receive' || pose === 'exchange' || pose === 'hold';
-  if (raised) return selected === null ? 'lower' : 'hold';
-  return selected === null ? 'ready' : 'receive';
+  if (pose === 'ready' || pose === 'lower') return selected === null ? 'ready' : 'receive';
+  return selected === null ? 'lower' : 'hold';
 }
 
-export function atSeam(pose: Pose, seconds: number) {
-  const [start, end] = segments[pose];
-  // 50 ms guard before the first frame of the next take. Ignore stale pre-seek events.
-  return seconds >= start && seconds >= end - .05 && seconds < end + .35;
+export function catchFrame(lastFrame: number) {
+  const down = takes.lower[0], up = takes.catchUp[0];
+  return up.start + Math.max(0, Math.min(down.end - down.start - 1, down.end - 1 - lastFrame));
 }
 
-/** Palm centre projected in 1080 x 1920 plate coordinates. */
-export function anchor(track: readonly (readonly number[])[], time: number) {
-  const frame = Math.min(track.length - 1, Math.max(0, Math.round(time * 60)));
-  const [x, y] = track[frame];
-  return { x: x / 1080, y: (y - 22) / 1920 };
+export function withinTake(take: Take, frame: number) {
+  return frame >= take.start && frame < take.end + 10;
 }
 
-export function arrivalMs(pose: Pose, seconds: number) {
-  if (pose === 'receive') return Math.max(335, Math.round((.95 - seconds) * 1000));
-  if (pose === 'exchange') return Math.max(335, Math.round((2.775 - seconds) * 1000));
-  return 445;
+export function arrivalMs(take: Take, frame: number) {
+  return Math.max(305, Math.round((take.contact - frame) * 1000 / fps));
+}
+
+/** The tracked point sits one miniature radius above the actual articulated palm. */
+export function anchor(track: readonly (readonly number[])[], frame: number) {
+  const [x, y] = track[Math.min(track.length - 1, Math.max(0, Math.round(frame)))];
+  return { x: x / 1080, y: y / 1920 };
 }
