@@ -126,10 +126,13 @@ export function Presenter({ selected, active, sound, reduced, onObject }: Props)
       xOffset.setValue(0);
       yOffset.setValue(0);
       setFlight(null);
+      setTraveling(false);
+      setObject(null);
       return;
     }
-    if (!flight || selected === null) {
+    if (!flight || selected === null || flight.id !== selected) {
       reveal.setValue(0);
+      setTraveling(false);
       setObject(null);
       return;
     }
@@ -144,7 +147,7 @@ export function Presenter({ selected, active, sound, reduced, onObject }: Props)
     return () => animation.stop();
   }, [flight, reveal, selected, still, xOffset, yOffset]);
 
-  const visible = still ? selected : object;
+  const visible = still ? selected : object === selected ? object : null;
   return (
     <View style={styles.container} onLayout={e => {
       const { width, height: h } = e.nativeEvent.layout;
@@ -170,7 +173,7 @@ export function Presenter({ selected, active, sound, reduced, onObject }: Props)
           </Pressable>
         </Animated.View>
       ) : null}
-      {moving && traveling && flight && plate > 0 && <Light key={flight.seq} bounds={bounds} plate={plate} flight={flight} />}
+      {moving && traveling && flight && flight.id === selected && plate > 0 && <Light key={flight.seq} bounds={bounds} plate={plate} flight={flight} />}
     </View>
   );
 }
