@@ -47,10 +47,18 @@ Use the "yavaya" environment (created 17 Dec: allows api.expo.dev and expo.dev).
 Network secret (host api.expo.dev, header Authorization, value "Bearer <key>"), entered by the owner in the
 environment's settings, never in chat; a new chat picks it up. Until then eas-cli answers "The bearer token is invalid".
 1. (done 17 Dec) main fast-forwarded; sign-in address live.
-2. In app-next/: `EXPO_TOKEN=dummy npx -y eas-cli@latest init --non-interactive --force` (new project in the "yavaya"
-   account; adds extra.eas.projectId to app.json), commit.
-3. `EXPO_TOKEN=dummy npx -y eas-cli@latest build -p android --profile preview --non-interactive --no-wait`, free plan only
-   (Starter not approved). Send the owner the install link; they check greeting, button, voice, timing.
+2. (done 17 Dec) Expo project yavaya-next created (id b349fa51-aa74-4ba6-ad51-2d45709330ef, in app.json). `eas init`
+   also tries to write extra permissions into app.json: keep only extra.eas.projectId.
+3. BLOCKED until 1 Jan 2027: the Expo Free plan's Android builds for December are used up (Starter not approved).
+   Instead the APK was built in the cloud container for free (REAL, not yet opened on a phone; sent to the owner 17 Dec
+   as Yavaya-Nueva-prueba.apk). To repeat: install Android command-line tools in ~/android-sdk and
+   `sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"`;
+   in app-next `CI=1 npx expo prebuild -p android --no-install`; write android/local.properties (sdk.dir); then
+   `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a "-Dorg.gradle.jvmargs=-Xmx6g"` (about 10 min).
+   Maven Central answers 429 to the container, so first add a Gradle init script in ~/.gradle/init.d that puts
+   https://maven-central.storage-download.googleapis.com/maven2/ first in every repository list. The APK is signed with
+   the debug key: before installing a later EAS build the owner must uninstall it. No emulator here (no KVM).
+4. Owner checks on the phone: greeting on opening, Roxi button, voice (sign in with "Entrar"), timing of the clips.
 
 ## Current state
 - Mobile app version 0.15.0, published over the air (update group eb27fc1f-365b-446e-b52d-18a868e7e9c7, preview channel, runtime 6de36af0, from the 0.8.2 APK, build 23fdb2de-3a80-4b9d-96c0-e5205b421efc). 223/223 tests pass.
