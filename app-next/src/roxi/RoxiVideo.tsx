@@ -1,0 +1,96 @@
+import { useEventListener } from 'expo';
+import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
+import { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
+import { color, timing } from '../design/tokens';
+import type { Phase } from './presence';
+
+/** Her three clips (AX-D086, app-next/tools/roxi-video/README.md), used exactly as the owner made them. */
+const APPEAR = require('../../assets/roxi/roxi-appear.mp4');
+const IDLE = require('../../assets/roxi/roxi-idle-loop.mp4');
+const LEAVE = require('../../assets/roxi/roxi-disappear.mp4');
+
+/** One frame at 30 fps: the idle clip is shown before the appear clip is hidden, so no black frame shows between them. */
+const HANDOVER_MS = 34;
+
+type Props = {
+  phase: Phase;
+  onAppeared: () => void;
+  onLeft: () => void;
+};
+
+/** From its first frame: `replay` seeks to the start and plays. */
+const restart = (player: VideoPlayer): void => player.replay();
+
+/**
+ * Roxi on the stage. The three clips are stacked and all loaded up front; only the opacity
+ * of each layer changes, so switching from one to the next never waits for a file.
+ * The appear clip ends on the idle loop's first frame and the idle loop ends where it
+ * starts, so those two hand-overs are cuts; leaving fades into the disappear clip from
+ * wherever the idle loop happens to be.
+ */
+export function RoxiVideo({ phase, onAppeared, onLeft }: Props) {
+  const appear = useVideoPlayer(APPEAR);
+  const idle = useVideoPlayer(IDLE);
+  const leave = useVideoPlayer(LEAVE);
+
+  // Only the idle clip repeats; it has no sound of its own (the owner's idle takes held only hiss).
+  useEffect(() => {
+    Object.assign(appear, { loop: false });
+    Object.assign(idle, { loop: true, muted: true });
+    Object.assign(leave, { loop: false });
+  }, [appear, idle, leave]);
+
+  const appearOpacity = useRef(new Animated.Value(0)).current;
+  const idleOpacity = useRef(new Animated.Value(0)).current;
+  const leaveOpacity = useRef(new Animated.Value(0)).current;
+
+  useEventListener(appear, 'playToEnd', onAppeared);
+  useEventListener(leave, 'playToEnd', onLeft);
+
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const ENTER: Record<Phase, () => void> = {
+      hidden: () => {
+        [appear, idle, leave].forEach((p) => p.pause());
+        [appearOpacity, idleOpacity, leaveOpacity].forEach((o) => o.setValue(0));
+      },
+      appearing: () => {
+        leave.pause();
+        leaveOpacity.setValue(0);
+        idleOpacity.setValue(0);
+        appearOpacity.setValue(1);
+        restart(appear);
+      },
+      idle: () => {
+        restart(idle);
+        idleOpacity.setValue(1);
+        timers.push(setTimeout(() => { appearOpacity.setValue(0); appear.pause(); }, HANDOVER_MS));
+      },
+      leaving: () => {
+        restart(leave);
+        Animated.timing(leaveOpacity, { toValue: 1, duration: timing.leaveFadeMs, useNativeDriver: true }).start(() => {
+          idle.pause();
+          idleOpacity.setValue(0);
+          appearOpacity.setValue(0);
+        });
+      },
+    };
+    ENTER[phase]();
+    return () => timers.forEach(clearTimeout);
+  }, [phase, appear, idle, leave, appearOpacity, idleOpacity, leaveOpacity]);
+
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.stage]} pointerEvents="none">
+      {([[appear, appearOpacity], [idle, idleOpacity], [leave, leaveOpacity]] as const).map(([player, opacity], i) => (
+        <Animated.View key={i} style={[StyleSheet.absoluteFill, { opacity }]}>
+          <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+        </Animated.View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  stage: { backgroundColor: color.void },
+});

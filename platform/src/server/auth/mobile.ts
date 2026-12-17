@@ -20,8 +20,12 @@ import { seal, unseal } from './sealed';
  * sign-in, and the session the app receives is an ordinary session row.
  */
 
-/** The only places a code may be sent: the app's own schemes. Anything else is refused. */
-export const MOBILE_REDIRECTS = ['yavaya://auth', 'yavaya-dev://auth'] as const;
+/**
+ * The only places a code may be sent: the apps' own schemes. Anything else is refused.
+ * `yavaya-next` is the new app built beside the current one (docs/aether/NEW_APP_PLAN.md):
+ * its own scheme, so it can be installed and signed in next to the current app.
+ */
+export const MOBILE_REDIRECTS = ['yavaya://auth', 'yavaya-dev://auth', 'yavaya-next://auth'] as const;
 export type MobileRedirect = (typeof MOBILE_REDIRECTS)[number];
 
 export function isMobileRedirect(value: string | null | undefined): value is MobileRedirect {
