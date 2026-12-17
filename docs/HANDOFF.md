@@ -39,11 +39,14 @@ Read this first. It replaces the earlier chat's memory.
   starts the same voice conversation as the old app (shared code from mobile/src via metro.config.js), she leaves when it ends.
   Checks: typecheck, 7 presence tests, Android bundle exports. NOT yet run on a phone.
 - Server: `yavaya-next://auth` added to sign-in addresses (platform/src/server/auth/mobile.ts); platform typecheck and
-  870 tests pass. On the work branch only: main NOT fast-forwarded yet (that deploys yavaya.lat).
+  870 tests pass. LIVE: main fast-forwarded to d7a0ed9 on 17 Dec, yavaya-web and yavaya-scheduler deployed SUCCESS.
 - Keep the Expo account (owner asked about deleting it: no, the old app's updates depend on it).
 
-### Next steps (need the "Full" environment, which has the Expo key; "Default" cannot reach api.expo.dev)
-1. Fast-forward main so the server accepts the new sign-in address (Railway deploys it).
+### Next steps
+Use the "yavaya" environment (created 17 Dec: allows api.expo.dev and expo.dev). It needs the owner's Expo key as a
+Network secret (host api.expo.dev, header Authorization, value "Bearer <key>"), entered by the owner in the
+environment's settings, never in chat; a new chat picks it up. Until then eas-cli answers "The bearer token is invalid".
+1. (done 17 Dec) main fast-forwarded; sign-in address live.
 2. In app-next/: `EXPO_TOKEN=dummy npx -y eas-cli@latest init --non-interactive --force` (new project in the "yavaya"
    account; adds extra.eas.projectId to app.json), commit.
 3. `EXPO_TOKEN=dummy npx -y eas-cli@latest build -p android --profile preview --non-interactive --no-wait`, free plan only
