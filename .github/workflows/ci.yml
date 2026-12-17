@@ -54,6 +54,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # The mirador tests make short test clips with ffmpeg; GitHub's ubuntu-latest image no longer ships it.
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+
       - name: Test
         run: npm test
         env:

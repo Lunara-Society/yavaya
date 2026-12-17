@@ -58,15 +58,24 @@ jobs:
           fs.writeFileSync('app.json', JSON.stringify(config, null, 2));
           NODE
           npx --no-install expo prebuild --platform android --no-install
-      - name: Build a standalone ARM64 APK with a disposable preview key
+      - name: Build a standalone ARM64 APK with the preview key
         env:
           NODE_ENV: production
+          # One lasting preview key (owner, 17 Dec), saved by the owner as a repository secret, so each
+          # new build installs over the last and the member stays signed in. Without it: a throwaway key.
+          PREVIEW_KEYSTORE: ${{ secrets.MERCADITO_PREVIEW_KEYSTORE }}
         run: |
           cd android
           # Replace only the generated debug key in the disposable runner.
-          keytool -genkeypair -keystore "$RUNNER_TEMP/preview.jks" -storetype JKS \
-            -alias androiddebugkey -keyalg RSA -keysize 3072 -validity 365 \
-            -storepass android -keypass android -dname 'CN=Yavaya Mercadito Preview'
+          if [ -n "$PREVIEW_KEYSTORE" ]; then
+            printf '%s' "$PREVIEW_KEYSTORE" | base64 -d > "$RUNNER_TEMP/preview.jks"
+            echo "Signing with the lasting preview key"
+          else
+            echo "::warning::MERCADITO_PREVIEW_KEYSTORE is not set: throwaway key, uninstall before installing"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/preview.jks" -storetype JKS \
+              -alias androiddebugkey -keyalg RSA -keysize 3072 -validity 365 \
+              -storepass android -keypass android -dname 'CN=Yavaya Mercadito Preview'
+          fi
           cp "$RUNNER_TEMP/preview.jks" app/debug.keystore
           ./gradlew :app:assembleRelease --no-daemon --max-workers=2 \
             -PreactNativeArchitectures=arm64-v8a -Pkotlin.compiler.execution.strategy=in-process \
