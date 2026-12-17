@@ -1,0 +1,53 @@
+# Handoff for the next chat (17 Dec 2026)
+
+Read this first. It replaces the earlier chat's memory.
+
+## Owner and how to talk
+- The owner is non-technical, uses a Samsung Android phone; the app is in Spanish. Reply in plain, short English.
+- The owner's email and phone are private: never repeat them. Never print secrets or ask for them in chat.
+
+## Standing rules (from the owner)
+1. Publish nothing publicly without the owner's approval.
+2. Never commit secrets or expose credentials.
+3. If Expo sign-in is needed, say exactly what the owner must do.
+4. Keep all existing Yavaya features, backend integrations, the cinematic holographic design and the Roxi systems.
+5. Never claim something works when it doesn't; rate things REAL / DEMO / MOCK / BLOCKED / NOT IMPLEMENTED.
+6. Work on branch `claude/yavaya-lat-migration-uzwusm` and fast-forward `main`. Railway deploys production from `main`.
+7. Commit trailer exactly:
+   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+   Claude-Session: https://claude.ai/code/session_01St1KEr4mUsXaSM8kp251i1
+   (A new chat's session link replaces this one.) No model names anywhere else in the repo.
+8. No pull requests unless asked. Don't touch Lunara-Society/YavayaGo or Lunara-Society.github.io.
+9. No paid services without explicit approval (Expo Starter not approved; AI 3D/image generators cost credits, so ask first).
+10. Classic view stays one switch away. Roxi prepares, the member confirms: she never publishes, pays or sends.
+11. No session tokens in URLs. No invented data.
+12. Identity lock: Roxi's exact face, hair and clothes; the original Guardian; the original YAVAYA typography. Never invent Y or V logos; never redesign Roxi for technical limits.
+13. AWS: never ask for AWS keys; say "project"; help level LOW. CLAUDE.md files stay local.
+14. Sentry project creation was denied: don't work around it.
+15. platform/CLAUDE.md rules: capabilities in `src/config/capabilities.ts`; no hard-coded user-facing strings or business numbers; authorization server-side; audit inside the transaction; comments explain why; never invent a business rule.
+16. GitHub: use `gh api` REST only.
+17. Design standard (`docs/aether/DESIGN_STANDARD.md`, guarded by `design/standard.test.ts`): no particles, sparks, embers, fireflies, dust, glitter, confetti, snow, fireworks; no floating/glowing dots, decorative circles or constant pulsing; no neon, heavy bloom, purple gradients or random glowing borders. 9.6/10 minimum.
+18. Weather (MET Norway) is BLOCKED until the owner accepts its terms; don't connect it.
+
+## Current state
+- Mobile app version 0.15.0, published over the air (update group eb27fc1f-365b-446e-b52d-18a868e7e9c7, preview channel, runtime 6de36af0, from the 0.8.2 APK, build 23fdb2de-3a80-4b9d-96c0-e5205b421efc). 223/223 tests pass.
+- Website yavaya.lat is live again on Railway (project "yavaya", workspace "lunara-society's Projects"): the owner paid the plan on 17 Dec; Postgres, yavaya-web and yavaya-scheduler redeployed from commit 23bf964 and succeed; whatsapp-bridge running. A staged, empty environment patch from 10 Dec is still pending in Railway (harmless).
+- Decisions log: docs/aether/TECHNICAL_DECISIONS.md (latest AX-D085). Release notes: docs/aether/ASCENSION.md.
+
+## How to ship an over-the-air update (from mobile/)
+    git show f1db355:mobile/package.json > package.json
+    APP_VARIANT=preview EXPO_TOKEN=dummy npx -y eas-cli@latest fingerprint:compare --build-id 23fdb2de-3a80-4b9d-96c0-e5205b421efc --environment preview --non-interactive
+    APP_VARIANT=preview EXPO_TOKEN=dummy npx -y eas-cli@latest update --channel preview --platform android --environment preview --message "..." --non-interactive
+    git checkout -- package.json
+Then add the update group to ASCENSION.md and commit. Checks first: `npx tsc --noEmit -p .` and `npm test`.
+
+## Open items waiting on the owner
+- Railway: database backups (now possible on the paid plan) — ask before turning on.
+- Helmet or no helmet for Roxi on the YavayaGo bike.
+- MET Norway terms acceptance (live weather).
+- Santuario plan; CI ffmpeg fix; 360° product spin / AR (paths and prices); WhatsApp voice notes for Roxi (transcription).
+- Not yet checked on the phone: 0.15.0's fixes (no black screen when opening a world; Roxi out of the close-up).
+- District page pictures and home portal plates still use old glowing AI images (Aprender has glitter specks) — they break the design standard and should be replaced.
+
+## Paused (owner said skip for now)
+- Rebuilding the other 15 worlds in Blender (drafts and kit in mobile/tools/3d/blender/worlds/).
