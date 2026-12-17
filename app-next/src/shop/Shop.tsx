@@ -1,0 +1,150 @@
+import * as WebBrowser from 'expo-web-browser';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { apiRequest } from '../../../mobile/src/business/api';
+import { SERVER_URL } from '../../../mobile/src/core/env';
+import { color, radius, space, type } from '../design/tokens';
+import { S } from '../strings';
+import { ListingView } from './ListingView';
+import { addPage, readPage, type ShopItem } from './paging';
+
+/** Two cards a row: big enough to see the thing for sale on any phone. */
+const COLUMNS = 2;
+/** Wait this long after the last letter before searching, so each keystroke is not a request. */
+const SEARCH_PAUSE_MS = 400;
+/** Square product pictures in the grid. */
+const CARD_PHOTO_ASPECT = 1;
+/** Load the next page when the member is this close (in screens) to the end. */
+const LOAD_AHEAD = 0.6;
+
+type Props = { visible: boolean; onClose: () => void };
+
+/**
+ * The Mercadito shop inside the app: the same listings as the website's Mercadito, from the
+ * server's feed door, with search, and each listing opening on its own screen. Publishing still
+ * happens on the website for now ("Vender algo"), with the same rules and costs.
+ */
+export function Shop({ visible, onClose }: Props) {
+  const insets = useSafeAreaInsets();
+  const [items, setItems] = useState<ShopItem[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
+  const loadingRef = useRef(false);
+
+  const load = useCallback(async (nextPage: number, search: string) => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    setLoading(true);
+    setFailed(false);
+    const params = new URLSearchParams({ page: String(nextPage), ...(search ? { q: search } : {}) });
+    const reply = await apiRequest(`/api/mobile/v1/feed/mercadito?${params.toString()}`).catch(() => null);
+    loadingRef.current = false;
+    setLoading(false);
+    if (!reply?.ok) return setFailed(true);
+    const result = readPage(reply.body);
+    setItems((shown) => (nextPage === 1 ? result.items : addPage(shown, result.items)));
+    setPage(result.page);
+    setHasMore(result.hasMore);
+  }, []);
+
+  // A new search (or opening the shop) starts again from the first page, after a short pause.
+  useEffect(() => {
+    if (!visible) return undefined;
+    const timer = setTimeout(() => void load(1, query.trim()), SEARCH_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [visible, query, load]);
+
+  const more = () => { if (hasMore && !loading && !failed) void load(page + 1, query.trim()); };
+
+  return (
+    <Modal visible={visible} animationType="slide" onRequestClose={open ? () => setOpen(null) : onClose} statusBarTranslucent>
+      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+        {open ? <ListingView id={open} onBack={() => setOpen(null)} /> : (
+          <>
+            <View style={styles.header}>
+              <Text style={styles.title}>{S.shopTitle}</Text>
+              <Pressable accessibilityRole="button" onPress={() => void WebBrowser.openBrowserAsync(`${SERVER_URL}/mercadito/publish`)} style={styles.sell}>
+                <Text style={styles.sellText}>{S.shopPublish}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={S.shopClose} onPress={onClose} style={styles.close}>
+                <Text style={styles.closeText}>{S.close}</Text>
+              </Pressable>
+            </View>
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={S.shopSearch}
+              placeholderTextColor={color.textSecondary}
+              style={styles.search}
+              returnKeyType="search"
+              autoCorrect={false}
+            />
+            <FlatList
+              data={items}
+              keyExtractor={(item) => item.id}
+              numColumns={COLUMNS}
+              columnWrapperStyle={styles.gridRow}
+              contentContainerStyle={styles.grid}
+              onEndReached={more}
+              onEndReachedThreshold={LOAD_AHEAD}
+              renderItem={({ item }) => <Card item={item} onPress={() => setOpen(item.id)} />}
+              ListEmptyComponent={loading ? null : <Text style={styles.note}>{failed ? S.shopError : S.shopEmpty}</Text>}
+              ListFooterComponent={<Footer loading={loading} failed={failed && items.length > 0} retry={() => void load(page + 1, query.trim())} />}
+            />
+          </>
+        )}
+      </View>
+    </Modal>
+  );
+}
+
+function Card({ item, onPress }: { item: ShopItem; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.detail}`} onPress={onPress} style={styles.card}>
+      {item.image ? <Image source={{ uri: item.image }} style={styles.cardPhoto} resizeMode="cover" accessibilityIgnoresInvertColors /> : <View style={styles.cardPhoto} />}
+      <View style={styles.cardInfo}>
+        <Text style={styles.cardPrice}>{item.detail}</Text>
+        <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
+        {item.place ? <Text style={styles.cardPlace} numberOfLines={1}>{item.place}</Text> : null}
+        {item.featured ? <Text style={styles.cardFeatured}>{S.shopFeatured}</Text> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+function Footer({ loading, failed, retry }: { loading: boolean; failed: boolean; retry: () => void }) {
+  if (loading) return <ActivityIndicator color={color.metal} style={styles.footer} />;
+  if (!failed) return null;
+  return (
+    <Pressable accessibilityRole="button" onPress={retry} style={[styles.sell, styles.footer]}>
+      <Text style={styles.sellText}>{S.shopRetry}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: color.void },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[5], paddingVertical: space[3] },
+  title: { flex: 1, color: color.metal, fontSize: type.button, fontWeight: '600' },
+  sell: { alignSelf: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingVertical: space[2], paddingHorizontal: space[4] },
+  sellText: { color: color.text, fontSize: type.pill },
+  close: { padding: space[2] },
+  closeText: { color: color.metal, fontSize: type.button },
+  search: { marginHorizontal: space[5], marginBottom: space[3], paddingHorizontal: space[4], paddingVertical: space[3], borderRadius: radius.pill, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass, color: color.text, fontSize: type.status },
+  grid: { paddingHorizontal: space[4], paddingBottom: space[7], gap: space[3] },
+  gridRow: { gap: space[3] },
+  card: { flex: 1 / COLUMNS, borderRadius: radius.panel, overflow: 'hidden', borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass },
+  cardPhoto: { width: '100%', aspectRatio: CARD_PHOTO_ASPECT, backgroundColor: color.hairline },
+  cardInfo: { padding: space[3], gap: space[1] },
+  cardPrice: { color: color.metal, fontSize: type.status, fontWeight: '600' },
+  cardTitle: { color: color.text, fontSize: type.pill },
+  cardPlace: { color: color.textSecondary, fontSize: type.pill },
+  cardFeatured: { color: color.metal, fontSize: type.pill },
+  note: { color: color.textSecondary, fontSize: type.status, textAlign: 'center', padding: space[6] },
+  footer: { margin: space[5] },
+});

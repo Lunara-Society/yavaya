@@ -1,15 +1,14 @@
 import { useAudioPlayer } from 'expo-audio';
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import * as WebBrowser from 'expo-web-browser';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SERVER_URL } from '../../mobile/src/core/env';
 import { Districts } from './market/Districts';
 import { useAuth } from '../../mobile/src/business/auth';
 import { useRoxi } from '../../mobile/src/roxi/voice-context';
 import { BUTTON_RADIUS, BUTTON_SIZE, color, radius, space, timing, type } from './design/tokens';
 import { GoogleButton } from './GoogleButton';
+import { Shop } from './shop/Shop';
 import { GREETED_ON_KEY, localDay, shouldGreet } from './roxi/greeting';
 import { RoxiVideo } from './roxi/RoxiVideo';
 import { buttonCalls, HIDDEN, next } from './roxi/presence';
@@ -24,10 +23,9 @@ export function Stage() {
   const auth = useAuth();
   const voice = useRoxi();
   const [presence, dispatch] = useReducer(next, next(HIDDEN, { type: 'call' }));
-  const [browsing, setBrowsing] = useState(false);
+  const [browsing] = useState(false);
   const [openError, setOpenError] = useState(false);
   const [firstVisit, setFirstVisit] = useState(true);
-  const browserLock = useRef(false);
   const talking = voice.phase === 'starting' || voice.phase === 'live';
   const wasTalking = useRef(false);
   const greeting = useAudioPlayer(GREETING);
@@ -64,19 +62,11 @@ export function Stage() {
 
   const market = presence.phase === 'hidden' && !talking;
 
+  // "Ver productos" opens the Mercadito shop inside the app (src/shop, Claude), not the website.
+  const [shopOpen, setShopOpen] = useState(false);
   const browse = async () => {
-    if (browserLock.current) return;
-    browserLock.current = true;
-    setBrowsing(true);
     setOpenError(false);
-    try {
-      await WebBrowser.openBrowserAsync(`${SERVER_URL}/mercadito`);
-    } catch {
-      setOpenError(true);
-    } finally {
-      browserLock.current = false;
-      setBrowsing(false);
-    }
+    setShopOpen(true);
   };
 
   // Hand the greeting to the district presenter at the full-body match pose. Calls still use the departure clip.
@@ -123,6 +113,7 @@ export function Stage() {
 
   return (
     <View style={[styles.root, market && { paddingTop: insets.top + (auth.status === 'signed_out' ? 60 : space[2]) }]}>
+      <Shop visible={shopOpen} onClose={() => setShopOpen(false)} />
       {market ? <Districts firstVisit={firstVisit} browsing={browsing} browse={() => void browse()} /> :
         <RoxiVideo
           phase={presence.phase}

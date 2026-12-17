@@ -8,6 +8,7 @@ import { listAnimals } from '@/server/domains/animals/service';
 import { listPosts as listCommunityPosts, NEIGHBOUR_KINDS } from '@/server/domains/community/service';
 import { siteUrl } from '@/server/seo';
 import { HTTP } from '../../http';
+import { money } from '../../money';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,14 +33,6 @@ export type FeedItem = {
 
 const MAX_PAGE = 50;
 const BODY_PREVIEW = 140;
-
-function money(minor: number, currency: string, locale: string): string {
-  try {
-    return new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(minor / 100);
-  } catch {
-    return `${currency} ${Math.round(minor / 100)}`;
-  }
-}
 
 export async function GET(request: Request, { params }: { params: Promise<{ district: string }> }) {
   const { district } = await params;
