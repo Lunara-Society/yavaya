@@ -66,6 +66,12 @@ environment's settings, never in chat; a new chat picks it up. Until then eas-cl
    app-next/tools/roxi-video/README.md); "Continuar con Google" button top right while signed out, built to Google's
    dark button spec with the G cut from Google's own asset bundle; it opens the existing sign-in with via=google
    (no server change). Adding expo-audio needs `expo prebuild --clean` before the Gradle build (rewrite local.properties).
+6. (17 Dec) Another session made branch preview/mercadito-v2 (Mercadito film after Roxi, built as a separate app
+   "Yavaya Mercadito", package yavaya.lat.next.mercadito, by .github/workflows/mercadito-preview.yml). Both apps used the
+   scheme yavaya-next, so sign-in from the preview returned to Yavaya Nueva and the preview kept saying
+   "Entra a tu cuenta". Owner chose ONE app: the branch is merged into main without its workflow (commit 94a1207), and
+   the sign-in message now clears once signed in (3ccc273). Test build 4 (Yavaya-Nueva-prueba-4.apk) sent; the owner
+   should uninstall "Yavaya Mercadito". The preview/mercadito-v2 branch is left as it was (not deleted).
 
 ## Current state
 - Mobile app version 0.15.0, published over the air (update group eb27fc1f-365b-446e-b52d-18a868e7e9c7, preview channel, runtime 6de36af0, from the 0.8.2 APK, build 23fdb2de-3a80-4b9d-96c0-e5205b421efc). 223/223 tests pass.
