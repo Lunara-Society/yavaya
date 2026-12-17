@@ -77,6 +77,14 @@ environment's settings, never in chat; a new chat picks it up. Until then eas-cl
    workflow builds (artifact Yavaya-Mercadito-Android on GitHub Actions). The workflow is restored on main, with one
    added line giving the app its own scheme `yavaya-mercadito`; the server allows `yavaya-mercadito://auth`.
    See app-next/README.md "Two assistants, one app". Yavaya Nueva builds are no longer needed.
+8. (17 Dec, evening) Owner split the work: ChatGPT does Roxi's interaction, movement and the districts' visuals;
+   Claude does the selling itself inside the app (browse, listing, publish with photos, my listings, account), then
+   the plumbing. Done: CI installs ffmpeg (mirador tests; CI green again on main and preview); the Mercadito workflow
+   signs with repository secret MERCADITO_PREVIEW_KEYSTORE when set (JKS, alias androiddebugkey, password android,
+   CN=Yavaya Mercadito Preview), else a throwaway key. This workspace cannot write repository secrets (proxy refuses
+   the Actions secrets API): the owner saves it in GitHub. Server facts for the selling work: currentSession() accepts
+   the app's Bearer token; mobile/v1/feed/mercadito already browses; the web publish route api/mercadito/listings
+   refuses other origins, so the app needs its own mobile/v1 routes over the same mercadito service functions.
 
 ## Current state
 - Mobile app version 0.15.0, published over the air (update group eb27fc1f-365b-446e-b52d-18a868e7e9c7, preview channel, runtime 6de36af0, from the 0.8.2 APK, build 23fdb2de-3a80-4b9d-96c0-e5205b421efc). 223/223 tests pass.
