@@ -29,7 +29,7 @@
       "bundleIdentifier": "lat.yavaya.next",
       "infoPlist": {
         "UIBackgroundModes": [],
-        "NSMicrophoneUsageDescription": "Yavaya usa el micr\u00f3fono cuando hablas con Roxi."
+        "NSMicrophoneUsageDescription": "Yavaya usa el micrófono cuando hablas con Roxi."
       }
     },
     "plugins": [
@@ -50,7 +50,10 @@
     ],
     "extra": {
       "variant": "preview",
-      "webUrl": "https://yavaya.lat"
+      "webUrl": "https://yavaya.lat",
+      "eas": {
+        "projectId": "b349fa51-aa74-4ba6-ad51-2d45709330ef"
+      }
     },
     "experiments": {
       "tsconfigPaths": false
