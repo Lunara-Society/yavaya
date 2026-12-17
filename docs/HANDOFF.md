@@ -1,4 +1,4 @@
-# Handoff for the next chat (17 Dec 2026)
+# Handoff for the next chat (17 Dec 2026, updated later the same day)
 
 Read this first. It replaces the earlier chat's memory.
 
@@ -28,6 +28,26 @@ Read this first. It replaces the earlier chat's memory.
 16. GitHub: use `gh api` REST only.
 17. Design standard (`docs/aether/DESIGN_STANDARD.md`, guarded by `design/standard.test.ts`): no particles, sparks, embers, fireflies, dust, glitter, confetti, snow, fireworks; no floating/glowing dots, decorative circles or constant pulsing; no neon, heavy bloom, purple gradients or random glowing borders. 9.6/10 minimum.
 18. Weather (MET Norway) is BLOCKED until the owner accepts its terms; don't connect it.
+
+## New since the first handoff (17 Dec): the new app, Roxi first
+- Owner's decisions: a NEW app beside the old one (`app-next/`, "Yavaya Nueva", Android package `yavaya.lat.next`),
+  more cinematic, starting with Roxi ONLY; districts and pages later. Plan: docs/aether/NEW_APP_PLAN.md.
+- New Roxi replaces the old (AX-D086): reference `app-next/art/roxi/roxi-reference.png`, IDENTITY_SPEC.md rewritten.
+  Her appear/disappear videos (gold dust, wings, ring) are an owner-approved exception to the design standard.
+- Clips: `app-next/assets/roxi/` (appear, idle loop, disappear), how they were made: `app-next/tools/roxi-video/README.md`.
+- Code done (commit c566bc2): black stage, Roxi greets on opening (appear → idle 4 s → leave), Roxi button calls her and
+  starts the same voice conversation as the old app (shared code from mobile/src via metro.config.js), she leaves when it ends.
+  Checks: typecheck, 7 presence tests, Android bundle exports. NOT yet run on a phone.
+- Server: `yavaya-next://auth` added to sign-in addresses (platform/src/server/auth/mobile.ts); platform typecheck and
+  870 tests pass. On the work branch only: main NOT fast-forwarded yet (that deploys yavaya.lat).
+- Keep the Expo account (owner asked about deleting it: no, the old app's updates depend on it).
+
+### Next steps (need the "Full" environment, which has the Expo key; "Default" cannot reach api.expo.dev)
+1. Fast-forward main so the server accepts the new sign-in address (Railway deploys it).
+2. In app-next/: `EXPO_TOKEN=dummy npx -y eas-cli@latest init --non-interactive --force` (new project in the "yavaya"
+   account; adds extra.eas.projectId to app.json), commit.
+3. `EXPO_TOKEN=dummy npx -y eas-cli@latest build -p android --profile preview --non-interactive --no-wait`, free plan only
+   (Starter not approved). Send the owner the install link; they check greeting, button, voice, timing.
 
 ## Current state
 - Mobile app version 0.15.0, published over the air (update group eb27fc1f-365b-446e-b52d-18a868e7e9c7, preview channel, runtime 6de36af0, from the 0.8.2 APK, build 23fdb2de-3a80-4b9d-96c0-e5205b421efc). 223/223 tests pass.
