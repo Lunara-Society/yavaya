@@ -72,6 +72,11 @@ environment's settings, never in chat; a new chat picks it up. Until then eas-cl
    "Entra a tu cuenta". Owner chose ONE app: the branch is merged into main without its workflow (commit 94a1207), and
    the sign-in message now clears once signed in (3ccc273). Test build 4 (Yavaya-Nueva-prueba-4.apk) sent; the owner
    should uninstall "Yavaya Mercadito". The preview/mercadito-v2 branch is left as it was (not deleted).
+7. CORRECTION (owner, 17 Dec, later): the other worker is ChatGPT, and the one app is **Yavaya Mercadito**, not
+   Yavaya Nueva. ChatGPT and Claude do different jobs in it; both land on branch preview/mercadito-v2, which its
+   workflow builds (artifact Yavaya-Mercadito-Android on GitHub Actions). The workflow is restored on main, with one
+   added line giving the app its own scheme `yavaya-mercadito`; the server allows `yavaya-mercadito://auth`.
+   See app-next/README.md "Two assistants, one app". Yavaya Nueva builds are no longer needed.
 
 ## Current state
 - Mobile app version 0.15.0, published over the air (update group eb27fc1f-365b-446e-b52d-18a868e7e9c7, preview channel, runtime 6de36af0, from the 0.8.2 APK, build 23fdb2de-3a80-4b9d-96c0-e5205b421efc). 223/223 tests pass.

@@ -69,7 +69,8 @@ describe('the app round trip', () => {
     expect(isMobileRedirect('yavaya://auth')).toBe(true);
     expect(isMobileRedirect('yavaya-dev://auth')).toBe(true);
     expect(isMobileRedirect('yavaya-next://auth')).toBe(true);
-    expect(['https://evil.example/auth', 'yavaya://other', 'yavaya:auth', 'yavaya-next://other', '', null].map(isMobileRedirect)).toEqual([false, false, false, false, false, false]);
+    expect(isMobileRedirect('yavaya-mercadito://auth')).toBe(true);
+    expect(['https://evil.example/auth', 'yavaya://other', 'yavaya:auth', 'yavaya-next://other', 'yavaya-mercadito://other', '', null].map(isMobileRedirect)).toEqual([false, false, false, false, false, false, false]);
   });
 
   it('checks PKCE with S256 only', () => {

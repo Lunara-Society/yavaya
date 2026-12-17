@@ -24,8 +24,10 @@ import { seal, unseal } from './sealed';
  * The only places a code may be sent: the apps' own schemes. Anything else is refused.
  * `yavaya-next` is the new app built beside the current one (docs/aether/NEW_APP_PLAN.md):
  * its own scheme, so it can be installed and signed in next to the current app.
+ * `yavaya-mercadito` is the sale app built from the same code as its own Android package
+ * (owner, 17 Dec); it needs its own scheme too, or Android hands its sign-in back to the other app.
  */
-export const MOBILE_REDIRECTS = ['yavaya://auth', 'yavaya-dev://auth', 'yavaya-next://auth'] as const;
+export const MOBILE_REDIRECTS = ['yavaya://auth', 'yavaya-dev://auth', 'yavaya-next://auth', 'yavaya-mercadito://auth'] as const;
 export type MobileRedirect = (typeof MOBILE_REDIRECTS)[number];
 
 export function isMobileRedirect(value: string | null | undefined): value is MobileRedirect {
