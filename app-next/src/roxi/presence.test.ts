@@ -47,3 +47,12 @@ test('the button calls her when she is away or leaving, and ends her visit when 
   assert.equal(buttonCalls(run(['call', 'appeared', 'dismiss'])), true);
   assert.equal(buttonCalls(run(['call', 'appeared', 'dismiss', 'call'])), false);
 });
+
+test('Mercadito shortcut hands off at any greeting phase and ignores stale clip events', () => {
+  for (const s of [run(['call']), run(['call', 'appeared']), run(['call','appeared','dismiss'])]) {
+    const market = run(['market','appeared','left'], s);
+    assert.deepEqual(market, HIDDEN);
+    assert.equal(buttonCalls(market), true);
+    assert.equal(run(['call'], market).phase, 'appearing');
+  }
+});

@@ -1,5 +1,16 @@
 /** Every word the new app shows or says, in one place (platform/CLAUDE.md: no hard-coded user-facing strings). */
 export const S = {
+  market: 'Mercadito',
+  enterMarket: 'Ver productos',
+  marketStart: 'Ver video',
+  marketPause: 'Pausar',
+  marketResume: 'Continuar',
+  marketReplay: 'Repetir',
+  sound: 'Sonido',
+  soundOn: 'Activar sonido',
+  soundOff: 'Silenciar video',
+  playbackError: 'No se pudo reproducir el video.',
+  marketError: 'No se pudo abrir el Mercadito. Inténtalo otra vez.',
   roxiName: 'Roxi',
   close: '✕',
   roxiCall: 'Llamar a Roxi',

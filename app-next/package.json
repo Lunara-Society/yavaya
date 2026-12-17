@@ -6,7 +6,7 @@
   "scripts": {
     "start": "expo start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/roxi/presence.test.ts src/roxi/greeting.test.ts",
+    "test": "node --test src/roxi/presence.test.ts src/roxi/greeting.test.ts src/market/playback.test.ts",
     "check": "npm run typecheck && npm test"
   },
   "dependencies": {
