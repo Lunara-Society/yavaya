@@ -51,6 +51,12 @@ change.
 - **Not yet done:** the remaining items of sections 2 to 7 come one at a
   time, each only where it passes the quality control of section 11.
 
+## Owner's exception (AX-D086, 17 Dec 2026)
+
+Roxi's appear and disappear videos (`app-next/assets/roxi/`) keep their gold dust, wings and gold ring
+exactly as the owner made them: "videos will be exactly as they are". The exception covers those two
+videos only; everything else in the interface still follows the standard below.
+
 ## The standard, word for word
 
 MASTER VISUAL DESIGN & MOTION ENGINE

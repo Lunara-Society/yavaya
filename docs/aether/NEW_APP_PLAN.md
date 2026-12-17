@@ -11,10 +11,9 @@ Owner's decisions, 17 Dec 2026:
 ## Limits that still apply
 - The design standard (`DESIGN_STANDARD.md`) still holds: cinematic means light, depth, camera motion and
   material, never particles, glitter, neon, heavy glow or purple gradients.
-  Open question for the owner: Roxi's new appear/disappear videos use gold dust and a glowing ring,
-  which the standard bans. They need the owner's explicit exception.
-- Identity lock: the new Roxi (videos of 17 Dec) replaces the old one once the owner confirms; her face,
-  hair and clothes are then locked as she is in those videos.
+  Roxi's appear/disappear videos are the owner's approved exception (AX-D086).
+- Identity lock: the new Roxi replaces the old one (owner, 17 Dec, AX-D086); IDENTITY_SPEC.md locks her
+  as in `app-next/art/roxi/roxi-reference.png` and the videos.
 - Business rules, capabilities and authorization stay on the server (`platform/`); the new app only shows them.
 
 ## What is reused from `mobile/`, unchanged

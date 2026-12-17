@@ -9,52 +9,39 @@ accessories." Companion documents: [ROXI_ENGINE.md](ROXI_ENGINE.md),
 
 ## 1. The canonical reference
 
+**Replaced on 17 Dec 2026 by the owner's decision (AX-D086):** "We have a new Roxi. She will replace
+our old Roxi." / "Roxi stays exactly the same, and videos will be exactly as they are."
+
 | Item | Value |
 | --- | --- |
-| Image | `mobile/art/roxi/roxi-source.png`: 1440 × 3088, front, full length; SHA-256 `83b37f266d542799d0e33d4e129eff481e1b97a897e00e2d30653cdc4568fbf7` |
-| Matte | `mobile/art/roxi/roxi-matte.png`: 1440 × 3088, her silhouette, used by the hologram; SHA-256 `7bcb7598f29ec9618afe229de45b393211e01acf44e982d339ac308141462623` |
-| Face box in the source | (550, 110) to (910, 470) |
-| Origin | Yavaya's own image, AI-generated, not a real person (the owner, 26 Nov) |
+| Image | `app-next/art/roxi/roxi-reference.png`: 941 × 1672, front, full length; SHA-256 `74efdb7f2a443cf32ed1db2ffdac3ba192940a27f6862e09c410bcd61f60e549` |
+| Motion | the owner's appear, idle and disappear videos of 17 Dec 2026, used as they are (`app-next/assets/roxi/`) |
+| Origin | Yavaya's own image, AI-generated, not a real person |
 
-Nothing replaces this image as the reference except the owner's explicit
-decision. Generated or modelled versions are measured against it, never
-against each other, so small errors cannot accumulate.
+Nothing replaces this image as the reference except the owner's explicit decision. The previous Roxi
+(violet and black, `mobile/art/roxi/roxi-source.png`) stays in the old app until the new app takes over,
+and is kept as history only.
 
 ## 2. Invariants
 
-| Part | Must stay | Measured colour (source, k-means on the matte) |
-| --- | --- | --- |
-| Face | her face as in the source: shape, proportions, age, features | skin lit `#C68671`, shadow `#9D6554` |
-| Eyes | their shape, spacing and colour as in the source | colour to measure (T-ID-04) |
-| Hair | long, straight, black, centre parting | `#100C14` |
-| Build | slim, her height-to-width proportions | — |
-| Jacket | purple, stand collar, lilac piping | base `#3E2949`, lit `#5C3677`, piping `#8E54CB` |
-| Top | black, under the jacket | `#100C14` |
-| Trousers | dark purple | `#2E1F36`, `#211928` |
-| Boots | black ankle boots | `#1A1420` (darkest) |
-| Pendant | a small pendant | — |
-
-The clothing stays violet and black (AX-D020): it is who she is. The
-interface around her stays champagne and never borrows her violet
-(VISUAL_LANGUAGE §2).
+| Part | Must stay |
+| --- | --- |
+| Face | her face as in the reference: shape, proportions, age, features, brown eyes, dark defined brows |
+| Hair | very long, dark brown, loose, with a side parting |
+| Earrings | small gold hoops |
+| Jacket | black leather, stand collar with studs, layered scale-like shoulders, chevron panels on the chest, gold "YAVAYA" lettering on the right chest, thin gold piping, quilted side panels and forearms, two zip pockets, belted hem with buckles |
+| Trousers | black leather, fitted, cargo pockets with quilted flaps, stitched knee panels |
+| Boots | black leather, mid-calf, buckled straps |
+| Build | slim, her height-to-width proportions |
 
 ## 3. Never part of her
 
-Unrequested items and clothing changes introduced by the generated
-references, all refused (ROXI_CAPABILITIES §1):
-
-- tactical or fingerless gloves;
-- holsters, thigh pouches and harness straps;
-- tall or lace-up combat boots, cargo or tactical trousers, belts with
-  pouches, and any belt not in the source;
-- weapons, badges, logos, insignia and any mark from a reference
-  (AX-D017);
-- wavy hair, violet streaks, brown hair, a leather jacket or any other
-  reference woman's hair or clothes;
-- any other face: the references give movement only (AX-D016).
-
-Also never: a violet glow (hers is champagne gold), a change of age, skin
-tone, eye colour or body shape, or sexualised framing.
+- any other face, hair colour or hair length;
+- clothing other than the above, or changes to it (colours, logos, cut);
+- any Y or V logo other than the original YAVAYA lettering;
+- a violet glow or violet clothing (that was the previous Roxi);
+- weapons, holsters or tactical gear not in the reference;
+- a change of age, skin tone, eye colour or body shape, or sexualised framing.
 
 ## 4. What may vary
 
@@ -65,6 +52,9 @@ detail within the budgets of [ROXI_PIPELINE.md](ROXI_PIPELINE.md) §7. Every
 variation must still pass §5.
 
 ## 5. How identity is measured
+
+Since AX-D086 every test below measures against the new reference image; the thresholds tied to the
+previous Roxi's measured colours and matte must be re-measured on it before they are used.
 
 Every character asset, material, facial animation and rendering variant is
 checked. Run on every new or changed Roxi asset, on renders of it (a neutral-light
