@@ -28,17 +28,19 @@ const restart = (player: VideoPlayer): void => player.replay();
  * The appear clip ends on the idle loop's first frame and the idle loop ends where it
  * starts, so those two hand-overs are cuts; leaving fades into the disappear clip from
  * wherever the idle loop happens to be.
+ * On Android the clips are drawn as ordinary views (textureView): the default surfaceView
+ * ignores layer opacity and stacking, which hid the appear clip behind the others.
  */
 export function RoxiVideo({ phase, onAppeared, onLeft }: Props) {
   const appear = useVideoPlayer(APPEAR);
   const idle = useVideoPlayer(IDLE);
   const leave = useVideoPlayer(LEAVE);
 
-  // Only the idle clip repeats; it has no sound of its own (the owner's idle takes held only hiss).
+  // Only the idle clip repeats. The clips carry no sound: the owner had the music taken out (17 Dec).
   useEffect(() => {
-    Object.assign(appear, { loop: false });
+    Object.assign(appear, { loop: false, muted: true });
     Object.assign(idle, { loop: true, muted: true });
-    Object.assign(leave, { loop: false });
+    Object.assign(leave, { loop: false, muted: true });
   }, [appear, idle, leave]);
 
   const appearOpacity = useRef(new Animated.Value(0)).current;
@@ -84,7 +86,7 @@ export function RoxiVideo({ phase, onAppeared, onLeft }: Props) {
     <View style={[StyleSheet.absoluteFill, styles.stage]} pointerEvents="none">
       {([[appear, appearOpacity], [idle, idleOpacity], [leave, leaveOpacity]] as const).map(([player, opacity], i) => (
         <Animated.View key={i} style={[StyleSheet.absoluteFill, { opacity }]}>
-          <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} />
+          <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} surfaceType="textureView" />
         </Animated.View>
       ))}
     </View>

@@ -13,3 +13,8 @@ only cuts and blends at the joins.
 `build.py` (frame-exact blending in native YUV, so colours are not shifted) and `frames.py` (frame matching)
 reproduce the full-size masters; the paths at the top of `build.py` point to the owner's originals.
 App copies: 720 × 1280, H.264; the idle loop at higher quality so its loop point stays invisible.
+
+## Sound (17 Dec)
+The owner had the music removed: roxi-appear.mp4 and roxi-disappear.mp4 had their audio track dropped with
+`ffmpeg -i in.mp4 -map 0:v -c:v copy -an -movflags +faststart out.mp4` (video copied as-is, frame counts unchanged).
+What replaces it (sound effect or a spoken greeting) is the owner's choice, still open.
