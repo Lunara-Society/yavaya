@@ -6,6 +6,8 @@ export const S = {
   roxiEnd: 'Terminar con Roxi',
   signIn: 'Entra a tu cuenta para hablar con Roxi',
   signInButton: 'Entrar',
+  /** Google allows the call to action in the app's language. */
+  googleSignIn: 'Continuar con Google',
   mute: 'Silenciar micrófono',
   unmute: 'Activar micrófono',
   listening: 'Roxi te escucha',

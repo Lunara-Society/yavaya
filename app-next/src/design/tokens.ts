@@ -32,3 +32,22 @@ export const timing = {
   /** The fade from wherever her idle loop is into her disappear clip (tools/roxi-video/README.md). */
   leaveFadeMs: 300,
 } as const;
+
+/**
+ * "Continuar con Google", drawn to Google's dark-theme button spec
+ * (developers.google.com/identity/branding-guidelines, read 17 Dec 2026): fill #131314,
+ * 1 px #8E918F stroke, #E3E3E3 text at 14/20 medium, a 20 px "G" with 12 px before it and
+ * 10 px after it, 12 px after the text. These are Google's colours, not ours: do not restyle.
+ */
+export const google = {
+  fill: '#131314',
+  stroke: '#8E918F',
+  text: '#E3E3E3',
+  height: 40,
+  logo: 20,
+  padStart: 12,
+  logoGap: 10,
+  padEnd: 12,
+  fontSize: 14,
+  lineHeight: 20,
+} as const;

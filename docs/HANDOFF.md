@@ -59,6 +59,13 @@ environment's settings, never in chat; a new chat picks it up. Until then eas-cl
    https://maven-central.storage-download.googleapis.com/maven2/ first in every repository list. The APK is signed with
    the debug key: before installing a later EAS build the owner must uninstall it. No emulator here (no KVM).
 4. Owner checks on the phone: greeting on opening, Roxi button, voice (sign in with "Entrar"), timing of the clips.
+5. (17 Dec) Test build 2 fixed Android hiding the appear clip (expo-video surfaceType="textureView") and removed the
+   music: owner says it works perfectly. Test build 3 (Yavaya-Nueva-prueba-3.apk, sent 17 Dec, not yet checked by the
+   owner): sound option C from ElevenLabs (owner approved its use): effects inside the appear/disappear clips every
+   time, her spoken greeting at 18.5 s of the opening arrival once a calendar day (src/roxi/greeting.ts, details in
+   app-next/tools/roxi-video/README.md); "Continuar con Google" button top right while signed out, built to Google's
+   dark button spec with the G cut from Google's own asset bundle; it opens the existing sign-in with via=google
+   (no server change). Adding expo-audio needs `expo prebuild --clean` before the Gradle build (rewrite local.properties).
 
 ## Current state
 - Mobile app version 0.15.0, published over the air (update group eb27fc1f-365b-446e-b52d-18a868e7e9c7, preview channel, runtime 6de36af0, from the 0.8.2 APK, build 23fdb2de-3a80-4b9d-96c0-e5205b421efc). 223/223 tests pass.
