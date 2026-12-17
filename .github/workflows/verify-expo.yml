@@ -1,0 +1,40 @@
+name: Verify Yavaya Expo connection
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/verify-yavaya-expo]
+    paths: [.github/workflows/verify-expo.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare the Expo project without credentials
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/eas" --no-audit --no-fund eas-cli@27.11.0
+          node -e "const a = require('./app.json').expo; if (a.owner !== 'yavaya' || a.slug !== 'yavaya' || a.extra.eas.projectId !== '9e779c70-bbec-48c5-ac71-ca8a45debf66') process.exit(1)"
+      - name: Verify account and read the linked project
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          APP_VARIANT: preview
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::EXPO_TOKEN is missing or unavailable to this workflow."
+            exit 1
+          fi
+          eas="$RUNNER_TEMP/eas/node_modules/.bin/eas"
+          "$eas" whoami >/dev/null
+          "$eas" project:info | grep -Fq '9e779c70-bbec-48c5-ac71-ca8a45debf66'
+          echo 'Verified read access to @yavaya/yavaya.' >> "$GITHUB_STEP_SUMMARY"
