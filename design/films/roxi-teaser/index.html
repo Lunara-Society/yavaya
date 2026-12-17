@@ -1,0 +1,299 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Fraunces;src:url(fraunces.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Jakarta;src:url(jakarta.woff2) format("woff2");font-weight:200 800}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+body.full{background:#000}
+*{box-sizing:border-box}
+#stage{position:absolute;inset:0;overflow:hidden;font-family:Jakarta,sans-serif;color:#ECEFF6}
+#bg{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,filter}
+#grade{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 62%,rgba(0,0,0,.78) 100%)}
+#dip{position:absolute;inset:0;background:#000;opacity:0}
+#label{position:absolute;left:48px;top:56px;right:48px;font:600 24px/1.35 Jakarta;letter-spacing:.04em;color:#F1D19A;
+  text-transform:uppercase;opacity:.92;text-shadow:0 2px 8px #000}
+#label small{display:block;text-transform:none;letter-spacing:0;font-weight:500;color:#ECEFF6;opacity:.8;font-size:23px}
+/* map */
+#map{position:absolute;left:90px;top:520px;width:900px;opacity:0}
+#map path.c{fill:rgba(201,169,110,.06);stroke:#C9A96E;stroke-width:2.2;stroke-linejoin:round}
+#map path.route{fill:none;stroke:#F1D19A;stroke-width:3.5;stroke-linecap:round}
+#map circle{fill:#F1D19A}
+#map text{font:600 22px Jakarta;fill:#ECEFF6}
+/* brand */
+#brand{position:absolute;left:0;right:0;top:1250px;text-align:center;font:500 168px/1 Fraunces;letter-spacing:.2em;padding-left:.2em;
+  background:linear-gradient(180deg,#F6E2B5 0%,#D9B97E 45%,#A9864B 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 18px rgba(0,0,0,.65))}
+#tags{position:absolute;left:0;right:0;top:1480px;display:flex;justify-content:center;gap:18px}
+.tag{font:600 30px Jakarta;padding:14px 26px;border:1.5px solid rgba(201,169,110,.7);border-radius:40px;background:rgba(0,0,0,.55);color:#ECEFF6}
+/* phone */
+#phone{position:absolute;left:170px;top:230px;width:740px;height:1300px;border-radius:64px;overflow:hidden;
+  background:rgba(6,6,7,.9);border:2px solid rgba(201,169,110,.45);box-shadow:0 40px 120px rgba(0,0,0,.7);opacity:0}
+.scr{position:absolute;inset:0;padding:84px 40px 40px}
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.hdr .t{font:500 52px Fraunces;color:#C9A96E;letter-spacing:.02em}
+.hdr .x{width:52px;height:52px;border-radius:26px;border:1.5px solid rgba(236,239,246,.25);display:flex;align-items:center;justify-content:center;font:400 30px Jakarta;color:#ECEFF6}
+.doing{height:46px;font:600 27px Jakarta;color:#F1D19A;display:flex;align-items:center;gap:12px;opacity:0}
+.doing .bar{flex:0 0 46px;height:3px;background:#C9A96E;border-radius:2px}
+.search{height:78px;border-radius:39px;border:1.5px solid rgba(236,239,246,.2);display:flex;align-items:center;padding:0 30px;font:500 30px Jakarta;color:rgba(236,239,246,.45);margin:10px 0 26px}
+.search.on{color:#ECEFF6;border-color:#C9A96E}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card{border-radius:26px;background:#111114;overflow:hidden;opacity:0;border:2px solid transparent}
+.card .im{height:250px;background:linear-gradient(160deg,#2a2620,#0f0f12);display:flex;align-items:center;justify-content:center}
+.card .im svg{width:190px}
+.card .tx{padding:16px 18px 20px}
+.card .n{font:600 25px Jakarta;color:#ECEFF6}
+.card .p{font:700 28px Jakarta;color:#F1D19A;margin-top:6px}
+.card .l{font:500 21px Jakarta;color:rgba(236,239,246,.55);margin-top:4px}
+.voice{position:absolute;left:40px;right:40px;bottom:46px;border-radius:34px;background:#111114;border:1.5px solid rgba(201,169,110,.5);padding:26px 30px;opacity:0}
+.voice .wave{display:flex;gap:7px;align-items:center;height:70px}
+.voice .wave i{display:block;width:9px;border-radius:5px;background:#C9A96E}
+.voice .q{font:600 33px/1.3 Jakarta;color:#ECEFF6;margin-top:12px;min-height:44px}
+.voice .who{font:600 21px Jakarta;color:rgba(236,239,246,.5);letter-spacing:.08em;text-transform:uppercase}
+.banner{border-radius:22px;background:rgba(201,169,110,.14);border:1.5px solid rgba(201,169,110,.6);padding:16px 22px;font:600 25px/1.3 Jakarta;color:#F1D19A;opacity:0;margin-bottom:16px}
+.f{margin-bottom:18px}
+.f .lb{font:600 21px Jakarta;color:rgba(236,239,246,.55);letter-spacing:.04em;margin-bottom:8px}
+.f .v{min-height:70px;border-radius:20px;border:1.5px solid rgba(236,239,246,.16);padding:18px 22px;font:500 28px/1.3 Jakarta;color:#ECEFF6;background:#0c0c0e}
+.f .v.on{border-color:#C9A96E}
+.chips{display:flex;gap:14px}
+.chip{padding:14px 24px;border-radius:30px;border:1.5px solid rgba(236,239,246,.2);font:600 25px Jakarta;color:rgba(236,239,246,.6)}
+.chip.on{background:#C9A96E;color:#0b0b0b;border-color:#C9A96E}
+.photos{display:flex;gap:16px}
+.ph{width:170px;height:170px;border-radius:22px;border:1.5px dashed rgba(236,239,246,.25);display:flex;align-items:center;justify-content:center;font:500 22px Jakarta;color:rgba(236,239,246,.45);overflow:hidden;position:relative}
+.ph .img{position:absolute;inset:0;background:linear-gradient(150deg,#3a3127,#141210);display:flex;align-items:center;justify-content:center;opacity:0}
+.ph .img svg{width:150px}
+.pub{position:absolute;left:40px;right:40px;bottom:46px;height:104px;border-radius:52px;background:#C9A96E;color:#0b0b0b;font:700 36px Jakarta;display:flex;align-items:center;justify-content:center;gap:14px}
+.tap{position:absolute;width:120px;height:120px;border-radius:60px;border:4px solid #F6E2B5;opacity:0}
+.done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#060607;opacity:0}
+.done .ck{width:150px;height:150px;border-radius:75px;border:3px solid #C9A96E;display:flex;align-items:center;justify-content:center}
+.done .w{font:500 58px Fraunces;color:#F1D19A;margin-top:30px}
+.done .s{font:500 27px Jakarta;color:rgba(236,239,246,.7);margin-top:12px}
+/* captions */
+#cap{position:absolute;left:60px;right:60px;top:1600px;text-align:center;font:700 58px/1.22 Jakarta;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.85)}
+#cap span{display:inline-block;white-space:pre}
+#cap .g{color:#F1D19A}
+/* end */
+#end{position:absolute;inset:0;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#end .b{font:500 170px/1 Fraunces;letter-spacing:.2em;padding-left:.2em;
+  background:linear-gradient(180deg,#F6E2B5 0%,#D9B97E 45%,#A9864B 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#end .rule{width:0;height:2px;background:#C9A96E;margin:46px 0 40px}
+#end .s{font:600 54px Jakarta;color:#ECEFF6}
+#end .m{font:500 32px Jakarta;color:#F1D19A;margin-top:22px;letter-spacing:.02em}
+#end .fine{position:absolute;bottom:70px;font:500 22px Jakarta;color:rgba(236,239,246,.5)}
+</style></head>
+<body>
+<div id="stage">
+  <img id="bg" src="roxi-reference.png">
+  <div id="grade"></div>
+  <svg id="map" viewBox="0 0 900 687"></svg>
+  <div id="brand">YAVAYA</div>
+  <div id="tags"><div class="tag">Una cuenta</div><div class="tag">Una reputación</div><div class="tag">Un ecosistema</div></div>
+  <div id="phone">
+    <div class="scr" id="shop">
+      <div class="hdr"><div class="t">Mercadito</div><div class="x">×</div></div>
+      <div class="doing" id="doing1"><div class="bar"></div><span>Roxi está buscando “bici en Antigua”…</span></div>
+      <div class="search" id="search">Buscar en el Mercadito</div>
+      <div class="grid" id="grid"></div>
+      <div class="voice" id="voice"><div class="who">Tú, a Roxi</div><div class="wave" id="wave"></div><div class="q" id="q"></div></div>
+    </div>
+    <div class="scr" id="sell" style="opacity:0">
+      <div class="hdr"><div class="t">Vender algo</div><div class="x">×</div></div>
+      <div class="doing" id="doing2"><div class="bar"></div><span>Roxi está preparando tu anuncio…</span></div>
+      <div class="banner" id="banner">Roxi lo completó. Revísalo y publícalo tú.</div>
+      <div id="formwrap">
+        <div class="f" id="fPhotos"><div class="lb">Fotos</div><div class="photos" id="photos"></div></div>
+        <div class="f"><div class="lb">Qué vendes</div><div class="v" id="vName"></div></div>
+        <div class="f"><div class="lb">Descripción</div><div class="v" id="vDesc"></div></div>
+        <div class="f"><div class="lb">Precio</div><div class="v" id="vPrice"></div></div>
+        <div class="f"><div class="lb">Categoría · Estado</div><div class="chips"><div class="chip" id="cCat">Deportes</div><div class="chip" id="cCond">Usado</div></div></div>
+        <div class="f"><div class="lb">Dónde está</div><div class="v" id="vPlace"></div></div>
+      </div>
+      <div class="pub" id="pub">Publicar</div>
+      <div class="tap" id="tap"></div>
+      <div class="done" id="done"><div class="ck"><svg width="80" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#F1D19A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="w">Publicado</div><div class="s">Tu anuncio ya está en el Mercadito</div></div>
+    </div>
+  </div>
+  <div id="cap"></div>
+  <div id="end"><div class="b">YAVAYA</div><div class="rule"></div><div class="s">La app llega muy pronto.</div><div class="m">Roxi prepara. Tú decides.</div>
+    <div class="fine">Imágenes ilustrativas</div></div>
+  <div id="dip"></div>
+  <div id="label"></div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search);
+const MODE = Q.get('mode') || 'full';      // full: photo background, overlay: transparent graphics only
+const LABELS = Q.get('labels') === '1';
+const T = {}; // timing, filled from timing.json
+document.body.className = MODE;
+if (MODE === 'overlay') { document.getElementById('bg').style.display = 'none'; document.getElementById('grade').style.opacity = .85; }
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const out = (x) => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, x) => a + (b - a) * x;
+const $ = (id) => document.getElementById(id);
+
+const BIKE = '<svg viewBox="0 0 120 70"><g fill="none" stroke="#C9A96E" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="46" r="19"/><circle cx="94" cy="46" r="19"/><path d="M26 46l20-28h34l14 28M46 18l14 28h-34M60 46l20-28M40 10h12M76 10h10l4 8"/></g></svg>';
+const ITEMS = [['Bici de montaña aro 29', 'Q 1,800'], ['Bici urbana', 'Q 950'], ['Bici de ruta', 'Q 2,400'], ['BMX', 'Q 700']];
+$('grid').innerHTML = ITEMS.map(([n, p]) => `<div class="card"><div class="im">${BIKE}</div><div class="tx"><div class="n">${n}</div><div class="p">${p}</div><div class="l">Antigua Guatemala</div></div></div>`).join('');
+$('wave').innerHTML = Array.from({ length: 30 }, () => '<i></i>').join('');
+$('photos').innerHTML = [0, 1, 2].map(() => `<div class="ph">+<div class="img">${BIKE}</div></div>`).join('');
+
+let MAP = null, routeLen = 0, countryLens = [];
+async function init() {
+  Object.assign(T, await (await fetch('timing.json')).json());
+  window.TOTAL = T.total;
+  MAP = await (await fetch('map.json')).json();
+  const svg = $('map');
+  const cities = MAP.cities;
+  const route = 'M' + cities.map(c => `${c.x},${c.y}`).join(' L');
+  svg.innerHTML = MAP.paths.map(p => `<path class="c" d="${p.d}"/>`).join('') +
+    `<path class="route" id="route" d="${route}"/>` +
+    cities.map((c, i) => `<circle id="dot${i}" cx="${c.x}" cy="${c.y}" r="9"/><text id="lab${i}" x="${c.x + (i % 2 ? 16 : -16)}" y="${c.y + (i % 2 ? 36 : -18)}" text-anchor="${i % 2 ? 'start' : 'end'}">${c.n}</text>`).join('');
+  countryLens = [...svg.querySelectorAll('path.c')].map(p => p.getTotalLength());
+  routeLen = $('route').getTotalLength();
+  await document.fonts.ready;
+  window.READY = true;
+}
+
+// Camera on the source photo (941x1672): centre point and zoom, cover-fitted to 1080x1920.
+const S0 = 1920 / 1672;
+function cam(cx, cy, z, blur = 0, bright = 1) {
+  const s = S0 * z, bg = $('bg');
+  bg.style.width = (941 * s) + 'px';
+  // keep the photo covering the frame: never show an empty edge
+  const tx = clamp(540 - cx * s, 1080 - 941 * s, 0), ty = clamp(960 - cy * s, 1920 - 1672 * s, 0);
+  bg.style.transform = `translate(${tx}px, ${ty}px)`;
+  bg.style.filter = `blur(${blur}px) brightness(${bright}) saturate(1.08) contrast(1.04)`;
+}
+
+function caption(t) {
+  const c = T.captions.find(c => t >= c[0] && t < c[1]);
+  const el = $('cap');
+  if (!c) { el.innerHTML = ''; return; }
+  el.style.top = (c[3] || 1600) + 'px';
+  const words = c[2].split(' ');
+  const per = Math.min(.09, (c[1] - c[0]) * .5 / words.length);
+  const fade = 1 - seg(t, c[1] - .18, c[1]);
+  el.innerHTML = words.map((w, i) => {
+    const k = out(seg(t, c[0] + i * per, c[0] + i * per + .22));
+    const g = w.startsWith('*'); const word = g ? w.slice(1) : w;
+    return `<span class="${g ? 'g' : ''}" style="opacity:${k * fade};transform:translateY(${(1 - k) * 22}px)">${word}${i < words.length - 1 ? ' ' : ''}</span>`;
+  }).join('');
+}
+
+function typed(el, text, t, a, b) {
+  const n = Math.round(text.length * seg(t, a, b));
+  el.textContent = text.slice(0, n);
+  el.classList.toggle('on', t >= a && t < b + .5);
+}
+
+window.seek = function (t) {
+  const s = T.scenes;
+  // ---- background camera ----
+  if (MODE === 'full') {
+    if (t < s.brand) { const k = ease(seg(t, 0, s.brand)); const m = ease(seg(t, T.mapIn, T.mapIn + .8)); cam(470, lerp(836, 760, k), lerp(1, 1.14, k), 6 * m, lerp(1, .22, m)); }
+    else if (t < s.shop) { const k = ease(seg(t, s.brand, s.shop)); cam(lerp(530, 440, k), lerp(430, 380, k), lerp(2.7, 2.2, k), 0, .82); }
+    else if (t < s.end) { const k = seg(t, s.shop, s.end); cam(lerp(130, 230, k), 520, 3.2, 22, .42); }
+    else { const k = ease(seg(t, s.end, T.total)); cam(425, lerp(185, 200, k), lerp(2.4, 2.75, k), 0, t > T.endCard ? lerp(1, .28, ease(seg(t, T.endCard, T.endCard + 1))) : 1); }
+  }
+  // scene dips
+  const dips = [s.brand, s.shop, s.end];
+  let dip = 0; dips.forEach(b => { dip = Math.max(dip, 1 - Math.abs(t - b) / .28); });
+  dip = Math.max(dip, seg(t, T.total - .6, T.total));
+  $('dip').style.opacity = MODE === 'full' ? clamp(dip) : 0;
+
+  // ---- map ----
+  const mapOn = seg(t, T.mapIn, T.mapIn + .5) * (1 - seg(t, s.brand - .3, s.brand));
+  $('map').style.opacity = mapOn;
+  $('map').style.transform = `translateY(${(1 - out(seg(t, T.mapIn, T.mapIn + .9))) * 40}px)`;
+  [...document.querySelectorAll('#map path.c')].forEach((p, i) => {
+    const k = ease(seg(t, T.mapIn + .05 * i, T.mapIn + 1.2 + .05 * i));
+    p.style.strokeDasharray = countryLens[i]; p.style.strokeDashoffset = countryLens[i] * (1 - k);
+    p.style.fillOpacity = k;
+  });
+  const rk = ease(seg(t, T.mapIn + .9, s.brand - .4));
+  $('route').style.strokeDasharray = routeLen; $('route').style.strokeDashoffset = routeLen * (1 - rk);
+  MAP.cities.forEach((c, i) => {
+    const k = out(seg(t, T.mapIn + .9 + i * ((s.brand - .4 - T.mapIn - .9) / MAP.cities.length), T.mapIn + 1.15 + i * ((s.brand - .4 - T.mapIn - .9) / MAP.cities.length)));
+    $('dot' + i).setAttribute('r', 9 * k); $('lab' + i).style.opacity = k;
+  });
+
+  // ---- brand ----
+  const bIn = seg(t, s.brand + .2, s.brand + 1.1), bOut = 1 - seg(t, s.shop - .35, s.shop);
+  $('brand').style.opacity = bIn * bOut;
+  $('brand').style.clipPath = `inset(0 ${(1 - ease(bIn)) * 100}% 0 0)`;
+  $('brand').style.letterSpacing = lerp(.34, .2, ease(bIn)) + 'em';
+  [...document.querySelectorAll('.tag')].forEach((g, i) => {
+    const k = out(seg(t, T.tags[i], T.tags[i] + .35));
+    g.style.opacity = k * bOut; g.style.transform = `translateY(${(1 - k) * 26}px)`;
+  });
+
+  // ---- phone ----
+  const pIn = out(seg(t, s.shop, s.shop + .7)), pOut = 1 - seg(t, s.end - .4, s.end);
+  $('phone').style.opacity = pIn * pOut;
+  $('phone').style.transform = `translateY(${(1 - pIn) * 90}px) scale(${lerp(.96, 1, pIn)})`;
+  // shop screen
+  const sw = ease(seg(t, s.sell, s.sell + .6));
+  $('shop').style.transform = `translateX(${-sw * 100}%)`; $('shop').style.opacity = 1 - sw;
+  $('sell').style.transform = `translateX(${(1 - sw) * 100}%)`; $('sell').style.opacity = sw;
+  const v = T.voice;
+  $('voice').style.opacity = out(seg(t, v[0] - .3, v[0])) * (1 - seg(t, v[1] + .5, v[1] + .9));
+  [...document.querySelectorAll('#wave i')].forEach((b, i) => {
+    const live = t >= v[0] && t <= v[1] + .1;
+    const h = live ? 10 + 56 * Math.abs(Math.sin(t * 9 + i * .7) * Math.sin(t * 3.1 + i * 1.3)) : 8;
+    b.style.height = h + 'px';
+  });
+  typed($('q'), '“Roxi, busca una bici en Antigua”', t, v[0], v[1]);
+  $('q').classList.remove('on');
+  $('doing1').style.opacity = seg(t, T.search[0], T.search[0] + .3) * (1 - seg(t, T.cards[1], T.cards[1] + .4));
+  const se = $('search');
+  if (t >= T.search[0]) { typed(se, 'bici en Antigua', t, T.search[0] + .2, T.search[0] + .9); } else { se.textContent = 'Buscar en el Mercadito'; se.classList.remove('on'); }
+  [...document.querySelectorAll('.card')].forEach((c, i) => {
+    const k = out(seg(t, T.cards[0] + i * .16, T.cards[0] + i * .16 + .45));
+    c.style.opacity = k; c.style.transform = `translateY(${(1 - k) * 40}px)`;
+    c.style.borderColor = i === 0 && t > T.pick ? `rgba(201,169,110,${seg(t, T.pick, T.pick + .3)})` : 'transparent';
+  });
+  // sell screen
+  $('doing2').style.opacity = seg(t, s.sell + .3, s.sell + .6) * (1 - seg(t, T.fields[4][1], T.fields[4][1] + .3));
+  $('banner').style.opacity = seg(t, T.fields[4][1] + .2, T.fields[4][1] + .6);
+  $('banner').style.display = t < T.fields[4][1] + .2 ? 'none' : 'block';
+  $('doing2').style.display = t < T.fields[4][1] + .2 ? 'flex' : 'none';
+  typed($('vName'), 'Bicicleta de montaña aro 29', t, ...T.fields[0]);
+  typed($('vDesc'), 'Bien cuidada, frenos de disco. Lista para rodar.', t, ...T.fields[1]);
+  typed($('vPrice'), 'Q 1,800', t, ...T.fields[2]);
+  $('cCat').classList.toggle('on', t > T.fields[3][0]); $('cCond').classList.toggle('on', t > T.fields[3][0] + .25);
+  typed($('vPlace'), 'Antigua Guatemala', t, ...T.fields[4]);
+  // photos added by the member (the form scrolls to them)
+  [...document.querySelectorAll('.ph .img')].forEach((im, i) => { im.style.opacity = out(seg(t, T.photos + i * .3, T.photos + i * .3 + .3)); });
+  const tp = T.tap;
+  $('pub').textContent = t >= tp + .15 && t < tp + .9 ? 'Publicando…' : 'Publicar';
+  $('pub').style.transform = `scale(${t >= tp && t < tp + .2 ? .96 : 1})`;
+  const tk = seg(t, tp - .05, tp + .55);
+  $('tap').style.opacity = tk > 0 && tk < 1 ? 1 - tk : 0;
+  $('tap').style.left = (370 - 60) + 'px'; $('tap').style.top = (1300 - 46 - 52 - 60) + 'px';
+  $('tap').style.transform = `scale(${lerp(.4, 1.6, tk)})`;
+  $('done').style.opacity = seg(t, tp + .9, tp + 1.3);
+
+  // ---- captions ----
+  caption(t);
+
+  // ---- end card ----
+  const e = seg(t, T.endCard + .3, T.endCard + 1.2);
+  $('end').style.opacity = e;
+  $('end').querySelector('.b').style.letterSpacing = lerp(.3, .2, ease(e)) + 'em';
+  $('end').querySelector('.rule').style.width = lerp(0, 420, ease(seg(t, T.endCard + .8, T.endCard + 1.6))) + 'px';
+  $('end').querySelector('.s').style.opacity = seg(t, T.endCard + 1.0, T.endCard + 1.5);
+  $('end').querySelector('.m').style.opacity = seg(t, T.endCard + 1.6, T.endCard + 2.1);
+
+  // ---- shot labels (preview only) ----
+  const lb = $('label');
+  if (!LABELS) { lb.style.display = 'none'; return; }
+  const L = T.labels.find(l => t >= l[0] && t < l[1]);
+  lb.innerHTML = L ? `${L[2]}<small>${L[3]}</small>` : '';
+};
+init();
+</script>
+</body></html>
