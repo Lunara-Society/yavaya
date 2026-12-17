@@ -7,6 +7,8 @@ import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { SERVER_URL } from '../../../mobile/src/core/env';
 import { roxiTools, type RoxiResultCard, type ToolContext } from '../../../mobile/src/roxi/tools';
+import { takePendingDraft } from '../../../mobile/src/roxi/drafts';
+import { driver } from './driver';
 import { RoxiVoiceContext, type RoxiLine, type RoxiVoice } from '../../../mobile/src/roxi/voice-context';
 import { S } from '../strings';
 
@@ -19,6 +21,38 @@ import { S } from '../strings';
  * One difference while the new app has no pages of its own (NEW_APP_PLAN.md, milestone 1):
  * a page she opens shows in the phone's in-app browser on yavaya.lat.
  */
+/** Roxi's listing draft, as strings for the app's sell screen; anything that is not a listing stays for the website. */
+function listingDraft(): Record<string, string> | undefined {
+  const draft = takePendingDraft();
+  if (!draft || draft.form !== 'mercadito_listing') return undefined;
+  return Object.fromEntries(Object.entries(draft.fields).map(([key, value]) => [key, String(value)]));
+}
+
+type Tools = ReturnType<typeof roxiTools>;
+
+/**
+ * Every tool Roxi uses says what she is doing while she does it (driver.doing), so the member
+ * watches her work and can interrupt. A Mercadito search also opens the shop on that search,
+ * so the results appear on screen as she reads them.
+ */
+function narrated(tools: Tools): Tools {
+  return Object.fromEntries(
+    Object.entries(tools).map(([name, run]) => [
+      name,
+      async (parameters: Record<string, unknown>) => {
+        const query = typeof parameters.query === 'string' ? parameters.query : '';
+        driver.doing(S.roxiDoing(name, query));
+        if (name === 'search_yavaya' && parameters.scope === 'mercadito') driver.show({ kind: 'shop', query });
+        try {
+          return await run(parameters);
+        } finally {
+          driver.doing(null);
+        }
+      },
+    ]),
+  ) as Tools;
+}
+
 export function RoxiVoiceProvider({ children }: { children: ReactNode }) {
   return (
     <ConversationProvider>
@@ -97,6 +131,8 @@ function Voice({ children }: { children: ReactNode }) {
   const toolContext = useMemo<ToolContext>(() => ({
     navigate: (path: string) => {
       lastPath.current = path;
+      // The app's own screen when it has one, so the member watches Roxi work in the app (driver.ts).
+      if (driver.go(path, listingDraft())) return;
       void WebBrowser.openBrowserAsync(`${SERVER_URL}${path}`);
     },
     pathname: () => lastPath.current.split('?')[0] ?? '/',
@@ -164,7 +200,7 @@ function Voice({ children }: { children: ReactNode }) {
           platform_status: begin.status ?? '',
           member_preferences: 'The member is using the new Yavaya app on their phone. Pages you open appear in the phone browser.',
         },
-        clientTools: roxiTools(toolContext),
+        clientTools: narrated(roxiTools(toolContext)),
       });
     } catch {
       stop(S.failedToOpen);

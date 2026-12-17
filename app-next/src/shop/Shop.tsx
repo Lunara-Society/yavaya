@@ -1,12 +1,13 @@
-import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiRequest } from '../../../mobile/src/business/api';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { color, radius, space, type } from '../design/tokens';
 import { S } from '../strings';
+import { driver } from '../roxi/driver';
+import { useDriver } from '../roxi/useDriver';
 import { ListingView } from './ListingView';
+import { Sell } from './Sell';
 import { addPage, readPage, type ShopItem } from './paging';
 
 /** Two cards a row: big enough to see the thing for sale on any phone. */
@@ -18,14 +19,13 @@ const CARD_PHOTO_ASPECT = 1;
 /** Load the next page when the member is this close (in screens) to the end. */
 const LOAD_AHEAD = 0.6;
 
-type Props = { visible: boolean; onClose: () => void };
 
 /**
  * The Mercadito shop inside the app: the same listings as the website's Mercadito, from the
  * server's feed door, with search, and each listing opening on its own screen. Publishing still
  * happens on the website for now ("Vender algo"), with the same rules and costs.
  */
-export function Shop({ visible, onClose }: Props) {
+export function Shop() {
   const insets = useSafeAreaInsets();
   const [items, setItems] = useState<ShopItem[]>([]);
   const [page, setPage] = useState(1);
@@ -33,7 +33,15 @@ export function Shop({ visible, onClose }: Props) {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState<string | null>(null);
+  // The screen comes from the driver: the member's taps and Roxi's tools open the same screens.
+  const { screen, doing } = useDriver();
+  const visible = screen !== null;
+  const open = screen?.kind === 'listing' ? screen.id : null;
+  const onClose = driver.close;
+  const backToShop = () => driver.show({ kind: 'shop', query });
+  // When Roxi searches, the box shows her words and the list follows.
+  const roxiQuery = screen?.kind === 'shop' ? screen.query : null;
+  useEffect(() => { if (roxiQuery !== null) setQuery(roxiQuery); }, [roxiQuery]);
   const loadingRef = useRef(false);
 
   const load = useCallback(async (nextPage: number, search: string) => {
@@ -62,13 +70,16 @@ export function Shop({ visible, onClose }: Props) {
   const more = () => { if (hasMore && !loading && !failed) void load(page + 1, query.trim()); };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={open ? () => setOpen(null) : onClose} statusBarTranslucent>
+    <Modal visible={visible} animationType="slide" onRequestClose={screen?.kind === 'shop' ? onClose : backToShop} statusBarTranslucent>
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-        {open ? <ListingView id={open} onBack={() => setOpen(null)} /> : (
+        {doing ? <Text style={styles.doing} accessibilityLiveRegion="polite">{doing}</Text> : null}
+        {screen?.kind === 'sell' ? <Sell fields={screen.fields} onClose={backToShop} /> : null}
+        {open ? <ListingView id={open} onBack={backToShop} /> : null}
+        {screen?.kind === 'shop' ? (
           <>
             <View style={styles.header}>
               <Text style={styles.title}>{S.shopTitle}</Text>
-              <Pressable accessibilityRole="button" onPress={() => void WebBrowser.openBrowserAsync(`${SERVER_URL}/mercadito/publish`)} style={styles.sell}>
+              <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'sell', fields: {} })} style={styles.sell}>
                 <Text style={styles.sellText}>{S.shopPublish}</Text>
               </Pressable>
               <Pressable accessibilityRole="button" accessibilityLabel={S.shopClose} onPress={onClose} style={styles.close}>
@@ -92,12 +103,12 @@ export function Shop({ visible, onClose }: Props) {
               contentContainerStyle={styles.grid}
               onEndReached={more}
               onEndReachedThreshold={LOAD_AHEAD}
-              renderItem={({ item }) => <Card item={item} onPress={() => setOpen(item.id)} />}
+              renderItem={({ item }) => <Card item={item} onPress={() => driver.show({ kind: 'listing', id: item.id })} />}
               ListEmptyComponent={loading ? null : <Text style={styles.note}>{failed ? S.shopError : S.shopEmpty}</Text>}
               ListFooterComponent={<Footer loading={loading} failed={failed && items.length > 0} retry={() => void load(page + 1, query.trim())} />}
             />
           </>
-        )}
+        ) : null}
       </View>
     </Modal>
   );
@@ -145,6 +156,7 @@ const styles = StyleSheet.create({
   cardTitle: { color: color.text, fontSize: type.pill },
   cardPlace: { color: color.textSecondary, fontSize: type.pill },
   cardFeatured: { color: color.metal, fontSize: type.pill },
+  doing: { color: color.void, backgroundColor: color.metal, textAlign: 'center', fontSize: type.pill, fontWeight: '600', paddingVertical: space[2], paddingHorizontal: space[4] },
   note: { color: color.textSecondary, fontSize: type.status, textAlign: 'center', padding: space[6] },
   footer: { margin: space[5] },
 });

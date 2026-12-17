@@ -6,7 +6,7 @@
   "scripts": {
     "start": "expo start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/roxi/presence.test.ts src/roxi/greeting.test.ts src/market/playback.test.ts src/market/gesture.test.ts src/shop/paging.test.ts",
+    "test": "node --test src/roxi/presence.test.ts src/roxi/greeting.test.ts src/market/playback.test.ts src/market/gesture.test.ts src/shop/paging.test.ts src/roxi/driver.test.ts",
     "check": "npm run typecheck && npm test"
   },
   "dependencies": {
@@ -19,6 +19,7 @@
     "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
+    "expo-image-picker": "~58.0.10",
     "expo-secure-store": "~58.0.3",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",

@@ -58,4 +58,35 @@ export const S = {
   shopReserved: 'Reservado',
   shopGone: 'Este producto ya no está disponible.',
   shopPublish: 'Vender algo',
+  /** The live line while Roxi works (src/roxi/driver.ts): what she is doing, in the member's words. */
+  roxiDoing: (tool: string, query: string): string => {
+    const lines: Record<string, string> = {
+      search_yavaya: query ? `Roxi está buscando “${query}”…` : 'Roxi está buscando…',
+      open_result: 'Roxi está abriendo el producto…',
+      prepare_listing: 'Roxi está preparando tu anuncio…',
+      open_page: 'Roxi está abriendo la página…',
+      my_account: 'Roxi está mirando tu cuenta…',
+    };
+    return lines[tool] ?? 'Roxi está trabajando…';
+  },
+  shopRoxiFilled: 'Roxi lo completó. Revísalo y publícalo tú.',
+  sellTitle: 'Vender algo',
+  sellPhotos: 'Fotos',
+  sellAddPhoto: 'Añadir foto',
+  sellTakePhoto: 'Tomar foto',
+  sellName: 'Qué vendes',
+  sellDescription: 'Descripción',
+  sellPrice: 'Precio',
+  sellCategory: 'Categoría',
+  sellCondition: 'Estado',
+  sellPlace: 'Dónde está',
+  sellPlaceSearch: 'Escribe tu ciudad o barrio',
+  sellPublish: 'Publicar',
+  sellPublishing: 'Publicando…',
+  sellSignIn: 'Entra a tu cuenta para vender',
+  sellMissing: 'Falta: fotos, título, descripción, precio, categoría, estado y lugar.',
+  sellFailed: 'No se pudo publicar. Revisa tu conexión e inténtalo otra vez.',
+  sellRemovePhoto: 'Quitar foto',
+  categories: { vehicles: 'Vehículos', real_estate: 'Bienes raíces', electronics: 'Electrónica', services: 'Servicios', fashion: 'Moda', home: 'Hogar', sports: 'Deportes', classifieds: 'Clasificados' } as Record<string, string>,
+  conditions: { new: 'Nuevo', like_new: 'Como nuevo', used: 'Usado', for_parts: 'Para repuestos', not_applicable: 'No aplica' } as Record<string, string>,
 } as const;

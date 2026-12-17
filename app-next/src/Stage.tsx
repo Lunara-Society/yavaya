@@ -9,6 +9,7 @@ import { useRoxi } from '../../mobile/src/roxi/voice-context';
 import { BUTTON_RADIUS, BUTTON_SIZE, color, radius, space, timing, type } from './design/tokens';
 import { GoogleButton } from './GoogleButton';
 import { Shop } from './shop/Shop';
+import { driver } from './roxi/driver';
 import { GREETED_ON_KEY, localDay, shouldGreet } from './roxi/greeting';
 import { RoxiVideo } from './roxi/RoxiVideo';
 import { buttonCalls, HIDDEN, next } from './roxi/presence';
@@ -63,10 +64,9 @@ export function Stage() {
   const market = presence.phase === 'hidden' && !talking;
 
   // "Ver productos" opens the Mercadito shop inside the app (src/shop, Claude), not the website.
-  const [shopOpen, setShopOpen] = useState(false);
   const browse = async () => {
     setOpenError(false);
-    setShopOpen(true);
+    driver.show({ kind: 'shop', query: '' });
   };
 
   // Hand the greeting to the district presenter at the full-body match pose. Calls still use the departure clip.
@@ -113,7 +113,7 @@ export function Stage() {
 
   return (
     <View style={[styles.root, market && { paddingTop: insets.top + (auth.status === 'signed_out' ? 60 : space[2]) }]}>
-      <Shop visible={shopOpen} onClose={() => setShopOpen(false)} />
+      <Shop />
       {market ? <Districts firstVisit={firstVisit} browsing={browsing} browse={() => void browse()} /> :
         <RoxiVideo
           phase={presence.phase}

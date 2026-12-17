@@ -4,6 +4,7 @@ import { MEDIA_RULES, MERCADITO_RULES } from '@/config/business-rules';
 import { getTranslator } from '@/i18n/server';
 import type { MessageKey } from '@/i18n';
 import { currentSession, requestContext, userAgentHash } from '@/server/auth/context';
+import { bearerToken } from '@/server/auth/bearer';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { errors, toClientError } from '@/server/errors';
 import { discardStored, storeImages, type StoredImage } from '@/server/domains/media/service';
@@ -17,7 +18,8 @@ export const dynamic = 'force-dynamic';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Publishes or edits a listing, photos included, in one request.
+ * Publishes or edits a listing, photos included, in one request: from the website's form, and
+ * from the app's own sell screen (Bearer session; see the origin check below).
  *
  * A route handler rather than a Server Action because photos do not fit the
  * 1 MB Server Action body limit, which stays tight on purpose. That also
@@ -40,7 +42,11 @@ export async function POST(request: Request) {
     );
   };
 
-  if (!sameOrigin(request)) return fail(errors.forbidden(), 403);
+  // The website's form is checked for its origin (a cookie rides along on its own). The app sends its
+  // session as a Bearer header instead, which no other site can add (server/auth/bearer.ts), and then
+  // that header is the only credential currentSession() reads: the origin check has nothing to protect.
+  const fromApp = bearerToken(request.headers.get('authorization')) !== null;
+  if (!fromApp && !sameOrigin(request)) return fail(errors.forbidden(), 403);
 
   const session = await currentSession();
   if (!session) return fail(errors.unauthenticated(), 401);
