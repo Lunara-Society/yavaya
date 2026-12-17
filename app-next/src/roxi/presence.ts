@@ -5,7 +5,7 @@
  * rule (NEW_APP_PLAN.md): she greets the member when the app opens, then leaves; the Roxi
  * button brings her back; she stays while she helps and leaves when done.
  *
- * A clip is never cut short: asking her to leave while she is still appearing waits until
+ * Except for the explicit Mercadito shortcut, a clip is never cut short: asking her to leave while she is still appearing waits until
  * she has appeared, and calling her while she is leaving brings her back once she has left.
  */
 export type Phase = 'hidden' | 'appearing' | 'idle' | 'leaving';
@@ -26,7 +26,9 @@ export type PresenceEvent =
   /** The appear clip reached its last frame. */
   | { type: 'appeared' }
   /** The disappear clip reached its last frame. */
-  | { type: 'left' };
+  | { type: 'left' }
+  /** Explicit shortcut while greeting. The stage hides it during a conversation. */
+  | { type: 'market' };
 
 export const HIDDEN: Presence = { phase: 'hidden', leaveAfterAppear: false, returnAfterLeave: false };
 
@@ -36,6 +38,12 @@ const LEAVING: Presence = { ...HIDDEN, phase: 'leaving' };
 
 /** For each event, what each phase becomes. */
 const STEP: Record<PresenceEvent['type'], Record<Phase, (s: Presence) => Presence>> = {
+  market: {
+    hidden: () => HIDDEN,
+    appearing: () => HIDDEN,
+    idle: () => HIDDEN,
+    leaving: () => HIDDEN,
+  },
   call: {
     hidden: () => APPEARING,
     // Appearing or already here: she stays.
