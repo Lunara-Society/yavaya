@@ -119,6 +119,12 @@ function Voice({ children }: { children: ReactNode }) {
     state.value = RESTING;
   }, [state]);
 
+  // "Entra a tu cuenta" is only true while signed out: once the member signs in, take it away
+  // (owner, 17 Dec: it stayed on screen after signing in, until Roxi was pressed again).
+  useEffect(() => {
+    if (auth.status === 'signed_in') setNote((current) => (current === S.signIn ? null : current));
+  }, [auth.status]);
+
   const start = useCallback(async () => {
     if (phase === 'starting' || phase === 'live') return;
     setNote(null);
