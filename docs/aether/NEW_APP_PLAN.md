@@ -30,10 +30,11 @@ so both apps behave the same while both exist.
 3. District pages rebuilt natively one by one; until a page is rebuilt it opens the website screen, as today.
 
 ## Milestones
-1. **Shell + Roxi:** new project, Roxi greeting at opening and the Roxi button, the new home stage,
-   navigation to all 15 districts, search, map, account and settings (website fallback where needed).
-   Needs a new Android build (video player is native): the owner signs in to Expo once; free plan.
-2. **Districts:** rebuild the busiest districts natively first (Mercadito, Servicios, Trabajo), then the rest.
+1. **Roxi only (owner, 17 Dec):** new project with Roxi alone: greeting at opening (appear → idle → disappear)
+   and the Roxi button. Districts and all other pages come later.
+   Needs a new Android build (video player is native). It is a new project in the SAME Expo account:
+   the owner keeps the account, because the current app's over-the-air updates depend on it.
+2. **Pages:** the new home stage, then districts: rebuild the busiest districts natively first (Mercadito, Servicios, Trabajo), then the rest.
 3. **Takeover:** when the owner says the new app is better on the phone, it replaces the old one.
 
 Status labels follow the house rule: REAL / DEMO / MOCK / BLOCKED / NOT IMPLEMENTED.
