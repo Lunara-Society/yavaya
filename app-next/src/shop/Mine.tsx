@@ -8,6 +8,7 @@ import { SERVER_URL } from '../../../mobile/src/core/env';
 import { color, radius, space, type } from '../design/tokens';
 import { driver } from '../roxi/driver';
 import { S } from '../strings';
+import { FiadoCard } from './Fiado';
 import { readMine, sortMine, type OwnAction, type OwnListing } from './mine';
 
 /** The square picture beside each listing. */
@@ -98,6 +99,7 @@ export function Mine({ onBack }: { onBack: () => void }) {
         contentContainerStyle={styles.list}
         refreshing={loading && items.length > 0}
         onRefresh={() => void load()}
+        ListHeaderComponent={<FiadoCard onOpen={() => driver.show({ kind: 'fiado' })} />}
         renderItem={({ item }) => <Row item={item} busy={busy === item.id} act={(action) => confirm(item, action)} />}
         ListEmptyComponent={
           loading ? <ActivityIndicator color={color.metal} style={styles.spinner} /> : (

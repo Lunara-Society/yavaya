@@ -11,6 +11,7 @@ import { S } from '../strings';
 import { driver } from '../roxi/driver';
 import { useDriver } from '../roxi/useDriver';
 import { ListingView } from './ListingView';
+import { Fiado } from './Fiado';
 import { Mine } from './Mine';
 import { Sell } from './Sell';
 import { addPage, readPage, type ShopItem } from './paging';
@@ -108,6 +109,7 @@ export function Shop() {
         {screen?.kind === 'sell' ? <Sell fields={screen.fields} onClose={backToShop} /> : null}
         {open ? <ListingView id={open} onBack={backToShop} /> : null}
         {screen?.kind === 'mine' ? <Mine onBack={backToShop} /> : null}
+        {screen?.kind === 'fiado' ? <Fiado onBack={() => driver.show({ kind: 'mine' })} /> : null}
         {screen?.kind === 'shop' ? (
           <>
             <View style={styles.header}>

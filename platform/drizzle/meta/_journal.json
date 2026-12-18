@@ -407,6 +407,13 @@
       "when": 1795190672313,
       "tag": "0057_sanctuary_candles",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797608267581,
+      "tag": "0058_roxi_fiado_people",
+      "breakpoints": true
     }
   ]
 }

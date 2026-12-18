@@ -139,6 +139,30 @@ export const roxiItems = pgTable(
 );
 
 /**
+ * The people in a member's "libreta del fiado" (docs/roxi/ROADMAP.md, item 3):
+ * the neighbours who buy on credit. Their name and phone are the member's
+ * notes about someone else, so both are sealed with ROXI_KEY; only the member
+ * who wrote them can read them. Debts are entries in the business ledger that
+ * point here, so "who owes me and how much" groups by this id. An id rather
+ * than a keyed hash of the name: it survives a key rotation, and the row holds
+ * the phone the reminder goes to.
+ */
+export const roxiFiadoPeople = pgTable(
+  'roxi_fiado_people',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    nameSealed: text('name_sealed').notNull(),
+    /** Sealed digits with the country prefix (e.g. 50588887777), for a WhatsApp reminder the member sends. */
+    phoneSealed: text('phone_sealed'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('roxi_fiado_people_user_idx').on(table.userId)],
+);
+
+/**
  * The small-business ledger Roxi keeps for a member (ideas 21 and 33): sales,
  * stock bought, other expenses, and money owed either way. Amounts are in
  * clear so totals are plain arithmetic in the database, never a model's
@@ -160,10 +184,12 @@ export const roxiBusinessEntries = pgTable(
     currency: text('currency').notNull(),
     occurredOn: text('occurred_on').notNull(),
     noteSealed: text('note_sealed'),
+    /** For owed_to_me and paid_to_me: who, in the libreta del fiado. Forgetting the person removes their entries. */
+    personId: uuid('person_id').references(() => roxiFiadoPeople.id, { onDelete: 'cascade' }),
     voidedAt: timestamp('voided_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('roxi_business_entries_user_idx').on(table.userId, table.occurredOn)],
+  (table) => [index('roxi_business_entries_user_idx').on(table.userId, table.occurredOn), index('roxi_business_entries_person_idx').on(table.personId)],
 );
 
 /**

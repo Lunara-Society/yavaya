@@ -13,6 +13,7 @@ test('a listing path opens that listing; the selling page opens the sell screen 
   assert.deepEqual(screenForPath(`/mercadito/${ID.toUpperCase()}`), { kind: 'listing', id: ID });
   assert.deepEqual(screenForPath('/mercadito/publish', { title: 'Bici' }), { kind: 'sell', fields: { title: 'Bici' } });
   assert.deepEqual(screenForPath('/mercadito/mine'), { kind: 'mine' });
+  assert.deepEqual(screenForPath('/fiado'), { kind: 'fiado' });
 });
 
 test('pages the app has no screen for stay on the website', () => {

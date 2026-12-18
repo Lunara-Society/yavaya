@@ -13,7 +13,8 @@ export type Screen =
   | { kind: 'shop'; query: string }
   | { kind: 'listing'; id: string }
   | { kind: 'sell'; fields: Record<string, string> }
-  | { kind: 'mine' };
+  | { kind: 'mine' }
+  | { kind: 'fiado' };
 
 export type DriverState = { screen: Screen | null; doing: string | null };
 
@@ -30,6 +31,7 @@ export function screenForPath(path: string, draft: Record<string, string> = {}):
   if (url.pathname === '/mercadito' || url.pathname === '/mercadito/') return { kind: 'shop', query: url.searchParams.get('q') ?? '' };
   if (url.pathname === '/mercadito/publish') return { kind: 'sell', fields: draft };
   if (url.pathname === '/mercadito/mine') return { kind: 'mine' };
+  if (url.pathname === '/fiado') return { kind: 'fiado' };
   const listing = LISTING_PATH.exec(url.pathname);
   return listing ? { kind: 'listing', id: listing[1]!.toLowerCase() } : null;
 }

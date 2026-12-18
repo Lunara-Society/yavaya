@@ -78,7 +78,21 @@ export function parseAmount(text: string): number {
   return Number(`${raw.slice(0, last).replace(/[.,]/g, '')}.${decimals}`);
 }
 
-export type NewEntry = { kind: EntryKind; amount: unknown; cost?: unknown; currency: string; day: string; note?: string };
+export type NewEntry = {
+  kind: EntryKind;
+  amount: unknown;
+  cost?: unknown;
+  currency: string;
+  day: string;
+  note?: string;
+  /** The libreta del fiado's person, for owed_to_me and paid_to_me (see fiado.ts, which checks it is the member's). */
+  personId?: string | null;
+  /**
+   * Chosen by the caller for the thing that happened (one tap in the app), so
+   * a retried request records it once: the same id comes back unchanged.
+   */
+  id?: string;
+};
 
 export async function recordEntry(executor: Executor, userId: string, entry: NewEntry) {
   if (!(ENTRY_KINDS as readonly string[]).includes(entry.kind)) throw errors.validation('roxi.business.error.kind');
@@ -93,11 +107,15 @@ export async function recordEntry(executor: Executor, userId: string, entry: New
     .where(and(eq(roxiBusinessEntries.userId, userId), eq(roxiBusinessEntries.occurredOn, entry.day)));
   if (Number(n) >= PER_DAY) throw errors.conflict('roxi.business.error.limit', { limit: PER_DAY });
   const note = entry.note?.replace(/\s+/g, ' ').trim().slice(0, 200) ?? '';
-  const [row] = await executor
+  const [inserted] = await executor
     .insert(roxiBusinessEntries)
-    .values({ userId, kind: entry.kind, amountMinor, costMinor, currency, occurredOn: entry.day, noteSealed: note ? sealNote(note) : null })
+    .values({ id: entry.id, userId, kind: entry.kind, amountMinor, costMinor, currency, occurredOn: entry.day, noteSealed: note ? sealNote(note) : null, personId: entry.personId ?? null })
+    .onConflictDoNothing({ target: roxiBusinessEntries.id })
     .returning();
-  return { id: row!.id, kind: row!.kind, amount: amountMinor / 100, cost: costMinor === null ? null : costMinor / 100, currency, day: entry.day };
+  // A retry of an entry already recorded: answer with what was recorded, and only to the member who recorded it.
+  const row = inserted ?? (entry.id ? (await executor.select().from(roxiBusinessEntries).where(and(eq(roxiBusinessEntries.id, entry.id), eq(roxiBusinessEntries.userId, userId))).limit(1))[0] : undefined);
+  if (!row) throw errors.conflict('roxi.business.error.duplicate');
+  return { id: row.id, kind: row.kind, amount: row.amountMinor / 100, cost: row.costMinor === null ? null : row.costMinor / 100, currency: row.currency, day: row.occurredOn };
 }
 
 /** A correction: the entry stays in the history, marked void, and stops counting. */

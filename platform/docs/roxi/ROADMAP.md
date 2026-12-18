@@ -28,9 +28,12 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
    then test live: app Foto, Preguntar a Roxi, WhatsApp voice and photos.
 2. **Mis anuncios (app).** The seller's listings with reserve, sold, renew and remove, from
    `sellerListings`, `setReserved`, `renewListing` and `closeListing`. Roxi opens it; the member taps.
-3. **La libreta del fiado.** The ledger already has `owed_to_me` and `paid_to_me`. It gains the
-   person (a sealed name plus a keyed hash so totals group by person without storing the name in
-   clear), "who owes me and how much", and a reminder Roxi drafts that the owner sends.
+3. **La libreta del fiado.** BUILT (app, 18 Dec): `roxi_fiado_people` (sealed name and phone)
+   and a `person_id` on ledger entries, so "who owes me and how much" is summed by the database
+   per person and agrees with the business summary. A person row instead of a keyed hash: grouping
+   by id survives a ROXI_KEY rotation, and the row holds the phone. App screen from Mis anuncios;
+   the reminder opens the member's WhatsApp with the words written, and they send it. Still to do:
+   Roxi's own tool for it (after the agent wiring day).
 4. **Encuentro seguro.** On a sale she suggests meeting in a public place: the town's
    `places` rows marked as public meeting points, never a place she makes up. She shares
    time and place with a trusted contact the member chose, and checks in after. Needs a
