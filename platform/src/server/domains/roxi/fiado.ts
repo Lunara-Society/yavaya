@@ -103,7 +103,7 @@ export function normalizePhone(value: unknown, countryPrefix: string | null): st
 }
 
 /** The dialling prefix of the country the member lives in, from the place on their profile; null without one. */
-async function memberPhonePrefix(executor: Executor, userId: string): Promise<string | null> {
+export async function memberPhonePrefix(executor: Executor, userId: string): Promise<string | null> {
   const [row] = await executor
     .select({ code: locations.code, path: locations.path })
     .from(userProfiles)

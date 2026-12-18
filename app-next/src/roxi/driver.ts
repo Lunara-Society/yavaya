@@ -14,7 +14,8 @@ export type Screen =
   | { kind: 'listing'; id: string }
   | { kind: 'sell'; fields: Record<string, string> }
   | { kind: 'mine' }
-  | { kind: 'fiado' };
+  | { kind: 'fiado' }
+  | { kind: 'meet'; id: string; title: string; role: 'buyer' | 'seller' };
 
 export type DriverState = { screen: Screen | null; doing: string | null };
 

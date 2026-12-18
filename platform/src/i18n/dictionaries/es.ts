@@ -4324,6 +4324,8 @@ export const es = {
   'roxi.fiado.error.phone': 'Ese número no parece un teléfono. Escríbelo con el código del país si es de otro país, como +505 8888 7777.',
   'roxi.fiado.error.limit': 'Tu libreta ya tiene {limit} personas.',
   'roxi.fiado.error.place': 'Para anotar, primero elige en tu perfil dónde vives: así sé en qué moneda anotar.',
+  'roxi.safety.error.name': 'Escribe el nombre de tu contacto de confianza.',
+  'roxi.safety.error.phone': 'Escribe su número de WhatsApp. Si es de otro país, con el código del país, como +505 8888 7777.',
   'roxi.memory.snooze': 'Mañana',
   'roxi.memory.watches': 'Avísame si aparece',
   'roxi.memory.watches_lead': 'Roxi revisa Mercadito o Trabajo y te avisa una vez por cada cosa nueva que coincida. Hasta {n} con tu plan.',

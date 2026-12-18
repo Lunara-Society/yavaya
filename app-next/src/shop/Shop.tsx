@@ -12,6 +12,7 @@ import { driver } from '../roxi/driver';
 import { useDriver } from '../roxi/useDriver';
 import { ListingView } from './ListingView';
 import { Fiado } from './Fiado';
+import { MeetCheckIn, Meet } from './Meet';
 import { Mine } from './Mine';
 import { Sell } from './Sell';
 import { addPage, readPage, type ShopItem } from './paging';
@@ -110,6 +111,7 @@ export function Shop() {
         {open ? <ListingView id={open} onBack={backToShop} /> : null}
         {screen?.kind === 'mine' ? <Mine onBack={backToShop} /> : null}
         {screen?.kind === 'fiado' ? <Fiado onBack={() => driver.show({ kind: 'mine' })} /> : null}
+        {screen?.kind === 'meet' ? <Meet title={screen.title} role={screen.role} onBack={() => driver.show({ kind: 'listing', id: screen.id })} /> : null}
         {screen?.kind === 'shop' ? (
           <>
             <View style={styles.header}>
@@ -124,6 +126,7 @@ export function Shop() {
                 <Text style={styles.closeText}>{S.close}</Text>
               </Pressable>
             </View>
+            <MeetCheckIn />
             <View style={styles.searchBar}>
               <TextInput
                 value={query}

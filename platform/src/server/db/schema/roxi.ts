@@ -163,6 +163,23 @@ export const roxiFiadoPeople = pgTable(
 );
 
 /**
+ * "Encuentro seguro" (docs/roxi/ROADMAP.md, item 4): the one person a member
+ * chose to tell when they go to meet a stranger from Yavaya. The member's
+ * note about someone else, so it is sealed with ROXI_KEY and read only by the
+ * member. Yavaya never writes to this person: the member's own WhatsApp does,
+ * when they press send.
+ */
+export const roxiTrustedContacts = pgTable('roxi_trusted_contacts', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  nameSealed: text('name_sealed').notNull(),
+  /** Sealed digits with the country prefix (e.g. 50588887777). */
+  phoneSealed: text('phone_sealed').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * The small-business ledger Roxi keeps for a member (ideas 21 and 33): sales,
  * stock bought, other expenses, and money owed either way. Amounts are in
  * clear so totals are plain arithmetic in the database, never a model's

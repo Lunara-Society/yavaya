@@ -4297,6 +4297,8 @@ export const en: Dictionary = {
   'roxi.fiado.error.phone': "That doesn't look like a phone number. If it's from another country, add the country code, like +505 8888 7777.",
   'roxi.fiado.error.limit': 'Your book already has {limit} people.',
   'roxi.fiado.error.place': 'To write things down, first choose where you live in your profile, so I know which currency to use.',
+  'roxi.safety.error.name': 'Write the name of your trusted contact.',
+  'roxi.safety.error.phone': "Write their WhatsApp number. If it's from another country, add the country code, like +505 8888 7777.",
   'roxi.memory.snooze': 'Tomorrow',
   'roxi.memory.watches': 'Tell me if it appears',
   'roxi.memory.watches_lead': 'Roxi checks Mercadito or Work and tells you once for each new match. Up to {n} on your plan.',

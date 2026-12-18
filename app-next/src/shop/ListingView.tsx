@@ -98,6 +98,15 @@ export function ListingView({ id, onBack }: Props) {
             <Text style={styles.sellerName}>{listing.seller.displayName}</Text>
             {listing.seller.phoneVerified ? <Text style={styles.meta}>{S.shopVerifiedPhone}</Text> : null}
           </View>
+          {listing.status === 'published' || listing.status === 'reserved' ? (
+            <Pressable
+              accessibilityRole="button"
+              style={[styles.secondary, styles.ask]}
+              onPress={() => driver.show({ kind: 'meet', id: listing.id, title: listing.title, role: listing.own ? 'seller' : 'buyer' })}
+            >
+              <Text style={styles.secondaryText}>{S.meetOpen}</Text>
+            </Pressable>
+          ) : null}
           {listing.own ? null : (
             <Pressable accessibilityRole="button" style={[styles.secondary, styles.ask]} onPress={() => {
               waiting.current = listingBrief(listing);

@@ -34,10 +34,14 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
    by id survives a ROXI_KEY rotation, and the row holds the phone. App screen from Mis anuncios;
    the reminder opens the member's WhatsApp with the words written, and they send it. Still to do:
    Roxi's own tool for it (after the agent wiring day).
-4. **Encuentro seguro.** On a sale she suggests meeting in a public place: the town's
-   `places` rows marked as public meeting points, never a place she makes up. She shares
-   time and place with a trusted contact the member chose, and checks in after. Needs a
-   "trusted contacts" table (sealed) and a scheduler job.
+4. **Encuentro seguro.** BUILT in the app (18 Dec), first part: from any open listing the member
+   writes when and where, gets advice on what kind of place is safe, and sends the plan to their
+   trusted contact from their own WhatsApp ("if you don't hear from me an hour after, call me").
+   The contact is kept sealed (`roxi_trusted_contacts`); the plan stays on the phone, and the shop
+   asks "¿Cómo te fue?" for the rest of the day with "todo bien" and "llamar". Not built: named
+   meeting points (there are no checked rows of public places yet, and none will be invented),
+   both sides confirming arrival (needs both people in the app), a push reminder at meeting time
+   (the app has no notifications yet), and Roxi suggesting it on a sale.
 5. **Tandas / cuchubales.** A group record: members, amount, order, dates, who has paid. She
    reminds and keeps score; she never holds or moves money. New tables and a scheduler job.
 6. **Trae tus anuncios + catálogo por WhatsApp.** A screenshot or pasted text of the member's own
