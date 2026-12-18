@@ -23,6 +23,8 @@ import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { ROXI_WHATSAPP } from '../roxi/whatsapp';
 import { useIdle } from './useIdle';
 import { useReturn } from './useReturn';
+import { Mirador } from './Mirador';
+import type { StageBox } from './glass';
 import { Presenter } from './Presenter';
 
 type Props = {
@@ -73,11 +75,30 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const opening = arrival !== 'open';
   const available = foreground && !screen && !grid && !cinema;
   const live = available && !opening && !reduced && !calling;
-  const {idle, reset, touches} = useIdle(live && !expanded && !notice);
+  const [stage,setStage] = useState<StageBox>({width:0,height:0,y:0});
+  const [total,setTotal] = useState(0);
+  const [settled,setSettled] = useState<number | null>(null);
+  const [hidden,setHidden] = useState(false);
+  const [wide,setWide] = useState(false);
+  const [all,setAll] = useState(true);
+  const [performed,setPerformed] = useState(false);
+  const [quick,setQuick] = useState(false);
+  const alongside = !opening && !calling && !hidden && selected !== null && !expanded;
+  const visible = alongside && !screen && !grid && stage.height > 0 && total > 0;
+  const immersive = visible && wide;
+  const {idle, reset, touches} = useIdle(live && !expanded && !notice && !immersive);
+  useEffect(() => {
+    if (!visible) setWide(false);
+    if (arrival === 'quick') setQuick(true);
+    if (arrival === 'guardian') { setQuick(false); setPerformed(false); setHidden(false); }
+  },[visible,arrival]);
+  const performedOnce = useCallback(() => setPerformed(true),[]);
+  const dismiss = useCallback(() => {setWide(false); setHidden(true);},[]);
   const [origin, setOrigin] = useState<number | null>(1 / 6);
   const [pick, setPick] = useState(0);
   const restore = useCallback((id: number) => {
     setOrigin(null);
+    setAll(false);
     dispatch({type: 'resume', id});
   }, []);
   const remember = useReturn(restore);
@@ -87,13 +108,15 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
     if (screen || cinema || grid) return false;
     reset();
     remember.interact();
-    if (calling) voice.end();
+    if (immersive) setWide(false);
+    else if (calling) voice.end();
     else if (opening) interrupt();
     else if (expanded) cancel();
+    else if (visible && settled !== null) dismiss();
     else if (selected !== null) dispatch({type: 'lower'});
     else return false;
     return true;
-  }, [screen, cinema, grid, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact]);
+  }, [screen, cinema, grid, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact, immersive, visible, settled, dismiss]);
 
   useEffect(() => {
     if (cinema || screen || grid) return;
@@ -126,7 +149,9 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const choose = (id: number, source: number | null = null) => {
     reset();
     remember.interact();
+    setAll(false);
     if (selected !== id) {
+      setHidden(false);
       setOrigin(source);
       setPick(n => n + 1);
     }
@@ -167,19 +192,22 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const label = opening ? S.skip : expanded ? S.backToDistricts : selected === null ? S.districts : S.openDistrict;
 
   return (
-    <View style={styles.scene} {...touches}
+    <View style={styles.scene} {...touches} onLayout={e => setTotal(e.nativeEvent.layout.height)}
       onTouchStart={() => { remember.interact(); touches.onTouchStart(); }}>
-      <View style={styles.scene} pointerEvents={cinema ? 'none' : 'auto'} accessibilityElementsHidden={cinema}
-        importantForAccessibility={cinema ? 'no-hide-descendants' : 'auto'}>
+      <View style={styles.scene} pointerEvents={cinema || immersive ? 'none' : 'auto'} accessibilityElementsHidden={cinema || immersive}
+        importantForAccessibility={cinema || immersive ? 'no-hide-descendants' : 'auto'}>
         <View style={styles.header}>
-          {google ?? <Text style={styles.brand} maxFontSizeMultiplier={1.2}>YAVAYA</Text>}
+          {google ?? <View />}
+          {!google && <View pointerEvents="none" style={styles.title}>
+            <Text style={styles.brand} maxFontSizeMultiplier={1.1}>YAVAYA</Text>
+          </View>}
           <Pressable accessibilityRole="switch" accessibilityLabel={sound ? S.soundOff : S.soundOn}
             accessibilityState={{ checked: sound }} style={styles.sound} onPress={toggleSound}>
             <View style={[styles.dot, sound && styles.lit]} />
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        <Presenter direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening}
+        <Presenter alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening && !immersive}
           selected={opening ? null : hand} sound={sound && !calling} reduced={reduced}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
@@ -187,6 +215,9 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
           portrait={arrival === 'guardian' ? <Guardian active={available} sound={sound} greet={greet} finish={finish} />
             : arrival === 'pending' ? <View style={[StyleSheet.absoluteFill, styles.black]} /> : undefined}
         />
+        {google && !opening && stage.height > 300 && <View pointerEvents="none" style={[styles.title,{top:stage.y,height:33}]}>
+          <Text style={styles.brand} maxFontSizeMultiplier={1.1}>YAVAYA</Text>
+        </View>}
         <View style={styles.space}>
           {calling ? <VoiceStatus reduced={reduced} /> :
           notice ? <View style={styles.feedback}>
@@ -209,6 +240,10 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
                 <Text style={styles.navigation}>{S.districts}  ›</Text>
               </Pressable>
               <View style={styles.line} />
+              {hidden && selected !== null && <Pressable style={styles.listButton} accessibilityRole="button"
+                accessibilityLabel={S.miradorOpen} onPress={() => { setPerformed(false); setQuick(false); setHidden(false); }}>
+                <Text style={styles.navigation} numberOfLines={1}>{S.miradorOpen}</Text>
+              </Pressable>}
               {selected !== null && (
                 <Pressable accessibilityRole="button" onPress={() => choose(selected)} style={styles.listButton}>
                   <Text style={styles.navigation}>▷  {S.cinema}</Text>
@@ -243,6 +278,10 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
           </>}
         </View>
       </View>
+      {visible && selected !== null && <Mirador key={selected + '-' + all} stage={stage} total={total}
+        id={selected} general={all} ready={settled === selected || wide} full={wide} expand={setWide}
+        active={foreground} reduced={reduced} sound={sound} quiet={toggleSound} interrupt={interrupt}
+        quick={quick || performed} performed={performedOnce} dismiss={dismiss} />}
       {cinema && selected !== null && <View style={[StyleSheet.absoluteFill,styles.cinema]} accessibilityViewIsModal>
         <DistrictCinema key={selected} id={selected} autoStart={!reduced} browsing={screen !== null}
           sound={sound} toggleSound={toggleSound} browse={browse} close={cancel} />
@@ -307,7 +346,8 @@ const styles = StyleSheet.create({
   feedback: { alignItems:'center', justifyContent:'center', paddingHorizontal:20 },
   status: { textAlign:'center', color:color.text, fontSize:16, lineHeight:22 },
   header: { zIndex: 2, height:50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
-  brand: { fontFamily: 'serif', color: '#F1D19A', fontSize: 20, letterSpacing: 5 },
+  title: { position:'absolute',left:0,right:0,top:0,height:50,alignItems:'center',justifyContent:'center',zIndex:3 },
+  brand: { fontFamily:'serif',color:'#F2CF8D',fontSize:24,letterSpacing:4,textShadowColor:'#67411A',textShadowRadius:6 },
   sound: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: space[2] },
   label: { color: color.textSecondary, fontSize: 13 },
   dot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1, borderColor: color.metal },

@@ -1,0 +1,120 @@
+import { useEventListener } from 'expo';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import A, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { glassBox, type StageBox } from './glass';
+
+const take = require('../../assets/districts/nexus/mirador-reach.mp4');
+const star = require('../../assets/districts/nexus/star.png');
+type Box = ReturnType<typeof glassBox>;
+type Frame = SharedValue<number>;
+
+/** The opening animation uses the decoded performance clock, never the time since mount. */
+export function Hand({box,stage,sound,frame,finish}: {
+  box: Box; stage: StageBox; sound: boolean; frame: Frame; finish: () => void;
+}) {
+  const player = useVideoPlayer(take,p => {
+    p.muted = !sound;
+    p.audioMixingMode = 'mixWithOthers';
+    p.timeUpdateEventInterval = .022;
+    p.loop = false;
+  });
+  const [painted,paint] = useState(false);
+  const previous = useRef(0);
+  const end = useCallback(() => { frame.value = withTiming(139,{duration:160}); finish(); },[finish,frame]);
+  useEventListener(player,'timeUpdate',({currentTime}) => {
+    const next = currentTime * 60;
+    if (!painted || !Number.isFinite(next) || next < previous.current) return;
+    previous.current = next;
+    frame.value = withTiming(Math.min(139,next+1),{duration:22,easing:Easing.linear});
+  });
+  useEventListener(player,'playToEnd',end);
+  useEventListener(player,'statusChange',({status}) => { if (status === 'error') end(); });
+  useEffect(() => {player.muted = !sound;},[player,sound]);
+  useEffect(() => {
+    if (player.status === 'error') { end(); return; }
+    player.play();
+    const timeout = setTimeout(end,4300);
+    return () => clearTimeout(timeout);
+  },[end,player]);
+  const {body} = box;
+  const shade = useAnimatedStyle(() => ({
+    opacity:interpolate(frame.value,[0,7,126,138],[0,1,1,0],'clamp'),
+  }));
+  // Leave the other hand and its live district atlas visible above the presentation take.
+  return <A.View pointerEvents="none" style={[{position:'absolute', top:stage.y+body.top, left:body.left,
+      width:body.plate*.664,height:body.height, overflow:'hidden'},shade]}>
+    <VideoView player={player} onFirstFrameRender={() => paint(true)} surfaceType="textureView"
+      nativeControls={false} contentFit="contain" style={{width:body.plate,height:body.height}} />
+  </A.View>;
+}
+
+// Right index positions projected from the 60 Hz skeleton. Release before the wrist returns.
+export function edge(frame:number,box:Box) {
+  'worklet';
+  const px = interpolate(frame,[40,45,50,55,60,65,70,75,80,85,90],
+    [149.75,141.71,134.02,121.48,105.7,88.54,71.87,57.4,46.67,41.02,40.46],'clamp');
+  const index = box.body.left + px / 720 * box.body.plate;
+  const settle = interpolate(frame,[89,100,114,129],[0,.36,1.035,1],'clamp');
+  return index + (box.left + box.width - index) * settle;
+}
+
+function Facet({index,box,frame}: {index:number; box:Box; frame:Frame}) {
+  const style = useAnimatedStyle(() => {
+    const u = interpolate(frame.value,[47+index*2,87+index*2],[0,1],'clamp');
+    const left = index % 2 === 0, upper = index % 4 < 2;
+    const span = 5+index*2;
+    const x = left ? box.left : edge(frame.value,box) - span;
+    const y = upper ? box.top : box.top+box.height-1;
+    return {left:x,top:y,width:span,opacity:.8*Math.sin(Math.PI*u),
+      transform:[{translateX:(left ? 13 : -10)*(1-u)},{translateY:(upper ? 1 : -1)*(39+index*3)*(1-u)},
+        {rotate:((1-u)*(index%3===0 ? -65 : 58))+'deg'}]};
+  });
+  return <A.View style={[{position:'absolute', height:1, backgroundColor:index%3===0 ? '#FFDC99':'#ADF1FF'},style]} />;
+}
+
+export function ContactLight({box,frame}: {box:Box;frame:Frame}) {
+  const shine = useAnimatedStyle(() => ({
+    left:edge(frame.value,box)-26, top:box.tip-26,
+    opacity:interpolate(frame.value,[40,43,55,91,107],[0,1,.38,.68,0],'clamp'),
+  }));
+  const ray = useAnimatedStyle(() => {
+    const u = interpolate(frame.value,[41,55,92],[0,.86,1],'clamp');
+    return {left:edge(frame.value,box)-.6, top:box.tip+(box.top-box.tip)*u,
+      height:box.height*u, opacity:interpolate(frame.value,[40,44,71,106],[0,1,.6,0],'clamp')};
+  });
+  return <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <A.View style={[{position:'absolute',width:1.2,backgroundColor:'#D5F7FF'},ray]} />
+    <A.Image source={star} fadeDuration={0} style={[{position:'absolute',width:52,height:52,tintColor:'#FFDD9A'},shine]} />
+    {Array.from({length:8},(_,index) => <Facet key={index} {...{frame,box,index}} />)}
+  </View>;
+}
+
+export function useOpening({active,ready,reduced,quick,performed}: {
+  active:boolean;ready:boolean;reduced:boolean;quick:boolean;performed:()=>void;
+}) {
+  const frame = useSharedValue(0);
+  const [phase,setPhase] = useState<'waiting'|'reach'|'short'|'landed'>('waiting');
+  const finish = useCallback(() => {
+    setPhase('landed');
+    performed();
+  }, [performed]);
+  useEffect(() => {
+    if (phase === 'landed') return;
+    if (!active || !ready) {
+      frame.value = 0;
+      if (phase !== 'waiting') setPhase('waiting');
+      return;
+    }
+    if (phase === 'waiting') setPhase(quick || reduced ? 'short' : 'reach');
+    if (phase === 'reach' && reduced) setPhase('short');
+    if (phase !== 'short') return;
+    const duration = reduced ? 240 : 630;
+    frame.value = reduced ? 0 : 38;
+    frame.value = withTiming(139,{duration,easing:Easing.inOut(Easing.quad)});
+    const timer = setTimeout(finish,duration);
+    return () => clearTimeout(timer);
+  },[phase,ready,active,reduced,quick,frame,finish]);
+  return {phase,frame,finish};
+}

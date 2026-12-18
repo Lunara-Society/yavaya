@@ -3,6 +3,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 import { framing, scaleOf, signature } from './continuity';
+import { blocking, type StageBox } from './glass';
 import { Feather } from './Feather';
 import { featherVisible } from './reach';
 import { colors } from './Light';
@@ -35,6 +36,9 @@ type Props = {
   direct: ReturnType<typeof createDirector>;
   onObject: () => void;
   portrait?: ReactNode;
+  alongside: boolean;
+  onStage: (box: StageBox) => void;
+  settled: (id: Selection) => void;
   expanded: boolean;
   talking: boolean;
   response: number;
@@ -42,7 +46,7 @@ type Props = {
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ selected, origin, pick, idle, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait }: Props) {
+export function Presenter({ selected, origin, pick, idle, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, alongside, onStage, settled }: Props) {
   const player = useVideoPlayer(STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -89,6 +93,15 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
     player.currentTime = 0;
   }, [player, welcoming]);
   const {plate, height, left, top} = framing(bounds.width, bounds.height);
+  const side = blocking(bounds.width,bounds.height);
+  const offset = side.left + side.plate / 2 - bounds.width / 2;
+  const slide = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const move = Animated.timing(slide, { toValue: alongside ? 1 : 0, useNativeDriver: true,
+      duration: reduced || welcoming ? 0 : alongside ? 620 : 315, easing: Easing.inOut(Easing.cubic) });
+    move.start();
+    return () => move.stop();
+  }, [slide, alongside, reduced, welcoming]);
   const size = plate * scaleOf(selected ?? 0);
   const expand = useRef(new Animated.Value(0)).current;
   const engaged = useRef(talking);
@@ -256,6 +269,12 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
   const visible = still ? selected : flight?.id === selected ? selected : null;
   // Keep the mounted decoder and its wrist offsets while the object comes forward.
   const ready = visible !== null && (still || !traveling);
+  useEffect(() => {
+    if (!ready || !alongside || !plate || !active || (!still && !firstFrame)) { settled(null); return; }
+    // Give the wrist time to enter the hold take before the opposite hand reaches out.
+    const timer = setTimeout(() => settled(visible), reduced ? 80 : still ? 670 : 580);
+    return () => clearTimeout(timer);
+  }, [settled,ready,alongside,active,visible,plate,still,firstFrame,reduced]);
   useEffect(() => { if (contact && (!moving || !expanded || contact.id !== selected)) setContact(null); }, [expanded, moving, selected, contact]);
   useEffect(() => {
     const zoom = expanded && ready;
@@ -282,7 +301,12 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
     <View style={styles.container} onLayout={e => {
       const { width, height: h } = e.nativeEvent.layout;
       setBounds({ width, height: h });
+      onStage({ width, height: h, y: e.nativeEvent.layout.y });
     }}>
+      <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, {transform:[
+        { translateX: Animated.multiply(slide, offset) },
+        { scale: slide.interpolate({ inputRange:[0,1], outputRange:[1,plate ? side.plate / plate : 1] }) },
+      ]}]}>
       <Animated.View pointerEvents="none" style={{ position: 'absolute', left, top, width: plate, height, opacity: to(1, .09) }}>
         <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain"
           onFirstFrameRender={() => setFirstFrame(true)} style={StyleSheet.absoluteFill} />
@@ -296,7 +320,7 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
               opacity:.122,tintColor:tint}} />
         </Animated.View>}
       </Animated.View>
-      {visible !== null && plate > 0 && featherVisible({ moving, firstFrame, ready, expanded,
+      {visible !== null && plate > 0 && !alongside && featherVisible({ moving, firstFrame, ready, expanded,
         talking, welcoming, surprise }) && (
           <View pointerEvents="box-none" style={{position:'absolute',left,top,width:plate,height}}>
             <Feather key={visible + '-' + plate} plate={plate} size={size} sound={sound} id={visible} />
@@ -350,8 +374,9 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
           top:contact.y - size / 2, width:size, height:size}}>
           <TapResponse size={size} tint={tint} tactile={sound} />
         </View>}
+      </Animated.View>
       {moving && traveling && flight && flight.id === selected && plate > 0 &&
-        <Light key={flight.seq} bounds={bounds} plate={plate} flight={flight} />}
+        <Light key={flight.seq} bounds={bounds} plate={alongside ? side.plate : plate} offset={alongside ? offset : 0} flight={flight} />}
     </View>
   );
 }

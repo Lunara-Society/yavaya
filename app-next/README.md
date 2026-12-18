@@ -111,3 +111,20 @@ interaction. The four normal idle events, direct district navigation and voice s
 On Android, verify fast switching, Back, voice, backgrounding, a muted tap and a muted replay.
 Reduced motion bypasses the feather and full entrance. The character is rendered ahead of
 time. These three targets do not provide free-form hand tracking.
+
+## Mirador on the district stage
+
+The first visit and a deliberate replay use the Guardian, the district catch, then a 139-frame right-hand reach.
+Frames 41 to 89 control the opening edge of the glass on the viewer's left. Relaunches and district switches
+use the short entrance. Reduced motion uses a dissolve and waits for Play. The video starts muted.
+The original district film still opens from the object in Roxi's other hand.
+
+The first reel uses the home endpoint. An explicit district choice or remembered district asks for its own
+reel. The app currently knows only a display name for the member's place, so it omits the optional place code.
+The server supplies order, signed-in contact drafts, actions, AI labels and captions. A disabled or unavailable
+feed falls back to the selected bundled film. Android's optional MiradorLight module reads just two RGB values
+from a tiny sample of the tagged video texture. The base lighting works without the module.
+
+On device, try switching districts during the reach, opening a video and swiping, going back without a seek,
+a call, backgrounding, an offline launch and signing out. Back or × on the small screen restores the feather.
+Abrir Mirador performs the full reach again. The screen maintains one mounted playback view during expansion.

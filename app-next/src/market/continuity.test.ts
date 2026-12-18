@@ -280,3 +280,68 @@ test('the Guardian, feather and three distinct offline reaches use the measured 
     for (const prev of films.slice(0,index)) assert.ok(!prev.equals(film));
   }
 });
+
+import { glassBox, readReel, localPath, cues } from './glass.ts';
+
+test('Mirador stays on viewer left with the head, jacket, feet and all 16 palm objects clear',()=>{
+  for (const [width,height] of [[290,184],[320,295],[360,452],[384,520],[412,582],[480,690],[640,965]]) {
+    for (const aspect of [9/16,1,16/9,2.4,.35]) for (const product of [false,true]) {
+      const box=glassBox({width,height,y:50},aspect,product);
+      const {body}=box;
+      assert(box.left>0 && box.top >= 50);
+      assert(box.left+box.width < body.left + body.plate*.19);
+      assert(box.top+box.height+76 <= height+50);
+      assert(body.height*.1 + body.top > 0 && box.floor < height+50);
+      for(let id=0;id<16;id++) {
+        assert(body.left + body.plate*(.827-scaleOf(id)/2) > width*.5);
+        assert(body.left + body.plate*(.827+scaleOf(id)/2) < width);
+      }
+    }
+  }
+});
+
+test('home keeps server order, a different district or expired switch never supplies stale actions',()=>{
+  const film={kind:'film',district:'mercadito',title:'Mercadito',media:{sd:'/video/mercadito-v1-720.mp4',poster:'/guide/a.jpg'}};
+  const offer={kind:'video',id:'a-1',ai:true,district:'mercadito',page:'/mirador/v/a-1',creator:{name:'N'},
+    caption:'A',width:720,height:1280,media:{high:'/mirador/media/a-1/720.mp4?v=2',low:'/mirador/media/a-1/360.mp4'},
+    action:{kind:'order',label:'Pedir',page:'/mirador/v/a-1',whatsapp:'https://wa.me/50511111111?text=Hola',signIn:false}};
+  const payload={ok:true,district:null,items:[offer,film]};
+  const home=readReel(payload,null,true);
+  assert.deepEqual(home.map(c=>c.id),['a-1',null]);
+  assert.equal(home[0].ai,true);
+  assert.equal(home[0].aspect,9/16);
+  assert.equal(home[1].aspect,16/9);
+  assert.equal(home[0].action?.whatsapp,offer.action.whatsapp);
+  assert.equal(readReel(payload,null,false)[0].action?.whatsapp,null);
+  assert.deepEqual(readReel(payload,'services',true),[]);
+  assert.deepEqual(readReel({ok:false,...{items:[offer]}},null,true),[]);
+  assert.deepEqual(readReel({ok:true,district:null,items:[]},null,true),[]);
+  const local={ok:true,district:'mercadito',items:[film,offer]};
+  assert.deepEqual(readReel(local,'mercadito',true).map(c=>c.id),[null,'a-1']);
+  for(const kind of ['order','want','help','interest','service']) {
+    const item={...offer,action:{...offer.action,kind,whatsapp:'https://wa.me.bad/123?text=bad'}};
+    const action=readReel({...payload,items:[item]},null,true)[0].action;
+    assert.equal(action?.kind,kind);
+    assert.equal(action?.whatsapp,null);
+  }
+});
+
+test('the player accepts only local media and action pages and ignores malformed rows',()=>{
+  for(const raw of ['//host','https://host/','/../feed','/a/%2e%2e/b','/\\host','/a\n//b','javascript:x']) assert.equal(localPath(raw),null);
+  assert.equal(localPath('/mercadito/item?q=a%20b'),'/mercadito/item?q=a%20b');
+  assert.deepEqual(readReel({ok:true,district:null,items:[null,{},false,{kind:'film',media:{sd:'/api/test'}}]},null,true),[]);
+});
+
+test('screen captions accept WebVTT identifiers, CRLF and cue positions',()=>{
+  const sheet='WEBVTT\r\n\r\n1\r\n00:00:01.000 --> 00:00:03.220 align:center\r\n<b>Hola</b>\r\n\r\n00:03.500 --> 00:04.000\r\nOtra vez';
+  assert.deepEqual(cues(sheet),[{from:1,to:3.22,text:'Hola'},{from:3.5,to:4,text:'Otra vez'}]);
+});
+
+test('the separate Mirador performance includes picture, sound and a matching lighting pass',()=>{
+  const root='assets/districts/nexus/mirador-';
+  const take=readFileSync(root+'reach.mp4');
+  assert(take.includes('avc1') && take.includes('mp4a') && take.indexOf('moov') < take.indexOf('mdat'));
+  const mask=readFileSync(root+'rim.png');
+  assert.equal(mask.readUInt32BE(16),360);
+  assert.equal(mask.readUInt32BE(20),640);
+});

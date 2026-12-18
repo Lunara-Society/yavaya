@@ -90,9 +90,9 @@ export function PalmLight({ id, size, gold = false }: { id: number; size: number
 }
 export type Bounds = { width: number; height: number };
 /** The flight starts on the physical cell under the finger, including after wrapping. */
-function stream(width: number, height: number, plate: number, { origin, id, point }: Flight) {
+function stream(width: number, height: number, plate: number, { origin, id, point }: Flight, offset: number) {
   const x0 = origin === null ? 52 : width * origin;
-  const x1 = width / 2 + plate * (point.x - .5);
+  const x1 = offset + width / 2 + plate * (point.x - .5);
   const y1 = height / 2 + plate * (point.y - .5) / CLIP_ASPECT;
   const y0 = height + (origin === null ? 21 : 73);
   const {arc: bow, rise} = signature(id);
@@ -106,7 +106,7 @@ function stream(width: number, height: number, plate: number, { origin, id, poin
 }
 
 /** Drive the ribbons and the leading highlight on the UI thread, including on a busy JS frame. */
-export const Light = memo(function Light({ flight, bounds, plate }: { flight: Flight; bounds: Bounds; plate: number }) {
+export const Light = memo(function Light({ flight, bounds, plate, offset = 0 }: { flight: Flight; bounds: Bounds; plate: number; offset?: number }) {
   const progress = useRef(new Animated.Value(0)).current;
   const lead = anticipationMs(flight.ms);
   useEffect(() => {
@@ -116,8 +116,8 @@ export const Light = memo(function Light({ flight, bounds, plate }: { flight: Fl
     run.start();
     return () => run.stop();
   }, [flight, progress, lead]);
-  const points = useMemo(() => stream(bounds.width, bounds.height, plate, flight),
-    [bounds.width, bounds.height, plate, flight]);
+  const points = useMemo(() => stream(bounds.width, bounds.height, plate, flight, offset),
+    [bounds.width, bounds.height, plate, flight, offset]);
   const arrival = (flight.ms - lead) / (flight.ms - lead + 110);
   const tone = colors[flight.id] ?? '#FFD994';
   return (

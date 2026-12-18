@@ -1,5 +1,18 @@
 /** Every word the new app shows or says, in one place (platform/CLAUDE.md: no hard-coded user-facing strings). */
 export const S = {
+  miradorOpen: 'Abrir Mirador',
+  miradorHide: 'Guardar pantalla',
+  miradorExpand: 'Pantalla completa',
+  miradorShrink: 'Volver con Roxi',
+  miradorNext: 'Siguiente video',
+  miradorPrev: 'Video anterior',
+  miradorAI: 'Creado con IA',
+  miradorCC: 'Subtítulos',
+  miradorProfile: 'Ver publicación',
+  miradorMessage: 'Abrir borrador en WhatsApp',
+  miradorAccess: 'Entrar para escribir por WhatsApp',
+  miradorFailure: 'No se pudo abrir. Inténtalo de nuevo.',
+  miradorToggle: 'Mostrar controles',
   skip: 'Saltar intro',
   welcome: 'Ver la entrada de Roxi',
   guardianFeather: 'Tocar la pluma del Guardián con Roxi',

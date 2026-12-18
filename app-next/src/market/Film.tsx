@@ -1,0 +1,263 @@
+import { useEventListener } from 'expo';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import * as WebBrowser from 'expo-web-browser';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, ActivityIndicator, Animated, Image, Linking, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useAuth } from '../../../mobile/src/business/auth';
+import { sessionToken } from '../../../mobile/src/business/api';
+import { SERVER_URL } from '../../../mobile/src/core/env';
+import { driver } from '../roxi/driver';
+import { S } from '../strings';
+import { cues, type Clip } from './glass';
+import { report } from './useReel';
+
+type Props = {
+  clip:Clip; active:boolean; full:boolean; expand:(value:boolean)=>void; reduced:boolean; dismiss:()=>void;
+  sound:boolean; quiet:()=>void; interrupt:()=>void; failed:()=>void; playing:(value:boolean)=>void;
+  step:(delta:number)=>void; count:number; index:number; offline:boolean; retry:()=>void;
+};
+
+function Control({name,icon,press,on}: {name:string; icon:string; press:()=>void; on?:boolean}) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={press}
+    style={({pressed})=>[s.hit,pressed && s.down]}>
+    <View style={[s.dot,on && s.chosen]}><Text maxFontSizeMultiplier={1.15} style={s.glyph}>{icon}</Text></View>
+  </Pressable>;
+}
+
+export function Film(props:Props) {
+  const [second,alternate] = useState(false);
+  const {clip,failed} = props;
+  const next = useCallback(() => {
+    if (!second && clip.alternate) alternate(true);
+    else failed();
+  },[second,failed,clip]);
+  const src = second ? clip.alternate ?? clip.src : clip.src;
+  return <Playback key={String(src)} {...props} src={src} failed={next} />;
+}
+
+function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry}:
+  Props & {src:string|number}) {
+  const auth = useAuth();
+  const token = useRef(sessionToken()).current;
+  const [paused,pause] = useState(reduced);
+  const [audible,listen] = useState(false);
+  const [ended,end] = useState(false);
+  const [error,setError] = useState(false);
+  const [actionError,setActionError] = useState(false);
+  const [painted,paint] = useState(false);
+  const [show,controls] = useState(true);
+  const [screenReader,assist] = useState(false);
+  const [cc,caption] = useState(false);
+  const [lines,setLines] = useState<ReturnType<typeof cues>>([]);
+  const [line,subtitle] = useState('');
+  const [tick,touch] = useState(0);
+  const progress = useRef(new Animated.Value(0)).current;
+  const alpha = useRef(new Animated.Value(0)).current;
+  const buttons = useRef(new Animated.Value(1)).current;
+  const watched = useRef({seconds:0,replay:false,last:0});
+  const broken = useRef(false);
+  const navigating = useRef(false);
+  const motion = !paused && !ended && !error && active;
+  const live = motion && painted;
+  const soundOn = audible && sound;
+  const source = useMemo(()=>typeof src === 'number' ? src : {uri:SERVER_URL+src,
+    ...(clip.id && token ? {headers:{Authorization:'Bearer '+token}} : {})},[src,clip.id,token]);
+  const player = useVideoPlayer(source,p=>{
+    p.loop = false; p.muted = true; p.audioMixingMode = 'mixWithOthers'; p.timeUpdateEventInterval = .16;
+  });
+
+  const flush = useCallback(()=>{
+    const state = watched.current;
+    if (clip.id && state.seconds > .1) report(clip.id,token,'view',Math.round(state.seconds*1000),state.replay);
+  },[clip.id,token]);
+  const problem = useCallback(()=>{
+    if (broken.current) return;
+    broken.current = true;
+    if (typeof src === 'number') setError(true);
+    else failed();
+  },[failed,src]);
+  const reveal = useCallback(()=>{ controls(true); touch(n=>n+1); },[]);
+  useEventListener(player,'statusChange',({status}) => { if (status === 'error') problem(); });
+  useEventListener(player,'timeUpdate',({currentTime})=>{
+    const state = watched.current;
+    if (live) state.seconds += Math.min(.65,Math.max(0,currentTime-state.last));
+    state.last = currentTime;
+    if (player.duration > 0) progress.setValue(Math.max(0,Math.min(1,currentTime/player.duration)));
+    if (cc) subtitle(lines.find(c=>c.from<=currentTime && currentTime<c.to)?.text ?? '');
+  });
+  useEventListener(player,'playToEnd',()=>{
+    if (!active || ended) return;
+    if (count > 1 && !reduced && !screenReader && index+1 < count) step(1);
+    else {end(true);reveal();flush();}
+  });
+  useEffect(()=>{
+    if (player.status === 'error') { problem();return; }
+    player.muted = !soundOn || !motion;
+    if (motion) player.play();
+    else player.pause();
+  },[motion,soundOn,player,problem]);
+  useEffect(()=>{
+    if (reduced) pause(true);
+  },[reduced]);
+  useEffect(()=>{
+    if (!active) {listen(false);flush();}
+  },[active,flush]);
+  useEffect(()=>{
+    if (!motion || painted) return;
+    const timer = setTimeout(problem,7600);
+    return ()=>clearTimeout(timer);
+  },[motion,painted,problem]);
+  useEffect(()=>{
+    playing(live);
+    return ()=>playing(false);
+  },[live,playing]);
+  useEffect(()=>()=>flush(),[flush]);
+  useEffect(()=>{
+    if (!painted) return;
+    const fade = Animated.timing(alpha,{toValue:1,duration:reduced ? 0 : 310,useNativeDriver:true});
+    fade.start();
+    return ()=>fade.stop();
+  },[painted,reduced,alpha]);
+  useEffect(()=>{
+    void AccessibilityInfo.isScreenReaderEnabled().then(assist).catch(()=>undefined);
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged',assist);
+    return ()=>sub.remove();
+  },[]);
+  useEffect(()=>{
+    if (!live || reduced || screenReader || actionError) { controls(true);return; }
+    if (!show) return;
+    const timer = setTimeout(()=>controls(false),full ? 3400 : 2800);
+    return ()=>clearTimeout(timer);
+  },[tick,full,live,show,reduced,screenReader,actionError]);
+  useEffect(()=>{
+    const anim = Animated.timing(buttons,{toValue:show ? 1 : 0,duration:reduced ? 0 : 180,useNativeDriver:true});
+    anim.start();
+    return ()=>anim.stop();
+  },[show,buttons,reduced]);
+  useEffect(()=>{
+    if (!full || !cc || !clip.captions || lines.length) return;
+    const controller = new AbortController();
+    void fetch(SERVER_URL+clip.captions,{signal:controller.signal,
+      headers:clip.id && token ? {Authorization:'Bearer '+token} : {}}).then(r=>r.ok ? r.text() : '')
+      .then(s=>{if (!controller.signal.aborted) setLines(cues(s));}).catch(()=>undefined);
+    return ()=>controller.abort();
+  },[cc,full,lines.length,clip,token]);
+
+  const swipe = useMemo(()=>PanResponder.create({
+    onMoveShouldSetPanResponder:(_,g)=>count>1 && Math.abs(g.dy)>10 && Math.abs(g.dy)>Math.abs(g.dx)*1.4,
+    onPanResponderRelease:(_,g)=>{ if (Math.abs(g.dy)>31) step(g.dy<0 ? 1 : -1); },
+  }),[count,step]);
+  const toggle = ()=>{
+    reveal();
+    if (ended) {
+      player.currentTime = 0; watched.current.last = 0; watched.current.replay = true;
+      end(false);pause(false);
+    } else pause(value=>!value);
+  };
+  const volume = ()=>{
+    reveal();
+    if (!soundOn) {interrupt(); if (!sound) quiet(); listen(true);}
+    else listen(false);
+  };
+  const size = ()=>{reveal();expand(!full);};
+  const act = async (details=false)=>{
+    const action = details ? null : clip.action;
+    const path = action?.page ?? clip.page;
+    if (!path || navigating.current || sessionToken() !== token) return;
+    navigating.current = true;
+    pause(true);interrupt();setActionError(false);
+    try {
+      if (clip.id && action) report(clip.id,token,'link');
+      if (action?.whatsapp && auth.status === 'signed_in') {
+        try { await Linking.openURL(action.whatsapp);return; } catch { /* The item's own page is always available. */ }
+      }
+      if (!driver.go(path)) await WebBrowser.openBrowserAsync(SERVER_URL+path);
+    } catch {setActionError(true);}
+    finally {navigating.current = false;}
+  };
+
+  const action = clip.action;
+  const button = action?.label ?? (clip.page ? S.miradorProfile : null);
+  const transport = ended ? S.marketReplay : paused ? S.marketStart : S.marketPause;
+  return <>
+    <View style={[s.video,{bottom:full ? 0 : 76,borderRadius:full ? 0 : 7}]} {...swipe.panHandlers}>
+      {!painted && clip.poster && <Image source={{uri:SERVER_URL+clip.poster}} resizeMode="contain"
+        fadeDuration={0} style={StyleSheet.absoluteFill}/>}
+      <Animated.View testID="mirador-film" collapsable={false} pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:alpha}]}>
+        <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain"
+          onFirstFrameRender={()=>paint(true)} style={StyleSheet.absoluteFill} />
+      </Animated.View>
+      {!painted && motion && <ActivityIndicator style={StyleSheet.absoluteFill} color="#FFDC99" />}
+      <Pressable accessibilityRole="button" accessibilityLabel={full ? S.miradorToggle : S.miradorExpand}
+        onPress={()=>full ? show ? controls(false) : reveal() : size()} style={StyleSheet.absoluteFill} />
+      {full && cc && !!line && <Text style={[s.sub,{bottom:show ? 184 : 110}]}>{line}</Text>}
+      {clip.ai && <Text style={[s.ai,{bottom:full ? 152 : 5}]}>{S.miradorAI}</Text>}
+      <Animated.View pointerEvents={show ? 'box-none' : 'none'} importantForAccessibility={show ? 'auto':'no-hide-descendants'}
+        style={[s.toolbar,{opacity:buttons}]}>
+        <Control name={soundOn ? S.soundOff : S.soundOn} icon={soundOn ? '♫' : '♩̸'} press={volume} on={soundOn} />
+        {!error && <Control name={transport} icon={ended ? '↻' : paused ? '▷' : 'Ⅱ'} press={toggle} />}
+        {full && clip.captions && <Control name={S.miradorCC} icon="CC" press={()=>{reveal();caption(!cc);}} on={cc} />}
+        <Control name={full ? S.miradorShrink : S.miradorExpand} icon={full ? '×' : '⛶'} press={size} />
+      </Animated.View>
+      {full && show && count > 1 && <View style={s.arrows}>
+        <Control name={S.miradorPrev} icon="‹" press={()=>step(-1)} />
+        <Text style={s.meta}>{index+1} / {count}</Text>
+        <Control name={S.miradorNext} icon="›" press={()=>step(1)} />
+      </View>}
+      {error && <Pressable onPress={retry} accessibilityRole="button" style={s.error}>
+        <Text style={s.meta}>{S.playbackError} {S.shopRetry}</Text>
+      </Pressable>}
+      <Animated.View pointerEvents="none" style={[s.track,{bottom:full ? 0 : 3,opacity:buttons}]}>
+        <Animated.View style={[s.time,{transform:[{scaleX:progress}]}]}/>
+      </Animated.View>
+    </View>
+    <View pointerEvents="box-none" style={[s.footer,full && s.large]}>
+      {(show || !!button) && <View style={s.words} pointerEvents="none">
+        <Text style={[s.title,full && s.head]} numberOfLines={full ? 2 : 1} adjustsFontSizeToFit={!full}>{clip.title}</Text>
+        {!!clip.byline && <Text style={s.meta} numberOfLines={1}>{clip.byline}</Text>}
+      </View>}
+      <View style={s.row} pointerEvents="box-none">
+        {button ? <Pressable accessibilityRole="link" accessibilityHint={action?.whatsapp ? S.miradorMessage : undefined}
+          style={({pressed})=>[s.cta,pressed && s.down]} onPress={()=>void act()}>
+          <Text adjustsFontSizeToFit numberOfLines={1} style={s.ctaText}>{button}  ›</Text>
+        </Pressable> : !full && show && count>1 ? <Control name={S.miradorNext} icon="›" press={()=>step(1)} /> : null}
+        {!full && show && <Control name={S.miradorHide} icon="×" press={dismiss} />}
+        {full && show && offline && <Pressable accessibilityRole="button" onPress={retry} style={s.extra}>
+          <Text style={s.meta}>{S.shopRetry}</Text></Pressable>}
+        {full && show && action && clip.page && <Pressable accessibilityRole="link" style={s.extra} onPress={()=>void act(true)}>
+          <Text style={s.meta}>{S.miradorProfile}</Text></Pressable>}
+      </View>
+      {full && show && action?.signIn && auth.status === 'signed_out' && <Pressable accessibilityRole="button"
+        style={s.extra} onPress={()=>{pause(true);interrupt();void auth.signIn('any');}}>
+        <Text style={s.meta}>{S.miradorAccess}</Text></Pressable>}
+      {actionError && <Text accessibilityLiveRegion="polite" style={s.meta}>{S.miradorFailure}</Text>}
+    </View>
+  </>;
+}
+
+const s = StyleSheet.create({
+  video:{position:'absolute',top:0,left:0,right:0,overflow:'hidden',backgroundColor:'#030408'},
+  toolbar:{position:'absolute',top:0,left:0,right:0,flexDirection:'row',justifyContent:'space-between'},
+  hit:{minHeight:44,minWidth:38,width:44,flexShrink:1,alignItems:'center',justifyContent:'center'},
+  dot:{backgroundColor:'#060A10B0',height:29,minWidth:29,borderRadius:16,alignItems:'center',justifyContent:'center'},
+  chosen:{backgroundColor:'#79511C'},
+  glyph:{fontSize:16,fontWeight:'600',color:'#FFF7E6'},
+  ai:{position:'absolute',left:5,paddingVertical:2,paddingHorizontal:5,color:'#FFF2D3',fontSize:11,backgroundColor:'#000C',borderRadius:4},
+  track:{position:'absolute',left:5,right:5,height:1.5,backgroundColor:'#FFFFFF44'},
+  time:{flex:1,backgroundColor:'#FED696',transformOrigin:'left center'},
+  sub:{position:'absolute',alignSelf:'center',maxWidth:'94%',backgroundColor:'#000C',color:'#fff',fontSize:17,padding:5,textAlign:'center'},
+  footer:{position:'absolute',bottom:0,left:0,right:0,height:76,justifyContent:'flex-end'},
+  large:{height:'auto',bottom:16,paddingHorizontal:14},
+  title:{fontSize:13,fontWeight:'600',color:'#FFF9EA',textShadowColor:'#000',textShadowRadius:4},
+  words:{paddingHorizontal:4,marginTop:3,flexShrink:1},
+  head:{fontSize:20,marginBottom:3},
+  meta:{color:'#F4E4C8',fontSize:12,textShadowColor:'#000',textShadowRadius:4},
+  row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44},
+  cta:{height:44,flex:1,backgroundColor:'#ECCB8C',justifyContent:'center',alignItems:'center',paddingHorizontal:6,borderRadius:22,
+    borderColor:'#FBE5B8',borderWidth:1},
+  ctaText:{fontSize:15,fontWeight:'600',color:'#171005'},
+  extra:{minHeight:44,paddingHorizontal:10,alignItems:'center',justifyContent:'center',backgroundColor:'#0009'},
+  down:{opacity:.75},
+  arrows:{position:'absolute',right:0,top:'38%',alignItems:'center',backgroundColor:'#0005'},
+  error:{position:'absolute',left:4,right:4,bottom:5,minHeight:34,justifyContent:'center',backgroundColor:'#090D12EE'},
+});
