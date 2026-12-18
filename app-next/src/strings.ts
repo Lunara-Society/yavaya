@@ -1,7 +1,7 @@
 /** Every word the new app shows or says, in one place (platform/CLAUDE.md: no hard-coded user-facing strings). */
 export const S = {
-  miradorOpen: 'Abrir Mirador',
-  miradorHide: 'Guardar pantalla',
+  miradorOpen: 'Encender pantalla',
+  miradorHide: 'Apagar pantalla',
   miradorExpand: 'Pantalla completa',
   miradorShrink: 'Volver con Roxi',
   miradorNext: 'Siguiente video',

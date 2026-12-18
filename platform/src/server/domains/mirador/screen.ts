@@ -45,9 +45,14 @@ const DISTRICT_FILMS: Record<string, GuideKey> = {
   work: 'trabajo',
   yavayago: 'yavayago',
   community: 'comunidad',
+  // Espacio Violeta lives inside Comunidad; its film is public (the guide, YouTube), the space itself is not.
+  violeta: 'violeta',
   sanctuary: 'santuario',
   animals: 'animales',
 };
+
+/** Films whose title is not "district.<key>.name": Trabajo is "works" in the dictionary, Violeta has its own name. */
+const FILM_TITLES: Record<string, string> = { work: 'district.works.name', violeta: 'violeta.name' };
 
 /** Every district a screen can be for. Trabajo is "work" in feeds and "works" in the site's registry; both are accepted. */
 export const SCREEN_DISTRICTS: readonly string[] = [...Object.keys(DISTRICT_FILMS), 'works', ...BOARD_DISTRICT_KEYS];
@@ -161,7 +166,7 @@ function films(district: string | null, t: Translator): ScreenFilm[] {
   return keys.map(([key, film]) => ({
     kind: 'film',
     district: key,
-    title: t(`district.${key === 'work' ? 'works' : key}.name` as MessageKey),
+    title: t((FILM_TITLES[key] ?? `district.${key}.name`) as MessageKey),
     seconds: GUIDE_SECONDS[film],
     media: guideFiles(film),
   }));

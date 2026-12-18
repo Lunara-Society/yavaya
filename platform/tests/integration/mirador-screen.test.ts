@@ -17,7 +17,7 @@ import { resetTransactionalData } from '../helpers/database';
 const context = { networkHash: null, addressHash: 'mirador-screen', deviceFingerprint: null, userAgent: 'vitest' };
 const t = createTranslator('es');
 const HOUR_MS = 3_600_000;
-const FILMS = 7;
+const FILMS = 8;
 const WHATSAPP = '+50588887777';
 let placeId = '';
 
@@ -137,6 +137,7 @@ describe('home screen', () => {
   it('accepts the site\u2019s district keys and nothing else', () => {
     expect(screenDistrict('works')).toBe('work');
     expect(screenDistrict('barrio')).toBe('barrio');
+    expect(screenDistrict('violeta')).toBe('violeta');
     expect(screenDistrict('admin')).toBeNull();
     expect(screenDistrict(null)).toBeNull();
   });

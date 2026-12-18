@@ -24,6 +24,7 @@ import { ROXI_WHATSAPP } from '../roxi/whatsapp';
 import { useIdle } from './useIdle';
 import { useReturn } from './useReturn';
 import { Mirador } from './Mirador';
+import { useScreenChoice } from './useScreenChoice';
 import type { StageBox } from './glass';
 import { Presenter } from './Presenter';
 
@@ -83,7 +84,9 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const [all,setAll] = useState(true);
   const [performed,setPerformed] = useState(false);
   const [quick,setQuick] = useState(false);
-  const alongside = !opening && !calling && !hidden && selected !== null && !expanded;
+  const screenChoice = useScreenChoice();
+  // Not shown until the phone has said whether the member turned the screen off: no reach that is then taken back.
+  const alongside = !opening && !calling && !hidden && screenChoice.off === false && selected !== null && !expanded;
   const visible = alongside && !screen && !grid && stage.height > 0 && total > 0;
   const immersive = visible && wide;
   const {idle, reset, touches} = useIdle(live && !expanded && !notice && !immersive);
@@ -94,6 +97,9 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   },[visible,arrival]);
   const performedOnce = useCallback(() => setPerformed(true),[]);
   const dismiss = useCallback(() => {setWide(false); setHidden(true);},[]);
+  // "Apagar pantalla": off until the member turns it on again, remembered on the phone. Back only puts it away (dismiss).
+  const turnOff = useCallback(() => {dismiss(); screenChoice.turnOff();},[dismiss,screenChoice.turnOff]);
+  const turnOn = useCallback(() => {setPerformed(false); setQuick(false); setHidden(false); screenChoice.turnOn();},[screenChoice.turnOn]);
   const [origin, setOrigin] = useState<number | null>(1 / 6);
   const [pick, setPick] = useState(0);
   const restore = useCallback((id: number) => {
@@ -240,8 +246,8 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
                 <Text style={styles.navigation}>{S.districts}  ›</Text>
               </Pressable>
               <View style={styles.line} />
-              {hidden && selected !== null && <Pressable style={styles.listButton} accessibilityRole="button"
-                accessibilityLabel={S.miradorOpen} onPress={() => { setPerformed(false); setQuick(false); setHidden(false); }}>
+              {(hidden || screenChoice.off === true) && selected !== null && <Pressable style={styles.listButton} accessibilityRole="button"
+                accessibilityLabel={S.miradorOpen} onPress={turnOn}>
                 <Text style={styles.navigation} numberOfLines={1}>{S.miradorOpen}</Text>
               </Pressable>}
               {selected !== null && (
@@ -281,7 +287,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
       {visible && selected !== null && <Mirador key={selected + '-' + all} stage={stage} total={total}
         id={selected} general={all} ready={settled === selected || wide} full={wide} expand={setWide}
         active={foreground} reduced={reduced} sound={sound} quiet={toggleSound} interrupt={interrupt}
-        quick={quick || performed} performed={performedOnce} dismiss={dismiss} />}
+        quick={quick || performed} performed={performedOnce} dismiss={turnOff} />}
       {cinema && selected !== null && <View style={[StyleSheet.absoluteFill,styles.cinema]} accessibilityViewIsModal>
         <DistrictCinema key={selected} id={selected} autoStart={!reduced} browsing={screen !== null}
           sound={sound} toggleSound={toggleSound} browse={browse} close={cancel} />

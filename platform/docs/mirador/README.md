@@ -169,9 +169,9 @@ screen on the home page plays (`src/server/domains/mirador/screen.ts`). It answe
 Mirador's switch is off, like every Mirador route, and is never cached.
 
 - **With a district** (`mercadito`, `services`, `work` or `works`, `yavayago`, `community`,
-  `sanctuary`, `animals`, or a board district such as `barrio`): that district's explainer film
+  `sanctuary`, `animals`, `violeta`, or a board district such as `barrio`): that district's explainer film
   first, if it has one, then up to 12 members' videos about that district.
-- **Without one:** up to 12 members' videos, then the seven explainer films.
+- **Without one:** up to 12 members' videos, then the eight explainer films (Violeta's included).
 - Members' videos are published, not removed, not from a registered demo account, not from a
   creator either side blocked; from the viewer's place first (`place`), then newest.
 

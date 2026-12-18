@@ -127,4 +127,6 @@ from a tiny sample of the tagged video texture. The base lighting works without 
 
 On device, try switching districts during the reach, opening a video and swiping, going back without a seek,
 a call, backgrounding, an offline launch and signing out. Back or × on the small screen restores the feather.
-Abrir Mirador performs the full reach again. The screen maintains one mounted playback view during expansion.
+The power mark on the small screen (Apagar pantalla) turns it off and the phone remembers: it stays off on the
+next launch, and the hardware back button only puts it away for the moment. Encender pantalla turns it on and
+performs the full reach again. The screen maintains one mounted playback view during expansion.

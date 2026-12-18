@@ -30,6 +30,11 @@ function Mark({icon}:{icon:string}) {
     {icon === 'mute' ? <Text maxFontSizeMultiplier={1} style={{position:'absolute',right:0,color:'#FFF7E6',fontSize:12}}>×</Text> :
       <View style={{position:'absolute',left:8,width:8,height:12,borderRadius:6,borderRightWidth:1.5,borderColor:'#FFF7E6'}}/>}
   </View>;
+  // The power mark: a ring open at the top with a stroke through the gap, drawn so every phone's font shows it.
+  if (icon === 'power') return <View style={{width:16,height:16,alignItems:'center',justifyContent:'center'}}>
+    <View style={{position:'absolute',width:13,height:13,borderRadius:7,borderWidth:1.5,borderColor:'#FFF7E6',borderTopColor:'transparent'}} />
+    <View style={{position:'absolute',top:0,width:1.5,height:8,backgroundColor:'#FFF7E6'}} />
+  </View>;
   return <Text maxFontSizeMultiplier={1.15} style={s.glyph}>{icon}</Text>;
 }
 
@@ -238,7 +243,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
           style={({pressed})=>[s.cta,pressed && s.down]} onPress={()=>void act()}>
           <Text adjustsFontSizeToFit numberOfLines={1} style={s.ctaText}>{button}  ›</Text>
         </Pressable> : !full && show && count>1 ? <Control name={S.miradorNext} icon="›" press={()=>step(1)} /> : null}
-        {!full && show && <Control name={S.miradorHide} icon="×" press={dismiss} />}
+        {!full && show && <Control name={S.miradorHide} icon="power" press={dismiss} />}
         {full && show && offline && <Pressable accessibilityRole="button" onPress={retry} style={s.extra}>
           <Text style={s.meta}>{S.miradorRefresh}</Text></Pressable>}
         {full && show && action && clip.page && <Pressable accessibilityRole="link" style={s.extra} onPress={()=>void act(true)}>
