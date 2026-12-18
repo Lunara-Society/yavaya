@@ -235,3 +235,48 @@ test('natural holds vary the time between glances and a queued cue skips a dupli
   assert.equal(nextIdleStep(true,'hold','hold',true),'normal');
   assert.equal(nextIdleStep(true,'hold','hold',false),'glance');
 });
+
+import { contacts, contactBeat, featherBox, featherVisible, nearestReach } from './reach.ts';
+
+test('a tap by any fingertip chooses that reach on compact, normal and tall portraits', () => {
+  for (const plate of [91, 152, 214, 325, 411, 576, 720]) {
+    const box = featherBox(plate);
+    assert.ok(box.width >= 48 && box.height >= 48);
+    for (const [i, p] of contacts.entries()) {
+      const x=p.x*plate/720-box.left, y=p.y*plate/720-box.top;
+      assert.ok(x>=0 && y>=0 && x<=box.width && y<=box.height);
+      const reach = nearestReach(plate,x,y);
+      assert.equal(reach.take,i);
+      assert.ok(Math.hypot(reach.hit.x-reach.end.x,reach.hit.y-reach.end.y)<.01);
+    }
+    assert.equal(nearestReach(plate,NaN,NaN).take,1);
+    assert.equal(nearestReach(plate,box.width/2,-10).take,0);
+    assert.equal(nearestReach(plate,box.width/2,box.height+1).take,2);
+  }
+});
+
+test('the feather yields to an interruption, first paint, the voice and the other performances', () => {
+  const live = {moving:true,firstFrame:true,ready:true,expanded:false,talking:false,welcoming:false,surprise:false};
+  assert.equal(featherVisible(live),true);
+  for (const [name,value] of Object.entries(live)) {
+    assert.equal(featherVisible({...live,[name]: !value}),false,name);
+  }
+  assert.deepEqual([0,44,45,86,100,101,133,145,162].map(contactBeat),
+    ['reach','reach','contact','contact','contact','district','district','return','return']);
+});
+
+test('the Guardian, feather and three distinct offline reaches use the measured film lengths', () => {
+  const dir='assets/districts/nexus/';
+  const png=readFileSync(dir+'feather.png');
+  assert.equal(png.readUInt32BE(16),256);
+  assert.equal(png[25],6);
+  const films=['guardian','touch-up','touch','touch-down'].map(name=>readFileSync(dir+name+'.mp4'));
+  for (const [index, film] of films.entries()) {
+    assert.ok(film.includes(Buffer.from('avc1')) && film.includes(Buffer.from('mp4a')));
+    assert.ok(film.indexOf('moov') < film.indexOf('mdat'));
+    const sizes = film.indexOf('stsz');
+    assert.ok(sizes>0);
+    assert.equal(film.readUInt32BE(sizes+12),index === 0 ? 686 : 163);
+    for (const prev of films.slice(0,index)) assert.ok(!prev.equals(film));
+  }
+});

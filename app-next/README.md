@@ -32,7 +32,7 @@ Before you start: fetch, and build on top of the latest `preview/mercadito-v2`. 
 The first opening uses the 22.87 s Guardian film. The daily greeting is still controlled by
 roxi/greeting.ts. Later opens take the short path. Replay the Guardian from Distritos.
 The 960 × 1280 entrance keeps the 720 × 1280 portrait centered. Render its extra 120px of
-smoke on either side without clipping to the portrait or scaling the body. The presentation,
+wing movement on either side without clipping to the portrait or scaling the body. The presentation,
 listening clips and fallback stills keep their original dimensions.
 No microphone event remounts the character. The older RoxiVideo and presence modules
 are retained for reference but no longer drive this screen.
@@ -97,3 +97,17 @@ during release, voice allow/deny/cancel/offline, returning from the shop and Goo
 - The stars in Mercadito let people save up to six searches or listings per profile in local
   SecureStore. Removing the last star removes the stored list. Opening a pin queries the live shop
   or listing again. Check account changes, expired listings and slow requests on Android.
+
+## Guardian and feather
+
+The first launch and Distritos → Ver la entrada de Roxi play the black-and-gold Guardian.
+The 960 × 1280 entrance keeps its 686 frames at 30 fps and leaves the daily greeting at 18.5 s.
+The three new 720 × 1280 takes share the original camera, left palm and district scale.
+
+Once the miniature settles, tap the feather at screen left. The closest of three right-index
+poses responds. The light starts at the user's tap, contact is at frame 45 of 163 (60 fps)
+and the selected district lights up at frame 101. A second player only exists during that
+interaction. The four normal idle events, direct district navigation and voice stay independent.
+On Android, verify fast switching, Back, voice, backgrounding, a muted tap and a muted replay.
+Reduced motion bypasses the feather and full entrance. The character is rendered ahead of
+time. These three targets do not provide free-form hand tracking.
