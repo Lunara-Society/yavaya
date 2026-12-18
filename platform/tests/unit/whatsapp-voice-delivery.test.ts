@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { audioSeconds, estimateSeconds, forSpeech, spokenWords, withoutCues, wordsFor } from '@/server/domains/whatsapp/voice-delivery';
+import { audioSeconds, estimateSeconds, forSpeech, spokenReply, spokenWords, withoutCues, wordsFor } from '@/server/domains/whatsapp/voice-delivery';
 import { speechNotes } from '@/server/domains/whatsapp/region';
 import { WHATSAPP_RULES } from '@/config/business-rules';
 
@@ -79,5 +79,24 @@ describe('How people talk where a number is from', () => {
     expect(nica).toContain('ahorita, fijate');
     expect(speechNotes({ name: 'Panamá', speech: { voseo: false, expressions: [] } })).toBe('From Panamá. No local expressions noted: neutral Latin American Spanish.');
     expect(speechNotes(null)).toContain('neutral Latin American Spanish');
+  });
+});
+
+describe('A written answer, as her voice note says it', () => {
+  it('takes the links out for a text after the note, and keeps her cues', () => {
+    const { spoken, links } = spokenReply('[warmly] Mira aquí: https://yavaya.lat/mercadito/abc. Y esta (https://yavaya.lat/trabajo).');
+    expect(links).toEqual(['https://yavaya.lat/mercadito/abc', 'https://yavaya.lat/trabajo']);
+    expect(spoken).not.toContain('http');
+    expect(spoken.startsWith('[warmly]')).toBe(true);
+    expect(spoken).toContain('Mira aquí.');
+  });
+
+  it('drops the markup a voice would read', () => {
+    const { spoken } = spokenReply('*Precio:* Q 900\n- Usado\n- En _Antigua_');
+    expect(spoken).toBe('Precio: Q 900 Usado En Antigua.');
+  });
+
+  it('has nothing to say for a message that is only links', () => {
+    expect(spokenReply('https://yavaya.lat').spoken).toBe('');
   });
 });

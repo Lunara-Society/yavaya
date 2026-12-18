@@ -1729,6 +1729,23 @@ ten minutes of WhatsApp voice) is not transcribed, and at most 3 notes, the
 newest, are transcribed for one answer. The log line `whatsapp.voice_in
 status=` gives the status of a refused transcription, never its words.
 
+**Answering a voice note with one (built 18 December 2026, owner's request).**
+When the newest message she answers is a voice note, her answer goes back as
+a voice note in her voice (Cristina, `eleven_v4`, the same `speak` as the
+owner's notes, Ogg Opus). Links in the answer are not read aloud: they follow
+in a short text, where they can be tapped. A handover, an answer over
+`roxiVoiceReplyMaxLength` characters or 60 seconds, or one past
+`roxiVoiceRepliesPerHour` (per conversation) or `roxiVoiceRepliesPerDay` (all
+of WhatsApp) goes as text, as before. These limits are Yavaya's own defaults,
+set to keep the ElevenLabs bill bounded (`WHATSAPP_RULES`). Nothing new to set.
+The inbox shows the note with what she said.
+
+**Photos anyone sends (built 18 December 2026, owner's request).** Photos that
+come with the messages she answers are put into her conversation, so she sees
+them: a letter to read, a plant, a price tag. Before, only a member selling
+from WhatsApp had photos opened. Each photo is shown to her once, with the
+answer it came with. Photos waiting for a listing still go first.
+
 **Looking things up (built 11 November 2026).** When the WhatsApp agent has a
 client tool named `search_yavaya_public` (parameters `scope`, `query`, `category`,
 `place`), Roxi can look up what is published and answer with real results and

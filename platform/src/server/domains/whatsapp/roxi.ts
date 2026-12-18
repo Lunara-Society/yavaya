@@ -14,7 +14,8 @@ import { createTranslator } from '@/i18n';
 import { errors } from '@/server/errors';
 import { sendText, whatsappAvailability } from './service';
 import { whatsappLookup, type Lookup } from './lookup';
-import { isOwner, recipientForOwner, saveContactForOwner, sendVoiceForOwner } from './owner';
+import { deliverVoice, isOwner, recipientForOwner, saveContactForOwner, sendVoiceForOwner, speak } from './owner';
+import { estimateSeconds, spokenReply, withoutCues } from './voice-delivery';
 import { countryOfNumber, speechNotes, type NumberCountry } from './region';
 import { downloadPhotos, draftListingFromWhatsapp, waitingPhotos, whatsappSeller, type DownloadedPhoto } from './listing';
 import { hearVoiceNote } from './voice-in';
@@ -108,6 +109,15 @@ export type AskRoxi = (input: {
     draft?: Lookup;
     photos?: DownloadedPhoto[];
     attach?: (conversationId: string, photos: DownloadedPhoto[]) => Promise<string[]>;
+  };
+  /**
+   * Photos anyone sent with the messages she answers, for her to see (owner's
+   * request, 18 December 2026): a letter to read, a plant, a price tag. Used
+   * when there are no photos waiting for a listing.
+   */
+  seeing?: {
+    photos: DownloadedPhoto[];
+    attach: (conversationId: string, photos: DownloadedPhoto[]) => Promise<string[]>;
   };
 }) => Promise<string | null>;
 
@@ -204,19 +214,21 @@ export function converse(
       }
       if (data.type === 'conversation_initiation_metadata' && !asked) {
         asked = true;
-        const photos = input.selling?.photos ?? [];
+        const forListing = input.selling?.photos ?? [];
+        const photos = forListing.length > 0 ? forListing : input.seeing?.photos ?? [];
+        const attach = forListing.length > 0 ? input.selling?.attach : input.seeing?.attach;
         const conversationId = data.conversation_initiation_metadata_event?.conversation_id;
-        if (photos.length === 0 || !input.selling?.attach || typeof conversationId !== 'string') {
+        if (photos.length === 0 || !attach || typeof conversationId !== 'string') {
           send({ type: 'user_message', text: input.message });
           return;
         }
-        // Her eyes on the member's photos, as on the website. If they cannot go in, she is told they came.
-        void input.selling
-          .attach(conversationId, photos)
+        // Her eyes on the photos, as on the website. If they cannot go in, she is told they came.
+        const came = forListing.length > 0 ? 'from the member are waiting for a listing' : 'came with these messages';
+        void attach(conversationId, photos)
           .catch(() => [] as string[])
           .then((fileIds) => {
             if (finished) return;
-            if (fileIds.length === 0) send({ type: 'user_message', text: `${input.message}\n(${photos.length} photo(s) from the member are waiting for a listing; you cannot see them.)` });
+            if (fileIds.length === 0) send({ type: 'user_message', text: `${input.message}\n(${photos.length} photo(s) ${came}; you cannot see them.)` });
             else send({ type: 'multimodal_message', text: { type: 'user_message', text: input.message }, files: fileIds.map((file_id) => ({ type: 'file_input', file_id })) });
           });
       } else if (data.type === 'ping') {
@@ -316,8 +328,8 @@ async function hearVoiceNotes(executor: Executor, rows: MessageRow[], fetcher?: 
 }
 
 /**
- * Puts the member's photos in her conversation, as the website's panel does,
- * so she can see what they are selling: each one made small (a listing photo
+ * Puts photos in her conversation, as the website's panel does, so she can
+ * see them (what a member sells, or whatever anyone shows her): each one made small (a listing photo
  * does not need more to be read) and uploaded with Yavaya's ElevenLabs key,
  * which this agent requires. Returns the file ids that went in.
  */
@@ -340,6 +352,29 @@ async function attachPhotos(conversationId: string, photos: DownloadedPhoto[], f
     if (typeof body?.file_id === 'string') ids.push(body.file_id);
   }
   return ids;
+}
+
+/**
+ * Her answer as a voice note in her own voice, for someone who sent one, within
+ * the limits in WHATSAPP_RULES (roxiVoiceReplies*). Null when it is not made, is
+ * too long, is past a limit or did not go out: then the answer goes as text.
+ */
+async function answerInVoice(executor: Executor, waId: string, raw: string, fetcher?: typeof fetch): Promise<{ waMessageId: string; said: string; links: string[] } | null> {
+  const { spoken, links } = spokenReply(raw);
+  if (!spoken || spoken.length > WHATSAPP_RULES.roxiVoiceReplyMaxLength || estimateSeconds(spoken, 'es') > WHATSAPP_RULES.voiceNoteMaxSeconds) return null;
+  const hers = and(eq(whatsappMessages.kind, 'audio'), eq(whatsappMessages.byRoxi, true), eq(whatsappMessages.direction, 'out'));
+  const since = (hours: number) => new Date(Date.now() - hours * 3_600_000);
+  const [here] = await executor.select({ n: sql<number>`count(*)::int` }).from(whatsappMessages)
+    .where(and(hers, eq(whatsappMessages.waId, waId), gte(whatsappMessages.sentAt, since(1))));
+  if ((here?.n ?? 0) >= WHATSAPP_RULES.roxiVoiceRepliesPerHour) return null;
+  const [everywhere] = await executor.select({ n: sql<number>`count(*)::int` }).from(whatsappMessages)
+    .where(and(hers, gte(whatsappMessages.sentAt, since(24))));
+  if ((everywhere?.n ?? 0) >= WHATSAPP_RULES.roxiVoiceRepliesPerDay) return null;
+  // Spanish, in Cristina's voice, as on both of Roxi's agents.
+  const voice = await speak(spoken, 'es', fetcher);
+  if (!voice) return null;
+  const waMessageId = await deliverVoice(executor, waId, voice, fetcher);
+  return waMessageId ? { waMessageId, said: withoutCues(spoken), links } : null;
 }
 
 export type RoxiOutcome = 'off' | 'paused' | 'window_closed' | 'already_answered' | 'limit' | 'no_answer' | 'send_failed' | 'answered' | 'handed_over';
@@ -407,13 +442,14 @@ export async function answerWithRoxi(executor: Executor, waId: string, deps: Dep
 
   // Selling from WhatsApp: a number tied to an account with the flagship, and the photos waiting for a draft.
   const seller = await whatsappSeller(executor, contact);
+  const fresh = new Set(rows.slice(split).map((m) => m.id));
   const waiting = seller ? await waitingPhotos(executor, waId) : [];
-  if (waiting.length > 0) {
-    // The funnel's first step, once per batch: every waiting photo arrived with the messages answered now.
-    const fresh = new Set(rows.slice(split).map((m) => m.id));
-    if (waiting.every((photo) => fresh.has(photo.messageId))) await countRoxiHelp(executor, 'listing_photos');
-  }
+  // The funnel's first step, once per batch: every waiting photo arrived with the messages answered now.
+  if (waiting.length > 0 && waiting.every((photo) => fresh.has(photo.messageId))) await countRoxiHelp(executor, 'listing_photos');
   const photos = waiting.length ? await downloadPhotos(waiting, deps.fetcher) : [];
+  // Anyone else's photos, only those sent with the messages answered now, so she sees each once.
+  const shown = seller ? [] : (await waitingPhotos(executor, waId)).filter((photo) => fresh.has(photo.messageId));
+  const seen = shown.length ? await downloadPhotos(shown, deps.fetcher) : [];
   // Each photo goes into one draft: once a draft took them, a second call in the same answer adds none.
   let unused = photos;
   const draft = async (parameters: Record<string, unknown>) => {
@@ -436,6 +472,7 @@ export async function answerWithRoxi(executor: Executor, waId: string, deps: Dep
           draft,
         }
       : { linked: false },
+    ...(seen.length ? { seeing: { photos: seen, attach: (conversationId: string, list: DownloadedPhoto[]) => attachPhotos(conversationId, list, deps.fetcher) } } : {}),
     owner,
     ownerTools: owner
       ? {
@@ -460,24 +497,35 @@ export async function answerWithRoxi(executor: Executor, waId: string, deps: Dep
   const [now] = await executor.select().from(whatsappContacts).where(eq(whatsappContacts.waId, waId)).limit(1);
   if (!now || (!owner && quiet(now))) return 'paused';
 
+  // A voice note is answered with one when it can be (owner's request, 18 December 2026); its links follow in writing.
+  const voiced = !handover && rows[rows.length - 1]?.kind === 'audio'
+    ? await answerInVoice(executor, waId, raw.split(HANDOVER).join(''), deps.fetcher)
+    : null;
+  const written = voiced ? voiced.links.join('\n') : text;
   let waMessageId: string | null = null;
-  if (text) {
-    waMessageId = await sendText(waId, text, deps.fetcher);
-    if (!waMessageId) return 'send_failed';
+  if (written) {
+    waMessageId = await sendText(waId, written, deps.fetcher);
+    if (!waMessageId && !voiced) return 'send_failed';
   }
   const [current] = keys();
   const sentAt = new Date();
   await executor.transaction(async (tx) => {
+    if (voiced) {
+      await tx
+        .insert(whatsappMessages)
+        .values({ waMessageId: voiced.waMessageId, waId, direction: 'out', kind: 'audio', bodySealed: current ? seal(current, PURPOSE, voiced.said) : null, status: 'sent', byRoxi: true, sentAt })
+        .onConflictDoNothing({ target: whatsappMessages.waMessageId });
+    }
     if (waMessageId) {
       await tx
         .insert(whatsappMessages)
-        .values({ waMessageId, waId, direction: 'out', kind: 'text', bodySealed: current ? seal(current, PURPOSE, text) : null, status: 'sent', byRoxi: true, sentAt })
+        .values({ waMessageId, waId, direction: 'out', kind: 'text', bodySealed: current ? seal(current, PURPOSE, written) : null, status: 'sent', byRoxi: true, sentAt })
         .onConflictDoNothing({ target: whatsappMessages.waMessageId });
     }
     await tx
       .update(whatsappContacts)
       .set({
-        ...(waMessageId ? { lastMessageAt: sentAt } : {}),
+        ...(waMessageId || voiced ? { lastMessageAt: sentAt } : {}),
         // A conversation she handed over stays marked unread, so the team sees it.
         ...(handover ? { needsTeam: true, unread: sql`greatest(${whatsappContacts.unread}, 1)` } : {}),
       })
@@ -488,6 +536,7 @@ export async function answerWithRoxi(executor: Executor, waId: string, deps: Dep
       action: handover ? 'whatsapp.roxi_handover' : 'whatsapp.roxi_reply',
       subjectType: 'whatsapp_contact',
       subjectId: waId,
+      ...(voiced ? { metadata: { voice: true } } : {}),
     });
   });
   return handover ? 'handed_over' : 'answered';

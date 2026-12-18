@@ -163,6 +163,19 @@ export async function voiceNote(executor: Executor, id: string, key: string): Pr
   return row ?? null;
 }
 
+/**
+ * Sends a voice note: kept briefly for WhatsApp to fetch from a signed link,
+ * then sent. Returns WhatsApp's message id, or null when it did not go out.
+ * Used for the owner's notes and for Roxi's voice answers (whatsapp/roxi.ts).
+ */
+export async function deliverVoice(executor: Executor, waId: string, voice: Voice, fetcher?: typeof fetch): Promise<string | null> {
+  // Old notes go as new ones are made: WhatsApp fetches a note within moments.
+  await executor.delete(whatsappVoiceNotes).where(lt(whatsappVoiceNotes.createdAt, new Date(Date.now() - WHATSAPP_RULES.voiceNoteKeepHours * 3_600_000)));
+  const [note] = await executor.insert(whatsappVoiceNotes).values({ waId, mime: voice.mime, audio: voice.audio }).returning({ id: whatsappVoiceNotes.id });
+  const link = `${serverEnv().APP_URL.replace(/\/$/, '')}/api/whatsapp/voice/${note!.id}?k=${linkKey(note!.id)}`;
+  return sendAudio(waId, link, voice.mime === 'audio/ogg', fetcher, voice);
+}
+
 // --- The owner's tools (answers go back to the agent as JSON) -------------------------
 
 type Deps = { fetcher?: typeof fetch };
@@ -239,11 +252,7 @@ export async function sendVoiceForOwner(executor: Executor, ownerWaId: string, p
     // Rewritten to fit her measured pace in this note, not the assumed one.
     return JSON.stringify({ error: 'length', asked_seconds: asked, measured_seconds: Math.round(seconds), words, aim_words: Math.max(1, Math.round((words * asked) / seconds)) });
   }
-  // Old notes go as new ones are made: WhatsApp fetches a note within moments.
-  await executor.delete(whatsappVoiceNotes).where(lt(whatsappVoiceNotes.createdAt, new Date(Date.now() - WHATSAPP_RULES.voiceNoteKeepHours * 3_600_000)));
-  const [note] = await executor.insert(whatsappVoiceNotes).values({ waId: person.waId, mime: voice.mime, audio: voice.audio }).returning({ id: whatsappVoiceNotes.id });
-  const link = `${serverEnv().APP_URL.replace(/\/$/, '')}/api/whatsapp/voice/${note!.id}?k=${linkKey(note!.id)}`;
-  const waMessageId = await sendAudio(person.waId, link, voice.mime === 'audio/ogg', deps.fetcher, voice);
+  const waMessageId = await deliverVoice(executor, person.waId, voice, deps.fetcher);
   if (!waMessageId) return JSON.stringify({ error: 'send_failed', recipient: label(person) });
 
   const [current] = keys();

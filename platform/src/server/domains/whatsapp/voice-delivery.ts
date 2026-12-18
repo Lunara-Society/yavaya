@@ -37,6 +37,35 @@ export function forSpeech(text: string): string {
   return out.trim();
 }
 
+// A web address, up to the next space: matches "https://yavaya.lat/mercadito/x" in "mira https://yavaya.lat/mercadito/x hoy";
+// leaves "yavaya.lat" (no scheme) alone. https://regex101.com/?regex=https%3F%3A%2F%2F%5CS%2B&flags=gi
+const LINK = /https?:\/\/\S+/gi;
+// Markdown a written answer may carry (*bold*, _italic_, ~struck~, `code`, list dashes) that a voice would read or stumble on:
+// matches the "*" in "*hola*" and "- " at a line start; leaves "3-4" alone. https://regex101.com/?regex=%5B*_~%60%5D%7C%5E%5Cs*%5B-%E2%80%A2%5D%5Cs%2B&flags=gm
+const MARKUP = /[*_~`]|^\s*[-•]\s+/gm;
+
+/**
+ * Her written answer as a voice note says it: the links come out (they go in a
+ * text after the note, where they can be tapped) and so does the markup.
+ */
+export function spokenReply(text: string): { spoken: string; links: string[] } {
+  // Closing punctuation stuck to a link is the sentence's, not the address's: matches ")." in "(https://a.b/c)."; leaves "/c" alone.
+  // https://regex101.com/?regex=%5B).%2C%3B%3A!%3F%C2%BB%5D%2B%24
+  const TRAILING = /[).,;:!?»]+$/;
+  const links = [...new Set((text.match(LINK) ?? []).map((link) => link.replace(TRAILING, '')))];
+  // The sentence keeps its own punctuation; a bracket left empty goes: matches "( )" in "esta ( )."; leaves "(Q 900)" alone.
+  // https://regex101.com/?regex=%5C(%5Cs*%5C)&flags=g
+  const words = text.replace(LINK, (link) => ` ${link.match(TRAILING)?.[0] ?? ''}`).replace(/\(\s*\)/g, ' ').replace(MARKUP, ' ');
+  // Punctuation left hanging where a link was, in three steps:
+  // a space before a mark: matches " ." in "aquí ."; leaves "aquí." alone. https://regex101.com/?regex=%5Cs%2B(%5B%2C.%3B%3A!%3F%5D)&flags=g
+  // a colon with nothing after it: matches ": " before "." or the end; leaves "Precio: Q 900" alone. https://regex101.com/?regex=%3A%5Cs*(%3F%3D%5B.!%3F%5D%7C%24)&flags=g
+  // marks doubled up: matches ".," in "hoy.,"; leaves "hoy." alone. https://regex101.com/?regex=(%5B.!%3F%5D)%5Cs*%5B.%2C%3B%3A%5D%2B&flags=g
+  const tidy = words.replace(/\s+([,.;:!?])/g, '$1').replace(/:\s*(?=[.!?]|$)/g, '').replace(/([.!?])\s*[.,;:]+/g, '$1');
+  // Any run of spaces or line breaks becomes one space: matches "\n\n" in "a\n\nb"; leaves "ab" alone. https://regex101.com/?regex=%5Cs%2B&flags=g
+  const spoken = tidy.replace(/\s+/g, ' ').trim();
+  return { spoken: spoken ? forSpeech(spoken) : '', links };
+}
+
 /** What she says, as people read it: the cues were for her voice only. */
 export function withoutCues(text: string): string {
   return text.replace(CUE, ' ').replace(/[ \t]+/g, ' ').replace(/ ([,.;:!?…])/g, '$1').replace(/ *\n */g, '\n').trim();

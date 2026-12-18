@@ -705,6 +705,17 @@ export const WHATSAPP_RULES = {
    *   whose measured audio is further off than the second is rewritten after.
    */
   voiceNoteMaxSeconds: 60,
+  /**
+   * Roxi answering a voice note with a voice note (owner's request, 18 December
+   * 2026: "send voice messages"). Yavaya's own defaults, not rules from a
+   * specification, to keep the ElevenLabs bill bounded: at most this many voice
+   * answers per conversation an hour and across all of WhatsApp a day, and only
+   * for an answer up to this many characters once links are taken out; a longer
+   * answer, or one past a limit, goes as text as before.
+   */
+  roxiVoiceRepliesPerHour: 4,
+  roxiVoiceRepliesPerDay: 40,
+  roxiVoiceReplyMaxLength: 700,
   voiceNoteWordsPerSecond: { es: 2.6, en: 2.6 },
   voiceNotePauseSeconds: 0.6,
   voiceNoteEstimateTolerance: 0.25,

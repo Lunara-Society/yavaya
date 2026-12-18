@@ -55,12 +55,24 @@ function delivery(message: Record<string, unknown>) {
 }
 const voiceNote = (id: string, mediaId: string) => delivery({ id, type: 'audio', audio: { id: mediaId, mime_type: 'audio/ogg; codecs=opus', sha256: 'x', voice: true } });
 
-type Call = { url: string; method: string; headers: Record<string, string>; form: FormData | null };
+type Call = { url: string; method: string; headers: Record<string, string>; form: FormData | null; body: string | null };
 let calls: Call[] = [];
 let stt: { status: number; text: string } = { status: 200, text: SPOKEN };
 let reportedSize = AUDIO.length;
+/** Roxi's voice (ElevenLabs text-to-speech): refused unless a test turns it on. */
+let voiceOn = false;
+const HER_VOICE = Buffer.concat([Buffer.from('OggS'), Buffer.alloc(200, 7)]);
+const PHOTO = Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...Array.from({ length: 120 }, () => 1)]);
 const fetcher = (async (url: string, init: RequestInit = {}) => {
-  calls.push({ url, method: init.method ?? 'GET', headers: (init.headers ?? {}) as Record<string, string>, form: init.body instanceof FormData ? init.body : null });
+  calls.push({ url, method: init.method ?? 'GET', headers: (init.headers ?? {}) as Record<string, string>, form: init.body instanceof FormData ? init.body : null, body: typeof init.body === 'string' ? init.body : null });
+  if (url.startsWith('https://api.elevenlabs.io/v1/text-to-speech/')) {
+    return voiceOn ? new Response(new Uint8Array(HER_VOICE), { status: 200 }) : new Response(JSON.stringify({ detail: 'refused' }), { status: 401 });
+  }
+  // A photo's media id: matches "https://api.dualhook.com/v25.0/media-photo-1", rejects ".../media-voice-1".
+  // https://regex101.com/?regex=%2Fv25%5C.0%2F(media-photo-%5B%5Cw-%5D%2B)%24
+  const photo = /\/v25\.0\/(media-photo-[\w-]+)$/.exec(url);
+  if (photo) return new Response(JSON.stringify({ url: `https://api.dualhook.com/v25.0/${photo[1]}/content`, mime_type: 'image/jpeg', file_size: PHOTO.length, id: photo[1] }), { status: 200 });
+  if (url.endsWith('-photo-1/content')) return new Response(new Uint8Array(PHOTO), { status: 200, headers: { 'content-type': 'image/jpeg' } });
   // A media id route at the end of the URL: matches "https://api.dualhook.com/v25.0/media-voice-1",
   // rejects "https://api.dualhook.com/v25.0/media-voice-1/content". https://regex101.com/?regex=%2Fv25%5C.0%2F(media-%5B%5Cw-%5D%2B)%24
   const media = /\/v25\.0\/(media-[\w-]+)$/.exec(url);
@@ -106,6 +118,7 @@ beforeEach(async () => {
   calls = [];
   stt = { status: 200, text: SPOKEN };
   reportedSize = AUDIO.length;
+  voiceOn = false;
 });
 afterEach(() => configure(saved as Record<string, string>));
 afterAll(async () => {
@@ -241,5 +254,71 @@ describe('Roxi hears voice notes', () => {
     expect(await answerWithRoxi(db(), WA, { ask, fetcher, wait: noWait })).toBe('off');
     expect(seen).toEqual([]);
     expect(calls).toEqual([]);
+  });
+});
+
+describe('Roxi answers a voice note with a voice note', () => {
+  const ANSWER = 'Claro. [warmly] Mira las bicis aquí: https://yavaya.lat/mercadito?q=bici. ¡Suerte!';
+  const tts = () => calls.filter((c) => c.url.startsWith('https://api.elevenlabs.io/v1/text-to-speech/'));
+  const sent = () => calls.filter((c) => c.url.endsWith('/messages')).map((c) => JSON.parse(c.body ?? '{}') as { type?: string; text?: { body?: string } });
+
+  it('speaks the answer in her voice, without the link, and sends the link after it', async () => {
+    await roxiOn();
+    voiceOn = true;
+    await ingestDelivery(db(), parseDelivery(voiceNote('wamid.v1', 'media-voice-1')));
+    expect(await answerWithRoxi(db(), WA, { ask: async () => ANSWER, fetcher, wait: noWait })).toBe('answered');
+
+    expect(tts()).toHaveLength(1);
+    expect(tts()[0]!.url).toContain(WHATSAPP_RULES.roxiVoices.es);
+    const spoken = (JSON.parse(tts()[0]!.body ?? '{}') as { text: string }).text;
+    expect(spoken).toContain('[warmly]');
+    expect(spoken).not.toContain('https://');
+    expect(sent().map((m) => m.type)).toEqual(['audio', 'text']);
+    expect(sent()[1]!.text?.body).toBe('https://yavaya.lat/mercadito?q=bici');
+
+    const out = await db().select().from(whatsappMessages).where(eq(whatsappMessages.direction, 'out'));
+    expect(out.map((m) => m.kind).sort()).toEqual(['audio', 'text']);
+    expect(out.every((m) => m.byRoxi)).toBe(true);
+  });
+
+  it('answers a written message in writing', async () => {
+    await roxiOn();
+    voiceOn = true;
+    await ingestDelivery(db(), parseDelivery(delivery({ id: 'wamid.t1', type: 'text', text: { body: 'Hola' } })));
+    expect(await answerWithRoxi(db(), WA, { ask: async () => ANSWER, fetcher, wait: noWait })).toBe('answered');
+    expect(tts()).toHaveLength(0);
+    expect(sent().map((m) => m.type)).toEqual(['text']);
+  });
+
+  it('writes instead once the hour has its voice answers, and when her voice is refused', async () => {
+    await roxiOn();
+    voiceOn = true;
+    const hourAgo = new Date(Date.now() - 30 * 60 * 1000);
+    await ingestDelivery(db(), parseDelivery(delivery({ id: 'wamid.t0', type: 'text', text: { body: 'Hola' } })));
+    await db().insert(whatsappMessages).values(Array.from({ length: WHATSAPP_RULES.roxiVoiceRepliesPerHour }, (_, i) => ({
+      waMessageId: `wamid.earlier.${i}`, waId: WA, direction: 'out', kind: 'audio', status: 'sent', byRoxi: true, sentAt: hourAgo,
+    })));
+    await ingestDelivery(db(), parseDelivery(voiceNote('wamid.v1', 'media-voice-1')));
+    expect(await answerWithRoxi(db(), WA, { ask: async () => ANSWER, fetcher, wait: noWait })).toBe('answered');
+    expect(tts()).toHaveLength(0);
+    expect(sent().map((m) => m.type)).toEqual(['text']);
+    expect(sent()[0]!.text?.body).toContain('https://yavaya.lat/mercadito?q=bici');
+  });
+});
+
+describe('Roxi sees photos anyone sends', () => {
+  it('gives her the photo sent with the message, though the number sells nothing', async () => {
+    await roxiOn();
+    await ingestDelivery(db(), parseDelivery(delivery({ id: 'wamid.p1', type: 'image', image: { id: 'media-photo-1', mime_type: 'image/jpeg', sha256: 'x' } })));
+    const { seen, ask } = asking();
+    expect(await answerWithRoxi(db(), WA, { ask, fetcher, wait: noWait })).toBe('answered');
+    expect(seen[0]?.selling).toEqual({ linked: false });
+    expect(seen[0]?.seeing?.photos).toHaveLength(1);
+    expect(seen[0]!.seeing!.photos[0]!.body.equals(PHOTO)).toBe(true);
+
+    // The next answer does not show her the same photo again.
+    await ingestDelivery(db(), parseDelivery(delivery({ id: 'wamid.t2', type: 'text', text: { body: '¿Y?' } })));
+    expect(await answerWithRoxi(db(), WA, { ask, fetcher, wait: noWait })).toBe('answered');
+    expect(seen[1]?.seeing).toBeUndefined();
   });
 });

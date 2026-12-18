@@ -15,6 +15,8 @@ sends. Health and legal questions go to a professional. Every fact shows where i
 | App: a **Foto** button in Roxi's call (camera or gallery), sent into the conversation the way the website sends it | Built 18 Dec, `app-next/src/roxi/PhotoButton.tsx`. Not yet tried live: ElevenLabs is `past_due` |
 | App: the photos shown to her start the "Vender algo" form she fills | Built 18 Dec, `app-next/src/roxi/photos.ts` |
 | WhatsApp: Roxi answers texts and voice notes, looks things up, drafts a listing from photos | REAL since November (CONFIGURATION.md, "Roxi on WhatsApp"). Paused while ElevenLabs is unpaid |
+| WhatsApp: a voice note is answered with a voice note in her voice, links after it in text | Built 18 Dec, tested with stand-ins. Not yet heard live (ElevenLabs unpaid) |
+| WhatsApp: she sees photos anyone sends, not only sellers | Built 18 Dec, tested with stand-ins |
 | App: "Escribir a Roxi por WhatsApp" when her call cannot start | Built 18 Dec |
 | App: **Preguntar a Roxi** on every listing: she answers from the listing's own facts, warns of scam signs, sends buying to the seller's WhatsApp | Built 18 Dec, `app-next/src/shop/brief.ts` |
 | A phone number anyone can call | NOT IMPLEMENTED: needs the owner's decision (below) |
@@ -37,6 +39,11 @@ sends. Health and legal questions go to a professional. Every fact shows where i
    reads it out on request, from the ledger and listings Yavaya already keeps.
 5. **A short video ad for a product.** Uses the teaser pipeline (design/films/roxi-teaser) with
    the product's photos. AI video costs credits per video, so it belongs in a paid plan.
+6. **More of WhatsApp.** A shared location answers "what is near me" from the same public
+   look-up. A PDF (a receipt, a letter) is read like a photo. Her WhatsApp instructions
+   (whatsapp-prompt.md) gain a short part on photos that are not for selling and on speaking
+   when the answer will be a voice note. That is a change to the live agent, so it gets the
+   agent tests first.
 
 ## Decisions waiting on the owner
 
