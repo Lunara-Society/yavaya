@@ -1,4 +1,4 @@
-import { useAudioPlayer } from 'expo-audio';
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, AppState, View } from 'react-native';
@@ -24,6 +24,8 @@ export function Stage() {
   const [reduced, setReduced] = useState<boolean | null>(null);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const greeting = useAudioPlayer(GREETING);
+  // While Roxi greets, the Mirador screen holds its sound so the two never talk over each other.
+  const greetingStatus = useAudioPlayerStatus(greeting);
   const greeted = useRef<string | null>(null);
   const maySpeak = useRef(true);
 
@@ -89,7 +91,7 @@ export function Stage() {
     <View style={{flex: 1, backgroundColor: '#000', paddingTop: insets.top, paddingBottom: insets.bottom}}>
       <Shop />
       <Districts arrival={arrival} reduced={reduced !== false} foreground={foreground}
-        greet={speak} finish={finish} interrupt={interrupt}
+        greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
         replay={() => { interrupt(); setArrival('guardian'); }}
         google={auth.status === 'signed_out' ?
           <GoogleButton onPress={() => { interrupt(); void auth.signIn('google'); }} /> : null}

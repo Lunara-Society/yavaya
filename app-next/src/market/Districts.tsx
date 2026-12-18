@@ -36,6 +36,8 @@ type Props = {
   greet: () => void;
   finish: () => void;
   interrupt: () => void;
+  /** Roxi's daily greeting is playing: the screen waits to speak. */
+  speaking: boolean;
   replay: () => void;
   browse: () => void;
 };
@@ -60,7 +62,7 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
   );
 }
 
-export function Districts({ arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse }: Props) {
+export function Districts({ arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
   const insets = useSafeAreaInsets();
   const [direct] = useState(createDirector);
   const { screen } = useDriver();
@@ -71,6 +73,8 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const cancel = useCallback(() => dispatch({type: 'cancel'}), []);
   const [grid, setGrid] = useState(false);
   const [sound, setSound] = useState(true);
+  // The screen plays with sound; muting it is the member's choice and holds across districts until they unmute.
+  const [screenMuted, setScreenMuted] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const {calling, hand} = scene(voice.phase, selected);
   const opening = arrival !== 'open';
@@ -287,6 +291,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
       {visible && selected !== null && <Mirador key={selected + '-' + all} stage={stage} total={total}
         id={selected} general={all} ready={settled === selected || wide} full={wide} expand={setWide}
         active={foreground} reduced={reduced} sound={sound} quiet={toggleSound} interrupt={interrupt}
+        muted={screenMuted} setMuted={setScreenMuted} speaking={speaking}
         quick={quick || performed} performed={performedOnce} dismiss={turnOff} />}
       {cinema && selected !== null && <View style={[StyleSheet.absoluteFill,styles.cinema]} accessibilityViewIsModal>
         <DistrictCinema key={selected} id={selected} autoStart={!reduced} browsing={screen !== null}

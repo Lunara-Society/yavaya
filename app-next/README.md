@@ -116,7 +116,10 @@ time. These three targets do not provide free-form hand tracking.
 
 The first visit and a deliberate replay use the Guardian, the district catch, then a 139-frame right-hand reach.
 Frames 41 to 89 control the opening edge of the glass on the viewer's left. Relaunches and district switches
-use the short entrance. Reduced motion uses a dissolve and waits for Play. The video starts muted.
+use the short entrance. Reduced motion uses a dissolve and waits for Play. The video plays with sound: it is the main sound while it
+plays. It holds its sound only while Roxi's daily greeting is talking, while the app's sound is off, or, with a
+screen reader on, until the member turns it up. Muting it is remembered across districts until the member
+unmutes; Roxi's call, the district film and the district pages close the screen, and it comes back with sound.
 The original district film still opens from the object in Roxi's other hand.
 
 The first reel uses the home endpoint. An explicit district choice or remembered district asks for its own

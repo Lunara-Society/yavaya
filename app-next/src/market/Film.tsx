@@ -15,6 +15,7 @@ type Props = {
   clip:Clip; active:boolean; full:boolean; expand:(value:boolean)=>void; reduced:boolean; dismiss:()=>void;
   sound:boolean; quiet:()=>void; interrupt:()=>void; failed:()=>void; playing:(value:boolean)=>void;
   step:(delta:number)=>void; count:number; index:number; offline:boolean; retry:()=>void;
+  muted:boolean; setMuted:(value:boolean)=>void; speaking:boolean;
 };
 
 function Mark({icon}:{icon:string}) {
@@ -56,12 +57,13 @@ export function Film(props:Props) {
   return <Playback key={String(src)} {...props} src={src} failed={next} />;
 }
 
-function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry}:
+function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
   Props & {src:string|number}) {
   const auth = useAuth();
   const token = useRef(sessionToken()).current;
   const [paused,pause] = useState(reduced);
-  const [audible,listen] = useState(false);
+  // A screen reader talks over a video, so with one on the sound waits for the member's tap.
+  const [readerChose,choose] = useState(false);
   const [ended,end] = useState(false);
   const [error,setError] = useState(false);
   const [actionError,setActionError] = useState(false);
@@ -81,7 +83,8 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
   const navigating = useRef(false);
   const motion = !paused && !ended && !error && active;
   const live = motion && painted;
-  const soundOn = audible && sound;
+  // The screen's sound is the main sound: on unless the member muted it, the app's sound is off, or Roxi is greeting.
+  const soundOn = !muted && sound && !speaking && (!screenReader || readerChose);
   const source = useMemo(()=>typeof src === 'number' ? src : {uri:SERVER_URL+src,
     ...(clip.id && token ? {headers:{Authorization:'Bearer '+token}} : {})},[src,clip.id,token]);
   const player = useVideoPlayer(source,p=>{
@@ -122,7 +125,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
     if (reduced) pause(true);
   },[reduced]);
   useEffect(()=>{
-    if (!active) {listen(false);flush();}
+    if (!active) flush();
   },[active,flush]);
   useEffect(()=>{
     if (!motion || (painted && !buffering)) return;
@@ -178,8 +181,9 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
   };
   const volume = ()=>{
     reveal();
-    if (!soundOn) {interrupt(); if (!sound) quiet(); listen(true);}
-    else listen(false);
+    if (soundOn) {setMuted(true);return;}
+    // Turning it up takes the sound back: Roxi's greeting stops, the app's sound comes on.
+    interrupt(); if (!sound) quiet(); setMuted(false); choose(true);
   };
   const size = ()=>{reveal();expand(!full);};
   const act = async (details=false)=>{

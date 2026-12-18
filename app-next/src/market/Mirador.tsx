@@ -17,6 +17,7 @@ type Props = {
   stage:StageBox; total:number; id:number; general:boolean; full:boolean; expand:(wide:boolean)=>void;
   ready:boolean; quick:boolean; performed:()=>void; active:boolean; reduced:boolean;
   sound:boolean; quiet:()=>void; interrupt:()=>void; dismiss:()=>void;
+  muted:boolean; setMuted:(value:boolean)=>void; speaking:boolean;
 };
 
 function hue(rgb:number[],start:number) {
