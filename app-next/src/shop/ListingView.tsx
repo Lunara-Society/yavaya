@@ -1,4 +1,3 @@
-import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { apiRequest } from '../../../mobile/src/business/api';
@@ -6,6 +5,7 @@ import { useAuth } from '../../../mobile/src/business/auth';
 import { useRoxi } from '../../../mobile/src/roxi/voice-context';
 import { listingBrief } from './brief';
 import { color, radius, space, type } from '../design/tokens';
+import { driver } from '../roxi/driver';
 import { S } from '../strings';
 
 /** The server's listing for the app (platform/src/app/api/mobile/v1/mercadito/view.ts). */
@@ -123,7 +123,7 @@ export function ListingView({ id, onBack }: Props) {
 /** The one thing to do next: write to the seller, sign in first, or (your own listing) manage it. */
 function Action({ listing, onSignIn }: { listing: AppListing; onSignIn: () => void }) {
   if (listing.own) {
-    return <Primary label={S.shopManage} onPress={() => void WebBrowser.openBrowserAsync(`${listing.url}/edit`)} />;
+    return <Primary label={S.shopMine} onPress={() => driver.show({ kind: 'mine' })} />;
   }
   if (listing.contact?.kind === 'whatsapp') {
     const { href } = listing.contact;

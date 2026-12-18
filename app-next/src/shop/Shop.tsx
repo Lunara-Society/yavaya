@@ -11,6 +11,7 @@ import { S } from '../strings';
 import { driver } from '../roxi/driver';
 import { useDriver } from '../roxi/useDriver';
 import { ListingView } from './ListingView';
+import { Mine } from './Mine';
 import { Sell } from './Sell';
 import { addPage, readPage, type ShopItem } from './paging';
 
@@ -106,10 +107,14 @@ export function Shop() {
         {doing ? <Text style={styles.doing} accessibilityLiveRegion="polite">{doing}</Text> : null}
         {screen?.kind === 'sell' ? <Sell fields={screen.fields} onClose={backToShop} /> : null}
         {open ? <ListingView id={open} onBack={backToShop} /> : null}
+        {screen?.kind === 'mine' ? <Mine onBack={backToShop} /> : null}
         {screen?.kind === 'shop' ? (
           <>
             <View style={styles.header}>
               <Text style={styles.title}>{S.shopTitle}</Text>
+              <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'mine' })} style={styles.sell}>
+                <Text style={styles.sellText}>{S.shopMine}</Text>
+              </Pressable>
               <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'sell', fields: {} })} style={styles.sell}>
                 <Text style={styles.sellText}>{S.shopPublish}</Text>
               </Pressable>

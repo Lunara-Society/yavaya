@@ -7,5 +7,6 @@ export const HTTP = {
   forbidden: 403,
   notFound: 404,
   tooMany: 429,
+  internalError: 500,
   badGateway: 502,
 } as const;
