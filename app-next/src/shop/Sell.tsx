@@ -8,6 +8,7 @@ import { SERVER_URL } from '../../../mobile/src/core/env';
 import { LISTING_CATEGORIES, LISTING_CONDITIONS } from '../../../mobile/src/roxi/tools';
 import { color, radius, space, type } from '../design/tokens';
 import { driver } from '../roxi/driver';
+import { forgetPhotos, shownPhotos } from '../roxi/photos';
 import { S } from '../strings';
 
 /**
@@ -40,7 +41,8 @@ async function findPlaces(query: string): Promise<Place[]> {
 
 export function Sell({ fields, onClose }: Props) {
   const auth = useAuth();
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  // Roxi's draft comes with the photos the member showed her in the call ("Roxi ve"); they can be removed.
+  const [photos, setPhotos] = useState<Photo[]>(() => (Object.keys(fields).length > 0 ? shownPhotos() : []));
   const [title, setTitle] = useState(fields.title ?? '');
   const [description, setDescription] = useState(fields.description ?? '');
   const [price, setPrice] = useState(fields.price ?? '');
@@ -53,6 +55,7 @@ export function Sell({ fields, onClose }: Props) {
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const filledByRoxi = Object.keys(fields).length > 0;
+  useEffect(() => { if (filledByRoxi) forgetPhotos(); }, [filledByRoxi]);
 
   // Roxi found the place by its id: show its name, and take its country's currency.
   useEffect(() => {

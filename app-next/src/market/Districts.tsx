@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
-  Animated, BackHandler, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, View,
+  Animated, BackHandler, Easing, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View,
 } from 'react-native';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,6 +19,8 @@ import { DistrictRail } from './DistrictRail';
 import { DistrictCinema } from './Mercadito';
 import { focusDistrict, marketId, showcases, type Focus } from './showcase';
 import { Guardian } from './Guardian';
+import { RoxiPhotoButton } from '../roxi/PhotoButton';
+import { ROXI_WHATSAPP } from '../roxi/whatsapp';
 import { Presenter } from './Presenter';
 
 type Props = {
@@ -164,9 +166,15 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
           {calling ? <VoiceStatus reduced={reduced} /> :
           notice ? <View style={styles.feedback}>
             <Text accessibilityLiveRegion="polite" adjustsFontSizeToFit numberOfLines={4} style={styles.status}>{notice}</Text>
-            <Pressable onPress={() => setNotice(null)} accessibilityRole="button" style={styles.cancel}>
-              <Text style={styles.navigation}>{S.close}</Text>
-            </Pressable>
+            <View style={styles.divider}>
+              {/* When the call cannot start here, Roxi still answers on WhatsApp, without the app or an account. */}
+              <Pressable onPress={() => void Linking.openURL(ROXI_WHATSAPP)} accessibilityRole="link" style={styles.listButton}>
+                <Text style={styles.navigation}>{S.roxiWhatsApp}  ›</Text>
+              </Pressable>
+              <Pressable onPress={() => setNotice(null)} accessibilityRole="button" style={styles.cancel}>
+                <Text style={styles.navigation}>{S.close}</Text>
+              </Pressable>
+            </View>
           </View> :
           <Animated.View pointerEvents={opening ? 'none' : 'auto'} accessibilityElementsHidden={opening}
             importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}
@@ -187,6 +195,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
         </View>
         <View style={styles.actions}>
           {calling ? <>
+            <RoxiPhotoButton style={styles.mic} textStyle={styles.navigation} />
             {voice.phase === 'live' && (
               <Pressable style={styles.mic} accessibilityRole="button" onPress={() => voice.setMuted(!voice.muted)}>
                 <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>{voice.muted ? S.unmute : S.mute}</Text>

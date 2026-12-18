@@ -31,6 +31,11 @@ export type RoxiVoice = {
    * (Roxi Core perception, Omnis IV): she reads it, does not answer it aloud.
    */
   context: (text: string) => void;
+  /**
+   * Shows her a photo in the live conversation ("Roxi ve", the new app only): she sees it and
+   * answers. Resolves false when it could not be sent. Absent where a build cannot send photos.
+   */
+  showPhoto?: (photo: { uri: string; name: string; type: string }, caption: string) => Promise<boolean>;
 };
 
 export const RoxiVoiceContext = createContext<RoxiVoice | null>(null);

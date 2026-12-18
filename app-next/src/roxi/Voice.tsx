@@ -1,4 +1,5 @@
 import { ConversationProvider, useConversation } from '@elevenlabs/react-native';
+import { forgetPhotos, rememberPhoto, type RoxiPhoto } from './photos';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, PermissionsAndroid, Platform } from 'react-native';
@@ -111,6 +112,8 @@ function Voice({ children }: { children: ReactNode }) {
     micMuted: muted,
     onConnect: ({ conversationId: id }: { conversationId: string }) => {
       if (!accepting.current) { disconnect.current(); return; }
+      // A new conversation starts with no photos: she only sees what is shown to her in this one.
+      forgetPhotos();
       if (!conversationId.current) conversationId.current = id;
       setConnecting(false);
       setPhase('live');
@@ -271,9 +274,25 @@ function Voice({ children }: { children: ReactNode }) {
     conversation.sendContextualUpdate(text.trim());
   }, [phase, conversation]);
 
+  // The same two steps as the website's panel (platform/src/ui/roxi/roxi-panel.tsx): upload into this
+  // conversation, then a message that carries it. React Native's FormData takes {uri, name, type} as a file.
+  const showPhoto = useCallback(async (photo: RoxiPhoto, caption: string) => {
+    if (phase !== 'live') return false;
+    try {
+      const { fileId } = await conversation.uploadFile(photo as unknown as Blob);
+      conversation.sendMultimodalMessage({ text: caption, fileIds: [fileId] });
+      add('you', caption);
+      rememberPhoto(photo);
+      return true;
+    } catch {
+      setNote(S.roxiPhotoFailed);
+      return false;
+    }
+  }, [phase, conversation, add]);
+
   const value = useMemo<RoxiVoice>(
-    () => ({ phase, state, level, lines, results, note, muted, start, end, setMuted, say, context }),
-    [phase, state, level, lines, results, note, muted, start, end, say, context],
+    () => ({ phase, state, level, lines, results, note, muted, start, end, setMuted, say, context, showPhoto }),
+    [phase, state, level, lines, results, note, muted, start, end, say, context, showPhoto],
   );
   return <RoxiVoiceContext.Provider value={value}>{children}</RoxiVoiceContext.Provider>;
 }

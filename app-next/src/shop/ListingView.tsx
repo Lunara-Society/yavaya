@@ -1,8 +1,10 @@
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
+import { useRoxi } from '../../../mobile/src/roxi/voice-context';
+import { listingBrief } from './brief';
 import { color, radius, space, type } from '../design/tokens';
 import { S } from '../strings';
 
@@ -39,6 +41,16 @@ export function ListingView({ id, onBack }: Props) {
   const auth = useAuth();
   const { width } = useWindowDimensions();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
+  const voice = useRoxi();
+  // The listing's facts wait here while the call opens, and go to Roxi as soon as she is live.
+  const waiting = useRef<string | null>(null);
+  const { phase, context, say } = voice;
+  useEffect(() => {
+    if (phase !== 'live' || !waiting.current) return;
+    context(waiting.current);
+    waiting.current = null;
+    say(S.askRoxiOpener);
+  }, [phase, context, say]);
 
   const fetchListing = useCallback(async () => {
     setLoad({ state: 'loading' });
@@ -86,6 +98,15 @@ export function ListingView({ id, onBack }: Props) {
             <Text style={styles.sellerName}>{listing.seller.displayName}</Text>
             {listing.seller.phoneVerified ? <Text style={styles.meta}>{S.shopVerifiedPhone}</Text> : null}
           </View>
+          {listing.own ? null : (
+            <Pressable accessibilityRole="button" style={[styles.secondary, styles.ask]} onPress={() => {
+              waiting.current = listingBrief(listing);
+              if (phase === 'live') { context(waiting.current); waiting.current = null; say(S.askRoxiOpener); }
+              else void voice.start();
+            }}>
+              <Text style={styles.secondaryText}>{S.askRoxi}</Text>
+            </Pressable>
+          )}
         </View>
       </ScrollView>
       <View style={styles.actions}>
@@ -138,4 +159,5 @@ const styles = StyleSheet.create({
   primaryText: { color: color.void, fontSize: type.pill, fontWeight: '600' },
   secondary: { borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingVertical: space[3], paddingHorizontal: space[4] },
   secondaryText: { color: color.text, fontSize: type.pill },
+  ask: { marginTop: space[4], alignItems: 'center' },
 });

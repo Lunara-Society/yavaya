@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRoxi } from '../../../mobile/src/roxi/voice-context';
+import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { color, radius, space, type } from '../design/tokens';
 import { S } from '../strings';
@@ -79,6 +80,7 @@ export function Shop() {
             <Pressable accessibilityRole="button" onPress={onClose} style={styles.sessionControl}>
               <Text style={styles.closeText}>{S.roxiName}</Text>
             </Pressable>
+            <RoxiPhotoButton style={styles.sessionControl} textStyle={styles.sellText} />
             <Pressable accessibilityRole="button" style={styles.sessionControl} onPress={() => voice.setMuted(!voice.muted)}>
               <Text numberOfLines={1} adjustsFontSizeToFit style={styles.sellText}>{voice.muted ? S.unmute : S.mute}</Text>
             </Pressable>

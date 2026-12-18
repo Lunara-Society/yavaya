@@ -20,6 +20,18 @@ export const S = {
   /** The bar on every district: it opens the district's full page (pages.ts). */
   openDistrict: 'Abrir distrito',
   openNamed: (name: string): string => 'Abrir ' + name,
+  /** "Roxi ve": showing Roxi a photo during a call. The caption is the website's (roxi.ui.photo_text). */
+  roxiPhoto: 'Foto',
+  roxiPhotoLabel: 'Mostrarle una foto a Roxi',
+  roxiFromGallery: 'Elegir de la galería',
+  roxiPhotoCaption: 'Te mando esta foto.',
+  roxiPhotoSending: 'Enviando…',
+  roxiPhotoFailed: 'No pude enviar la foto. Inténtalo otra vez.',
+  /** Roxi also answers on Yavaya's WhatsApp, without the app or an account (platform docs/CONFIGURATION.md). */
+  roxiWhatsApp: 'Escribir a Roxi por WhatsApp',
+  /** Asking Roxi about one listing (src/shop/brief.ts). */
+  askRoxi: 'Preguntar a Roxi',
+  askRoxiOpener: 'Tengo una pregunta sobre este anuncio.',
   marketStart: 'Ver video',
   marketPause: 'Pausar',
   marketResume: 'Continuar',
