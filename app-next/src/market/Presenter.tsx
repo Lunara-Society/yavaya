@@ -7,7 +7,7 @@ import { colors } from './Light';
 import type { ReactNode } from 'react';
 import { S } from '../strings';
 import {
-  after, anchor, arrivalMs, attention, resting, catchFrame, fps, retarget, takes, withinTake,
+  after, anchor, arrivalMs, attention, resting, seekTime, catchFrame, fps, retarget, takes, withinTake,
   type createDirector, type Pose, type Selection, type Take,
 } from './gesture';
 import { Light, Miniature, PalmLight, type Flight } from './Light';
@@ -98,7 +98,7 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
     seeking.current = true;
     pending.current = name === 'receive' || name === 'exchange' || name === 'catchUp';
     if (name !== 'hold') setFlight(null);
-    player.currentTime = start / fps;
+    player.currentTime = seekTime(start);
     player.play();
   }, [direct, player]);
 
@@ -172,7 +172,7 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
       if (!started.current) return;
       if (sampled !== lastFrame.current) { sampled = lastFrame.current; retries = 0; return; }
       if (++retries > 1) { setFailed(true); return; }
-      player.currentTime = lastFrame.current / fps;
+      player.currentTime = seekTime(lastFrame.current);
       player.play();
     }, 1300);
     return () => clearInterval(timer);

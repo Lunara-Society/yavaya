@@ -91,3 +91,9 @@ export function resting(pose: Pose) {
 export function attention(pose: Pose, talking: boolean, acknowledge: boolean): Pose {
   return talking && pose === 'ready' ? (acknowledge ? 'ack' : 'listen') : pose;
 }
+
+/** Seek inside the requested frame. Android truncates to milliseconds and can otherwise
+ * land just before a sync sample, forcing the previous section to decode first. */
+export function seekTime(frame: number) {
+  return frame === 0 ? 0 : (frame + .18) / fps;
+}

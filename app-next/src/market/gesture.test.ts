@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  after, anchor, arrivalMs, catchFrame, createDirector, families, fps, retarget, takes, withinTake,
+  after, anchor, arrivalMs, catchFrame, createDirector, families, fps, retarget, seekTime, takes, withinTake,
   type Pose, type Selection,
 } from './gesture.ts';
 
@@ -99,5 +99,13 @@ test('all tap combinations end in the last selected state', () => {
     for (const id of [a,b,c]) pose = retarget(pose, id);
     pose = after(after(pose, c), c);
     assert.equal(pose, c === null ? 'ready' : 'hold');
+  }
+});
+
+test('millisecond precision cannot push a seek into the previous take', () => {
+  for (let f=0; f<track.length; ++f) {
+    const at = Math.floor(1000 * seekTime(f)) / 1000;
+    assert(at >= f / fps);
+    assert.equal(Math.round(at * fps), f);
   }
 });
