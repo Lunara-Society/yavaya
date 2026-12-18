@@ -65,7 +65,9 @@ function Facet({index,box,frame}: {index:number; box:Box; frame:Frame}) {
     const u = interpolate(frame.value,[47+index*2,87+index*2],[0,1],'clamp');
     const left = index % 2 === 0, upper = index % 4 < 2;
     const span = 5+index*2;
-    const x = left ? box.left : edge(frame.value,box) - span;
+    const right = edge(frame.value,box);
+    const trailing = Math.max(box.left,right-box.width*interpolate(frame.value,[41,52,73,92,110],[0,.045,.57,.94,1],'clamp'));
+    const x = left ? trailing : right - span;
     const y = upper ? box.top : box.top+box.height-1;
     return {left:x,top:y,width:span,opacity:.8*Math.sin(Math.PI*u),
       transform:[{translateX:(left ? 13 : -10)*(1-u)},{translateY:(upper ? 1 : -1)*(39+index*3)*(1-u)},

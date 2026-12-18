@@ -93,3 +93,10 @@ export function cues(source: string) {
     return text && from >= 0 && to > from ? [{from,to,text}] : [];
   });
 }
+
+/** Pin the trailing edge to the safe inset once it gets there. The leading edge stays on the index. */
+export function aperture(inset:number, index:number, extent:number, progress:number) {
+  'worklet';
+  const width = Math.max(.8, Math.min(extent * progress, index - inset));
+  return {left:Math.max(inset,index-width), width};
+}

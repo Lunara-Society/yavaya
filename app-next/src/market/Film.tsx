@@ -17,10 +17,26 @@ type Props = {
   step:(delta:number)=>void; count:number; index:number; offline:boolean; retry:()=>void;
 };
 
+function Mark({icon}:{icon:string}) {
+  if (icon === 'expand') return <View style={{width:14,height:14}}>
+    {[0,1,2,3].map(i=><View key={i} style={{position:'absolute',left:(i%2)*8,top:i>1 ? 8 : 0,
+      width:6,height:6,borderColor:'#FFF7E6',borderTopWidth:i<2 ? 1.5 : 0,borderBottomWidth:i>1 ? 1.5 : 0,
+      borderLeftWidth:i%2===0 ? 1.5 : 0,borderRightWidth:i%2===1 ? 1.5 : 0}} />)}
+  </View>;
+  if (icon === 'audio' || icon === 'mute') return <View style={{width:18,height:18,justifyContent:'center'}}>
+    <View style={{backgroundColor:'#FFF7E6',width:5,height:6,borderRadius:1}} />
+    <View style={{position:'absolute',left:2,borderRightWidth:7,borderRightColor:'#FFF7E6',borderTopWidth:6,
+      borderBottomWidth:6,borderTopColor:'transparent',borderBottomColor:'transparent'}} />
+    {icon === 'mute' ? <Text maxFontSizeMultiplier={1} style={{position:'absolute',right:0,color:'#FFF7E6',fontSize:12}}>×</Text> :
+      <View style={{position:'absolute',left:8,width:8,height:12,borderRadius:6,borderRightWidth:1.5,borderColor:'#FFF7E6'}}/>}
+  </View>;
+  return <Text maxFontSizeMultiplier={1.15} style={s.glyph}>{icon}</Text>;
+}
+
 function Control({name,icon,press,on}: {name:string; icon:string; press:()=>void; on?:boolean}) {
   return <Pressable accessibilityRole="button" accessibilityLabel={name} onPress={press}
     style={({pressed})=>[s.hit,pressed && s.down]}>
-    <View style={[s.dot,on && s.chosen]}><Text maxFontSizeMultiplier={1.15} style={s.glyph}>{icon}</Text></View>
+    <View style={[s.dot,on && s.chosen]}><Mark icon={icon} /></View>
   </Pressable>;
 }
 
@@ -45,6 +61,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
   const [error,setError] = useState(false);
   const [actionError,setActionError] = useState(false);
   const [painted,paint] = useState(false);
+  const [buffering,buffer] = useState(false);
   const [show,controls] = useState(true);
   const [screenReader,assist] = useState(false);
   const [cc,caption] = useState(false);
@@ -77,7 +94,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
     else failed();
   },[failed,src]);
   const reveal = useCallback(()=>{ controls(true); touch(n=>n+1); },[]);
-  useEventListener(player,'statusChange',({status}) => { if (status === 'error') problem(); });
+  useEventListener(player,'statusChange',({status}) => { buffer(status === 'loading'); if (status === 'error') problem(); });
   useEventListener(player,'timeUpdate',({currentTime})=>{
     const state = watched.current;
     if (live) state.seconds += Math.min(.65,Math.max(0,currentTime-state.last));
@@ -86,7 +103,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
     if (cc) subtitle(lines.find(c=>c.from<=currentTime && currentTime<c.to)?.text ?? '');
   });
   useEventListener(player,'playToEnd',()=>{
-    if (!active || ended) return;
+    if (!active || ended || broken.current) return;
     if (count > 1 && !reduced && !screenReader && index+1 < count) step(1);
     else {end(true);reveal();flush();}
   });
@@ -103,10 +120,10 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
     if (!active) {listen(false);flush();}
   },[active,flush]);
   useEffect(()=>{
-    if (!motion || painted) return;
+    if (!motion || (painted && !buffering)) return;
     const timer = setTimeout(problem,7600);
     return ()=>clearTimeout(timer);
-  },[motion,painted,problem]);
+  },[motion,painted,buffering,problem]);
   useEffect(()=>{
     playing(live);
     return ()=>playing(false);
@@ -124,11 +141,11 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
     return ()=>sub.remove();
   },[]);
   useEffect(()=>{
-    if (!live || reduced || screenReader || actionError) { controls(true);return; }
+    if (!live || reduced || screenReader || actionError || buffering) { controls(true);return; }
     if (!show) return;
     const timer = setTimeout(()=>controls(false),full ? 3400 : 2800);
     return ()=>clearTimeout(timer);
-  },[tick,full,live,show,reduced,screenReader,actionError]);
+  },[tick,full,live,show,reduced,screenReader,actionError,buffering]);
   useEffect(()=>{
     const anim = Animated.timing(buttons,{toValue:show ? 1 : 0,duration:reduced ? 0 : 180,useNativeDriver:true});
     anim.start();
@@ -144,7 +161,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
   },[cc,full,lines.length,clip,token]);
 
   const swipe = useMemo(()=>PanResponder.create({
-    onMoveShouldSetPanResponder:(_,g)=>count>1 && Math.abs(g.dy)>10 && Math.abs(g.dy)>Math.abs(g.dx)*1.4,
+    onMoveShouldSetPanResponderCapture:(_,g)=>count>1 && Math.abs(g.dy)>10 && Math.abs(g.dy)>Math.abs(g.dx)*1.4,
     onPanResponderRelease:(_,g)=>{ if (Math.abs(g.dy)>31) step(g.dy<0 ? 1 : -1); },
   }),[count,step]);
   const toggle = ()=>{
@@ -187,17 +204,17 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
         <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain"
           onFirstFrameRender={()=>paint(true)} style={StyleSheet.absoluteFill} />
       </Animated.View>
-      {!painted && motion && <ActivityIndicator style={StyleSheet.absoluteFill} color="#FFDC99" />}
+      {(!painted || buffering) && motion && <ActivityIndicator style={StyleSheet.absoluteFill} color="#FFDC99" />}
       <Pressable accessibilityRole="button" accessibilityLabel={full ? S.miradorToggle : S.miradorExpand}
-        onPress={()=>full ? show ? controls(false) : reveal() : size()} style={StyleSheet.absoluteFill} />
+        onPress={()=>full ? show ? controls(false) : reveal() : size()} onLongPress={full ? undefined : reveal} style={StyleSheet.absoluteFill} />
       {full && cc && !!line && <Text style={[s.sub,{bottom:show ? 184 : 110}]}>{line}</Text>}
       {clip.ai && <Text style={[s.ai,{bottom:full ? 152 : 5}]}>{S.miradorAI}</Text>}
       <Animated.View pointerEvents={show ? 'box-none' : 'none'} importantForAccessibility={show ? 'auto':'no-hide-descendants'}
         style={[s.toolbar,{opacity:buttons}]}>
-        <Control name={soundOn ? S.soundOff : S.soundOn} icon={soundOn ? '♫' : '♩̸'} press={volume} on={soundOn} />
+        <Control name={soundOn ? S.soundOff : S.soundOn} icon={soundOn ? 'audio' : 'mute'} press={volume} on={soundOn} />
         {!error && <Control name={transport} icon={ended ? '↻' : paused ? '▷' : 'Ⅱ'} press={toggle} />}
         {full && clip.captions && <Control name={S.miradorCC} icon="CC" press={()=>{reveal();caption(!cc);}} on={cc} />}
-        <Control name={full ? S.miradorShrink : S.miradorExpand} icon={full ? '×' : '⛶'} press={size} />
+        <Control name={full ? S.miradorShrink : S.miradorExpand} icon={full ? '×' : 'expand'} press={size} />
       </Animated.View>
       {full && show && count > 1 && <View style={s.arrows}>
         <Control name={S.miradorPrev} icon="‹" press={()=>step(-1)} />

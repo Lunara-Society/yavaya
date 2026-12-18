@@ -4,7 +4,7 @@ import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import A, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { SERVER_URL } from '../../../mobile/src/core/env';
-import { glassBox, type StageBox } from './glass';
+import { aperture, glassBox, type StageBox } from './glass';
 import { ContactLight, edge, Hand, useOpening } from './GlassEntrance';
 import { useReel } from './useReel';
 import { Film } from './Film';
@@ -95,8 +95,8 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
     const side = 1-z;
     const u = reduced ? 1 : interpolate(f,[41,52,73,92,110],[0,.045,.57,.94,1],'clamp');
     const v = reduced ? 1 : interpolate(f,[41,58,86,107],[0,.88,.976,1],'clamp');
-    const width = Math.max(.8,extent.value*u);
-    const x = reduced || f >= 129 ? box.left : edge(f,box)-width;
+    const {left:x,width} = reduced || f >= 129 ? {left:box.left,width:extent.value} :
+      aperture(box.left,edge(f,box),extent.value,u);
     const y = upper.value*v + (1-v)*box.tip;
     return {
       opacity:reduced ? interpolate(f,[0,138],[0,1],'clamp') : interpolate(f,[41,47,65],[0,.68,1],'clamp'),

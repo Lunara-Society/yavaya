@@ -345,3 +345,18 @@ test('the separate Mirador performance includes picture, sound and a matching li
   assert.equal(mask.readUInt32BE(16),360);
   assert.equal(mask.readUInt32BE(20),640);
 });
+
+import { aperture } from './glass.ts';
+test('the glass never leaves the stage while the finger pulls the contact edge inward',()=>{
+  for (const width of [290,320,360,384,412,480,640]) {
+    const box = glassBox({width,height:width*1.37,y:50},9/16,false);
+    for (let i=0;i<=100;i++) {
+      const fraction = i/100;
+      const index = box.body.left + box.body.plate * (149.75-109.29*fraction)/720;
+      const active = aperture(box.left,index,box.width,fraction);
+      assert(active.left>=box.left);
+      assert(active.width>0);
+      assert(Math.abs(active.left+active.width-index)<.0001);
+    }
+  }
+});
