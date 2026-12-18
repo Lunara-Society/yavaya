@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { color } from '../design/tokens';
 import { S } from '../strings';
@@ -12,7 +12,7 @@ type Props = { selected: number | null; live: boolean; choose: (id: number) => v
 export function DistrictRail({ selected, live, choose }: Props) {
   const [width, setWidth] = useState(0);
   const item = width / slots;
-  const list = useRef<ScrollView>(null);
+  const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const initial = useRef(revealDistrict(slots, selected));
   const start = useRef<number>(initial.current);
   const offset = useMemo(() => ({x: initial.current * item, y: 0}), [item]);
