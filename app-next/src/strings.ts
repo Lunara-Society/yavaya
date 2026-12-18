@@ -1,5 +1,11 @@
 /** Every word the new app shows or says, in one place (platform/CLAUDE.md: no hard-coded user-facing strings). */
 export const S = {
+  skip: 'Saltar intro',
+  welcome: 'Ver la entrada de Roxi',
+  showDistrict: (name: string) => 'Ver ' + name,
+  inspect: 'Desliza para girar',
+  muted: 'Micrófono silenciado',
+  endCall: 'Finalizar',
   districts: 'Distritos',
   districtNames: ["Mercadito","Santuario","Movilidad","Servicios","Trabajo","YavayaGo","Comunidad","Animales","Espacio Violeta","Hogar","Salud y Bienestar","Aprender","Negocios","Campo","Barrio","Diáspora"],
   sample: 'Vista previa',
@@ -30,7 +36,7 @@ export const S = {
   unmute: 'Activar micrófono',
   listening: 'Roxi te escucha',
   connecting: 'Conectando con Roxi…',
-  noMic: 'Roxi necesita el micrófono. Puedes permitirlo en Ajustes del teléfono → Apps → Yavaya Nueva → Permisos.',
+  noMic: 'Roxi necesita el micrófono. Puedes permitirlo en Ajustes del teléfono → Apps → Yavaya Mercadito → Permisos.',
   offline: 'Sin conexión. Prueba de nuevo en un momento.',
   unavailable: 'Roxi no está disponible en este momento.',
   cutOff: 'Se cortó la conversación. Puedes volver a llamarla.',

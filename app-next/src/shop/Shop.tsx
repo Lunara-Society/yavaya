@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRoxi } from '../../../mobile/src/roxi/voice-context';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { color, radius, space, type } from '../design/tokens';
 import { S } from '../strings';
@@ -27,6 +28,7 @@ const LOAD_AHEAD = 0.6;
  */
 export function Shop() {
   const insets = useSafeAreaInsets();
+  const voice = useRoxi();
   const [items, setItems] = useState<ShopItem[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -70,8 +72,21 @@ export function Shop() {
   const more = () => { if (hasMore && !loading && !failed) void load(page + 1, query.trim()); };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={screen?.kind === 'shop' ? onClose : backToShop} statusBarTranslucent>
+    <Modal visible={visible} animationType="fade" onRequestClose={screen?.kind === 'shop' ? onClose : backToShop} statusBarTranslucent>
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+        {voice.phase === 'live' && (
+          <View style={styles.session}>
+            <Pressable accessibilityRole="button" onPress={onClose} style={styles.sessionControl}>
+              <Text style={styles.closeText}>{S.roxiName}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" style={styles.sessionControl} onPress={() => voice.setMuted(!voice.muted)}>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={styles.sellText}>{voice.muted ? S.unmute : S.mute}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" style={styles.sessionControl} onPress={voice.end}>
+              <Text style={styles.sellText}>{S.endCall}</Text>
+            </Pressable>
+          </View>
+        )}
         {doing ? <Text style={styles.doing} accessibilityLiveRegion="polite">{doing}</Text> : null}
         {screen?.kind === 'sell' ? <Sell fields={screen.fields} onClose={backToShop} /> : null}
         {open ? <ListingView id={open} onBack={backToShop} /> : null}
@@ -139,6 +154,9 @@ function Footer({ loading, failed, retry }: { loading: boolean; failed: boolean;
 }
 
 const styles = StyleSheet.create({
+  session: {flexDirection:'row', alignItems:'center', justifyContent:'space-between', paddingHorizontal:14,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor:color.metalSoft},
+  sessionControl: { minHeight:46, flexShrink:1, justifyContent:'center', paddingHorizontal:6 },
   root: { flex: 1, backgroundColor: color.void },
   header: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[5], paddingVertical: space[3] },
   title: { flex: 1, color: color.metal, fontSize: type.button, fontWeight: '600' },

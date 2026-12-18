@@ -2,14 +2,17 @@ import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
-import { CLIP_ASPECT } from '../design/tokens';
+import { framing, scaleOf, signature } from './continuity';
+import { colors } from './Light';
+import type { ReactNode } from 'react';
 import { S } from '../strings';
 import {
-  after, anchor, arrivalMs, catchFrame, fps, retarget, takes, withinTake,
+  after, anchor, arrivalMs, attention, resting, catchFrame, fps, retarget, takes, withinTake,
   type createDirector, type Pose, type Selection, type Take,
 } from './gesture';
 import { Light, Miniature, PalmLight, type Flight } from './Light';
 
+const RIM = require('../../assets/districts/nexus/refraction.png');
 const STRIP = require('../../assets/districts/nexus/presentation.mp4');
 const READY = require('../../assets/districts/nexus/ready.jpg');
 const HELD = require('../../assets/districts/nexus/hold.jpg');
@@ -23,10 +26,16 @@ type Props = {
   reduced: boolean;
   direct: ReturnType<typeof createDirector>;
   onObject: () => void;
+  portrait?: ReactNode;
+  expanded: boolean;
+  talking: boolean;
+  response: number;
+  onExpanded: () => void;
+  onReady: (value: boolean) => void;
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ selected, active, sound, reduced, direct, onObject }: Props) {
+export function Presenter({ selected, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, onReady, portrait }: Props) {
   const player = useVideoPlayer(STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -51,19 +60,36 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject }
   const xOffset = useRef(new Animated.Value(0)).current;
   const still = reduced || failed;
   const moving = active && !still;
-  const plate = Math.min(bounds.width, bounds.height * CLIP_ASPECT);
-  const height = plate / CLIP_ASPECT;
-  const size = plate * .277;
-  const left = (bounds.width - plate) / 2;
-  const top = (bounds.height - height) / 2;
-
+  const welcoming = !!portrait;
+  useEffect(() => {
+    if (!welcoming) return;
+    started.current = false;
+    pending.current = false;
+    setFlight(null);
+    player.currentTime = 0;
+  }, [player, welcoming]);
+  const {plate, height, left, top} = framing(bounds.width, bounds.height);
+  const size = plate * scaleOf(selected ?? 0);
+  const expand = useRef(new Animated.Value(0)).current;
+  const engaged = useRef(talking);
+  const answer = useRef(response);
+  const pendingNod = useRef(false);
+  useEffect(() => {
+    engaged.current = talking;
+    if (!talking) pendingNod.current = false;
+    else if (answer.current !== response) pendingNod.current = true;
+    answer.current = response;
+  }, [talking, response]);
   const launch = useCallback((id: number, frame: number) => {
     const ms = arrivalMs(take.current, frame);
     const end = Math.min(take.current.end - 1, frame + Math.round(ms * fps / 1000));
+    setTraveling(true);
     setFlight({ id, ms, seq: ++seq.current, point: anchor(track, end) });
   }, []);
 
   const playSection = useCallback((name: Pose) => {
+    name = attention(name, engaged.current, pendingNod.current);
+    if (name === 'ack') pendingNod.current = false;
     const section = direct(name, target.current);
     const start = name === 'catchUp' ? catchFrame(lastFrame.current) : section.start;
     take.current = section;
@@ -104,7 +130,7 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject }
       pending.current = false;
       if (target.current !== null) launch(target.current, frame);
     }
-    if (pose.current !== 'ready') {
+    if (!resting(pose.current)) {
       const p = anchor(track, frame);
       xOffset.setValue((p.x - palm.x) * plate);
       yOffset.setValue((p.y - palm.y) * height);
@@ -112,9 +138,9 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject }
     if (frame >= section.end - 2) playSection(after(pose.current, target.current));
   });
   useEventListener(player, 'playToEnd', () => {
-    if (moving && started.current && pose.current === 'catchUp') {
+    if (moving && started.current && !seeking.current) {
       if (pending.current && target.current !== null) launch(target.current, lastFrame.current);
-      playSection(after('catchUp', target.current));
+      playSection(after(pose.current, target.current));
     }
   });
 
@@ -136,6 +162,21 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject }
     else begin();
   }, [player, begin, moving, sound, still, xOffset, yOffset]);
 
+  // Android can grant audio focus to the call and pause a muted texture. A stalled
+  // seek gets one retry. On persistent decoder failure, use the matching still.
+  useEffect(() => {
+    if (!moving) return;
+    let sampled = -1;
+    let retries = 0;
+    const timer = setInterval(() => {
+      if (!started.current) return;
+      if (sampled !== lastFrame.current) { sampled = lastFrame.current; retries = 0; return; }
+      if (++retries > 1) { setFailed(true); return; }
+      player.currentTime = lastFrame.current / fps;
+      player.play();
+    }, 1300);
+    return () => clearInterval(timer);
+  }, [moving, player]);
   useEffect(() => {
     if (!moving || firstFrame) return;
     const timeout = setTimeout(() => setFailed(true), 4500);
@@ -147,9 +188,10 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject }
     target.current = selected;
     const next = retarget(pose.current, selected, lastFrame.current);
     if (pose.current !== next) playSection(next);
+    else if (selected === null && talking && pose.current === 'ready') playSection('listen');
     else if (selected !== null && !pending.current) launch(selected, lastFrame.current);
     else setFlight(null);
-  }, [selected, moving, playSection, launch]);
+  }, [selected, moving, playSection, launch, talking]);
 
   useEffect(() => {
     reveal.setValue(0);
@@ -159,7 +201,7 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject }
     }
     setTraveling(true);
     const animation = Animated.timing(reveal, {
-      delay: Math.round(flight.ms * .73), duration: Math.round(flight.ms * .27) + 126,
+      delay: Math.round(flight.ms * .73), duration: Math.round(flight.ms * .27) + signature(flight.id).settle,
       toValue: 1, useNativeDriver: true, easing: Easing.out(Easing.cubic),
     });
     animation.start(({finished}) => {
@@ -169,29 +211,54 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject }
   }, [flight, reveal, selected, still]);
 
   const visible = still ? selected : flight?.id === selected ? selected : null;
+  // Keep the mounted decoder and its wrist offsets while the object comes forward.
+  const ready = visible !== null && (still || !traveling);
+  useEffect(() => { onReady(ready); }, [ready, onReady]);
+  useEffect(() => {
+    const zoom = expanded && ready;
+    const animation = Animated.timing(expand, {
+      toValue: zoom ? 1 : 0, duration: reduced ? 0 : zoom ? 365 : 255,
+      easing: Easing.inOut(Easing.cubic), useNativeDriver: true,
+    });
+    animation.start(({finished}) => { if (finished && zoom) onExpanded(); });
+    return () => animation.stop();
+  }, [expanded, ready, expand, reduced, onExpanded]);
+  const to = (a: number,b: number) => expand.interpolate({inputRange:[0,1],outputRange:[a,b]});
+  const zoomFactor = size ? Math.min(bounds.width * .75, bounds.height * .74, 309) / size : 1;
+  const rot = signature(selected ?? 0).turn;
+  const fade = still ? 1 : reveal;
+
   return (
     <View style={styles.container} onLayout={e => {
       const { width, height: h } = e.nativeEvent.layout;
       setBounds({ width, height: h });
     }}>
-      <View pointerEvents="none" style={{ position: 'absolute', left, top, width: plate, height }}>
+      <Animated.View pointerEvents="none" style={{ position: 'absolute', left, top, width: plate, height, opacity: to(1, .09) }}>
         <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain"
           onFirstFrameRender={() => setFirstFrame(true)} style={StyleSheet.absoluteFill} />
         {(!firstFrame || still) && <Image source={still && selected !== null ? HELD : READY}
           resizeMode="contain" fadeDuration={0} style={styles.fill} />}
-      </View>
+        {visible !== null && <Animated.Image source={RIM} fadeDuration={0} resizeMode="stretch"
+          style={{position:'absolute',width:plate,height,tintColor:colors[visible],
+            opacity: still ? .74 : reveal.interpolate({inputRange:[0,.58,1],outputRange:[0,1,.74]})}} />}
+        {portrait}
+      </Animated.View>
       {visible !== null && plate > 0 ? (
         <Animated.View style={{
           position: 'absolute', left: left + plate * palm.x - size / 2, top: top + height * palm.y - size / 2,
-          width: size, height: size, opacity: still ? 1 : reveal, transform: [
-            { translateX: xOffset }, { translateY: yOffset },
-            { scale: still ? 1 : reveal.interpolate({inputRange: [0, .8, 1], outputRange: [.32, 1.035, 1]}) },
+          width: size, height: size, opacity: fade, transform: [
+            { translateX: Animated.add(Animated.multiply(xOffset,to(1,0)),to(0,plate*(.5-palm.x))) },
+            { translateY: Animated.add(Animated.multiply(yOffset,to(1,0)),to(0,height*(.5-palm.y))) },
+
+            { rotate: still ? '0deg' : reveal.interpolate({inputRange:[0,.76,1],outputRange:[rot+'deg',(-rot*.12)+'deg','0deg']}) },
+            { scale: Animated.multiply(to(1,zoomFactor), still ? 1 :
+              reveal.interpolate({inputRange: [0, .8, 1], outputRange: [.32, 1.035, 1]})) },
           ],
         }}>
           <PalmLight id={visible} size={size} />
-          <Pressable accessibilityRole="button" accessibilityLabel={visible === 0 ? S.cinema : S.dismissDistrict}
+          <Pressable accessibilityRole="button" accessibilityLabel={expanded ? S.backToDistricts : S.showDistrict(S.districtNames[visible])}
             onPress={onObject} hitSlop={10}>
-            <Miniature key={visible} size={size} id={visible} live={moving} />
+            <Miniature key={visible} size={size} id={visible} live={moving} interactive={expanded} />
           </Pressable>
         </Animated.View>
       ) : null}

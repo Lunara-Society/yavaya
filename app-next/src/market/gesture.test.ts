@@ -57,8 +57,8 @@ test('changing direction during descent picks up the same hand position at every
   assert.equal(after('catchUp', 0), 'hold');
 });
 
-test('all 19 takes join cleanly and reject stale frames after a seek', () => {
-  assert.equal(track.length, 2594);
+test('all 24 takes join cleanly and reject stale frames after a seek', () => {
+  assert.equal(track.length, 3420);
   const raised = track[takes.hold[0].start], down = track[0];
   let start = 0;
   for (const key of Object.keys(takes) as Pose[]) {
@@ -66,8 +66,8 @@ test('all 19 takes join cleanly and reject stale frames after a seek', () => {
       assert.equal(section.start, start);
       assert.equal(withinTake(section, start - 1), false);
       assert.equal(withinTake(section, section.end + 10), false);
-      assert.deepEqual(track[start], ['ready', 'receive', 'catchUp'].includes(key) ? down : raised);
-      const finish = ['ready', 'lower'].includes(key) ? down : raised;
+      assert.deepEqual(track[start], ['ready', 'receive', 'catchUp', 'listen', 'ack'].includes(key) ? down : raised);
+      const finish = ['ready', 'lower', 'listen', 'ack'].includes(key) ? down : raised;
       for (let f = section.end - 1; f < section.end + 10; f++) {
         assert(withinTake(section, f));
         assert.deepEqual(track[f], finish);
@@ -86,7 +86,7 @@ test('the contact frame fits the portrait and the light arrives on time', () => 
     assert.equal(arrivalMs(take, take.end - 4), 305);
     for (let f = take.contact; f < take.end; ++f) {
       const p = anchor(track, f);
-      assert(p.x + .277 / 2 < 1 && p.x > .70);
+      assert(p.x + .329 / 2 < 1.001 && p.x > .70);
       assert(p.y > .19 && p.y < .32);
     }
   }

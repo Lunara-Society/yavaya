@@ -27,27 +27,28 @@ Before you start: fetch, and build on top of the latest `preview/mercadito-v2`. 
   or Android hands its sign-in back to the other app.
 
 
-## District selection • Android preview
+## District stage and Android preview
 
-The welcome, daily voice greeting, Google sign-in and voice calls still use the original modules.
-An uninterrupted welcome now hands off to the district presenter at the end of arrival.
-The Mercadito shortcut skips the welcome. Calls retain their own departure.
+The first opening uses the 22.87 s Guardian film. The daily greeting is still controlled by
+roxi/greeting.ts. Later opens take the short path. Replay the Guardian from Distritos.
+A single portrait rectangle holds the entrance, presentation, listening and fallback stills.
+No microphone event remounts the character. The older RoxiVideo and presence modules
+are retained for reference but no longer drive this screen.
 
-- Tap a miniature, or choose from Distritos. The other 15 selections are visual previews.
-- Tap the bag, Mercadito again or Ver la película for the original film. The dots reveal playback options.
-- Ver productos and tapping the cinema open the existing marketplace. Back returns to the selector.
-- The speaker setting affects the presentation and film. It does not mute calls or the welcome.
+- Select a district to bring it to the palm. Tap again to enlarge, or use its action.
+- Mercadito opens its movie from the bag and its live shop from Ver productos.
+- The other 15 areas are interactive visual previews. Drag the enlarged miniature horizontally.
+- Starting voice releases the hand. Closing, refusing permission or timing out restores the selection.
+- Sign-in, tools, API routes and usage reporting remain shared. Voice.tsx guards a cancelled start.
+- The speaker controls the intro effects, the presentation and the film. A call has its own mic control.
 
-The presenter uses one 720 × 1280 video at 60 fps. Its 2,594 frames are a library of 19
-short takes. Do not play the strip straight through. Each gesture.ts entry specifies the
-first frame, exclusive end and contact frame. The ten frames after each take provide
-a seek guard. palm.json follows the centre of the object in 1080 × 1920 camera space.
-Replace those assets together if changing the rig or the camera.
+The 720 × 1280 60 fps performance contains 3420 frames. It is a collection of 24 takes,
+not a film. The first 19 takes cover reach, exchange, hold, release, recovery and idle.
+Three listening takes and two acknowledgement takes use the same neutral pose. Playback
+chooses the next take at a seam. A new transcript line requests an acknowledgement.
+The two posters, palm.json (1080 × 1920 coordinates), refraction.png (light response
+for the raised pose), gesture.ts and presentation.mp4 belong together. Preserve the
+ten guard frames after every take. The Guardian finishes in the same camera and pose.
 
-Mercadito, Santuario and Movilidad each have two reaches and two exchanges. The other
-districts share one of those families. The director remembers the last choice for each
-district while this stage is mounted. The 16 individual transparent 4 × 4 sprite sheets
-are pre-rendered. Navigation into products remains exclusive to Mercadito.
-The shop, app background, district picker and motion setting pause the presenter.
-Check on ARM64 with Android Back, rapid taps during a reach and during release,
-returning from the shop and film, reduced motion, a voice call and Google sign-in.
+Test on Android with first launch, repeat launch, reduced motion, Android Back, fast changes
+during release, voice allow/deny/cancel/offline, returning from the shop and Google sign-in.

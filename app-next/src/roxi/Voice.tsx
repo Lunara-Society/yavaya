@@ -88,6 +88,10 @@ function Voice({ children }: { children: ReactNode }) {
   const level = useSharedValue(0);
   const conversationId = useRef<string | null>(null);
   const nextId = useRef(1);
+  // Cancelled permission/network requests must never reopen the microphone.
+  const generation = useRef(0);
+  const accepting = useRef(false);
+  const [connecting, setConnecting] = useState(false);
   const lastPath = useRef('/');
 
   const add = useCallback((who: RoxiLine['who'], text: string) => {
@@ -102,13 +106,18 @@ function Voice({ children }: { children: ReactNode }) {
     if (id) await apiRequest('/api/roxi/usage', { method: 'POST', body: { conversationId: id } });
   }, []);
 
+  const disconnect = useRef<() => void>(() => undefined);
   const conversation = useConversation({
     micMuted: muted,
     onConnect: ({ conversationId: id }: { conversationId: string }) => {
+      if (!accepting.current) { disconnect.current(); return; }
       if (!conversationId.current) conversationId.current = id;
+      setConnecting(false);
       setPhase('live');
     },
     onDisconnect: () => {
+      accepting.current = false;
+      setConnecting(false);
       setPhase('idle');
       state.value = withTiming(RESTING, { duration: SETTLE_MS });
       void report();
@@ -116,6 +125,8 @@ function Voice({ children }: { children: ReactNode }) {
     onError: (message: string) => setNote(message ? S.cutOff : null),
     onMessage: ({ message, source }: { message: string; source: 'user' | 'ai' }) => add(source === 'user' ? 'you' : 'roxi', message),
   });
+
+  useEffect(() => { disconnect.current = () => { conversation.endSession(); }; }, [conversation]);
 
   useEffect(() => {
     if (phase !== 'live') return undefined;
@@ -150,7 +161,9 @@ function Voice({ children }: { children: ReactNode }) {
   }), [add]);
 
   const stop = useCallback((message: string) => {
+    accepting.current = false;
     setNote(message);
+    setConnecting(false);
     setPhase('idle');
     state.value = RESTING;
   }, [state]);
@@ -168,23 +181,38 @@ function Voice({ children }: { children: ReactNode }) {
       setNote(S.signIn);
       return;
     }
+    if (accepting.current) return;
+    accepting.current = true;
+    const token = ++generation.current;
+    const current = () => accepting.current && generation.current === token;
+    setLines([]);
+    setMuted(false);
     setPhase('starting');
     state.value = THINKING;
-    if (Platform.OS === 'android') {
-      const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
-      if (granted !== PermissionsAndroid.RESULTS.GRANTED) return stop(S.noMic);
-    }
-    const session = await apiRequest('/api/roxi/session');
-    const info = session.body as SessionInfo | null;
-    if (!info?.enabled || !info.member) return stop(session.status === 0 ? S.offline : S.unavailable);
-    const opened = await apiRequest('/api/mobile/v1/roxi/start', { method: 'POST' });
-    const begin = opened.body as StartInfo | null;
-    if (!opened.ok || !begin?.ok) return stop(begin?.message ?? S.unavailable);
-    conversationId.current = begin.conversationId ?? null;
-    const member = info.member;
-    const locale = info.locale === 'en' ? 'en' : 'es';
     try {
-      conversation.startSession({
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO);
+        if (!current()) return;
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) return stop(S.noMic);
+      }
+      setConnecting(true);
+      const session = await apiRequest('/api/roxi/session');
+      if (!current()) return;
+      const info = session.body as SessionInfo | null;
+      if (!info?.enabled || !info.member) return stop(session.status === 0 ? S.offline : S.unavailable);
+      const opened = await apiRequest('/api/mobile/v1/roxi/start', { method: 'POST' });
+      const begin = opened.body as StartInfo | null;
+      if (!current()) {
+        if (begin?.conversationId) void apiRequest('/api/roxi/usage', {
+          method: 'POST', body: { conversationId: begin.conversationId },
+        });
+        return;
+      }
+      if (!opened.ok || !begin?.ok) return stop(begin?.message ?? S.unavailable);
+      conversationId.current = begin.conversationId ?? null;
+      const member = info.member;
+      const locale = info.locale === 'en' ? 'en' : 'es';
+      await Promise.resolve(conversation.startSession({
         ...(begin.conversationToken ? { conversationToken: begin.conversationToken } : { agentId: begin.agentId ?? '' }),
         connectionType: 'webrtc',
         userId: member.yayId,
@@ -201,19 +229,36 @@ function Voice({ children }: { children: ReactNode }) {
           member_preferences: 'The member is using the new Yavaya app on their phone. Pages you open appear in the phone browser.',
         },
         clientTools: narrated(roxiTools(toolContext)),
-      });
+      }));
     } catch {
-      stop(S.failedToOpen);
+      if (current()) { stop(S.failedToOpen); void report(); }
     }
     return undefined;
-  }, [phase, auth.status, conversation, toolContext, state, stop]);
+  }, [phase, auth.status, conversation, toolContext, state, stop, report]);
 
   const end = useCallback(() => {
+    ++generation.current;
+    accepting.current = false;
     conversation.endSession();
+    setConnecting(false);
     setPhase('idle');
     state.value = RESTING;
     void report();
   }, [conversation, report, state]);
+
+  // The timeout starts after the OS prompt, so a member can take their time with permission.
+  useEffect(() => {
+    if (!connecting || phase !== 'starting') return;
+    const token = generation.current;
+    const timer = setTimeout(() => {
+      if (generation.current !== token || !accepting.current) return;
+      ++generation.current;
+      stop(S.failedToOpen);
+      disconnect.current();
+      void report();
+    }, 18000);
+    return () => clearTimeout(timer);
+  }, [connecting, phase, stop, report]);
 
   const say = useCallback((text: string) => {
     if (phase !== 'live' || !text.trim()) return;
