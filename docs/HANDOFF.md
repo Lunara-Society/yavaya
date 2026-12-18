@@ -112,3 +112,15 @@ Then add the update group to ASCENSION.md and commit. Checks first: `npx tsc --n
 
 ## Paused (owner said skip for now)
 - Rebuilding the other 15 worlds in Blender (drafts and kit in mobile/tools/3d/blender/worlds/).
+
+## Five ideas built 18 Dec (after "Create all that")
+
+- Mis anuncios and Trae tus anuncios (app): REAL, in the next APK.
+- Lo nuevo en Yavaya: REAL at https://yavaya.lat/api/roundup (?locale=es|en), real activity only.
+  Posting it weekly to Discord waits for the owner's yes.
+- Libreta del fiado (app): REAL. Ledger entries with a person (`roxi_fiado_people`, sealed).
+- Encuentro seguro (app): REAL, first part. Trusted contact sealed (`roxi_trusted_contacts`); the
+  plan stays on the phone. Not built: named meeting points, both sides confirming, push reminder.
+- Launch kit: docs/LAUNCH-KIT.md, 15 posts for 21 Dec – 16 Jan. Nothing posted; each needs the
+  owner's OK.
+
