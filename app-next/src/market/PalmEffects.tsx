@@ -118,8 +118,19 @@ export const LivingLight = memo(function LivingLight({district, size, angle}: {
   }
   if (district === 'yavayago') return flare(angleAt(.706,.771,.77),angleAt(.466,.4,.374),.585,'#FFCA77',
     curve(time,[0,.14,.21,.25,.35,.49,.68,1],[.39,.51,.97,.68,.82,.38,.63,.39]),.38);
-  if (district === 'santuario') return flare(angleAt(.559,.5,.44),size*.643,.428,'#FFC36E',
-    curve(time,[0,.44,.79,1],[.17,.576,.294,.17]),1.24);
+  if (district === 'santuario') {
+    // Trace the doorway across all sixteen views of the white facade.
+    const entry = angleAt(152/256, .50, 103/256);
+    const warmth = curve(time, [0,.16,.24,.38,.46,.52,.64,.69,.83,1],
+      [.21,.34,.28,.49,.44,.58,.41,.48,.29,.21]);
+    return <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      {flare(entry, size*.685, .205, '#FFCD7B', warmth, 1.45)}
+      {flare(entry, size*.756, .376, '#FFAE56', warmth, .19)}
+      {flare(angleAt(.38,.321,.246),angleAt(.46,.465,.49),.17,'#FFD288',shine)}
+      {flare(angleAt(.757,.679,.614),angleAt(.49,.465,.46),.17,'#FFD288',
+        curve(time, [0,.42,.58,.73,.91,1], [0,0,.15,.65,0,0]))}
+    </View>;
+  }
   if (district === 'hogar') {
     const dusk = curve(time,[0,.38,.59,.91,1],[.07,.72,.83,.09,.07]);
     return <View style={StyleSheet.absoluteFill} pointerEvents="none">

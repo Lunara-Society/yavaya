@@ -32,9 +32,11 @@ export function quietPeriod(notify: (ready: boolean) => void, later?: (cue: Idle
 
 /** A raised palm can go straight into the glance at its next natural cut.
  * Lift an empty hand first. Finish the same lowering motion afterwards. */
-export function nextIdleStep(waiting: boolean, next: string, previous: string) {
+export function nextIdleStep(waiting: boolean, next: string, previous: string, justGlanced = false) {
   if (!waiting) return 'normal';
   if (next === 'ready') return 'lift';
+  // Keep the event queued for the next neutral seam.
+  if (next === 'hold' && justGlanced) return 'normal';
   if (next === 'hold' || (next === 'lower' && previous === 'receive')) return 'glance';
   return 'normal';
 }

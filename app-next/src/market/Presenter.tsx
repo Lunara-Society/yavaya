@@ -10,7 +10,7 @@ import { attentionAtSeam, nextIdleStep, type IdleCue } from './idle';
 import type { ReactNode } from 'react';
 import { S } from '../strings';
 import {
-  after, anchor, arrivalMs, attention, resting, seekTime, catchFrame, fps, retarget, takes, withinTake,
+  after, anchor, arrivalMs, attention, contactPoint, resting, seekTime, catchFrame, fps, retarget, takes, withinTake,
   type createDirector, type Pose, type Selection, type Take,
 } from './gesture';
 import { Light, Miniature, PalmLight, type Flight } from './Light';
@@ -74,7 +74,7 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
   const [showing, setShowing] = useState(false);
   const jewel = useRef(new Animated.Value(0)).current;
   const surprise = idle !== null && moving && showing;
-  const [contact, setContact] = useState(0);
+  const [contact, setContact] = useState<{x: number; y: number; id: number} | null>(null);
   useEffect(() => {
     waiting.current = moving ? idle : null;
     if (!waiting.current) { glancing.current = false; setShowing(false); }
@@ -114,7 +114,7 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
       name = look;
       waiting.current = null;
     }
-    const step = nextIdleStep(!!waiting.current && !engaged.current, name, pose.current);
+    const step = nextIdleStep(!!waiting.current && !engaged.current, name, pose.current, take.current === takes.hold[1]);
     if (step === 'lift') name = 'receive';
     if (glancing.current) { glancing.current = false; setShowing(false); }
     if (step === 'glance') {
@@ -254,7 +254,7 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
   const visible = still ? selected : flight?.id === selected ? selected : null;
   // Keep the mounted decoder and its wrist offsets while the object comes forward.
   const ready = visible !== null && (still || !traveling);
-  useEffect(() => { if (!moving || !expanded) setContact(0); }, [expanded, moving, selected]);
+  useEffect(() => { if (contact && (!moving || !expanded || contact.id !== selected)) setContact(null); }, [expanded, moving, selected, contact]);
   useEffect(() => {
     const zoom = expanded && ready;
     const animation = Animated.timing(expand, {
@@ -317,8 +317,13 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
           <PalmLight id={visible ?? 0} size={size} gold={surprise} />
           {visible !== null && <Pressable accessibilityRole="button"
             accessibilityLabel={expanded ? S.backToDistricts : S.showDistrict(S.districtNames[visible])}
-            onPress={() => {
-              if (ready && moving && !expanded) setContact(v => v + 1);
+            onPress={({nativeEvent}) => {
+              if (ready && moving && !expanded) {
+                const p = anchor(track, lastFrame.current);
+                const hit = contactPoint(left + p.x * plate, top + p.y * height,
+                  size, nativeEvent.locationX, nativeEvent.locationY);
+                setContact({...hit, id: visible});
+              }
               onObject();
             }} hitSlop={10}>
             <Animated.View style={{opacity: material}}>
@@ -330,9 +335,13 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
           {surprise && idle === 'jewel' && <Jewel size={size} time={jewel} />}
           {surprise && idle === 'clock' && <PalmDial size={size} time={jewel} />}
           {surprise && idle === 'spark' && <Pulse size={size} time={jewel} tint="#FFE3A5" />}
-          {contact > 0 && moving && expanded && <TapResponse key={contact} size={size} tint={tint} tactile={sound} />}
         </Animated.View>
       ) : null}
+      {contact && contact.id === selected && moving && expanded &&
+        <View pointerEvents="none" style={{position:'absolute', left:contact.x - size / 2,
+          top:contact.y - size / 2, width:size, height:size}}>
+          <TapResponse size={size} tint={tint} tactile={sound} />
+        </View>}
       {moving && traveling && flight && flight.id === selected && plate > 0 &&
         <Light key={flight.seq} bounds={bounds} plate={plate} flight={flight} />}
     </View>

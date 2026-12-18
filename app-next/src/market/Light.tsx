@@ -9,7 +9,7 @@ import { anticipationMs } from './gesture';
 const star = require('../../assets/districts/nexus/star.png');
 
 const frames = Array.from({ length: 16 }, (_, i) => i);
-const steps = frames.flatMap(i => i === 15 ? [15] : [i, i + .999]);
+const steps = frames.flatMap(i => i === 15 ? [15] : [i, i + .99999]);
 export const colors = [
   '#77E9EB', '#FFD286', '#FF8164', '#9CE1FF', '#FFD394', '#F8BC61', '#99F2E6', '#FFE9AE',
   '#F9A5FF', '#FFCC98', '#82F4F2', '#DFE4FF', '#93D9FD', '#BEE986', '#F8B782', '#A6D8FF',

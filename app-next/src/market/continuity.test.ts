@@ -203,3 +203,35 @@ test('the new portrait Santuario and the courier stay paired with their own offl
   assert.equal(atlas.readUInt32BE(20),1024);
   assert.equal(atlas[25],6);
 });
+
+import { contactPoint, createDirector } from './gesture.ts';
+
+test('a tap stays fixed on the glass through the zoom and handles hit slop', () => {
+  assert.deepEqual(contactPoint(281, 158, 90, 18, 54), {x:254,y:167});
+  assert.deepEqual(contactPoint(281, 158, 90, -8, 93), {x:236,y:203});
+  assert.deepEqual(contactPoint(281, 158, 90, NaN, NaN), {x:281,y:158});
+});
+
+test('switches during a blink or a turned gaze keep the current performance', () => {
+  for (const frame of [takes.hold[0].start+76, takes.hold[1].start+140, takes.hold[2].start+112]) {
+    for (const id of order) assert.equal(retarget('hold', id, frame), 'hold');
+    assert.equal(retarget('hold', null, frame), 'lower');
+  }
+  for (const t of takes.hold) assert.equal(retarget('hold',1,t.end-3),'exchange');
+});
+
+test('natural holds vary the time between glances and a queued cue skips a duplicate glance', () => {
+  const direct = createDirector();
+  const holds = Array.from({length:40}, () => direct('hold',1));
+  const gaps = new Set<number>();
+  let last = -1;
+  for (const [i,take] of holds.entries()) {
+    if (i) assert.notEqual(take,holds[i-1]);
+    if (take !== takes.hold[1]) continue;
+    if (last >= 0) gaps.add(i-last);
+    last = i;
+  }
+  assert.ok(gaps.size >= 3);
+  assert.equal(nextIdleStep(true,'hold','hold',true),'normal');
+  assert.equal(nextIdleStep(true,'hold','hold',false),'glance');
+});

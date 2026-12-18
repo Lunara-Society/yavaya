@@ -34,7 +34,24 @@ export const families = [0, 1, 2, 0, 1, 2, 0, 0, 1, 1, 0, 1, 0, 1, 2, 0] as cons
 /** Each stage remembers the last performance per district, even when returning from the film. */
 export function createDirector() {
   const previous = new Map<string, number>();
+  // Alternate the two resting postures. Vary the spacing of the full palm
+  // glance without retiming eyes, breathing, audio or the tracked wrist.
+  let neutral = 0;
+  let remaining = 1;
+  let phrase = 0;
+  const spacing = [2, 3, 2, 4, 3] as const;
   return (pose: Pose, id: Selection): Take => {
+    if (pose === 'hold') {
+      if (remaining === 0) {
+        remaining = spacing[phrase]!;
+        phrase = (phrase + 1) % spacing.length;
+        return takes.hold[1];
+      }
+      remaining--;
+      const section = takes.hold[neutral]!;
+      neutral = 2 - neutral;
+      return section;
+    }
     const choices = takes[pose];
     const reaction = pose === 'receive' || pose === 'exchange';
     const key = reaction ? pose + id : pose;
@@ -50,10 +67,14 @@ export function createDirector() {
 /** Redirect a reach already in flight. Re-engage a descending hand from its current height. */
 export function retarget(pose: Pose, selected: Selection, frame = -1): Pose {
   if (resting(pose) && selected !== null) return 'receive';
-  // During her second hold her eyes are already following her palm. Redirect
-  // the incoming object in place to avoid cutting a turned head back to centre.
-  const glance = takes.hold[1].start;
-  if (pose === 'hold' && selected !== null && frame >= glance + 48 && frame <= glance + 157) return 'hold';
+  // In place, the new ribbon can launch immediately without snapping a closed
+  // eyelid open or cutting a turn short. Ranges are local 60 fps frame numbers.
+  if (pose === 'hold' && selected !== null) {
+    const a = frame - takes.hold[0].start;
+    const b = frame - takes.hold[1].start;
+    const c = frame - takes.hold[2].start;
+    if ((a >= 70 && a <= 86) || (b >= 48 && b <= 168) || (c >= 106 && c <= 124)) return 'hold';
+  }
   if (pose === 'hold') return selected === null ? 'lower' : 'exchange';
   if (pose === 'lower' && selected !== null) return 'catchUp';
   return pose;
@@ -102,4 +123,12 @@ export function seekTime(frame: number) {
  * tracked contact frame, including on a late decoder start or rapid retarget. */
 export function anticipationMs(ms: number) {
   return Math.min(72, Math.max(0, Math.round((ms - 368) * .158)));
+}
+
+
+/** The wave belongs to the glass. Keep its origin still while the model
+ * travels towards the center. Non-touch activation uses the model center. */
+export function contactPoint(centerX: number, centerY: number, size: number, x: number, y: number) {
+  const offset = (n: number) => Number.isFinite(n) ? Math.max(0, Math.min(size, n)) - size / 2 : 0;
+  return { x: centerX + offset(x), y: centerY + offset(y) };
 }
