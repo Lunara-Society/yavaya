@@ -37,10 +37,15 @@ listening clips and fallback stills keep their original dimensions.
 No microphone event remounts the character. The older RoxiVideo and presence modules
 are retained for reference but no longer drive this screen.
 
+- The three visible slots start on Mercadito, Salud and YavayaGo. Swipe either way to
+  browse all 16. The row order lives in src/market/rail.ts, separate from the original IDs.
+  The grid keeps full names. An offscreen grid selection is brought into view in the strip.
+- YavayaGo shows the courier portrait in the strip, grid, opening and closing frames and
+  idle poster. Its palm model uses the matching 16-angle transparent motorcycle atlas.
 - Select a district to bring it to the palm. Tap it again or use Ver la película for its film.
 - Mercadito opens its movie from the bag and its live shop from Ver productos.
-- Each of the other 15 areas opens its own offline film with stereo audio. Swipe the miniature
-  after playback or replay. These showcases do not provide any live listings.
+- Each of the other 15 areas opens its own offline film with stereo audio. Replay or swipe the miniature
+  after playback where available. These showcases do not provide any live listings.
 - src/market/showcase.ts pairs every title with its palm sprite and film. Santuario is portrait,
   the others square. A stale animation must never change a later selection. Test rapid switching,
   mute, replay, return to the same hand and Android Back, including with reduced motion enabled.

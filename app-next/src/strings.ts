@@ -8,6 +8,8 @@ export const S = {
   endCall: 'Finalizar',
   districts: 'Distritos',
   districtNames: ["Mercadito","Santuario","Movilidad","Servicios","Trabajo","YavayaGo","Comunidad","Animales","Espacio Violeta","Hogar","Salud y Bienestar","Aprender","Negocios","Campo","Barrio","Diáspora"],
+  healthShort: 'Salud',
+  browseDistricts: 'Desliza a la izquierda o a la derecha para ver más distritos.',
   sample: 'Vista previa',
   dismissDistrict: 'Bajar la mano',
   cinema: 'Ver la película',

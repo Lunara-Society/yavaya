@@ -9,13 +9,26 @@ const star = require('../../assets/districts/nexus/star.png');
 const frames = Array.from({ length: 16 }, (_, i) => i);
 const steps = frames.flatMap(i => i === 15 ? [15] : [i, i + .999]);
 export const colors = [
-  '#77E9EB', '#FFD286', '#FF8164', '#9CE1FF', '#FFD394', '#5CFCE3', '#99F2E6', '#FFE9AE',
+  '#77E9EB', '#FFD286', '#FF8164', '#9CE1FF', '#FFD394', '#F8BC61', '#99F2E6', '#FFE9AE',
   '#F9A5FF', '#FFCC98', '#82F4F2', '#DFE4FF', '#93D9FD', '#BEE986', '#F8B782', '#A6D8FF',
 ];
 
-export function Miniature({ id, size, live = false, interactive = false }: { id: number; size: number; live?: boolean; interactive?: boolean }) {
+export const courier = require('../../assets/districts/yavayago.jpg');
+type ModelProps = { id: number; size: number; live?: boolean; interactive?: boolean; palm?: boolean };
+
+export function Miniature(props: ModelProps) {
+  // The approved rider portrait is the cover. Keep the transparent 16-angle
+  // motorcycle on the hand so the studio floor never covers Roxi's fingers.
+  if (showcases[props.id].key === 'yavayago' && !props.palm && !props.interactive) {
+    return <Image source={courier} resizeMode="contain" fadeDuration={0}
+      style={{width: props.size, height: props.size}} />;
+  }
+  return <Turntable {...props} />;
+}
+
+function Turntable({ id, size, live = false, interactive = false }: ModelProps) {
   const animated = live && id < showcases.length;
-  const still = [8, 7, 4][id] ?? 7;
+  const still = showcases[id].key === 'yavayago' ? 8 : [8, 7, 4][id] ?? 7;
   const index = useRef(new Animated.Value(still)).current;
   const touch = useMemo(() => {
     let first = still;
@@ -127,4 +140,3 @@ export const Light = memo(function Light({ flight, bounds, plate }: { flight: Fl
     </View>
   );
 });
-

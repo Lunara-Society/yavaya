@@ -5,7 +5,7 @@ import { AccessibilityInfo, Animated, AppState, BackHandler, Easing, Pressable, 
 import { color, space, type } from '../design/tokens';
 import { S } from '../strings';
 import { changeFilm, shouldPlay } from './playback';
-import { Miniature } from './Light';
+import { courier, Miniature } from './Light';
 import { marketId, showcases } from './showcase';
 
 const POSTER = require('../../assets/districts/mercadito.jpg');
@@ -18,6 +18,7 @@ type Props = { id: number; autoStart: boolean; browsing: boolean; sound: boolean
 export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, close, browse }: Props) {
   const exhibit = showcases[id];
   const shop = id === marketId;
+  const portrait = exhibit.key === 'yavayago';
   const [film, send] = useReducer(changeFilm, 'poster');
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [options, setOptions] = useState(false);
@@ -76,14 +77,14 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   }, [close, options, browsing]);
 
   useEffect(() => {
-    if (visible || reduced || !foreground || browsing) { drift.setValue(0); return; }
+    if (visible || reduced || !foreground || browsing || portrait) { drift.setValue(0); return; }
     const to = (toValue: number) => Animated.timing(drift, {
       toValue, duration: 2450, easing: Easing.inOut(Easing.sin), useNativeDriver: true, isInteraction: false,
     });
     const loop = Animated.loop(Animated.sequence([to(-5), to(0)]));
     loop.start();
     return () => loop.stop();
-  }, [visible, foreground, browsing, reduced, drift]);
+  }, [visible, foreground, browsing, reduced, drift, portrait]);
 
   useEffect(() => {
     player.muted = !sound || !running;
@@ -120,9 +121,9 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
               onFirstFrameRender={() => setReady(true)} nativeControls={false} style={StyleSheet.absoluteFill} />
           </View>
           {(!visible || !ready || landing) && (
-            <Animated.View pointerEvents={shop ? 'none' : 'box-none'} style={styles.poster}>
+            <Animated.View pointerEvents={shop || portrait ? 'none' : 'box-none'} style={styles.poster}>
               <Animated.View style={[styles.art, {transform: [{translateY: drift}]}]}>
-                {shop ? <Animated.Image resizeMode="contain" fadeDuration={0} source={POSTER}
+                {shop || portrait ? <Animated.Image resizeMode="contain" fadeDuration={0} source={portrait ? courier : POSTER}
                   style={StyleSheet.absoluteFill} /> :
                   width > 0 && <Miniature id={id} size={width * .87} interactive={!visible} />}
               </Animated.View>

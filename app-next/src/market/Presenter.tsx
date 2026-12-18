@@ -263,7 +263,7 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
           <PalmLight id={visible} size={size} />
           <Pressable accessibilityRole="button" accessibilityLabel={expanded ? S.backToDistricts : S.showDistrict(S.districtNames[visible])}
             onPress={onObject} hitSlop={10}>
-            <Miniature key={visible} size={size} id={visible} live={moving} interactive={expanded} />
+            <Miniature palm key={visible} size={size} id={visible} live={moving} interactive={expanded} />
           </Pressable>
         </Animated.View>
       ) : null}
@@ -277,4 +277,3 @@ const styles = StyleSheet.create({
   container: { flex: 1, width: '100%', overflow: 'visible', zIndex: 1 },
   fill: { width: '100%', height: '100%', backgroundColor: '#000000' },
 });
-

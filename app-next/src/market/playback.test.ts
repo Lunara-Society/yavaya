@@ -86,3 +86,44 @@ test('only a matching arrival opens a film, even on a fast switch or back press'
   }
   assert.deepEqual(focusDistrict(start, {type:'pick',id:99}),start);
 });
+
+import { order, strip, slots, revealDistrict, wrapStart } from './rail.ts';
+
+test('default strip and film IDs are independent of row positions', () => {
+  assert.equal(slots, 3);
+  assert.deepEqual(strip.slice(slots, slots * 2).map(id => showcases[id].key),
+    ['mercado', 'salud', 'yavayago']);
+  assert.equal(order.length, 16);
+  assert.deepEqual([...order].sort((a, b) => a - b), showcases.map((_, i) => i));
+  for (const id of order) {
+    const hand = focusDistrict({id:null,phase:'hand'}, {type:'pick',id});
+    const zoom = focusDistrict(hand, {type:'pick',id});
+    assert.deepEqual(focusDistrict(zoom, {type:'arrived',id}), {id,phase:'film'});
+  }
+});
+
+test('scrolling in either direction shows every item and wraps without a visible change', () => {
+  for (const direction of [1,-1]) {
+    let start: number = slots;
+    const seen = new Set<number>();
+    for (let i = 0; i < order.length; i++) {
+      const raw = start + direction;
+      start = wrapStart(raw);
+      assert.deepEqual(strip.slice(raw,raw+slots), strip.slice(start,start+slots));
+      seen.add(strip[start]);
+    }
+    assert.equal(seen.size, 16);
+    assert.equal(start, slots);
+  }
+});
+
+test('picking in the grid reveals an offscreen district and preserves an onscreen choice', () => {
+  for (let start = 0; start <= strip.length - slots; start++) {
+    for (const id of order) {
+      const next = revealDistrict(start,id);
+      assert.ok(strip.slice(next,next+slots).includes(id));
+      if (strip.slice(start,start+slots).includes(id)) assert.equal(next,start);
+    }
+    assert.equal(revealDistrict(start,null),start);
+  }
+});

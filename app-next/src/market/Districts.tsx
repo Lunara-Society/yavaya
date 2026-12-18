@@ -10,7 +10,8 @@ import { S } from '../strings';
 import { createDirector } from './gesture';
 import { useDriver } from '../roxi/useDriver';
 import { scene, type Arrival } from './continuity';
-import { colors, Miniature } from './Light';
+import { Miniature } from './Light';
+import { DistrictRail } from './DistrictRail';
 import { DistrictCinema } from './Mercadito';
 import { focusDistrict, marketId, type Focus } from './showcase';
 import { Guardian } from './Guardian';
@@ -172,19 +173,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
                 </Pressable>
               )}
             </View>
-            <View style={styles.deck}>
-              {[marketId, 1, selected !== null && selected > 2 ? selected : 2].map(id => (
-                <Pressable key={id} accessibilityRole="button" accessibilityLabel={S.districtNames[id]}
-                  accessibilityState={{selected: selected === id}} onPress={() => choose(id)}
-                  style={({pressed}) => [styles.tile, pressed && styles.down]}>
-                  <Miniature id={id} size={60} live={live && selected === id} />
-                  <View style={[styles.reflection, selected === id && [styles.highlight, { backgroundColor: colors[id], shadowColor: colors[id] }]]} />
-                  <Text style={[styles.title, selected === id && { color: colors[id] }]} numberOfLines={1} adjustsFontSizeToFit>
-                    {S.districtNames[id]}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <DistrictRail selected={selected} live={live} choose={choose} />
           </Animated.View>}
         </View>
         <View style={styles.actions}>
@@ -277,12 +266,7 @@ const styles = StyleSheet.create({
   navigation: { color: '#F6D79E', fontSize: 14, letterSpacing: .55 },
   caption: { color: color.textSecondary, fontSize: 13 },
   line: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: color.metalSoft },
-  deck: { flexDirection: 'row', justifyContent: 'space-evenly', paddingBottom: 2 },
-  tile: { flex: 1, alignItems: 'center', paddingHorizontal: 4 },
   down: { opacity: .65, transform: [{scale: .96}] },
-  reflection: { height: 3, width: 52, borderRadius: 26, backgroundColor: color.hairline, marginBottom: 6 },
-  highlight: { shadowOpacity: .8, shadowRadius: 5 },
-  title: { fontFamily: 'serif', fontSize: 16, color: color.text },
   chosen: { color: '#FFE2A5' },
   veil: { flex: 1, backgroundColor: 'rgba(0,0,0,.88)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
   sheet: { width: '100%', maxWidth: 530, maxHeight: '100%', backgroundColor: '#0A0C11', borderRadius: 24, paddingVertical: 14,
