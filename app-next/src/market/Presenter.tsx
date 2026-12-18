@@ -3,6 +3,8 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 import { framing, scaleOf, signature } from './continuity';
+import { Feather } from './Feather';
+import { featherVisible } from './reach';
 import { colors } from './Light';
 import { Contact, Jewel, useIgnition } from './Contact';
 import { PalmDial, Pulse, TapResponse } from './PalmEffects';
@@ -294,9 +296,15 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
               opacity:.122,tintColor:tint}} />
         </Animated.View>}
       </Animated.View>
+      {visible !== null && plate > 0 && featherVisible({ moving, firstFrame, ready, expanded,
+        talking, welcoming, surprise }) && (
+          <View pointerEvents="box-none" style={{position:'absolute',left,top,width:plate,height}}>
+            <Feather key={visible + '-' + plate} plate={plate} size={size} sound={sound} id={visible} />
+          </View>
+        )}
       {portrait && (
         // The 960 × 1280 entrance extends the 720 × 1280 body plate by 120px on each side.
-        // Keep this layer outside the original portrait so Android cannot clip the smoke.
+        // Keep this layer outside the original portrait so Android cannot clip the wings.
         <View pointerEvents="none" style={{ position: 'absolute', left: left - plate / 6, top,
           width: plate * 4 / 3, height }}>
           {portrait}

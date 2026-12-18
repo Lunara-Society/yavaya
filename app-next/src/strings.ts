@@ -2,6 +2,7 @@
 export const S = {
   skip: 'Saltar intro',
   welcome: 'Ver la entrada de Roxi',
+  guardianFeather: 'Tocar la pluma del Guardián con Roxi',
   showDistrict: (name: string) => 'Ver ' + name,
   inspect: 'Desliza para girar',
   muted: 'Micrófono silenciado',
