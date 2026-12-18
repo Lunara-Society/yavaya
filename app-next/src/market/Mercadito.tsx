@@ -5,25 +5,30 @@ import { AccessibilityInfo, Animated, AppState, BackHandler, Easing, Pressable, 
 import { color, space, type } from '../design/tokens';
 import { S } from '../strings';
 import { changeFilm, shouldPlay } from './playback';
+import { Miniature } from './Light';
+import { marketId, showcases } from './showcase';
 
-const FILM = require('../../assets/districts/mercadito-v2.mp4');
 const POSTER = require('../../assets/districts/mercadito.jpg');
 const labels = {
   poster: S.marketStart, playing: S.marketPause, paused: S.marketResume,
   finished: S.marketReplay, error: S.playbackError,
 };
 
-type Props = { autoStart: boolean; browsing: boolean; sound: boolean; toggleSound: () => void; close: () => void; browse: () => void };
-export function Mercadito({ autoStart, browsing, sound, toggleSound, close, browse }: Props) {
+type Props = { id: number; autoStart: boolean; browsing: boolean; sound: boolean; toggleSound: () => void; close: () => void; browse: () => void };
+export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, close, browse }: Props) {
+  const exhibit = showcases[id];
+  const shop = id === marketId;
   const [film, send] = useReducer(changeFilm, 'poster');
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [options, setOptions] = useState(false);
   const [reduced, setReduced] = useState(true);
   const [landing, setLanding] = useState(false);
   const drift = useRef(new Animated.Value(0)).current;
-  const [side, setSide] = useState(0);
+  const [bounds, setBounds] = useState({width: 0, height: 0});
+  const width = Math.min(bounds.width, bounds.height * exhibit.aspect);
+  const height = width / exhibit.aspect;
   const [ready, setReady] = useState(false);
-  const player = useVideoPlayer(FILM, p => {
+  const player = useVideoPlayer(exhibit.movie(), p => {
     p.muted = true;
     p.loop = false;
     p.audioMixingMode = 'mixWithOthers';
@@ -37,7 +42,8 @@ export function Mercadito({ autoStart, browsing, sound, toggleSound, close, brow
   });
   useEventListener(player, 'playToEnd', () => send('ended'));
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
-    // The last half second of the original master fades to black. Hold the bag over it.
+    // Meet the matching poster at the fade, without ever exposing the next district.
+    if (!shop) return;
     if (player.duration > 1 && currentTime >= player.duration - .78) setLanding(true);
     else if (currentTime < 1) setLanding(false);
   });
@@ -60,13 +66,14 @@ export function Mercadito({ autoStart, browsing, sound, toggleSound, close, brow
   }, [player, autoStart]);
 
   useEffect(() => {
+    if (browsing) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (options) setOptions(false);
       else close();
       return true;
     });
     return () => back.remove();
-  }, [close, options]);
+  }, [close, options, browsing]);
 
   useEffect(() => {
     if (visible || reduced || !foreground || browsing) { drift.setValue(0); return; }
@@ -99,25 +106,31 @@ export function Mercadito({ autoStart, browsing, sound, toggleSound, close, brow
         <Pressable accessibilityRole="button" accessibilityLabel={S.backToDistricts} onPress={close} style={styles.control}>
           <Text style={styles.symbol}>‹</Text>
         </Pressable>
-        <Text accessibilityRole="header" style={styles.title}>{S.market}</Text>
+        <Text accessibilityRole="header" style={styles.title} adjustsFontSizeToFit numberOfLines={1}>{exhibit.title}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel={S.options} accessibilityState={{expanded: options}}
           onPress={() => setOptions(v => !v)} style={styles.control}><Text style={styles.symbol}>···</Text></Pressable>
       </View>
-      <View style={styles.viewport} onLayout={({nativeEvent: { layout }}) => setSide(Math.min(layout.width, layout.height))}>
-        <Pressable style={[styles.frame, { width: side, height: side }]} disabled={browsing} onPress={browse}
-          accessibilityRole="button" accessibilityLabel={S.enterMarket}>
+      <View style={styles.viewport}
+        onLayout={({nativeEvent: {layout}}) => setBounds({width: layout.width, height: layout.height})}>
+        <Pressable style={[styles.frame, { width, height }]} disabled={browsing || (!shop && !visible)}
+          onPress={shop ? browse : toggle} accessibilityRole="button"
+          accessibilityLabel={shop ? S.enterMarket : labels[film]}>
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
             <VideoView player={player} contentFit="contain" surfaceType="textureView"
-            onFirstFrameRender={() => setReady(true)} nativeControls={false} style={StyleSheet.absoluteFill} />
+              onFirstFrameRender={() => setReady(true)} nativeControls={false} style={StyleSheet.absoluteFill} />
           </View>
           {(!visible || !ready || landing) && (
-            <Animated.View pointerEvents="none" style={styles.poster}>
-              <Animated.Image resizeMode="contain" fadeDuration={0} source={POSTER}
-                style={[styles.poster, {transform: [{translateY: drift}]}]} />
+            <Animated.View pointerEvents={shop ? 'none' : 'box-none'} style={styles.poster}>
+              <Animated.View style={[styles.art, {transform: [{translateY: drift}]}]}>
+                {shop ? <Animated.Image resizeMode="contain" fadeDuration={0} source={POSTER}
+                  style={StyleSheet.absoluteFill} /> :
+                  width > 0 && <Miniature id={id} size={width * .87} interactive={!visible} />}
+              </Animated.View>
             </Animated.View>
           )}
         </Pressable>
       </View>
+      <View style={styles.row}>
       {film === 'error' ? <Text style={styles.copy}>{S.playbackError}</Text> :
         (options || !visible || film === 'paused') && <View style={styles.transport}>
           <Pressable accessibilityRole="button" onPress={toggle} style={styles.control}>
@@ -130,17 +143,20 @@ export function Mercadito({ autoStart, browsing, sound, toggleSound, close, brow
             <Text style={[styles.copy, sound && styles.gold]}>{S.sound}</Text>
           </Pressable>
         </View>}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scene: { flex: 1, maxHeight: 680, width: '100%', maxWidth: 640, alignSelf: 'center', justifyContent: 'center', alignItems: 'center' },
+  scene: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center', justifyContent: 'center', alignItems: 'center' },
   heading: { width: '100%', justifyContent: 'space-between', paddingHorizontal: space[3], flexDirection: 'row', alignItems: 'center', gap: space[4], marginBottom: space[2] },
-  title: { fontFamily: 'serif', color: color.metal, fontSize: 31, letterSpacing: 1 },
+  title: { flexShrink: 1, fontFamily: 'serif', color: color.metal, fontSize: 31, letterSpacing: 1 },
   symbol: { color: color.metal, fontSize: 30 },
   viewport: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' },
   frame: { overflow: 'hidden', backgroundColor: color.void },
+  row: { width: '100%', minHeight: 52, alignItems: 'center', justifyContent: 'center' },
+  art: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
   poster: { width: '100%', height: '100%', backgroundColor: color.void },
   transport: { width: '100%', paddingHorizontal: space[5], flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', gap: space[3] },
   control: { minWidth: 48, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2] },

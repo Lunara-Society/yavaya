@@ -3,24 +3,7 @@ import { signature } from './continuity';
 import { CLIP_ASPECT } from '../design/tokens';
 import { Animated, Easing, Image, PanResponder, StyleSheet, View } from 'react-native';
 
-const illustrations = [
-  require('../../assets/districts/nexus/mercado.png'),
-  require('../../assets/districts/nexus/santuario.png'),
-  require('../../assets/districts/nexus/movilidad.png'),
-  require('../../assets/districts/nexus/servicios.png'),
-  require('../../assets/districts/nexus/trabajo.png'),
-  require('../../assets/districts/nexus/yavayago.png'),
-  require('../../assets/districts/nexus/comunidad.png'),
-  require('../../assets/districts/nexus/animales.png'),
-  require('../../assets/districts/nexus/violeta.png'),
-  require('../../assets/districts/nexus/hogar.png'),
-  require('../../assets/districts/nexus/salud.png'),
-  require('../../assets/districts/nexus/aprender.png'),
-  require('../../assets/districts/nexus/negocios.png'),
-  require('../../assets/districts/nexus/campo.png'),
-  require('../../assets/districts/nexus/barrio.png'),
-  require('../../assets/districts/nexus/diaspora.png'),
-];
+import { showcases } from './showcase';
 const star = require('../../assets/districts/nexus/star.png');
 
 const frames = Array.from({ length: 16 }, (_, i) => i);
@@ -31,7 +14,7 @@ export const colors = [
 ];
 
 export function Miniature({ id, size, live = false, interactive = false }: { id: number; size: number; live?: boolean; interactive?: boolean }) {
-  const animated = live && id < illustrations.length;
+  const animated = live && id < showcases.length;
   const still = [8, 7, 4][id] ?? 7;
   const index = useRef(new Animated.Value(still)).current;
   const touch = useMemo(() => {
@@ -60,7 +43,7 @@ export function Miniature({ id, size, live = false, interactive = false }: { id:
   });
   return (
     <View pointerEvents={interactive ? 'auto' : 'none'} {...(interactive ? touch.panHandlers : {})} style={{ overflow: 'hidden', width: size, height: size }}>
-      <Animated.Image source={illustrations[id]} resizeMode="stretch" fadeDuration={0}
+      <Animated.Image source={showcases[id].icon()} resizeMode="stretch" fadeDuration={0}
         style={{ width: size * 4, height: size * 4, transform: [
           { translateX: shift(true) }, { translateY: shift(false) },
         ] }} />
@@ -144,3 +127,4 @@ export const Light = memo(function Light({ flight, bounds, plate }: { flight: Fl
     </View>
   );
 });
+

@@ -31,13 +31,19 @@ Before you start: fetch, and build on top of the latest `preview/mercadito-v2`. 
 
 The first opening uses the 22.87 s Guardian film. The daily greeting is still controlled by
 roxi/greeting.ts. Later opens take the short path. Replay the Guardian from Distritos.
-A single portrait rectangle holds the entrance, presentation, listening and fallback stills.
+The 960 × 1280 entrance keeps the 720 × 1280 portrait centered. Render its extra 120px of
+smoke on either side without clipping to the portrait or scaling the body. The presentation,
+listening clips and fallback stills keep their original dimensions.
 No microphone event remounts the character. The older RoxiVideo and presence modules
 are retained for reference but no longer drive this screen.
 
-- Select a district to bring it to the palm. Tap again to enlarge, or use its action.
+- Select a district to bring it to the palm. Tap it again or use Ver la película for its film.
 - Mercadito opens its movie from the bag and its live shop from Ver productos.
-- The other 15 areas are interactive visual previews. Drag the enlarged miniature horizontally.
+- Each of the other 15 areas opens its own offline film with stereo audio. Swipe the miniature
+  after playback or replay. These showcases do not provide any live listings.
+- src/market/showcase.ts pairs every title with its palm sprite and film. Santuario is portrait,
+  the others square. A stale animation must never change a later selection. Test rapid switching,
+  mute, replay, return to the same hand and Android Back, including with reduced motion enabled.
 - Starting voice releases the hand. Closing, refusing permission or timing out restores the selection.
 - Sign-in, tools, API routes and usage reporting remain shared. Voice.tsx guards a cancelled start.
 - The speaker controls the intro effects, the presentation and the film. A call has its own mic control.

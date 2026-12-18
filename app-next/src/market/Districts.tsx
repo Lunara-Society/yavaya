@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
   Animated, BackHandler, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, View,
 } from 'react-native';
@@ -7,11 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRoxi } from '../../../mobile/src/roxi/voice-context';
 import { color, radius, space } from '../design/tokens';
 import { S } from '../strings';
-import { createDirector, type Selection } from './gesture';
+import { createDirector } from './gesture';
 import { useDriver } from '../roxi/useDriver';
 import { scene, type Arrival } from './continuity';
 import { colors, Miniature } from './Light';
-import { Mercadito } from './Mercadito';
+import { DistrictCinema } from './Mercadito';
+import { focusDistrict, marketId, type Focus } from './showcase';
 import { Guardian } from './Guardian';
 import { Presenter } from './Presenter';
 
@@ -52,13 +53,12 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const [direct] = useState(createDirector);
   const { screen } = useDriver();
   const voice = useRoxi();
-  const [selected, select] = useState<Selection>(0);
+  const [{ id: selected, phase }, dispatch] = useReducer(focusDistrict, {id: marketId, phase: 'hand'} as Focus);
+  const cinema = phase === 'film';
+  const expanded = phase !== 'hand';
+  const cancel = useCallback(() => dispatch({type: 'cancel'}), []);
   const [grid, setGrid] = useState(false);
-  const [cinema, setCinema] = useState(false);
-  const [expanded, expand] = useState(false);
   const [sound, setSound] = useState(true);
-  const [requested, request] = useState<Selection>(null);
-  const [settled, settle] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const {calling, hand, action} = scene(voice.phase, selected);
   const opening = arrival !== 'open';
@@ -70,11 +70,11 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
     if (screen || cinema || grid) return false;
     if (calling) voice.end();
     else if (opening) interrupt();
-    else if (expanded || requested !== null) { expand(false); request(null); }
-    else if (selected !== null) select(null);
+    else if (expanded) cancel();
+    else if (selected !== null) dispatch({type: 'lower'});
     else return false;
     return true;
-  }, [screen, cinema, grid, calling, voice.end, opening, interrupt, expanded, requested, selected]);
+  }, [screen, cinema, grid, calling, voice.end, opening, interrupt, expanded, cancel, selected]);
 
   useEffect(() => {
     if (cinema || screen || grid) return;
@@ -99,29 +99,20 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
     const clear = setTimeout(() => setNotice(null), 6500);
     return () => clearTimeout(clear);
   }, [notice]);
-  // A second tap while the object is still arriving queues its expansion, never a different district.
-  useEffect(() => {
-    if (requested === null || requested !== selected || !settled || calling || opening) return;
-    expand(true);
-    request(null);
-  }, [requested, selected, settled, calling, opening]);
-  const enlarged = useCallback(() => {
-    if (selected === 0 && expanded && !calling) setCinema(true);
-  }, [selected, expanded, calling]);
+  // A second tap can precede the catch. Presenter only zooms once that object's flight ends.
+  const enlarged = useCallback((id: number) => {
+    if (!calling && !opening && available) dispatch({type: 'arrived', id});
+  }, [calling, opening, available]);
 
   const choose = (id: number) => {
     interrupt();
     setNotice(null);
     setGrid(false);
-    request(null);
-    expand(false);
-    if (id !== selected) { select(id); }
-    else if (!expanded) request(id);
+    dispatch({type: 'pick', id});
   };
   const call = () => {
     interrupt();
-    request(null);
-    expand(false);
+    cancel();
     setNotice(null);
     if (calling) voice.end();
     else if (voice.phase === 'unsupported' || google) setNotice(google ? S.signIn : S.unavailable);
@@ -131,104 +122,100 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
     if (calling) return call();
     interrupt();
     if (opening) return;
+    if (expanded) return cancel();
     if (action === 'products') return browse();
-    if (expanded) expand(false);
-    else if (selected !== null) request(selected);
+    if (selected !== null) choose(selected);
     else setGrid(true);
   };
-  const label = opening ? S.skip : action === 'products' ? S.enterMarket : expanded ? S.backToDistricts :
+  const label = opening ? S.skip : expanded ? S.backToDistricts : action === 'products' ? S.enterMarket :
     selected === null ? S.districts : S.showDistrict(S.districtNames[selected]);
 
   return (
     <View style={styles.scene}>
-      <View style={styles.header}>
-        {google ?? <Text style={styles.brand} maxFontSizeMultiplier={1.2}>YAVAYA</Text>}
-        <Pressable accessibilityRole="switch" accessibilityLabel={sound ? S.soundOff : S.soundOn}
-          accessibilityState={{ checked: sound }} style={styles.sound} onPress={toggleSound}>
-          <View style={[styles.dot, sound && styles.lit]} />
-          <Text style={styles.label}>{S.sound}</Text>
-        </Pressable>
-      </View>
-      <Presenter direct={direct} active={available && !opening}
-        selected={opening ? null : hand} sound={sound && !calling} reduced={reduced}
-        talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
-        onExpanded={enlarged} onReady={settle}
-        onObject={() => { if (selected !== null) choose(selected); }}
-        portrait={arrival === 'guardian' ? <Guardian active={available} sound={sound} greet={greet} finish={finish} />
-          : arrival === 'pending' ? <View style={[StyleSheet.absoluteFill, styles.black]} /> : undefined}
-      />
-      <View style={styles.space}>
-        {calling ? <VoiceStatus reduced={reduced} /> :
-        notice ? <View style={styles.feedback}>
-          <Text accessibilityLiveRegion="polite" adjustsFontSizeToFit numberOfLines={4} style={styles.status}>{notice}</Text>
-          <Pressable onPress={() => setNotice(null)} accessibilityRole="button" style={styles.cancel}>
-            <Text style={styles.navigation}>{S.close}</Text>
+      <View style={styles.scene} pointerEvents={cinema ? 'none' : 'auto'} accessibilityElementsHidden={cinema}
+        importantForAccessibility={cinema ? 'no-hide-descendants' : 'auto'}>
+        <View style={styles.header}>
+          {google ?? <Text style={styles.brand} maxFontSizeMultiplier={1.2}>YAVAYA</Text>}
+          <Pressable accessibilityRole="switch" accessibilityLabel={sound ? S.soundOff : S.soundOn}
+            accessibilityState={{ checked: sound }} style={styles.sound} onPress={toggleSound}>
+            <View style={[styles.dot, sound && styles.lit]} />
+            <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
-        </View> :
-        <Animated.View pointerEvents={opening ? 'none' : 'auto'} accessibilityElementsHidden={opening}
-          importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}
-          style={{ opacity: controls, transform:[{translateY:controls.interpolate({inputRange:[0,1],outputRange:[12,0]})}] }}>
-          <View style={styles.divider}>
-            <Pressable style={styles.listButton} accessibilityRole="button" onPress={() => { interrupt(); setGrid(true); }}>
-              <Text style={styles.navigation}>{S.districts}  ›</Text>
+        </View>
+        <Presenter direct={direct} active={available && !opening}
+          selected={opening ? null : hand} sound={sound && !calling} reduced={reduced}
+          talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
+          onExpanded={enlarged}
+          onObject={() => { if (selected !== null) choose(selected); }}
+          portrait={arrival === 'guardian' ? <Guardian active={available} sound={sound} greet={greet} finish={finish} />
+            : arrival === 'pending' ? <View style={[StyleSheet.absoluteFill, styles.black]} /> : undefined}
+        />
+        <View style={styles.space}>
+          {calling ? <VoiceStatus reduced={reduced} /> :
+          notice ? <View style={styles.feedback}>
+            <Text accessibilityLiveRegion="polite" adjustsFontSizeToFit numberOfLines={4} style={styles.status}>{notice}</Text>
+            <Pressable onPress={() => setNotice(null)} accessibilityRole="button" style={styles.cancel}>
+              <Text style={styles.navigation}>{S.close}</Text>
             </Pressable>
-            <View style={styles.line} />
-            {selected === 0 ? (
-              <Pressable accessibilityRole="button" onPress={() => choose(0)} style={styles.listButton}>
-                <Text style={styles.navigation}>▷  {S.cinema}</Text>
+          </View> :
+          <Animated.View pointerEvents={opening ? 'none' : 'auto'} accessibilityElementsHidden={opening}
+            importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}
+            style={{ opacity: controls, transform:[{translateY:controls.interpolate({inputRange:[0,1],outputRange:[12,0]})}] }}>
+            <View style={styles.divider}>
+              <Pressable style={styles.listButton} accessibilityRole="button" onPress={() => { interrupt(); cancel(); setGrid(true); }}>
+                <Text style={styles.navigation}>{S.districts}  ›</Text>
               </Pressable>
-            ) : selected !== null ? (
-              <Pressable style={styles.listButton} onPress={() => { expand(false); request(null); select(null); }}
-                accessibilityRole="button" accessibilityLabel={S.dismissDistrict}>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={styles.caption}>
-                  {expanded ? S.inspect : S.districtNames[selected] + ' · ' + S.sample}  {S.close}
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
-          <View style={styles.deck}>
-            {[0,1,2].map(id => (
-              <Pressable key={id} accessibilityRole="button" accessibilityLabel={S.districtNames[id]}
-                accessibilityState={{selected: selected === id}} onPress={() => choose(id)}
-                style={({pressed}) => [styles.tile, pressed && styles.down]}>
-                <Miniature id={id} size={60} live={live && selected === id} />
-                <View style={[styles.reflection, selected === id && [styles.highlight, { backgroundColor: colors[id], shadowColor: colors[id] }]]} />
-                <Text style={[styles.title, selected === id && { color: colors[id] }]} numberOfLines={1} adjustsFontSizeToFit>
-                  {S.districtNames[id]}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </Animated.View>}
-      </View>
-      <View style={styles.actions}>
-        {calling ? <>
-          {voice.phase === 'live' && (
-            <Pressable style={styles.mic} accessibilityRole="button" onPress={() => voice.setMuted(!voice.muted)}>
-              <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>{voice.muted ? S.unmute : S.mute}</Text>
-            </Pressable>
-          )}
-          <Pressable accessibilityRole="button" style={styles.action} onPress={call}>
-            <Text style={styles.actionText}>{S.endCall}</Text>
-          </Pressable>
-        </> : <>
-          <Pressable onPress={call} accessibilityRole="button" accessibilityLabel={S.roxiCall} style={styles.call}>
-            <Text style={styles.navigation}>{S.roxiName}</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" style={styles.action} onPress={primary}>
-            <Text adjustsFontSizeToFit numberOfLines={1} style={styles.actionText}>{label}  ›</Text>
-          </Pressable>
-          {opening && <Pressable accessibilityRole="button" style={styles.listButton} onPress={() => { interrupt(); browse(); }}>
-            <Text style={styles.navigation}>{S.market}</Text>
-          </Pressable>}
-        </>}
-      </View>
-      {cinema && <View style={[StyleSheet.absoluteFill,styles.cinema]}>
-        <Mercadito autoStart browsing={screen !== null} sound={sound} toggleSound={toggleSound}
-          browse={browse} close={() => { expand(false); setCinema(false); }} />
+              <View style={styles.line} />
+              {selected !== null && (
+                <Pressable accessibilityRole="button" onPress={() => choose(selected)} style={styles.listButton}>
+                  <Text style={styles.navigation}>▷  {S.cinema}</Text>
+                </Pressable>
+              )}
+            </View>
+            <View style={styles.deck}>
+              {[marketId, 1, selected !== null && selected > 2 ? selected : 2].map(id => (
+                <Pressable key={id} accessibilityRole="button" accessibilityLabel={S.districtNames[id]}
+                  accessibilityState={{selected: selected === id}} onPress={() => choose(id)}
+                  style={({pressed}) => [styles.tile, pressed && styles.down]}>
+                  <Miniature id={id} size={60} live={live && selected === id} />
+                  <View style={[styles.reflection, selected === id && [styles.highlight, { backgroundColor: colors[id], shadowColor: colors[id] }]]} />
+                  <Text style={[styles.title, selected === id && { color: colors[id] }]} numberOfLines={1} adjustsFontSizeToFit>
+                    {S.districtNames[id]}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </Animated.View>}
+        </View>
         <View style={styles.actions}>
-          <Pressable accessibilityRole="button" style={styles.action} onPress={browse}>
-            <Text style={styles.actionText}>{S.enterMarket}  ›</Text>
+          {calling ? <>
+            {voice.phase === 'live' && (
+              <Pressable style={styles.mic} accessibilityRole="button" onPress={() => voice.setMuted(!voice.muted)}>
+                <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>{voice.muted ? S.unmute : S.mute}</Text>
+              </Pressable>
+            )}
+            <Pressable accessibilityRole="button" style={styles.action} onPress={call}>
+              <Text style={styles.actionText}>{S.endCall}</Text>
+            </Pressable>
+          </> : <>
+            <Pressable onPress={call} accessibilityRole="button" accessibilityLabel={S.roxiCall} style={styles.call}>
+              <Text style={styles.navigation}>{S.roxiName}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" style={styles.action} onPress={primary}>
+              <Text adjustsFontSizeToFit numberOfLines={1} style={styles.actionText}>{label}  ›</Text>
+            </Pressable>
+            {opening && <Pressable accessibilityRole="button" style={styles.listButton} onPress={() => { interrupt(); browse(); }}>
+              <Text style={styles.navigation}>{S.market}</Text>
+            </Pressable>}
+          </>}
+        </View>
+      </View>
+      {cinema && selected !== null && <View style={[StyleSheet.absoluteFill,styles.cinema]} accessibilityViewIsModal>
+        <DistrictCinema key={selected} id={selected} autoStart={!reduced} browsing={screen !== null}
+          sound={sound} toggleSound={toggleSound} browse={browse} close={cancel} />
+        <View style={styles.actions}>
+          <Pressable accessibilityRole="button" style={styles.action} onPress={selected === marketId ? browse : cancel}>
+            <Text style={styles.actionText}>{selected === marketId ? S.enterMarket : S.backToDistricts}  ›</Text>
           </Pressable>
         </View>
       </View>}
@@ -244,7 +231,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
             <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
               {S.districtNames.map((name, id) => (
                 <Pressable key={name} accessibilityRole="button" accessibilityState={{selected: selected === id}}
-                  accessibilityLabel={id === 0 ? name : name + ', ' + S.sample}
+                  accessibilityLabel={name}
                   onPress={() => choose(id)} style={({pressed}) => [
                     styles.cell, selected === id && styles.selected, pressed && styles.down,
                   ]}>
@@ -254,7 +241,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
               ))}
             </ScrollView>
             {!reduced && <Pressable accessibilityRole="button" style={styles.replay}
-              onPress={() => { setGrid(false); expand(false); request(null); replay(); }}>
+              onPress={() => { setGrid(false); cancel(); replay(); }}>
               <Text style={styles.navigation}>▷  {S.welcome}</Text>
             </Pressable>}
           </View>
@@ -279,7 +266,7 @@ const styles = StyleSheet.create({
   signal: { height:2, width:57, borderRadius:2, marginBottom:18 },
   feedback: { alignItems:'center', justifyContent:'center', paddingHorizontal:20 },
   status: { textAlign:'center', color:color.text, fontSize:16, lineHeight:22 },
-  header: { height:50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
+  header: { zIndex: 2, height:50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   brand: { fontFamily: 'serif', color: '#F1D19A', fontSize: 20, letterSpacing: 5 },
   sound: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: space[2] },
   label: { color: color.textSecondary, fontSize: 13 },

@@ -30,12 +30,11 @@ type Props = {
   expanded: boolean;
   talking: boolean;
   response: number;
-  onExpanded: () => void;
-  onReady: (value: boolean) => void;
+  onExpanded: (id: number) => void;
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ selected, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, onReady, portrait }: Props) {
+export function Presenter({ selected, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait }: Props) {
   const player = useVideoPlayer(STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -213,16 +212,15 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
   const visible = still ? selected : flight?.id === selected ? selected : null;
   // Keep the mounted decoder and its wrist offsets while the object comes forward.
   const ready = visible !== null && (still || !traveling);
-  useEffect(() => { onReady(ready); }, [ready, onReady]);
   useEffect(() => {
     const zoom = expanded && ready;
     const animation = Animated.timing(expand, {
       toValue: zoom ? 1 : 0, duration: reduced ? 0 : zoom ? 365 : 255,
       easing: Easing.inOut(Easing.cubic), useNativeDriver: true,
     });
-    animation.start(({finished}) => { if (finished && zoom) onExpanded(); });
+    animation.start(({finished}) => { if (finished && zoom && visible !== null) onExpanded(visible); });
     return () => animation.stop();
-  }, [expanded, ready, expand, reduced, onExpanded]);
+  }, [expanded, ready, expand, reduced, onExpanded, visible]);
   const to = (a: number,b: number) => expand.interpolate({inputRange:[0,1],outputRange:[a,b]});
   const zoomFactor = size ? Math.min(bounds.width * .75, bounds.height * .74, 309) / size : 1;
   const rot = signature(selected ?? 0).turn;
@@ -241,8 +239,15 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
         {visible !== null && <Animated.Image source={RIM} fadeDuration={0} resizeMode="stretch"
           style={{position:'absolute',width:plate,height,tintColor:colors[visible],
             opacity: still ? .74 : reveal.interpolate({inputRange:[0,.58,1],outputRange:[0,1,.74]})}} />}
-        {portrait}
       </Animated.View>
+      {portrait && (
+        // The 960 × 1280 entrance extends the 720 × 1280 body plate by 120px on each side.
+        // Keep this layer outside the original portrait so Android cannot clip the smoke.
+        <View pointerEvents="none" style={{ position: 'absolute', left: left - plate / 6, top,
+          width: plate * 4 / 3, height }}>
+          {portrait}
+        </View>
+      )}
       {visible !== null && plate > 0 ? (
         <Animated.View style={{
           position: 'absolute', left: left + plate * palm.x - size / 2, top: top + height * palm.y - size / 2,
@@ -272,3 +277,4 @@ const styles = StyleSheet.create({
   container: { flex: 1, width: '100%', overflow: 'visible', zIndex: 1 },
   fill: { width: '100%', height: '100%', backgroundColor: '#000000' },
 });
+
