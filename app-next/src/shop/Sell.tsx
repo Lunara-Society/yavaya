@@ -9,6 +9,7 @@ import { LISTING_CATEGORIES, LISTING_CONDITIONS } from '../../../mobile/src/roxi
 import { color, radius, space, type } from '../design/tokens';
 import { driver } from '../roxi/driver';
 import { forgetPhotos, shownPhotos } from '../roxi/photos';
+import { DESCRIPTION_MAX as DESCRIPTION_LIMIT, readPasted, TITLE_MAX as TITLE_LIMIT } from './paste';
 import { S } from '../strings';
 
 /**
@@ -54,7 +55,23 @@ export function Sell({ fields, onClose }: Props) {
   const [currency, setCurrency] = useState(FALLBACK_CURRENCY);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasted, setPasted] = useState('');
+  const [pasteNote, setPasteNote] = useState<string | null>(null);
   const filledByRoxi = Object.keys(fields).length > 0;
+
+  // "Trae tus anuncios": fill the form from an ad the member already wrote elsewhere.
+  function fillFromPaste() {
+    const read = readPasted(pasted);
+    if (read.title) setTitle(read.title);
+    if (read.description) setDescription(read.description);
+    if (read.price) setPrice(read.price);
+    if (read.category) setCategory(read.category);
+    if (read.condition) setCondition(read.condition);
+    const filled = Object.keys(read).length;
+    setPasteNote(filled > 0 ? S.sellPasteFilled : S.sellPasteNothing);
+    if (filled > 0) setPasteOpen(false);
+  }
   useEffect(() => { if (filledByRoxi) forgetPhotos(); }, [filledByRoxi]);
 
   // Roxi found the place by its id: show its name, and take its country's currency.
@@ -145,6 +162,21 @@ export function Sell({ fields, onClose }: Props) {
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         <Text style={styles.heading}>{S.sellTitle}</Text>
         {filledByRoxi ? <Text style={styles.roxi}>{S.shopRoxiFilled}</Text> : null}
+        {pasteNote ? <Text style={styles.roxi}>{pasteNote}</Text> : null}
+        {pasteOpen ? (
+          <View style={styles.paste}>
+            <Text style={styles.meta}>{S.sellPasteHint}</Text>
+            <TextInput value={pasted} onChangeText={setPasted} placeholder={S.sellPastePlaceholder} placeholderTextColor={color.textSecondary} style={[styles.input, styles.multiline]} multiline maxLength={DESCRIPTION_LIMIT} autoFocus />
+            <View style={styles.photoButtons}>
+              <Pressable accessibilityRole="button" onPress={() => setPasteOpen(false)} style={styles.secondary}><Text style={styles.secondaryText}>{S.mineCancel}</Text></Pressable>
+              <Pressable accessibilityRole="button" onPress={fillFromPaste} style={styles.secondary}><Text style={styles.secondaryText}>{S.sellPasteFill}</Text></Pressable>
+            </View>
+          </View>
+        ) : (
+          <Pressable accessibilityRole="button" onPress={() => { setPasteOpen(true); setPasteNote(null); }} style={styles.secondary}>
+            <Text style={styles.secondaryText}>{S.sellPasteOpen}</Text>
+          </Pressable>
+        )}
 
         <Text style={styles.label}>{S.sellPhotos} ({photos.length}/{MAX_PHOTOS})</Text>
         <ScrollView horizontal contentContainerStyle={styles.photos}>
@@ -162,9 +194,9 @@ export function Sell({ fields, onClose }: Props) {
         </ScrollView>
 
         <Text style={styles.label}>{S.sellName}</Text>
-        <TextInput value={title} onChangeText={setTitle} style={styles.input} maxLength={90} placeholderTextColor={color.textSecondary} />
+        <TextInput value={title} onChangeText={setTitle} style={styles.input} maxLength={TITLE_LIMIT} placeholderTextColor={color.textSecondary} />
         <Text style={styles.label}>{S.sellDescription}</Text>
-        <TextInput value={description} onChangeText={setDescription} style={[styles.input, styles.multiline]} multiline maxLength={4000} />
+        <TextInput value={description} onChangeText={setDescription} style={[styles.input, styles.multiline]} multiline maxLength={DESCRIPTION_LIMIT} />
         <Text style={styles.label}>{S.sellPrice} ({currency})</Text>
         <TextInput value={price} onChangeText={setPrice} style={styles.input} keyboardType="decimal-pad" />
 
@@ -218,6 +250,7 @@ const styles = StyleSheet.create({
   form: { padding: space[5], gap: space[2], paddingBottom: space[7] },
   heading: { color: color.metal, fontSize: type.button, fontWeight: '600', marginBottom: space[2] },
   roxi: { color: color.void, backgroundColor: color.metal, borderRadius: radius.panel, padding: space[3], overflow: 'hidden', fontSize: type.pill },
+  paste: { gap: space[2] },
   label: { color: color.textSecondary, fontSize: type.pill, marginTop: space[3] },
   input: { color: color.text, fontSize: type.status, borderWidth: 1, borderColor: color.hairline, borderRadius: radius.panel, backgroundColor: color.glass, paddingHorizontal: space[4], paddingVertical: space[3] },
   multiline: { minHeight: DESCRIPTION_HEIGHT, textAlignVertical: 'top' },
