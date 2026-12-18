@@ -106,6 +106,7 @@ Then add the update group to ASCENSION.md and commit. Checks first: `npx tsc --n
 - Not yet checked on the phone: 0.15.0's fixes (no black screen when opening a world; Roxi out of the close-up).
 - District page pictures and home portal plates still use old glowing AI images (Aprender has glitter specks) — they break the design standard and should be replaced.
 - Mercadito preview signing (18 Dec): the `MERCADITO_PREVIEW_KEYSTORE` secret is empty, so CI builds since 0cf5e0d use a throwaway key and every install needs an uninstall. The owner has the key file again (certificate SHA-256 starts `2c:a3:05`); once saved as that secret, do not change it. Build e66e098 was re-signed with it by hand.
+- Remind the owner (asked 18 Dec): set up over-the-air updates for Yavaya Mercadito with the `EXPO_TOKEN` already in GitHub, so small changes reach the phone without a new install.
 - ElevenLabs (18 Dec): subscription `past_due`; every generation is refused until the invoice is paid, and Roxi's live voice probably stops too. The Roxi teaser (design/films/roxi-teaser) waits on it and on the owner's yes for ~25,400 credits.
 
 ## Paused (owner said skip for now)
