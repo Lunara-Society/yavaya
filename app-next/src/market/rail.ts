@@ -16,3 +16,9 @@ export function revealDistrict(start: number, id: number | null) {
   const target = order.indexOf(id);
   return target < 0 ? start : wrapStart(target + slots - 1);
 }
+
+/** Rail and stage use the same width. Use the physical cell, including clones.
+ * Null means the user came from the grid and the stream starts at Distritos. */
+export function flightOrigin(index: number, offset: number) {
+  return Math.min(1, Math.max(0, (index - offset + .5) / slots));
+}
