@@ -11,6 +11,7 @@ export const S = {
   miradorProfile: 'Ver publicación',
   miradorMessage: 'Abrir borrador en WhatsApp',
   miradorAccess: 'Entrar para escribir por WhatsApp',
+  miradorRefresh: 'Actualizar videos',
   miradorFailure: 'No se pudo abrir. Inténtalo de nuevo.',
   miradorToggle: 'Mostrar controles',
   skip: 'Saltar intro',

@@ -240,7 +240,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
         </Pressable> : !full && show && count>1 ? <Control name={S.miradorNext} icon="›" press={()=>step(1)} /> : null}
         {!full && show && <Control name={S.miradorHide} icon="×" press={dismiss} />}
         {full && show && offline && <Pressable accessibilityRole="button" onPress={retry} style={s.extra}>
-          <Text style={s.meta}>{S.shopRetry}</Text></Pressable>}
+          <Text style={s.meta}>{S.miradorRefresh}</Text></Pressable>}
         {full && show && action && clip.page && <Pressable accessibilityRole="link" style={s.extra} onPress={()=>void act(true)}>
           <Text style={s.meta}>{S.miradorProfile}</Text></Pressable>}
       </View>

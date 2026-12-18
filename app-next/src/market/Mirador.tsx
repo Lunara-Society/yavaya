@@ -118,8 +118,8 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
     accessibilityViewIsModal={full} importantForAccessibility={live ? 'auto' : 'no-hide-descendants'}>
     {phase === 'reach' && <Hand {...{box,stage,frame,sound,finish}} />}
     <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,ambient]}>
-      <A.Image source={rim} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.body.left,
-        top:stage.y+box.body.top,width:box.body.plate,height:box.body.height,opacity:.52},cast]} />
+      {live && <A.Image source={rim} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.body.left,
+        top:stage.y+box.body.top,width:box.body.plate,height:box.body.height,opacity:.52},cast]} />}
       <A.Image source={star} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.left-box.width*.32,
         top:floor-23,width:box.width*1.64,height:56,opacity:.75},pool]} />
       <A.Image source={star} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.left,
