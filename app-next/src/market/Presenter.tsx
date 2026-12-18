@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 import { framing, scaleOf, signature } from './continuity';
 import { colors } from './Light';
+import { Contact, Jewel, useIgnition } from './Contact';
+import { nextIdleStep } from './idle';
 import type { ReactNode } from 'react';
 import { S } from '../strings';
 import {
@@ -21,6 +23,9 @@ const palm = anchor(track, takes.hold[0].start);
 
 type Props = {
   selected: Selection;
+  origin: number | null;
+  pick: number;
+  idle: boolean;
   active: boolean;
   sound: boolean;
   reduced: boolean;
@@ -34,7 +39,7 @@ type Props = {
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ selected, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait }: Props) {
+export function Presenter({ selected, origin, pick, idle, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait }: Props) {
   const player = useVideoPlayer(STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -60,6 +65,18 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
   const still = reduced || failed;
   const moving = active && !still;
   const welcoming = !!portrait;
+  const source = useRef({origin, pick});
+  useEffect(() => { source.current = {origin, pick}; }, [origin, pick]);
+  useIgnition(flight, moving && sound && !expanded && flight?.id === selected);
+  const waiting = useRef(false);
+  const glancing = useRef(false);
+  const [showing, setShowing] = useState(false);
+  const jewel = useRef(new Animated.Value(0)).current;
+  const surprise = idle && moving && showing;
+  useEffect(() => {
+    waiting.current = idle && moving;
+    if (!waiting.current) { glancing.current = false; setShowing(false); }
+  }, [idle, moving]);
   useEffect(() => {
     if (!welcoming) return;
     started.current = false;
@@ -83,13 +100,23 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
     const ms = arrivalMs(take.current, frame);
     const end = Math.min(take.current.end - 1, frame + Math.round(ms * fps / 1000));
     setTraveling(true);
-    setFlight({ id, ms, seq: ++seq.current, point: anchor(track, end) });
+    setFlight({ ...source.current, id, ms, seq: ++seq.current, point: anchor(track, end) });
   }, []);
 
   const playSection = useCallback((name: Pose) => {
     name = attention(name, engaged.current, pendingNod.current);
     if (name === 'ack') pendingNod.current = false;
-    const section = direct(name, target.current);
+    // Never interrupt an eyelid, shoulder or wrist mid-motion for the idle event.
+    const step = nextIdleStep(waiting.current && !engaged.current, name, pose.current);
+    if (step === 'lift') name = 'receive';
+    if (glancing.current) { glancing.current = false; setShowing(false); }
+    if (step === 'glance') {
+      waiting.current = false;
+      glancing.current = true;
+      name = 'hold';
+    }
+    let section: Take = step === 'glance' ? takes.hold[1] : direct(name, target.current);
+    if (step === 'normal' && name === 'hold' && section === take.current) section = direct(name, target.current);
     const start = name === 'catchUp' ? catchFrame(lastFrame.current) : section.start;
     take.current = section;
     pose.current = name;
@@ -125,6 +152,13 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
     }
     seeking.current = false;
     lastFrame.current = frame;
+    if (glancing.current) {
+      // Lock to the actual decoded time, including slow frames and seek retries.
+      const progress = (frame - section.start - 8) / 177;
+      jewel.setValue(Math.max(0, Math.min(1, progress)));
+      if (progress >= 1) { glancing.current = false; setShowing(false); }
+      else if (!showing) setShowing(true);
+    }
     if (pending.current) {
       pending.current = false;
       if (target.current !== null) launch(target.current, frame);
@@ -224,7 +258,14 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
   const to = (a: number,b: number) => expand.interpolate({inputRange:[0,1],outputRange:[a,b]});
   const zoomFactor = size ? Math.min(bounds.width * .75, bounds.height * .74, 309) / size : 1;
   const rot = signature(selected ?? 0).turn;
-  const fade = still ? 1 : reveal;
+  const fade = still || surprise ? 1 : reveal;
+  const material = surprise ? jewel.interpolate({
+    inputRange: [0, .074, .91, 1], outputRange: [1,0,0,1], extrapolate:'clamp',
+  }) : 1;
+  const glow = surprise ? jewel.interpolate({
+    inputRange:[0,.21,.46,.72,1],outputRange:[.5,.68,1,.82,.5],
+  }) : still ? .64 : reveal.interpolate({inputRange:[0,.34,.67,1],outputRange:[0,.52,1,.64]});
+  const tint = surprise ? '#F8BC61' : colors[visible ?? 0];
 
   return (
     <View style={styles.container} onLayout={e => {
@@ -236,9 +277,13 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
           onFirstFrameRender={() => setFirstFrame(true)} style={StyleSheet.absoluteFill} />
         {(!firstFrame || still) && <Image source={still && selected !== null ? HELD : READY}
           resizeMode="contain" fadeDuration={0} style={styles.fill} />}
-        {visible !== null && <Animated.Image source={RIM} fadeDuration={0} resizeMode="stretch"
-          style={{position:'absolute',width:plate,height,tintColor:colors[visible],
-            opacity: still ? .74 : reveal.interpolate({inputRange:[0,.58,1],outputRange:[0,1,.74]})}} />}
+        {(visible !== null || surprise) && <Animated.View style={[StyleSheet.absoluteFill,{opacity:glow}]}>
+          <Animated.Image source={RIM} fadeDuration={0} resizeMode="stretch"
+            style={{position:'absolute',width:plate,height,tintColor:tint}} />
+          <Image source={require('../../assets/districts/nexus/star.png')} fadeDuration={0}
+            style={{position:'absolute',left:plate*.325,top:height*.107,width:plate*.326,height:plate*.326,
+              opacity:.122,tintColor:tint}} />
+        </Animated.View>}
       </Animated.View>
       {portrait && (
         // The 960 × 1280 entrance extends the 720 × 1280 body plate by 120px on each side.
@@ -248,23 +293,29 @@ export function Presenter({ selected, active, sound, reduced, direct, onObject, 
           {portrait}
         </View>
       )}
-      {visible !== null && plate > 0 ? (
+      {(visible !== null || surprise) && plate > 0 ? (
         <Animated.View style={{
           position: 'absolute', left: left + plate * palm.x - size / 2, top: top + height * palm.y - size / 2,
           width: size, height: size, opacity: fade, transform: [
             { translateX: Animated.add(Animated.multiply(xOffset,to(1,0)),to(0,plate*(.5-palm.x))) },
             { translateY: Animated.add(Animated.multiply(yOffset,to(1,0)),to(0,height*(.5-palm.y))) },
 
-            { rotate: still ? '0deg' : reveal.interpolate({inputRange:[0,.76,1],outputRange:[rot+'deg',(-rot*.12)+'deg','0deg']}) },
-            { scale: Animated.multiply(to(1,zoomFactor), still ? 1 :
+            { rotate: still || surprise ? '0deg' : reveal.interpolate({inputRange:[0,.76,1],outputRange:[rot+'deg',(-rot*.12)+'deg','0deg']}) },
+            { scale: Animated.multiply(to(1,zoomFactor), still || surprise ? 1 :
               reveal.interpolate({inputRange: [0, .8, 1], outputRange: [.32, 1.035, 1]})) },
           ],
         }}>
-          <PalmLight id={visible} size={size} />
-          <Pressable accessibilityRole="button" accessibilityLabel={expanded ? S.backToDistricts : S.showDistrict(S.districtNames[visible])}
+          <PalmLight id={visible ?? 0} size={size} gold={surprise} />
+          {visible !== null && <Pressable accessibilityRole="button"
+            accessibilityLabel={expanded ? S.backToDistricts : S.showDistrict(S.districtNames[visible])}
             onPress={onObject} hitSlop={10}>
-            <Miniature palm key={visible} size={size} id={visible} live={moving} interactive={expanded} />
-          </Pressable>
+            <Animated.View style={{opacity: material}}>
+              <Miniature palm key={visible} size={size} id={visible} live={moving} interactive={expanded} />
+            </Animated.View>
+          </Pressable>}
+          {flight && visible === flight.id &&
+            <Contact key={flight.seq} size={size} flight={flight} active={moving && !expanded} />}
+          {surprise && <Jewel size={size} time={jewel} />}
         </Animated.View>
       ) : null}
       {moving && traveling && flight && flight.id === selected && plate > 0 &&

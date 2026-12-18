@@ -63,3 +63,23 @@ ten guard frames after every take. The Guardian finishes in the same camera and 
 
 Test on Android with first launch, repeat launch, reduced motion, Android Back, fast changes
 during release, voice allow/deny/cancel/offline, returning from the shop and Google sign-in.
+
+### District interactions and idle performance
+
+- The first three rail slots remain Mercadito, Salud and YavayaGo. Swipe to browse, tap to
+  present, tap a second time for the film or long press to go directly to the district.
+  The primary action keeps the native and web routing in pages.ts and driver.ts.
+- The district grid offers optional local return to the most recently opened district.
+  Only an explicit open records a catalog key. The setting is off by default. Turning
+  it off deletes the record. Signed-in profiles and the guest use different storage keys.
+- The flight starts at the visible slot. Each district has its own transparent light sheet
+  under nexus/arrivals. The short ignition cue plays once per manual YavayaGo selection
+  with sound enabled. The film uses its own V-twin sound design and score.
+- After 30 foreground seconds without touch, wait for the next natural cut, lift if needed,
+  and synchronize the chest and butterfly to the second raised-hand glance. Any interaction
+  cancels the effect. It plays once per quiet interval. Voice, the intro, background, notices,
+  the grid, shop, film and reduced motion suppress it. This is a silent visual event.
+- The gesture track still indexes the original 60 fps performance. Jewel is an 8 by 8
+  transparent atlas, with the 64 frames mapped to 177 source frames from the wrist track.
+  Test audible and muted switches, interruption during the event, the empty hand after Back,
+  fast switching, reduced motion and a second launch with and without return enabled.

@@ -64,11 +64,11 @@ function Turntable({ id, size, live = false, interactive = false }: ModelProps) 
   );
 }
 
-export type Flight = { id: number; ms: number; seq: number; point: { x: number; y: number } };
+export type Flight = { origin: number | null; pick: number; id: number; ms: number; seq: number; point: { x: number; y: number } };
 
 /** Coloured contact under the miniature follows the wrist, including during the quiet holds. */
-export function PalmLight({ id, size }: { id: number; size: number }) {
-  const tintColor = colors[id];
+export function PalmLight({ id, size, gold = false }: { id: number; size: number; gold?: boolean }) {
+  const tintColor = gold ? '#FFD489' : colors[id];
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Image source={star} fadeDuration={0} style={{
@@ -83,12 +83,12 @@ export function PalmLight({ id, size }: { id: number; size: number }) {
   );
 }
 export type Bounds = { width: number; height: number };
-/** The three front objects occupy equal thirds. Other choices depart from the district control. */
-function stream(width: number, height: number, plate: number, { id, point }: Flight) {
-  const x0 = id < 3 ? width * (id + .5) / 3 : 52;
+/** The flight starts on the physical cell under the finger, including after wrapping. */
+function stream(width: number, height: number, plate: number, { origin, id, point }: Flight) {
+  const x0 = origin === null ? 52 : width * origin;
   const x1 = width / 2 + plate * (point.x - .5);
   const y1 = height / 2 + plate * (point.y - .5) / CLIP_ASPECT;
-  const y0 = height + (id < 3 ? 73 : 21);
+  const y0 = height + (origin === null ? 21 : 73);
   const {arc: bow, rise} = signature(id);
   return Array.from({ length: 25 }, (_, n) => {
     const p = n / 24, t = 1 - p, f = 3 * p * t;

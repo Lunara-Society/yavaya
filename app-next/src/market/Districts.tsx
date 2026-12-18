@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
-  Animated, BackHandler, Easing, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View,
+  Animated, BackHandler, Easing, Linking, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View,
 } from 'react-native';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +21,8 @@ import { focusDistrict, marketId, showcases, type Focus } from './showcase';
 import { Guardian } from './Guardian';
 import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { ROXI_WHATSAPP } from '../roxi/whatsapp';
+import { useIdle } from './useIdle';
+import { useReturn } from './useReturn';
 import { Presenter } from './Presenter';
 
 type Props = {
@@ -71,17 +73,27 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const opening = arrival !== 'open';
   const available = foreground && !screen && !grid && !cinema;
   const live = available && !opening && !reduced && !calling;
+  const {idle, reset, touches} = useIdle(live && !expanded && !notice);
+  const [origin, setOrigin] = useState<number | null>(1 / 6);
+  const [pick, setPick] = useState(0);
+  const restore = useCallback((id: number) => {
+    setOrigin(null);
+    dispatch({type: 'resume', id});
+  }, []);
+  const remember = useReturn(restore);
   const controls = useRef(new Animated.Value(0)).current;
   const toggleSound = () => { if (sound && !opening) interrupt(); setSound(on => !on); };
   const back = useCallback(() => {
     if (screen || cinema || grid) return false;
+    reset();
+    remember.interact();
     if (calling) voice.end();
     else if (opening) interrupt();
     else if (expanded) cancel();
     else if (selected !== null) dispatch({type: 'lower'});
     else return false;
     return true;
-  }, [screen, cinema, grid, calling, voice.end, opening, interrupt, expanded, cancel, selected]);
+  }, [screen, cinema, grid, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact]);
 
   useEffect(() => {
     if (cinema || screen || grid) return;
@@ -111,7 +123,13 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
     if (!calling && !opening && available) dispatch({type: 'arrived', id});
   }, [calling, opening, available]);
 
-  const choose = (id: number) => {
+  const choose = (id: number, source: number | null = null) => {
+    reset();
+    remember.interact();
+    if (selected !== id) {
+      setOrigin(source);
+      setPick(n => n + 1);
+    }
     interrupt();
     setNotice(null);
     setGrid(false);
@@ -130,6 +148,12 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
     interrupt();
     const path = districtPath(showcases[id]!.key);
     if (!path) return;
+    reset();
+    remember.opened(id);
+    if (selected !== id && !cinema) {
+      setOrigin(null);
+      dispatch({type: 'resume', id});
+    }
     if (!driver.go(path)) void WebBrowser.openBrowserAsync(`${SERVER_URL}${path}`);
   };
   const primary = () => {
@@ -143,7 +167,8 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const label = opening ? S.skip : expanded ? S.backToDistricts : selected === null ? S.districts : S.openDistrict;
 
   return (
-    <View style={styles.scene}>
+    <View style={styles.scene} {...touches}
+      onTouchStart={() => { remember.interact(); touches.onTouchStart(); }}>
       <View style={styles.scene} pointerEvents={cinema ? 'none' : 'auto'} accessibilityElementsHidden={cinema}
         importantForAccessibility={cinema ? 'no-hide-descendants' : 'auto'}>
         <View style={styles.header}>
@@ -154,7 +179,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        <Presenter direct={direct} active={available && !opening}
+        <Presenter direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening}
           selected={opening ? null : hand} sound={sound && !calling} reduced={reduced}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
@@ -190,7 +215,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
                 </Pressable>
               )}
             </View>
-            <DistrictRail selected={selected} live={live} choose={choose} />
+            <DistrictRail selected={selected} live={live} choose={choose} open={open} activity={reset} />
           </Animated.View>}
         </View>
         <View style={styles.actions}>
@@ -249,6 +274,11 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
                 </Pressable>
               ))}
             </ScrollView>
+            {remember.available && <View style={styles.preference}>
+              <Text style={[styles.label, {flexShrink: 1}]}>{S.rememberDistrict}</Text>
+              <Switch accessibilityLabel={S.rememberDistrict} value={remember.enabled}
+                trackColor={{true:'#A58751', false:'#37383B'}} onValueChange={remember.toggle} />
+            </View>}
             {!reduced && <Pressable accessibilityRole="button" style={styles.replay}
               onPress={() => { setGrid(false); cancel(); replay(); }}>
               <Text style={styles.navigation}>▷  {S.welcome}</Text>
@@ -265,6 +295,7 @@ const styles = StyleSheet.create({
   black: { backgroundColor:'#000' },
   space: { height: 139, justifyContent:'center' },
   cinema: { backgroundColor:'#000', justifyContent:'center', zIndex:10 },
+  preference: {minHeight:48, paddingHorizontal:14, flexDirection:'row', alignItems:'center', justifyContent:'space-between'},
   replay: { minHeight:48, alignItems:'center', justifyContent:'center' },
   actions: { alignItems:'center', flexDirection:'row', gap:12, height:66, justifyContent:'center', paddingHorizontal:16 },
   call: { height:52, width:58, borderRadius:28, borderColor:color.metalSoft, borderWidth:1, justifyContent:'center', alignItems:'center' },
