@@ -162,6 +162,45 @@ page, "Ver publicación" the post. Mirador adds no second way to contact, pay
 or order, so nothing here can pretend to. A tap is counted for the creator
 ("clics a tu anuncio o tienda").
 
+### The home screen
+
+`GET /api/mirador/screen?district=<key>&place=<code>` (both optional; built 18 Dec 2026) is what a
+screen on the home page plays (`src/server/domains/mirador/screen.ts`). It answers 404 while
+Mirador's switch is off, like every Mirador route, and is never cached.
+
+- **With a district** (`mercadito`, `services`, `work` or `works`, `yavayago`, `community`,
+  `sanctuary`, `animals`, or a board district such as `barrio`): that district's explainer film
+  first, if it has one, then up to 12 members' videos about that district.
+- **Without one:** up to 12 members' videos, then the seven explainer films.
+- Members' videos are published, not removed, not from a registered demo account, not from a
+  creator either side blocked; from the viewer's place first (`place`), then newest.
+
+Each item is `{ kind: 'film', district, title, seconds, media: { hd, sd, poster, posterWebp,
+posterSet, captions, subtitlesEn } }` or `{ kind: 'video', id, page, creator: { name, yayId },
+caption, place, district, ai, durationMs, width, height, media: { high, low, poster }, captions,
+action }`. Paths are relative to the site.
+
+`action` is null or `{ kind, label, page, whatsapp, signIn }`:
+
+| The video is about | kind | label (es) | page |
+| --- | --- | --- | --- |
+| An offer of food for sale (`sale`/`contribution`, food or baked) | `order` | Pedir | the video |
+| A call for help (`need`) | `help` | Quiero ayudar | the video |
+| Any other offer | `want` | Lo quiero | the video |
+| A YavayaGo store | `order` | Pedir | the store's order form |
+| A provider in Servicios | `service` | Pedir servicio | the provider |
+| A Mercadito listing | `want` | Lo quiero | the listing |
+| A board post (request / offer) | `help` / `interest` | Quiero ayudar / Me interesa | the post |
+
+`whatsapp` is a wa.me link with the message already written ("Hola Doña Rosa, vi tu video en Yavaya
+y quiero pedir «Nacatamales». ¿Está disponible?"), present only where the page itself would offer
+WhatsApp to this viewer (offers and listings): a signed-in member, not on their own video, and only
+a number the creator chose to share. `signIn` is true when signing in would add it. The member
+presses send; Yavaya sends nothing. A tap counts for the creator through the existing
+`POST /api/mirador/videos/<id>` `{ action: 'link' }`.
+
+Not built: "Adoptar" (animal listings are not something a video can link to yet).
+
 ### Photos
 
 Not everyone can film well; anyone can take a photo. Up to
