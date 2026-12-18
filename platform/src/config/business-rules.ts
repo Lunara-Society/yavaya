@@ -498,6 +498,14 @@ export const PROFILE_STUDIO_RULES = {
  * the decision is flagged in CONFIGURATION.md rather than guessed.
  */
 export const MERCADITO_RULES = {
+  /**
+   * Roxi's fair-price check (docs/roxi/ROADMAP.md, owner's request 18 December
+   * 2026). Yavaya's own defaults, not rules from a specification: prices are
+   * read from listings published in the last priceCheckDays (open or sold), and
+   * below priceCheckMinListings similar ones Roxi says there are too few to tell.
+   */
+  priceCheckDays: 180,
+  priceCheckMinListings: 5,
   newSellerWindowDays: 7,
   newSellerMaxListings: 3,
   restrictedCategoriesForUnverified: [] as readonly string[],

@@ -1,0 +1,65 @@
+# Roxi roadmap (owner, 18 Dec 2026: "Build all that and everything else we planned for Roxi")
+
+Everything asked for, its state, and what it waits on. Rules for every item: Roxi prepares, the
+member decides; she never pays, publishes or sends for them; health, legal and safety point to
+a professional; every fact shows where it came from; no made-up data.
+
+**Blocker for all agent work:** ElevenLabs is `past_due` (owner pays 19 Dec). Teaching her live
+agents a new tool or instruction needs the agent tests first (README.md), and those need the paid plan.
+A reminder is set for that day.
+
+States: REAL (built and tested), BUILT (server and screens done; her agent does not know it yet),
+PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or money first).
+
+## Already built
+
+| Item | State |
+|---|---|
+| Foto in Roxi's call (app) · photos to "Vender algo" · Preguntar a Roxi · WhatsApp link (BIG-THREE.md) | BUILT, app build 7758097 |
+| WhatsApp: voice answers to voice notes, she sees anyone's photos | REAL on the server (2d419c7), not heard live |
+| **Fair price**: `priceCheck` (mercadito/service.ts), `roxiPriceCheck`, `GET /api/roxi/price?q=&place=&category=`, tests | BUILT 18 Dec. Agent tool `price_check` to add (site, app, WhatsApp lookup) |
+| Abrir distrito (app) | REAL |
+
+## To build, in order
+
+1. **Agent wiring day (19 Dec, after payment).** Add `price_check` to both agents and to
+   `mobile/src/roxi/tools.ts`, `src/ui/roxi/tools.ts` and `whatsapp/lookup.ts`. Add her WhatsApp
+   instructions for non-sale photos and for answers that will be spoken. Run the agent tests,
+   then test live: app Foto, Preguntar a Roxi, WhatsApp voice and photos.
+2. **Mis anuncios (app).** The seller's listings with reserve, sold, renew and remove, from
+   `sellerListings`, `setReserved`, `renewListing` and `closeListing`. Roxi opens it; the member taps.
+3. **La libreta del fiado.** The ledger already has `owed_to_me` and `paid_to_me`. It gains the
+   person (a sealed name plus a keyed hash so totals group by person without storing the name in
+   clear), "who owes me and how much", and a reminder Roxi drafts that the owner sends.
+4. **Encuentro seguro.** On a sale she suggests meeting in a public place: the town's
+   `places` rows marked as public meeting points, never a place she makes up. She shares
+   time and place with a trusted contact the member chose, and checks in after. Needs a
+   "trusted contacts" table (sealed) and a scheduler job.
+5. **Tandas / cuchubales.** A group record: members, amount, order, dates, who has paid. She
+   reminds and keeps score; she never holds or moves money. New tables and a scheduler job.
+6. **Trae tus anuncios + catálogo por WhatsApp.** A screenshot or pasted text of the member's own
+   listing elsewhere becomes a draft (Roxi ve). Several photos with prices in one WhatsApp
+   message become several drafts. Nothing is fetched from other sites.
+7. **Buenos días de tu barrio.** An opt-in morning summary: new listings matching what the
+   member watches, jobs that fit, and barrio and community posts, built from real rows. In the
+   app as a card. On WhatsApp only to someone who wrote in the last 24 h, unless templates are approved (NEEDS OWNER).
+8. **Arréglalo con Roxi.** A photo or video of something broken: safe steps, or Servicios
+   providers to ask for quotes. Mostly instructions plus the existing Servicios look-up.
+9. **Planear un evento.** An event plan (budget, checklist, dates) kept like the ledger, with
+   Servicios providers to ask. New table.
+10. **Store questions and the seller's day** (BIG-THREE.md, items 3 and 4).
+11. **WhatsApp location and PDFs** (BIG-THREE.md, item 6).
+
+## Needs the owner first
+
+- **Roxi acompaña** (daily check-in for older people). On WhatsApp she may only write first with
+  Meta-approved message templates, which cost per message. It also needs the older person's own
+  consent and a family contact. Design before code.
+- **"Roxi, ayuda"** (emergencies). Emergency numbers per country must come from official sources,
+  entered as rows, never typed in code. It needs a safety review with experts (and Espacio
+  Violeta's team) before anything is built. She cannot call emergency services herself.
+- **Interpreter and local tourism.** Which languages her voice does well must be tested first.
+  The tourism side needs local guides on Yavaya.
+- **Roxi creadora and video ads.** AI images and video cost credits for each one, so they belong in a
+  paid plan, at prices the owner sets (`ROXI_SKILL_PLANS`).
+- **A phone line, bulk import from partners, and the launch push** (BIG-THREE.md and the owner's notes).

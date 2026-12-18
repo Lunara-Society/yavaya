@@ -13,7 +13,7 @@ import { getScore } from '@/server/domains/reputation/service';
 import { listNotifications, unreadCount } from '@/server/domains/notifications/service';
 import { searchPlaces, placeById } from '@/server/domains/geography/places';
 import { subtreeIds } from '@/server/domains/geography/service';
-import { browseListings, getWhatsapp, openListingCount, pricingRules, sellerListings, sellerStanding } from '@/server/domains/mercadito/service';
+import { browseListings, getWhatsapp, openListingCount, priceCheck, pricingRules, sellerListings, sellerStanding } from '@/server/domains/mercadito/service';
 import { LISTING_CATEGORIES, type ListingCategory } from '@/server/domains/mercadito/rules';
 import { browseStores } from '@/server/domains/go/service';
 import { listPosts } from '@/server/domains/work/service';
@@ -125,6 +125,28 @@ export type RoxiResultItem = {
 
 /** A stored photo's public address (the /media route serves it with the item's own visibility). */
 const mediaPath = (id: string | null | undefined): string | null => (id ? `/media/${id}` : null);
+
+export type RoxiPriceAnswer =
+  | { found: number; enough: false; place: string | null }
+  | { found: number; enough: true; place: string | null; low: string; median: string; high: string };
+
+/**
+ * "¿A cuánto lo vendo?" Roxi's fair-price check (docs/roxi/ROADMAP.md): what
+ * similar Mercadito listings near the place ask, from the database. With too
+ * few to tell, she says so and suggests nothing.
+ */
+export async function roxiPriceCheck(
+  executor: Executor,
+  params: { locale: string; query?: string; category?: string; place?: string },
+): Promise<RoxiPriceAnswer> {
+  const place = await placeCode(executor, params.place, params.locale);
+  const category = (LISTING_CATEGORIES as readonly string[]).includes(params.category ?? '') ? (params.category as ListingCategory) : undefined;
+  const check = await priceCheck(executor, { query: params.query?.trim().slice(0, 80) || undefined, category, placeCode: place?.code });
+  const where = place?.name ?? null;
+  if (!check.enough) return { found: check.found, enough: false, place: where };
+  const money = (minor: number) => formatPrice(minor, check.currencyCode, params.locale);
+  return { found: check.found, enough: true, place: where, low: money(check.lowMinor), median: money(check.medianMinor), high: money(check.highMinor) };
+}
 
 /**
  * One look-up in one district, as the member would see it there: the same

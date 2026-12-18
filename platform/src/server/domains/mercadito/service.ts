@@ -1,6 +1,6 @@
 import 'server-only';
 import { dayKey, notify } from '@/server/domains/notifications/service';
-import { and, asc, count, desc, eq, gt, inArray, ne, notInArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, inArray, ne, notInArray, sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import {
   auditEvents,
@@ -706,6 +706,58 @@ function listingFilters(params: SearchFilters) {
     );
   }
   return conditions;
+}
+
+/** The quartiles Roxi gives: the middle price and the usual range around it. */
+const LOW_QUARTILE = 0.25;
+const MEDIAN = 0.5;
+const HIGH_QUARTILE = 0.75;
+
+export type PriceCheck =
+  | { found: number; enough: false }
+  | { found: number; enough: true; currencyCode: string; lowMinor: number; medianMinor: number; highMinor: number };
+
+/**
+ * What similar things sell for: asking prices of listings published recently
+ * (open, reserved or sold), in the currency most of them use, computed by the
+ * database. Below MERCADITO_RULES.priceCheckMinListings it only says how many
+ * it saw, so Roxi never suggests a price from too little.
+ */
+export async function priceCheck(
+  executor: Executor,
+  params: { query?: string; category?: ListingCategory; placeCode?: string; now?: Date },
+): Promise<PriceCheck> {
+  const since = new Date((params.now ?? new Date()).getTime() - MERCADITO_RULES.priceCheckDays * 86_400_000);
+  const conditions = [
+    inArray(mercaditoListings.status, ['published', 'reserved', 'sold']),
+    gte(mercaditoListings.publishedAt, since),
+    ...listingFilters(params).slice(1),
+  ];
+  const quartile = (share: number) => sql<number>`percentile_cont(${share}) within group (order by ${mercaditoListings.priceMinor})`;
+  const [row] = await executor
+    .select({
+      currencyCode: mercaditoListings.currencyCode,
+      found: sql<number>`count(*)::int`,
+      low: quartile(LOW_QUARTILE),
+      median: quartile(MEDIAN),
+      high: quartile(HIGH_QUARTILE),
+    })
+    .from(mercaditoListings)
+    .innerJoin(locations, eq(locations.id, mercaditoListings.locationId))
+    .where(and(...conditions))
+    .groupBy(mercaditoListings.currencyCode)
+    .orderBy(desc(sql`count(*)`))
+    .limit(1);
+  const found = row?.found ?? 0;
+  if (!row || found < MERCADITO_RULES.priceCheckMinListings) return { found, enough: false };
+  return {
+    found,
+    enough: true,
+    currencyCode: row.currencyCode,
+    lowMinor: Math.round(Number(row.low)),
+    medianMinor: Math.round(Number(row.median)),
+    highMinor: Math.round(Number(row.high)),
+  };
 }
 
 export async function browseListings(
