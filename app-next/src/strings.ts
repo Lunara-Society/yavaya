@@ -17,6 +17,9 @@ export const S = {
   backToDistricts: 'Volver a los distritos',
   market: 'Mercadito',
   enterMarket: 'Ver productos',
+  /** The bar on every district: it opens the district's full page (pages.ts). */
+  openDistrict: 'Abrir distrito',
+  openNamed: (name: string): string => 'Abrir ' + name,
   marketStart: 'Ver video',
   marketPause: 'Pausar',
   marketResume: 'Continuar',

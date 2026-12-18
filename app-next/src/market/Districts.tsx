@@ -4,16 +4,20 @@ import {
 } from 'react-native';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as WebBrowser from 'expo-web-browser';
+import { SERVER_URL } from '../../../mobile/src/core/env';
 import { useRoxi } from '../../../mobile/src/roxi/voice-context';
 import { color, radius, space } from '../design/tokens';
 import { S } from '../strings';
 import { createDirector } from './gesture';
 import { useDriver } from '../roxi/useDriver';
+import { driver } from '../roxi/driver';
+import { districtPath } from './pages';
 import { scene, type Arrival } from './continuity';
 import { Miniature } from './Light';
 import { DistrictRail } from './DistrictRail';
 import { DistrictCinema } from './Mercadito';
-import { focusDistrict, marketId, type Focus } from './showcase';
+import { focusDistrict, marketId, showcases, type Focus } from './showcase';
 import { Guardian } from './Guardian';
 import { Presenter } from './Presenter';
 
@@ -61,7 +65,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const [grid, setGrid] = useState(false);
   const [sound, setSound] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
-  const {calling, hand, action} = scene(voice.phase, selected);
+  const {calling, hand} = scene(voice.phase, selected);
   const opening = arrival !== 'open';
   const available = foreground && !screen && !grid && !cinema;
   const live = available && !opening && !reduced && !calling;
@@ -119,17 +123,22 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
     else if (voice.phase === 'unsupported' || google) setNotice(google ? S.signIn : S.unavailable);
     else void voice.start();
   };
+  // The district's full page: a screen of this app when there is one, else its page on the website.
+  const open = (id: number) => {
+    interrupt();
+    const path = districtPath(showcases[id]!.key);
+    if (!path) return;
+    if (!driver.go(path)) void WebBrowser.openBrowserAsync(`${SERVER_URL}${path}`);
+  };
   const primary = () => {
     if (calling) return call();
     interrupt();
     if (opening) return;
     if (expanded) return cancel();
-    if (action === 'products') return browse();
-    if (selected !== null) choose(selected);
-    else setGrid(true);
+    if (selected !== null) return open(selected);
+    setGrid(true);
   };
-  const label = opening ? S.skip : expanded ? S.backToDistricts : action === 'products' ? S.enterMarket :
-    selected === null ? S.districts : S.showDistrict(S.districtNames[selected]);
+  const label = opening ? S.skip : expanded ? S.backToDistricts : selected === null ? S.districts : S.openDistrict;
 
   return (
     <View style={styles.scene}>
@@ -190,7 +199,8 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
             <Pressable onPress={call} accessibilityRole="button" accessibilityLabel={S.roxiCall} style={styles.call}>
               <Text style={styles.navigation}>{S.roxiName}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" style={styles.action} onPress={primary}>
+            <Pressable accessibilityRole="button" style={styles.action} onPress={primary}
+              accessibilityLabel={!opening && !expanded && selected !== null ? S.openNamed(S.districtNames[selected]!) : undefined}>
               <Text adjustsFontSizeToFit numberOfLines={1} style={styles.actionText}>{label}  ›</Text>
             </Pressable>
             {opening && <Pressable accessibilityRole="button" style={styles.listButton} onPress={() => { interrupt(); browse(); }}>
@@ -203,8 +213,9 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
         <DistrictCinema key={selected} id={selected} autoStart={!reduced} browsing={screen !== null}
           sound={sound} toggleSound={toggleSound} browse={browse} close={cancel} />
         <View style={styles.actions}>
-          <Pressable accessibilityRole="button" style={styles.action} onPress={selected === marketId ? browse : cancel}>
-            <Text style={styles.actionText}>{selected === marketId ? S.enterMarket : S.backToDistricts}  ›</Text>
+          <Pressable accessibilityRole="button" style={styles.action} onPress={() => open(selected)}
+            accessibilityLabel={S.openNamed(S.districtNames[selected]!)}>
+            <Text style={styles.actionText}>{S.openDistrict}  ›</Text>
           </Pressable>
         </View>
       </View>}
