@@ -105,6 +105,8 @@ Then add the update group to ASCENSION.md and commit. Checks first: `npx tsc --n
 - Santuario plan; CI ffmpeg fix; 360° product spin / AR (paths and prices); WhatsApp voice notes for Roxi (transcription).
 - Not yet checked on the phone: 0.15.0's fixes (no black screen when opening a world; Roxi out of the close-up).
 - District page pictures and home portal plates still use old glowing AI images (Aprender has glitter specks) — they break the design standard and should be replaced.
+- Mercadito preview signing (18 Dec): the `MERCADITO_PREVIEW_KEYSTORE` secret is empty, so CI builds since 0cf5e0d use a throwaway key and every install needs an uninstall. The owner has the key file again (certificate SHA-256 starts `2c:a3:05`); once saved as that secret, do not change it. Build e66e098 was re-signed with it by hand.
+- ElevenLabs (18 Dec): subscription `past_due`; every generation is refused until the invoice is paid, and Roxi's live voice probably stops too. The Roxi teaser (design/films/roxi-teaser) waits on it and on the owner's yes for ~25,400 credits.
 
 ## Paused (owner said skip for now)
 - Rebuilding the other 15 worlds in Blender (drafts and kit in mobile/tools/3d/blender/worlds/).
