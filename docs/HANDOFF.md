@@ -125,4 +125,7 @@ Then add the update group to ASCENSION.md and commit. Checks first: `npx tsc --n
   plan stays on the phone. Not built: named meeting points, both sides confirming, push reminder.
 - Launch kit: docs/LAUNCH-KIT.md, 15 posts for 21 Dec – 16 Jan. Each needs the owner's OK. Post 1
   is approved: trig_01T7mXTwJMM61ZsP2uLUGMB2 posts it to Discord #anuncios on 21 Dec 11:30 Managua.
-
+- Mirador home screen (18 Dec): REAL at /api/mirador/screen (docs/mirador/README.md, "The home
+  screen"): a district's film, then real members' videos with one button each (Pedir, Pedir
+  servicio, Lo quiero, Quiero ayudar, Me interesa; WhatsApp with the message written for members).
+  The owner is giving ChatGPT the screen's look and placement.
