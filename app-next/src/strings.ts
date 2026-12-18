@@ -65,6 +65,12 @@ export const S = {
   deny: 'No',
   // The Mercadito shop inside the app (Claude, 17 Dec). ChatGPT owns how it looks.
   shopTitle: 'Mercadito',
+  savePin: 'Guardar en este teléfono',
+  forgetPin: 'Quitar de guardados',
+  pinSearch: 'Buscar',
+  pinListing: 'Ver',
+  saveFailed: 'No se pudo acceder a tus guardados en este teléfono.',
+  pinLimit: 'Quita un guardado para hacer espacio.',
   shopSearch: 'Buscar en el Mercadito',
   shopEmpty: 'No hay productos con esa búsqueda.',
   shopError: 'No se pudo cargar el Mercadito. Revisa tu conexión.',

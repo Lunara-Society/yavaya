@@ -5,7 +5,8 @@ import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-nati
 import { framing, scaleOf, signature } from './continuity';
 import { colors } from './Light';
 import { Contact, Jewel, useIgnition } from './Contact';
-import { nextIdleStep } from './idle';
+import { PalmDial, Pulse, TapResponse } from './PalmEffects';
+import { attentionAtSeam, nextIdleStep, type IdleCue } from './idle';
 import type { ReactNode } from 'react';
 import { S } from '../strings';
 import {
@@ -25,7 +26,7 @@ type Props = {
   selected: Selection;
   origin: number | null;
   pick: number;
-  idle: boolean;
+  idle: IdleCue | null;
   active: boolean;
   sound: boolean;
   reduced: boolean;
@@ -68,13 +69,14 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
   const source = useRef({origin, pick});
   useEffect(() => { source.current = {origin, pick}; }, [origin, pick]);
   useIgnition(flight, moving && sound && !expanded && flight?.id === selected);
-  const waiting = useRef(false);
+  const waiting = useRef<IdleCue | null>(null);
   const glancing = useRef(false);
   const [showing, setShowing] = useState(false);
   const jewel = useRef(new Animated.Value(0)).current;
-  const surprise = idle && moving && showing;
+  const surprise = idle !== null && moving && showing;
+  const [contact, setContact] = useState(0);
   useEffect(() => {
-    waiting.current = idle && moving;
+    waiting.current = moving ? idle : null;
     if (!waiting.current) { glancing.current = false; setShowing(false); }
   }, [idle, moving]);
   useEffect(() => {
@@ -107,15 +109,21 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
     name = attention(name, engaged.current, pendingNod.current);
     if (name === 'ack') pendingNod.current = false;
     // Never interrupt an eyelid, shoulder or wrist mid-motion for the idle event.
-    const step = nextIdleStep(waiting.current && !engaged.current, name, pose.current);
+    const look = !engaged.current && waiting.current === 'attention' ? attentionAtSeam(name) : null;
+    if (look) {
+      name = look;
+      waiting.current = null;
+    }
+    const step = nextIdleStep(!!waiting.current && !engaged.current, name, pose.current);
     if (step === 'lift') name = 'receive';
     if (glancing.current) { glancing.current = false; setShowing(false); }
     if (step === 'glance') {
-      waiting.current = false;
+      waiting.current = null;
       glancing.current = true;
       name = 'hold';
     }
-    let section: Take = step === 'glance' ? takes.hold[1] : direct(name, target.current);
+    let section: Take = step === 'glance' ? takes.hold[1] :
+      look === 'hold' ? (take.current === takes.hold[2] ? takes.hold[0] : takes.hold[2]) : direct(name, target.current);
     if (step === 'normal' && name === 'hold' && section === take.current) section = direct(name, target.current);
     const start = name === 'catchUp' ? catchFrame(lastFrame.current) : section.start;
     take.current = section;
@@ -246,6 +254,7 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
   const visible = still ? selected : flight?.id === selected ? selected : null;
   // Keep the mounted decoder and its wrist offsets while the object comes forward.
   const ready = visible !== null && (still || !traveling);
+  useEffect(() => { if (!moving || !expanded) setContact(0); }, [expanded, moving, selected]);
   useEffect(() => {
     const zoom = expanded && ready;
     const animation = Animated.timing(expand, {
@@ -308,14 +317,20 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
           <PalmLight id={visible ?? 0} size={size} gold={surprise} />
           {visible !== null && <Pressable accessibilityRole="button"
             accessibilityLabel={expanded ? S.backToDistricts : S.showDistrict(S.districtNames[visible])}
-            onPress={onObject} hitSlop={10}>
+            onPress={() => {
+              if (ready && moving && !expanded) setContact(v => v + 1);
+              onObject();
+            }} hitSlop={10}>
             <Animated.View style={{opacity: material}}>
-              <Miniature palm key={visible} size={size} id={visible} live={moving} interactive={expanded} />
+              <Miniature palm key={visible} size={size} id={visible} live={moving && !surprise} interactive={expanded} />
             </Animated.View>
           </Pressable>}
           {flight && visible === flight.id &&
             <Contact key={flight.seq} size={size} flight={flight} active={moving && !expanded} />}
-          {surprise && <Jewel size={size} time={jewel} />}
+          {surprise && idle === 'jewel' && <Jewel size={size} time={jewel} />}
+          {surprise && idle === 'clock' && <PalmDial size={size} time={jewel} />}
+          {surprise && idle === 'spark' && <Pulse size={size} time={jewel} tint="#FFE3A5" />}
+          {contact > 0 && moving && expanded && <TapResponse key={contact} size={size} tint={tint} tactile={sound} />}
         </Animated.View>
       ) : null}
       {moving && traveling && flight && flight.id === selected && plate > 0 &&

@@ -83,3 +83,17 @@ during release, voice allow/deny/cancel/offline, returning from the shop and Goo
   transparent atlas, with the 64 frames mapped to 177 source frames from the wrist track.
   Test audible and muted switches, interruption during the event, the empty hand after Back,
   fast switching, reduced motion and a second launch with and without return enabled.
+
+### León preview
+
+- Santuario now uses a model inspired by the six León cathedral references. The 4 × 4 transparent sheet
+  has 256 px cells and turns monotonically from left to right. The 24-second portrait film has its own
+  stereo score, bell, roof, opening doors, nave and twilight plaza. The YavayaGo sound is synthesized.
+- A single tap on the held object triggers two rings during the existing zoom. Android gives one brief
+  tactile cue when sound and motion are enabled. Reduced motion keeps the controls available.
+- After the chest at 30 seconds there is a local-time dial at 60, a change of posture at 90
+  and a light pulse at 120. Each waits for a compatible seam in the existing performance and
+  follows the same foreground and interaction rules as the chest. There is no idle autoplay loop.
+- The stars in Mercadito let people save up to six searches or listings per profile in local
+  SecureStore. Removing the last star removes the stored list. Opening a pin queries the live shop
+  or listing again. Check account changes, expired listings and slow requests on Android.

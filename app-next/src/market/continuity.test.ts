@@ -131,3 +131,75 @@ test('the 16 contact sheets and idle sheet have complete square RGBA frames', ()
   }
   check('jewel',8);
 });
+
+import { attentionAtSeam, type IdleCue } from './idle.ts';
+import { anticipationMs } from './gesture.ts';
+import { bookmarkKey, markListing, markQuery, readMarks, toggleMark, type Bookmark } from './bookmarks.ts';
+
+test('idle cues stop at two minutes and a touch cancels every subsequent cue', context => {
+  context.mock.timers.enable({apis:['setTimeout']});
+  const events: IdleCue[] = [];
+  const idle = quietPeriod(active => { if (active) events.push('jewel'); }, cue => events.push(cue));
+  idle.reset(true);
+  for (const expected of ['jewel','clock','attention','spark']) {
+    const before = events.length;
+    context.mock.timers.tick(29_999);
+    assert.equal(events.length, before);
+    context.mock.timers.tick(1);
+    assert.equal(events.at(-1), expected);
+  }
+  context.mock.timers.tick(300_000);
+  assert.equal(events.length, 4);
+  idle.reset(true);
+  context.mock.timers.tick(30_000);
+  idle.reset(false);
+  context.mock.timers.tick(150_000);
+  assert.deepEqual(events, ['jewel','clock','attention','spark','jewel']);
+  assert.equal(attentionAtSeam('hold'), 'hold');
+  assert.equal(attentionAtSeam('ready'), 'ack');
+  assert.equal(attentionAtSeam('exchange'), null);
+});
+
+test('a motion lead does not delay short redirects or move the catch frame', () => {
+  assert.equal(anticipationMs(305), 0);
+  for (const ms of [375,516,727,904,1070]) {
+    const lead = anticipationMs(ms);
+    assert(lead >= 0 && lead <= 72);
+    assert.equal(lead + (ms-lead+110) * ((ms-lead)/(ms-lead+110)), ms);
+  }
+});
+
+test('saved queries and listings are opt-in, bounded, removable and profile specific', () => {
+  assert.equal(bookmarkKey(null,false), null);
+  assert.notEqual(bookmarkKey(null,true),bookmarkKey('guest',false));
+  assert.notEqual(bookmarkKey('a/b',false),bookmarkKey('a-2f-b',false));
+  assert.equal(markQuery('  '), null);
+  assert.equal(markListing('https://example.invalid','bad'), null);
+  assert.deepEqual(readMarks('broken'), []);
+  const search = markQuery('  café  ')!;
+  const item = markListing('cafe-2','Café de Matagalpa')!;
+  const saved = toggleMark([search], item)!;
+  assert.deepEqual(readMarks(JSON.stringify([...saved, null, item])), [item,search]);
+  assert.deepEqual(toggleMark(saved,item),[search]);
+  const six = Array.from({length:6}, (_, i) => markQuery(String(i))) as Bookmark[];
+  assert.equal(toggleMark(six, search),null);
+});
+
+test('the new portrait Santuario and the courier stay paired with their own offline media', () => {
+  for (const [id,key,aspect] of [[1,'santuario',9/16],[5,'yavayago',1]] as const) {
+    const district = showcases[id];
+    assert.equal(district.key,key);
+    assert.equal(district.aspect,aspect);
+    const spec = readFileSync('src/market/showcase.ts','utf8').split("'" + district.title + "': {")[1].split('},')[0];
+    assert.ok(spec.includes('films/'+key+'.mp4'));
+    assert.ok(spec.includes('nexus/'+key+'.png'));
+    const media = readFileSync('assets/districts/films/'+key+'.mp4');
+    assert.equal(media.toString('ascii',4,8),'ftyp');
+    assert(media.includes(Buffer.from('avc1')) && media.includes(Buffer.from('mp4a')));
+    assert(media.indexOf('moov') < media.indexOf('mdat'));
+  }
+  const atlas = readFileSync('assets/districts/nexus/santuario.png');
+  assert.equal(atlas.readUInt32BE(16),1024);
+  assert.equal(atlas.readUInt32BE(20),1024);
+  assert.equal(atlas[25],6);
+});

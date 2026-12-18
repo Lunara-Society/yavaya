@@ -4,6 +4,8 @@ import { CLIP_ASPECT } from '../design/tokens';
 import { Animated, Easing, Image, PanResponder, StyleSheet, View } from 'react-native';
 
 import { showcases } from './showcase';
+import { LivingLight } from './PalmEffects';
+import { anticipationMs } from './gesture';
 const star = require('../../assets/districts/nexus/star.png');
 
 const frames = Array.from({ length: 16 }, (_, i) => i);
@@ -26,8 +28,11 @@ export function Miniature(props: ModelProps) {
   return <Turntable {...props} />;
 }
 
-function Turntable({ id, size, live = false, interactive = false }: ModelProps) {
+function Turntable({ id, size, live = false, interactive = false, palm = false }: ModelProps) {
   const animated = live && id < showcases.length;
+  const district = showcases[id].key;
+  const shine = palm && animated && !interactive &&
+    ['mercado','santuario','yavayago','salud','campo','hogar'].includes(district);
   const still = showcases[id].key === 'yavayago' ? 8 : [8, 7, 4][id] ?? 7;
   const index = useRef(new Animated.Value(still)).current;
   const touch = useMemo(() => {
@@ -60,6 +65,7 @@ function Turntable({ id, size, live = false, interactive = false }: ModelProps) 
         style={{ width: size * 4, height: size * 4, transform: [
           { translateX: shift(true) }, { translateY: shift(false) },
         ] }} />
+      {shine && <LivingLight angle={index} district={district} size={size} />}
     </View>
   );
 }
@@ -102,16 +108,17 @@ function stream(width: number, height: number, plate: number, { origin, id, poin
 /** Drive the ribbons and the leading highlight on the UI thread, including on a busy JS frame. */
 export const Light = memo(function Light({ flight, bounds, plate }: { flight: Flight; bounds: Bounds; plate: number }) {
   const progress = useRef(new Animated.Value(0)).current;
+  const lead = anticipationMs(flight.ms);
   useEffect(() => {
     const run = Animated.timing(progress, {
-      toValue: 1, duration: flight.ms + 110, easing: Easing.linear, useNativeDriver: true,
+      toValue: 1, duration: flight.ms - lead + 110, delay: lead, easing: Easing.linear, useNativeDriver: true,
     });
     run.start();
     return () => run.stop();
-  }, [flight, progress]);
+  }, [flight, progress, lead]);
   const points = useMemo(() => stream(bounds.width, bounds.height, plate, flight),
     [bounds.width, bounds.height, plate, flight]);
-  const arrival = flight.ms / (flight.ms + 110);
+  const arrival = (flight.ms - lead) / (flight.ms - lead + 110);
   const tone = colors[flight.id] ?? '#FFD994';
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">

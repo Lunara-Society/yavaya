@@ -97,3 +97,9 @@ export function attention(pose: Pose, talking: boolean, acknowledge: boolean): P
 export function seekTime(frame: number) {
   return frame === 0 ? 0 : (frame + .18) / fps;
 }
+
+/** Let her existing motion lead the highlights on longer reaches. Preserve the
+ * tracked contact frame, including on a late decoder start or rapid retarget. */
+export function anticipationMs(ms: number) {
+  return Math.min(72, Math.max(0, Math.round((ms - 368) * .158)));
+}

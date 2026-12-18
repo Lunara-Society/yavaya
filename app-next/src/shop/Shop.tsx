@@ -5,6 +5,8 @@ import { useRoxi } from '../../../mobile/src/roxi/voice-context';
 import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { color, radius, space, type } from '../design/tokens';
+import { useBookmarks, SaveMark, SavedRow } from '../market/SavedPins';
+import { markListing, markQuery } from '../market/bookmarks';
 import { S } from '../strings';
 import { driver } from '../roxi/driver';
 import { useDriver } from '../roxi/useDriver';
@@ -29,6 +31,7 @@ const LOAD_AHEAD = 0.6;
  */
 export function Shop() {
   const insets = useSafeAreaInsets();
+  const pins = useBookmarks();
   const voice = useRoxi();
   const [items, setItems] = useState<ShopItem[]>([]);
   const [page, setPage] = useState(1);
@@ -46,14 +49,17 @@ export function Shop() {
   const roxiQuery = screen?.kind === 'shop' ? screen.query : null;
   useEffect(() => { if (roxiQuery !== null) setQuery(roxiQuery); }, [roxiQuery]);
   const loadingRef = useRef(false);
+  const version = useRef(0);
 
   const load = useCallback(async (nextPage: number, search: string) => {
     if (loadingRef.current) return;
+    const token = ++version.current;
     loadingRef.current = true;
     setLoading(true);
     setFailed(false);
     const params = new URLSearchParams({ page: String(nextPage), ...(search ? { q: search } : {}) });
     const reply = await apiRequest(`/api/mobile/v1/feed/mercadito?${params.toString()}`).catch(() => null);
+    if (version.current !== token) return;
     loadingRef.current = false;
     setLoading(false);
     if (!reply?.ok) return setFailed(true);
@@ -65,7 +71,15 @@ export function Shop() {
 
   // A new search (or opening the shop) starts again from the first page, after a short pause.
   useEffect(() => {
+    // A previous in-flight page must never displace a newly selected saved search.
+    version.current++;
+    loadingRef.current = false;
+    setLoading(false);
+    setHasMore(false);
     if (!visible) return undefined;
+    setLoading(true);
+    setItems([]);
+    setFailed(false);
     const timer = setTimeout(() => void load(1, query.trim()), SEARCH_PAUSE_MS);
     return () => clearTimeout(timer);
   }, [visible, query, load]);
@@ -103,15 +117,22 @@ export function Shop() {
                 <Text style={styles.closeText}>{S.close}</Text>
               </Pressable>
             </View>
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder={S.shopSearch}
-              placeholderTextColor={color.textSecondary}
-              style={styles.search}
-              returnKeyType="search"
-              autoCorrect={false}
-            />
+            <View style={styles.searchBar}>
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder={S.shopSearch}
+                placeholderTextColor={color.textSecondary}
+                style={styles.search}
+                returnKeyType="search"
+                autoCorrect={false}
+              />
+              <SaveMark mark={markQuery(query)} pins={pins} />
+            </View>
+            <SavedRow pins={pins} open={pin => {
+              if (pin.kind === 'query') setQuery(pin.value);
+              else driver.show({kind:'listing', id:pin.value});
+            }} />
             <FlatList
               data={items}
               keyExtractor={(item) => item.id}
@@ -120,7 +141,7 @@ export function Shop() {
               contentContainerStyle={styles.grid}
               onEndReached={more}
               onEndReachedThreshold={LOAD_AHEAD}
-              renderItem={({ item }) => <Card item={item} onPress={() => driver.show({ kind: 'listing', id: item.id })} />}
+              renderItem={({ item }) => <Card item={item} pins={pins} onPress={() => driver.show({ kind: 'listing', id: item.id })} />}
               ListEmptyComponent={loading ? null : <Text style={styles.note}>{failed ? S.shopError : S.shopEmpty}</Text>}
               ListFooterComponent={<Footer loading={loading} failed={failed && items.length > 0} retry={() => void load(page + 1, query.trim())} />}
             />
@@ -131,17 +152,20 @@ export function Shop() {
   );
 }
 
-function Card({ item, onPress }: { item: ShopItem; onPress: () => void }) {
+function Card({ item, onPress, pins }: { item: ShopItem; onPress: () => void; pins: ReturnType<typeof useBookmarks> }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.detail}`} onPress={onPress} style={styles.card}>
-      {item.image ? <Image source={{ uri: item.image }} style={styles.cardPhoto} resizeMode="cover" accessibilityIgnoresInvertColors /> : <View style={styles.cardPhoto} />}
-      <View style={styles.cardInfo}>
-        <Text style={styles.cardPrice}>{item.detail}</Text>
-        <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
-        {item.place ? <Text style={styles.cardPlace} numberOfLines={1}>{item.place}</Text> : null}
-        {item.featured ? <Text style={styles.cardFeatured}>{S.shopFeatured}</Text> : null}
-      </View>
-    </Pressable>
+    <View style={styles.card}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.detail}`} onPress={onPress}>
+        {item.image ? <Image source={{ uri: item.image }} style={styles.cardPhoto} resizeMode="cover" accessibilityIgnoresInvertColors /> : <View style={styles.cardPhoto} />}
+        <View style={styles.cardInfo}>
+          <Text style={styles.cardPrice}>{item.detail}</Text>
+          <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
+          {item.place ? <Text style={styles.cardPlace} numberOfLines={1}>{item.place}</Text> : null}
+          {item.featured ? <Text style={styles.cardFeatured}>{S.shopFeatured}</Text> : null}
+        </View>
+      </Pressable>
+      <SaveMark mark={markListing(item.id,item.title)} pins={pins} />
+    </View>
   );
 }
 
@@ -166,7 +190,8 @@ const styles = StyleSheet.create({
   sellText: { color: color.text, fontSize: type.pill },
   close: { padding: space[2] },
   closeText: { color: color.metal, fontSize: type.button },
-  search: { marginHorizontal: space[5], marginBottom: space[3], paddingHorizontal: space[4], paddingVertical: space[3], borderRadius: radius.pill, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass, color: color.text, fontSize: type.status },
+  searchBar: { marginHorizontal: space[5], marginBottom: space[3] },
+  search: { minHeight: 49, paddingRight: 52, paddingLeft: space[4], paddingVertical: space[3], borderRadius: radius.pill, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass, color: color.text, fontSize: type.status },
   grid: { paddingHorizontal: space[4], paddingBottom: space[7], gap: space[3] },
   gridRow: { gap: space[3] },
   card: { flex: 1 / COLUMNS, borderRadius: radius.panel, overflow: 'hidden', borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass },

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, type GestureResponderEvent } from 'react-native';
-import { quietPeriod } from './idle';
+import { quietPeriod, type IdleCue } from './idle';
 
 export function useIdle(eligible: boolean) {
-  const [idle, setIdle] = useState(false);
-  const [clock] = useState(() => quietPeriod(setIdle));
+  const [idle, setIdle] = useState<IdleCue | null>(null);
+  const [clock] = useState(() => quietPeriod(ready => setIdle(ready ? 'jewel' : null), setIdle));
   const focused = useRef(true);
   const touching = useRef(false);
   const reset = useCallback(() => {
@@ -24,7 +24,7 @@ export function useIdle(eligible: boolean) {
     return () => { clock.stop(); blur.remove(); focus.remove(); };
   }, [eligible, reset, clock]);
   return {
-    idle: eligible && idle, reset,
+    idle: eligible ? idle : null, reset,
     touches: {
       onTouchStart: () => { touching.current = true; reset(); },
       onTouchEnd: (event: GestureResponderEvent) => {
