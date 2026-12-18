@@ -117,10 +117,12 @@ Then add the update group to ASCENSION.md and commit. Checks first: `npx tsc --n
 
 - Mis anuncios and Trae tus anuncios (app): REAL, in the next APK.
 - Lo nuevo en Yavaya: REAL at https://yavaya.lat/api/roundup (?locale=es|en), real activity only.
-  Posting it weekly to Discord waits for the owner's yes.
+  The owner said yes (18 Dec): scheduled task trig_01FmrFVdweY5WNKi6qoJPdfa posts it to Discord
+  #anuncios (channel 1583487874848919582) every Friday 16:37 Managua, only with real activity,
+  skipping 25 Dec and 1 Jan.
 - Libreta del fiado (app): REAL. Ledger entries with a person (`roxi_fiado_people`, sealed).
 - Encuentro seguro (app): REAL, first part. Trusted contact sealed (`roxi_trusted_contacts`); the
   plan stays on the phone. Not built: named meeting points, both sides confirming, push reminder.
-- Launch kit: docs/LAUNCH-KIT.md, 15 posts for 21 Dec – 16 Jan. Nothing posted; each needs the
-  owner's OK.
+- Launch kit: docs/LAUNCH-KIT.md, 15 posts for 21 Dec – 16 Jan. Each needs the owner's OK. Post 1
+  is approved: trig_01T7mXTwJMM61ZsP2uLUGMB2 posts it to Discord #anuncios on 21 Dec 11:30 Managua.
 
