@@ -1,3 +1,4 @@
+import type { ComponentRef } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useRef, useMemo, useState } from 'react';
 import { Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -60,7 +61,7 @@ export function Atlas({exit,profile}:{exit:()=>void;profile:ReturnType<typeof us
   const [zoom,magnify]=useState(1);
   const [latest,items]=useState<ShopItem[]|null>(null);
   const [offline,failed]=useState(false);
-  const list=useRef<ScrollView>(null);
+  const list=useRef<ComponentRef<typeof ScrollView>>(null);
   const hits=useMemo(()=>searchPlaces(all,query,country),[all,query,country]);
   const point=locate(pin),view=camera(pin,zoom);
   const [bounds,set]=useState({width:1,height:1});

@@ -31,7 +31,7 @@ export function nearest(all:Place[],x:number,y:number,zoom:number) {
   }
   return result;
 }
-export function daylight(hour:number){return hour<5||hour>=19?'night':hour<12?'morning':'afternoon';}
+export function daylight(hour:number):'night'|'morning'|'afternoon'{return hour<5||hour>=19?'night':hour<12?'morning':'afternoon';}
 export function reelPath(district:string|null,place?:string){
   const p=[district&&'district='+encodeURIComponent(district),place&&'place='+encodeURIComponent(place)].filter(Boolean);
   return '/api/mirador/screen'+(p.length?'?'+p.join('&'):'');

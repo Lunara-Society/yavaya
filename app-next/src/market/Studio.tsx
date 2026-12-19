@@ -1,3 +1,4 @@
+import type { ComponentRef } from 'react';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
@@ -86,7 +87,7 @@ export function Studio({active,sound,toggle,reduced,exit}:{
   const {paused,auto,cue,take}=state;
   const complete=ended===take,broken=failed===take;
   const stopped=paused||complete||broken;
-  const strip=useRef<ScrollView>(null);
+  const strip=useRef<ComponentRef<typeof ScrollView>>(null);
   const offsets=useRef<Partial<Record<Cue,number>>>({});
   const visible=hud||stopped;
   useEffect(()=>{strip.current?.scrollTo({x:Math.max(0,(offsets.current[cue]??0)-18),animated:!reduced});},[cue,reduced,visible]);
