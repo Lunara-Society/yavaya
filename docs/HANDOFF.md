@@ -91,7 +91,14 @@ environment's settings, never in chat; a new chat picks it up. Until then eas-cl
 - Website yavaya.lat is live again on Railway (project "yavaya", workspace "lunara-society's Projects"): the owner paid the plan on 17 Dec; Postgres, yavaya-web and yavaya-scheduler redeployed from commit 23bf964 and succeed; whatsapp-bridge running. A staged, empty environment patch from 10 Dec is still pending in Railway (harmless).
 - Decisions log: docs/aether/TECHNICAL_DECISIONS.md (latest AX-D085). Release notes: docs/aether/ASCENSION.md.
 
-## How to ship an over-the-air update (from mobile/)
+## Over-the-air updates for app-next (since 19 Dec, automatic)
+Every Mercadito preview build (.github/workflows/mercadito-preview.yml) publishes its
+JavaScript to the Expo channel `mercadito-preview`. Installed phones (from the 19 Dec APK on)
+download it on one launch and run it on the next. The runtime version is a hash of the
+lockfile, `modules/` and the native config, so a change there needs a new install file; the
+log line "Runtime version" shows it. Free on Expo's plan up to 1,000 monthly users.
+
+## How to ship an over-the-air update for the old app (from mobile/)
     git show f1db355:mobile/package.json > package.json
     APP_VARIANT=preview EXPO_TOKEN=dummy npx -y eas-cli@latest fingerprint:compare --build-id 23fdb2de-3a80-4b9d-96c0-e5205b421efc --environment preview --non-interactive
     APP_VARIANT=preview EXPO_TOKEN=dummy npx -y eas-cli@latest update --channel preview --platform android --environment preview --message "..." --non-interactive

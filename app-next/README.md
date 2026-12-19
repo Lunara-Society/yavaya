@@ -98,6 +98,12 @@ during release, voice allow/deny/cancel/offline, returning from the shop and Goo
   SecureStore. Removing the last star removes the stored list. Opening a pin queries the live shop
   or listing again. Check account changes, expired listings and slow requests on Android.
 
+## Automatic updates
+
+The preview build publishes each push's JavaScript to the `mercadito-preview` channel.
+Phones check on launch and apply it on the next launch. Packages, `modules/` or native
+config change the runtime version, and then only a new APK carries the change.
+
 ## Guardian and feather
 
 The first launch and Distritos → Ver la entrada de Roxi play the black-and-gold Guardian.
