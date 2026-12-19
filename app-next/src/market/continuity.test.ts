@@ -435,3 +435,29 @@ test('place and district are independent and local time follows the phone',()=>{
   assert.equal(reelPath('mercadito','ca.ni.gr.nandaime'),'/api/mirador/screen?district=mercadito&place=ca.ni.gr.nandaime');
   assert.deepEqual([4,5,11,12,18,19].map(daylight),['night','morning','morning','afternoon','afternoon','night']);
 });
+
+import { buttonHeight, edgeInset, homeBar, railHeight } from './homeBar.ts';
+test('the home bar keeps all actions reachable as the screen turns off or selection changes',()=>{
+  assert.deepEqual(homeBar(360,1,true,true).map(r=>r.map(b=>b.key)),[['districts','atlas','screen','film']]);
+  assert.deepEqual(homeBar(360,1,true,false).flat().map(b=>b.key),['districts','atlas','film']);
+  assert.deepEqual(homeBar(360,1,false,true).flat().map(b=>b.key),['districts','atlas']);
+  assert.ok(homeBar(360,1,true,true)[0].every(b=>b.short));
+  assert.ok(homeBar(440,1,true,true)[0].every(b=>!b.short));
+  assert.deepEqual(homeBar(320,1.5,true,true).map(r=>r.map(b=>b.key)),[['districts','atlas'],['screen','film']]);
+});
+test('all shortcuts have full touch targets and the label row clears the stage at larger text sizes',()=>{
+  for(const w of [280,320,360,384,412,480,640])for(const scale of [.85,1,1.15,1.3,1.5,2]){
+    for(const selected of [true,false])for(const off of [true,false]){
+      const rows=homeBar(w,scale,selected,off);
+      assert.ok(rows.length<=2 && rows.length>0);
+      for(const row of rows){
+        const total=row.reduce((n,b)=>n+b.weight,0);
+        for(const b of row)assert.ok((w-edgeInset*2)*b.weight/total>=48);
+      }
+      assert.ok(buttonHeight>=48 && railHeight(scale)>=71+24*scale);
+      const stageHeight=620-50-66-rows.length*buttonHeight-railHeight(scale);
+      const frame=framing(w,stageHeight);
+      assert.ok(frame.top+frame.height*.944<stageHeight);
+    }
+  }
+});

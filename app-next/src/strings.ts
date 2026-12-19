@@ -25,6 +25,8 @@ export const S = {
   atlasSource:'Mapa de Natural Earth. Localidades adaptadas de GeoNames (geonames.org), CC BY 4.0 · creativecommons.org/licenses/by/4.0/',
   atlasLocal:'Coincidencias por nombre de lugar',
   docked:'Volver al Mirador',
+  screenShort: 'Pantalla',
+  cinemaShort: 'Cine',
   miradorOpen: 'Encender pantalla',
   miradorHide: 'Apagar pantalla',
   miradorExpand: 'Pantalla completa',

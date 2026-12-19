@@ -1,5 +1,6 @@
 import { type ComponentRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, Vibration, View,
+import { railHeight } from './homeBar';
+import { Animated, useWindowDimensions, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, Vibration, View,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { color } from '../design/tokens';
 import { S } from '../strings';
@@ -17,6 +18,7 @@ type Props = {
 
 /** A horizontal drag browses only. A tap sends the district's original ID to Roxi. */
 export function DistrictRail({ selected, live, choose, open, activity }: Props) {
+  const {fontScale}=useWindowDimensions();
   const [width, setWidth] = useState(0);
   const item = width / slots;
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -79,7 +81,7 @@ export function DistrictRail({ selected, live, choose, open, activity }: Props) 
   }
 
   return (
-    <View style={styles.rail} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+    <View style={[styles.rail,{height:railHeight(fontScale)}]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
       {item > 0 && <Animated.ScrollView ref={list} horizontal showsHorizontalScrollIndicator={false}
         contentOffset={offset} bounces={false} overScrollMode="never"
         snapToOffsets={offsets} decelerationRate="fast" disableIntervalMomentum
@@ -127,7 +129,7 @@ export function DistrictRail({ selected, live, choose, open, activity }: Props) 
 }
 
 const styles = StyleSheet.create({
-  rail: {width: '100%', height: 95},
+  rail: {width: '100%'},
   tile: {alignItems: 'center', paddingHorizontal: 4},
   down: {opacity: .65, transform: [{scale: .96}]},
   title: {fontFamily: 'serif', fontSize: 16, color: color.text, maxWidth: '100%'},

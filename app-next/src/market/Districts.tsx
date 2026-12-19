@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
-  Animated, BackHandler, Easing, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View,
+  Animated, useWindowDimensions, BackHandler, Easing, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View,
 } from 'react-native';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
+import { buttonHeight, edgeInset, homeBar, type Shortcut } from './homeBar';
 import { FocusSwitch, Studio } from './Studio';
 import { stageMode, voiceIntent } from './performance';
 import { Atlas, usePlace } from './Atlas';
@@ -230,6 +231,14 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
     if (selected !== null) return open(selected);
     setGrid(true);
   };
+  const {width:windowWidth,fontScale}=useWindowDimensions();
+  const rows=homeBar(stage.width || Math.min(windowWidth,640),fontScale,selected!==null,hidden || screenChoice.off===true);
+  const shortcuts:Record<Shortcut,{title:string;brief:string;press:()=>void}>={
+    districts:{title:S.districts,brief:S.districts,press:()=>{interrupt();cancel();setGrid(true);}},
+    atlas:{title:S.atlas,brief:S.atlas,press:()=>present('atlas')},
+    screen:{title:S.miradorOpen,brief:S.screenShort,press:turnOn},
+    film:{title:S.cinema,brief:S.cinemaShort,press:()=>{if(selected!==null)choose(selected);}},
+  };
   const label = opening ? S.skip : expanded ? S.backToDistricts : selected === null ? S.districts : S.openDistrict;
 
   return (
@@ -277,24 +286,18 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
           <Animated.View pointerEvents={opening ? 'none' : 'auto'} accessibilityElementsHidden={opening}
             importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}
             style={{ opacity: controls, transform:[{translateY:controls.interpolate({inputRange:[0,1],outputRange:[12,0]})}] }}>
-            <View style={styles.divider}>
-              <Pressable style={styles.listButton} accessibilityRole="button" onPress={() => { interrupt(); cancel(); setGrid(true); }}>
-                <Text style={styles.navigation}>{S.districts}  ›</Text>
-              </Pressable>
-              <Pressable style={styles.listButton} accessibilityRole="button" onPress={()=>present('atlas')}>
-                <Text style={styles.navigation} numberOfLines={1}>{S.atlas}</Text>
-              </Pressable>
-              <View style={styles.line} />
-              {(hidden || screenChoice.off === true) && selected !== null && <Pressable style={styles.listButton} accessibilityRole="button"
-                accessibilityLabel={S.miradorOpen} onPress={turnOn}>
-                <Text style={styles.navigation} numberOfLines={1}>{S.miradorOpen}</Text>
-              </Pressable>}
-              {selected !== null && (
-                <Pressable accessibilityRole="button" onPress={() => choose(selected)} style={styles.listButton}>
-                  <Text style={styles.navigation}>▷  {S.cinema}</Text>
-                </Pressable>
-              )}
-            </View>
+            {rows.map(row=><View key={row[0].key} style={styles.shortcuts}>
+              {row.map(({key,weight,short},index)=>{
+                const {title,brief,press}=shortcuts[key];
+                return <Pressable key={key} accessibilityRole="button" accessibilityLabel={title} onPress={press}
+                  style={({pressed})=>[styles.shortcut,{flex:weight},pressed&&styles.down]}>
+                  {index>0&&<View pointerEvents="none" style={styles.separator}/>}
+                  {key==='screen'&&<View pointerEvents="none" style={styles.power}><View style={styles.stem}/></View>}
+                  {key==='film'&&<View pointerEvents="none" style={styles.play}/>}
+                  <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit>{short?brief:title}</Text>
+                </Pressable>;
+              })}
+            </View>)}
             <DistrictRail selected={selected} live={live} choose={choose} open={open} activity={reset} />
           </Animated.View>}
         </View>
@@ -394,7 +397,8 @@ const styles = StyleSheet.create({
   hello: {color:'#B6C0C7',fontSize:14,paddingHorizontal:16,paddingBottom:8},
   scene: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
   black: { backgroundColor:'#000' },
-  space: { height: 139, justifyContent:'center' },
+  // The body plate extends past the boots. Composite the entire control area above that overscan.
+  space: { minHeight: 139, justifyContent:'center', flexShrink:0, zIndex:3, backgroundColor:'#000' },
   cinema: { backgroundColor:'#000', justifyContent:'center', zIndex:10 },
   preference: {minHeight:48, paddingHorizontal:14, flexDirection:'row', alignItems:'center', justifyContent:'space-between'},
   replay: { minHeight:48, alignItems:'center', justifyContent:'center' },
@@ -418,7 +422,13 @@ const styles = StyleSheet.create({
   listButton: { minHeight: 44, justifyContent: 'center', flexShrink: 1 },
   navigation: { color: '#F6D79E', fontSize: 14, letterSpacing: .55 },
   caption: { color: color.textSecondary, fontSize: 13 },
-  line: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: color.metalSoft },
+  shortcuts: {flexDirection:'row',paddingHorizontal:edgeInset,alignItems:'stretch'},
+  shortcut: {minHeight:buttonHeight,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5},
+  shortcutText: {color:'#F6D79E',fontSize:14,letterSpacing:.25,flexShrink:1,textAlign:'center'},
+  separator: {position:'absolute',left:0,width:StyleSheet.hairlineWidth,height:14,backgroundColor:color.metalSoft},
+  power: {width:12,height:12,borderWidth:1.4,borderRadius:6,borderColor:'#EACB91',borderTopColor:'transparent',alignItems:'center'},
+  stem: {width:1.5,height:6,borderRadius:1,backgroundColor:'#EACB91',marginTop:-3},
+  play: {width:0,height:0,borderLeftWidth:8,borderLeftColor:'#EACB91',borderTopWidth:5,borderBottomWidth:5,borderColor:'transparent'},
   down: { opacity: .65, transform: [{scale: .96}] },
   chosen: { color: '#FFE2A5' },
   veil: { flex: 1, backgroundColor: 'rgba(0,0,0,.88)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
