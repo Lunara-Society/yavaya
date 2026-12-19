@@ -14,6 +14,7 @@ const star = require('../../assets/districts/nexus/star.png');
 const rim = require('../../assets/districts/nexus/mirador-rim.png');
 const nativeLight = requireOptionalNativeModule<{sample:()=>Promise<number[]|null>}>('MiradorLight');
 type Props = {
+  place?:string; dock:boolean; undock:()=>void;
   stage:StageBox; total:number; id:number; general:boolean; full:boolean; expand:(wide:boolean)=>void;
   ready:boolean; quick:boolean; performed:()=>void; active:boolean; reduced:boolean;
   sound:boolean; quiet:()=>void; interrupt:()=>void; dismiss:()=>void;
@@ -69,13 +70,14 @@ export function Mirador(props:Props) {
 
 function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}) {
   const {stage,id,general,checking,active,full,total,sound,reduced,frame,phase,finish} = props;
-  const reel = useReel(id,general,checking);
+  const reel = useReel(id,general,checking,props.place);
   const {clip} = reel;
+  const dock=props.dock;
   const product = clip.action?.kind === 'order' || clip.action?.kind === 'want';
   const box = useMemo(()=>glassBox(stage,clip.aspect,product),[stage,clip.aspect,product]);
   const [running,setRunning] = useState(false);
   const live = phase === 'landed';
-  const {cast,pool} = useSpill(running && active && !full && live && !reduced,id);
+  const {cast,pool} = useSpill(running && active && !dock && !full && live && !reduced,id);
   const zoom = useSharedValue(0);
   const float = useSharedValue(0);
   const span = useSharedValue(box.height);
@@ -99,10 +101,15 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
 
   const darkness = useAnimatedStyle(()=>({opacity:zoom.value}));
   const ambient = useAnimatedStyle(()=>({
-    opacity:(1-zoom.value)*interpolate(frame.value,[40,52,75,124],[0,.57,.35,running ? .93 : .34],'clamp'),
+    opacity:dock ? 0 : (1-zoom.value)*interpolate(frame.value,[40,52,75,124],[0,.57,.35,running ? .93 : .34],'clamp'),
   }));
   const pane = useAnimatedStyle(()=>{
     const f = frame.value, z = zoom.value;
+    if (dock) {
+      const width=Math.min(stage.width-32,238);
+      return {opacity:1,left:(stage.width-width)/2,top:6,width,height:134,borderRadius:10,
+        transform:[{perspective:820},{rotateY:'0deg'}]};
+    }
     const side = 1-z;
     const u = reduced ? 1 : interpolate(f,[41,52,73,92,110],[0,.045,.57,.94,1],'clamp');
     const v = reduced ? 1 : interpolate(f,[41,58,86,107],[0,.88,.976,1],'clamp');
@@ -146,7 +153,7 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
       </A.View>}
       {ready && <Film key={String(clip.src)+'-'+reel.cycle} {...props} clip={clip} count={reel.count} index={reel.index}
         step={reel.step} failed={reel.failed} offline={reel.offline} retry={reel.retry} playing={setRunning} />}
-      <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,styles.bevel,{bottom:live && !full ? 76 : 0},edgeLight]}>
+      <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,styles.bevel,{bottom:live && !full && !dock ? 76 : 0},edgeLight]}>
         <View style={styles.highlight} /><View style={styles.foot} />
       </A.View>
     </A.View>

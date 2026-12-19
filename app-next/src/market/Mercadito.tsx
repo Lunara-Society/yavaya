@@ -1,3 +1,4 @@
+import { Bloom } from './Bloom';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
@@ -131,6 +132,7 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
               </Animated.View>
             </Animated.View>
           )}
+          <Bloom id={id} width={width} height={height} run={running && ready && !reduced}/>
         </Pressable>
       </View>
       <View style={styles.row}>

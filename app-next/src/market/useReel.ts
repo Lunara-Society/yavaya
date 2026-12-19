@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiRequest, sessionToken } from '../../../mobile/src/business/api';
 import { SERVER_URL } from '../../../mobile/src/core/env';
+import { reelPath } from './geography';
 import { S } from '../strings';
 import { districtPath } from './pages';
 import { readReel, type Clip } from './glass';
 import { showcases } from './showcase';
 
-export function useReel(id:number,general:boolean,checking:boolean) {
+export function useReel(id:number,general:boolean,checking:boolean,place?:string) {
   const [items,setItems] = useState<Clip[]>([]);
   const [index,setIndex] = useState(0);
   const [cycle,setCycle] = useState(0);
@@ -24,7 +25,7 @@ export function useReel(id:number,general:boolean,checking:boolean) {
     let stale = false;
     // A fast sweep across the district rail should not queue a request for each intermediate stop.
     const timer = setTimeout(async () => {
-      const reply = await apiRequest('/api/mirador/screen'+(district ? '?district='+encodeURIComponent(district) : ''),
+      const reply = await apiRequest(reelPath(district,place),
         {timeoutMs:3900});
       if (stale || token !== sessionToken()) return;
       const result = reply.ok ? readReel(reply.body,district,!!token) : [];
@@ -32,7 +33,7 @@ export function useReel(id:number,general:boolean,checking:boolean) {
       else setOffline(true);
     },120);
     return () => { stale = true; clearTimeout(timer); };
-  },[fallback,general,checking,cycle]);
+  },[fallback,general,checking,cycle,place]);
 
   // Any failure leaves a playable, local film. No synthetic posts or offers.
   const failed = useCallback(() => {

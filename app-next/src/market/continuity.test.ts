@@ -360,3 +360,78 @@ test('the glass never leaves the stage while the finger pulls the contact edge i
     }
   }
 });
+
+import { cues as performances,palmProgress,sequence,stageMode,voiceIntent,type Sequence } from './performance.ts';
+import {camera,daylight,flatten,locate,nearest,reelPath,searchPlaces,type Place} from './geography.ts';
+import {screenPlayback} from './playback.ts';
+
+test('one full sequence visits every idle and returns to the Guardian',()=>{
+  let s:Sequence={cue:'guardian',take:0,auto:true,paused:false};
+  const seen=new Set<string>();
+  for(const cue of performances){
+    assert.equal(cue,s.cue);
+    seen.add(s.cue);
+    s=sequence(s,{type:'end',take:s.take});
+  }
+  assert.equal(seen.size,performances.length);
+  for(const cue of ['jewel','clock','attention','spark'])assert.ok(seen.has(cue));
+  assert.equal(s.cue,'guardian');
+});
+test('a stale completion cannot advance a manual take and replay preserves the cue',()=>{
+  const s=sequence({cue:'rest',take:2,auto:true,paused:false},{type:'select',cue:'clock'});
+  assert.equal(s.auto,false);
+  assert.deepEqual(sequence(s,{type:'end',take:2}),s);
+  const paused=sequence(s,{type:'pause'});
+  assert.equal(paused.paused,true);
+  assert.deepEqual(sequence(paused,{type:'pause'}),s);
+  const done=sequence(s,{type:'end',take:3});
+  assert.ok(done.paused);
+  assert.equal(sequence(done,{type:'retry'}).cue,'clock');
+  assert.equal(sequence(done,{type:'next'}).paused,false);
+});
+test('the palm lights follow playback and finish before the release',()=>{
+  assert.equal(palmProgress(0),0);
+  assert.equal(palmProgress(1.8),0);
+  assert.ok(palmProgress(3)>.3 && palmProgress(3)<.5);
+  assert.equal(palmProgress(5),1);
+});
+test('focus silences home, preserves manual pause and mute, and never plays in background',()=>{
+  const a=stageMode('roxi',true,false);
+  assert.ok(a.focus&&a.hidden&&!a.home);
+  assert.equal(stageMode('roxi',false,false).focus,false);
+  assert.equal(stageMode('roxi',true,true).focus,false);
+  assert.equal(stageMode('atlas',true,false).home,false);
+  for(const paused of [true,false])for(const muted of [true,false]){
+    const state={paused,muted,sound:true,screenReader:false,readerChose:false,speaking:false,error:false,ended:false};
+    const away=screenPlayback({...state,active:a.home});
+    assert.equal(away.motion,false);assert.equal(away.audible,false);
+    const home=screenPlayback({...state,active:stageMode(null,true,false).home});
+    assert.equal(home.motion,!paused);assert.equal(home.audible,!paused&&!muted);
+  }
+});
+test('voice shortcuts require complete commands',()=>{
+  assert.equal(voiceIntent('Roxi, abre el Mirador, por favor.'),'mirador');
+  assert.equal(voiceIntent('Abre el Atlas'),'atlas');
+  assert.equal(voiceIntent('Enfoca a Roxi'),'roxi');
+  assert.equal(voiceIntent('No abras el Mirador'),null);
+  assert.equal(voiceIntent('¿Quién abre el Atlas en tu casa?'),null);
+});
+test('Atlas resolves accents, distinguishes country and projects the selected point',()=>{
+  const a:Place[]=[['na.mx.jal.santa','Santa Ana',205000,-1030000],
+    ['ca.sv.sa.santa-ana','Santa Ana',139000,-896000],['ca.ni.gr.nandaime','Nandaime',117570,-860529]];
+  assert.equal(flatten(' León '),'leon');
+  assert.equal(searchPlaces(a,'santa','SV')[0],a[1]);
+  assert.equal(searchPlaces(a,'anda','NI')[0],a[2]);
+  for(const p of a)for(const z of [1,1.5,3,5]){
+    const v=camera(p,z),{x,y}=locate(p);
+    assert.ok(v.left+z*x>=0&&v.left+z*x<=1&&v.top+z*y>=0&&v.top+z*y<=1);
+    assert.equal(nearest(a,x,y,z),p);
+  }
+  assert.equal(nearest(a,0,1,5),undefined);
+});
+test('place and district are independent and local time follows the phone',()=>{
+  assert.equal(reelPath(null),'/api/mirador/screen');
+  assert.equal(reelPath(null,'ca.ni.gr.nandaime'),'/api/mirador/screen?place=ca.ni.gr.nandaime');
+  assert.equal(reelPath('mercadito','ca.ni.gr.nandaime'),'/api/mirador/screen?district=mercadito&place=ca.ni.gr.nandaime');
+  assert.deepEqual([4,5,11,12,18,19].map(daylight),['night','morning','morning','afternoon','afternoon','night']);
+});
