@@ -23,6 +23,7 @@ import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { ROXI_WHATSAPP } from '../roxi/whatsapp';
 import { useIdle } from './useIdle';
 import { useReturn } from './useReturn';
+import { stageSound } from './playback';
 import { Mirador } from './Mirador';
 import { useScreenChoice } from './useScreenChoice';
 import type { StageBox } from './glass';
@@ -75,6 +76,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const [sound, setSound] = useState(true);
   // The screen plays with sound; muting it is the member's choice and holds across districts until they unmute.
   const [screenMuted, setScreenMuted] = useState(false);
+  const [screenAudio, reserveScreenAudio] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const {calling, hand} = scene(voice.phase, selected);
   const opening = arrival !== 'open';
@@ -218,7 +220,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
           </Pressable>
         </View>
         <Presenter alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening && !immersive}
-          selected={opening ? null : hand} sound={sound && !calling} reduced={reduced}
+          selected={opening ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={reduced}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
           onObject={() => { if (selected !== null) choose(selected); }}
@@ -291,7 +293,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
       {visible && selected !== null && <Mirador key={selected + '-' + all} stage={stage} total={total}
         id={selected} general={all} ready={settled === selected || wide} full={wide} expand={setWide}
         active={foreground} reduced={reduced} sound={sound} quiet={toggleSound} interrupt={interrupt}
-        muted={screenMuted} setMuted={setScreenMuted} speaking={speaking}
+        reserveAudio={reserveScreenAudio} muted={screenMuted} setMuted={setScreenMuted} speaking={speaking}
         quick={quick || performed} performed={performedOnce} dismiss={turnOff} />}
       {cinema && selected !== null && <View style={[StyleSheet.absoluteFill,styles.cinema]} accessibilityViewIsModal>
         <DistrictCinema key={selected} id={selected} autoStart={!reduced} browsing={screen !== null}

@@ -88,7 +88,7 @@ during release, voice allow/deny/cancel/offline, returning from the shop and Goo
 
 - Santuario now uses a model inspired by the six León cathedral references. The 4 × 4 transparent sheet
   has 256 px cells and turns monotonically from left to right. The 24-second portrait film has its own
-  stereo score, bell, roof, opening doors, nave and twilight plaza. The YavayaGo sound is synthesized.
+  stereo score, bell, roof, opening doors, nave and twilight plaza. The YavayaGo selection cue and district soundtrack now use the owner’s recorded motorcycle idle.
 - A single tap on the held object triggers two rings during the existing zoom. Android gives one brief
   tactile cue when sound and motion are enabled. Reduced motion keeps the controls available.
 - After the chest at 30 seconds there is a local-time dial at 60, a change of posture at 90
@@ -117,8 +117,9 @@ time. These three targets do not provide free-form hand tracking.
 The first visit and a deliberate replay use the Guardian, the district catch, then a 139-frame right-hand reach.
 Frames 41 to 89 control the opening edge of the glass on the viewer's left. Relaunches and district switches
 use the short entrance. Reduced motion uses a dissolve and waits for Play. The video plays with sound: it is the main sound while it
-plays. It holds its sound only while Roxi's daily greeting is talking, while the app's sound is off, or, with a
-screen reader on, until the member turns it up. Muting it is remembered across districts until the member
+plays. It waits at the first frame while Roxi's greeting is playing, then starts with the opening audio intact.
+The presentation soundtrack and ignition yield when the glass opens. An explicit mute or screen reader
+keeps playback quiet until the member turns it up. Muting it is remembered across districts until the member
 unmutes; Roxi's call, the district film and the district pages close the screen, and it comes back with sound.
 The original district film still opens from the object in Roxi's other hand.
 
@@ -133,3 +134,13 @@ a call, backgrounding, an offline launch and signing out. Back or × on the smal
 The power mark on the small screen (Apagar pantalla) turns it off and the phone remembers: it stays off on the
 next launch, and the hardware back button only puts it away for the moment. Encender pantalla turns it on and
 performs the full reach again. The screen maintains one mounted playback view during expansion.
+
+
+## Audio handoff check
+
+On Android, start once with the daily greeting and once without it. Listen at the first spoken
+word of the reel and after a swipe. Check mute, unmute, full screen, background, a call and Back.
+The district selection cue should stop when the reel takes over. Tap the held motorcycle to enter
+its film. The recorded idle starts as the light comes on. A return to the reel must stop the film.
+Both motorcycle edits use only the engine sound from the supplied recording. The picture is the
+original 1080 × 1080 track and the music was rebuilt from the original score without the old engine.

@@ -1,7 +1,7 @@
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Animated, Image, Linking, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { sessionToken } from '../../../mobile/src/business/api';
@@ -9,6 +9,7 @@ import { SERVER_URL } from '../../../mobile/src/core/env';
 import { driver } from '../roxi/driver';
 import { S } from '../strings';
 import { cues, type Clip } from './glass';
+import { screenPlayback } from './playback';
 import { report } from './useReel';
 
 type Props = {
@@ -70,7 +71,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
   const [painted,paint] = useState(false);
   const [buffering,buffer] = useState(false);
   const [show,controls] = useState(true);
-  const [screenReader,assist] = useState(false);
+  const [screenReader,assist] = useState<boolean | null>(null);
   const [cc,caption] = useState(false);
   const [lines,setLines] = useState<ReturnType<typeof cues>>([]);
   const [line,subtitle] = useState('');
@@ -81,14 +82,14 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
   const watched = useRef({seconds:0,replay:false,last:0});
   const broken = useRef(false);
   const navigating = useRef(false);
-  const motion = !paused && !ended && !error && active;
+  const {motion,soundOn,audible} = screenPlayback({
+    active, paused, ended, error, sound, muted, speaking, screenReader, readerChose,
+  });
   const live = motion && painted;
-  // The screen's sound is the main sound: on unless the member muted it, the app's sound is off, or Roxi is greeting.
-  const soundOn = !muted && sound && !speaking && (!screenReader || readerChose);
   const source = useMemo(()=>typeof src === 'number' ? src : {uri:SERVER_URL+src,
     ...(clip.id && token ? {headers:{Authorization:'Bearer '+token}} : {})},[src,clip.id,token]);
   const player = useVideoPlayer(source,p=>{
-    p.loop = false; p.muted = true; p.audioMixingMode = 'mixWithOthers'; p.timeUpdateEventInterval = .16;
+    p.loop = false; p.muted = !audible; p.audioMixingMode = 'auto'; p.timeUpdateEventInterval = .16;
   });
 
   const flush = useCallback(()=>{
@@ -117,10 +118,12 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
   });
   useEffect(()=>{
     if (player.status === 'error') { problem();return; }
-    player.muted = !soundOn || !motion;
+    player.muted = !audible;
     if (motion) player.play();
     else player.pause();
-  },[motion,soundOn,player,problem]);
+  },[motion,audible,player,problem]);
+  // Stop before Expo releases this player or a new clip or district takes the stage.
+  useLayoutEffect(()=>()=>{ player.muted = true; player.pause(); },[player]);
   useEffect(()=>{
     if (reduced) pause(true);
   },[reduced]);
@@ -144,9 +147,15 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
     return ()=>fade.stop();
   },[painted,reduced,alpha]);
   useEffect(()=>{
-    void AccessibilityInfo.isScreenReaderEnabled().then(assist).catch(()=>undefined);
-    const sub = AccessibilityInfo.addEventListener('screenReaderChanged',assist);
-    return ()=>sub.remove();
+    let current = true;
+    const sub = AccessibilityInfo.addEventListener('screenReaderChanged',enabled=>{
+      current = false;
+      assist(enabled);
+    });
+    void AccessibilityInfo.isScreenReaderEnabled().catch(()=>false).then(value=>{
+      if (current) assist(value);
+    });
+    return ()=>{ current = false; sub.remove(); };
   },[]);
   useEffect(()=>{
     if (!live || reduced || screenReader || actionError || buffering) { controls(true);return; }

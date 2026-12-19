@@ -1,6 +1,6 @@
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, BackHandler, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { color, space, type } from '../design/tokens';
 import { S } from '../strings';
@@ -32,7 +32,7 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   const player = useVideoPlayer(exhibit.movie(), p => {
     p.muted = true;
     p.loop = false;
-    p.audioMixingMode = 'mixWithOthers';
+    p.audioMixingMode = 'auto';
     p.timeUpdateEventInterval = .08;
   });
   const visible = film === 'playing' || film === 'paused';
@@ -91,6 +91,8 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
     if (running) player.play();
     else player.pause();
   }, [player, running, sound]);
+
+  useLayoutEffect(() => () => { player.muted = true; player.pause(); }, [player]);
 
   function toggle() {
     if (!visible) {

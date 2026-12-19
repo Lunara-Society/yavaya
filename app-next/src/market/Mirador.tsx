@@ -1,5 +1,5 @@
 import { requireOptionalNativeModule } from 'expo';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import A, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useAuth } from '../../../mobile/src/business/auth';
@@ -17,6 +17,7 @@ type Props = {
   stage:StageBox; total:number; id:number; general:boolean; full:boolean; expand:(wide:boolean)=>void;
   ready:boolean; quick:boolean; performed:()=>void; active:boolean; reduced:boolean;
   sound:boolean; quiet:()=>void; interrupt:()=>void; dismiss:()=>void;
+  reserveAudio:(reserved:boolean)=>void;
   muted:boolean; setMuted:(value:boolean)=>void; speaking:boolean;
 };
 
@@ -52,6 +53,15 @@ function useSpill(playing:boolean,id:number) {
 export function Mirador(props:Props) {
   const {member,status} = useAuth();
   const {phase,frame,finish} = useOpening(props);
+  // Keep the arrival cue. Once open, give the reel exclusive sound through clip changes,
+  // buffering and full-screen transitions. A district zoom unmounts this screen.
+  const {reserveAudio} = props;
+  const landed = phase === 'landed';
+  useLayoutEffect(() => {
+    if (!landed) return;
+    reserveAudio(true);
+    return () => reserveAudio(false);
+  },[landed,reserveAudio]);
   // A session boundary invalidates action links, including any private contact.
   return <Glass key={status+'-'+(member?.yayId ?? '')} {...props} phase={phase} frame={frame} finish={finish}
     checking={status === 'checking'} />;

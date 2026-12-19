@@ -127,3 +127,49 @@ test('picking in the grid reveals an offscreen district and preserves an onscree
     assert.equal(revealDistrict(start,null),start);
   }
 });
+
+import { screenPlayback, stageSound } from './playback.ts';
+
+const defaults = {
+  active:true, paused:false, ended:false, error:false, sound:true, muted:false,
+  speaking:false, screenReader:false, readerChose:false,
+};
+
+test('a fresh reel plays with sound and the presenter yields, including between clips', () => {
+  assert.deepEqual(screenPlayback(defaults),{motion:true,soundOn:true,audible:true});
+  assert.equal(stageSound(true,false,false,true),true); // Initial cue
+  assert.equal(stageSound(true,false,true,true),false); // Mirador
+  assert.equal(stageSound(true,false,true,false),true); // District zoom
+  assert.equal(stageSound(true,true,false,false),false); // Voice
+  assert.equal(stageSound(false,false,false,false),false);
+});
+
+test('wait at the opening frame for the greeting and keep explicit mutes', () => {
+  const greeting = {...defaults,speaking:true};
+  assert.deepEqual(screenPlayback(greeting),{motion:false,soundOn:false,audible:false});
+  assert.equal(screenPlayback({...greeting,speaking:false}).audible,true);
+  for (const choice of [{muted:true},{sound:false},{screenReader:true}]) {
+    assert.deepEqual(screenPlayback({...defaults,...choice}),{motion:true,soundOn:false,audible:false});
+    assert.equal(screenPlayback({...greeting,...choice}).motion,true);
+  }
+  assert.equal(screenPlayback({...defaults,screenReader:null}).motion,false);
+  assert.equal(screenPlayback({...defaults,screenReader:true,readerChose:true}).audible,true);
+});
+
+test('no audio from a paused, ended, failed or backgrounded player and no lost mute on return', () => {
+  for (const blocked of [{paused:true},{active:false},{ended:true},{error:true}]) {
+    assert.equal(screenPlayback({...defaults,...blocked}).audible,false);
+    assert.equal(screenPlayback({...defaults,...blocked}).motion,false);
+  }
+  assert.equal(screenPlayback({...defaults,muted:true,active:true}).audible,false);
+  assert.equal(shouldPlay('playing',true,false),true);
+  assert.equal(shouldPlay('playing',true,true),false);
+});
+
+test('YavayaGo has a bundled motorcycle cue and an audio track in the district film',()=>{
+  for (const path of ['nexus/ignition.m4a','films/yavayago.mp4']) {
+    const media=readFileSync('assets/districts/'+path);
+    assert(media.includes('mp4a') && media.includes('soun'));
+    assert(media.indexOf('moov') < media.indexOf('mdat'));
+  }
+});
