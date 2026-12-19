@@ -1,4 +1,6 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
+import { isWorld } from './aurora';
+import { WorldModel } from './World';
 import { signature } from './continuity';
 import { CLIP_ASPECT } from '../design/tokens';
 import { Animated, Easing, Image, PanResponder, StyleSheet, View } from 'react-native';
@@ -24,6 +26,11 @@ export function Miniature(props: ModelProps) {
   if (showcases[props.id].key === 'yavayago' && !props.palm && !props.interactive) {
     return <Image source={courier} resizeMode="contain" fadeDuration={0}
       style={{width: props.size, height: props.size}} />;
+  }
+  const key=showcases[props.id].key;
+  if ((props.palm || props.interactive) && isWorld(key)) {
+    return <WorldModel key={key} name={key} size={props.size} live={!!props.live}
+      interactive={props.interactive} fallback={<Turntable {...props}/>} />;
   }
   return <Turntable {...props} />;
 }

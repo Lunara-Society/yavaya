@@ -365,8 +365,8 @@ import { cues as performances,palmProgress,sequence,stageMode,voiceIntent,type S
 import {camera,daylight,flatten,locate,nearest,reelPath,searchPlaces,type Place} from './geography.ts';
 import {screenPlayback} from './playback.ts';
 
-test('one full sequence visits every idle and returns to the Guardian',()=>{
-  let s:Sequence={cue:'guardian',take:0,auto:true,paused:false};
+test('one full sequence visits every idle and returns to the opening encounter',()=>{
+  let s:Sequence={cue:'bond',take:0,auto:true,paused:false};
   const seen=new Set<string>();
   for(const cue of performances){
     assert.equal(cue,s.cue);
@@ -375,7 +375,7 @@ test('one full sequence visits every idle and returns to the Guardian',()=>{
   }
   assert.equal(seen.size,performances.length);
   for(const cue of ['jewel','clock','attention','spark'])assert.ok(seen.has(cue));
-  assert.equal(s.cue,'guardian');
+  assert.equal(s.cue,'bond');
 });
 test('a stale completion cannot advance a manual take and replay preserves the cue',()=>{
   const s=sequence({cue:'rest',take:2,auto:true,paused:false},{type:'select',cue:'clock'});
@@ -460,4 +460,80 @@ test('all shortcuts have full touch targets and the label row clears the stage a
       assert.ok(frame.top+frame.height*.944<stageHeight);
     }
   }
+});
+
+import { cueHit, isWorld, nextWorld, renderPolicy, secretAt, slowFrames, worlds, worldOpacity, wrapFrame } from './aurora.ts';
+import { around, locationUpdate, townDistance } from './geography.ts';
+
+test('focus starts with the encounter and exposes twenty unique scenes',()=>{
+  assert.equal(performances[0],'bond');
+  assert.equal(new Set(performances).size,20);
+  assert.equal(voiceIntent('Roxi, mostrame el vínculo'),'roxi');
+  assert.equal(voiceIntent('El guardián con Roxi me encanta'),null);
+  assert.deepEqual([0,1,2,3].map(secretAt),['eclipse','stars','quill','eclipse']);
+});
+test('touch feedback uses a short decoder window at the landing, knock and thank you',()=>{
+  for(const [name,mark] of [['bond',2.46],['heart',1.49],['thanks',1.53]] as const){
+    assert.equal(cueHit(name,mark-.001),false);
+    assert.equal(cueHit(name,mark+.02),true);
+    assert.equal(cueHit(name,mark+.33),false);
+  }
+  assert.equal(cueHit('listen',1.63),false);
+});
+test('the six worlds cover all angles and the palm is empty before and after the gesture',()=>{
+  assert.equal(worlds.length,6);
+  for(const name of worlds){
+    assert.ok(showcases.some(item=>item.key===name));
+    assert.ok(isWorld(name));
+    assert.notEqual(nextWorld(name),name);
+  }
+  assert.ok(!isWorld('yavayago'));
+  assert.equal(nextWorld('diaspora'),'mercado');
+  assert.equal(wrapFrame(-1),35);
+  assert.equal(wrapFrame(-36),0);
+  assert.equal(wrapFrame(145),1);
+  for(const t of [0,1.56,5.12,7.15])assert.equal(worldOpacity(t),0);
+  for(const t of [2.2,3,4.5])assert.equal(worldOpacity(t),1);
+});
+test('the bundled takes have stereo media containers and fast-start indexing',()=>{
+  const root='assets/districts/aurora/';
+  for(const name of ['vinculo','cristal','latido','brisa','estrellas','eclipse','pluma','mundo']){
+    const film=readFileSync(root+name+'.mp4');
+    assert.equal(film.toString('ascii',4,8),'ftyp');
+    assert(film.indexOf('moov')>0&&film.indexOf('moov')<film.indexOf('mdat'));
+    assert(film.includes('avc1')&&film.includes('mp4a')&&film.includes('soun'));
+  }
+  for(const name of worlds){
+    const data=readFileSync(root+name+'.webp');
+    assert.equal(data.toString('ascii',8,16),'WEBPVP8X');
+    assert(data[20]&16);
+    assert.equal(data.readUIntLE(24,3)+1,1344);
+    assert.equal(data.readUIntLE(27,3)+1,1344);
+  }
+});
+test('reduced motion outranks manual quality and automatic reduction requires sustained slowness',()=>{
+  assert(!slowFrames([17,41,18]));
+  assert(!slowFrames([15]));
+  assert(slowFrames([42,18,19]));
+  assert.deepEqual(renderPolicy('auto',false,true),{direct:false,still:false,ambient:false});
+  assert.deepEqual(renderPolicy('full',true,false),{direct:false,still:true,ambient:false});
+  assert.deepEqual(renderPolicy('direct',false,false),{direct:true,still:true,ambient:false});
+});
+test('nearby towns are public centers in the same country, deduplicated and sorted',()=>{
+  const origin:Place=['x.ni.1','Ciudad',110000,-860000];
+  const east:Place=['x.ni.2','Este',110000,-859000];
+  const north:Place=['x.ni.3','Norte',111500,-860000];
+  const namesake:Place=['x.ni.4','Nórte',113000,-860000];
+  const across:Place=['x.cr.9','Frontera',110300,-860000];
+  const far:Place=['x.ni.5','Lejos',140000,-860000];
+  assert.deepEqual(around([origin,far,north,east,across,namesake],origin).map(n=>n.p),[east,north]);
+  assert.equal(townDistance(origin,origin),0);
+  assert(Math.abs(townDistance(origin,east)-10.91)<.1);
+  assert.deepEqual(around([],origin),[]);
+});
+test('a new town is not persisted without a distinct decision',()=>{
+  assert.equal(locationUpdate('town',true,'other',false),'session');
+  assert.equal(locationUpdate('town',true,'town',false),'session');
+  assert.equal(locationUpdate('town',true,'town',true),'unchanged');
+  assert.equal(locationUpdate(undefined,false,'town',true),'save');
 });

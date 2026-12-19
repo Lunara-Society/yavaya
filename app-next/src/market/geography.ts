@@ -36,3 +36,25 @@ export function reelPath(district:string|null,place?:string){
   const p=[district&&'district='+encodeURIComponent(district),place&&'place='+encodeURIComponent(place)].filter(Boolean);
   return '/api/mirador/screen'+(p.length?'?'+p.join('&'):'');
 }
+
+/** Great-circle distance between two public town centers, never the handset. */
+export function townDistance(origin:Place,p:Place){
+  const rad=Math.PI/1800000;
+  const lat=(p[2]-origin[2])*rad,lon=(p[3]-origin[3])*rad;
+  const a=Math.sin(lat/2)**2+Math.cos(origin[2]*rad)*Math.cos(p[2]*rad)*Math.sin(lon/2)**2;
+  return 12742*Math.asin(Math.sqrt(Math.min(1,a)));
+}
+export function around(all:Place[],pin:Place){
+  const seen=new Set<string>([flatten(pin[1])]);
+  const rows=all.filter(p=>p[0]!==pin[0]&&region(p)===region(pin)&&
+    Math.abs(p[2]-pin[2])<=9000&&Math.abs(p[3]-pin[3])<=11000)
+    .map(p=>({p,distance:townDistance(pin,p)})).sort((a,b)=>a.distance-b.distance);
+  return rows.filter(({p,distance})=>{
+    const name=flatten(p[1]);
+    if(distance>95||distance<.25||seen.has(name))return false;
+    seen.add(name);return true;
+  }).slice(0,5);
+}
+export function locationUpdate(original:string|undefined,saved:boolean,code:string,remember:boolean){
+  return original===code&&saved===remember?'unchanged':remember?'save':'session';
+}

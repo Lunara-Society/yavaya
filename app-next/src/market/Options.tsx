@@ -1,0 +1,148 @@
+import {useEffect, useRef, useState} from 'react';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import * as Updates from 'expo-updates';
+import * as SecureStore from 'expo-secure-store';
+import {renderPolicy,slowFrames} from './aurora';
+import {S} from '../strings';
+
+const modes=['auto','full','direct'] as const;
+type Mode=typeof modes[number];
+const setting='nexus.render.v1';
+
+export function useQuality(reduced:boolean,monitor:boolean){
+  const [mode,select]=useState<Mode>('auto');
+  const [slow,lower]=useState(false);
+  const [warning,warn]=useState(false);
+  const changed=useRef(false);
+  const queue=useRef(Promise.resolve());
+  useEffect(()=>{
+    let valid=true;
+    void SecureStore.getItemAsync(setting).then(value=>{
+      if(valid&&!changed.current&&(value==='full'||value==='direct'))select(value);
+    }).catch(()=>undefined);
+    return ()=>{valid=false;};
+  },[]);
+  function change(next:Mode){
+    changed.current=true;
+    select(next);lower(false);warn(false);
+    queue.current=queue.current.then(()=>SecureStore.setItemAsync(setting,next)).catch(()=>warn(true));
+  }
+  useEffect(()=>{
+    if(!monitor||slow||reduced||mode!=='auto')return;
+    // One bounded sample per visit. Never sample a background tab, call or movie.
+    let frame=0,start=0,count=0;
+    const rates:number[]=[];
+    function watch(now:number){
+      if(!start)start=now;
+      count++;
+      const elapsed=now-start;
+      if(elapsed>=1450){
+        rates.push(1000*count/elapsed);
+        start=now;count=0;
+        if(slowFrames(rates)){lower(true);return;}
+        if(rates.length===3)return;
+      }
+      frame=requestAnimationFrame(watch);
+    }
+    const timer=setTimeout(()=>{frame=requestAnimationFrame(watch);},1900);
+    return ()=>{clearTimeout(timer);cancelAnimationFrame(frame);};
+  },[monitor,slow,mode,reduced]);
+  return {mode,change,slow,warning,...renderPolicy(mode,reduced,slow)};
+}
+
+const copy={
+  auto:['Automático','Reduce los efectos si el teléfono pierde fluidez.'],
+  full:['Nexus','Movimiento completo, luz y miniaturas animadas.'],
+  direct:['Directo','Roxi en reposo. Los videos y las escenas esperan a que toqués reproducir.'],
+};
+function UpdatesPanel(){
+  const {isUpdatePending,isUpdateAvailable,isChecking,isDownloading}=Updates.useUpdates();
+  const [task,set]=useState<'check'|'download'|'reload'|null>(null);
+  const [note,report]=useState('');
+  const [found,find]=useState(false);
+  const [fetched,ready]=useState(false);
+  const busy=task!==null||isChecking||isDownloading;
+  const pending=isUpdatePending||fetched;
+  const available=isUpdateAvailable||found;
+  const enabled=Updates.isEnabled;
+  const lock=useRef(false);
+  const act=async()=>{
+    if(!enabled||busy||lock.current)return;
+    lock.current=true;report('');
+    try{
+      if(pending){set('reload');await Updates.reloadAsync();return;}
+      if(available){
+        set('download');
+        const next=await Updates.fetchUpdateAsync();
+        ready(next.isNew);
+        if(!next.isNew){find(false);report('No hay otra versión para descargar.');}
+        return;
+      }
+      set('check');
+      const result=await Updates.checkForUpdateAsync();
+      find(result.isAvailable);
+      if(!result.isAvailable)report('Ya tenés la última versión compatible.');
+    }catch{
+      report('No se pudo completar la actualización. Podés seguir usando esta versión.');
+    }finally{lock.current=false;set(null);}
+  };
+  const status=!enabled?'Actualizaciones desactivadas en esta instalación.':
+    task==='reload'?'Reiniciando…':isDownloading||task==='download'?'Descargando…':
+    isChecking||task==='check'?'Buscando…':note||(pending?'Actualización lista para abrir.':
+      available?'Hay una actualización disponible.':'Al iniciar, Yavaya busca novedades en segundo plano.');
+  return <View style={s.section}>
+    <Text style={s.heading}>Actualizaciones</Text>
+    <Text style={s.version}>Vínculo  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
+    <Text style={s.body} accessibilityLiveRegion="polite">{status}</Text>
+    {enabled&&<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy}
+      onPress={()=>void act()} style={[s.download,busy&&{opacity:.55}]}>
+      <Text style={s.action}>{pending?'Reiniciar y aplicar':available?'Descargar actualización':'Buscar actualización'}</Text>
+    </Pressable>}
+  </View>;
+}
+export function Options({quality,reduced,exit}:{quality:ReturnType<typeof useQuality>;reduced:boolean;exit:()=>void}){
+  return <View style={s.root} accessibilityViewIsModal>
+    <View style={s.head}>
+      <Text accessibilityRole="header" style={s.title}>Ajustes</Text>
+      <Pressable style={s.close} accessibilityRole="button" accessibilityLabel={S.backToDistricts} onPress={exit}>
+        <Text style={s.icon}>{S.close}</Text>
+      </Pressable>
+    </View>
+    <ScrollView contentContainerStyle={s.page}>
+      <Text style={s.heading}>Experiencia</Text>
+      {modes.map(m=>{
+        const active=quality.mode===m;
+        return <Pressable key={m} style={s.row} accessibilityRole="radio" accessibilityState={{checked:active}}
+          onPress={()=>quality.change(m)}>
+          <View style={{flex:1}}><Text style={[s.name,active&&s.lit]}>{copy[m][0]}</Text>
+            <Text style={s.body}>{copy[m][1]}</Text></View>
+          <View style={[s.radio,active&&s.chosen]}>{active&&<View style={s.point}/>}</View>
+        </Pressable>;
+      })}
+      {reduced&&<Text style={s.body}>Tu teléfono tiene activada la reducción de movimiento.</Text>}
+      {quality.slow&&<Text style={s.body}>Se redujeron los efectos para esta visita.</Text>}
+      {quality.warning&&<Text style={s.body}>El cambio funciona ahora, pero no se pudo guardar.</Text>}
+      <UpdatesPanel/>
+      <Text style={s.help}>Tocá el retrato de Roxi para ver Vínculo. Mantené presionada la escena para descubrir una sorpresa.</Text>
+    </ScrollView>
+  </View>;
+}
+const s=StyleSheet.create({
+ root:{position:'absolute',left:0,right:0,top:0,bottom:0,zIndex:23,backgroundColor:'#050608'},
+ head:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingLeft:22,paddingRight:8,minHeight:58},
+ close:{width:48,height:48,alignItems:'center',justifyContent:'center'},
+ title:{fontFamily:'serif',fontSize:27,letterSpacing:1.4,color:'#F1D09B'},
+ icon:{color:'#ECD2A2',fontSize:19},
+ page:{paddingHorizontal:22,paddingTop:15,paddingBottom:44},
+ heading:{color:'#EAD7AF',fontSize:17,fontWeight:'600',letterSpacing:.5,marginBottom:9},
+ row:{flexDirection:'row',gap:15,minHeight:70,alignItems:'center',borderBottomWidth:StyleSheet.hairlineWidth,borderColor:'#39342C',paddingVertical:15},
+ name:{fontSize:17,color:'#EDEBE8',fontWeight:'500',marginBottom:4},
+ lit:{color:'#FFDC9F'},
+ body:{fontSize:14,lineHeight:21,color:'#B3B5BA'},
+ radio:{width:22,height:22,borderRadius:12,borderWidth:1,borderColor:'#625E55',justifyContent:'center',alignItems:'center'},
+ chosen:{borderColor:'#E8C784'},point:{width:12,height:12,borderRadius:7,backgroundColor:'#E8C784'},
+ section:{marginTop:26},version:{fontSize:15,color:'#F2E7D4',marginBottom:8},
+ download:{alignSelf:'stretch',marginTop:14,borderRadius:24,borderWidth:1,borderColor:'#84683D',backgroundColor:'#17120B',minHeight:48,justifyContent:'center',paddingHorizontal:14},
+ action:{fontSize:15,fontWeight:'600',color:'#E8CA90',textAlign:'center'},
+ help:{marginTop:26,color:'#9DA2A9',fontSize:14,lineHeight:21},
+});

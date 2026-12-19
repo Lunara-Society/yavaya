@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { buttonHeight, edgeInset, homeBar, type Shortcut } from './homeBar';
+import { Options, useQuality } from './Options';
 import { FocusSwitch, Studio } from './Studio';
 import { stageMode, voiceIntent } from './performance';
 import { Atlas, usePlace } from './Atlas';
@@ -67,7 +68,7 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
 }
 
 export function Districts({ arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
-  const [panel,setPanel]=useState<'atlas'|'roxi'|null>(null);
+  const [panel,setPanel]=useState<'atlas'|'roxi'|'options'|null>(null);
   const profile=usePlace();
   const leave=useCallback(()=>setPanel(null),[]);
   const [direct] = useState(createDirector);
@@ -87,7 +88,9 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const opening = arrival !== 'open';
   const mode=stageMode(panel,foreground,!!screen||grid||cinema);
   const available=mode.home;
-  const live = available && !opening && !reduced && !calling;
+  const quality=useQuality(reduced,available&&!opening&&!calling&&!expanded);
+  const still=quality.still;
+  const live = available && !opening && quality.ambient && !calling;
   const [stage,setStage] = useState<StageBox>({width:0,height:0,y:0});
   const [total,setTotal] = useState(0);
   const [settled,setSettled] = useState<number | null>(null);
@@ -125,7 +128,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const remember = useReturn(restore);
   const controls = useRef(new Animated.Value(0)).current;
   const toggleSound = () => { if (sound && !opening) interrupt(); setSound(on => !on); };
-  const present=(target:'atlas'|'roxi')=>{
+  const present=(target:'atlas'|'roxi'|'options')=>{
     interrupt();reset();remember.interact();setNotice(null);setWide(false);setPanel(target);
   };
   // Only a new, complete request in a voice session can change the scene.
@@ -258,8 +261,8 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        {panel==='roxi' ? <View style={{flex:1}}/> : <Presenter alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening && !immersive}
-          selected={opening ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={reduced}
+        {panel==='roxi' ? <View style={{flex:1}}/> : <Presenter key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening && !immersive}
+          selected={opening ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
           onObject={() => { if (selected !== null) choose(selected); }}
@@ -330,10 +333,10 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
         style={[StyleSheet.absoluteFill,{opacity:showScreen?1:0,zIndex:dock?14:6}]}
         importantForAccessibility={showScreen?'auto':'no-hide-descendants'} accessibilityElementsHidden={!showScreen}
         pointerEvents={showScreen?'box-none':'none'}>
-        <Mirador key={selected + '-' + all + '-' + (profile.place?.code??'')} stage={stage} total={total}
+        <Mirador key={selected + '-' + all + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
         place={profile.place?.code} dock={dock} undock={()=>setGrid(false)}
         id={selected} general={all} ready={settled === selected || wide} full={wide} expand={setWide}
-        active={foreground && showScreen} reduced={reduced} sound={sound} quiet={toggleSound} interrupt={interrupt}
+        active={foreground && showScreen} reduced={still} sound={sound} quiet={toggleSound} interrupt={interrupt}
         reserveAudio={reserveScreenAudio} muted={screenMuted} setMuted={setScreenMuted} speaking={speaking}
         quick={quick || performed} performed={performedOnce} dismiss={turnOff} />
       </View>}
@@ -342,10 +345,11 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
           <FocusSwitch press={()=>present('roxi')}/>
         </View>
       )}
-      {panel==='roxi' && <Studio active={mode.focus} sound={sound} toggle={toggleSound} reduced={reduced} exit={leave}/>}
-      {panel==='atlas' && <Atlas profile={profile} exit={leave}/>}
+      {panel==='roxi' && <Studio selected={selected} active={mode.focus} sound={sound} toggle={toggleSound} reduced={still} exit={leave}/>}
+      {panel==='atlas' && <Atlas key={profile.account} profile={profile} motion={foreground&&quality.ambient} exit={leave}/>}
+      {panel==='options'&&<Options quality={quality} reduced={reduced} exit={leave}/>}
       {cinema && selected !== null && <View style={[StyleSheet.absoluteFill,styles.cinema]} accessibilityViewIsModal>
-        <DistrictCinema key={selected} id={selected} autoStart={!reduced} browsing={screen !== null}
+        <DistrictCinema key={selected} id={selected} autoStart={!still} browsing={screen !== null}
           sound={sound} toggleSound={toggleSound} browse={browse} close={cancel} />
         <View style={styles.actions}>
           <Pressable accessibilityRole="button" style={styles.action} onPress={() => open(selected)}
@@ -358,7 +362,11 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
         <View style={[styles.veil,{paddingTop:dock?148:8,paddingBottom:8}]}>
           <View style={styles.sheet}>
             <View style={styles.header}>
-              <Text style={styles.sheetTitle} accessibilityRole="header">{S.districts}</Text>
+              <Text style={[styles.sheetTitle,{flexShrink:1}]} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">{S.districts}</Text>
+              <Pressable accessibilityRole="button" style={[styles.listButton,{paddingHorizontal:8,marginLeft:'auto'}]}
+                onPress={()=>{setGrid(false);present('options');}}>
+                <Text style={styles.navigation}>Ajustes</Text>
+              </Pressable>
               <Pressable accessibilityRole="button" accessibilityLabel={S.backToDistricts} onPress={() => setGrid(false)}
                 style={styles.cancel}><Text style={styles.chosen}>{S.close}</Text></Pressable>
             </View>
@@ -382,7 +390,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
               <Switch accessibilityLabel={S.rememberDistrict} value={remember.enabled}
                 trackColor={{true:'#A58751', false:'#37383B'}} onValueChange={remember.toggle} />
             </View>}
-            {!reduced && <Pressable accessibilityRole="button" style={styles.replay}
+            {!still && <Pressable accessibilityRole="button" style={styles.replay}
               onPress={() => { setGrid(false); cancel(); replay(); }}>
               <Text style={styles.navigation}>▷  {S.welcome}</Text>
             </Pressable>}

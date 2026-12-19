@@ -34,6 +34,7 @@ type Props = {
   active: boolean;
   sound: boolean;
   reduced: boolean;
+  ambient: boolean;
   direct: ReturnType<typeof createDirector>;
   onObject: () => void;
   portrait?: ReactNode;
@@ -47,8 +48,8 @@ type Props = {
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ selected, origin, pick, idle, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, alongside, onStage, settled }: Props) {
-  const player = useVideoPlayer(STRIP, p => {
+export function Presenter({ ambient, selected, origin, pick, idle, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, alongside, onStage, settled }: Props) {
+  const player = useVideoPlayer(reduced ? null : STRIP, p => {
     p.muted = true;
     p.loop = false;
     p.audioMixingMode = 'mixWithOthers';
@@ -309,12 +310,12 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
         { scale: slide.interpolate({ inputRange:[0,1], outputRange:[1,plate ? side.plate / plate : 1] }) },
       ]}]}>
       <Animated.View pointerEvents="none" style={{ position: 'absolute', left, top, width: plate, height, opacity: to(1, .09) }}>
-        <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain"
-          onFirstFrameRender={() => setFirstFrame(true)} style={StyleSheet.absoluteFill} />
+        {!still&&<VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain"
+          onFirstFrameRender={() => setFirstFrame(true)} style={StyleSheet.absoluteFill} />}
         {(!firstFrame || still) && <Image source={still && selected !== null ? HELD : READY}
           resizeMode="contain" fadeDuration={0} style={styles.fill} />}
         <Floor width={plate} id={visible} beat={pick} active={active && !welcoming && !expanded}
-          live={moving} amber={surprise} />
+          live={moving && ambient} amber={surprise} />
         {(visible !== null || surprise) && <Animated.View style={[StyleSheet.absoluteFill,{opacity:glow}]}>
           <Animated.Image source={RIM} fadeDuration={0} resizeMode="stretch"
             style={{position:'absolute',width:plate,height,tintColor:tint}} />
@@ -323,7 +324,7 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
               opacity:.122,tintColor:tint}} />
         </Animated.View>}
       </Animated.View>
-      {visible !== null && plate > 0 && !alongside && featherVisible({ moving, firstFrame, ready, expanded,
+      {visible !== null && plate > 0 && ambient && !alongside && featherVisible({ moving, firstFrame, ready, expanded,
         talking, welcoming, surprise }) && (
           <View pointerEvents="box-none" style={{position:'absolute',left,top,width:plate,height}}>
             <Feather key={visible + '-' + plate} plate={plate} size={size} sound={sound} id={visible} />
@@ -362,7 +363,7 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
               onObject();
             }} hitSlop={10}>
             <Animated.View style={{opacity: material}}>
-              <Miniature palm key={visible} size={size} id={visible} live={moving && !surprise} interactive={expanded} />
+              <Miniature palm key={visible} size={size} id={visible} live={moving && ambient && !surprise} interactive={expanded} />
             </Animated.View>
           </Pressable>}
           {flight && visible === flight.id &&
