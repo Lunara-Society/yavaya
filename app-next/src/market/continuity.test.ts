@@ -537,3 +537,79 @@ test('a new town is not persisted without a distinct decision',()=>{
   assert.equal(locationUpdate('town',true,'town',true),'unchanged');
   assert.equal(locationUpdate(undefined,false,'town',true),'save');
 });
+
+import {allowWelcome,galleryPath,validItem,localFirst,suggest} from './presenceLogic.ts';
+import {gunzipSync} from 'node:zlib';
+import {runInNewContext} from 'node:vm';
+
+const rootPresence='modules/presencia/android/src/main/assets/presencia/';
+test('Presencia first visit respects motion, screen reader, platform and Directo',()=>{
+  assert.equal(allowWelcome(true,false,false,'auto',null),true);
+  assert.equal(allowWelcome(true,false,false,null,'1'),false);
+  assert.equal(allowWelcome(false,false,false,null,null),false);
+  assert.equal(allowWelcome(true,true,false,'full',null),false);
+  assert.equal(allowWelcome(true,false,true,null,null),false);
+  assert.equal(allowWelcome(true,false,false,'direct',null),false);
+  assert.equal(voiceIntent('Roxi, abre Presencia'),'presencia');
+  assert.equal(voiceIntent('No abras presencia'),null);
+  assert.equal(stageMode('presencia',true,false).home,false);
+});
+test('Gallery verifies feed paths and ignores other district links',()=>{
+  const item={id:'a123',title:'Teléfono',detail:'C$ 700',place:'León',path:'/mercadito/a123',at:'',featured:false,image:null};
+  assert.ok(validItem(item,'mercado'));
+  assert.ok(validItem({...item,path:'/work/posts/a123'},'trabajo'));
+  assert.ok(!validItem({...item,path:'/mercadito/other'},'mercado'));
+  assert.ok(!validItem({...item,path:'https://external.invalid/'},'mercado'));
+  assert.ok(!validItem(null,'animales'));
+  assert.ok(!validItem(item,'comunidad'));
+  assert.ok(!validItem({...item,id:'..',path:'/mercadito/..'},'mercado'));
+  const input=[{...item,id:'b',place:'Granada'},item];
+  assert.equal(localFirst(input,'LEON')[0],item);
+  assert.equal(input[0].id,'b');
+  assert.equal(galleryPath('mercado','zapatos & ropa'),'/api/mobile/v1/feed/mercadito?page=1&q=zapatos%20%26%20ropa');
+  assert.equal(galleryPath('salud',''),null);
+});
+test('Suggestions do not execute a search or reverse negative intent',()=>{
+  assert.equal(suggest('Busco un electricista hoy'),'servicios');
+  assert.equal(suggest('Quiero alquilar una casa'),'hogar');
+  assert.equal(suggest('Busco MOTO'),'mercado');
+  assert.equal(suggest('No quiero buscar trabajo'),null);
+  assert.equal(suggest('Adoptar un perro'),'animales');
+  assert.equal(suggest('Quiero un taxi'),'yavayago');
+});
+test('The offline scene includes a full pose, face streams, wings, audio and every miniature',()=>{
+  const m=gunzipSync(readFileSync(rootPresence+'actor.bin'));
+  const v=m.readUInt32LE(0),n=m.readUInt32LE(4);
+  assert.ok(v>100000&&n>600000);
+  assert.equal(m.length,8+v*48+n*4);
+  for(let k=0;k<n;k++)if(m.readUInt32LE(8+v*48+4*k)>=v)assert.fail('Invalid triangle');
+  for(let k=0;k<v;k++){
+    const off=8+k*48+14;
+    if(m[off]>=60||m[off+1]>=60||m[off+2]>=60||m[off+3]+m[off+4]>255)assert.fail('Invalid rig weights');
+  }
+  assert.equal(gunzipSync(readFileSync(rootPresence+'crest.bin')).length%36,0);
+  assert.ok(readFileSync(rootPresence+'bienvenido.mp3').length>20000);
+  for(const district of showcases){
+    const file=readFileSync(rootPresence+'mundos/'+district.key+'.webp');
+    assert.equal(file.toString('ascii',8,12),'WEBP');
+  }
+});
+test('A moving live target reaches either fingertip without stretching the arm',()=>{
+  const rig=runInNewContext(readFileSync(rootPresence+'rig.js','utf8')+'\nnew Rig(model)',{
+    model:JSON.parse(readFileSync(rootPresence+'skeleton.json','utf8'))
+  });
+  assert.equal(rig.list.length,60);
+  for(const side of ['L','R']){
+    for(const [x,z] of [[.24,1.14],[.09,1.27],[.29,1.32],[.83,.3]]){
+      const target=[side==='L'?x:-x,0,z];
+      for(let k=0;k<32;k++)rig.pose(1+k/60,1/60,{target,reach:1,step:1,side,hold:0,attention:0,express:.5,talk:.35,purse:.15,point:1});
+      assert.ok(rig.skin.every(Number.isFinite));
+      if(x<.5)assert.ok(Math.hypot(rig.tip[0]-target[0],rig.tip[2]-z)<.001);
+      for(const name of ['UpperArm','Forearm']){
+        const joint=rig.j[name+'.'+side],next=rig.j[(name==='UpperArm'?'Forearm':'Hand')+'.'+side];
+        const distance=Math.hypot(...next.h.map((v:number,i:number)=>v-joint.h[i]));
+        assert.ok(Math.abs(distance-joint.len)<.0001);
+      }
+    }
+  }
+});

@@ -92,7 +92,7 @@ function UpdatesPanel(){
       available?'Hay una actualización disponible.':'Al iniciar, Yavaya busca novedades en segundo plano.');
   return <View style={s.section}>
     <Text style={s.heading}>Actualizaciones</Text>
-    <Text style={s.version}>Vínculo  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
+    <Text style={s.version}>Presencia  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
     <Text style={s.body} accessibilityLiveRegion="polite">{status}</Text>
     {enabled&&<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy}
       onPress={()=>void act()} style={[s.download,busy&&{opacity:.55}]}>
@@ -123,7 +123,7 @@ export function Options({quality,reduced,exit}:{quality:ReturnType<typeof useQua
       {quality.slow&&<Text style={s.body}>Se redujeron los efectos para esta visita.</Text>}
       {quality.warning&&<Text style={s.body}>El cambio funciona ahora, pero no se pudo guardar.</Text>}
       <UpdatesPanel/>
-      <Text style={s.help}>Tocá el retrato de Roxi para ver Vínculo. Mantené presionada la escena para descubrir una sorpresa.</Text>
+      <Text style={s.help}>En Automático o Nexus, entrá a Presencia desde Distritos. Tocá la luz y mové el dedo. El retrato de Roxi abre Vínculo.</Text>
     </ScrollView>
   </View>;
 }

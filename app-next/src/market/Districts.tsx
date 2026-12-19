@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { buttonHeight, edgeInset, homeBar, type Shortcut } from './homeBar';
+import { Presencia, presenceAvailable } from './Presencia';
 import { Options, useQuality } from './Options';
 import { FocusSwitch, Studio } from './Studio';
 import { stageMode, voiceIntent } from './performance';
@@ -34,6 +35,8 @@ import type { StageBox } from './glass';
 import { Presenter } from './Presenter';
 
 type Props = {
+  introduce:boolean;
+  introduced:()=>void;
   arrival: Arrival;
   reduced: boolean;
   foreground: boolean;
@@ -67,10 +70,11 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
   );
 }
 
-export function Districts({ arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
-  const [panel,setPanel]=useState<'atlas'|'roxi'|'options'|null>(null);
+export function Districts({ introduce, introduced, arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
+  const [current,setPanel]=useState<'atlas'|'roxi'|'options'|'presencia'|null>(null);
+  const panel=introduce?'presencia':current;
   const profile=usePlace();
-  const leave=useCallback(()=>setPanel(null),[]);
+  const leave=useCallback(()=>{if(introduce)introduced();setPanel(null);},[introduce,introduced]);
   const [direct] = useState(createDirector);
   const { screen } = useDriver();
   const voice = useRoxi();
@@ -90,6 +94,8 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const available=mode.home;
   const quality=useQuality(reduced,available&&!opening&&!calling&&!expanded);
   const still=quality.still;
+  const canEnter=presenceAvailable&&!still;
+  useEffect(()=>{if(!canEnter&&panel==='presencia')leave();},[canEnter,panel,leave]);
   const live = available && !opening && quality.ambient && !calling;
   const [stage,setStage] = useState<StageBox>({width:0,height:0,y:0});
   const [total,setTotal] = useState(0);
@@ -128,7 +134,8 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
   const remember = useReturn(restore);
   const controls = useRef(new Animated.Value(0)).current;
   const toggleSound = () => { if (sound && !opening) interrupt(); setSound(on => !on); };
-  const present=(target:'atlas'|'roxi'|'options')=>{
+  const present=(target:'atlas'|'roxi'|'options'|'presencia')=>{
+    if(target==='presencia'&&!canEnter)target='roxi';
     interrupt();reset();remember.interact();setNotice(null);setWide(false);setPanel(target);
   };
   // Only a new, complete request in a voice session can change the scene.
@@ -148,7 +155,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
     }else present(target);
   },[last,calling,available,opening,selected,hidden,screenChoice.off,voice.end]);
   const back = useCallback(() => {
-    if (screen || cinema) return false;
+    if (screen || cinema || panel==='presencia') return false;
     if (panel) {leave();return true;}
     if (grid) {setGrid(false);return true;}
     reset();
@@ -261,7 +268,7 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        {panel==='roxi' ? <View style={{flex:1}}/> : <Presenter key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening && !immersive}
+        {panel==='roxi'||panel==='presencia' ? <View style={{flex:1}}/> : <Presenter key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening && !immersive}
           selected={opening ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
@@ -345,6 +352,19 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
           <FocusSwitch press={()=>present('roxi')}/>
         </View>
       )}
+      {panel==='presencia'&&canEnter&&<Presencia active={foreground&&!screen&&!calling&&!cinema}
+        sound={sound} mute={setSound} lite={!quality.ambient} selected={selected}
+        profile={profile} exit={leave} choose={id=>{
+          remember.interact();restore(id);
+        }} film={id=>{
+          leave();setGrid(false);remember.interact();setAll(false);
+          dispatch({type:'resume',id});dispatch({type:'pick',id});dispatch({type:'arrived',id});
+        }} enter={(id,item)=>{
+          leave();setGrid(false);
+          if(!item){open(id);return;}
+          interrupt();reset();remember.opened(id);restore(id);
+          if(!driver.go(item.path))void WebBrowser.openBrowserAsync(SERVER_URL+item.path);
+        }}/>}
       {panel==='roxi' && <Studio selected={selected} active={mode.focus} sound={sound} toggle={toggleSound} reduced={still} exit={leave}/>}
       {panel==='atlas' && <Atlas key={profile.account} profile={profile} motion={foreground&&quality.ambient} exit={leave}/>}
       {panel==='options'&&<Options quality={quality} reduced={reduced} exit={leave}/>}
@@ -373,6 +393,10 @@ export function Districts({ arrival, reduced, foreground, google, greet, finish,
             <Text style={styles.hello} numberOfLines={1}>
               {S.localGreeting[profile.time]}{profile.first?', '+profile.first:''}{profile.place?'   ·   '+profile.place.label:''}
             </Text>
+            {canEnter&&<Pressable style={styles.presence} onPress={()=>{setGrid(false);present('presencia');}}
+              accessibilityRole="button" accessibilityLabel="Presencia, tocar la luz con Roxi">
+              <Text style={styles.navigation}>Presencia   ·   Tocá la luz con Roxi   ›</Text>
+            </Pressable>}
             <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
               {S.districtNames.map((name, id) => (
                 <Pressable key={name} accessibilityRole="button" accessibilityState={{selected: selected === id}}
@@ -409,6 +433,8 @@ const styles = StyleSheet.create({
   space: { minHeight: 139, justifyContent:'center', flexShrink:0, zIndex:3, backgroundColor:'#000' },
   cinema: { backgroundColor:'#000', justifyContent:'center', zIndex:10 },
   preference: {minHeight:48, paddingHorizontal:14, flexDirection:'row', alignItems:'center', justifyContent:'space-between'},
+  presence:{minHeight:46,marginHorizontal:12,marginBottom:6,borderRadius:20,backgroundColor:'#211B13',
+    borderColor:'#745735',borderWidth:1,alignItems:'center',justifyContent:'center'},
   replay: { minHeight:48, alignItems:'center', justifyContent:'center' },
   actions: { alignItems:'center', flexDirection:'row', gap:12, height:66, justifyContent:'center', paddingHorizontal:16 },
   call: { height:52, width:58, borderRadius:28, borderColor:color.metalSoft, borderWidth:1, justifyContent:'center', alignItems:'center' },

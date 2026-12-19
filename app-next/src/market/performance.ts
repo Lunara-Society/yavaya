@@ -18,13 +18,14 @@ export function sequence(s:Sequence,cmd:Command):Sequence {
 }
 // The tracked palm take starts at 1.8s. Let her fingers settle before the light appears.
 export function palmProgress(seconds:number){return Math.min(1,Math.max(0,(seconds*60-116)/177));}
-export function stageMode(panel:'roxi'|'atlas'|'options'|null,foreground:boolean,blocked:boolean){
+export function stageMode(panel:'roxi'|'atlas'|'options'|'presencia'|null,foreground:boolean,blocked:boolean){
   return {home:foreground&&!blocked&&!panel,focus:foreground&&!blocked&&panel==='roxi',hidden:blocked||!!panel};
 }
 
 export function voiceIntent(input:string) {
   const text=input.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/[¡!¿?,.]/g,'').trim().replace(/^roxi +/,'').replace(/ +por favor$/,'');
+  if (/^(abre|ver|muestra|mostrame) (la )?presencia$/.test(text))return 'presencia';
   if (/^(ver|muestra|mostrame|abre) (el )?(vinculo|guardian con roxi)$/.test(text)) return 'roxi';
   if (/^(abre|abrir|muestra|mostrame) (el )?atlas$/.test(text)) return 'atlas';
   if (/^(abre|abrir|muestra|mostrame|enciende) (el mirador|mirador|la pantalla)$/.test(text)) return 'mirador';

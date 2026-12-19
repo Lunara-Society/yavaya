@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<title>Yavaya · Presencia</title>
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<main id="stage" aria-label="Roxi y el Guardián">
+ <canvas id="space"></canvas><canvas id="roxi"></canvas><canvas id="light"></canvas>
+ <button id="contact" aria-label="Tocar la luz de Roxi"></button>
+</main>
+<header>
+ <button id="audio" aria-label="Silenciar">
+  <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M15.5 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg>
+ </button>
+ <div class="word">YAVAYA</div>
+ <button id="exit" aria-label="Ir a los distritos"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+</header>
+<div id="intro" aria-live="polite">
+ <div id="kicker">PRESENCIA</div>
+ <div id="line">Tocá la luz</div>
+ <div id="hint">Mové el dedo y mirá cómo te sigue.</div>
+</div>
+<button id="weather" aria-label="Cambiar el ambiente">
+ <svg viewBox="0 0 24 24"><path d="M5 18a4 4 0 0 1 .4-8A6 6 0 0 1 17 9.7a4.2 4.2 0 1 1 1.4 8.3z"/><path d="M10 5a4 4 0 1 1 7.8 2.4"/></svg>
+</button>
+<section id="dock" aria-label="Distritos">
+ <div id="rail" role="group" aria-label="Deslizá para ver más distritos"></div>
+ <nav>
+  <button id="atlas"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.4" ry="9"/><path d="M3 12h18"/></svg>Atlas</button>
+  <button id="visit">Ver Mercadito</button>
+  <button id="studio"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 20a7 6 0 0 1 14 0z"/></svg>Vínculo</button>
+ </nav>
+</section>
+<output id="notice" role="status"></output>
+<script src="rig.js"></script><script src="stage.js"></script><script src="atmosphere.js"></script><script src="live.js"></script>
+</body></html>

@@ -7,6 +7,8 @@ import { useAuth } from '../../mobile/src/business/auth';
 import { useRoxi } from '../../mobile/src/roxi/voice-context';
 import { GoogleButton } from './GoogleButton';
 import { entrance, type Arrival } from './market/continuity';
+import { allowWelcome, SEEN } from './market/presenceLogic';
+import { presenceAvailable } from './market/Presencia';
 import { Districts } from './market/Districts';
 import { driver } from './roxi/driver';
 import { GREETED_ON_KEY, localDay, shouldGreet } from './roxi/greeting';
@@ -20,6 +22,7 @@ export function Stage() {
   const insets = useSafeAreaInsets();
   const auth = useAuth();
   const voice = useRoxi();
+  const [introduce,startPresence]=useState(false);
   const [arrival, setArrival] = useState<Arrival>('pending');
   const [reduced, setReduced] = useState<boolean | null>(null);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
@@ -36,22 +39,34 @@ export function Stage() {
     const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', flag => {
       changed = flag;
       setReduced(flag);
-      if (flag) setArrival('open');
+      if (flag) {startPresence(false);setArrival('open');}
     });
     const load = async () => {
-      const [seen, day, reduce] = await Promise.all([
+      const [seen, day, reduce, reader, quality, played] = await Promise.all([
         SecureStore.getItemAsync(WELCOME).catch(() => '1'),
         SecureStore.getItemAsync(GREETED_ON_KEY).catch(() => null),
         AccessibilityInfo.isReduceMotionEnabled().catch(() => true),
+        AccessibilityInfo.isScreenReaderEnabled().catch(() => true),
+        SecureStore.getItemAsync('nexus.render.v1').catch(() => 'direct'),
+        SecureStore.getItemAsync(SEEN).catch(() => '1'),
       ]);
       if (disposed) return;
       greeted.current = day;
       const flag = changed ?? reduce;
       setReduced(flag);
+      if(allowWelcome(presenceAvailable,flag,reader,quality,played)){
+        maySpeak.current=false;
+        startPresence(true);
+        setArrival('open');
+        void SecureStore.setItemAsync(SEEN,'1').catch(()=>undefined);
+        void SecureStore.setItemAsync(WELCOME,'1').catch(()=>undefined);
+        return;
+      }
       setArrival(previous => previous === 'pending' ? entrance(!!seen, flag) : previous);
     };
     void load();
     const safe = setTimeout(() => {
+      disposed=true;
       setReduced(value => value ?? true);
       setArrival(previous => previous === 'pending' ? 'open' : previous);
     }, 1600);
@@ -90,7 +105,7 @@ export function Stage() {
   return (
     <View style={{flex: 1, backgroundColor: '#000', paddingTop: insets.top, paddingBottom: insets.bottom}}>
       <Shop />
-      <Districts arrival={arrival} reduced={reduced !== false} foreground={foreground}
+      <Districts introduce={introduce} introduced={()=>startPresence(false)} arrival={arrival} reduced={reduced !== false} foreground={foreground}
         greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
         replay={() => { interrupt(); setArrival('guardian'); }}
         google={auth.status === 'signed_out' ?
