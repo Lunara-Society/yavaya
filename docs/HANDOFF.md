@@ -113,9 +113,27 @@ Then add the update group to ASCENSION.md and commit. Checks first: `npx tsc --n
 - Not yet checked on the phone: 0.15.0's fixes (no black screen when opening a world; Roxi out of the close-up).
 - District page pictures and home portal plates still use old glowing AI images (Aprender has glitter specks) — they break the design standard and should be replaced.
 - Mercadito preview signing (18 Dec): the `MERCADITO_PREVIEW_KEYSTORE` secret is empty, so CI builds since 0cf5e0d use a throwaway key and every install needs an uninstall. The owner has the key file again (certificate SHA-256 starts `2c:a3:05`); once saved as that secret, do not change it. Build e66e098 was re-signed with it by hand.
-- Remind the owner (asked 18 Dec): set up over-the-air updates for Yavaya Mercadito with the `EXPO_TOKEN` already in GitHub, so small changes reach the phone without a new install.
 - YouTube (18 Dec): channel "Yavaya" (@yavaya-t7r) connected to vidIQ. The owner wants the website's films posted, oldest first, no 3D district films. Public since 18 Dec at the owner's word: guide 0MyhrjBc_68, intro Short l7ce9QGPV2A, Mercadito Short viMzVhCctfU, Servicios Short yiTKJc2aHj4, Trabajo Short 44n0UJcEnkY, YavayaGo Short l-e3clWCfYs. Comunidad _uWoMDka6s4, Violeta xGHZQiitvC0, Santuario bst6kY2xIug and Animales dDDJr7tpoKg went out 18 Dec straight through Composio (YOUTUBE_MULTIPART_UPLOAD_VIDEO, account youtube_kokoon-aleft), so their vidIQ drafts must never be published. Confianza hit YouTube's daily upload limit for the new channel; a reminder posts it on 19 Dec 15:15 UTC and adds it to the playlist and Discord #videos. Discord: the owner's server "Yavaya" (guild 1583479777392857231), bot connected through Composio (discordbot); channels bienvenida, reglas, anuncios, videos (read-only for members), general, preguntas, ideas. Then offer a draft for public/share/yavaya-video.mp4. Channel set up 18 Dec through Composio (YouTube account youtube_kokoon-aleft; the same login also holds the owner's older channels "YavayaGo" @yavayaroxi and "Bskd", never touch those): description, keywords, country NI, language es, trailer = intro Short, banner from platform/public/brand/youtube-banner.jpg, public playlist PLBcFBqjZD3QI "Guía de Yavaya: cada distrito en un minuto" (the reminders add each new Short). The API cannot set the profile photo, the handle or the channel's link buttons: the owner does those in the YouTube app (photo: yavaya.lat/brand/youtube-profile.jpg; handle @yavayalat was free on 18 Dec, @yavaya belongs to someone else). vidIQ's free plan allows 3 YouTube uploads a day (resets midnight Pacific); YouTube verification through vidIQ failed five times before it took. yavaya.lat's /video responses lose Content-Length at Railway's edge, so vidIQ cannot import by URL: download, then upload as a local file.
 - ElevenLabs (18 Dec): subscription `past_due`; every generation is refused until the invoice is paid, and Roxi's live voice probably stops too. The Roxi teaser (design/films/roxi-teaser) waits on it and on the owner's yes for ~25,400 credits.
+
+## Start as soon as the owner says ElevenLabs works (owner, 19 Dec)
+Do these in order once the owner confirms (check `account_get_usage` status is no longer `past_due`):
+1. Roxi's live agents: teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md,
+   run their agent tests, then test live (app Foto, Preguntar a Roxi, WhatsApp voice answers and photos).
+2. Daily list of people asking, all of Central America (owner approved the plan "exactly your way", 19 Dec).
+   It waits on ElevenLabs because every reply sends people to Roxi. The rules that keep it safe:
+   - Countries: Nicaragua, Costa Rica, Honduras, El Salvador, Guatemala, Panamá, Belize. Each reply is in
+     the poster's own language.
+   - Only public posts readable without signing in: the open web, public YouTube comments, Reddit and public
+     classifieds. No logins, no scraping behind a login, no bots on Instagram, TikTok or Facebook.
+   - Only people asking for something Yavaya offers today ("busco…", "vendo…", "¿alguien que…?") in a district
+     that actually works. Skip minors, health, money trouble and anything sensitive, plus posts older than 14 days.
+   - 10–15 people a day at most. Each entry has the link, their words, the district that fits and a short draft
+     reply in their words that gives something free first and points to Roxi or Yavaya.
+   - Nobody sends anything for the owner: he reads the list and sends or skips each one by hand. Nothing is
+     saved into Yavaya's database and no phone numbers are collected.
+   - Every morning a scheduled task makes the list (create it with the owner's yes when this starts). Once a
+     week, add up sent, answered and joined from what the owner reports, and drop the sources that don't work.
 
 ## Paused (owner said skip for now)
 - Rebuilding the other 15 worlds in Blender (drafts and kit in mobile/tools/3d/blender/worlds/).
