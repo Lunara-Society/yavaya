@@ -681,3 +681,53 @@ test('Gallery media only uses an exact server media ID',()=>{
   assert.equal(photoFor(base+'/media/a-7',base),base+'/media/a-7');
   for (const source of [null,22,'https://else.invalid/media/x',base+'/media/../me',base+'/media/xx?secret',base+'/media/%2E%2E'])assert.equal(photoFor(source,base),null);
 });
+
+import {filterListings,interpret,readWatch,listingPrice,watchKey,fresh,summary} from './alma.ts';
+test('Alma understands a spoken Nicaraguan place and a strict dollar budget',()=>{
+  const intent=interpret('Roxi, busco una moto en Managua por menos de 1,500 dólares.');
+  assert.deepEqual(intent,{term:'moto',city:'managua',limit:1500,currency:'USD',strict:true});
+  assert.equal(summary(intent!),'moto  ·  managua  ·  < USD 1500');
+  assert.deepEqual(interpret('Motos en Managua por menos de mil quinientos dólares'),intent);
+  assert.equal(voiceIntent('Roxi, abre Alma'),'presencia');
+  assert.equal(voiceIntent('No abras Alma'),null);
+});
+test('Only whole and explicitly denominated prices qualify',()=>{
+  for(const x of ['US$ 1,455','1.455 US$','1455 USD','USD 1 455'])assert.deepEqual(listingPrice(x),{currency:'USD',amount:1455});
+  for(const x of ['C$1,455','1.455 NIO'])assert.deepEqual(listingPrice(x),{currency:'NIO',amount:1455});
+  for(const x of ['MX$1,455','$1,455','€17','USD 3.15','C$ 1–5','US$ 0','US$ -5'])assert.equal(listingPrice(x),null);
+  for(const query of ['moto hasta 1500','moto por menos de 1,50 dólares','no busco motos','moto hasta 50 dólares o córdobas'])assert.equal(interpret(query),null);
+});
+test('Alma keeps town, currency, strict and inclusive bounds independent',()=>{
+  const card={id:'a',path:'/mercadito/a',title:'Moto',place:'Managua',detail:'US$ 1,499',at:'',image:null,featured:false};
+  const rows=[card,{...card,detail:'1500 USD'},{...card,detail:'C$ 1,000'},{...card,place:'León'},{...card,path:'/bad'}];
+  assert.deepEqual(filterListings(rows,interpret('moto en Managua por menos de US$1,500')!),[card]);
+  assert.equal(filterListings(rows,interpret('moto en Managua hasta 1500 dólares')!).length,2);
+  assert.equal(filterListings(rows,interpret('moto en Leon')!).length,1);
+  assert.equal(filterListings(rows,interpret('moto hasta 1000 córdobas')!).length,1);
+});
+test('Alma watch is member scoped and rejects malformed records, old and future timestamps',()=>{
+  assert.equal(watchKey('guest'),null);
+  assert.equal(watchKey(''),null);
+  assert.notEqual(watchKey('member.a'),watchKey('member.b'));
+  for(const raw of ['wrong','null','{}','{"query":"x","since":0}'])assert.equal(readWatch(raw),null);
+  const old={query:'moto',since:100};
+  assert.deepEqual(readWatch(JSON.stringify(old)),old);
+  const rows=[99,100,101,900].map(n=>({id:String(n),title:'c',place:null,detail:'',path:'',at:new Date(n).toISOString(),image:null,featured:false}));
+  assert.deepEqual(fresh(rows,100,800),[rows[2]]);
+});
+test('Alma side steps keep both leg chains and the wrist finite at different frame rates',()=>{
+  const rig=runInNewContext(readFileSync(rootPresence+'rig.js','utf8')+'\nnew Rig(model)',{
+    model:JSON.parse(readFileSync(rootPresence+'skeleton.json','utf8'))
+  });
+  for(let i=0;i<100;i++){
+    const aside=i<=50?i/50:2-i/50;
+    rig.pose(i/40,i%4?1/60:.115,{target:[.2,0,1.1],reach:0,step:1,side:'R',hold:1,attention:1,express:.5,talk:0,purse:0,point:0,aside,wind:1,watch:.5,cue:i/40});
+    assert.ok(rig.skin.every(Number.isFinite));
+    for(const foot of ['R','L']){
+      for(const [src,dst] of [['Thigh','Shin'],['Shin','Foot']]){
+        const a=rig.j[src+'.'+foot],b=rig.j[dst+'.'+foot];
+        assert.ok(Math.abs(Math.hypot(...b.h.map((v:number,k:number)=>v-a.h[k]))-a.len)<.0001);
+      }
+    }
+  }
+});

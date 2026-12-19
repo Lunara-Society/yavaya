@@ -38,6 +38,22 @@ function welcome(){
  const a=ctx.createBufferSource();a.buffer=voice;a.connect(vol);a.start();
 }
 let sustained=0,raf=0;
+let aisle=0,idleNo=0,nextIdle=29,restAt=-110,named=false;
+function takeFlight(){
+ if(t-birdAt<3.42)return;
+ birdAt=t;quiet=t;
+ tone([[884,0,.75,.06,1210],[1568,.12,1.24,.034,1056]]);
+ for(let i=0;i<4;i++)air(.11+i*.56,.042-i*.004);
+}
+function air(delay,gain){
+ if(!ctx||ctx.state!=='running'||cl.contains('muted'))return;
+ const b=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.42),ctx.sampleRate),a=b.getChannelData(0);
+ for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+ const src=ctx.createBufferSource(),eq=ctx.createBiquadFilter(),v=ctx.createGain(),at=ctx.currentTime+delay;
+ src.buffer=b;eq.type='bandpass';eq.frequency.setValueAtTime(1280,at);eq.frequency.exponentialRampToValueAtTime(260,at+.39);
+ v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(gain,at+.1);v.gain.linearRampToValueAtTime(0,at+.4);
+ src.connect(eq);eq.connect(v);v.connect(vol);src.start(at);
+}
 let ready=false,active=true,animated=true,t=0,start=-1,again=-100,birdAt=-100,phase=.2;
 let now=0,held=false,drag=false,pointerId=-1,touch=[.22,.405],side='R',cycleSide='R',goLive=false,hit=false,spoken=false;
 let marker=[0,0],picker=null,quiet=0,surprise=-100,showUntil=0,openedAt=-100,from=0,rotation=0;
@@ -58,7 +74,7 @@ function note(message,seconds=2.3){
 }
 function show(i,notify=true){
  if(!districts[i])return;
- quiet=t;selected=i;rotation=0;openedAt=t;
+ quiet=t;selected=i;rotation=0;restAt=-110;openedAt=t;
  const [id,title]=districts[i];
  const el=map[id];
  if(el)from=el.getBoundingClientRect().left+w/6;
@@ -78,7 +94,13 @@ function lineUp(){
  if(box.left< -1||box.right>w+1)$('rail').scrollLeft=Math.max(0,el.offsetLeft-w/3);
 }
 function apply(input){
- const prev=active;user=input;active=!!input.active;
+ const prev=active;
+ if(input.inspect!==user.inspect){quiet=t;held=drag=false;pointerId=-1;}
+ if(input.focus!==user.focus&&input.inspect)restAt=t;
+ cl.toggle('inspecting',!!input.inspect);
+ if($('find'))$('find').setAttribute('aria-label',input.saved?'Buscar en Mercadito o retomar tu búsqueda':'Buscar en Mercadito');
+ cl.toggle('saved',!!input.saved);
+ user=input;active=!!input.active;
  soundOn(input.sound);
  if(!active){cancelAnimationFrame(raf);held=false;drag=false;pointerId=-1;if(ctx)ctx.suspend().catch(()=>{});}
  else if(!prev){now=0;unlock();if(ready&&animated){cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}}
@@ -97,7 +119,7 @@ function finish(skip=false){
  if(skip){start=t-9;hit=true;spoken=true;}
  cl.remove('busy','speaking');cl.add('live');
  goLive=true;quiet=t;show(selected,false);lineUp();
- if(user.first||user.place)note([user.first?'Hola, '+user.first:'',user.place||''].filter(Boolean).join('  ·  '),3.1);
+ if(!named&&(user.first||user.place))note([user.first?'Hola, '+user.first:'',user.place||''].filter(Boolean).join('  ·  '),3.1);
  send('live',districts[selected][0]);
 }
 function touchPoint(e){
@@ -113,7 +135,7 @@ function pointer(e){
    drag=true;picker={x:e.clientX,turn:rotation};return;
   }
   if(Math.hypot(e.clientX-birdXY[0],e.clientY-birdXY[1])<w*.12){
-   birdAt=t;tone([[884,0,.75,.06,1210],[1568,.12,1.24,.034,1056]]);return;
+   takeFlight();return;
   }
  }
  if(goLive&&t-again<1.55){pointerId=-1;return}
@@ -143,6 +165,7 @@ $('contact').onclick=e=>{
  unlock();quiet=t;
  if(start<0&&!goLive){start=t;cl.add('busy')}else if(goLive)again=t;
 };
+$('find').onclick=()=>send('find');
 $('weather').onclick=()=>{quiet=t;mode=(mode+1)%3;lastClimate=t;note(['Luz según la hora','Lluvia','Brisa dorada'][mode]);};
 $('audio').onclick=()=>{unlock();quiet=t;soundOn(cl.contains('muted'));send('audio',cl.contains('muted')?'off':'on')};
 $('exit').onclick=()=>send('exit');
@@ -158,18 +181,38 @@ function frame(t,dt){
   tone([[97,0,1.47,.32,44],[220,.024,2.8,.095],[329.6,.08,2.5,.074],[440,.12,2.9,.065],[659.25,.225,3,.042],[1318.5,.30,2.2,.029]]);
  }
  if(!spoken&&age>=2.17){
-  spoken=true;welcome();cl.add('speaking');$('kicker').textContent='';$('line').textContent='Bienvenido a Yavaya.';$('hint').textContent='';
+  spoken=true;named=!!(user.first&&user.localVoice&&!cl.contains('muted'));
+  if(named)send('greet');else welcome();
+  cl.add('speaking');$('kicker').textContent='';
+  $('line').textContent=named?'Hola, '+user.first.split(' ')[0].slice(0,18)+'.':'Bienvenido a Yavaya.';
+  $('hint').textContent=named?'¿Qué hacemos hoy?':'';
  }
- if(!goLive&&age>=4.43)finish();
+ if(!goLive&&age>=(named?5.09:4.43))finish();
  if(held&&goLive&&echo>7)held=false;
+ if(goLive&&user.news>0&&age>7.8&&!frame.news&&!user.inspect){
+  frame.news=true;frame.hinted=true;
+  note(user.news===1?'Un anuncio nuevo · Buscar':user.news+' anuncios nuevos · Buscar',4.3);
+ }
  if(goLive&&age>8.0&&!frame.hinted){
   frame.hinted=true;
-  if(t-quiet>3.25&&t-birdAt>6)note('Tocá al Guardián para verlo volar',3.3);
+  if(t-quiet>3.25&&t-birdAt>6)note('Tocá al Guardián para volar',3.3);
  }
- if(goLive&&t-quiet>=30&&!held&&!drag){surprise=t;quiet=t;birdAt=t;}
+ if(goLive&&!user.inspect&&t-quiet>=nextIdle&&!held&&!drag){
+  surprise=t;quiet=t;
+  if(idleNo%3===0)takeFlight();
+  else if(idleNo%3===1)restAt=t;
+  else {restAt=t;lastClimate=t;}
+  idleNo++;nextIdle=26+((idleNo*13)%21);
+ }
+ const lift=t-birdAt;
+ const regard=bell(lift,.29,.38)+.52*bell(lift,3.07,.4);
+ const rest=bell(t-restAt,.92,.68);
+ const lookBird=age<0?.84*sat(1-t*.24)+.24*bell(t%12,9,.92):
+   -.87*bell(lift,.61,.62)-.52*bell(lift,2.92,.49)+.68*bell(age,.12,.29);
+ aisle=Math.max(0,Math.min(1,aisle+(user.inspect?1:-1)*dt/1.04));
  const speak=age-2.17,voiceActive=age>2&&age<4.16;
- const talk=voiceActive?.37*bell(speak,.435,.089)+.41*bell(speak,.63,.06)+.33*bell(speak,.8,.085)+.49*bell(speak,.938,.075)+.54*bell(speak,1.168,.104)+.48*bell(speak,1.426,.045)+.43*bell(speak,1.56,.049)+.58*bell(speak,1.72,.06):0;
- const open=ramp(age,3.96,5.12),awake=ramp(age,1.04,2.87),step=ramp(age,.105,1.17);
+ const talk=named&&speak>=0&&speak<2.55?.44*pow(sin(13*speak+.54*sin(5*speak)),2)*ramp(speak,2.55,2.3):voiceActive?.37*bell(speak,.435,.089)+.41*bell(speak,.63,.06)+.33*bell(speak,.8,.085)+.49*bell(speak,.938,.075)+.54*bell(speak,1.168,.104)+.48*bell(speak,1.426,.045)+.43*bell(speak,1.56,.049)+.58*bell(speak,1.72,.06):0;
+ const open=ramp(age,named?4.83:3.96,named?5.82:5.12),awake=ramp(age,1.04,2.87),step=ramp(age,.105,1.17);
  const action=goLive?echo:age;
  const fingerDown=held&&(!goLive?age<2.5:echo<7);
  sustained=mix(sustained,fingerDown?1:0,1-exp(-dt*8));
@@ -181,15 +224,18 @@ function frame(t,dt){
  const desired=targetSide==='L'?open*(1-reach):open;
  const hold=desired*ramp(age,4.09,5.19);
  const floor=mix(h-Math.max(96,h*.178),h-dockHeight-Math.max(12,h*.025),open);
- const scale=Math.max(1,Math.min(w*.955,(floor-headHeight-h*.033)/1.62))*(.923+.077*step);
- const x=w*.5-.048*w*open;
+ const scale=(1-.18*ramp(aisle,0,1))*Math.max(1,Math.min(w*.955,(floor-headHeight-h*.033)/1.62))*(.923+.077*step);
+ const x=w*(.5-.048*open-.032*ramp(aisle,0,1));
  const example=[x-.26*scale,floor-1.105*scale];
  marker=age<0?example:[w*touch[0],h*touch[1]];
  if(age<0){$('contact').style.left=marker[0]+'px';$('contact').style.top=marker[1]+'px'}
  const target=[(marker[0]-x)/scale,0,(floor-marker[1])/scale+.055];
- const attentive=Math.max(ramp(t-openedAt,0,.39)*ramp(t-openedAt,2.31,1.4),drag?1:0,.76*bell((t-quiet)%9,6.8,.75));
+ const cue=t-openedAt;
+ const attentive=Math.max(ramp(cue,0,.23)*ramp(cue,1.96,1.37),drag?1:0,rest,.58*aisle,
+  .59*bell((t-quiet)%13,8.8,.77))*(1-Math.abs(lookBird));
  const express=ramp(age,.23,2.34)*(.90-.47*open)+.28*bell(echo,1.18,.7)+.38*bell(t-surprise,1.29,.87);
- engine.pose(t,dt,{reach,side:targetSide,target,step,hold,attention:attentive,express,talk,purse:bell(speak,.932,.067)*.48,point});
+ engine.pose(t,dt,{watch:lookBird,wind:(mode===2?.87:mode===1?.46:0)+.45*regard+.6*bell(t-lastClimate,.34,.47),
+  cue:goLive?cue:10,aside:aisle,regard,rest,reach,side:targetSide,target,step,hold,attention:attentive,express,talk,purse:bell(speak,.932,.067)*.48,point});
  const project=p=>[x+scale*p[0],floor-scale*(p[2]+p[1]*.0835)];
  const tip=project(engine.tip),[palmX,palmY]=project(engine.palm);
  const diameter=Math.min(w*.306,scale*.41);
@@ -202,7 +248,7 @@ function frame(t,dt){
  const glide=ramp(age,.47,1.43)*ramp(age,4.18,3.33);
  const fly=Math.max(glide,flutter),flex=Math.max(reach*.44,fly);
  phase+=dt*(1.27+fly*10.1+reach*1.2);
- const bank=.053*sin(t*1.96)+fly*.18*sin(4*action);
+ const bank=.041*sin(t*1.96)+glide*.17*sin(4*action)+flutter*.28*sin(lift*2.33);
  const [bx,by,bz]=lerp(engine.perch,engine.j['UpperArm.R'].h,crossing);
  // Keep the wing plane behind the eyes on every departure, including a second tap
  // while Roxi is leaning forward. Compensate the camera elevation in Z.
@@ -210,17 +256,25 @@ function frame(t,dt){
  const clearance=.48*ramp(fly,.01,.52)+.18*behind;
  const bird=[mix(bx+.047*span,(.263+.019*sin(t*2.82))*span,fly),by-.087+clearance,
   mix(bz+.109+.003*sin(t*2.9),1.479+.04*sin(t*3.68)+.133*behind,fly)-.0835*clearance,.368+fly*.052];
+ // Push off, climb behind the shoulders, bank, brake and load the perch.
+ const arcPhase=ramp(lift,.18,2.91);
+ bird[0]+=flutter*(.31-.31*cos(T*arcPhase));
+ bird[1]+=.34*flutter*sin(PI*arcPhase);
+ bird[2]+=.109*flutter*sin(PI*arcPhase)-.016*bell(lift,.12,.10)-.012*bell(lift,3.13,.15);
+ bird[3]*=1-.28*flutter*sin(PI*arcPhase);
  const wing=[phase,.87-.83*flex+.045*sin(t*1.74),t,bank];
- const mood=[-.55*span+.32*sin(t*1.17)+point*(.6*touch[0]-.41),.079*sin(2.1*t)+point*(touch[1]-.2)*.8,.077*sin(2*t),0];
+ const mood=[-.55*span+.32*sin(t*1.17)+point*(.6*touch[0]-.41),.079*sin(2.1*t)+point*(touch[1]-.2)*.8,.077*sin(2*t)+.16*regard,Math.max(fly,regard,bell(cue,.58,.36))];
  const hour=new Date().getHours(),golden=hour>=5&&hour<9||hour>=16&&hour<19;
  const skyColor=mode===1?'#4096c7':mode===2||golden?'#f5a855':hour<5||hour>=19?'#5955ba':'#4dacc7';
  const sky=mode===1?[.35,.65,1]:golden||mode===2?[1,.61,.27]:[.47,.69,.94];
  const aura=accent.slice(1).match(/../g).map(c=>parseInt(c,16)/255);
  const light=reach>.18?engine.tip:hold>.25?engine.palm:[-.28,-.24,1.14];
- const f={x,y:floor,w,h,scale,age,open,awake,impact,tip,marker,reach,point,echo:echo<4?echo+.32:0,
+ const catchLight=goLive?bell(cue,.83,.49):0;
+ const f={catchLight,x,y:floor,w,h,scale,age,open,awake,impact,tip,marker,reach,point,echo:echo<4?echo+.32:0,
   diameter,objectX,objectY,model,tint,turn:rotation,development:development-(1-hold)*.44,from,accent,lite,climate:mode,skyColor,
   bird,wing,mood,birdXY:project(bird),sky:[...sky,(.91+.15*ramp(age,0,1)+impact*.16)*(.54+.46*ramp(t,0,.7))],
-  source:[...light,.115+impact*.76+.20*reach+.103*hold],emission:[...(reach>.18||hold<.25?[1,.60,.16]:aura),open]};
+  source:[...light,.115+impact*.76+.20*reach+.103*hold+.48*catchLight],emission:[...(reach>.18||hold<.25?[1,.60,.16]:aura),open]};
+ if(user.inspect||aisle>.16)f.development=-1;
  if(targetSide==='L'&&reach>.29)f.development=-1;
  if(goLive&&echo<1.3&&echo>=.82&&!frame.answered){
   frame.answered=true;send('hit');

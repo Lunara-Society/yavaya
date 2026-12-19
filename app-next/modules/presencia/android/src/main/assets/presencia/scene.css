@@ -38,3 +38,12 @@ nav button{flex:0 0 20%;font-size:11px;letter-spacing:.02em;line-height:1.6}
 #visit:after{content:'›';padding-left:8px;font-size:18px;line-height:1}
 @media(max-height:610px){:root{--gap:2px;--foot:120px}#intro{bottom:10px}#line{font-size:23px}#hint{font-size:12px}.icon{width:38px}.district{gap:2px}nav{height:54px}#notice{top:40px}}
 
+
+#find{display:none;position:absolute;right:3%;top:calc(var(--gap) + 47px);font-size:11px;line-height:1.5}
+.live #find{display:block}
+.saved #find:after{content:'';position:absolute;right:4px;top:0;border-radius:50%;width:6px;height:6px;background:#ffda96;box-shadow:0 0 7px #fac15f}
+.inspecting #dock,.inspecting #weather,.inspecting #find,.inspecting #notice,.inspecting header,.inspecting #intro{opacity:0;pointer-events:none}
+#contact:not(:focus-visible){outline:none}
+#notice{top:calc(var(--gap) + 50px);max-width:65%;padding:5px 7px;font-size:clamp(10px,3vw,12px);background:#0204078c}
+@media(max-height:610px){#notice{top:43px}}
+#line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}

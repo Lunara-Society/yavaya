@@ -34,9 +34,24 @@ function cosmos(c,t,f){
  glow(c,x+u*.275,y-1.36*u,u*.63,amber,.09+impact*.16);
  glow(c,x-u*.22,y-.79*u,u*.74,accent,(.035+.06*open)*rise,u*.97);
  glow(c,x,y+2,u*.95,skyColor,.23+impact*.23,u*.125);
+ // A shallow shaft between the palm, floor and surrounding dust.
+ if(open>0&&!lite){
+  const power=.055+.2*f.catchLight;
+  const foot=f.objectX;
+  glow(c,foot,y+1,.4*u,accent,power*1.38,12);
+  for(let k=0;k<5;k++){
+   const bend=.037*u*sin(t*.43+k*8),wide=.025*u*(1+k*.65);
+   const mist=c.createLinearGradient(0,f.objectY,0,y);
+   mist.addColorStop(0,accent+'05');mist.addColorStop(.65,accent+'25');mist.addColorStop(1,accent+'02');
+   c.fillStyle=mist;c.globalAlpha=power;c.beginPath();c.moveTo(foot,f.objectY);
+   c.lineTo(foot+bend-wide,y);c.lineTo(foot+bend+wide,y);c.fill();
+  }
+  c.globalAlpha=1;
+ }
  // An open horizon and two reflected pools under the boots.
  for(let d of [-1,1]){
   const a=x+d*u*.119,v=y+u*.032;
+  c.globalCompositeOperation="source-over";glow(c,a,y+.014*u,u*.19,"#000000",.89,u*.041);c.globalCompositeOperation="lighter";
   glow(c,a,v,u*.074,'#aba1a1',.16,u*.21);
   glow(c,a,y+u*.018,u*.11,amber,.2+impact*.2,3);
  }
@@ -100,7 +115,7 @@ function universe(c,x,y,age,size,color,lite){
 function object(c,t,f){
  const {objectX:x,objectY:y,diameter:d,model,tint,turn,development:a,lite}=f;
  if(!model||a<0)return;
- const {sheet,count,glyph}=model,m=ramp(a,.04,1.1),r=d*.5;
+ const {sheet,count,glyph}=model,m=ramp(a,.46,1.3),r=d*.5;
  const spin=turn+Math.max(0,a)*.113+.38*(1-exp(-a*2.8));
  const i=Math.floor((spin%1+1)%1*count*count),q=sheet.width/count;
  const bottom=y+.45*d;
@@ -175,7 +190,7 @@ function foreground(c,t,f){
  }
  c.globalCompositeOperation='source-over';
  if(open>0&&f.development>0){
-  const rise=ramp(f.development,0,.78);
+  const rise=ramp(f.development,0,.72);
   if(rise<1){
    c.globalCompositeOperation='lighter';
    for(let i=0;i<68;i++){

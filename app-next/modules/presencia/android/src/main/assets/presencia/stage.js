@@ -30,14 +30,19 @@ layout(location=11) in vec3 purse;
 layout(location=12) in vec3 blink;
 layout(location=13) in vec3 narrow;
 uniform vec4 bone[120];
-uniform vec4 face[2];
+uniform vec4 face[2];uniform vec4 motion;
 out vec3 normal;
 out vec3 point;
 out vec2 tex;
 flat out int kind;
 void main(){
  vec4 f=face[0],k=face[1];
- vec3 v=pos/19000.+(smile*f.x+brow*f.y+glance*f.z+lookUp*f.w+jaw*k.x+purse*k.y+blink*k.z+narrow*k.w)/6200.;
+ vec3 v=pos/19000.+(smile*f.x*(1.+.125*sin(1.4*motion.x)*sign(pos.x))+brow*f.y+glance*f.z+lookUp*f.w+jaw*k.x+purse*k.y+blink*k.z+narrow*k.w)/6200.;
+ // Subtle tension at the leather waist and shoulder seams follows the breath and reach.
+ if(material==0.&&v.z>.86&&v.z<1.29){
+  float seam=smoothstep(.86,.98,v.z)*(1.-smoothstep(1.21,1.29,v.z));
+  v+=norm*seam*(.0018*motion.y+.0012*motion.z*sin(v.z*119.+v.x*37.));
+ }
  ivec3 id=ivec3(indices)*2;
  vec3 w=vec3(weights,1.-weights.x-weights.y);
  point=(turn(bone[id.x],v)+bone[id.x+1].xyz)*w.x;
@@ -49,11 +54,16 @@ void main(){
   float revert=smoothstep(.913,.964,v.z)*smoothstep(.042,.062,-v.x);
   vec2 mapped=vec2(.456-.95*v.x,uv.y+.065*smoothstep(1.10,1.19,v.z));
   tex=mix(uv,mapped,revert);
- }gl_Position=project(point);
+ }
+ gl_Position=project(point);
+ if(motion.w>0.){
+   gl_Position.y=2.*camera.y-gl_Position.y-.006;
+   gl_Position.x+=.0026*sin(point.z*144.+motion.x*1.6);
+ }
 }`;
 const fragmentActor=`
 in vec2 tex;in vec3 normal;in vec3 point;flat in int kind;
-uniform sampler2D atlas;uniform vec4 source;uniform vec4 sky;uniform vec4 emission;
+uniform vec4 motion;uniform sampler2D atlas;uniform vec4 source;uniform vec4 sky;uniform vec4 emission;
 out vec4 frag;
 void main(){
  vec3 n=normalize(normal);
@@ -82,7 +92,15 @@ void main(){
  float back=pow(max(0.,dot(n,vec3(.90,.15,.36))),6.);
  c=c*glow*sky.w+rim*edge*tint*sky.w+sky.rgb*leather*(back*.20+spec*.049)*sky.w;
  c+=emission.rgb*(kind==7?.47:1.)*impact*(.69+.26*key)+sky.rgb*rim*.055*emission.w;
- frag=vec4(c,1.);
+ vec3 L=normalize(source.xyz-point+vec3(.0001));
+ float warm=pow(max(0.,dot(n,normalize(L+vec3(0.,-1.,0.)))),14.);
+ c+=vec3(1.,.63,.23)*motion.z*falloff*(.26+.8*warm);
+ c+=emission.rgb*(.15*rim+.063*max(dot(n,L),0.))*emission.w;
+ if(motion.w>0.){
+  float k=1.-smoothstep(.015,.235,point.z);
+  if(k<.005)discard;
+  frag=vec4(c*vec3(.67,.8,.91),k*.42);
+ }else frag=vec4(c,1.);
 }`;
 const guardBase=common+`
 uniform vec4 bird;uniform vec4 wing;uniform vec4 mood;
@@ -95,7 +113,13 @@ void main(){
  float d=abs(uv.x-.5)*1536.,y=uv.y*1024.-424.,s=sign(uv.x-.5),fold=wing.y;
  float k=smoothstep(120.,235.,d)*(1.-smoothstep(545.,752.,y+424.-d*.12));
  float a=clamp((d-140.)/621.,0.,1.),b=clamp((y+142.+147.*a)/523.,0.,1.);
- float phase=wing.x-.89*a-.49*b;
+ // Fan outer primaries at the tip. Offset each shaft around its own root.
+ float vane=atan(y+108.,max(1.,d-212.))*10.;
+ float shaft=floor(vane+.5);
+ float outer=smoothstep(.48,.94,a)*k;
+ float phase=wing.x-.89*a-.49*b+outer*.16*sin(shaft*1.73+s);
+ float flick=outer*(1.-.82*fold)*sin(phase*1.3+shaft*.59);
+ y+=13.*flick;d+=8.*outer*cos(phase+.31*shaft);
  vec3 p=vec3(d,0.,-y);
  vec3 v=vec3(d,63.-104.*cos(phase),-y);
  v.xz=spin((-.31*sin(phase)-.19*fold)*smoothstep(315.,690.,d))*(v.xz-vec2(418,112))+vec2(418,112);
@@ -106,18 +130,19 @@ void main(){
  p.x*=s;
  float tail=smoothstep(54.,490.,y);
  p.x+=tail*112.*sin(wing.z*2.3-y*.004);
- p.y+=tail*80.+28.*cos(phase)*k;
+ p.y+=flick*23.+tail*80.+28.*cos(phase)*k;
  p.z+=7.*sin(wing.z*3.)+tail*75.*fold;
  p.y-=68.*(1.-smoothstep(40.,273.,d));
  gl_Position=project(bank(p/1536.));
- tc=uv;shine=1.+.08*sin(phase)+.30*k*exp(-abs(fract(wing.z*.43)*1.6-a)*11.)+.12*wing.y;
+ float glint=exp(-abs(a-fract(wing.z*.61+.13*s)*1.68+.27)*18.);
+ tc=uv;shine=k*glint*(.6+1.3*mood.w)*(.83+.17*cos(shaft*2.1))+1.+.08*sin(phase)+.30*k*exp(-abs(fract(wing.z*.43)*1.6-a)*11.)+.12*wing.y;
 }`;
 const fragmentWing=`
 in vec2 tc;in float shine;out vec4 frag;uniform sampler2D plumage;
 void main(){
  if(tc.y<.302&&abs(tc.x-.5)<.167-.131*tc.y)discard;
  vec4 c=texture(plumage,tc);if(c.a<.32)discard;
- frag=vec4(c.rgb*shine,1.);
+ frag=vec4(c.rgb*shine+vec3(1.,.56,.12)*max(0.,shine-1.35)*.31,1.);
 }`;
 const vertexHead=guardBase+`
 layout(location=0) in vec3 pos;layout(location=1) in vec3 norm;layout(location=2) in vec3 tint;
@@ -185,7 +210,16 @@ async function renderer(canvas){
   const {x,y,w,h,scale}=f,cam=[x*2/w-1,1-y*2/h,2*scale/w,2*scale/h];
   a.use();gl.bindTexture(gl.TEXTURE_2D,tex);a.u('camera',cam);a.u('face[0]',rig.face);a.u('bone[0]',rig.skin);
   for(const key of ['source','sky','emission'])a.u(key,f[key]);
+  const motion=[f.wing[2],Math.sin(f.wing[2]*1.53),f.catchLight||0,0];
+  a.u('motion',motion);
   gl.drawElements(gl.TRIANGLES,indices,gl.UNSIGNED_INT,0);
+  if(!f.lite){
+   motion[3]=1;a.u('motion',motion);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+   gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,canvas.width,Math.max(0,Math.floor(canvas.height*(h-y)/h)));
+   gl.drawElements(gl.TRIANGLES,indices,gl.UNSIGNED_INT,0);
+   gl.disable(gl.SCISSOR_TEST);gl.disable(gl.BLEND);
+  }
   for(const p of [b,c]){
    p.use();p.u('camera',cam);p.u('bird',f.bird);p.u('wing',f.wing);p.u('mood',f.mood);
    if(p===b){gl.bindTexture(gl.TEXTURE_2D,gold);gl.drawElements(gl.TRIANGLES,tri.length,gl.UNSIGNED_SHORT,0)}

@@ -32,6 +32,7 @@ class Rig {
    this.finger[s]=offset;
   }
   this.gaze=[0,0,0];this.head=[0,0,0];this.target=[-.25,0,1.16];this.nextBlink=1.74;this.blinkAt=-2;this.serial=0;
+  this.hair=[0,0];this.catch=0;this.lastCue=-1;this.nod=-10;this.landing=-10;
  }
  // Two-bone analytic reach with a moving pole, no changes in upper/lower limb lengths.
  solve(up,low,end,goal,pole,w){
@@ -47,51 +48,75 @@ class Rig {
  }
  pose(t,dt,s){
   const {reach,side,target,step,hold,attention,express,talk,purse,point}=s;
-  const j=this.j,sin=Math.sin,breathe=sin(t*1.66+.28*sin(t*.67));
-  const weight=sin(t*.71+.38*sin(t*.53)),shift=sin(t*.94+.6);
-  const aim=target[0],h=target[2];
-  const seek=[mix(.39*hold*attention,Math.max(-.59,Math.min(.59,aim*1.48)),point),
-   mix(-.155*hold*attention,Math.max(-.48,Math.min(.23,(h-1.436)*.88)),point),0];
-  if(!point&&!hold){seek[0]=-.21*bell(t%13,6.4,.84)+.19*bell(t%13,10.2,.78);seek[1]=.09*bell(t%13,10.3,.78)}
-  this.gaze=lerp(this.gaze,seek,1-Math.exp(-dt*19));
-  this.head=lerp(this.head,this.gaze,1-Math.exp(-dt*6.9));
+  // Eyes lead the neck. A gaze change has its own blink, with a longer reopening stroke.
+  const j=this.j,sin=Math.sin,{watch=0,cue=10,wind=0,aside=0,regard=0,rest=0}=s;
+  const breathe=sin(t*1.53+.37*sin(t*.57))+.14*sin(t*3.06+.74*sin(t*.57));
+  const weight=.64*sin(t*.59+.45*sin(t*.31))+.36*sin(.98*t+.65);
+  const shift=sin(t*.88+.6),aim=target[0],h=target[2];
+  const catchIt=bell(cue,.65,.27),offer=bell(cue,1.28,.36);
+  const focus=attention*hold;
+  const seek=[mix(.43*focus+.54*watch,.60*Math.tanh(aim*3.0),point),
+    mix(-.23*focus+.13*Math.abs(watch)-.08*rest,Math.max(-.49,Math.min(.24,(h-1.436)*.95)),point),0];
+  seek[0]+=.019*sin(2.13*t)+.037*Math.tanh(9*sin(.94*t+.81*sin(2*t)))*(.97-point);
+  seek[1]+=.015*sin(1.35*t);
+  if(cue<this.lastCue-.15){this.nod=t+1.25;this.nextBlink=Math.min(this.nextBlink,t+.08)}
+  this.lastCue=cue;
+  this.gaze=lerp(this.gaze,seek,1-Math.exp(-dt*26));
+  this.head=lerp(this.head,this.gaze,1-Math.exp(-dt*5.9));
   this.target=lerp(this.target,target,1-Math.exp(-dt*24));
-  if(t>this.nextBlink){this.blinkAt=t;this.serial++;this.nextBlink=t+2.6+1.52*(1+sin(5.17*this.serial))}
-  let blink=ramp(t-this.blinkAt,0,.057)*ramp(t-this.blinkAt,.205,.092);
+  if(t>this.nextBlink){
+   this.blinkAt=t;this.serial++;
+   this.nextBlink=t+(this.serial%7===0?.34:2.23+1.32*(1+sin(5.17*this.serial)));
+  }
+  const blink=ramp(t-this.blinkAt,0,.064)*ramp(t-this.blinkAt,.223,.081);
   const [yaw,pitch]=this.head;
-  const mods={Chest:look(yaw*.125,.012*breathe-.074*reach-.014*express,.015*weight),
-    Spine:look(.009*weight,-.017*step+.004*breathe,.009*shift),
+  const nod=.048*bell(t-this.nod,.19,.18)-.019*bell(t-this.nod,.39,.19)+.047*regard;
+  // Integrate the hair in short steps even when the device drops a frame.
+  const force=-yaw*.16+wind*(.042+.04*sin(t*4.1))+.04*weight+.12*(yaw-this.gaze[0]);
+  for(let left=dt;left>0;left-=.016){
+   let d=Math.min(.016,left);
+   this.hair[1]+=d*(80*(force-this.hair[0])-10*this.hair[1]);
+   this.hair[0]+=this.hair[1]*d;
+  }
+  const mods={Chest:look(yaw*.16+.055*aside,.012*breathe-.074*reach-.014*express+.018*catchIt+.019*rest,.015*weight),
+    Spine:look(.009*weight,-.017*step+.006*breathe-.013*offer,.009*shift),
     Neck:look(yaw*.23,-pitch*.265,.009*weight),
-    Head:look(yaw*.48,-pitch*.52+.011*shift+.034*talk,.031*shift+.043*express+.035*yaw),
+    Head:look(yaw*.48,-pitch*.52+.011*shift+.034*talk+nod,.031*shift+.043*express+.035*yaw),
     'Clavicle.R':look(.08*(side==='R'?reach:0),0,.012*breathe),
     'Clavicle.L':look(-.065*Math.max(hold,side==='L'?reach:0),0,-.01*breathe)};
   for(const [k,ss] of ['R','L'].entries()){
-   mods['Hair.'+ss]=axis(1,.018*sin(t*2.83+k)+.014*shift-yaw*.12);
-   mods['HairTip.'+ss]=axis(1,.029*sin(t*2.83+k-.84)+.023*weight-yaw*.09);
+   mods['Hair.'+ss]=axis(1,.018*sin(t*2.83+k)+.011*shift+this.hair[0]);
+   mods['HairTip.'+ss]=axis(1,.029*sin(t*2.83+k-.84)+.013*weight+this.hair[0]*.87-this.hair[1]*.11);
   }
+  const drift=-.18*ramp(aside,.1,.91);
+  const stagger=[ramp(aside,.02,.54),ramp(aside,.47,.99)];
+  const roll=sin(aside*6.28);
   const rise=ramp(step,0,1),trailing=ramp(step,.48,1),lead=ramp(step,0,.55);
   for(const b of this.list){
    const p=b.p;
    b.h=p?V(p.h,rot(p.r,b.offset)):b.offset;
    b.r=p?qmul(p.r,b.local):b.local;
    if(b.name==='Pelvis'){
-    b.h=V(b.h,[.010*weight+.013*sin(step*6.28)-.018*hold+.02*aim*reach,-.207*rise,-.011*rise-.007*sin(Math.PI*lead)+.0014*breathe]);
-    b.r=qmul(look(-.037*weight-.066*sin(step*6.28),0,-.014*weight),b.r);
+    b.h=V(b.h,[drift+.014*roll+.016*weight+.013*sin(step*6.28)-.018*hold+.02*aim*reach,-.207*rise,-.01*rise-.011*Math.abs(roll)-.007*sin(Math.PI*lead)+.0014*breathe]);
+    b.r=qmul(look(-.049*weight+.065*roll-.066*sin(step*6.28),0,-.014*weight),b.r);
    }
    if(mods[b.name])b.r=qmul(mods[b.name],b.r);
   }
   for(const ss of ['R','L']){
    const d=ss==='R'?-1:1,append='.'+ss;
    const stride=ss==='R'?lead:trailing;
+   let strideSide=stagger[ss==="R"?0:1],sway=sin(strideSide*3.14159);
    let f=j['Foot'+append],lift=Math.sin(stride*Math.PI);
    this.solve('Thigh'+append,'Shin'+append,'Foot'+append,
-    [d*.118,.014-(ss==='R'?.26:.175)*stride,.133+.042*lift], [d*.12,-1,0],1);
-   f.r=qmul(axis(0,-.105*lift),f.q);
+    [d*.118-.18*strideSide,.014-(ss==='R'?.26:.175)*stride,.133+.042*lift+.039*sway], [d*.12,-1,0],1);
+   f.r=qmul(axis(0,-.105*lift-.069*sway),f.q);
    let toe=j['Toe'+append];toe.h=V(f.h,rot(f.r,toe.offset));toe.r=qmul(f.r,toe.local);
    let wrist=j['Hand'+append],shoulder=j['UpperArm'+append];
    const up=ss===side?reach:0,give=ss==='L'?hold*(1-up):0;
    const idle=V(wrist.h,[d*.004*shift,.012*sin(t*1.7+d)-.035*lift,.003*breathe]);
-   let goal=lerp(idle,[.217+.006*weight,-.38-.18*rise,1.072+.004*breathe],give);
+   // Scoop underneath the incoming miniature, settle, then turn the palm toward the viewer.
+   let goal=lerp(idle,[.217+drift+.006*weight+.045*aside-.052*catchIt+.018*offer,
+    -.38-.18*rise+.055*catchIt-.016*offer,1.072+.005*breathe-.095*catchIt+.037*offer+.038*aside],give);
    const tip=this.finger[ss],dis=D(this.target,V(shoulder.h,tip));
    const rad=Math.min(.388,Math.hypot(dis[0],dis[2])),factor=rad/Math.max(.0001,Math.hypot(dis[0],dis[2]));
    const depth=Math.sqrt(Math.max(.012,.443**2-rad*rad));
@@ -106,6 +131,13 @@ class Rig {
     let q=qmul(bone.p.r,bone.local);
     if(give>0)q=blend(q,this.poses.palm[bone.name],give);
     bone.r=blend(q,this.poses[ss][bone.name],up);
+    if(give>.01){
+     if(bone===wrist)bone.r=qmul(look(.14*catchIt-.082*offer,.062*catchIt,-.07*offer),bone.r);
+     else if(!bone.name.startsWith('Thumb')){
+      const curl=(.026*sin(1.74*t+bone.k*.25)+.08*catchIt-.03*offer)*give;
+      bone.r=qmul(axis(1,-curl),bone.r);
+     }
+    }
    }
   }
   for(const b of this.list){
@@ -115,8 +147,9 @@ class Rig {
   let idx=j['Index3.'+side];
   this.tip=V(idx.h,rot(idx.r,idx.dir));
   this.palm=j['Middle1.L'].h;this.perch=j['UpperArm.L'].h;
-  this.face=[.165+.87*express+.082*weight,.09+.42*point+.064*shift,
-    this.gaze[0]*1.19+.033*sin(t*2.72),this.gaze[1]*1.56,
+  this.face=[sat(.145+.98*express+.082*weight+.16*offer+.16*regard),
+    .09+.42*point+.064*shift+.17*catchIt+.12*regard,
+    Math.tanh(this.gaze[0]*1.8-yaw*.83),Math.tanh(this.gaze[1]*2.03-pitch*.56),
     talk,purse,blink,.13*express+.055*(1+breathe)];
  }
 }

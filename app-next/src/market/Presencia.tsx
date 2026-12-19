@@ -1,7 +1,8 @@
 import {requireNativeView,requireOptionalNativeModule} from 'expo';
 import {useEffect,useRef,useState} from 'react';
 import {BackHandler,Platform,Pressable,StyleSheet,Text,Vibration,View,type ViewProps} from 'react-native';
-import {showcases} from './showcase';
+import {AlmaSearch,useAlma} from './AlmaSearch';
+import {marketId,showcases} from './showcase';
 import {Atlas,type usePlace} from './Atlas';
 import {Studio} from './Studio';
 import {Showroom} from './Showroom';
@@ -15,7 +16,7 @@ export const presenceAvailable=!!Native;
 type Props={active:boolean;sound:boolean;lite:boolean;selected:number|null;
   profile:ReturnType<typeof usePlace>;mute:(v:boolean)=>void;exit:()=>void;
   choose:(id:number)=>void;enter:(id:number,item?:ShopItem,query?:string)=>void};
-type Layer='atlas'|'studio'|'show'|null;
+type Layer='atlas'|'studio'|'show'|'find'|null;
 
 export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,enter}:Props){
   const [layer,overlay]=useState<Layer>(null);
@@ -23,7 +24,11 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,e
   const [failed,fail]=useState(false);
   const [showId,pick]=useState(selected??0);
   const decided=useRef(false);
-  const shown=active&&!layer&&!failed;
+  const [focus,targetFocus]=useState(0);
+  const [compare,comparison]=useState(false);
+  const memory=useAlma(profile.account,ready&&active&&!failed);
+  const inspect=layer==='find';
+  const shown=active&&(!layer||(inspect&&!compare))&&!failed;
   const hide=()=>overlay(null);
   useEffect(()=>{
     if(!shown||ready)return;
@@ -32,7 +37,7 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,e
   },[shown,ready]);
   useEffect(()=>{
     const handler=BackHandler.addEventListener('hardwareBackPress',()=>{
-      if(layer==='show'||!active)return false;
+      if(layer==='show'||layer==='find'||!active)return false;
       if(layer)hide();else exit();
       return true;
     });
@@ -41,7 +46,8 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,e
   function signal({name,key}:Signal){
     if(name==='ready'){loaded(true);return;}
     if(name==='failed'){fail(true);return;}
-    if(!shown||decided.current)return;
+    if(!shown||decided.current||inspect)return;
+    if(name==='find'){targetFocus(0);comparison(false);overlay('find');return;}
     const target=showcases.findIndex(item=>item.key===key);
     if(name==='exit'){decided.current=true;exit();return;}
     if(name==='audio')mute(key==='on');
@@ -51,10 +57,10 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,e
       pick(target);choose(target);if(name==='show')overlay('show');
     }
   }
-  const nativeState=JSON.stringify({active:shown,sound,lite,key:showcases[selected??0]?.key,
+  const nativeState=JSON.stringify({active:shown,sound,lite,inspect,focus,saved:!!memory.watch,news:memory.count??0,key:showcases[selected??0]?.key,
     first:profile.first.slice(0,32),place:profile.place?.label.slice(0,52),skip:false});
   return <View style={s.root} accessibilityViewIsModal>
-    {!failed&&Native&&<Native style={[StyleSheet.absoluteFill,layer&&layer!=='show'&&s.hidden]}
+    {!failed&&Native&&<Native style={[StyleSheet.absoluteFill,layer&&layer!=='show'&&!inspect&&s.hidden]}
       pointerEvents={layer?'none':'auto'} importantForAccessibility={layer?'no-hide-descendants':'auto'}
       stateJson={nativeState} onSignal={({nativeEvent})=>signal(nativeEvent)}/>}
     {(!ready||failed)&&!layer&&<View style={s.load}>
@@ -63,6 +69,8 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,e
       {failed&&<Pressable style={s.primary} accessibilityRole="button" onPress={()=>overlay('studio')}><Text style={s.ink}>Ver Vínculo</Text></Pressable>}
       <Pressable style={s.button} accessibilityRole="button" onPress={exit}><Text style={s.gold}>Ir a distritos  ›</Text></Pressable>
     </View>}
+    {inspect&&<AlmaSearch memory={memory} active={active} exit={hide} focus={targetFocus}
+      comparison={comparison} open={item=>enter(marketId,item)}/>}
     {layer==='studio'&&<Studio selected={selected} active={active} sound={sound} toggle={()=>mute(!sound)} reduced={false} exit={hide}/>}
     {layer==='atlas'&&<Atlas key={profile.account} profile={profile} motion={active&&!lite} exit={hide}/>}
     {layer==='show'&&<Showroom key={showId+'-'+profile.account} id={showId} town={profile.place?.label} active={active}

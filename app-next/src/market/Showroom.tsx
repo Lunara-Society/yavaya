@@ -57,7 +57,7 @@ function Summary({item,big=false}:{item:ShopItem;big?:boolean}){
   </View>;
 }
 
-function Compare({items,close,open,remove}:{items:ShopItem[];close:()=>void;open:(item:ShopItem)=>void;remove:(item:ShopItem)=>void}){
+export function Compare({items,close,open,remove}:{items:ShopItem[];close:()=>void;open:(item:ShopItem)=>void;remove:(item:ShopItem)=>void}){
   return <View style={s.sheet} accessibilityViewIsModal>
     <View style={s.bar}>
       <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Volver a resultados" style={s.hit}>

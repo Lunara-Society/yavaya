@@ -362,7 +362,7 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
           <FocusSwitch press={()=>present('roxi')}/>
         </View>
       )}
-      {panel==='presencia'&&canEnter&&<Presencia active={foreground&&!screen&&!calling&&!cinema}
+      {panel==='presencia'&&canEnter&&<Presencia key={profile.account} active={foreground&&!screen&&!calling&&!cinema}
         sound={sound} mute={setSound} lite={!quality.ambient} selected={selected}
         profile={profile} exit={leave} choose={id=>{
           remember.interact();restore(id);
@@ -402,8 +402,8 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
             </Text>
             <View style={styles.explore}>
               {canEnter&&<Pressable style={styles.presence} onPress={()=>{setGrid(false);present('presencia');}}
-                accessibilityRole="button" accessibilityLabel="Presencia, tocar la luz con Roxi">
-                <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>Presencia  ›</Text>
+                accessibilityRole="button" accessibilityLabel="Alma, tocar la luz con Roxi">
+                <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>Alma  ›</Text>
               </Pressable>}
               <Pressable style={styles.presence} accessibilityRole="button" accessibilityLabel="Vitrina, explorar distritos"
                 onPress={()=>{setGrid(false);present('vitrina');}}>

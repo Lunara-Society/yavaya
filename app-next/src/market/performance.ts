@@ -25,7 +25,7 @@ export function stageMode(panel:'roxi'|'atlas'|'options'|'presencia'|'vitrina'|n
 export function voiceIntent(input:string) {
   const text=input.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/[¡!¿?,.]/g,'').trim().replace(/^roxi +/,'').replace(/ +por favor$/,'');
-  if (/^(abre|ver|muestra|mostrame) (la )?presencia$/.test(text))return 'presencia';
+  if (/^(abre|ver|muestra|mostrame) (la )?(presencia|alma)$/.test(text))return 'presencia';
   if (/^(ver|muestra|mostrame|abre) (el )?(vinculo|guardian con roxi)$/.test(text)) return 'roxi';
   if (/^(abre|abrir|muestra|mostrame) (el )?atlas$/.test(text)) return 'atlas';
   if (/^(abre|abrir|muestra|mostrame|enciende) (el mirador|mirador|la pantalla)$/.test(text)) return 'mirador';
