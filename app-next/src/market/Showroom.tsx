@@ -88,7 +88,7 @@ export function Showroom({id,town,active,exit,enter,film,showItem,redirect}:Prop
 }
 
 const s=StyleSheet.create({
- sheet:{...StyleSheet.absoluteFillObject,zIndex:32,backgroundColor:'#050709'},
+ sheet:{position:"absolute",left:0,top:0,right:0,bottom:0,zIndex:32,backgroundColor:'#050709'},
  heading:{height:58,alignItems:'center',flexDirection:'row',paddingHorizontal:8},
  title:{flex:1,fontSize:26,color:'#F7D59A',fontFamily:'serif',textAlign:'center',letterSpacing:1},
  close:{width:48,height:48,alignItems:'center',justifyContent:'center'},

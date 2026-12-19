@@ -70,8 +70,8 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,f
   </View>;
 }
 const s=StyleSheet.create({
- root:{...StyleSheet.absoluteFillObject,zIndex:25,backgroundColor:'#000'},
- hidden:{opacity:0},load:{...StyleSheet.absoluteFillObject,alignItems:'center',justifyContent:'center',backgroundColor:'#000',gap:16},
+ root:{position:"absolute",left:0,top:0,right:0,bottom:0,zIndex:25,backgroundColor:'#000'},
+ hidden:{opacity:0},load:{position:"absolute",left:0,top:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',backgroundColor:'#000',gap:16},
  word:{color:'#F2CE8D',fontFamily:'serif',fontSize:28,letterSpacing:5},
  body:{color:'#C8D0D5',fontSize:15,textAlign:'center',paddingHorizontal:20},
  button:{minHeight:48,justifyContent:'center',paddingHorizontal:12},

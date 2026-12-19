@@ -561,7 +561,7 @@ test('Gallery verifies feed paths and ignores other district links',()=>{
   assert.ok(!validItem({...item,path:'/mercadito/other'},'mercado'));
   assert.ok(!validItem({...item,path:'https://external.invalid/'},'mercado'));
   assert.ok(!validItem(null,'animales'));
-  assert.ok(!validItem(item,'comunidad'));
+  assert.equal(validItem({...item},'comunidad'),false);
   assert.ok(!validItem({...item,id:'..',path:'/mercadito/..'},'mercado'));
   const input=[{...item,id:'b',place:'Granada'},item];
   assert.equal(localFirst(input,'LEON')[0],item);
