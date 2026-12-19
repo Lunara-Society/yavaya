@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
-import { isWorld } from './aurora';
+import { isWorld, wrapFrame } from './aurora';
 import { WorldModel } from './World';
 import { signature } from './continuity';
 import { CLIP_ASPECT } from '../design/tokens';
@@ -45,11 +45,11 @@ function Turntable({ id, size, live = false, interactive = false, palm = false }
   const touch = useMemo(() => {
     let first = still;
     return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 4,
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 4 && Math.abs(g.dx)>Math.abs(g.dy),
       onPanResponderGrant: () => index.stopAnimation(value => { first = value; }),
-      onPanResponderMove: (_, g) => index.setValue(Math.max(0, Math.min(15, first + g.dx * 28 / size))),
+      onPanResponderMove: (_, g) => index.setValue(palm ? wrapFrame(first + g.dx * 16 / size,16) : Math.max(0, Math.min(15, first + g.dx * 28 / size))),
     });
-  }, [index, size, still]);
+  }, [index, size, still, palm]);
   useEffect(() => {
     if (!animated) { index.setValue(still); return; }
     index.setValue(0);

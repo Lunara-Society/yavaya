@@ -624,3 +624,60 @@ test('Atlas pins use actual public posts, exclude ambiguous places and collapse 
     [{place:a[0],count:1},{place:a[3],count:2}]);
   assert.deepEqual(mapPosts(a,[]),[]);
 });
+
+import {adjacent,position,sweep,portalSize,feedUrl,appendPage,photoFor,toggleCompare,replaceCompared,describe} from './showroomLogic.ts';
+const firstAd={id:'a',title:'A',detail:'C$ 100',place:'Granada',path:'/mercadito/a',at:'',featured:false,image:null};
+const secondAd={...firstAd,id:'b',title:'B',path:'/mercadito/b'};
+test('Vitrina follows the home rail and returns to the same selection in either direction',()=>{
+  assert.equal(order.length,16);
+  assert.deepEqual(order.slice(0,3).map(i=>showcases[i].key),['mercado','salud','yavayago']);
+  order.forEach((id,i)=>{
+    assert.ok(describe[showcases[id].key]);
+    assert.equal(position(id),i);
+    assert.equal(adjacent(id,1),order[(i+1)%order.length]);
+    assert.equal(adjacent(adjacent(id,1),-1),id);
+  });
+  assert.equal(stageMode('vitrina',true,false).home,false);
+});
+test('Vertical scrolling and taps cannot switch districts',()=>{
+  assert.equal(sweep(2,9),0);assert.equal(sweep(46,78),0);assert.equal(sweep(-42,5),1);assert.equal(sweep(39,1),-1);
+  for(const [w,h] of [[320,508],[360,710],[390,870],[630,1120]]){
+    assert.ok(portalSize(w,h)<=w-80);assert.ok(portalSize(w,h)<=h*.35);
+  }
+});
+test('Only supported routes load, pages are bounded and product searches stay encoded',()=>{
+  assert.equal(feedUrl('mercado','moto & bici',2),'/api/mobile/v1/feed/mercadito?page=2&q=moto%20%26%20bici');
+  assert.equal(feedUrl('trabajo','moto',50),'/api/mobile/v1/feed/work?page=50');
+  assert.equal(feedUrl('mercado','',51),null);
+  assert.equal(feedUrl('mercado','',0),null);
+  assert.equal(feedUrl('yavayago','',1),null);
+  assert.doesNotThrow(()=>feedUrl('mercado','x'.repeat(79)+'🪶',1));
+});
+test('Rejects out-of-order pages and removes duplicates within a page and across pages',()=>{
+  const reply={items:[firstAd,null,secondAd,secondAd,{...secondAd,path:'/work/posts/b'}],page:2,hasMore:true};
+  const before=[firstAd];
+  assert.equal(appendPage(before,reply,'mercado',1),null);
+  assert.deepEqual(appendPage(before,reply,'mercado',2),{rows:[firstAd,secondAd],next:3,locked:false});
+  assert.equal(before.length,1);
+  assert.equal(appendPage([], {...reply,page:50},'mercado',50)?.next,null);
+  assert.equal(appendPage([], {items:false},'mercado',1),null);
+});
+test('Signing out clears private results even when a response contains an old page',()=>{
+  const previous={...firstAd,path:'/community/a'};
+  assert.deepEqual(appendPage([previous],{items:[previous],signedOut:true,page:1},'comunidad',1),{rows:[],locked:true,next:null});
+});
+test('Comparing is limited to two actual Mercadito results and preserves the original price strings',()=>{
+  const single=toggleCompare([],firstAd);
+  const pair=toggleCompare(single,secondAd);
+  assert.deepEqual(pair,[firstAd,secondAd]);
+  assert.deepEqual(toggleCompare(pair,{...firstAd,id:'c',path:'/mercadito/c'}),pair);
+  assert.deepEqual(toggleCompare(pair,firstAd),[secondAd]);
+  assert.deepEqual(toggleCompare(single,{...secondAd,path:'/work/posts/b'}),single);
+  assert.deepEqual(replaceCompared(pair,[{...firstAd,detail:'US$ 8'}]).map(item=>item.detail),['US$ 8','C$ 100']);
+  assert.equal(firstAd.detail,'C$ 100');
+});
+test('Gallery media only uses an exact server media ID',()=>{
+  const base='https://yavaya.lat';
+  assert.equal(photoFor(base+'/media/a-7',base),base+'/media/a-7');
+  for (const source of [null,22,'https://else.invalid/media/x',base+'/media/../me',base+'/media/xx?secret',base+'/media/%2E%2E'])assert.equal(photoFor(source,base),null);
+});

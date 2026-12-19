@@ -9,8 +9,9 @@ export const allowWelcome = (native:boolean,reduced:boolean,reader:boolean,quali
 const routes:Record<string,string>={mercado:'mercadito',trabajo:'work',animales:'animals',comunidad:'community'};
 export function galleryPath(key:string,query:string){
   const feed=routes[key];
+  const encoded=query.trim().slice(0,80).replace(/[\uD800-\uDFFF]/gu,'');
   if(!feed||typeof feed!=='string')return null;
-  return '/api/mobile/v1/feed/'+feed+'?page=1'+(key==='mercado'&&query.trim()?'&q='+encodeURIComponent(query.trim().slice(0,80)):'');
+  return '/api/mobile/v1/feed/'+feed+'?page=1'+(key==='mercado'&&query.trim()?'&q='+encodeURIComponent(encoded):'');
 }
 
 export function validItem(item:unknown,key:string):item is ShopItem {

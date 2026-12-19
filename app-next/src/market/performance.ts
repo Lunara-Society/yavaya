@@ -18,7 +18,7 @@ export function sequence(s:Sequence,cmd:Command):Sequence {
 }
 // The tracked palm take starts at 1.8s. Let her fingers settle before the light appears.
 export function palmProgress(seconds:number){return Math.min(1,Math.max(0,(seconds*60-116)/177));}
-export function stageMode(panel:'roxi'|'atlas'|'options'|'presencia'|null,foreground:boolean,blocked:boolean){
+export function stageMode(panel:'roxi'|'atlas'|'options'|'presencia'|'vitrina'|null,foreground:boolean,blocked:boolean){
   return {home:foreground&&!blocked&&!panel,focus:foreground&&!blocked&&panel==='roxi',hidden:blocked||!!panel};
 }
 

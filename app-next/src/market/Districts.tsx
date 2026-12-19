@@ -4,6 +4,8 @@ import {
 } from 'react-native';
 import Reanimated, { useAnimatedStyle } from 'react-native-reanimated';
 import { buttonHeight, edgeInset, homeBar, type Shortcut } from './homeBar';
+import type { ShopItem } from '../shop/paging';
+import { Showroom } from './Showroom';
 import { Presencia, presenceAvailable } from './Presencia';
 import { Options, useQuality } from './Options';
 import { FocusSwitch, Studio } from './Studio';
@@ -71,7 +73,7 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
 }
 
 export function Districts({ introduce, introduced, arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
-  const [current,setPanel]=useState<'atlas'|'roxi'|'options'|'presencia'|null>(null);
+  const [current,setPanel]=useState<'atlas'|'roxi'|'options'|'presencia'|'vitrina'|null>(null);
   const panel=introduce?'presencia':current;
   const profile=usePlace();
   const leave=useCallback(()=>{if(introduce)introduced();setPanel(null);},[introduce,introduced]);
@@ -134,7 +136,7 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
   const remember = useReturn(restore);
   const controls = useRef(new Animated.Value(0)).current;
   const toggleSound = () => { if (sound && !opening) interrupt(); setSound(on => !on); };
-  const present=(target:'atlas'|'roxi'|'options'|'presencia')=>{
+  const present=(target:'atlas'|'roxi'|'options'|'presencia'|'vitrina')=>{
     if(target==='presencia'&&!canEnter)target='roxi';
     interrupt();reset();remember.interact();setNotice(null);setWide(false);setPanel(target);
   };
@@ -155,7 +157,7 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
     }else present(target);
   },[last,calling,available,opening,selected,hidden,screenChoice.off,voice.end]);
   const back = useCallback(() => {
-    if (screen || cinema || panel==='presencia') return false;
+    if (screen || cinema || panel==='presencia' || panel==='vitrina') return false;
     if (panel) {leave();return true;}
     if (grid) {setGrid(false);return true;}
     reset();
@@ -233,6 +235,14 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
     }
     if (!driver.go(path)) void WebBrowser.openBrowserAsync(`${SERVER_URL}${path}`);
   };
+  // Leave the vitrina mounted under the shop modal so Back restores the exact search and pair.
+  const visit = (id:number,item?:ShopItem,query='') => {
+    if (screen || calling || !foreground) return;
+    if (!item && (id!==marketId || !query.trim())) { open(id);return; }
+    interrupt();reset();remember.opened(id);restore(id);
+    if (!item) { driver.show({kind:'shop',query:query.trim()});return; }
+    if (!driver.go(item.path)) void WebBrowser.openBrowserAsync(SERVER_URL+item.path);
+  };
   const primary = () => {
     if (calling) return call();
     interrupt();
@@ -268,7 +278,7 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        {panel==='roxi'||panel==='presencia' ? <View style={{flex:1}}/> : <Presenter key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening && !immersive}
+        {panel==='roxi'||panel==='presencia'||panel==='vitrina' ? <View style={{flex:1}}/> : <Presenter key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening && !immersive}
           selected={opening ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
@@ -356,15 +366,12 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
         sound={sound} mute={setSound} lite={!quality.ambient} selected={selected}
         profile={profile} exit={leave} choose={id=>{
           remember.interact();restore(id);
-        }} film={id=>{
-          leave();setGrid(false);remember.interact();setAll(false);
-          dispatch({type:'resume',id});dispatch({type:'pick',id});dispatch({type:'arrived',id});
-        }} enter={(id,item)=>{
-          leave();setGrid(false);
-          if(!item){open(id);return;}
-          interrupt();reset();remember.opened(id);restore(id);
-          if(!driver.go(item.path))void WebBrowser.openBrowserAsync(SERVER_URL+item.path);
-        }}/>}
+        }} enter={visit}/>}
+      {panel==='vitrina'&&<Showroom key={profile.account+'-'+(selected??marketId)} id={selected??marketId}
+        town={profile.place?.label} active={foreground&&!screen&&!calling} sound={sound}
+        toggleSound={toggleSound} fromHand={false} motion={!still&&quality.ambient}
+        enter={(item,query)=>visit(selected??marketId,item,query)}
+        exit={()=>{leave();setGrid(true);}} redirect={id=>{remember.interact();restore(id);}}/>}
       {panel==='roxi' && <Studio selected={selected} active={mode.focus} sound={sound} toggle={toggleSound} reduced={still} exit={leave}/>}
       {panel==='atlas' && <Atlas key={profile.account} profile={profile} motion={foreground&&quality.ambient} exit={leave}/>}
       {panel==='options'&&<Options quality={quality} reduced={reduced} exit={leave}/>}
@@ -393,10 +400,16 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
             <Text style={styles.hello} numberOfLines={1}>
               {S.localGreeting[profile.time]}{profile.first?', '+profile.first:''}{profile.place?'   ·   '+profile.place.label:''}
             </Text>
-            {canEnter&&<Pressable style={styles.presence} onPress={()=>{setGrid(false);present('presencia');}}
-              accessibilityRole="button" accessibilityLabel="Presencia, tocar la luz con Roxi">
-              <Text style={styles.navigation}>Presencia   ·   Tocá la luz con Roxi   ›</Text>
-            </Pressable>}
+            <View style={styles.explore}>
+              {canEnter&&<Pressable style={styles.presence} onPress={()=>{setGrid(false);present('presencia');}}
+                accessibilityRole="button" accessibilityLabel="Presencia, tocar la luz con Roxi">
+                <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>Presencia  ›</Text>
+              </Pressable>}
+              <Pressable style={styles.presence} accessibilityRole="button" accessibilityLabel="Vitrina, explorar distritos"
+                onPress={()=>{setGrid(false);present('vitrina');}}>
+                <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>Vitrina  ›</Text>
+              </Pressable>
+            </View>
             <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
               {S.districtNames.map((name, id) => (
                 <Pressable key={name} accessibilityRole="button" accessibilityState={{selected: selected === id}}
@@ -433,7 +446,8 @@ const styles = StyleSheet.create({
   space: { minHeight: 139, justifyContent:'center', flexShrink:0, zIndex:3, backgroundColor:'#000' },
   cinema: { backgroundColor:'#000', justifyContent:'center', zIndex:10 },
   preference: {minHeight:48, paddingHorizontal:14, flexDirection:'row', alignItems:'center', justifyContent:'space-between'},
-  presence:{minHeight:46,marginHorizontal:12,marginBottom:6,borderRadius:20,backgroundColor:'#211B13',
+  explore:{flexDirection:'row',marginHorizontal:12,marginBottom:6,gap:10},
+  presence:{flex:1,minHeight:48,paddingHorizontal:6,borderRadius:20,backgroundColor:'#211B13',
     borderColor:'#745735',borderWidth:1,alignItems:'center',justifyContent:'center'},
   replay: { minHeight:48, alignItems:'center', justifyContent:'center' },
   actions: { alignItems:'center', flexDirection:'row', gap:12, height:66, justifyContent:'center', paddingHorizontal:16 },

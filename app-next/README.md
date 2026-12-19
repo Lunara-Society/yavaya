@@ -184,3 +184,11 @@ From the showroom a person can open the district page, replay its film, or view 
 Run npm run check. Check the APK on a phone for the first touch, drag, gesture release, mute, intro interruption, lock and resume, airplane mode, a rejected session, a new Atlas town, opening a post and Back. Verify no simultaneous audio from Mirador, a call or a film and repeat with Directo and reduced motion. The locally rendered motion is adaptive and device frame rates will vary.
 
 Atlas also lights a town when it can match a Mercadito post on the current feed page to exactly one name in the settlement catalog. Its town strip opens a draft pin. The counts cover distinct listings in this sample only. Use the existing confirmation button to apply the new place.
+
+## Vitrina
+
+Enter from Distritos → Vitrina or tap the object over Roxi’s hand. The arrows and a horizontal swipe on the silent scene follow the same 16 districts as the home strip. Girar modelo gives the horizontal gesture to the turntable. Ver escena gives it back. The preview decoder is released when the hero leaves the screen, a listing opens, the full film starts or the app goes into the background. Directo, reduced motion and a scaled-down session use the miniature and leave film playback to a deliberate tap.
+
+Mercadito offers explicit search, a two-item comparison and a route to the real listing. Comparison keeps the original localized price text, including different currencies. The selection lives in memory only within this district and account. Switching the district or account clears it. Back from the film or the shop restores the gallery. The other supported feeds are Trabajo, Animales and Comunidad. The latter signals when sign-in is required. Other districts provide their existing page and film. There is no example inventory.
+
+This change uses the existing Presencia runtime, Expo video support and packaged media. Use Distritos → Ajustes to check for a compatible update. An already installed Presencia should receive it through the preview channel. Avoid installing a differently signed APK over an existing preview. On Android, check the hardware Back button, muted film handoffs, two profiles, airplane mode, resuming a suspended request, comparison across pages, 320 dp width and large fonts.

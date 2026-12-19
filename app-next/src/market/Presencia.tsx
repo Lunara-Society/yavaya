@@ -14,10 +14,10 @@ const Native=Platform.OS==='android'&&requireOptionalNativeModule('Presencia')
 export const presenceAvailable=!!Native;
 type Props={active:boolean;sound:boolean;lite:boolean;selected:number|null;
   profile:ReturnType<typeof usePlace>;mute:(v:boolean)=>void;exit:()=>void;
-  choose:(id:number)=>void;film:(id:number)=>void;enter:(id:number,item?:ShopItem)=>void};
+  choose:(id:number)=>void;enter:(id:number,item?:ShopItem,query?:string)=>void};
 type Layer='atlas'|'studio'|'show'|null;
 
-export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,film,enter}:Props){
+export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,enter}:Props){
   const [layer,overlay]=useState<Layer>(null);
   const [ready,loaded]=useState(false);
   const [failed,fail]=useState(false);
@@ -32,11 +32,12 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,f
   },[shown,ready]);
   useEffect(()=>{
     const handler=BackHandler.addEventListener('hardwareBackPress',()=>{
+      if(layer==='show'||!active)return false;
       if(layer)hide();else exit();
       return true;
     });
     return ()=>handler.remove();
-  },[layer,exit]);
+  },[layer,exit,active]);
   function signal({name,key}:Signal){
     if(name==='ready'){loaded(true);return;}
     if(name==='failed'){fail(true);return;}
@@ -53,7 +54,7 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,f
   const nativeState=JSON.stringify({active:shown,sound,lite,key:showcases[selected??0]?.key,
     first:profile.first.slice(0,32),place:profile.place?.label.slice(0,52),skip:false});
   return <View style={s.root} accessibilityViewIsModal>
-    {!failed&&Native&&<Native style={[StyleSheet.absoluteFill,layer&&s.hidden]}
+    {!failed&&Native&&<Native style={[StyleSheet.absoluteFill,layer&&layer!=='show'&&s.hidden]}
       pointerEvents={layer?'none':'auto'} importantForAccessibility={layer?'no-hide-descendants':'auto'}
       stateJson={nativeState} onSignal={({nativeEvent})=>signal(nativeEvent)}/>}
     {(!ready||failed)&&!layer&&<View style={s.load}>
@@ -65,7 +66,7 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,f
     {layer==='studio'&&<Studio selected={selected} active={active} sound={sound} toggle={()=>mute(!sound)} reduced={false} exit={hide}/>}
     {layer==='atlas'&&<Atlas key={profile.account} profile={profile} motion={active&&!lite} exit={hide}/>}
     {layer==='show'&&<Showroom key={showId+'-'+profile.account} id={showId} town={profile.place?.label} active={active}
-      enter={()=>enter(showId)} film={()=>film(showId)} showItem={item=>enter(showId,item)} exit={hide}
+      enter={(item,query)=>enter(showId,item,query)} exit={hide} fromHand motion={!lite} sound={sound} toggleSound={()=>mute(!sound)}
       redirect={id=>{choose(id);pick(id);}}/>}
   </View>;
 }
