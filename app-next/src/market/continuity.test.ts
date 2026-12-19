@@ -613,3 +613,14 @@ test('A moving live target reaches either fingertip without stretching the arm',
     }
   }
 });
+
+import {mapPosts} from './presenceLogic.ts';
+test('Atlas pins use actual public posts, exclude ambiguous places and collapse repeated IDs',()=>{
+  const a:Place[]=[['na.ni.mn.managua','Managua',121000,-860000],['na.ni.gr.santa','Santa Ana',117000,-862000],
+    ['na.sv.sa.santa','Santa Ana',149000,-881000],['na.ni.le.leon','León',124000,-869000]];
+  const item={id:'x',title:'Silla',detail:'C$ 100',place:'Managua',path:'/mercadito/x',at:'',featured:false,image:null};
+  assert.deepEqual(mapPosts(a,[item,item,{...item,place:'Santa Ana'},{...item,place:'leon',id:'y',path:'/mercadito/y'},
+    {...item,place:'león',id:'z',path:'/mercadito/z'},{...item,place:'Otro'}]),
+    [{place:a[0],count:1},{place:a[3],count:2}]);
+  assert.deepEqual(mapPosts(a,[]),[]);
+});

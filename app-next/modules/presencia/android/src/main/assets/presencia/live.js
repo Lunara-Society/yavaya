@@ -87,6 +87,8 @@ function apply(input){
  if(i>=0&&selected!==i&&(!ready||!goLive||input.key!==apply.lastKey)){selected=i;if(ready){show(i,false);lineUp()}}
  apply.lastKey=input.key;
  if(input.skip&&!goLive&&ready)finish(true);
+ if(goLive&&input.place&&input.place!==apply.place)note(input.place);
+ apply.place=input.place;
 }
 window.receive=apply;
 if(window.pending)apply(window.pending);
@@ -114,6 +116,7 @@ function pointer(e){
    birdAt=t;tone([[884,0,.75,.06,1210],[1568,.12,1.24,.034,1056]]);return;
   }
  }
+ if(goLive&&t-again<1.55){pointerId=-1;return}
  touch=touchPoint(e);held=true;
  if(start<0&&!goLive){start=t;side=touch[0]<.5?'R':'L';cl.add('busy');
   tone([[170,0,1.6,.065,392],[523.25,.10,1.3,.065],[784,.27,.92,.044]]);}
@@ -159,12 +162,16 @@ function frame(t,dt){
  }
  if(!goLive&&age>=4.43)finish();
  if(held&&goLive&&echo>7)held=false;
+ if(goLive&&age>8.0&&!frame.hinted){
+  frame.hinted=true;
+  if(t-quiet>3.25&&t-birdAt>6)note('Tocá al Guardián para verlo volar',3.3);
+ }
  if(goLive&&t-quiet>=30&&!held&&!drag){surprise=t;quiet=t;birdAt=t;}
  const speak=age-2.17,voiceActive=age>2&&age<4.16;
  const talk=voiceActive?.37*bell(speak,.435,.089)+.41*bell(speak,.63,.06)+.33*bell(speak,.8,.085)+.49*bell(speak,.938,.075)+.54*bell(speak,1.168,.104)+.48*bell(speak,1.426,.045)+.43*bell(speak,1.56,.049)+.58*bell(speak,1.72,.06):0;
  const open=ramp(age,3.96,5.12),awake=ramp(age,1.04,2.87),step=ramp(age,.105,1.17);
  const action=goLive?echo:age;
- const fingerDown=held&&(!goLive?age<2.58:echo<7);
+ const fingerDown=held&&(!goLive?age<2.5:echo<7);
  sustained=mix(sustained,fingerDown?1:0,1-exp(-dt*8));
  const activation=goLive?.82:1.14;
  const point=ramp(action,0,.24)*Math.max(sustained,ramp(action,activation+1.01,activation+.40));
@@ -187,7 +194,7 @@ function frame(t,dt){
  const tip=project(engine.tip),[palmX,palmY]=project(engine.palm);
  const diameter=Math.min(w*.306,scale*.41);
  const objectX=Math.min(w-diameter*.554,palmX+.017*scale);
- const objectY=palmY-.506*diameter+sin(t*2.45)*2;
+ const objectY=palmY-.545*diameter+sin(t*2.45)*2;
  const [id,,accent]=districts[selected],tint=accent;
  const model=models[id],development=Math.min(t-openedAt,age-4.63)-.14;
  const launch=t-birdAt,flutter=ramp(launch,0,.67)*ramp(launch,3.2,2.45);
@@ -197,9 +204,12 @@ function frame(t,dt){
  phase+=dt*(1.27+fly*10.1+reach*1.2);
  const bank=.053*sin(t*1.96)+fly*.18*sin(4*action);
  const [bx,by,bz]=lerp(engine.perch,engine.j['UpperArm.R'].h,crossing);
+ // Keep the wing plane behind the eyes on every departure, including a second tap
+ // while Roxi is leaning forward. Compensate the camera elevation in Z.
  const span=1-2*crossing,behind=sin(PI*crossing);
- const bird=[mix(bx+.047*span,(.253+.032*sin(t*2.82))*span,fly),by-.087-.176*fly+.86*behind,
-  mix(bz+.109+.003*sin(t*2.9),1.472+.052*sin(t*3.68)+.106*behind,fly),.368+fly*.082];
+ const clearance=.48*ramp(fly,.01,.52)+.18*behind;
+ const bird=[mix(bx+.047*span,(.263+.019*sin(t*2.82))*span,fly),by-.087+clearance,
+  mix(bz+.109+.003*sin(t*2.9),1.479+.04*sin(t*3.68)+.133*behind,fly)-.0835*clearance,.368+fly*.052];
  const wing=[phase,.87-.83*flex+.045*sin(t*1.74),t,bank];
  const mood=[-.55*span+.32*sin(t*1.17)+point*(.6*touch[0]-.41),.079*sin(2.1*t)+point*(touch[1]-.2)*.8,.077*sin(2*t),0];
  const hour=new Date().getHours(),golden=hour>=5&&hour<9||hour>=16&&hour<19;
@@ -212,6 +222,11 @@ function frame(t,dt){
   bird,wing,mood,birdXY:project(bird),sky:[...sky,(.91+.15*ramp(age,0,1)+impact*.16)*(.54+.46*ramp(t,0,.7))],
   source:[...light,.115+impact*.76+.20*reach+.103*hold],emission:[...(reach>.18||hold<.25?[1,.60,.16]:aura),open]};
  if(targetSide==='L'&&reach>.29)f.development=-1;
+ if(goLive&&echo<1.3&&echo>=.82&&!frame.answered){
+  frame.answered=true;send('hit');
+  tone([[196,0,.75,.16,74],[587,.04,1.36,.065],[880,.13,1.37,.027]]);
+ }
+ if(echo<.5)frame.answered=false;
  cosmos(bg,t,f);renderFrame(engine,f);foreground(fg,t,f);
  lastFrame=f;
 }

@@ -115,7 +115,7 @@ class Rig {
   let idx=j['Index3.'+side];
   this.tip=V(idx.h,rot(idx.r,idx.dir));
   this.palm=j['Middle1.L'].h;this.perch=j['UpperArm.L'].h;
-  this.face=[.135+.84*express+.082*weight,.09+.42*point+.064*shift,
+  this.face=[.165+.87*express+.082*weight,.09+.42*point+.064*shift,
     this.gaze[0]*1.19+.033*sin(t*2.72),this.gaze[1]*1.56,
     talk,purse,blink,.13*express+.055*(1+breathe)];
  }

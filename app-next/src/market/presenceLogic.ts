@@ -43,3 +43,25 @@ export function suggest(input:string){
   if(/\b(no|nunca|tampoco|sin)\b/.test(s))return null;
   return words.find(([pattern])=>pattern.test(s))?.[1]??null;
 }
+
+import type {Place} from './geography.ts';
+
+// The feed only supplies display names. Never guess which of two identically
+// named towns to illuminate, and never treat this page as an inventory count.
+export function mapPosts(all:Place[],items:ShopItem[]){
+  const counts=new Map<string,Set<string>>();
+  for(const item of items){
+    if(!validItem(item,'mercado')||!item.place?.trim())continue;
+    const name=flatten(item.place);
+    if(!counts.has(name))counts.set(name,new Set());
+    counts.get(name)!.add(item.id);
+  }
+  if(!counts.size)return [];
+  const places=new Map<string,Place|null>();
+  for(const place of all){
+    const name=flatten(place[1]);
+    if(counts.has(name))places.set(name,places.has(name)?null:place);
+  }
+  return Array.from(counts,([name,ids])=>({place:places.get(name),count:ids.size}))
+    .flatMap(({place,count})=>place?[{place,count}]:[]).slice(0,10);
+}

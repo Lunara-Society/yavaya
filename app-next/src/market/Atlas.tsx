@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useMemo, useState } from 'react';
 import { Animated, Easing, Image, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { apiRequest } from '../../../mobile/src/business/api';
+import {mapPosts,validItem} from './presenceLogic';
 import { S } from '../strings';
 import { driver } from '../roxi/driver';
 import { readPage, type ShopItem } from '../shop/paging';
@@ -91,10 +92,11 @@ export function Atlas({exit,profile,motion}:{exit:()=>void;profile:ReturnType<ty
     let current=true;
     void apiRequest('/api/mobile/v1/feed/mercadito?page=1',{timeoutMs:4800}).then(response=>{
       if(!current)return;
-      if(response.ok)items(readPage(response.body).items);else failed(true);
+      if(response.ok)items(readPage(response.body).items.filter(item=>validItem(item,'mercado')));else failed(true);
     }).catch(()=>{if(current)failed(true);});
     return ()=>{current=false;};
   },[]);
+  const activity=useMemo(()=>mapPosts(all,latest??[]),[all,latest]);
   const local=latest?.filter(x=>typeof x.place==='string'&&flatten(x.place)===flatten(pin[1])&&
     typeof x.title==='string'&&typeof x.path==='string'&&x.path.startsWith('/mercadito/')).slice(0,4);
 
@@ -129,6 +131,11 @@ export function Atlas({exit,profile,motion}:{exit:()=>void;profile:ReturnType<ty
             const q=locate(p);
             return <View key={p[0]} style={[s.near,{left:`${q.x*100}%`,top:`${q.y*100}%`}]}/>;
           })}
+          {activity.map(({place:p})=>{
+            if(p[0]===pin[0])return null;
+            const q=locate(p);
+            return <View key={p[0]} style={[s.post,{left:`${q.x*100}%`,top:`${q.y*100}%`}]}/>;
+          })}
           <View style={[s.dot,{left:`${point.x*100}%`,top:`${point.y*100}%`}]}><Beacon motion={motion}/></View>
         </View>
         <Pressable style={StyleSheet.absoluteFill} accessible={false} onLayout={e=>set(e.nativeEvent.layout)}
@@ -150,6 +157,16 @@ export function Atlas({exit,profile,motion}:{exit:()=>void;profile:ReturnType<ty
           <Text style={s.text}>{p[1]}</Text>
           <Text style={s.small}>{distance<1?'< 1':Math.round(distance)} km</Text>
         </Pressable>)}</ScrollView>}
+      {activity.length>0&&<>
+        <Text style={s.small}>Con publicaciones en esta página de Mercadito</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.activity}>
+          {activity.map(({place:p,count})=><Pressable key={p[0]} accessibilityRole="button"
+            accessibilityLabel={p[1]+', '+count+(count===1?' publicación':' publicaciones')}
+            onPress={()=>move(p,5)} style={s.spot}>
+            <View style={s.spotDot}/><Text style={s.gold}>{p[1]} · {count}</Text>
+          </Pressable>)}
+        </ScrollView>
+      </>}
       <Text style={s.grey}>{S.atlasHint}</Text>
       <View style={s.pair}>
         <Pressable accessibilityRole="button" disabled={!enabled} style={s.primary} onPress={()=>{
@@ -192,6 +209,11 @@ const s=StyleSheet.create({
   canvas:{width:'100%',aspectRatio:1920/1216,backgroundColor:'#071119',overflow:'hidden',borderRadius:17,borderWidth:1,borderColor:'#25353C'},
   image:{width:'100%',height:'100%'},
   radar:{position:'absolute',width:18,height:18,borderWidth:.8,borderRadius:9,borderColor:'#FFDD98'},
+  activity:{gap:20,paddingBottom:9},
+  spot:{flexDirection:'row',gap:7,alignItems:'center',minHeight:44},
+  spotDot:{backgroundColor:'#FEC76E',width:6,height:6,borderRadius:4},
+  post:{position:'absolute',width:9,height:9,borderRadius:5,borderWidth:2,borderColor:'#FFE4A3',
+    backgroundColor:'#986029',marginLeft:-4.5,marginTop:-4.5},
   near:{position:'absolute',width:4,height:4,borderRadius:2,marginTop:-2,marginLeft:-2,backgroundColor:'#79DCE6'},
   neighbors:{gap:10,paddingBottom:14},
   neighbor:{minHeight:48,paddingHorizontal:12,paddingVertical:7,borderRadius:12,borderColor:'#24424C',borderWidth:1},
