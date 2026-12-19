@@ -1,6 +1,6 @@
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 import { framing, scaleOf, signature } from './continuity';
 import { blocking, type StageBox } from './glass';
@@ -38,6 +38,7 @@ type Props = {
   direct: ReturnType<typeof createDirector>;
   onObject: () => void;
   portrait?: ReactNode;
+  intro?: ReactNode;
   alongside: boolean;
   onStage: (box: StageBox) => void;
   settled: (id: Selection) => void;
@@ -48,7 +49,7 @@ type Props = {
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ ambient, selected, origin, pick, idle, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, alongside, onStage, settled }: Props) {
+export function Presenter({ ambient, selected, origin, pick, idle, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
   const player = useVideoPlayer(reduced ? null : STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -73,7 +74,20 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
   const xOffset = useRef(new Animated.Value(0)).current;
   const still = reduced || failed;
   const moving = active && !still;
-  const welcoming = !!portrait;
+  const presentingIntro = !!intro;
+  const welcoming = !!portrait || presentingIntro;
+  // Keep the existing presenter primed behind the film. Its stance differs from the final
+  // still, so bring it up from black instead of superimposing two versions of Roxi.
+  const stageLight = useRef(new Animated.Value(1)).current;
+  useLayoutEffect(() => {
+    if (presentingIntro) { stageLight.setValue(0); return; }
+    if (reduced) { stageLight.setValue(1); return; }
+    const revealStage = Animated.timing(stageLight, {
+      toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true,
+    });
+    revealStage.start();
+    return () => revealStage.stop();
+  }, [presentingIntro, reduced, stageLight]);
   const source = useRef({origin, pick});
   useEffect(() => { source.current = {origin, pick}; }, [origin, pick]);
   useIgnition(flight, moving && sound && !expanded && flight?.id === selected);
@@ -305,7 +319,7 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
       setBounds({ width, height: h });
       onStage({ width, height: h, y: e.nativeEvent.layout.y });
     }}>
-      <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, {transform:[
+      <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, {opacity: stageLight, transform:[
         { translateX: Animated.multiply(slide, offset) },
         { scale: slide.interpolate({ inputRange:[0,1], outputRange:[1,plate ? side.plate / plate : 1] }) },
       ]}]}>
@@ -379,6 +393,7 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
           <TapResponse size={size} tint={tint} tactile={sound} />
         </View>}
       </Animated.View>
+      {intro}
       {moving && traveling && flight && flight.id === selected && plate > 0 &&
         <Light key={flight.seq} bounds={bounds} plate={alongside ? side.plate : plate} offset={alongside ? offset : 0} flight={flight} />}
     </View>

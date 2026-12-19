@@ -202,3 +202,22 @@ Use Buscar to bring up Mercadito beside Roxi. Dictar invokes the phone's speech 
 Saving a search is optional for signed-in members. The current query and a timestamp are stored locally with SecureStore. Entering Alma with that account checks a bounded sample for matching publication timestamps since saving. The prompt reports matches found in that sample only. Retomar runs it again. Borrar removes the saved record. No background polling, push messages or server-side subscription. The WebView gets neither search strings nor listing data.
 
 The native module changed. This release needs a matching APK. Verify physical-device voice availability, mute and background interruption, back navigation, account switching and real listings before any production release.
+
+## Obsidiana on Android
+
+The first eligible launch of this update plays Roxi's 12-second Obsidiana entrance. The independent
+local key `nexus.obsidiana.1` lets existing Alma installs see it once. Completion, a local playback
+failure or an explicit skip records the visit. Later launches follow the short path. Directo, reduced
+motion and an active screen reader bypass the automatic film. Distritos offers Obsidiana and
+El Guardián as separate replays in Automático and Nexus. Alma and Vitrina are still in Distritos.
+
+The H.264 portrait at `assets/districts/nexus/obsidiana.mp4` is bundled for offline playback.
+The rail accepts touches immediately. At 7.6 seconds the tiles brighten and begin to move. The
+picture dips briefly to black to bridge the two standing poses. The home presenter is paused
+behind the film. Mirador and the once-daily voice wait for the opening to finish. A skip cancels
+the voice for this launch. The normal account, place, district and Mirador preferences still apply.
+
+Check with `npm run check`. On a phone, verify first launch after updating Alma, a later cold start,
+early district taps, sound and mute, background and return, Android Back, both replays, Directo and
+reduced motion. The runtime and signing configuration are unchanged. Existing compatible Android
+installs can use Distritos → Ajustes to fetch the update and restart.

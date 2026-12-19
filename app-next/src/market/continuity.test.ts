@@ -1,13 +1,32 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { entrance, framing, scaleOf, scene, signature } from './continuity.ts';
+import { entrance, OBSIDIANA_SEEN, framing, scaleOf, scene, signature } from './continuity.ts';
 import { after, attention, families, retarget, takes, type Pose } from './gesture.ts';
 
-test('return visits take the short path, reduced motion goes straight to the controls', () => {
-  assert.equal(entrance(false,false),'guardian');
-  assert.equal(entrance(true,false),'quick');
-  assert.equal(entrance(false,true),'open');
-  assert.equal(entrance(true,true),'open');
+test('Obsidiana plays once on eligible installations, including an upgrade from Alma', () => {
+  assert.equal(OBSIDIANA_SEEN, 'nexus.obsidiana.1');
+  for (const mode of [null,'auto','full']) {
+    assert.equal(entrance(false,false,false,mode),'obsidiana');
+    assert.equal(entrance(true,false,false,mode),'quick');
+  }
+  for (const seen of [false,true]) {
+    assert.equal(entrance(seen,true,false,'full'),'open');
+    assert.equal(entrance(seen,false,true,'auto'),'open');
+    assert.equal(entrance(seen,false,false,'direct'),'open');
+  }
+});
+
+test('the offline Obsidiana clip has 720 video samples, stereo audio and a streaming header', () => {
+  const clip = readFileSync('assets/districts/nexus/obsidiana.mp4');
+  const size = clip.indexOf('stsz');
+  assert.ok(size > 0 && clip.indexOf('moov') > 0 && clip.indexOf('moov') < clip.indexOf('mdat'));
+  assert.equal(clip.readUInt32BE(size + 12),720);
+  const avc = clip.indexOf('avc1',clip.indexOf('stsd'));
+  assert.ok(avc > 0);
+  assert.deepEqual([clip.readUInt16BE(avc + 28),clip.readUInt16BE(avc + 30)],[1080,1920]);
+  const aac = clip.indexOf('mp4a');
+  assert.ok(aac > 0);
+  assert.equal(clip.readUInt16BE(aac + 20),2);
 });
 
 test('permission denial, a completed call and cancellation preserve every selection', () => {
@@ -538,18 +557,12 @@ test('a new town is not persisted without a distinct decision',()=>{
   assert.equal(locationUpdate(undefined,false,'town',true),'save');
 });
 
-import {allowWelcome,galleryPath,validItem,localFirst,suggest} from './presenceLogic.ts';
+import {galleryPath,validItem,localFirst,suggest} from './presenceLogic.ts';
 import {gunzipSync} from 'node:zlib';
 import {runInNewContext} from 'node:vm';
 
 const rootPresence='modules/presencia/android/src/main/assets/presencia/';
-test('Presencia first visit respects motion, screen reader, platform and Directo',()=>{
-  assert.equal(allowWelcome(true,false,false,'auto',null),true);
-  assert.equal(allowWelcome(true,false,false,null,'1'),false);
-  assert.equal(allowWelcome(false,false,false,null,null),false);
-  assert.equal(allowWelcome(true,true,false,'full',null),false);
-  assert.equal(allowWelcome(true,false,true,null,null),false);
-  assert.equal(allowWelcome(true,false,false,'direct',null),false);
+test('Presencia remains available on demand after the opening film',()=>{
   assert.equal(voiceIntent('Roxi, abre Presencia'),'presencia');
   assert.equal(voiceIntent('No abras presencia'),null);
   assert.equal(stageMode('presencia',true,false).home,false);

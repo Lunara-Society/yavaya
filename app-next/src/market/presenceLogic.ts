@@ -2,10 +2,6 @@ import {flatten} from './geography.ts';
 import {districtPath} from './pages.ts';
 import type {ShopItem} from '../shop/paging.ts';
 
-export const SEEN = 'nexus.presencia.1';
-export const allowWelcome = (native:boolean,reduced:boolean,reader:boolean,quality:string|null,seen:string|null) =>
-  native && !reduced && !reader && quality!=='direct' && seen===null;
-
 const routes:Record<string,string>={mercado:'mercadito',trabajo:'work',animales:'animals',comunidad:'community'};
 export function galleryPath(key:string,query:string){
   const feed=routes[key];

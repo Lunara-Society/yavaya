@@ -20,12 +20,13 @@ import { createDirector } from './gesture';
 import { useDriver } from '../roxi/useDriver';
 import { driver } from '../roxi/driver';
 import { districtPath } from './pages';
-import { scene, type Arrival } from './continuity';
+import { scene, type Arrival, type Entrance } from './continuity';
 import { Miniature } from './Light';
 import { DistrictRail } from './DistrictRail';
 import { DistrictCinema } from './Mercadito';
 import { focusDistrict, marketId, showcases, type Focus } from './showcase';
 import { Guardian } from './Guardian';
+import { Obsidiana } from './Obsidiana';
 import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { ROXI_WHATSAPP } from '../roxi/whatsapp';
 import { useIdle } from './useIdle';
@@ -37,8 +38,8 @@ import type { StageBox } from './glass';
 import { Presenter } from './Presenter';
 
 type Props = {
-  introduce:boolean;
-  introduced:()=>void;
+  sound: boolean;
+  setSound: (enabled: boolean) => void;
   arrival: Arrival;
   reduced: boolean;
   foreground: boolean;
@@ -48,7 +49,7 @@ type Props = {
   interrupt: () => void;
   /** Roxi's daily greeting is playing: the screen waits to speak. */
   speaking: boolean;
-  replay: () => void;
+  replay: (film: Entrance) => void;
   browse: () => void;
 };
 
@@ -72,11 +73,10 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
   );
 }
 
-export function Districts({ introduce, introduced, arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
-  const [current,setPanel]=useState<'atlas'|'roxi'|'options'|'presencia'|'vitrina'|null>(null);
-  const panel=introduce?'presencia':current;
+export function Districts({ sound, setSound, arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
+  const [panel,setPanel]=useState<'atlas'|'roxi'|'options'|'presencia'|'vitrina'|null>(null);
   const profile=usePlace();
-  const leave=useCallback(()=>{if(introduce)introduced();setPanel(null);},[introduce,introduced]);
+  const leave = useCallback(() => setPanel(null), []);
   const [direct] = useState(createDirector);
   const { screen } = useDriver();
   const voice = useRoxi();
@@ -85,13 +85,16 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
   const expanded = phase !== 'hand';
   const cancel = useCallback(() => dispatch({type: 'cancel'}), []);
   const [grid, setGrid] = useState(false);
-  const [sound, setSound] = useState(true);
   // The screen plays with sound; muting it is the member's choice and holds across districts until they unmute.
   const [screenMuted, setScreenMuted] = useState(false);
   const [screenAudio, reserveScreenAudio] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const {calling, hand} = scene(voice.phase, selected);
   const opening = arrival !== 'open';
+  const obsidiana = arrival === 'obsidiana';
+  const [awake, setAwake] = useState(false);
+  const railEnabled = !opening || obsidiana;
+  const railLit = !opening || (obsidiana && awake);
   const mode=stageMode(panel,foreground,!!screen||grid||cinema);
   const available=mode.home;
   const quality=useQuality(reduced,available&&!opening&&!calling&&!expanded);
@@ -119,7 +122,8 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
   useEffect(() => {
     if (!visible) setWide(false);
     if (arrival === 'quick') setQuick(true);
-    if (arrival === 'guardian') { setQuick(false); setPerformed(false); setHidden(false); }
+    if (arrival !== 'obsidiana') setAwake(false);
+    if (arrival === 'guardian' || arrival === 'obsidiana') { setQuick(false); setPerformed(false); setHidden(false); }
   },[visible,arrival]);
   const performedOnce = useCallback(() => setPerformed(true),[]);
   const dismiss = useCallback(() => {setWide(false); setHidden(true);},[]);
@@ -135,7 +139,7 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
   }, []);
   const remember = useReturn(restore);
   const controls = useRef(new Animated.Value(0)).current;
-  const toggleSound = () => { if (sound && !opening) interrupt(); setSound(on => !on); };
+  const toggleSound = () => { if (sound && !opening) interrupt(); setSound(!sound); };
   const present=(target:'atlas'|'roxi'|'options'|'presencia'|'vitrina')=>{
     if(target==='presencia'&&!canEnter)target='roxi';
     interrupt();reset();remember.interact();setNotice(null);setWide(false);setPanel(target);
@@ -179,11 +183,11 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
   }, [back, cinema, grid, screen]);
 
   useEffect(() => {
-    const fade = Animated.timing(controls, { toValue: opening ? 0 : 1,
-      duration: reduced ? 0 : opening ? 140 : 320, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    const fade = Animated.timing(controls, { toValue: railLit ? 1 : railEnabled ? .68 : 0,
+      duration: reduced ? 0 : railLit ? 320 : 140, easing: Easing.out(Easing.cubic), useNativeDriver: true });
     fade.start();
     return () => fade.stop();
-  }, [opening, reduced, controls]);
+  }, [railLit, railEnabled, reduced, controls]);
 
   useEffect(() => {
     if (!voice.note || calling) { setNotice(null); return; }
@@ -200,7 +204,7 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
     if (!calling && !opening && available) dispatch({type: 'arrived', id});
   }, [calling, opening, available]);
 
-  const choose = (id: number, source: number | null = null) => {
+  const choose = (id: number, source: number | null = null, film = false) => {
     reset();
     remember.interact();
     setAll(false);
@@ -212,7 +216,9 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
     interrupt();
     setNotice(null);
     setGrid(false);
-    dispatch({type: 'pick', id});
+    // The default selection has not landed yet. A first tap during the film presents it.
+    if (obsidiana && !film) dispatch({type: 'resume', id});
+    else dispatch({type: 'pick', id});
   };
   const call = () => {
     interrupt();
@@ -256,8 +262,8 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
   const shortcuts:Record<Shortcut,{title:string;brief:string;press:()=>void}>={
     districts:{title:S.districts,brief:S.districts,press:()=>{interrupt();cancel();setGrid(true);}},
     atlas:{title:S.atlas,brief:S.atlas,press:()=>present('atlas')},
-    screen:{title:S.miradorOpen,brief:S.screenShort,press:turnOn},
-    film:{title:S.cinema,brief:S.cinemaShort,press:()=>{if(selected!==null)choose(selected);}},
+    screen:{title:S.miradorOpen,brief:S.screenShort,press:()=>{if (obsidiana) interrupt();turnOn();}},
+    film:{title:S.cinema,brief:S.cinemaShort,press:()=>{if(selected!==null)choose(selected, null, true);}},
   };
   const label = opening ? S.skip : expanded ? S.backToDistricts : selected === null ? S.districts : S.openDistrict;
 
@@ -283,6 +289,8 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
           onObject={() => { if (selected !== null) choose(selected); }}
+          intro={obsidiana ? <Obsidiana active={available && !calling} sound={sound}
+            awaken={() => setAwake(true)} finish={finish} skip={interrupt} /> : undefined}
           portrait={arrival === 'guardian' ? <Guardian active={available} sound={sound} greet={greet} finish={finish} />
             : arrival === 'pending' ? <View style={[StyleSheet.absoluteFill, styles.black]} /> : undefined}
         />}
@@ -303,8 +311,8 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
               </Pressable>
             </View>
           </View> :
-          <Animated.View pointerEvents={opening ? 'none' : 'auto'} accessibilityElementsHidden={opening}
-            importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}
+          <Animated.View pointerEvents={railEnabled ? 'auto' : 'none'} accessibilityElementsHidden={!railEnabled}
+            importantForAccessibility={railEnabled ? 'auto' : 'no-hide-descendants'}
             style={{ opacity: controls, transform:[{translateY:controls.interpolate({inputRange:[0,1],outputRange:[12,0]})}] }}>
             {rows.map(row=><View key={row[0].key} style={styles.shortcuts}>
               {row.map(({key,weight,short},index)=>{
@@ -318,7 +326,7 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
                 </Pressable>;
               })}
             </View>)}
-            <DistrictRail selected={selected} live={live} choose={choose} open={open} activity={reset} />
+            <DistrictRail selected={selected} live={live || (obsidiana && awake && available && quality.ambient)} choose={choose} open={open} activity={reset} />
           </Animated.View>}
         </View>
         <View style={styles.actions}>
@@ -427,10 +435,16 @@ export function Districts({ introduce, introduced, arrival, reduced, foreground,
               <Switch accessibilityLabel={S.rememberDistrict} value={remember.enabled}
                 trackColor={{true:'#A58751', false:'#37383B'}} onValueChange={remember.toggle} />
             </View>}
-            {!still && <Pressable accessibilityRole="button" style={styles.replay}
-              onPress={() => { setGrid(false); cancel(); replay(); }}>
-              <Text style={styles.navigation}>▷  {S.welcome}</Text>
-            </Pressable>}
+            {!still && <View style={styles.entrances}>
+              {(['obsidiana', 'guardian'] as const).map(film => {
+                const title = film === 'obsidiana' ? 'Obsidiana' : 'El Guardián';
+                return <Pressable key={film} accessibilityRole="button" style={styles.replay}
+                  accessibilityLabel={S.welcome + ', ' + title}
+                  onPress={() => { setGrid(false); cancel(); replay(film); }}>
+                  <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>▷  {title}</Text>
+                </Pressable>;
+              })}
+            </View>}
           </View>
         </View>
       </View>}
@@ -449,7 +463,8 @@ const styles = StyleSheet.create({
   explore:{flexDirection:'row',marginHorizontal:12,marginBottom:6,gap:10},
   presence:{flex:1,minHeight:48,paddingHorizontal:6,borderRadius:20,backgroundColor:'#211B13',
     borderColor:'#745735',borderWidth:1,alignItems:'center',justifyContent:'center'},
-  replay: { minHeight:48, alignItems:'center', justifyContent:'center' },
+  entrances: { flexDirection: 'row', paddingHorizontal: 8, gap: 6 },
+  replay: { flex: 1, minHeight:48, alignItems:'center', justifyContent:'center' },
   actions: { alignItems:'center', flexDirection:'row', gap:12, height:66, justifyContent:'center', paddingHorizontal:16 },
   call: { height:52, width:58, borderRadius:28, borderColor:color.metalSoft, borderWidth:1, justifyContent:'center', alignItems:'center' },
   mic: {flexShrink:1, minHeight:52, justifyContent:'center', paddingHorizontal:12},
