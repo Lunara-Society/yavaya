@@ -150,3 +150,13 @@ The district selection cue should stop when the reel takes over. Tap the held mo
 its film. The recorded idle starts as the light comes on. A return to the reel must stop the film.
 Both motorcycle edits use only the engine sound from the supplied recording. The picture is the
 original 1080 × 1080 track and the music was rebuilt from the original score without the old engine.
+
+## Roxi focus and Atlas
+
+Tap the small portrait at the upper right. The home performance releases its decoder, the rail goes still and Mirador keeps its player, position and mute choice. Tap the stage to hide the transport. Close or Android Back returns to the selected district. Reduced motion starts the studio paused. Choosing one take stops automatic advancement. The clock, jewel and spark follow the local playback clock.
+
+A landed Mirador docks above the district list on taller screens. It pauses behind Atlas, account pages and calls. A district zoom hands off to its own film. Explicit spoken shortcuts during a voice session include “Abre el Mirador”, “Abre el Atlas” and “Enfoca a Roxi”. These end the call and open the chosen view.
+
+Atlas uses the platform settlement catalogue (6,531 rows, adapted from [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Coordinates are rounded to four decimals. Country outlines are from Natural Earth via QGIS. No GPS permission is needed. Applying a place sends the selected public code to the existing Mirador endpoint. Remembering it is an optional local SecureStore preference, separated by account. The Mercadito sample compares town names on page one, so duplicates in different regions are possible.
+
+Run npm test for the sequence, audio policy, voice, map and existing behavior checks. On a phone, check pause mid-sentence, sound off, manual pause, screen off, background/foreground, Back, screen reader, reduced motion and rapid switching. Confirm the previous member's place is gone after switching accounts.

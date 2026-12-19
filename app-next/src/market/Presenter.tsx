@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 import { framing, scaleOf, signature } from './continuity';
 import { blocking, type StageBox } from './glass';
+import { Floor } from './Floor';
 import { Feather } from './Feather';
 import { featherVisible } from './reach';
 import { colors } from './Light';
@@ -312,6 +313,8 @@ export function Presenter({ selected, origin, pick, idle, active, sound, reduced
           onFirstFrameRender={() => setFirstFrame(true)} style={StyleSheet.absoluteFill} />
         {(!firstFrame || still) && <Image source={still && selected !== null ? HELD : READY}
           resizeMode="contain" fadeDuration={0} style={styles.fill} />}
+        <Floor width={plate} id={visible} beat={pick} active={active && !welcoming && !expanded}
+          live={moving} amber={surprise} />
         {(visible !== null || surprise) && <Animated.View style={[StyleSheet.absoluteFill,{opacity:glow}]}>
           <Animated.Image source={RIM} fadeDuration={0} resizeMode="stretch"
             style={{position:'absolute',width:plate,height,tintColor:tint}} />

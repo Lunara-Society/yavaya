@@ -13,6 +13,7 @@ import { screenPlayback } from './playback';
 import { report } from './useReel';
 
 type Props = {
+  dock:boolean; undock:()=>void;
   clip:Clip; active:boolean; full:boolean; expand:(value:boolean)=>void; reduced:boolean; dismiss:()=>void;
   sound:boolean; quiet:()=>void; interrupt:()=>void; failed:()=>void; playing:(value:boolean)=>void;
   step:(delta:number)=>void; count:number; index:number; offline:boolean; retry:()=>void;
@@ -58,7 +59,7 @@ export function Film(props:Props) {
   return <Playback key={String(src)} {...props} src={src} failed={next} />;
 }
 
-function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
+function Playback({clip,src,active,dock,undock,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
   Props & {src:string|number}) {
   const auth = useAuth();
   const token = useRef(sessionToken()).current;
@@ -82,6 +83,23 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
   const watched = useRef({seconds:0,replay:false,last:0});
   const broken = useRef(false);
   const navigating = useRef(false);
+  const changing=useRef(false);
+  const advance=useCallback((delta:number)=>{
+    if (!active || changing.current || count<2) return;
+    if (reduced || !painted) {step(delta);return;}
+    changing.current=true;
+    Animated.timing(alpha,{toValue:0,duration:155,useNativeDriver:true}).start(({finished})=>{
+      changing.current=false;
+      if(finished)step(delta);
+    });
+  },[active,alpha,painted,count,reduced,step]);
+  useLayoutEffect(()=>{
+    if(!active && changing.current) {
+      alpha.stopAnimation();
+      alpha.setValue(1);
+      changing.current=false;
+    }
+  },[active,alpha]);
   const {motion,soundOn,audible} = screenPlayback({
     active, paused, ended, error, sound, muted, speaking, screenReader, readerChose,
   });
@@ -113,10 +131,10 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
   });
   useEventListener(player,'playToEnd',()=>{
     if (!active || ended || broken.current) return;
-    if (count > 1 && !reduced && !screenReader && index+1 < count) step(1);
+    if (count > 1 && !reduced && !screenReader && index+1 < count) advance(1);
     else {end(true);reveal();flush();}
   });
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if (player.status === 'error') { problem();return; }
     player.muted = !audible;
     if (motion) player.play();
@@ -179,8 +197,8 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
 
   const swipe = useMemo(()=>PanResponder.create({
     onMoveShouldSetPanResponderCapture:(_,g)=>count>1 && Math.abs(g.dy)>10 && Math.abs(g.dy)>Math.abs(g.dx)*1.4,
-    onPanResponderRelease:(_,g)=>{ if (Math.abs(g.dy)>31) step(g.dy<0 ? 1 : -1); },
-  }),[count,step]);
+    onPanResponderRelease:(_,g)=>{ if (Math.abs(g.dy)>31) advance(g.dy<0 ? 1 : -1); },
+  }),[count,advance]);
   const toggle = ()=>{
     reveal();
     if (ended) {
@@ -215,7 +233,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
   const button = action?.label ?? (clip.page ? S.miradorProfile : null);
   const transport = ended ? S.marketReplay : paused ? S.marketStart : S.marketPause;
   return <>
-    <View style={[s.video,{bottom:full ? 0 : 76,borderRadius:full ? 0 : 7}]} {...swipe.panHandlers}>
+    <View style={[s.video,{bottom:full || dock ? 0 : 76,borderRadius:full ? 0 : 7}]} {...swipe.panHandlers}>
       {!painted && clip.poster && <Image source={{uri:SERVER_URL+clip.poster}} resizeMode="contain"
         fadeDuration={0} style={StyleSheet.absoluteFill}/>}
       <Animated.View testID="mirador-film" collapsable={false} pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:alpha}]}>
@@ -223,8 +241,8 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
           onFirstFrameRender={()=>paint(true)} style={StyleSheet.absoluteFill} />
       </Animated.View>
       {(!painted || buffering) && motion && <ActivityIndicator style={StyleSheet.absoluteFill} color="#FFDC99" />}
-      <Pressable accessibilityRole="button" accessibilityLabel={full ? S.miradorToggle : S.miradorExpand}
-        onPress={()=>full ? show ? controls(false) : reveal() : size()} onLongPress={full ? undefined : reveal} style={StyleSheet.absoluteFill} />
+      <Pressable accessibilityRole="button" accessibilityLabel={dock ? S.docked : full ? S.miradorToggle : S.miradorExpand}
+        onPress={()=>dock ? undock() : full ? show ? controls(false) : reveal() : size()} onLongPress={full ? undefined : reveal} style={StyleSheet.absoluteFill} />
       {full && cc && !!line && <Text style={[s.sub,{bottom:show ? 184 : 110}]}>{line}</Text>}
       {clip.ai && <Text style={[s.ai,{bottom:full ? 152 : 5}]}>{S.miradorAI}</Text>}
       <Animated.View pointerEvents={show ? 'box-none' : 'none'} importantForAccessibility={show ? 'auto':'no-hide-descendants'}
@@ -232,12 +250,12 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
         <Control name={soundOn ? S.soundOff : S.soundOn} icon={soundOn ? 'audio' : 'mute'} press={volume} on={soundOn} />
         {!error && <Control name={transport} icon={ended ? '↻' : paused ? '▷' : 'Ⅱ'} press={toggle} />}
         {full && clip.captions && <Control name={S.miradorCC} icon="CC" press={()=>{reveal();caption(!cc);}} on={cc} />}
-        <Control name={full ? S.miradorShrink : S.miradorExpand} icon={full ? '×' : 'expand'} press={size} />
+        <Control name={dock ? S.docked : full ? S.miradorShrink : S.miradorExpand} icon={full ? '×' : 'expand'} press={dock?undock:size} />
       </Animated.View>
       {full && show && count > 1 && <View style={s.arrows}>
-        <Control name={S.miradorPrev} icon="‹" press={()=>step(-1)} />
+        <Control name={S.miradorPrev} icon="‹" press={()=>advance(-1)} />
         <Text style={s.meta}>{index+1} / {count}</Text>
-        <Control name={S.miradorNext} icon="›" press={()=>step(1)} />
+        <Control name={S.miradorNext} icon="›" press={()=>advance(1)} />
       </View>}
       {error && <Pressable onPress={retry} accessibilityRole="button" style={s.error}>
         <Text style={s.meta}>{S.playbackError} {S.shopRetry}</Text>
@@ -246,7 +264,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
         <Animated.View style={[s.time,{transform:[{scaleX:progress}]}]}/>
       </Animated.View>
     </View>
-    <View pointerEvents="box-none" style={[s.footer,full && s.large]}>
+    {!dock && <View pointerEvents="box-none" style={[s.footer,full && s.large]}>
       {(show || !!button) && <View style={s.words} pointerEvents="none">
         <Text style={[s.title,full && s.head]} numberOfLines={full ? 2 : 1} adjustsFontSizeToFit={!full}>{clip.title}</Text>
         {!!clip.byline && <Text style={s.meta} numberOfLines={1}>{clip.byline}</Text>}
@@ -255,7 +273,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
         {button ? <Pressable accessibilityRole="link" accessibilityHint={action?.whatsapp ? S.miradorMessage : undefined}
           style={({pressed})=>[s.cta,pressed && s.down]} onPress={()=>void act()}>
           <Text adjustsFontSizeToFit numberOfLines={1} style={s.ctaText}>{button}  ›</Text>
-        </Pressable> : !full && show && count>1 ? <Control name={S.miradorNext} icon="›" press={()=>step(1)} /> : null}
+        </Pressable> : !full && show && count>1 ? <Control name={S.miradorNext} icon="›" press={()=>advance(1)} /> : null}
         {!full && show && <Control name={S.miradorHide} icon="power" press={dismiss} />}
         {full && show && offline && <Pressable accessibilityRole="button" onPress={retry} style={s.extra}>
           <Text style={s.meta}>{S.miradorRefresh}</Text></Pressable>}
@@ -266,7 +284,7 @@ function Playback({clip,src,active,full,expand,reduced,dismiss,sound,quiet,inter
         style={s.extra} onPress={()=>{pause(true);interrupt();void auth.signIn('any');}}>
         <Text style={s.meta}>{S.miradorAccess}</Text></Pressable>}
       {actionError && <Text accessibilityLiveRegion="polite" style={s.meta}>{S.miradorFailure}</Text>}
-    </View>
+    </View>}
   </>;
 }
 
