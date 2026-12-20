@@ -71,6 +71,22 @@ export function Mine({ onBack }: { onBack: () => void }) {
     ]);
   }
 
+  // Google Play's account deletion, in the app. The server deletes; signing out follows, since every session ended.
+  async function deleteAccount() {
+    const reply = await apiRequest('/api/mobile/v1/account/delete', { method: 'POST', body: { confirm: true } });
+    const message = (reply.body as { message?: string } | null)?.message;
+    if (!reply.ok) return setNote(message ?? S.mineFailed);
+    await auth.signOut();
+    Alert.alert(S.deleteTitle, S.deleteDone);
+  }
+
+  function askDelete() {
+    Alert.alert(S.deleteTitle, S.deleteAsk, [
+      { text: S.mineCancel, style: 'cancel' },
+      { text: S.deleteConfirm, style: 'destructive', onPress: () => void deleteAccount() },
+    ]);
+  }
+
   if (auth.status !== 'signed_in') {
     return (
       <View style={styles.center}>
@@ -100,6 +116,11 @@ export function Mine({ onBack }: { onBack: () => void }) {
         refreshing={loading && items.length > 0}
         onRefresh={() => void load()}
         ListHeaderComponent={<FiadoCard onOpen={() => driver.show({ kind: 'fiado' })} />}
+        ListFooterComponent={
+          <Pressable accessibilityRole="button" onPress={askDelete} style={styles.deleteLink}>
+            <Text style={styles.deleteText}>{S.deleteTitle}</Text>
+          </Pressable>
+        }
         renderItem={({ item }) => <Row item={item} busy={busy === item.id} act={(action) => confirm(item, action)} />}
         ListEmptyComponent={
           loading ? <ActivityIndicator color={color.metal} style={styles.spinner} /> : (
@@ -148,6 +169,8 @@ function Row({ item, busy, act }: { item: OwnListing; busy: boolean; act: (actio
 }
 
 const styles = StyleSheet.create({
+  deleteLink: { alignSelf: 'center', paddingVertical: space[4], paddingHorizontal: space[4] },
+  deleteText: { color: color.textSecondary, fontSize: type.pill, textDecorationLine: 'underline' },
   root: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[5], paddingVertical: space[3] },
   back: { padding: space[2] },

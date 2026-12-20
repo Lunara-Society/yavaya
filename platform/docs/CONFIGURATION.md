@@ -2028,3 +2028,19 @@ Rate limits, ours: 90 runs checked an hour per player (`RATE_LIMITS.playRun`,
 each is replayed on the server), 60 shop requests an hour, 600 anonymous
 counts an hour per address (`playSignal`; the address is hashed and used
 only for the limit, never stored with a count).
+
+## Account deletion
+
+Decided by the owner on 20 Dec 2026 (Google Play requires deletion in the app and on the web).
+Code: `src/server/domains/identity/deletion.ts`. Web: `/account/delete`. App: `POST /api/mobile/v1/account/delete`,
+button at the bottom of Mis anuncios. Privacy policy: section "Borrar tu cuenta".
+
+- **Deleted at once:** name, email, phone, password, every session; listings, board and community posts,
+  service requests, job posts, animal posts, devotionals and Mirador videos (status `removed`, out of every
+  feed); photos and video files (deleted from storage after the transaction commits); profile, presets,
+  external sign-ins, two-step factors, notifications, saved searches, alerts, the fiado book, trusted contacts
+  and all of Roxi's data. Providers, stores and drivers are suspended so nobody can book them.
+- **Kept, linked only to the YAY number** (never reused): token accounts and ledger, payments, reputation,
+  reports, moderation and enforcement records, audit events. Reviews written by others stay, without the name.
+- **Still open:** how long the kept records are retained, and the legal data controller (privacy policy,
+  "Lo que falta definir"). Members who cannot sign in ask on WhatsApp, and an operator deletes for them.

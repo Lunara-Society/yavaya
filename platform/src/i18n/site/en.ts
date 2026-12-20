@@ -1055,8 +1055,19 @@ export const siteEn: SiteContent = {
           ],
         },
         {
+          id: 'borrar-cuenta',
+          title: 'Deleting your account',
+          text: 'You can delete your account whenever you want: in the app, at the bottom of Mis anuncios → Eliminar mi cuenta, or on the page [yavaya.lat/account/delete](/account/delete). It cannot be undone.',
+          list: [
+            '**Deleted at once:** your name, email, phone and password; your listings, requests, offers, posts and videos, which leave every district; your photos and videos, which are deleted from our storage; your fiado book, your trusted contacts, Roxi’s drafts and data, your profile and your notifications. Every session is signed out.',
+            '**Kept, without your name:** token and payment history, reputation, reports, and safety and audit records. They stay linked only to your YAY number, which is never used again. We keep them to prevent fraud, settle disputes and comply with the law.',
+            'What other people wrote about a deal with you (a review, for example) stays theirs, but no longer shows your name.',
+            'If you cannot sign in, write to us on WhatsApp at +505 5836 5522 and we will delete it for you.',
+          ],
+        },
+        {
           title: 'Still to be defined',
-          text: 'Exact retention periods, the procedure for deleting an account and the legal data controller are not defined yet. We will publish them here. Until then you can ask anything about your data on WhatsApp at +505 5836 5522.',
+          text: 'Exact retention periods for the records that are kept, and the legal data controller, are not defined yet. We will publish them here. Until then you can ask anything about your data on WhatsApp at +505 5836 5522.',
         },
       ],
     },

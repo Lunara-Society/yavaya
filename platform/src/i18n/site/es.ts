@@ -1068,8 +1068,19 @@ export const siteEs = {
           ],
         },
         {
+          id: 'borrar-cuenta',
+          title: 'Borrar tu cuenta',
+          text: 'Puedes eliminar tu cuenta cuando quieras: en la app, al final de Mis anuncios → Eliminar mi cuenta, o en la página [yavaya.lat/account/delete](/account/delete). No se puede deshacer.',
+          list: [
+            '**Se borra al instante:** tu nombre, correo, teléfono y contraseña; tus publicaciones, pedidos, ofertas, avisos y videos, que salen de todos los distritos; tus fotos y videos, que se borran de nuestro almacenamiento; tu libreta del fiado, tus contactos de confianza, los borradores y datos de Roxi, tu perfil y tus avisos. Se cierran todas tus sesiones.',
+            '**Se conserva, sin tu nombre:** el historial de tokens y pagos, la reputación, los reportes y los registros de seguridad y auditoría. Quedan unidos solo a tu número YAY, que nunca se vuelve a usar. Los guardamos para prevenir fraudes, resolver reclamos y cumplir la ley.',
+            'Lo que otras personas escribieron sobre una compra contigo (por ejemplo una reseña) sigue siendo de ellas, pero ya no muestra tu nombre.',
+            'Si no puedes entrar a tu cuenta, escríbenos por WhatsApp al +505 5836 5522 y la eliminamos por ti.',
+          ],
+        },
+        {
           title: 'Lo que falta definir',
-          text: 'Los plazos exactos de conservación, el procedimiento para borrar una cuenta y el responsable legal de los datos todavía no están definidos. Los publicaremos aquí. Mientras tanto, puedes pedir cualquier cosa sobre tus datos por WhatsApp al +505 5836 5522.',
+          text: 'Los plazos exactos de conservación de los registros que se guardan y el responsable legal de los datos todavía no están definidos. Los publicaremos aquí. Mientras tanto, puedes pedir cualquier cosa sobre tus datos por WhatsApp al +505 5836 5522.',
         },
       ],
     },
