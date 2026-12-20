@@ -49,7 +49,7 @@ jobs:
           const config = require('./app.json');
           const app = config.expo;
           if (app.slug !== 'yavaya-next' || app.android.package !== 'yavaya.lat.next') throw Error('Wrong app');
-          app.name = 'Yavaya Mercadito';
+          app.name = 'Yavaya';
           app.android.package = 'yavaya.lat.next.mercadito';
           // Its own sign-in return address, allowed by the server (platform/src/server/auth/mobile.ts):
           // with the shared yavaya-next, Android gave Mercadito's sign-in to Yavaya Nueva.

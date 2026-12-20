@@ -101,7 +101,7 @@ export const S = {
   unmute: 'Activar micrófono',
   listening: 'Roxi te escucha',
   connecting: 'Conectando con Roxi…',
-  noMic: 'Roxi necesita el micrófono. Puedes permitirlo en Ajustes del teléfono → Apps → Yavaya Mercadito → Permisos.',
+  noMic: 'Roxi necesita el micrófono. Puedes permitirlo en Ajustes del teléfono → Apps → Yavaya → Permisos.',
   offline: 'Sin conexión. Prueba de nuevo en un momento.',
   unavailable: 'Roxi no está disponible en este momento.',
   cutOff: 'Se cortó la conversación. Puedes volver a llamarla.',
