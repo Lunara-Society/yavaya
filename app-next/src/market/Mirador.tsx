@@ -1,5 +1,5 @@
 import { requireOptionalNativeModule } from 'expo';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import A, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useAuth } from '../../../mobile/src/business/auth';
@@ -7,6 +7,9 @@ import { aperture, glassBox, type StageBox } from './glass';
 import { ContactLight, edge, Hand, useOpening } from './GlassEntrance';
 import { useReel } from './useReel';
 import { Film, FilmCover } from './Film';
+import { Reflection, type Mirror } from './Reflection';
+import { Perch } from './Visitor';
+import { showcases } from './showcase';
 import { colors } from './Light';
 
 const caustic = require('../../assets/districts/nocturna/pool.png');
@@ -15,6 +18,7 @@ const rim = require('../../assets/districts/nexus/mirador-rim.png');
 const nativeLight = requireOptionalNativeModule<{sample:()=>Promise<number[]|null>}>('MiradorLight');
 import type {Exhibit} from './roomLogic';
 type Props = {
+  atmosphere:boolean;
   exhibit?:(request:Exhibit)=>void;
   place?:string; dock:boolean; undock:()=>void;
   stage:StageBox; total:number; id:number; general:boolean; full:boolean; expand:(wide:boolean)=>void;
@@ -104,7 +108,10 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
     return ()=>clearTimeout(timer);
   },[manualStep]);
   const live = phase === 'landed';
-  const {cast,pool} = useSpill(running && active && !dock && !full && live && !reduced,id);
+  const mirror=useRef<Mirror>(null);
+  const reflect=useCallback((seconds:number)=>mirror.current?.time(seconds),[]);
+  const room=props.atmosphere && active && live && !dock && !full && !reduced;
+  const {cast,pool} = useSpill(room && running && active && !dock && !full && live && !reduced,id);
   const zoom = useSharedValue(0);
   const float = useSharedValue(0);
   const span = useSharedValue(box.height);
@@ -163,6 +170,11 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
     accessibilityViewIsModal={full} importantForAccessibility={live ? 'auto' : 'no-hide-descendants'}>
     {phase === 'reach' && <Hand {...{box,stage,frame,sound,finish}} />}
     <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,ambient]}>
+      {room&&!clip.id&&<Reflection key={String(clip.src)} ref={mirror} layer="cine"
+        clip={showcases[id]?.key==='mercado'?'mercadito-v2':showcases[id]?.key??''} width={box.width}
+        left={box.left} top={floor-2} height={Math.max(15,Math.min(box.width*.39,total-floor,stage.y+stage.height-floor))}/>}
+      {room&&[.13,.49,.74].map((f,i)=><A.Image key={i} source={star} fadeDuration={0} resizeMode="stretch"
+        style={[{position:'absolute',left:box.left+box.width*f-12,top:floor-26,width:24,height:54+9*i,opacity:.29},pool]}/>)}
       {live && <A.Image source={rim} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.body.left,
         top:stage.y+box.body.top,width:box.body.plate,height:box.body.height,opacity:.52},cast]} />}
       <A.Image source={caustic} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',
@@ -179,13 +191,15 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
       {!ready && <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,styles.center,{bottom:live && !full && !dock ? 76 : 0},lens]}>
         <FilmCover poster={clip.poster} district={id}/>
       </A.View>}
-      {ready && <Film key={String(clip.src)+'-'+reel.cycle} {...props} district={id} clip={clip} count={reel.count} index={reel.index}
+      {ready && <Film reflect={reflect} key={String(clip.src)+'-'+reel.cycle} {...props} district={id} clip={clip} count={reel.count} index={reel.index}
         manual={manual} step={reel.step} failed={reel.failed} offline={reel.offline} retry={reel.retry} playing={setRunning} />}
       <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,styles.bevel,{bottom:live && !full && !dock ? 76 : 0},edgeLight]}>
         <View style={styles.inside}/>
         <View style={styles.highlight} /><View style={styles.foot} />
       </A.View>
     </A.View>
+    <Perch play={room&&running&&!engaged&&!props.speaking&&box.top>78} width={stage.width}
+      x={box.left+box.width*.44} y={box.top} sound={sound&&!props.muted}/>
     {!reduced && phase !== 'landed' && phase !== 'waiting' && <ContactLight box={box} frame={frame} />}
   </View>;
 }

@@ -29,6 +29,7 @@ export function FilmCover({poster,district}:{poster:string|null;district:number}
 }
 
 type Props = {
+  reflect?:(seconds:number)=>void;
   exhibit?:(request:Exhibit)=>void;
   dock:boolean; undock:()=>void;
   manual:()=>void; district:number; clip:Clip; active:boolean; full:boolean; expand:(value:boolean)=>void; reduced:boolean; dismiss:()=>void;
@@ -76,7 +77,7 @@ export function Film(props:Props) {
   return <Playback key={String(src)} {...props} src={src} failed={next} />;
 }
 
-function Playback({exhibit,manual,district,clip,src,active,dock,undock,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
+function Playback({reflect,exhibit,manual,district,clip,src,active,dock,undock,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
   Props & {src:string|number}) {
   const auth = useAuth();
   const token = useRef(sessionToken()).current;
@@ -140,6 +141,7 @@ function Playback({exhibit,manual,district,clip,src,active,dock,undock,full,expa
   const reveal = useCallback(()=>{ controls(true); touch(n=>n+1); },[]);
   useEventListener(player,'statusChange',({status}) => { buffer(status === 'loading'); if (status === 'error') problem(); });
   useEventListener(player,'timeUpdate',({currentTime})=>{
+    reflect?.(currentTime);
     const state = watched.current;
     if (live) state.seconds += Math.min(.65,Math.max(0,currentTime-state.last));
     state.last = currentTime;

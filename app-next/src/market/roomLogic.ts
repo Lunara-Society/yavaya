@@ -35,7 +35,7 @@ export function invitation(account:string,raw:string|null) {
 export function lightAt(date:Date){
   const h=date.getHours();
   const holiday=date.getMonth()===11&&date.getDate()>=20&&date.getDate()<=26;
-  const tint=h<5||h>=19?'#779FF3':h<11?'#FFDCAC':h<16?'#ADD4E5':'#F39956';
+  const tint=h<5||h>=23?'#698BD2':h<7?'#FFB786':h<11?'#FFDFB9':h<16?'#BADDEC':h<18?'#FF9E4C':h<19?'#C68D95':'#8C9CE5';
   return {tint,holiday};
 }
 // A station is a regional reference. Never infer rain beyond this radius.
@@ -59,7 +59,8 @@ export function observation(raw:string,code:string,now:number){
   if(!Number.isFinite(at)||at>now+120000||now-at>90*60000)return null;
   const tokens=match[10]!.split(/\s+(?:RMK|TEMPO|BECMG|NOSIG)\b/)[0]!.split(/\s+/);
   if(tokens.includes('NIL'))return null;
-  return {at,rain:tokens.some(word=>/^[+-]?(?:SH|TS|FZ)?(?:RA|DZ)(?:RA|SN|GR|DZ)?$/.test(word))};
+  const storm=tokens.some(word=>/^[+-]?TS(?:RA|DZ|GR|SN){0,2}$/.test(word));
+  return {at,storm,rain:tokens.some(word=>/^[+-]?(?:SH|TS|FZ)?(?:RA|DZ)(?:RA|SN|GR|DZ)?$/.test(word))};
 }
 export function floorHit(x:number,y:number,w:number,h:number){
   if(w<=0||h<=0||!Number.isFinite(y+x)||y<h*.79||y>h||x<0||x>w)return null;

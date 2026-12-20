@@ -378,7 +378,7 @@ import { cues as performances,palmProgress,stageMode,voiceIntent } from './perfo
 import {camera,daylight,flatten,locate,nearest,reelPath,searchPlaces,type Place} from './geography.ts';
 import {screenPlayback} from './playback.ts';
 
-test('all former studio performances remain available inline with four new scenes',()=>{
+test('all former studio performances remain available inline with additional scenes',()=>{
   const all=new Set(programmes.flat());
   assert.deepEqual(all,new Set(performances));
   for(const row of programmes){
@@ -485,7 +485,7 @@ import { around, locationUpdate, townDistance } from './geography.ts';
 
 test('voice shortcuts for the encounter still work in the home stage',()=>{
   assert.equal(performances[0],'bond');
-  assert.equal(new Set(performances).size,24);
+  assert.equal(new Set(performances).size,27);
   assert.equal(voiceIntent('Roxi, mostrame el vínculo'),'roxi');
   assert.equal(voiceIntent('El guardián con Roxi me encanta'),null);
   assert.deepEqual([0,1,2,3].map(secretAt),['eclipse','stars','quill','eclipse']);
@@ -836,5 +836,57 @@ test('The tracked handoff matches the take, two complete transparent 36-view tur
     assert.ok(atlas[20]&16);
     assert.equal(atlas.readUIntLE(24,3)+1,320*6);
     assert.equal(atlas.readUIntLE(27,3)+1,320*6);
+  }
+});
+
+import {answer,validTap} from './echo.ts';
+const point={x:67,y:120,t:300};
+test('answers look to the second tap and alternate with a nod',()=>{
+  const next={...point,t:432};
+  assert.equal(answer(point,next,320,0),'hola');
+  assert.equal(answer(point,next,320,1),'gracias');
+  assert.equal(answer({...point,x:255},{...next,x:270},320,2),'buenas');
+  assert.equal(answer({...point,x:255},{...next,x:270},320,3),'aqui');
+});
+test('drags, holds, distant contacts and late or duplicate events are not replies',()=>{
+  assert(!validTap(point,{...point,x:94}));
+  assert(!validTap(point,{...point,t:560}));
+  assert(validTap(point,{...point,t:346,y:123}));
+  for(const t of [201,325,761])assert.equal(answer(point,{...point,t},320,0),null);
+  assert.equal(answer(point,{...point,t:405,y:212},320,0),null);
+});
+
+test('an observed local storm is distinct from forecast, remarks and distant thunder',()=>{
+  const now=Date.UTC(2026,11,20,14,0);
+  const raw='2026/12/20 14:00\nMNMG 201400Z 06008KT 5000 ';
+  for(const code of ['TS','+TSRA','-TSRAGR'])assert(observation(raw+code,'MNMG',now)?.storm);
+  for(const code of ['RA','VCTS','RMK TSRA','FEW022 TEMPO TSRA','SHRA'])assert(!observation(raw+code,'MNMG',now)?.storm);
+  assert.equal(observation(raw+'TSRA','MNMG',now+91*60000),null);
+  assert(slowFrames([31,36]));
+  assert(!slowFrames([28,50]));
+});
+test('all reflections stay within a complete image cell on each texture',()=>{
+  const atlas=JSON.parse(readFileSync('src/market/mirror.json','utf8'));
+  for(const name of ['soles','escena','cine']){
+    const {rows,clips}=atlas[name];
+    const intervals=Object.values(clips) as [number,number][];
+    let at=0;
+    for(const [offset,count] of intervals){
+      assert.equal(offset,at);
+      assert(count>0);at+=count;
+    }
+    assert.equal(Math.ceil(at/16),rows);
+    const image=readFileSync('assets/districts/eco/'+name+'.webp');
+    assert.equal(image.toString('ascii',12,16),'VP8X');
+    assert.equal(image.readUIntLE(24,3)+1,16*108);
+    assert.equal(image.readUIntLE(27,3)+1,rows*38);
+  }
+  assert.equal(Object.keys(atlas.cine.clips).length,16);
+});
+test('each studio take has audio and fast start, with the four replies at equal length',()=>{
+  for(const n of ['hola','aqui','buenas','gracias','bota','vaho','motor','nicaragua']){
+    const b=readFileSync('assets/districts/eco/'+n+'.mp4');
+    assert(b.includes('mp4a')&&b.includes('avc1')&&b.indexOf('moov')>0&&b.indexOf('moov')<b.indexOf('mdat'));
+    assert.equal(b.readUInt32BE(b.indexOf('stsz')+12),n==='bota'?255:n==='vaho'?151:n==='motor'||n==='nicaragua'?132:84);
   }
 });

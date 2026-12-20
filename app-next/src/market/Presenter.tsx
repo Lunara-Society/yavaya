@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 import { framing, scaleOf, signature } from './continuity';
 import { blocking, type StageBox } from './glass';
+import { Reflection,type Mirror } from './Reflection';
 import { Floor, Room, Surface } from './Floor';
 import { Feather } from './Feather';
 import { featherVisible } from './reach';
@@ -11,7 +12,8 @@ import { colors } from './Light';
 import { Contact, useIgnition } from './Contact';
 import { TapResponse } from './PalmEffects';
 import { performanceFor, type IdleState } from './idle';
-import type { Cue } from './performance';
+import type { Performance } from './idle';
+import type { useIdle } from './useIdle';
 import { CheckIn, Moment } from './Studio';
 import type { ReactNode } from 'react';
 import { S } from '../strings';
@@ -36,7 +38,10 @@ type Props = {
   district: Selection;
   idleSound: boolean;
   rain?:boolean;
-  done: (cue:Cue|'check')=>void;
+  storm:boolean;
+  holding:boolean;
+  knock: ReturnType<typeof useIdle>['knock'];
+  done: (cue:Performance|'check')=>void;
   active: boolean;
   sound: boolean;
   reduced: boolean;
@@ -55,7 +60,7 @@ type Props = {
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ ambient, selected, origin, pick, idle, district, idleSound, rain, done, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
+export function Presenter({ ambient, selected, origin, pick, idle, district, idleSound, rain, storm, knock, holding, done, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
   const player = useVideoPlayer(reduced ? null : STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -80,6 +85,7 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
   const xOffset = useRef(new Animated.Value(0)).current;
   const still = reduced || failed;
   const moment = performanceFor(idle);
+  const mirror=useRef<Mirror>(null);
   const sleep = idle === 'sleep';
   const checking = idle === 'check';
   const action = checking ? 'check' : moment;
@@ -121,14 +127,14 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
   }, [slide, alongside, reduced, welcoming, !!idle]);
   // Reserve a clear strip below the soles while the check-in is captioned.
   const inset=useRef(new Animated.Value(0)).current;
-  const reserve=checking||idle==='quiet';
+  const reserve=checking||idle==='quiet'||idle==='aqui'||idle==='gracias'||idle==='hola'||idle==='buenas';
   useEffect(()=>{
     const position=Animated.timing(inset,{toValue:reserve?1:0,duration:reduced?0:reserve?458:410,
       easing:Easing.inOut(Easing.cubic),useNativeDriver:true});
     position.start();
     return ()=>position.stop();
   },[inset,reserve,reduced]);
-  const margin=Math.max(0,Math.min(51,54-(bounds.height*.5-height*.444)));
+  const margin=Math.max(0,Math.min(73,74-(bounds.height*.5-height*.444)));
   const size = plate * scaleOf(selected ?? 0);
   const expand = useRef(new Animated.Value(0)).current;
   const engaged = useRef(talking);
@@ -187,6 +193,7 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
     }
     seeking.current = false;
     lastFrame.current = frame;
+    mirror.current?.time(currentTime);
     if (pending.current) {
       pending.current = false;
       if (target.current !== null) launch(target.current, frame);
@@ -314,9 +321,11 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
           onFirstFrameRender={() => setFirstFrame(true)} style={StyleSheet.absoluteFill} />}
         {(!firstFrame || still) && <Image source={still && selected !== null ? HELD : READY}
           resizeMode="contain" fadeDuration={0} style={styles.fill} />}
-        {action && active && plate>0 && <Moment key={action} cue={action} width={plate}
+        {!action&&ambient&&active&&!welcoming&&!sleep&&firstFrame&&!still&&<Reflection ref={mirror} layer="soles"
+          clip="presentation" width={plate} top={height*.936}/>}
+        {action && active && plate>0 && <Moment paused={holding} reflect={ambient} key={action} cue={action} width={plate}
           selected={district} sound={idleSound} done={done} />}
-        <Floor width={plate} id={visible} beat={pick} active={active && !welcoming && !expanded}
+        <Floor cue={action} width={plate} id={visible} beat={pick} active={active && !welcoming && !expanded}
           live={active && !sleep && ambient} amber={idle!==null} />
         {(visible !== null) && <Animated.View style={[StyleSheet.absoluteFill,{opacity:glow}]}>
           <Animated.Image source={RIM} fadeDuration={0} resizeMode="stretch"
@@ -377,9 +386,11 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
         </View>}
       </Animated.View>
       {!welcoming && !expanded && !reduced &&
-        <Room id={idle ? null : district} rain={rain} live={active && !sleep && ambient} sleep={sleep}/>}
+        <Room id={idle ? null : district} rain={rain} storm={storm} sound={idleSound&&!talking&&!idle} live={active && !sleep && ambient} sleep={sleep}/>}
       {!welcoming&&!expanded&&active&&!reduced&&ambient&&!talking&&<Surface width={bounds.width} height={bounds.height}/>}
-      {checking && <CheckIn/>}
+      {knock&&<View accessible={false} pointerEvents="box-only" style={StyleSheet.absoluteFill}
+        {...knock} onTouchEnd={e=>knock.onTouchEnd(e,bounds.width)}/>}
+      {checking&&!holding&&<CheckIn/>}
       {intro}
       {moving && traveling && flight && flight.id === selected && plate > 0 &&
         <Light key={flight.seq} bounds={bounds} plate={alongside ? side.plate : plate} offset={alongside ? offset : 0} flight={flight} />}

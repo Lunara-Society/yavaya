@@ -1,7 +1,9 @@
 import type { Cue } from './performance';
 
-export type IdleState = Cue | 'check' | 'quiet' | 'sleep' | null;
-export function performanceFor(state: IdleState): Cue | null {
+import type { Reply } from './echo';
+export type Performance = Cue | Reply;
+export type IdleState = Performance | 'check' | 'quiet' | 'sleep' | null;
+export function performanceFor(state: IdleState): Performance | null {
   return state === 'quiet' || state === 'sleep' || state === 'check' ? null : state;
 }
 
@@ -9,6 +11,7 @@ export function performanceFor(state: IdleState): Cue | null {
 // Rotate on the next absence, never on incidental taps, blurs or screen changes.
 export const programmes = [
   ['butterfly','bond','seat','orbit','rain'],
+  ['vaho','hurto','heart','bota','quill'],
   ['stars','world','touch','breeze','smile'],
   ['quill','clock','guardian','eclipse','thanks'],
   ['heart','listen','jewel','reach','welcome'],

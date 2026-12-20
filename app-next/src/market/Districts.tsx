@@ -32,7 +32,7 @@ import { Guardian } from './Guardian';
 import { Obsidiana } from './Obsidiana';
 import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { ROXI_WHATSAPP } from '../roxi/whatsapp';
-import { useIdle } from './useIdle';
+import { useIdle, type Scene } from './useIdle';
 import { useReturn } from './useReturn';
 import { stageSound } from './playback';
 import { Mirador } from './Mirador';
@@ -77,6 +77,12 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
   );
 }
 
+const scenes:[Scene,string][]=[
+  ['check','Tocá dos veces'],['hurto','El Guardián travieso'],['vaho','Cristal empañado'],['bota','Las botas'],
+  ['bond','El vínculo'],['butterfly','Mariposa'],['seat','Un descanso'],['heart','Corazón de luz'],
+  ['rain','Bajo la lluvia'],['orbit','Órbita'],['world','En su mano'],['quill','La pluma'],
+  ['eclipse','Eclipse'],['stars','Estrellas'],['thanks','Latido'],['clock','La hora'],
+];
 export function Districts({ reader, sound, setSound, arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
   const [panel,setPanel]=useState<'atlas'|'options'|'presencia'|'vitrina'|'exhibit'|null>(null);
   const [feature,offer]=useState<{account:string;request:Exhibit}|null>(null);
@@ -91,6 +97,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const expanded = phase !== 'hand';
   const cancel = useCallback(() => dispatch({type: 'cancel'}), []);
   const [grid, setGrid] = useState(false);
+  const [gallery,showScenes]=useState(false);
   // The screen plays with sound; muting it is the member's choice and holds across districts until they unmute.
   const [screenMuted, setScreenMuted] = useState(false);
   const [screenAudio, reserveScreenAudio] = useState(false);
@@ -116,6 +123,8 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const [wide,setWide] = useState(false);
   const [all,setAll] = useState(true);
   const [performed,setPerformed] = useState(false);
+  useEffect(()=>{if(!grid||still||reader)showScenes(false);},[grid,still,reader]);
+  const [sceneChoice,chooseScene]=useState<Scene>('bond');
   const [encounter,requestEncounter]=useState(0);
   const [watching,setWatching]=useState(false);
   const screenChoice = useScreenChoice();
@@ -128,7 +137,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const immersive = visible && wide;
   const eligible=mayIdle({home:available,opening,expanded,calling,speaking,notice:!!notice,
     watching:immersive || (visible && watching),still,reader});
-  const {idle,reset,touches,done}=useIdle(eligible,encounter);
+  const {idle,reset,touches,done,knock,holding}=useIdle(eligible,encounter,sceneChoice);
   const quiet=idle!==null;
   const screenLight=useRef(new Animated.Value(1)).current;
   useEffect(()=>{
@@ -163,6 +172,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     if(target==='roxi'){
       setPanel(null);
       setWatching(false);
+      chooseScene('bond');
       if(!still&&!reader)requestEncounter(value=>value+1);
       return;
     }
@@ -203,7 +213,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const back = useCallback(() => {
     if (screen || cinema || panel==='presencia' || panel==='vitrina') return false;
     if (panel) {leave();return true;}
-    if (grid) {setGrid(false);return true;}
+    if (grid) {if(gallery)showScenes(false);else setGrid(false);return true;}
     reset();
     remember.interact();
     if (quiet) return true;
@@ -215,7 +225,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     else if (selected !== null) dispatch({type: 'lower'});
     else {exiting.current=true;return false;}
     return true;
-  }, [panel, quiet, leave, screen, cinema, grid, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact, immersive, visible, settled, dismiss]);
+  }, [panel, quiet, leave, screen, cinema, grid, gallery, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact, immersive, visible, settled, dismiss]);
 
   useEffect(() => {
     if (cinema || screen) return;
@@ -325,7 +335,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        {panel==='presencia'||panel==='vitrina'||panel==='exhibit' ? <View style={{flex:1}}/> : <Presenter rain={weather.rain} key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
+        {panel==='presencia'||panel==='vitrina'||panel==='exhibit' ? <View style={{flex:1}}/> : <Presenter storm={!!weather.sample?.storm} rain={weather.rain} key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} knock={knock} holding={holding} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
           selected={opening || quiet ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
@@ -401,7 +411,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
         style={[StyleSheet.absoluteFill,{opacity:showScreen?screenLight:0,zIndex:dock?14:6}]}
         importantForAccessibility={showScreen&&!quiet?'auto':'no-hide-descendants'} accessibilityElementsHidden={!showScreen||quiet}
         pointerEvents={showScreen&&!quiet?'box-none':'none'}>
-        <Mirador exhibit={showExhibit} key={selected + '-' + all + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
+        <Mirador atmosphere={quality.ambient} exhibit={showExhibit} key={selected + '-' + all + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
         place={profile.place?.code} dock={dock} undock={()=>setGrid(false)}
         id={selected} general={all} ready={settled === selected || wide} full={wide} expand={setWide}
         active={foreground && showScreen && !quiet} onWatch={setWatching} reduced={still} sound={sound} quiet={toggleSound} interrupt={interrupt}
@@ -437,7 +447,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
         <View style={[styles.veil,{paddingTop:dock?148:8,paddingBottom:8}]}>
           <View style={styles.sheet}>
             <View style={styles.header}>
-              <Text style={[styles.sheetTitle,{flexShrink:1}]} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">{S.districts}</Text>
+              <Text style={[styles.sheetTitle,{flexShrink:1}]} numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">{gallery?'Escenas':S.districts}</Text>
               <Pressable accessibilityRole="button" style={[styles.listButton,{paddingHorizontal:8,marginLeft:'auto'}]}
                 onPress={()=>{setGrid(false);present('options');}}>
                 <Text style={styles.navigation}>Ajustes</Text>
@@ -445,6 +455,21 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
               <Pressable accessibilityRole="button" accessibilityLabel={S.backToDistricts} onPress={() => setGrid(false)}
                 style={styles.cancel}><Text style={styles.chosen}>{S.close}</Text></Pressable>
             </View>
+            {gallery?<><Text style={styles.hello}>Elegí un momento. Tocá la escena para volver.</Text>
+              <ScrollView contentContainerStyle={{paddingHorizontal:14,paddingBottom:12}}>
+                {scenes.map(([cue,title],i)=><Pressable key={cue} accessibilityRole="button"
+                  onPress={()=>{interrupt();remember.interact();setNotice(null);setWide(false);setWatching(false);
+                    setGrid(false);chooseScene(cue);requestEncounter(n=>n+1);}}
+                  style={({pressed})=>[{flexDirection:'row',alignItems:'center',paddingHorizontal:8,minHeight:54,
+                    borderBottomColor:'#413528',borderBottomWidth:StyleSheet.hairlineWidth},pressed&&styles.down]}>
+                  <Text style={{color:'#B29562',width:40,fontSize:13}}>{String(i+1).padStart(2,'0')}</Text>
+                  <Text style={{flex:1,color:'#FAE5BF',fontSize:17,fontFamily:'serif'}}>{title}</Text>
+                  <Text style={styles.navigation}>▷</Text>
+                </Pressable>)}
+              </ScrollView>
+              <Pressable style={styles.replay} accessibilityRole="button" onPress={()=>showScenes(false)}>
+                <Text style={styles.navigation}>‹  {S.districts}</Text>
+              </Pressable></>:<>
             <Text style={styles.hello} numberOfLines={1}>
               {S.localGreeting[profile.time]}{profile.first?', '+profile.first:''}{profile.place?'   ·   '+profile.place.label:''}
             </Text>
@@ -485,6 +510,9 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
                 trackColor={{true:'#A58751', false:'#37383B'}} onValueChange={remember.toggle} />
             </View>}
             {!still && <View style={styles.entrances}>
+              {!reader&&<Pressable accessibilityRole="button" style={styles.replay} onPress={()=>showScenes(true)}>
+                <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>Escenas  ›</Text>
+              </Pressable>}
               {(['obsidiana', 'guardian'] as const).map(film => {
                 const title = film === 'obsidiana' ? 'Obsidiana' : 'El Guardián';
                 return <Pressable key={film} accessibilityRole="button" style={styles.replay}
@@ -494,6 +522,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
                 </Pressable>;
               })}
             </View>}
+            </>}
           </View>
         </View>
       </View>}

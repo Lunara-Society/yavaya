@@ -30,8 +30,9 @@ export function useQuality(reduced:boolean,monitor:boolean){
   }
   useEffect(()=>{
     if(!monitor||slow||reduced||mode!=='auto')return;
-    // One bounded sample per visit. Never sample a background tab, call or movie.
-    let frame=0,start=0,count=0;
+    // Two short windows, including the heavier portion after the entrance.
+    let frame=0,start=0,count=0,pass=0;
+    let again:ReturnType<typeof setTimeout>|undefined;
     const rates:number[]=[];
     function watch(now:number){
       if(!start)start=now;
@@ -41,12 +42,15 @@ export function useQuality(reduced:boolean,monitor:boolean){
         rates.push(1000*count/elapsed);
         start=now;count=0;
         if(slowFrames(rates)){lower(true);return;}
-        if(rates.length===3)return;
+        if(rates.length===3){
+          if(pass++===0)again=setTimeout(()=>{rates.length=0;start=0;frame=requestAnimationFrame(watch);},5400);
+          return;
+        }
       }
       frame=requestAnimationFrame(watch);
     }
     const timer=setTimeout(()=>{frame=requestAnimationFrame(watch);},1900);
-    return ()=>{clearTimeout(timer);cancelAnimationFrame(frame);};
+    return ()=>{clearTimeout(timer);clearTimeout(again);cancelAnimationFrame(frame);};
   },[monitor,slow,mode,reduced]);
   return {mode,change,slow,warning,...renderPolicy(mode,reduced,slow)};
 }
@@ -93,7 +97,7 @@ function UpdatesPanel(){
       available?'Hay una actualización disponible.':'Al iniciar, Yavaya busca novedades en segundo plano.');
   return <View style={s.section}>
     <Text style={s.heading}>Actualizaciones</Text>
-    <Text style={s.version}>Nexus 3  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
+    <Text style={s.version}>Nexus 4  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
     <Text style={s.body} accessibilityLiveRegion="polite">{status}</Text>
     {enabled&&<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy}
       onPress={()=>void act()} style={[s.download,busy&&{opacity:.55}]}>
@@ -124,6 +128,7 @@ export function Options({quality,reduced,exit,weather}:{weather:ReturnType<typeo
       {quality.slow&&<Text style={s.body}>Se redujeron los efectos para esta visita.</Text>}
       {quality.warning&&<Text style={s.body}>El cambio funciona ahora, pero no se pudo guardar.</Text>}
       <Text style={s.help}>{S.idleHelp}</Text>
+      <Text style={s.help}>En Distritos, abrí Escenas para probar el doble toque. Cuando Roxi pregunte si seguís ahí, tocá dos veces en el mismo lugar, a tu izquierda o a tu derecha.</Text>
       <Text style={s.help}>En Distritos, elegí Moto 360° o Granada 360°. También podés decirle a Roxi «Mostrame la moto en 3D» o «Quiero ver casas en Granada». Las miniaturas son ilustrativas. Los anuncios usan las fotos de quienes publican.</Text>
       <UpdatesPanel/>
       <Climate weather={weather}/>

@@ -1,7 +1,7 @@
 /** Mirador's geometry is in viewer coordinates. The tracked right index is on screen left. */
 export type StageBox = {width: number; height: number; y: number};
 export function blocking(width: number, height: number) {
-  const plate = Math.min(width * .678, height * 9 / 16 / .95);
+  const plate = Math.min(width * .678, height * 9 / 16 / 1.065);
   const h = plate * 16 / 9;
   const left = Math.min(width * .99 - plate, width * .648 - plate * .42);
   return {plate, height: h, left, top: (height - h) / 2};

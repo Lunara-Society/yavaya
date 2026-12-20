@@ -19,7 +19,7 @@ export function scene(phase: Mode, selected: number | null) {
 /** Reserve a single rectangle for the entrance, hands, voice and the fallback image.
  * The bottom of the boots is at y=.944. Only trim the unlit margin and reflection. */
 export function framing(width: number, height: number) {
-  const plate = Math.min(width, height * 9 / 16 / .931);
+  const plate = Math.min(width, height * 9 / 16 / 1.065);
   const h = plate * 16 / 9;
   return {plate, height: h, left: (width - plate) / 2, top: (height - h) / 2};
 }

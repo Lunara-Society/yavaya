@@ -13,7 +13,7 @@ export function worldOpacity(seconds:number) {
 }
 export function slowFrames(samples:number[]) {
   // Ignore a one-off scheduling hiccup. Two sustained slow intervals cut ambient effects.
-  return samples.length>=2 && samples.slice(-2).every(f=>f>0 && f<23);
+  return samples.length>=2 && samples.slice(-2).every(f=>f>0 && f<39);
 }
 export function renderPolicy(mode:'auto'|'direct'|'full',reduced:boolean,slow:boolean){
   const direct=mode==='direct';

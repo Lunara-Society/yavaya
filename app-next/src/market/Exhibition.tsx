@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {Animated,Image,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
+import {Animated,BackHandler,Image,Pressable,ScrollView,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {useEventListener} from 'expo';
 import {useVideoPlayer,VideoView} from 'expo-video';
 import {useAudioPlayer} from 'expo-audio';
@@ -9,7 +9,9 @@ import {apiRequest,sessionToken} from '../../../mobile/src/business/api';
 import {SERVER_URL} from '../../../mobile/src/core/env';
 import type {ShopItem} from '../shop/paging';
 import {WorldModel} from './World';
-import {photoFor} from './showroomLogic';
+import {Delivery} from './Visitor';
+import {Compare} from './Showroom';
+import {photoFor,toggleCompare} from './showroomLogic';
 import {watchKey,fresh,type Watch} from './alma';
 import {readResults} from './AlmaSearch';
 import {invitation,listingCard,granadaCode,type Exhibit} from './roomLogic';
@@ -66,9 +68,24 @@ function trajectory(frame:Animated.Value,w:number,h:number,size:number){
       {translateY:curve(path.map(k=>k.dy))},{scale:curve(path.map(k=>k.scale))}]}};
 }
 
-function Transfer({frame,model,sound,finish}:{frame:Animated.Value;model?:Model;sound:boolean;finish:()=>void}){
+function Introduction({kind,sound,finish}:{kind:Model;sound:boolean;finish:()=>void}){
+  const source=kind==='moto'?require('../../assets/districts/eco/motor.mp4'):require('../../assets/districts/eco/nicaragua.mp4');
+  const player=useVideoPlayer(source,p=>{p.muted=true;p.audioMixingMode='mixWithOthers';p.loop=false;});
+  useEventListener(player,'playToEnd',finish);
+  useEventListener(player,'statusChange',({status})=>{if(status==='error')finish();});
+  useEffect(()=>{
+    if(player.status==='error'){finish();return;}
+    const guard=setTimeout(finish,6100);
+    player.play();
+    return ()=>{clearTimeout(guard);player.muted=true;player.pause();};
+  },[player,finish]);
+  useEffect(()=>{player.muted=!sound;},[player,sound]);
+  return <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain" style={StyleSheet.absoluteFill}/>;
+}
+
+function Transfer({frame,sound,finish}:{frame:Animated.Value;sound:boolean;finish:()=>void}){
   const player=useVideoPlayer(take,p=>{p.loop=false;p.muted=true;p.timeUpdateEventInterval=1/30;});
-  const hit=useAudioPlayer(model==='moto'?require('../../assets/districts/nexus/ignition.m4a'):require('../../assets/districts/umbral/pulso.m4a'));
+  const hit=useAudioPlayer(require('../../assets/districts/umbral/pulso.m4a'));
   const passed=useRef(false);
   useEventListener(player,'timeUpdate',({currentTime})=>{
     const n=currentTime*30;
@@ -84,8 +101,8 @@ function Transfer({frame,model,sound,finish}:{frame:Animated.Value;model?:Model;
   useEffect(()=>{
     const timeout=setTimeout(finish,5400);
     player.play();
-    return ()=>{clearTimeout(timeout);};
-  },[player,finish]);
+    return ()=>{clearTimeout(timeout);player.pause();hit.pause();};
+  },[player,finish,hit]);
   useEffect(()=>{if(!sound)hit.pause();},[sound,hit]);
   return <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain" style={StyleSheet.absoluteFill}/>;
 }
@@ -138,7 +155,21 @@ export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit
   const name=isCity?'Granada':model?'Motocicletas':r.kind==='saved'?r.query:'Mercadito';
   const small=screen<650||win<345;
   const recent=r.kind==='saved'&&result?fresh(result,r.since,Date.now()).length:0;
+  const delivered=useRef(false);
   const [browserError,report]=useState(false);
+  const [choose,select]=useState(false);
+  const [pair,pick]=useState<ShopItem[]>([]);
+  const [compare,show]=useState(false);
+  useEffect(()=>{
+    if(!active||!choose)return;
+    const sub=BackHandler.addEventListener('hardwareBackPress',()=>{
+      if(compare){show(false);pick(prev=>prev.slice(0,1));}
+      else{pick([]);select(false);}
+      return true;
+    });
+    return ()=>sub.remove();
+  },[choose,compare,active]);
+  const cards=choose?result:other;
   const browse=()=>{
     finish();
     if(isCity){
@@ -156,31 +187,56 @@ export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit
         onPress={toggleSound}><Text style={sound?s.gold:s.label}>{sound?'Sonido':'Silencio'}</Text></Pressable>
     </View>
     <Text style={[s.title,{fontSize:small?22:28}]} numberOfLines={1}>{name}</Text>
-    <Text style={s.note} numberOfLines={2}>{isCity?'Maqueta artística  ·  Sin ubicaciones de anuncios':model?'Modelo ilustrativo  ·  360°':
+    <Text style={s.note} numberOfLines={2}>{isCity?'Nicaragua  ·  Maqueta artística sin direcciones privadas':model?'Modelo ilustrativo  ·  360°':
       recent?recent===1?'Un anuncio nuevo desde que guardaste':recent+' anuncios nuevos desde que guardaste':r.kind==='saved'?'Tu búsqueda guardada':'Anuncio de Mirador'}</Text>
     <View style={s.stage} onLayout={e=>measure({w:e.nativeEvent.layout.width,h:e.nativeEvent.layout.height})}>
-      {run&&<Animated.View pointerEvents="none" style={[s.plate,path.plate]}>
-        <Transfer model={model} sound={sound} frame={frame} finish={finish}/>
+      {run&&!model&&<Animated.View pointerEvents="none" style={{position:'absolute',left:w*.018,
+        width:Math.min(w*.37,h*.47),height:Math.min(w*.37,h*.47),top:h*.18,
+        borderColor:'#C7A675',backgroundColor:'#0D151E',borderRadius:12,borderWidth:1,
+        opacity:frame.interpolate({inputRange:[0,7,27,46],outputRange:[0,1,.8,0],extrapolate:'clamp'}),
+        transform:[{perspective:640},{rotateY:'12deg'}]}}>
+        {!!uri&&<Image source={{uri}} resizeMode="contain" fadeDuration={0} style={{width:'100%',height:'100%',opacity:.62}}/>}
       </Animated.View>}
-      {!!w&&!!h&&(!!model||!!hero)&&<Animated.View style={[s.center,{width:size,height:size},run?path.object:null]}>
+      {run&&!model&&<Animated.View pointerEvents="none" style={[s.plate,path.plate]}>
+        <Transfer sound={sound} frame={frame} finish={finish}/>
+      </Animated.View>}
+      {!!w&&!!h&&(!!model||!!hero)&&<Animated.View style={[s.center,{width:size,height:size},run?(model?{opacity:0}:path.object):null]}>
         <Image pointerEvents="none" source={halo} fadeDuration={0} resizeMode="stretch" style={{position:'absolute',width:size,height:size*.32,bottom:size*.02}}/>
         {model?<WorldModel name={model} size={size} interactive={!run} live={false} fallback={<Text style={s.note}>Modelo no disponible</Text>}/>:
           uri&&!missing?<Image source={{uri}} onLoad={()=>ready(true)} onError={()=>unavailable(true)} resizeMode="contain" style={{width:size*.92,height:size*.92,borderRadius:18}}/>:
           <Text style={s.note}>Sin foto disponible</Text>}
       </Animated.View>}
+      {run&&model&&<View pointerEvents="none" style={{position:'absolute',width:size,height:size}}>
+        <Introduction kind={model} sound={sound} finish={finish}/>
+      </View>}
+      {!!recent&&!!w&&!!h&&motion&&active&&!delivered.current&&<Delivery width={w} height={h} sound={sound}/>}
       {run&&<Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Omitir presentación" onPress={finish}/>}
     </View>
     {run?<Pressable style={s.link} accessibilityRole="button" onPress={finish}>
       <Text style={s.gold}>{model?'Ver modelo ahora':'Ver foto ahora'}  ›</Text></Pressable>:
       model?<Text style={[s.note,{paddingVertical:12}]}>Deslizá sobre la miniatura para girarla</Text>:
       hero?<Pressable style={s.link} accessibilityRole="link" onPress={browse}><Text style={s.gold} numberOfLines={1}>{hero.title}  ·  {hero.detail}</Text></Pressable>:null}
-    {!!other?.length&&<ScrollView style={{flexGrow:0,maxHeight:82}} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
-      {other.slice(0,12).map(item=>{
+    {!run&&!!result&&result.length>=2&&<View style={{flexDirection:'row',alignItems:'center'}}>
+      <Pressable style={s.link} accessibilityRole="button" onPress={()=>{pick([]);delivered.current=true;select(!choose);}}>
+        <Text style={s.gold}>{choose?'Cancelar':'Comparar anuncios'}</Text>
+      </Pressable>
+      {choose&&<Text style={s.note}>Elegí dos  ·  {pair.length}/2</Text>}
+    </View>}
+    {!!cards?.length&&<ScrollView style={{flexGrow:0,maxHeight:82}} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip}>
+      {cards.slice(0,12).map(item=>{
+        const checked=pair.some(v=>v.id===item.id);
         const pic=photoFor(item.image,SERVER_URL);
-        return <Pressable key={item.id} accessibilityRole="link" style={s.card} onPress={()=>{finish();visit(item);}}>
+        return <Pressable key={item.id} accessibilityRole={choose?'checkbox':'link'} accessibilityState={choose?{checked}:{}}
+          style={[s.card,checked&&{borderColor:'#F9CB79'}]} onPress={()=>{
+            if(!choose){finish();visit(item);return;}
+            const next=toggleCompare(pair,item);pick(next);
+            if(next.length===2)show(true);
+          }}>
           {!!pic&&<Image source={{uri:pic}} style={s.photo}/>}
-          <View style={{flex:1,gap:3}}><Text style={s.label} numberOfLines={1}>{item.title}</Text>
-            <Text style={s.gold} numberOfLines={1}>{item.detail}</Text></View></Pressable>;
+          <View style={{flex:1,gap:2}}><Text style={s.label} numberOfLines={1}>{checked?'✓  ':''}{item.title}</Text>
+            <Text style={s.gold} numberOfLines={1}>{item.detail}</Text>
+            {!!item.place&&<Text style={{color:'#C0BEBA',fontSize:12}} numberOfLines={1}>{item.place}</Text>}
+          </View></Pressable>;
       })}
     </ScrollView>}
     {failed?<Pressable accessibilityRole="button" style={s.link} onPress={()=>{fail(false);retry(a=>a+1);}}>
@@ -191,6 +247,9 @@ export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit
     <Pressable accessibilityRole="button" style={({pressed})=>[s.cta,pressed&&{opacity:.72}]} onPress={browse}>
       <Text style={s.button} numberOfLines={1} adjustsFontSizeToFit>{isCity?'Ver casas en Granada':model?'Buscar motos en Mercadito':hero?'Ver anuncio':'Volver'}  ›</Text>
     </Pressable>
+    {compare&&pair.length===2&&<Compare items={pair} close={()=>{show(false);pick(prev=>prev.length===2?prev.slice(0,1):prev);}}
+      open={item=>{show(false);pick([]);select(false);visit(item);}}
+      remove={item=>{pick(pair.filter(v=>v.id!==item.id));}}/>}
   </View>;
 }
 const s=StyleSheet.create({

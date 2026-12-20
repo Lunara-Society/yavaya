@@ -78,13 +78,13 @@ export function Climate({weather:w}:{weather:ReturnType<typeof useWeather>}){
   const {ok,source,sample}=w;
   return <View style={{marginTop:26,gap:8}}>
     <Text style={s.heading}>Clima de Atlas</Text>
-    {source?<><Text style={s.body}>Si lo activás para este lugar, la sala reflejará la lluvia de la estación {source.id} a unos {source.km} km del centro. Puede variar en tu zona.</Text>
+    {source?<><Text style={s.body}>Si lo activás para este lugar, la sala reflejará la lluvia y las tormentas de la estación {source.id} a unos {source.km} km del centro. Puede variar en tu zona.</Text>
       <Text style={s.body}>NOAA recibe el código de estación y tu IP. No usamos GPS. Podés desactivarlo aquí.</Text>
       <Pressable accessibilityRole="switch" accessibilityLabel="Lluvia de la zona" accessibilityState={{checked:ok,disabled:w.waiting}}
         disabled={w.waiting} style={s.bar} onPress={()=>void w.toggle()}>
         <Text style={s.name}>Lluvia de la zona</Text><Text style={s.value}>{ok?'Activada':'Desactivada'}</Text>
       </Pressable>
-      {ok&&<Text style={s.body}>{sample?(sample.rain?'Lluvia':'Sin lluvia')+' · '+new Date(sample.at).toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'}):'Sin observación reciente. La sala sigue la hora local.'}</Text>}
+      {ok&&<Text style={s.body}>{sample?(sample.storm?'Tormenta':sample.rain?'Lluvia':'Sin lluvia')+' · '+new Date(sample.at).toLocaleTimeString('es-NI',{hour:'2-digit',minute:'2-digit'}):'Sin observación reciente. La sala sigue la hora local.'}</Text>}
       {w.warning&&<Text style={s.body}>No se pudo guardar el cambio.</Text>}</>:
       <Text style={s.body}>{w.hasPlace?'No hay una estación compatible a menos de 50 km.':'Elegí un lugar en Atlas para ver si hay una estación cercana.'} La luz sigue la hora del teléfono.</Text>}
   </View>;
