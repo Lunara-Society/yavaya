@@ -129,6 +129,7 @@ Verdicts: ✅ use, 🟡 later / with conditions, ❌ not for us. "Video" means a
 |---|---|---|
 | **Phone Harness** | AI uses a real phone (Android over USB or Wi-Fi) | ✅ For testing Yavaya on a real phone. Needs the owner's computer plus a spare phone, or a paid cloud phone. Never for social posting. |
 | **Expo / EAS** | App builds and over-the-air updates | ✅ In use. Store build profile ready. |
+| **BLA (Blind LLM Agents)** | Plants fake keys and decoy code in an app so AI copiers waste effort | ❌ Fake keys can trip secret scanners (GitHub, Google Play), and a stranger's tool would rewrite the build right before release. Yavaya's value sits on the server (members, Roxi, data), which a copier never gets. Instead use the standard protection: Hermes bytecode (already on), code shrinking in the store build, secrets only on the server (already a rule), and Google Play Integrity later. |
 
 ---
 
