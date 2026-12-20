@@ -123,6 +123,7 @@ Verdicts: ✅ use, 🟡 later / with conditions, ❌ not for us. "Video" means a
 | **Hire Your McK** | Strategy decks (PowerPoint and Excel) from public data, with a source for every number, and says when data is missing | ✅ Fits "no invented numbers". For the investor deck, Volcano Summit, market research. Check its code before use. |
 | **LinkedIn Premium** | InMails, profile viewers | ✅ The owner subscribed 20 Dec. |
 | **Craft Anything** | Clones any app, website or game | ❌ Against "never imitate"; legal and Play Store risk. |
+| **Open Generative AI** (Anil-matcha, MIT) | Free app that puts image, video, lip-sync and music models in one place | ❌ Not now. Free only for open models run on your own computer with a strong NVIDIA/AMD graphics card; Kling, Veo, Sora still cost pay-per-use credits through a third party (muapi.ai). Sold as "uncensored, no content filters", which is wrong for Roxi and Play. Its models cannot hold Roxi's exact look. We already have Kling, HeyGen, Higgsfield and ElevenLabs connected. Revisit only if we get a GPU computer. |
 
 ### Testing and building
 | Product | What it is | Verdict |
