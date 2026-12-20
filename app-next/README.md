@@ -29,8 +29,8 @@ Before you start: fetch, and build on top of the latest `preview/mercadito-v2`. 
 
 ## District stage and Android preview
 
-The first opening uses the 22.87 s Guardian film. The daily greeting is still controlled by
-roxi/greeting.ts. Later opens take the short path. Replay the Guardian from Distritos.
+Obsidiana plays on each eligible cold start. The daily welcome is still controlled by
+roxi/greeting.ts. Replay the Guardian from Distritos.
 The 960 × 1280 entrance keeps the 720 × 1280 portrait centered. Render its extra 120px of
 wing movement on either side without clipping to the portrait or scaling the body. The presentation,
 listening clips and fallback stills keep their original dimensions.
@@ -75,10 +75,7 @@ during release, voice allow/deny/cancel/offline, returning from the shop and Goo
 - The flight starts at the visible slot. Each district has its own transparent light sheet
   under nexus/arrivals. The short ignition cue plays once per manual YavayaGo selection
   with sound enabled. The film uses its own V-twin sound design and score.
-- After 30 foreground seconds without touch, wait for the next natural cut, lift if needed,
-  and synchronize the chest and butterfly to the second raised-hand glance. Any interaction
-  cancels the effect. It plays once per quiet interval. Voice, the intro, background, notices,
-  the grid, shop, film and reduced motion suppress it. This is a silent visual event.
+- The main-stage idle sequence runs once per uninterrupted absence. See Nexus 2 below.
 - The gesture track still indexes the original 60 fps performance. Jewel is an 8 by 8
   transparent atlas, with the 64 frames mapped to 177 source frames from the wrist track.
   Test audible and muted switches, interruption during the event, the empty hand after Back,
@@ -91,9 +88,6 @@ during release, voice allow/deny/cancel/offline, returning from the shop and Goo
   stereo score, bell, roof, opening doors, nave and twilight plaza. The YavayaGo selection cue and district soundtrack now use the owner’s recorded motorcycle idle.
 - A single tap on the held object triggers two rings during the existing zoom. Android gives one brief
   tactile cue when sound and motion are enabled. Reduced motion keeps the controls available.
-- After the chest at 30 seconds there is a local-time dial at 60, a change of posture at 90
-  and a light pulse at 120. Each waits for a compatible seam in the existing performance and
-  follows the same foreground and interaction rules as the chest. There is no idle autoplay loop.
 - The stars in Mercadito let people save up to six searches or listings per profile in local
   SecureStore. Removing the last star removes the stored list. Opening a pin queries the live shop
   or listing again. Check account changes, expired listings and slow requests on Android.
@@ -106,14 +100,14 @@ config change the runtime version, and then only a new APK carries the change.
 
 ## Guardian and feather
 
-The first launch and Distritos → Ver la entrada de Roxi play the black-and-gold Guardian.
+Distritos → El Guardián plays the black-and-gold Guardian.
 The 960 × 1280 entrance keeps its 686 frames at 30 fps and leaves the daily greeting at 18.5 s.
 The three new 720 × 1280 takes share the original camera, left palm and district scale.
 
 Once the miniature settles, tap the feather at screen left. The closest of three right-index
 poses responds. The light starts at the user's tap, contact is at frame 45 of 163 (60 fps)
 and the selected district lights up at frame 101. A second player only exists during that
-interaction. The four normal idle events, direct district navigation and voice stay independent.
+interaction. The main-stage idle events, direct district navigation and voice stay independent.
 On Android, verify fast switching, Back, voice, backgrounding, a muted tap and a muted replay.
 Reduced motion bypasses the feather and full entrance. The character is rendered ahead of
 time. These three targets do not provide free-form hand tracking.
@@ -151,11 +145,9 @@ its film. The recorded idle starts as the light comes on. A return to the reel m
 Both motorcycle edits use only the engine sound from the supplied recording. The picture is the
 original 1080 × 1080 track and the music was rebuilt from the original score without the old engine.
 
-## Roxi focus and Atlas
+## Home stage and Atlas
 
-Tap the small portrait at the upper right. The home performance releases its decoder, the rail goes still and Mirador keeps its player, position and mute choice. Tap the stage to hide the transport. Close or Android Back returns to the selected district. Reduced motion starts the studio paused. Choosing one take stops automatic advancement. The clock, jewel and spark follow the local playback clock.
-
-A landed Mirador docks above the district list on taller screens. It pauses behind Atlas, account pages and calls. A district zoom hands off to its own film. Explicit spoken shortcuts during a voice session include “Abre el Mirador”, “Abre el Atlas” and “Enfoca a Roxi”. These end the call and open the chosen view.
+A landed Mirador docks above the district list on taller screens. It pauses behind Atlas, account pages and calls. A district zoom hands off to its own film. Explicit spoken shortcuts during a voice session include “Abre el Mirador”, “Abre el Atlas” and “Enfoca a Roxi”. These end the call. The last command plays Vínculo inline.
 
 Atlas uses the platform settlement catalogue (6,531 rows, adapted from [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Coordinates are rounded to four decimals. Country outlines are from Natural Earth via QGIS. No GPS permission is needed. Applying a place sends the selected public code to the existing Mirador endpoint. Remembering it is an optional local SecureStore preference, separated by account. The Mercadito sample compares town names on page one, so duplicates in different regions are possible.
 
@@ -163,19 +155,20 @@ Run npm test for the sequence, audio policy, voice, map and existing behavior ch
 
 ## Vínculo on Android
 
-Tap the portrait at the upper right. The opening shot is 340 frames at 30 fps. The frame stays fixed while the controls are hidden. Tap once to see the controls, hold the stage for a surprise, or use Android Back to return to the same district. Reduced motion or Directo starts the studio paused. A manual selection plays once. The new sequence keeps all twelve existing performances.
+The encounter plays on the main stage. The 340-frame shot runs at 30 fps.
+The selected district and Mirador player survive an idle scene.
 
 - Vínculo uses the original actor with articulated arms, a projected black-and-gold wing rig and a sculpted turning head. Corazón de luz follows the index tip. Gracias, Brisa, Constelación and Eclipse have their own motion and stereo tracks. La pluma and Tu distrito use the original timed palm take. All eight are offline clips. The lighting, stereo movement and feather strokes are authored ahead of time. They do not use a device camera.
-- Tu distrito displays the current supported miniature, defaulting to Mercadito. Tap the circular arrow to cycle through the six. The same 36-angle assets appear above her palm at home and in interactive replays. The rail and picker keep their smaller sheets. Original YavayaGo media, recorded engine and León film are unchanged.
+- Tu distrito displays the current supported miniature, defaulting to Mercadito. The same 36-angle assets appear above her palm at home and in interactive replays. The rail and picker keep their smaller sheets. Original YavayaGo media, recorded engine and León film are unchanged.
 - Distritos → Ajustes shows the loaded update identifier, checks for compatible Android updates and offers separate download and restart actions. Automatic launch checks stay enabled. Directo keeps the home presenter on a still and videos start paused. Automático reduces background effects for sustained slow JS frames. This measurement does not report display FPS.
 - Atlas uses town centers from its local catalog. Distances are straight-line approximations. Selecting a pin edits a draft. Usar lugar applies the public code to Mirador. Remembering a new town requires opting in for that town. The app requests no GPS permission.
-- On device, test the transition out of the portrait while a reel is paused or muted, a screen lock during a wing beat, quick manual changes, a failed update check, a stored location followed by sign-out, reduced motion and 320 dp width. Confirm that a second session in Directo does not start a district movie automatically.
+- On device, test the transition back to the selected district while a reel is paused or muted, a screen lock during a wing beat, quick manual changes, a failed update check, a stored location followed by sign-out, reduced motion and 320 dp width. Confirm that a second session in Directo does not start a district movie automatically.
 
 ## Presencia on Android
 
-The first eligible visit opens Presencia. Touch the gold light and drag across the stage. The hand on that side takes the first reach. The Guardian crosses behind the head and perches opposite the emerging miniature. Tap the Guardian to call it into flight, move a finger over the miniature to turn it, or tap the model to inspect its district. The cloud button cycles through local time, rain and breeze. Rain and breeze are scene effects, independent of actual weather. The time tint reads the phone clock. Atlas keeps its existing place and consent controls.
+Open Presencia from Distritos → Alma. Touch the gold light and drag across the stage. The hand on that side takes the first reach. The Guardian crosses behind the head and perches opposite the emerging miniature. Tap the Guardian to call it into flight, move a finger over the miniature to turn it, or tap the model to inspect its district. The cloud button cycles through local time, rain and breeze. Rain and breeze are scene effects, independent of actual weather. The time tint reads the phone clock. Atlas keeps its existing place and consent controls.
 
-A later launch follows the short home path. Reopen with Distritos → Presencia or say “Roxi, abre Presencia” in a call. The portrait still opens Vínculo. Reduced motion and Directo keep the ordinary stage. A screen reader bypasses automatic entry. If the system WebView provider cannot run the local scene, Vínculo and the ordinary districts remain available. The old Guardian intro is still in the directory. The Presencia line is a separate recording for this scene. It suppresses the automatic greeting for that launch.
+The voice command “Roxi, abre Presencia” also reaches Alma. Reduced motion and Directo keep the ordinary stage. A screen reader bypasses automatic entry. If the system WebView provider cannot run the local scene, Vínculo and the ordinary districts remain available. The old Guardian intro is still in the directory. The Presencia line is a separate recording for this scene. It suppresses the automatic greeting for that launch.
 
 The native module in modules/presencia is Android-only and changes the preview runtime. Install the new APK once. The local WebView loads only from an intercepted, fixed origin. It receives a display name, optional Atlas label, district key and presentation flags. The session and shop remain native. No camera, voice recording, location permission or remote script is used by the scene. The shader deforms the supplied 60-bone rig and keyed face surface. Hand targets outside the reachable volume use light to finish the gesture. The Guardian uses a textured wing surface and separate sculpted mesh. District sprites are turntables. The scene is designed for the front camera.
 
@@ -203,13 +196,13 @@ Saving a search is optional for signed-in members. The current query and a times
 
 The native module changed. This release needs a matching APK. Verify physical-device voice availability, mute and background interruption, back navigation, account switching and real listings before any production release.
 
-## Obsidiana on Android
+## Nexus 2 on Android
 
-The first eligible launch of this update plays Roxi's 12-second Obsidiana entrance. The independent
-local key `nexus.obsidiana.1` lets existing Alma installs see it once. Completion, a local playback
-failure or an explicit skip records the visit. Later launches follow the short path. Directo, reduced
-motion and an active screen reader bypass the automatic film. Distritos offers Obsidiana and
-El Guardián as separate replays in Automático and Nexus. Alma and Vitrina are still in Distritos.
+Every eligible cold start plays Roxi's 12-second Obsidiana entrance. The former installation
+marker is ignored. The final Android Back also arms replay if the Activity stays cached.
+A lock or app switch resumes the existing session. Directo, reduced motion and an active
+screen reader bypass automatic playback. Distritos offers Obsidiana and El Guardián as
+separate replays. The signed-in state, preference keys and call entry point are unchanged.
 
 The H.264 portrait at `assets/districts/nexus/obsidiana.mp4` is bundled for offline playback.
 The rail accepts touches immediately. At 7.6 seconds the tiles brighten and begin to move. The
@@ -221,3 +214,21 @@ Check with `npm run check`. On a phone, verify first launch after updating Alma,
 early district taps, sound and mute, background and return, Android Back, both replays, Directo and
 reduced motion. The runtime and signing configuration are unchanged. Existing compatible Android
 installs can use Distritos → Ajustes to fetch the update and restart.
+
+
+### Automatic performances
+
+The room, floor, opening and short performances are local. The main presenter gives up its
+hand object on the 20-second check, then takes the same district back on interaction. Its
+pose determines which of two full-body check-in takes plays. Both contain the same synthesized
+Spanish voice recording and use a caption. No microphone is opened. The Sonido switch controls
+the line. A timer starts at the end of the greeting, if any. The first uninterrupted absence runs
+a butterfly at 30 seconds, Vínculo at 60, the chair at 90, miniature orbits at 120 and rain at 150.
+At 180 seconds the room rests. A later absence rotates the five performances.
+
+A touch cancels all unfinished cues. Calls, intentional Mirador viewing, navigation, account
+screens, the district list, full-screen films, notices, blur and background suspend the clock.
+Autoplay on the small screen pauses and dims during an absence. The same player resumes on
+interaction unless it was manually paused. The video surfaces, gestures and timers should
+also be tested on a physical Android phone with reduced motion, large text and slow connectivity.
+The Play application uses its own package, runtime and channel.

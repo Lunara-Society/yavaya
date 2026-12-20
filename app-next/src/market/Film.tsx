@@ -2,7 +2,7 @@ import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, Image, Linking, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Image, Linking, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { sessionToken } from '../../../mobile/src/business/api';
 import { SERVER_URL } from '../../../mobile/src/core/env';
@@ -11,10 +11,25 @@ import { S } from '../strings';
 import { cues, type Clip } from './glass';
 import { screenPlayback } from './playback';
 import { report } from './useReel';
+import { Miniature } from './Light';
+
+// Show a local district model immediately. Remote artwork supersedes it on
+// load. A network stall after first paint leaves the last video frame intact.
+export function FilmCover({poster,district}:{poster:string|null;district:number}){
+  const [size,setSize]=useState(0);
+  const [ready,show]=useState<string|null>(null);
+  return <View pointerEvents="none" onLayout={({nativeEvent:{layout}})=>
+    setSize(Math.floor(Math.min(142,layout.width*.65,layout.height*.78)))}
+    style={[StyleSheet.absoluteFill,{alignItems:'center',justifyContent:'center',backgroundColor:'#060709'}]}>
+    {size>0 && (!poster || ready!==poster) && <Miniature id={district} size={size} palm/>}
+    {!!poster && <Image source={{uri:SERVER_URL+poster}} resizeMode="contain" onLoad={()=>show(poster)}
+      fadeDuration={0} style={StyleSheet.absoluteFill}/>}
+  </View>;
+}
 
 type Props = {
   dock:boolean; undock:()=>void;
-  clip:Clip; active:boolean; full:boolean; expand:(value:boolean)=>void; reduced:boolean; dismiss:()=>void;
+  manual:()=>void; district:number; clip:Clip; active:boolean; full:boolean; expand:(value:boolean)=>void; reduced:boolean; dismiss:()=>void;
   sound:boolean; quiet:()=>void; interrupt:()=>void; failed:()=>void; playing:(value:boolean)=>void;
   step:(delta:number)=>void; count:number; index:number; offline:boolean; retry:()=>void;
   muted:boolean; setMuted:(value:boolean)=>void; speaking:boolean;
@@ -59,7 +74,7 @@ export function Film(props:Props) {
   return <Playback key={String(src)} {...props} src={src} failed={next} />;
 }
 
-function Playback({clip,src,active,dock,undock,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
+function Playback({manual,district,clip,src,active,dock,undock,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
   Props & {src:string|number}) {
   const auth = useAuth();
   const token = useRef(sessionToken()).current;
@@ -197,8 +212,8 @@ function Playback({clip,src,active,dock,undock,full,expand,reduced,dismiss,sound
 
   const swipe = useMemo(()=>PanResponder.create({
     onMoveShouldSetPanResponderCapture:(_,g)=>count>1 && Math.abs(g.dy)>10 && Math.abs(g.dy)>Math.abs(g.dx)*1.4,
-    onPanResponderRelease:(_,g)=>{ if (Math.abs(g.dy)>31) advance(g.dy<0 ? 1 : -1); },
-  }),[count,advance]);
+    onPanResponderRelease:(_,g)=>{ if (Math.abs(g.dy)>31) {manual();advance(g.dy<0 ? 1 : -1);} },
+  }),[count,advance,manual]);
   const toggle = ()=>{
     reveal();
     if (ended) {
@@ -234,13 +249,13 @@ function Playback({clip,src,active,dock,undock,full,expand,reduced,dismiss,sound
   const transport = ended ? S.marketReplay : paused ? S.marketStart : S.marketPause;
   return <>
     <View style={[s.video,{bottom:full || dock ? 0 : 76,borderRadius:full ? 0 : 7}]} {...swipe.panHandlers}>
-      {!painted && clip.poster && <Image source={{uri:SERVER_URL+clip.poster}} resizeMode="contain"
-        fadeDuration={0} style={StyleSheet.absoluteFill}/>}
+      {!painted && <FilmCover poster={clip.poster} district={district}/>}
       <Animated.View testID="mirador-film" collapsable={false} pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:alpha}]}>
         <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain"
           onFirstFrameRender={()=>paint(true)} style={StyleSheet.absoluteFill} />
       </Animated.View>
-      {(!painted || buffering) && motion && <ActivityIndicator style={StyleSheet.absoluteFill} color="#FFDC99" />}
+      {painted && buffering && motion && <View pointerEvents="none" style={{position:'absolute',bottom:0,left:'34%',
+        width:'32%',height:1,backgroundColor:'#FBD39B'}}/>}
       <Pressable accessibilityRole="button" accessibilityLabel={dock ? S.docked : full ? S.miradorToggle : S.miradorExpand}
         onPress={()=>dock ? undock() : full ? show ? controls(false) : reveal() : size()} onLongPress={full ? undefined : reveal} style={StyleSheet.absoluteFill} />
       {full && cc && !!line && <Text style={[s.sub,{bottom:show ? 184 : 110}]}>{line}</Text>}
@@ -253,9 +268,9 @@ function Playback({clip,src,active,dock,undock,full,expand,reduced,dismiss,sound
         <Control name={dock ? S.docked : full ? S.miradorShrink : S.miradorExpand} icon={full ? '×' : 'expand'} press={dock?undock:size} />
       </Animated.View>
       {full && show && count > 1 && <View style={s.arrows}>
-        <Control name={S.miradorPrev} icon="‹" press={()=>advance(-1)} />
+        <Control name={S.miradorPrev} icon="‹" press={()=>{manual();advance(-1);}} />
         <Text style={s.meta}>{index+1} / {count}</Text>
-        <Control name={S.miradorNext} icon="›" press={()=>advance(1)} />
+        <Control name={S.miradorNext} icon="›" press={()=>{manual();advance(1);}} />
       </View>}
       {error && <Pressable onPress={retry} accessibilityRole="button" style={s.error}>
         <Text style={s.meta}>{S.playbackError} {S.shopRetry}</Text>
@@ -273,7 +288,7 @@ function Playback({clip,src,active,dock,undock,full,expand,reduced,dismiss,sound
         {button ? <Pressable accessibilityRole="link" accessibilityHint={action?.whatsapp ? S.miradorMessage : undefined}
           style={({pressed})=>[s.cta,pressed && s.down]} onPress={()=>void act()}>
           <Text adjustsFontSizeToFit numberOfLines={1} style={s.ctaText}>{button}  ›</Text>
-        </Pressable> : !full && show && count>1 ? <Control name={S.miradorNext} icon="›" press={()=>advance(1)} /> : null}
+        </Pressable> : !full && show && count>1 ? <Control name={S.miradorNext} icon="›" press={()=>{manual();advance(1);}} /> : null}
         {!full && show && <Control name={S.miradorHide} icon="power" press={dismiss} />}
         {full && show && offline && <Pressable accessibilityRole="button" onPress={retry} style={s.extra}>
           <Text style={s.meta}>{S.miradorRefresh}</Text></Pressable>}

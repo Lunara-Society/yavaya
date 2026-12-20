@@ -1,18 +1,7 @@
 /** Every word the new app shows or says, in one place (platform/CLAUDE.md: no hard-coded user-facing strings). */
 export const S = {
-  studio:'ROXI', studioAuto:'Auto', studioNext:'Siguiente movimiento',
-  studioOpen:'Ver las animaciones de Roxi. Pausar la pantalla y los distritos.',
-  studioClose:'Regresar a la pantalla y los distritos',
-  studioControls:'Mostrar u ocultar controles',
-  studioHint:'Mantené presionado para descubrir una escena secreta.',
-  studioSurprise:'Descubrir una escena',studioWorld:'Cambiar miniatura',
-  studioCues:{
-    bond:'Vínculo',heart:'Corazón de luz',world:'Tu distrito',thanks:'Gracias',
-    breeze:'Brisa',stars:'Constelación',eclipse:'Eclipse',quill:'La pluma',
-    guardian:'El Guardián',welcome:'Saludo',jewel:'La joya',smile:'Sonrisa',
-    listen:'Escucha',clock:'El reloj',attention:'Atención',spark:'Destello',
-    explain:'Explicación',reach:'El cristal',touch:'Contacto',rest:'En calma',
-  },
+  roxiCheck:'¿Hola?… ¿Seguís ahí?',
+  idleHelp:'En la pantalla principal, Roxi te pregunta si seguís ahí a los 20 segundos. A los 30 empieza su primera escena. Tocá la pantalla para volver al instante. En Directo se desactivan estas escenas.',
   atlas:'Atlas',
   localGreeting:{morning:'Buenos días',afternoon:'Buenas tardes',night:'Buenas noches'},
   findTown:'Buscar una ciudad o un pueblo',

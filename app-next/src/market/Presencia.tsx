@@ -4,7 +4,6 @@ import {BackHandler,Platform,Pressable,StyleSheet,Text,Vibration,View,type ViewP
 import {AlmaSearch,useAlma} from './AlmaSearch';
 import {marketId,showcases} from './showcase';
 import {Atlas,type usePlace} from './Atlas';
-import {Studio} from './Studio';
 import {Showroom} from './Showroom';
 import type {ShopItem} from '../shop/paging';
 
@@ -13,12 +12,12 @@ type NativeProps=ViewProps&{stateJson:string;onSignal:(event:{nativeEvent:Signal
 const Native=Platform.OS==='android'&&requireOptionalNativeModule('Presencia')
   ? requireNativeView<NativeProps>('Presencia'):null;
 export const presenceAvailable=!!Native;
-type Props={active:boolean;sound:boolean;lite:boolean;selected:number|null;
+type Props={encounter:()=>void;active:boolean;sound:boolean;lite:boolean;selected:number|null;
   profile:ReturnType<typeof usePlace>;mute:(v:boolean)=>void;exit:()=>void;
   choose:(id:number)=>void;enter:(id:number,item?:ShopItem,query?:string)=>void};
-type Layer='atlas'|'studio'|'show'|'find'|null;
+type Layer='atlas'|'show'|'find'|null;
 
-export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,enter}:Props){
+export function Presencia({encounter,active,sound,mute,selected,profile,lite,exit,choose,enter}:Props){
   const [layer,overlay]=useState<Layer>(null);
   const [ready,loaded]=useState(false);
   const [failed,fail]=useState(false);
@@ -52,7 +51,8 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,e
     if(name==='exit'){decided.current=true;exit();return;}
     if(name==='audio')mute(key==='on');
     if(name==='hit'&&sound)Vibration.vibrate(10);
-    if(name==='atlas'||name==='studio')overlay(name);
+    if(name==='atlas')overlay(name);
+    if(name==='studio'){decided.current=true;encounter();return;}
     if((name==='choose'||name==='show')&&target>=0){
       pick(target);choose(target);if(name==='show')overlay('show');
     }
@@ -66,12 +66,11 @@ export function Presencia({active,sound,mute,selected,profile,lite,exit,choose,e
     {(!ready||failed)&&!layer&&<View style={s.load}>
       <Text style={s.word}>YAVAYA</Text>
       <Text style={s.body} accessibilityLiveRegion="polite">{failed?'No se pudo iniciar la escena en vivo.':'Preparando a Roxi…'}</Text>
-      {failed&&<Pressable style={s.primary} accessibilityRole="button" onPress={()=>overlay('studio')}><Text style={s.ink}>Ver Vínculo</Text></Pressable>}
+      {failed&&<Pressable style={s.primary} accessibilityRole="button" onPress={encounter}><Text style={s.ink}>Ver Vínculo</Text></Pressable>}
       <Pressable style={s.button} accessibilityRole="button" onPress={exit}><Text style={s.gold}>Ir a distritos  ›</Text></Pressable>
     </View>}
     {inspect&&<AlmaSearch memory={memory} active={active} exit={hide} focus={targetFocus}
       comparison={comparison} open={item=>enter(marketId,item)}/>}
-    {layer==='studio'&&<Studio selected={selected} active={active} sound={sound} toggle={()=>mute(!sound)} reduced={false} exit={hide}/>}
     {layer==='atlas'&&<Atlas key={profile.account} profile={profile} motion={active&&!lite} exit={hide}/>}
     {layer==='show'&&<Showroom key={showId+'-'+profile.account} id={showId} town={profile.place?.label} active={active}
       enter={(item,query)=>enter(showId,item,query)} exit={hide} fromHand motion={!lite} sound={sound} toggleSound={()=>mute(!sound)}

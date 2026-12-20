@@ -1,19 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { entrance, OBSIDIANA_SEEN, framing, scaleOf, scene, signature } from './continuity.ts';
+import { entrance, framing, scaleOf, scene, signature } from './continuity.ts';
 import { after, attention, families, retarget, takes, type Pose } from './gesture.ts';
 
-test('Obsidiana plays once on eligible installations, including an upgrade from Alma', () => {
-  assert.equal(OBSIDIANA_SEEN, 'nexus.obsidiana.1');
+test('every eligible cold start replays Obsidiana, independent of prior launches', () => {
   for (const mode of [null,'auto','full']) {
-    assert.equal(entrance(false,false,false,mode),'obsidiana');
-    assert.equal(entrance(true,false,false,mode),'quick');
+    for(let i=0;i<3;i++)assert.equal(entrance(false,false,mode),'obsidiana');
+    assert.equal(entrance(true,false,mode),'open');
+    assert.equal(entrance(false,true,mode),'open');
   }
-  for (const seen of [false,true]) {
-    assert.equal(entrance(seen,true,false,'full'),'open');
-    assert.equal(entrance(seen,false,true,'auto'),'open');
-    assert.equal(entrance(seen,false,false,'direct'),'open');
-  }
+  assert.equal(entrance(false,false,'direct'),'open');
 });
 
 test('the offline Obsidiana clip has 720 video samples, stereo audio and a streaming header', () => {
@@ -71,46 +67,62 @@ test('all sixteen districts have distinct paths and fit in the palm composition'
   for (const id of ids) assert(scaleOf(id) > .30 && scaleOf(id) <= .33);
 });
 
-import { quietPeriod, nextIdleStep } from './idle.ts';
+import { quietPeriod, mayIdle, programmes, performanceFor, type IdleState } from './idle.ts';
 import { flightOrigin, order, strip, slots } from './rail.ts';
 import { focusDistrict, showcases, type Focus } from './showcase.ts';
 import { readFileSync } from 'node:fs';
 
-test('each quiet period needs 30 uninterrupted seconds and only plays once', context => {
-  context.mock.timers.enable({apis: ['setTimeout']});
-  const events: number[] = [];
-  const idle = quietPeriod(ready => { if (ready) events.push(1); });
-  idle.reset(true);
-  context.mock.timers.tick(29999);
-  assert.equal(events.length, 0);
-  idle.reset(true);
-  context.mock.timers.tick(29999);
-  assert.equal(events.length, 0);
-  context.mock.timers.tick(1);
-  context.mock.timers.tick(90000);
-  assert.equal(events.length, 1);
-  idle.reset(true);
-  context.mock.timers.tick(28000);
-  idle.reset(false);
-  context.mock.timers.tick(80000);
-  assert.equal(events.length, 1);
-  idle.reset(true);
-  context.mock.timers.tick(30000);
-  assert.equal(events.length, 2);
-  idle.reset(true);
-  idle.stop();
-  context.mock.timers.tick(31000);
-  assert.equal(events.length, 2);
+test('one check at 20 seconds, the first main-stage performance at 30 seconds total', context=>{
+  context.mock.timers.enable({apis:['setTimeout','Date'],now:1000});
+  const events:IdleState[]=[];
+  const clock=quietPeriod(value=>{if(value)events.push(value);});
+  const tick=(ms:number)=>context.mock.timers.tick(ms);
+  clock.reset(true);
+  tick(19999);
+  assert.deepEqual(events,[]);
+  tick(1);
+  assert.deepEqual(events,['check']);
+  tick(3600);
+  assert.equal(events.at(-1),'quiet');
+  tick(6399);
+  assert.equal(events.at(-1),'quiet');
+  tick(1);
+  assert.equal(events.at(-1),'butterfly');
+  for(const cue of ['bond','seat','orbit','rain','sleep']){
+    tick(29999);
+    assert.notEqual(events.at(-1),cue);
+    tick(1);
+    assert.equal(events.at(-1),cue);
+  }
+  tick(3600000);
+  assert.equal(events.length,8);
+  assert.equal(events.filter(x=>x==='check').length,1);
+  for(const s of ['check','quiet','sleep',null] as const)assert.equal(performanceFor(s),null);
 });
 
-test('the chest uses the glance at a seam, with a lift when empty and no immediate repeat', () => {
-  assert.equal(nextIdleStep(true,'ready','ready'),'lift');
-  assert.equal(nextIdleStep(true,'lower','receive'),'glance');
-  assert.equal(nextIdleStep(true,'hold','hold'),'glance');
-  assert.equal(nextIdleStep(false,'hold','hold'),'normal');
-  assert.equal(nextIdleStep(false,'lower','receive'),'normal');
-  assert.equal(nextIdleStep(true,'listen','ready'),'normal');
-  assert(takes.hold[1].end - takes.hold[1].start > 185);
+test('touch, blur, manual activity and background cancel all pending cues',context=>{
+  context.mock.timers.enable({apis:['setTimeout','Date'],now:1000});
+  const events:IdleState[]=[];
+  const clock=quietPeriod(v=>events.push(v));
+  for(const ms of [19999,20001,29100,30000,36200,63400]){
+    clock.reset(true);
+    for(let i=0;i<ms;i+=100)context.mock.timers.tick(Math.min(100,ms-i));
+    clock.reset(false);
+    const count=events.length;
+    context.mock.timers.tick(600000);
+    assert.equal(events.length,count);
+    assert.equal(events.at(-1),null);
+  }
+  clock.reset(true);
+  context.mock.timers.tick(19999);
+  clock.reset(true);
+  context.mock.timers.tick(19999);
+  assert.equal(events.at(-1),null);
+  context.mock.timers.tick(1);
+  assert.equal(events.at(-1),'check');
+  clock.stop();
+  context.mock.timers.tick(90000);
+  assert.equal(events.at(-1),'check');
 });
 
 test('departure uses the visible slot, including wraparound and drags between stops', () => {
@@ -151,32 +163,16 @@ test('the 16 contact sheets and idle sheet have complete square RGBA frames', ()
   check('jewel',8);
 });
 
-import { attentionAtSeam, type IdleCue } from './idle.ts';
 import { anticipationMs } from './gesture.ts';
 import { bookmarkKey, markListing, markQuery, readMarks, toggleMark, type Bookmark } from './bookmarks.ts';
 
-test('idle cues stop at two minutes and a touch cancels every subsequent cue', context => {
-  context.mock.timers.enable({apis:['setTimeout']});
-  const events: IdleCue[] = [];
-  const idle = quietPeriod(active => { if (active) events.push('jewel'); }, cue => events.push(cue));
-  idle.reset(true);
-  for (const expected of ['jewel','clock','attention','spark']) {
-    const before = events.length;
-    context.mock.timers.tick(29_999);
-    assert.equal(events.length, before);
-    context.mock.timers.tick(1);
-    assert.equal(events.at(-1), expected);
+test('no idle check during greetings, phone calls, screen use, shopping, navigation or accessibility modes',()=>{
+  const normal={home:true,opening:false,expanded:false,calling:false,speaking:false,notice:false,
+    watching:false,still:false,reader:false};
+  assert.ok(mayIdle(normal));
+  for(const key of Object.keys(normal) as (keyof typeof normal)[]){
+    assert.equal(mayIdle({...normal,[key]:!normal[key]}),false,key);
   }
-  context.mock.timers.tick(300_000);
-  assert.equal(events.length, 4);
-  idle.reset(true);
-  context.mock.timers.tick(30_000);
-  idle.reset(false);
-  context.mock.timers.tick(150_000);
-  assert.deepEqual(events, ['jewel','clock','attention','spark','jewel']);
-  assert.equal(attentionAtSeam('hold'), 'hold');
-  assert.equal(attentionAtSeam('ready'), 'ack');
-  assert.equal(attentionAtSeam('exchange'), null);
 });
 
 test('a motion lead does not delay short redirects or move the catch frame', () => {
@@ -239,7 +235,7 @@ test('switches during a blink or a turned gaze keep the current performance', ()
   for (const t of takes.hold) assert.equal(retarget('hold',1,t.end-3),'exchange');
 });
 
-test('natural holds vary the time between glances and a queued cue skips a duplicate glance', () => {
+test('natural holds vary the time between glances', () => {
   const direct = createDirector();
   const holds = Array.from({length:40}, () => direct('hold',1));
   const gaps = new Set<number>();
@@ -251,8 +247,6 @@ test('natural holds vary the time between glances and a queued cue skips a dupli
     last = i;
   }
   assert.ok(gaps.size >= 3);
-  assert.equal(nextIdleStep(true,'hold','hold',true),'normal');
-  assert.equal(nextIdleStep(true,'hold','hold',false),'glance');
 });
 
 import { contacts, contactBeat, featherBox, featherVisible, nearestReach } from './reach.ts';
@@ -380,45 +374,50 @@ test('the glass never leaves the stage while the finger pulls the contact edge i
   }
 });
 
-import { cues as performances,palmProgress,sequence,stageMode,voiceIntent,type Sequence } from './performance.ts';
+import { cues as performances,palmProgress,stageMode,voiceIntent } from './performance.ts';
 import {camera,daylight,flatten,locate,nearest,reelPath,searchPlaces,type Place} from './geography.ts';
 import {screenPlayback} from './playback.ts';
 
-test('one full sequence visits every idle and returns to the opening encounter',()=>{
-  let s:Sequence={cue:'bond',take:0,auto:true,paused:false};
-  const seen=new Set<string>();
-  for(const cue of performances){
-    assert.equal(cue,s.cue);
-    seen.add(s.cue);
-    s=sequence(s,{type:'end',take:s.take});
+test('all former studio performances remain available inline with four new scenes',()=>{
+  const all=new Set(programmes.flat());
+  assert.deepEqual(all,new Set(performances));
+  for(const row of programmes){
+    assert.equal(row.length,5);
+    assert.equal(new Set(row).size,5);
+    for(const item of row)assert.equal(performanceFor(item),item);
   }
-  assert.equal(seen.size,performances.length);
-  for(const cue of ['jewel','clock','attention','spark'])assert.ok(seen.has(cue));
-  assert.equal(s.cue,'bond');
+  for(const name of ['mariposa','orbita','lluvia','sillon']){
+    const bytes=readFileSync('assets/districts/nocturna/'+name+'.mp4');
+    assert.ok(bytes.indexOf('moov')>0 && bytes.indexOf('moov')<bytes.indexOf('mdat'));
+    assert.equal(bytes.readUInt32BE(bytes.indexOf('stsz')+12),name==='sillon'?255:215);
+  }
 });
-test('a stale completion cannot advance a manual take and replay preserves the cue',()=>{
-  const s=sequence({cue:'rest',take:2,auto:true,paused:false},{type:'select',cue:'clock'});
-  assert.equal(s.auto,false);
-  assert.deepEqual(sequence(s,{type:'end',take:2}),s);
-  const paused=sequence(s,{type:'pause'});
-  assert.equal(paused.paused,true);
-  assert.deepEqual(sequence(paused,{type:'pause'}),s);
-  const done=sequence(s,{type:'end',take:3});
-  assert.ok(done.paused);
-  assert.equal(sequence(done,{type:'retry'}).cue,'clock');
-  assert.equal(sequence(done,{type:'next'}).paused,false);
+
+test('an interrupted first performance rotates, an aborted wait does not',context=>{
+  context.mock.timers.enable({apis:['setTimeout','Date'],now:1000});
+  const shown:IdleState[]=[];
+  const clock=quietPeriod(v=>{if(performanceFor(v))shown.push(v);});
+  for(let i=0;i<=programmes.length;i++){
+    clock.reset(true);
+    context.mock.timers.tick(1000);
+    clock.reset(true);
+    context.mock.timers.tick(20000);
+    context.mock.timers.tick(3600);
+    context.mock.timers.tick(6400);
+    assert.equal(shown.at(-1),programmes[i%programmes.length][0]);
+  }
 });
+
 test('the palm lights follow playback and finish before the release',()=>{
   assert.equal(palmProgress(0),0);
   assert.equal(palmProgress(1.8),0);
   assert.ok(palmProgress(3)>.3 && palmProgress(3)<.5);
   assert.equal(palmProgress(5),1);
 });
-test('focus silences home, preserves manual pause and mute, and never plays in background',()=>{
-  const a=stageMode('roxi',true,false);
-  assert.ok(a.focus&&a.hidden&&!a.home);
-  assert.equal(stageMode('roxi',false,false).focus,false);
-  assert.equal(stageMode('roxi',true,true).focus,false);
+test('leaving home preserves manual pause and mute and never plays in the background',()=>{
+  const a=stageMode(null,false,false);
+  assert.ok(!a.home);
+  assert.equal(stageMode(null,true,true).home,false);
   assert.equal(stageMode('atlas',true,false).home,false);
   for(const paused of [true,false])for(const muted of [true,false]){
     const state={paused,muted,sound:true,screenReader:false,readerChose:false,speaking:false,error:false,ended:false};
@@ -484,9 +483,9 @@ test('all shortcuts have full touch targets and the label row clears the stage a
 import { cueHit, isWorld, nextWorld, renderPolicy, secretAt, slowFrames, worlds, worldOpacity, wrapFrame } from './aurora.ts';
 import { around, locationUpdate, townDistance } from './geography.ts';
 
-test('focus starts with the encounter and exposes twenty unique scenes',()=>{
+test('voice shortcuts for the encounter still work in the home stage',()=>{
   assert.equal(performances[0],'bond');
-  assert.equal(new Set(performances).size,20);
+  assert.equal(new Set(performances).size,24);
   assert.equal(voiceIntent('Roxi, mostrame el vínculo'),'roxi');
   assert.equal(voiceIntent('El guardián con Roxi me encanta'),null);
   assert.deepEqual([0,1,2,3].map(secretAt),['eclipse','stars','quill','eclipse']);
@@ -742,5 +741,14 @@ test('Alma side steps keep both leg chains and the wrist finite at different fra
         assert.ok(Math.abs(Math.hypot(...b.h.map((v:number,k:number)=>v-a.h[k]))-a.len)<.0001);
       }
     }
+  }
+});
+
+test('both 20-second poses carry the same local, interruptible Spanish recording',()=>{
+  for(const name of ['consulta','consulta-libre']){
+    const bytes=readFileSync('assets/districts/nocturna/'+name+'.mp4');
+    assert.ok(bytes.indexOf('moov')>0 && bytes.indexOf('moov')<bytes.indexOf('mdat'));
+    assert.equal(bytes.readUInt32BE(bytes.indexOf('stsz')+12),102);
+    assert.ok(bytes.includes(Buffer.from('mp4a')));
   }
 });

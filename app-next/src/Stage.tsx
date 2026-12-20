@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../mobile/src/business/auth';
 import { useRoxi } from '../../mobile/src/roxi/voice-context';
 import { GoogleButton } from './GoogleButton';
-import { entrance, OBSIDIANA_SEEN, type Arrival } from './market/continuity';
+import { entrance, type Arrival } from './market/continuity';
 import { Districts } from './market/Districts';
 import { driver } from './roxi/driver';
 import { GREETED_ON_KEY, localDay, shouldGreet } from './roxi/greeting';
@@ -22,6 +22,7 @@ export function Stage() {
   const [sound, setSound] = useState(true);
   const [arrival, setArrival] = useState<Arrival>('pending');
   const [reduced, setReduced] = useState<boolean | null>(null);
+  const [readerEnabled,setReaderEnabled]=useState(true);
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const greeting = useAudioPlayer(GREETING);
   // While Roxi greets, the Mirador screen holds its sound so the two never talk over each other.
@@ -41,11 +42,11 @@ export function Stage() {
     });
     const accessibility = AccessibilityInfo.addEventListener('screenReaderChanged', flag => {
       readerChanged = flag;
+      setReaderEnabled(flag);
       if (flag) setArrival('open');
     });
     const load = async () => {
-      const [seen, day, reduce, reader, quality] = await Promise.all([
-        SecureStore.getItemAsync(OBSIDIANA_SEEN).catch(() => '1'),
+      const [day, reduce, reader, quality] = await Promise.all([
         SecureStore.getItemAsync(GREETED_ON_KEY).catch(() => null),
         AccessibilityInfo.isReduceMotionEnabled().catch(() => true),
         AccessibilityInfo.isScreenReaderEnabled().catch(() => true),
@@ -55,9 +56,10 @@ export function Stage() {
       greeted.current = day;
       const flag = changed ?? reduce;
       setReduced(flag);
+      setReaderEnabled(readerChanged ?? reader);
       // A tap or accessibility change during startup takes precedence over a late read.
       setArrival(previous => previous === 'pending'
-        ? entrance(seen !== null, flag, readerChanged ?? reader, quality) : previous);
+        ? entrance(flag, readerChanged ?? reader, quality) : previous);
     };
     void load();
     const safe = setTimeout(() => {
@@ -76,12 +78,7 @@ export function Stage() {
     void SecureStore.setItemAsync(GREETED_ON_KEY, day).catch(() => undefined);
   }, [greeting, sound]);
 
-  const finish = useCallback(() => {
-    setArrival('open');
-    if (arrival === 'obsidiana') {
-      void SecureStore.setItemAsync(OBSIDIANA_SEEN, '1').catch(() => undefined);
-    }
-  }, [arrival]);
+  const finish = useCallback(() => setArrival('open'), []);
 
   const interrupt = useCallback(() => {
     maySpeak.current = false;
@@ -92,18 +89,17 @@ export function Stage() {
   useEffect(() => {
     if (!foreground || !sound) greeting.pause();
     if (!foreground) return;
-    if (arrival !== 'quick' && arrival !== 'open') return;
+    if (arrival !== 'open') return;
     const timer = setTimeout(() => {
-      if (arrival === 'quick') finish();
       if (voice.phase === 'idle') speak();
-    }, arrival === 'quick' ? 960 : 350);
+    }, 350);
     return () => clearTimeout(timer);
   }, [arrival, foreground, sound, finish, speak, greeting, voice.phase]);
 
   return (
     <View style={{flex: 1, backgroundColor: '#000', paddingTop: insets.top, paddingBottom: insets.bottom}}>
       <Shop />
-      <Districts sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
+      <Districts reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
         greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
         replay={film => { interrupt(); setArrival(film); }}
         google={auth.status === 'signed_out' ?

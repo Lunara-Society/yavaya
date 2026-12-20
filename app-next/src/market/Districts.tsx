@@ -8,7 +8,7 @@ import type { ShopItem } from '../shop/paging';
 import { Showroom } from './Showroom';
 import { Presencia, presenceAvailable } from './Presencia';
 import { Options, useQuality } from './Options';
-import { FocusSwitch, Studio } from './Studio';
+import { mayIdle } from './idle';
 import { stageMode, voiceIntent } from './performance';
 import { Atlas, usePlace } from './Atlas';
 import * as WebBrowser from 'expo-web-browser';
@@ -43,6 +43,7 @@ type Props = {
   arrival: Arrival;
   reduced: boolean;
   foreground: boolean;
+  reader: boolean;
   google: ReactNode;
   greet: () => void;
   finish: () => void;
@@ -73,8 +74,8 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
   );
 }
 
-export function Districts({ sound, setSound, arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
-  const [panel,setPanel]=useState<'atlas'|'roxi'|'options'|'presencia'|'vitrina'|null>(null);
+export function Districts({ reader, sound, setSound, arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
+  const [panel,setPanel]=useState<'atlas'|'options'|'presencia'|'vitrina'|null>(null);
   const profile=usePlace();
   const leave = useCallback(() => setPanel(null), []);
   const [direct] = useState(createDirector);
@@ -109,7 +110,8 @@ export function Districts({ sound, setSound, arrival, reduced, foreground, googl
   const [wide,setWide] = useState(false);
   const [all,setAll] = useState(true);
   const [performed,setPerformed] = useState(false);
-  const [quick,setQuick] = useState(false);
+  const [encounter,requestEncounter]=useState(0);
+  const [watching,setWatching]=useState(false);
   const screenChoice = useScreenChoice();
   // Not shown until the phone has said whether the member turned the screen off: no reach that is then taken back.
   const mounted = !opening && !hidden && screenChoice.off === false && selected !== null && !expanded;
@@ -118,18 +120,27 @@ export function Districts({ sound, setSound, arrival, reduced, foreground, googl
   const dock = grid && mounted && screenAudio && total >= 500;
   const showScreen = visible || dock;
   const immersive = visible && wide;
-  const {idle, reset, touches} = useIdle(live && !expanded && !notice && !immersive);
+  const eligible=mayIdle({home:available,opening,expanded,calling,speaking,notice:!!notice,
+    watching:immersive || (visible && watching),still,reader});
+  const {idle,reset,touches,done}=useIdle(eligible,encounter);
+  const quiet=idle!==null;
+  const screenLight=useRef(new Animated.Value(1)).current;
+  useEffect(()=>{
+    const dim=Animated.timing(screenLight,{toValue:quiet?(idle==='sleep' ? .12 : .29):1,
+      duration:still?0:quiet?630:155,useNativeDriver:true});
+    dim.start();
+    return ()=>dim.stop();
+  },[screenLight,quiet,idle,still]);
   useEffect(() => {
     if (!visible) setWide(false);
-    if (arrival === 'quick') setQuick(true);
     if (arrival !== 'obsidiana') setAwake(false);
-    if (arrival === 'guardian' || arrival === 'obsidiana') { setQuick(false); setPerformed(false); setHidden(false); }
+    if (arrival === 'guardian' || arrival === 'obsidiana') { setPerformed(false); setHidden(false); }
   },[visible,arrival]);
   const performedOnce = useCallback(() => setPerformed(true),[]);
   const dismiss = useCallback(() => {setWide(false); setHidden(true);},[]);
   // "Apagar pantalla": off until the member turns it on again, remembered on the phone. Back only puts it away (dismiss).
   const turnOff = useCallback(() => {dismiss(); screenChoice.turnOff();},[dismiss,screenChoice.turnOff]);
-  const turnOn = useCallback(() => {setPerformed(false); setQuick(false); setHidden(false); screenChoice.turnOn();},[screenChoice.turnOn]);
+  const turnOn = useCallback(() => {setPerformed(false); setHidden(false); screenChoice.turnOn();},[screenChoice.turnOn]);
   const [origin, setOrigin] = useState<number | null>(1 / 6);
   const [pick, setPick] = useState(0);
   const restore = useCallback((id: number) => {
@@ -142,7 +153,14 @@ export function Districts({ sound, setSound, arrival, reduced, foreground, googl
   const toggleSound = () => { if (sound && !opening) interrupt(); setSound(!sound); };
   const present=(target:'atlas'|'roxi'|'options'|'presencia'|'vitrina')=>{
     if(target==='presencia'&&!canEnter)target='roxi';
-    interrupt();reset();remember.interact();setNotice(null);setWide(false);setPanel(target);
+    interrupt();reset();remember.interact();setNotice(null);setWide(false);
+    if(target==='roxi'){
+      setPanel(null);
+      setWatching(false);
+      if(!still&&!reader)requestEncounter(value=>value+1);
+      return;
+    }
+    setPanel(target);
   };
   // Only a new, complete request in a voice session can change the scene.
   const heard=useRef<number|null>(null);
@@ -160,21 +178,33 @@ export function Districts({ sound, setSound, arrival, reduced, foreground, googl
       setWide(true);
     }else present(target);
   },[last,calling,available,opening,selected,hidden,screenChoice.off,voice.end]);
+  // A final Android Back can leave the Activity cached. Replay only on
+  // returning from that explicit exit, never on a lock, call or app switch.
+  const exiting=useRef(false);
+  const departed=useRef(false);
+  useEffect(()=>{
+    if(!foreground){departed.current=exiting.current;return;}
+    if(!departed.current)return;
+    departed.current=false;
+    exiting.current=false;
+    if(!reader && !still && !opening && available && !calling && !expanded)replay('obsidiana');
+  },[foreground,reader,still,opening,available,calling,expanded,replay]);
   const back = useCallback(() => {
     if (screen || cinema || panel==='presencia' || panel==='vitrina') return false;
     if (panel) {leave();return true;}
     if (grid) {setGrid(false);return true;}
     reset();
     remember.interact();
+    if (quiet) return true;
     if (immersive) setWide(false);
     else if (calling) voice.end();
     else if (opening) interrupt();
     else if (expanded) cancel();
     else if (visible && settled !== null) dismiss();
     else if (selected !== null) dispatch({type: 'lower'});
-    else return false;
+    else {exiting.current=true;return false;}
     return true;
-  }, [panel, leave, screen, cinema, grid, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact, immersive, visible, settled, dismiss]);
+  }, [panel, quiet, leave, screen, cinema, grid, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact, immersive, visible, settled, dismiss]);
 
   useEffect(() => {
     if (cinema || screen) return;
@@ -269,7 +299,7 @@ export function Districts({ sound, setSound, arrival, reduced, foreground, googl
 
   return (
     <View style={styles.scene} {...touches} onLayout={e => setTotal(e.nativeEvent.layout.height)}
-      onTouchStart={() => { remember.interact(); touches.onTouchStart(); }}>
+      onTouchStart={() => { exiting.current=false; remember.interact(); touches.onTouchStart(); }}>
       <View style={[styles.scene,!!panel && {opacity:0}]} pointerEvents={mode.hidden || immersive ? 'none' : 'auto'}
         accessibilityElementsHidden={mode.hidden || immersive}
         importantForAccessibility={mode.hidden || immersive ? 'no-hide-descendants' : 'auto'}>
@@ -284,8 +314,8 @@ export function Districts({ sound, setSound, arrival, reduced, foreground, googl
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        {panel==='roxi'||panel==='presencia'||panel==='vitrina' ? <View style={{flex:1}}/> : <Presenter key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} origin={origin} pick={pick} active={available && !opening && !immersive}
-          selected={opening ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
+        {panel==='presencia'||panel==='vitrina' ? <View style={{flex:1}}/> : <Presenter key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
+          selected={opening || quiet ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
           onObject={() => { if (selected !== null) choose(selected); }}
@@ -326,7 +356,7 @@ export function Districts({ sound, setSound, arrival, reduced, foreground, googl
                 </Pressable>;
               })}
             </View>)}
-            <DistrictRail selected={selected} live={live || (obsidiana && awake && available && quality.ambient)} choose={choose} open={open} activity={reset} />
+            <DistrictRail selected={selected} live={(live && !quiet) || (obsidiana && awake && available && quality.ambient)} choose={choose} open={open} activity={reset} />
           </Animated.View>}
         </View>
         <View style={styles.actions}>
@@ -354,23 +384,18 @@ export function Districts({ sound, setSound, arrival, reduced, foreground, googl
           </>}
         </View>
       </View>
-      {mounted && selected !== null && stage.height>0 && total>0 && <View
-        style={[StyleSheet.absoluteFill,{opacity:showScreen?1:0,zIndex:dock?14:6}]}
+      {mounted && selected !== null && stage.height>0 && total>0 && <Animated.View
+        style={[StyleSheet.absoluteFill,{opacity:showScreen?screenLight:0,zIndex:dock?14:6}]}
         importantForAccessibility={showScreen?'auto':'no-hide-descendants'} accessibilityElementsHidden={!showScreen}
         pointerEvents={showScreen?'box-none':'none'}>
         <Mirador key={selected + '-' + all + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
         place={profile.place?.code} dock={dock} undock={()=>setGrid(false)}
         id={selected} general={all} ready={settled === selected || wide} full={wide} expand={setWide}
-        active={foreground && showScreen} reduced={still} sound={sound} quiet={toggleSound} interrupt={interrupt}
+        active={foreground && showScreen && !quiet} onWatch={setWatching} reduced={still} sound={sound} quiet={toggleSound} interrupt={interrupt}
         reserveAudio={reserveScreenAudio} muted={screenMuted} setMuted={setScreenMuted} speaking={speaking}
-        quick={quick || performed} performed={performedOnce} dismiss={turnOff} />
-      </View>}
-      {!opening && !mode.hidden && !expanded && !calling && !immersive && (
-        <View style={{position:'absolute',right:10,top:Math.max(50,stage.y),zIndex:8}}>
-          <FocusSwitch press={()=>present('roxi')}/>
-        </View>
-      )}
-      {panel==='presencia'&&canEnter&&<Presencia key={profile.account} active={foreground&&!screen&&!calling&&!cinema}
+        quick={performed} performed={performedOnce} dismiss={turnOff} />
+      </Animated.View>}
+      {panel==='presencia'&&canEnter&&<Presencia encounter={()=>present('roxi')} key={profile.account} active={foreground&&!screen&&!calling&&!cinema}
         sound={sound} mute={setSound} lite={!quality.ambient} selected={selected}
         profile={profile} exit={leave} choose={id=>{
           remember.interact();restore(id);
@@ -380,7 +405,6 @@ export function Districts({ sound, setSound, arrival, reduced, foreground, googl
         toggleSound={toggleSound} fromHand={false} motion={!still&&quality.ambient}
         enter={(item,query)=>visit(selected??marketId,item,query)}
         exit={()=>{leave();setGrid(true);}} redirect={id=>{remember.interact();restore(id);}}/>}
-      {panel==='roxi' && <Studio selected={selected} active={mode.focus} sound={sound} toggle={toggleSound} reduced={still} exit={leave}/>}
       {panel==='atlas' && <Atlas key={profile.account} profile={profile} motion={foreground&&quality.ambient} exit={leave}/>}
       {panel==='options'&&<Options quality={quality} reduced={reduced} exit={leave}/>}
       {cinema && selected !== null && <View style={[StyleSheet.absoluteFill,styles.cinema]} accessibilityViewIsModal>

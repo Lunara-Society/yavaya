@@ -1,13 +1,11 @@
 /** Voice only changes the performance. It never replaces the stage or its selected district. */
 export type Entrance = 'guardian' | 'obsidiana';
-export type Arrival = 'pending' | Entrance | 'quick' | 'open';
+export type Arrival = 'pending' | Entrance | 'open';
 export type Mode = 'starting' | 'live' | 'idle' | 'unsupported';
 
-// Independent from the Guardian and Alma markers so an existing install sees the new film once.
-export const OBSIDIANA_SEEN = 'nexus.obsidiana.1';
-export function entrance(seen: boolean, reduced: boolean, reader: boolean, quality: string | null): Arrival {
-  if (reduced || reader || quality === 'direct') return 'open';
-  return seen ? 'quick' : 'obsidiana';
+// A launch belongs to this mounted stage, never to a persistent installation flag.
+export function entrance(reduced:boolean, reader:boolean, quality:string|null):Arrival {
+  return reduced || reader || quality==='direct' ? 'open' : 'obsidiana';
 }
 
 export function scene(phase: Mode, selected: number | null) {

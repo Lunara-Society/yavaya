@@ -1,15 +1,15 @@
 import { requireOptionalNativeModule } from 'expo';
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import A, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useAuth } from '../../../mobile/src/business/auth';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { aperture, glassBox, type StageBox } from './glass';
 import { ContactLight, edge, Hand, useOpening } from './GlassEntrance';
 import { useReel } from './useReel';
-import { Film } from './Film';
+import { Film, FilmCover } from './Film';
 import { colors } from './Light';
 
+const caustic = require('../../assets/districts/nocturna/pool.png');
 const star = require('../../assets/districts/nexus/star.png');
 const rim = require('../../assets/districts/nexus/mirador-rim.png');
 const nativeLight = requireOptionalNativeModule<{sample:()=>Promise<number[]|null>}>('MiradorLight');
@@ -18,6 +18,7 @@ type Props = {
   stage:StageBox; total:number; id:number; general:boolean; full:boolean; expand:(wide:boolean)=>void;
   ready:boolean; quick:boolean; performed:()=>void; active:boolean; reduced:boolean;
   sound:boolean; quiet:()=>void; interrupt:()=>void; dismiss:()=>void;
+  onWatch:(watching:boolean)=>void;
   reserveAudio:(reserved:boolean)=>void;
   muted:boolean; setMuted:(value:boolean)=>void; speaking:boolean;
 };
@@ -75,7 +76,31 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
   const dock=props.dock;
   const product = clip.action?.kind === 'order' || clip.action?.kind === 'want';
   const box = useMemo(()=>glassBox(stage,clip.aspect,product),[stage,clip.aspect,product]);
-  const [running,setRunning] = useState(false);
+  const [playingClip,setPlayingClip]=useState<string|number|null>(null);
+  const setRunning=useCallback((playing:boolean)=>setPlayingClip(playing ? clip.src : null),[clip.src]);
+  const running=playingClip===clip.src;
+  // Background autoplay is not a touch. A deliberate play, swipe or tap
+  // protects the current clip from the inactivity timer until it stops.
+  const [engaged,engage] = useState(false);
+  const [pendingClip,stepManually] = useState<string|number|null>(null);
+  const manualStep=pendingClip!==null;
+  const manual=useCallback(()=>stepManually(clip.src),[clip.src]);
+  const {onWatch}=props;
+  useEffect(()=>{
+    onWatch(active && (manualStep || (engaged && running)));
+    return ()=>onWatch(false);
+  },[manualStep,engaged,active,running,onWatch]);
+  useEffect(()=>{
+    if(!active){engage(false);stepManually(null);return;}
+    if(!running)engage(false);
+    else if(manualStep && pendingClip!==clip.src){engage(true);stepManually(null);}
+  },[active,running,manualStep,pendingClip,clip.src]);
+  // Release stalled manual swipes, including a failed network fallback.
+  useEffect(()=>{
+    if(!manualStep)return;
+    const timer=setTimeout(()=>stepManually(null),9000);
+    return ()=>clearTimeout(timer);
+  },[manualStep]);
   const live = phase === 'landed';
   const {cast,pool} = useSpill(running && active && !dock && !full && live && !reduced,id);
   const zoom = useSharedValue(0);
@@ -138,6 +163,8 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
     <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,ambient]}>
       {live && <A.Image source={rim} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.body.left,
         top:stage.y+box.body.top,width:box.body.plate,height:box.body.height,opacity:.52},cast]} />}
+      <A.Image source={caustic} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',
+        left:box.left-box.width*.39,top:floor-46,width:box.width*1.86,height:94,opacity:.69},pool]}/>
       <A.Image source={star} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.left-box.width*.32,
         top:floor-23,width:box.width*1.64,height:56,opacity:.75},pool]} />
       <A.Image source={star} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.left,
@@ -146,14 +173,14 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
         top:box.top-38,width:box.width,height:box.height+76,opacity:.17},cast]} />
     </A.View>
     <A.View pointerEvents={full ? 'auto':'none'} style={[StyleSheet.absoluteFill,{backgroundColor:'#000'},darkness]} />
-    <A.View style={[styles.sheet,pane]}>
-      {!ready && <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,styles.center,lens]}>
-        {clip.poster && <Image source={{uri:SERVER_URL+clip.poster}} resizeMode="contain" style={StyleSheet.absoluteFill} />}
-        {live && <ActivityIndicator color="#EBCD97" />}
+    <A.View onTouchStart={()=>engage(true)} style={[styles.sheet,pane]}>
+      {!ready && <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,styles.center,{bottom:live && !full && !dock ? 76 : 0},lens]}>
+        <FilmCover poster={clip.poster} district={id}/>
       </A.View>}
-      {ready && <Film key={String(clip.src)+'-'+reel.cycle} {...props} clip={clip} count={reel.count} index={reel.index}
-        step={reel.step} failed={reel.failed} offline={reel.offline} retry={reel.retry} playing={setRunning} />}
+      {ready && <Film key={String(clip.src)+'-'+reel.cycle} {...props} district={id} clip={clip} count={reel.count} index={reel.index}
+        manual={manual} step={reel.step} failed={reel.failed} offline={reel.offline} retry={reel.retry} playing={setRunning} />}
       <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,styles.bevel,{bottom:live && !full && !dock ? 76 : 0},edgeLight]}>
+        <View style={styles.inside}/>
         <View style={styles.highlight} /><View style={styles.foot} />
       </A.View>
     </A.View>
@@ -166,6 +193,8 @@ const styles = StyleSheet.create({
   sheet:{position:'absolute',overflow:'hidden',backgroundColor:'transparent'},
   bevel:{borderWidth:1,borderRadius:7,borderTopColor:'#F5D192',borderRightColor:'#A7CADA',borderLeftColor:'#8ACEFF',
     borderBottomColor:'#DDC392',overflow:'hidden'},
+  inside:{position:'absolute',top:2,left:2,right:2,bottom:2,borderWidth:StyleSheet.hairlineWidth,
+    borderRadius:5,borderColor:'rgba(210,228,242,.32)',borderBottomColor:'rgba(231,182,112,.13)'},
   highlight:{position:'absolute',top:0,left:'5%',width:'31%',height:1,backgroundColor:'#F8FBFF'},
   foot:{position:'absolute',bottom:0,right:'9%',width:'21%',height:1,backgroundColor:'#FFF0C8'},
 });

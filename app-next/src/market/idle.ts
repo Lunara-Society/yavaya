@@ -1,50 +1,66 @@
-export type IdleCue = 'jewel' | 'clock' | 'attention' | 'spark';
-const laterCues = ['clock', 'attention', 'spark'] as const;
+import type { Cue } from './performance';
 
-/** The first cue remains one-shot. Later cues are optional and finite.
- * Chain timers so a busy JS queue never dispatches a burst of missed events. */
-export const idleDelay = 30_000;
-export function quietPeriod(notify: (ready: boolean) => void, later?: (cue: IdleCue) => void) {
-  let generation = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+export type IdleState = Cue | 'check' | 'quiet' | 'sleep' | null;
+export function performanceFor(state: IdleState): Cue | null {
+  return state === 'quiet' || state === 'sleep' || state === 'check' ? null : state;
+}
+
+// A finite programme. Each row starts only after a real 30-second absence.
+// Rotate on the next absence, never on incidental taps, blurs or screen changes.
+export const programmes = [
+  ['butterfly','bond','seat','orbit','rain'],
+  ['stars','world','touch','breeze','smile'],
+  ['quill','clock','guardian','eclipse','thanks'],
+  ['heart','listen','jewel','reach','welcome'],
+  ['rain','spark','explain','attention','rest'],
+] as const satisfies readonly (readonly Cue[])[];
+
+export type Eligibility = {
+  home:boolean; opening:boolean; expanded:boolean; calling:boolean; speaking:boolean;
+  notice:boolean; watching:boolean; still:boolean; reader:boolean;
+};
+export function mayIdle(s:Eligibility) {
+  return s.home && !s.opening && !s.expanded && !s.calling && !s.speaking &&
+    !s.notice && !s.watching && !s.still && !s.reader;
+}
+
+// Use a single cancellable clock. No simultaneous callbacks or catch-up burst
+// after Android suspends the JS thread. Film completion never starts a new clock.
+export function quietPeriod(notify:(value:IdleState)=>void) {
+  let generation=0;
+  let turn=0;
+  let timer:ReturnType<typeof setTimeout>|undefined;
   function stop() {
-    generation++;
+    ++generation;
     clearTimeout(timer);
-    timer = undefined;
+    timer=undefined;
   }
-  function reset(eligible: boolean) {
+  function reset(eligible:boolean) {
     stop();
-    notify(false);
-    if (!eligible) return;
-    const token = generation;
-    function schedule(index: number) {
-      timer = setTimeout(() => {
-        if (generation !== token) return;
-        if (!index) notify(true);
-        else later?.(laterCues[index - 1]!);
-        if (later && generation === token && index < laterCues.length) schedule(index + 1);
-      }, idleDelay);
+    const token=generation;
+    notify(null);
+    if(!eligible || token!==generation)return;
+    const series=programmes[turn];
+    const timeline:readonly (readonly [number,IdleState])[]=[
+      [20000,'check'],[23600,'quiet'],
+      ...series.map((cue,index)=>[30000*(index+1),cue] as const),
+      [180000,'sleep'],
+    ];
+    const start=Date.now();
+    function schedule(index:number) {
+      const [due,state]=timeline[index];
+      const elapsed=Math.max(0,Date.now()-start);
+      const previous=index ? timeline[index-1][0] : 0;
+      // Accommodate modest timer drift. Preserve spacing after a long stall.
+      const delay=Math.max(due-previous-150,due-Math.max(previous,elapsed));
+      timer=setTimeout(()=>{
+        if(generation!==token)return;
+        if(index===2)turn=(turn+1)%programmes.length;
+        notify(state);
+        if(generation===token && index+1<timeline.length)schedule(index+1);
+      },delay);
     }
     schedule(0);
   }
-  return { reset, stop };
-}
-
-/** A raised palm can go straight into the glance at its next natural cut.
- * Lift an empty hand first. Finish the same lowering motion afterwards. */
-export function nextIdleStep(waiting: boolean, next: string, previous: string, justGlanced = false) {
-  if (!waiting) return 'normal';
-  if (next === 'ready') return 'lift';
-  // Keep the event queued for the next neutral seam.
-  if (next === 'hold' && justGlanced) return 'normal';
-  if (next === 'hold' || (next === 'lower' && previous === 'receive')) return 'glance';
-  return 'normal';
-}
-
-
-/** A nod starts and ends with both arms down. Respect an occupied hand. */
-export function attentionAtSeam(next: string) {
-  if (next === 'ready') return 'ack';
-  if (next === 'hold') return 'hold';
-  return null;
+  return {reset,stop};
 }

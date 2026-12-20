@@ -4,13 +4,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 import { framing, scaleOf, signature } from './continuity';
 import { blocking, type StageBox } from './glass';
-import { Floor } from './Floor';
+import { Floor, Room } from './Floor';
 import { Feather } from './Feather';
 import { featherVisible } from './reach';
 import { colors } from './Light';
-import { Contact, Jewel, useIgnition } from './Contact';
-import { PalmDial, Pulse, TapResponse } from './PalmEffects';
-import { attentionAtSeam, nextIdleStep, type IdleCue } from './idle';
+import { Contact, useIgnition } from './Contact';
+import { TapResponse } from './PalmEffects';
+import { performanceFor, type IdleState } from './idle';
+import type { Cue } from './performance';
+import { CheckIn, Moment } from './Studio';
 import type { ReactNode } from 'react';
 import { S } from '../strings';
 import {
@@ -30,7 +32,10 @@ type Props = {
   selected: Selection;
   origin: number | null;
   pick: number;
-  idle: IdleCue | null;
+  idle: IdleState;
+  district: Selection;
+  idleSound: boolean;
+  done: (cue:Cue|'check')=>void;
   active: boolean;
   sound: boolean;
   reduced: boolean;
@@ -49,7 +54,7 @@ type Props = {
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ ambient, selected, origin, pick, idle, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
+export function Presenter({ ambient, selected, origin, pick, idle, district, idleSound, done, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
   const player = useVideoPlayer(reduced ? null : STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -73,7 +78,11 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
   const yOffset = useRef(new Animated.Value(0)).current;
   const xOffset = useRef(new Animated.Value(0)).current;
   const still = reduced || failed;
-  const moving = active && !still;
+  const moment = performanceFor(idle);
+  const sleep = idle === 'sleep';
+  const checking = idle === 'check';
+  const action = checking ? 'check' : moment;
+  const moving = active && !still && !moment && !sleep;
   const presentingIntro = !!intro;
   const welcoming = !!portrait || presentingIntro;
   // Keep the existing presenter primed behind the film. Its stance differs from the final
@@ -91,16 +100,7 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
   const source = useRef({origin, pick});
   useEffect(() => { source.current = {origin, pick}; }, [origin, pick]);
   useIgnition(flight, moving && sound && !expanded && flight?.id === selected);
-  const waiting = useRef<IdleCue | null>(null);
-  const glancing = useRef(false);
-  const [showing, setShowing] = useState(false);
-  const jewel = useRef(new Animated.Value(0)).current;
-  const surprise = idle !== null && moving && showing;
   const [contact, setContact] = useState<{x: number; y: number; id: number} | null>(null);
-  useEffect(() => {
-    waiting.current = moving ? idle : null;
-    if (!waiting.current) { glancing.current = false; setShowing(false); }
-  }, [idle, moving]);
   useEffect(() => {
     if (!welcoming) return;
     started.current = false;
@@ -124,11 +124,11 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
   const answer = useRef(response);
   const pendingNod = useRef(false);
   useEffect(() => {
-    engaged.current = talking;
+    engaged.current = talking || checking;
     if (!talking) pendingNod.current = false;
     else if (answer.current !== response) pendingNod.current = true;
     answer.current = response;
-  }, [talking, response]);
+  }, [talking, response, checking]);
   const launch = useCallback((id: number, frame: number) => {
     const ms = arrivalMs(take.current, frame);
     const end = Math.min(take.current.end - 1, frame + Math.round(ms * fps / 1000));
@@ -139,23 +139,8 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
   const playSection = useCallback((name: Pose) => {
     name = attention(name, engaged.current, pendingNod.current);
     if (name === 'ack') pendingNod.current = false;
-    // Never interrupt an eyelid, shoulder or wrist mid-motion for the idle event.
-    const look = !engaged.current && waiting.current === 'attention' ? attentionAtSeam(name) : null;
-    if (look) {
-      name = look;
-      waiting.current = null;
-    }
-    const step = nextIdleStep(!!waiting.current && !engaged.current, name, pose.current, take.current === takes.hold[1]);
-    if (step === 'lift') name = 'receive';
-    if (glancing.current) { glancing.current = false; setShowing(false); }
-    if (step === 'glance') {
-      waiting.current = null;
-      glancing.current = true;
-      name = 'hold';
-    }
-    let section: Take = step === 'glance' ? takes.hold[1] :
-      look === 'hold' ? (take.current === takes.hold[2] ? takes.hold[0] : takes.hold[2]) : direct(name, target.current);
-    if (step === 'normal' && name === 'hold' && section === take.current) section = direct(name, target.current);
+    let section = direct(name, target.current);
+    if (name === 'hold' && section === take.current) section = direct(name, target.current);
     const start = name === 'catchUp' ? catchFrame(lastFrame.current) : section.start;
     take.current = section;
     pose.current = name;
@@ -191,13 +176,6 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
     }
     seeking.current = false;
     lastFrame.current = frame;
-    if (glancing.current) {
-      // Lock to the actual decoded time, including slow frames and seek retries.
-      const progress = (frame - section.start - 8) / 177;
-      jewel.setValue(Math.max(0, Math.min(1, progress)));
-      if (progress >= 1) { glancing.current = false; setShowing(false); }
-      else if (!showing) setShowing(true);
-    }
     if (pending.current) {
       pending.current = false;
       if (target.current !== null) launch(target.current, frame);
@@ -217,7 +195,7 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
   });
 
   useEffect(() => {
-    player.muted = !moving || !sound;
+    player.muted = !moving || !sound || checking;
     if (player.status === 'error') setFailed(true);
     if (!moving) {
       player.pause();
@@ -232,7 +210,7 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
     }
     if (started.current) player.play();
     else begin();
-  }, [player, begin, moving, sound, still, xOffset, yOffset]);
+  }, [player, begin, moving, sound, still, xOffset, yOffset, checking]);
 
   // Android can grant audio focus to the call and pause a muted texture. A stalled
   // seek gets one retry. On persistent decoder failure, use the matching still.
@@ -304,14 +282,9 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
   const to = (a: number,b: number) => expand.interpolate({inputRange:[0,1],outputRange:[a,b]});
   const zoomFactor = size ? Math.min(bounds.width * .75, bounds.height * .74, 309) / size : 1;
   const rot = signature(selected ?? 0).turn;
-  const fade = still || surprise ? 1 : reveal;
-  const material = surprise ? jewel.interpolate({
-    inputRange: [0, .074, .91, 1], outputRange: [1,0,0,1], extrapolate:'clamp',
-  }) : 1;
-  const glow = surprise ? jewel.interpolate({
-    inputRange:[0,.21,.46,.72,1],outputRange:[.5,.68,1,.82,.5],
-  }) : still ? .64 : reveal.interpolate({inputRange:[0,.34,.67,1],outputRange:[0,.52,1,.64]});
-  const tint = surprise ? '#F8BC61' : colors[visible ?? 0];
+  const fade = still ? 1 : reveal;
+  const glow = still ? .64 : reveal.interpolate({inputRange:[0,.34,.67,1],outputRange:[0,.52,1,.64]});
+  const tint = colors[visible ?? 0];
 
   return (
     <View style={styles.container} onLayout={e => {
@@ -328,9 +301,11 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
           onFirstFrameRender={() => setFirstFrame(true)} style={StyleSheet.absoluteFill} />}
         {(!firstFrame || still) && <Image source={still && selected !== null ? HELD : READY}
           resizeMode="contain" fadeDuration={0} style={styles.fill} />}
+        {action && active && plate>0 && <Moment key={action} cue={action} width={plate}
+          selected={district} sound={idleSound} done={done} />}
         <Floor width={plate} id={visible} beat={pick} active={active && !welcoming && !expanded}
-          live={moving && ambient} amber={surprise} />
-        {(visible !== null || surprise) && <Animated.View style={[StyleSheet.absoluteFill,{opacity:glow}]}>
+          live={active && !sleep && ambient} amber={idle!==null} />
+        {(visible !== null) && <Animated.View style={[StyleSheet.absoluteFill,{opacity:glow}]}>
           <Animated.Image source={RIM} fadeDuration={0} resizeMode="stretch"
             style={{position:'absolute',width:plate,height,tintColor:tint}} />
           <Image source={require('../../assets/districts/nexus/star.png')} fadeDuration={0}
@@ -339,7 +314,7 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
         </Animated.View>}
       </Animated.View>
       {visible !== null && plate > 0 && ambient && !alongside && featherVisible({ moving, firstFrame, ready, expanded,
-        talking, welcoming, surprise }) && (
+        talking, welcoming, surprise:idle!==null }) && (
           <View pointerEvents="box-none" style={{position:'absolute',left,top,width:plate,height}}>
             <Feather key={visible + '-' + plate} plate={plate} size={size} sound={sound} id={visible} />
           </View>
@@ -352,19 +327,19 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
           {portrait}
         </View>
       )}
-      {(visible !== null || surprise) && plate > 0 ? (
+      {(visible !== null) && plate > 0 ? (
         <Animated.View style={{
           position: 'absolute', left: left + plate * palm.x - size / 2, top: top + height * palm.y - size / 2,
           width: size, height: size, opacity: fade, transform: [
             { translateX: Animated.add(Animated.multiply(xOffset,to(1,0)),to(0,plate*(.5-palm.x))) },
             { translateY: Animated.add(Animated.multiply(yOffset,to(1,0)),to(0,height*(.5-palm.y))) },
 
-            { rotate: still || surprise ? '0deg' : reveal.interpolate({inputRange:[0,.76,1],outputRange:[rot+'deg',(-rot*.12)+'deg','0deg']}) },
-            { scale: Animated.multiply(to(1,zoomFactor), still || surprise ? 1 :
+            { rotate: still ? '0deg' : reveal.interpolate({inputRange:[0,.76,1],outputRange:[rot+'deg',(-rot*.12)+'deg','0deg']}) },
+            { scale: Animated.multiply(to(1,zoomFactor), still ? 1 :
               reveal.interpolate({inputRange: [0, .8, 1], outputRange: [.32, 1.035, 1]})) },
           ],
         }}>
-          <PalmLight id={visible ?? 0} size={size} gold={surprise} />
+          <PalmLight id={visible ?? 0} size={size} gold={false} />
           {visible !== null && <Pressable accessibilityRole="button"
             accessibilityLabel={expanded ? S.backToDistricts : S.showDistrict(S.districtNames[visible])}
             onPress={({nativeEvent}) => {
@@ -376,15 +351,10 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
               }
               onObject();
             }} hitSlop={10}>
-            <Animated.View style={{opacity: material}}>
-              <Miniature palm key={visible} size={size} id={visible} live={moving && ambient && !surprise} interactive={expanded} />
-            </Animated.View>
+              <Miniature palm key={visible} size={size} id={visible} live={moving && ambient} interactive={expanded} />
           </Pressable>}
           {flight && visible === flight.id &&
             <Contact key={flight.seq} size={size} flight={flight} active={moving && !expanded} />}
-          {surprise && idle === 'jewel' && <Jewel size={size} time={jewel} />}
-          {surprise && idle === 'clock' && <PalmDial size={size} time={jewel} />}
-          {surprise && idle === 'spark' && <Pulse size={size} time={jewel} tint="#FFE3A5" />}
         </Animated.View>
       ) : null}
       {contact && contact.id === selected && moving && expanded &&
@@ -393,6 +363,9 @@ export function Presenter({ ambient, selected, origin, pick, idle, active, sound
           <TapResponse size={size} tint={tint} tactile={sound} />
         </View>}
       </Animated.View>
+      {!welcoming && !expanded && !reduced &&
+        <Room id={idle ? null : district} live={active && !sleep && ambient} sleep={sleep}/>}
+      {checking && <CheckIn/>}
       {intro}
       {moving && traveling && flight && flight.id === selected && plate > 0 &&
         <Light key={flight.seq} bounds={bounds} plate={alongside ? side.plate : plate} offset={alongside ? offset : 0} flight={flight} />}
