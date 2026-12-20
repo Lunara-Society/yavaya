@@ -6,7 +6,7 @@ import {apiRequest,sessionToken} from '../../../mobile/src/business/api';
 import {SERVER_URL} from '../../../mobile/src/core/env';
 import type {ShopItem} from '../shop/paging';
 import {appendPage,feedUrl,photoFor,toggleCompare} from './showroomLogic';
-import {fresh,filterListings,interpret,readWatch,summary,watchKey,type Watch} from './alma';
+import {previousPrice,savedSearch,fresh,filterListings,interpret,readWatch,summary,watchKey,type Watch} from './alma';
 import {Compare} from './Showroom';
 
 const speech=requireOptionalNativeModule<{dictate:()=>Promise<string>}>('Presencia');
@@ -56,11 +56,11 @@ export function useAlma(account:string,enabled:boolean){
     }).catch(()=>{});
     return ()=>{live=false;};
   },[watch,enabled]);
-  async function save(query:string|null,home=false){
+  async function save(query:string|null,home=false,items:ShopItem[]=[]){
     if(!key||lock.current)return;
     busy(true);lock.current=true;
     try{
-      const record:Watch|null=query?{query,since:watch?.query===query?watch.since:Date.now(),...(home?{home:true as const}:{})}:null;
+      const record:Watch|null=query?savedSearch(query,watch?.query===query?watch.since:Date.now(),home,items):null;
       if(record)await SecureStore.setItemAsync(key,JSON.stringify(record));
       else await SecureStore.deleteItemAsync(key);
       set(record);say(record?'Guardada en este teléfono.':'Búsqueda borrada del teléfono.');
@@ -131,6 +131,7 @@ export function AlmaSearch({memory,active,exit,open,focus,comparison}:Props){
   const selected=pair.some(x=>x.id===item?.id);
   const intent=interpret(query);
   const remembered=memory.watch?.query===query;
+  const before=remembered&&item?previousPrice(memory.watch,item):null;
   const small=height<630||fontScale>1.25;
   const action=(title:string,fn:()=>void,primary=false,blocked=false)=>
     <Pressable accessibilityRole="button" onPress={fn} disabled={blocked} style={[s.action,primary&&s.gold,blocked&&{opacity:.48}]}>
@@ -170,6 +171,7 @@ export function AlmaSearch({memory,active,exit,open,focus,comparison}:Props){
           {item.featured===true&&<Text style={s.meta}>DESTACADO</Text>}
           <Text style={s.name} numberOfLines={3}>{item.title}</Text>
           <Text style={s.price}>{item.detail}</Text>
+          {before&&<Text style={s.meta}>Bajó de {before} desde tu aviso</Text>}
           {!!item.place&&<Text style={s.note}>{item.place}</Text>}
         </Pressable>
         <View style={s.line}>{action('‹',()=>at(index-1),false,index===0)}
@@ -186,8 +188,8 @@ export function AlmaSearch({memory,active,exit,open,focus,comparison}:Props){
         {memory.canSave?<>
           {remembered?<>
             <Text style={s.text}>Guardada en este teléfono</Text>
-            <Text style={s.note}>Si activás el aviso de inicio, tu búsqueda y los resultados nuevos aparecerán al volver a la sala. Podés quitarlo cuando quieras.</Text>
-            {action(memory.watch?.home?'Quitar aviso de inicio':'Mostrar al volver al inicio',()=>void memory.save(query,!memory.watch?.home),false,memory.saving)}
+            <Text style={s.note}>Con el aviso de inicio guardo hasta 10 precios en este teléfono para mostrarte si bajan. Al quitar el aviso se borran los precios.</Text>
+            {action(memory.watch?.home?'Quitar aviso de inicio':'Mostrar al volver al inicio',()=>void memory.save(query,!memory.watch?.home,data.items),false,memory.saving||(!memory.watch?.home&&(loading||!!retry)))}
             {action('Borrar búsqueda',()=>void memory.save(null),false,memory.saving)}
           </>:<>
             <Text style={s.note}>Si la guardás, Roxi buscará novedades al abrir Alma en este teléfono.{memory.watch?' Reemplaza tu búsqueda anterior.':''}</Text>

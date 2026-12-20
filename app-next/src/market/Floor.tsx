@@ -70,7 +70,8 @@ export const Floor=memo(function Floor({width,id,beat,active,live,amber=false,cu
     const press=(v:Animated.Value,delay:number)=>Animated.sequence([Animated.delay(delay),
       Animated.timing(v,{toValue:0,duration:0,isInteraction:false,useNativeDriver:true}),
       Animated.timing(v,{toValue:1,duration:1180,easing:Easing.out(Easing.quad),isInteraction:false,useNativeDriver:true})]);
-    const seated=cue==='bota'||cue==='seat';
+    if(cue==='hombro')return; // Four contacts already follow the two feet in this take.
+    const seated=cue==='bota'||cue==='seat'||cue==='noche'||cue==='fuga';
     const sequence=Animated.parallel([press(sole,seated?1830:580),press(heel,seated?6480:1030)]);
     sequence.start();return ()=>{sequence.stop();sole.setValue(1);heel.setValue(1);};
   },[sole,heel,cue,active,live,beat]);

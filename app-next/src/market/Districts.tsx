@@ -32,9 +32,11 @@ import { Guardian } from './Guardian';
 import { Obsidiana } from './Obsidiana';
 import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { ROXI_WHATSAPP } from '../roxi/whatsapp';
+import {protectedPlayback,type Viewing} from './audience';
 import { useIdle, type Scene } from './useIdle';
 import { useReturn } from './useReturn';
 import { stageSound } from './playback';
+import {ObsidianGlass,type Pane} from './ObsidianGlass';
 import { Mirador } from './Mirador';
 import { useScreenChoice } from './useScreenChoice';
 import type { StageBox } from './glass';
@@ -78,7 +80,8 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
 }
 
 const scenes:[Scene,string][]=[
-  ['check','Tocá dos veces'],['hurto','El Guardián travieso'],['vaho','Cristal empañado'],['bota','Las botas'],
+  ['check','Tocá dos veces'],['hombro','En mi hombro'],['temporal','Corazón en la lluvia'],['fuga','La moto se escapa'],
+  ['foto','La foto'],['noche','Medianoche'],['luz','A oscuras'],['hurto','El Guardián travieso'],['vaho','Cristal empañado'],['bota','Las botas'],
   ['bond','El vínculo'],['butterfly','Mariposa'],['seat','Un descanso'],['heart','Corazón de luz'],
   ['rain','Bajo la lluvia'],['orbit','Órbita'],['world','En su mano'],['quill','La pluma'],
   ['eclipse','Eclipse'],['stars','Estrellas'],['thanks','Latido'],['clock','La hora'],
@@ -126,7 +129,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   useEffect(()=>{if(!grid||still||reader)showScenes(false);},[grid,still,reader]);
   const [sceneChoice,chooseScene]=useState<Scene>('bond');
   const [encounter,requestEncounter]=useState(0);
-  const [watching,setWatching]=useState(false);
+  const [watching,setWatching]=useState<Viewing>('off');
   const screenChoice = useScreenChoice();
   // Not shown until the phone has said whether the member turned the screen off: no reach that is then taken back.
   const mounted = !opening && !hidden && screenChoice.off === false && selected !== null && !expanded;
@@ -136,8 +139,9 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const showScreen = visible || dock;
   const immersive = visible && wide;
   const eligible=mayIdle({home:available,opening,expanded,calling,speaking,notice:!!notice,
-    watching:immersive || (visible && watching),still,reader});
-  const {idle,reset,touches,done,knock,holding}=useIdle(eligible,encounter,sceneChoice);
+    watching:immersive,still,reader});
+  const watchingFilm=protectedPlayback(watching,visible,immersive);
+  const {idle,reset,touches,done,knock,holding}=useIdle(eligible,encounter,sceneChoice,watchingFilm);
   const quiet=idle!==null;
   const screenLight=useRef(new Animated.Value(1)).current;
   useEffect(()=>{
@@ -152,7 +156,23 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     if (arrival === 'guardian' || arrival === 'obsidiana') { setPerformed(false); setHidden(false); }
   },[visible,arrival]);
   const performedOnce = useCallback(() => setPerformed(true),[]);
-  const dismiss = useCallback(() => {setWide(false); setHidden(true);},[]);
+  const pane=useRef<Pane|null>(null);
+  const rememberPane=useCallback((box:Pane)=>{pane.current=box;},[]);
+  const [glass,castGlass]=useState<{closing:boolean;box:Pane}|null>(null);
+  const doneGlass=useCallback(()=>castGlass(null),[]);
+  const mayCast=live&&!still&&!reader&&!expanded&&!immersive;
+  const previousQuiet=useRef(quiet);
+  useEffect(()=>{
+    const changed=previousQuiet.current!==quiet;
+    previousQuiet.current=quiet;
+    if(!mayCast||!mounted){pane.current=null;if(!mayCast)castGlass(null);return;}
+    if(changed&&pane.current&&visible)castGlass({closing:quiet,box:pane.current});
+    else if(!quiet)castGlass(null);
+  },[quiet,mayCast,mounted,visible,selected,stage]);
+  const dismiss = useCallback(() => {
+    if(mayCast&&visible&&pane.current&&!quiet)castGlass({closing:true,box:pane.current});
+    setWide(false);setHidden(true);
+  },[mayCast,visible,quiet]);
   // "Apagar pantalla": off until the member turns it on again, remembered on the phone. Back only puts it away (dismiss).
   const turnOff = useCallback(() => {dismiss(); screenChoice.turnOff();},[dismiss,screenChoice.turnOff]);
   const turnOn = useCallback(() => {setPerformed(false); setHidden(false); screenChoice.turnOn();},[screenChoice.turnOn]);
@@ -171,7 +191,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     interrupt();reset();remember.interact();setNotice(null);setWide(false);
     if(target==='roxi'){
       setPanel(null);
-      setWatching(false);
+      setWatching('off');
       chooseScene('bond');
       if(!still&&!reader)requestEncounter(value=>value+1);
       return;
@@ -335,7 +355,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        {panel==='presencia'||panel==='vitrina'||panel==='exhibit' ? <View style={{flex:1}}/> : <Presenter storm={!!weather.sample?.storm} rain={weather.rain} key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} knock={knock} holding={holding} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
+        {panel==='presencia'||panel==='vitrina'||panel==='exhibit' ? <View style={{flex:1}}/> : <Presenter sharing={visible && !immersive && watching==='playing' && !reader && !speaking && !notice} storm={!!weather.sample?.storm} rain={weather.rain} key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} holding={holding} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
           selected={opening || quiet ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
@@ -411,13 +431,18 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
         style={[StyleSheet.absoluteFill,{opacity:showScreen?screenLight:0,zIndex:dock?14:6}]}
         importantForAccessibility={showScreen&&!quiet?'auto':'no-hide-descendants'} accessibilityElementsHidden={!showScreen||quiet}
         pointerEvents={showScreen&&!quiet?'box-none':'none'}>
-        <Mirador atmosphere={quality.ambient} exhibit={showExhibit} key={selected + '-' + all + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
+        <Mirador rememberPane={rememberPane} atmosphere={!reader&&quality.ambient} exhibit={showExhibit} key={selected + '-' + all + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
         place={profile.place?.code} dock={dock} undock={()=>setGrid(false)}
         id={selected} general={all} ready={settled === selected || wide} full={wide} expand={setWide}
         active={foreground && showScreen && !quiet} onWatch={setWatching} reduced={still} sound={sound} quiet={toggleSound} interrupt={interrupt}
         reserveAudio={reserveScreenAudio} muted={screenMuted} setMuted={setScreenMuted} speaking={speaking}
         quick={performed} performed={performedOnce} dismiss={turnOff} />
       </Animated.View>}
+      {/* Keep the entire stage responsive while the paused glass recedes, including its old controls. */}
+      {quiet&&stage.height>0&&<View accessible={false} pointerEvents="box-only"
+        style={{position:'absolute',zIndex:10,top:stage.y,left:0,width:stage.width,height:stage.height}}
+        {...knock} onTouchEnd={knock?e=>knock.onTouchEnd(e,stage.width):undefined}/>}
+      {mayCast&&glass&&<ObsidianGlass key={glass.closing?'sink':'surface'} closing={glass.closing} box={glass.box} finish={doneGlass} quick={!glass.closing}/>}
       {panel==='presencia'&&canEnter&&<Presencia encounter={()=>present('roxi')} key={profile.account} active={foreground&&!screen&&!calling&&!cinema}
         sound={sound} mute={setSound} lite={!quality.ambient} selected={selected}
         profile={profile} exit={leave} choose={id=>{
@@ -428,7 +453,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
         toggleSound={toggleSound} fromHand={false} motion={!still&&quality.ambient}
         enter={(item,query)=>visit(selected??marketId,item,query)}
         exit={()=>{leave();setGrid(true);}} redirect={id=>{remember.interact();restore(id);}}/>}
-      {panel==='exhibit'&&feature&&feature.account===profile.account&&<Exhibition key={profile.account}
+      {panel==='exhibit'&&feature&&feature.account===profile.account&&<Exhibition key={profile.account} account={profile.account}
         request={feature.request} active={foreground&&!screen&&!calling} sound={sound} toggleSound={toggleSound}
         motion={!reader&&!still&&quality.ambient} exit={leave} visit={(item,query)=>visit(marketId,item,query)}/>}
       {panel==='atlas' && <Atlas exhibit={()=>showExhibit({kind:'granada'})} key={profile.account} profile={profile} motion={foreground&&quality.ambient} exit={leave}/>}
@@ -458,7 +483,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
             {gallery?<><Text style={styles.hello}>Elegí un momento. Tocá la escena para volver.</Text>
               <ScrollView contentContainerStyle={{paddingHorizontal:14,paddingBottom:12}}>
                 {scenes.map(([cue,title],i)=><Pressable key={cue} accessibilityRole="button"
-                  onPress={()=>{interrupt();remember.interact();setNotice(null);setWide(false);setWatching(false);
+                  onPress={()=>{interrupt();remember.interact();setNotice(null);setWide(false);setWatching('off');
                     setGrid(false);chooseScene(cue);requestEncounter(n=>n+1);}}
                   style={({pressed})=>[{flexDirection:'row',alignItems:'center',paddingHorizontal:8,minHeight:54,
                     borderBottomColor:'#413528',borderBottomWidth:StyleSheet.hairlineWidth},pressed&&styles.down]}>
@@ -485,11 +510,11 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
             </View>
             <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
               <View style={{width:'100%',flexDirection:'row',marginBottom:6}}>
-                {(['moto','granada'] as const).map(kind=><Pressable key={kind} accessibilityRole="button"
+                {(['moto','granada','managua'] as const).map(kind=><Pressable key={kind} accessibilityRole="button"
                   style={({pressed})=>[{flex:1,minHeight:46,justifyContent:'center',alignItems:'center'},pressed&&styles.down]}
                   onPress={()=>showExhibit({kind})}>
                   <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>
-                    {kind==='moto'?'Moto 360°  ›':'Granada 360°  ›'}
+                    {kind==='moto'?'Moto 360°  ›':kind==='managua'?'Managua 360°  ›':'Granada 360°  ›'}
                   </Text>
                 </Pressable>)}
               </View>

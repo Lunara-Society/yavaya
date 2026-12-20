@@ -11,9 +11,9 @@ import { featherVisible } from './reach';
 import { colors } from './Light';
 import { Contact, useIgnition } from './Contact';
 import { TapResponse } from './PalmEffects';
+import {companion} from './audience';
 import { performanceFor, type IdleState } from './idle';
 import type { Performance } from './idle';
-import type { useIdle } from './useIdle';
 import { CheckIn, Moment } from './Studio';
 import type { ReactNode } from 'react';
 import { S } from '../strings';
@@ -31,6 +31,7 @@ const track: number[][] = require('./palm.json');
 const palm = anchor(track, takes.hold[0].start);
 
 type Props = {
+  sharing:boolean;
   selected: Selection;
   origin: number | null;
   pick: number;
@@ -40,7 +41,6 @@ type Props = {
   rain?:boolean;
   storm:boolean;
   holding:boolean;
-  knock: ReturnType<typeof useIdle>['knock'];
   done: (cue:Performance|'check')=>void;
   active: boolean;
   sound: boolean;
@@ -60,7 +60,7 @@ type Props = {
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ ambient, selected, origin, pick, idle, district, idleSound, rain, storm, knock, holding, done, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
+export function Presenter({ sharing, ambient, selected, origin, pick, idle, district, idleSound, rain, storm, holding, done, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
   const player = useVideoPlayer(reduced ? null : STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -137,6 +137,10 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
   const margin=Math.max(0,Math.min(73,74-(bounds.height*.5-height*.444)));
   const size = plate * scaleOf(selected ?? 0);
   const expand = useRef(new Animated.Value(0)).current;
+  const [viewing,setViewing]=useState(false);
+  const [audience]=useState(companion);
+  useLayoutEffect(()=>{audience.observe(sharing && moving && !expanded && !talking && !idle,Date.now());},
+    [audience,sharing,moving,expanded,talking,idle]);
   const engaged = useRef(talking);
   const answer = useRef(response);
   const pendingNod = useRef(false);
@@ -156,6 +160,8 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
   const playSection = useCallback((name: Pose) => {
     name = attention(name, engaged.current, pendingNod.current);
     if (name === 'ack') pendingNod.current = false;
+    if(name==='hold' && pose.current==='hold' && target.current!==null && audience.glance(Date.now()))name='cinema';
+    setViewing(name==='cinema');
     let section = direct(name, target.current);
     if (name === 'hold' && section === take.current) section = direct(name, target.current);
     const start = name === 'catchUp' ? catchFrame(lastFrame.current) : section.start;
@@ -164,10 +170,10 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
     lastFrame.current = start;
     seeking.current = true;
     pending.current = name === 'receive' || name === 'exchange' || name === 'catchUp';
-    if (name !== 'hold') setFlight(null);
+    if (name !== 'hold' && name !== 'cinema') setFlight(null);
     player.currentTime = seekTime(start);
     player.play();
-  }, [direct, player]);
+  }, [direct, player, audience]);
 
   const begin = useCallback(() => {
     if (started.current || !moving || !plate || player.status !== 'readyToPlay') return;
@@ -327,7 +333,7 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
           selected={district} sound={idleSound} done={done} />}
         <Floor cue={action} width={plate} id={visible} beat={pick} active={active && !welcoming && !expanded}
           live={active && !sleep && ambient} amber={idle!==null} />
-        {(visible !== null) && <Animated.View style={[StyleSheet.absoluteFill,{opacity:glow}]}>
+        {(visible !== null && !viewing) && <Animated.View style={[StyleSheet.absoluteFill,{opacity:glow}]}>
           <Animated.Image source={RIM} fadeDuration={0} resizeMode="stretch"
             style={{position:'absolute',width:plate,height,tintColor:tint}} />
           <Image source={require('../../assets/districts/nexus/star.png')} fadeDuration={0}
@@ -388,8 +394,6 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
       {!welcoming && !expanded && !reduced &&
         <Room id={idle ? null : district} rain={rain} storm={storm} sound={idleSound&&!talking&&!idle} live={active && !sleep && ambient} sleep={sleep}/>}
       {!welcoming&&!expanded&&active&&!reduced&&ambient&&!talking&&<Surface width={bounds.width} height={bounds.height}/>}
-      {knock&&<View accessible={false} pointerEvents="box-only" style={StyleSheet.absoluteFill}
-        {...knock} onTouchEnd={e=>knock.onTouchEnd(e,bounds.width)}/>}
       {checking&&!holding&&<CheckIn/>}
       {intro}
       {moving && traveling && flight && flight.id === selected && plate > 0 &&

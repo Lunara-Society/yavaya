@@ -1,10 +1,12 @@
 import {flatten,region,townDistance,type Place} from './geography.ts';
 import type {Clip} from './glass.ts';
+import type {Watch} from './alma.ts';
 import {interpret,readWatch,watchKey} from './alma.ts';
 import type {ShopItem} from '../shop/paging.ts';
 
+export const managuaCode='ca.ni.mn.managua';
 export const granadaCode='ca.ni.gr.granada';
-export type Exhibit={kind:'moto'|'granada'}|{kind:'listing';id:string}|{kind:'saved';query:string;since:number};
+export type Exhibit={kind:'moto'|'granada'|'managua'}|{kind:'listing';id:string}|({kind:'saved'}&Watch);
 export function cinemaRequest(clip:Pick<Clip,'action'|'district'|'id'>):Exhibit|null {
   const match=clip.action?.kind==='want'&&clip.action.page.match(/^\/mercadito\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i);
   if(match)return {kind:'listing',id:match[1]!};
@@ -14,17 +16,18 @@ export function cinemaRequest(clip:Pick<Clip,'action'|'district'|'id'>):Exhibit|
 }
 export function roomRequest(phrase:string):Exhibit|null {
   const q=flatten(phrase).replace(/[¿?¡!.,]/g,'').replace(/^roxi\s+/,'').replace(/\s+por favor$/,'').replace(/\s+/g,' ');
-  if(/^(quiero ver|mostrame|muestrame|ver|abre|abri|busco|busca|ensename) (las? |unas? )?(casas? en granada|granada en miniatura|maqueta de granada)$/.test(q))return {kind:'granada'};
+  if(/^(quiero ver|mostrame|muestrame|ver|abre|abri|busco|busca|ensename) (las? |unas? )?(casas? en |maqueta de )?(granada|managua)( en miniatura| en 3d| 360°?)?$/.test(q))
+    return {kind:q.includes('managua')?'managua':'granada'};
   if(/^(quiero ver|mostrame|muestrame|ver|abre|abri|ensename) (la |una )?(moto|motocicleta) (en )?(3d|360|tres dimensiones)$/.test(q))return {kind:'moto'};
   return null;
 }
-export function listingCard(value:unknown,id:string):ShopItem|null {
+export function listingCard(value:unknown,id:string):(ShopItem&{photos:string[]})|null {
   if(!value||typeof value!=='object')return null;
   const data=value as Record<string,unknown>;
   if(!/^[a-f0-9-]{36}$/i.test(id)||data.id!==id||typeof data.title!=='string'||!data.title.trim()||typeof data.price!=='string')return null;
-  const photo=Array.isArray(data.photos)?data.photos[0]:null;
+  const photos=Array.isArray(data.photos)?data.photos.slice(0,12).filter((v):v is string=>typeof v==='string'):[];
   return {id,title:data.title,detail:data.price,place:typeof data.place==='string'?data.place:null,
-    path:'/mercadito/'+id,image:typeof photo==='string'?photo:null,at:'',featured:data.featured===true};
+    path:'/mercadito/'+id,photos,image:photos[0]??null,at:'',featured:data.featured===true};
 }
 // Consent is tied to this particular save. Replacing or deleting it revokes the old invitation.
 export function invitation(account:string,raw:string|null) {

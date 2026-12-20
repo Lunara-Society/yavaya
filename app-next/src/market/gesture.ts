@@ -24,6 +24,7 @@ export const takes = {
     { start: 3036, end: 3204, contact: 3036 },
   ],
   ack: [{ start: 3214, end: 3302, contact: 3214 }, { start: 3312, end: 3410, contact: 3312 }],
+  cinema: [{start:3420,end:3756,contact:3420}],
 } as const;
 export type Pose = keyof typeof takes;
 export type Selection = number | null;
@@ -75,6 +76,7 @@ export function retarget(pose: Pose, selected: Selection, frame = -1): Pose {
     const c = frame - takes.hold[2].start;
     if ((a >= 70 && a <= 86) || (b >= 48 && b <= 168) || (c >= 106 && c <= 124)) return 'hold';
   }
+  if (pose === 'cinema') return selected === null ? 'lower' : 'exchange';
   if (pose === 'hold') return selected === null ? 'lower' : 'exchange';
   if (pose === 'lower' && selected !== null) return 'catchUp';
   return pose;

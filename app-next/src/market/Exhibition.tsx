@@ -12,14 +12,14 @@ import {WorldModel} from './World';
 import {Delivery} from './Visitor';
 import {Compare} from './Showroom';
 import {photoFor,toggleCompare} from './showroomLogic';
-import {watchKey,fresh,type Watch} from './alma';
+import {watchKey,fresh,previousPrice,type Watch} from './alma';
 import {readResults} from './AlmaSearch';
-import {invitation,listingCard,granadaCode,type Exhibit} from './roomLogic';
+import {invitation,listingCard,granadaCode,managuaCode,type Exhibit} from './roomLogic';
 
 const trace:number[][]=require('./lift.json');
 const take=require('../../assets/districts/umbral/entrega.mp4');
 const halo=require('../../assets/districts/umbral/cast.png');
-type Model='moto'|'granada';
+type Model='moto'|'granada'|'managua';
 type Offer=(request:Exhibit)=>void;
 export function Invitation({account,offer,visible}:{account:string;offer:Offer;visible:boolean}){
   const [watch,set]=useState<Watch|null>(null);
@@ -69,7 +69,7 @@ function trajectory(frame:Animated.Value,w:number,h:number,size:number){
 }
 
 function Introduction({kind,sound,finish}:{kind:Model;sound:boolean;finish:()=>void}){
-  const source=kind==='moto'?require('../../assets/districts/eco/motor.mp4'):require('../../assets/districts/eco/nicaragua.mp4');
+  const source=kind==='managua'?require('../../assets/districts/vida/capital.mp4'):kind==='moto'?require('../../assets/districts/eco/motor.mp4'):require('../../assets/districts/eco/nicaragua.mp4');
   const player=useVideoPlayer(source,p=>{p.muted=true;p.audioMixingMode='mixWithOthers';p.loop=false;});
   useEventListener(player,'playToEnd',finish);
   useEventListener(player,'statusChange',({status})=>{if(status==='error')finish();});
@@ -107,9 +107,10 @@ function Transfer({frame,sound,finish}:{frame:Animated.Value;sound:boolean;finis
   return <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain" style={StyleSheet.absoluteFill}/>;
 }
 
-type Props={request:Exhibit;active:boolean;motion:boolean;sound:boolean;toggleSound:()=>void;
+type DisplayItem=ShopItem&{photos?:string[]};
+type Props={account:string;request:Exhibit;active:boolean;motion:boolean;sound:boolean;toggleSound:()=>void;
   exit:()=>void;visit:(item?:ShopItem,query?:string)=>void};
-async function collect(req:Exhibit,keep:()=>boolean){
+async function collect(req:Exhibit,account:string,keep:()=>boolean):Promise<DisplayItem[]>{
   const token=sessionToken();
   if(req.kind==='listing'){
     const r=await apiRequest('/api/mobile/v1/mercadito/'+req.id,{timeoutMs:6500});
@@ -117,22 +118,29 @@ async function collect(req:Exhibit,keep:()=>boolean){
     const card=listingCard(r.body,req.id);
     return card?[card]:[];
   }
-  const query=req.kind==='saved'?req.query:req.kind==='granada'?'casa en Granada':'moto';
+  if(req.kind==='saved'){
+    const key=watchKey(account);
+    const record=key?invitation(account,await SecureStore.getItemAsync(key)):null;
+    if(!keep()||sessionToken()!==token||!record||record.query!==req.query||record.since!==req.since||
+      JSON.stringify(record.prices)!==JSON.stringify(req.prices))throw Error('changed');
+  }
+  const query=req.kind==='saved'?req.query:req.kind==='granada'?'casa en Granada':req.kind==='managua'?'casa en Managua':'moto';
   const {items}=await readResults(query,1,token,keep);
   if(req.kind!=='saved')return items;
   const recent=new Set(fresh(items,req.since,Date.now()).map(x=>x.id));
-  return items.sort((a,b)=>Number(recent.has(b.id))-Number(recent.has(a.id)));
+  const rank=(item:ShopItem)=>previousPrice(req,item)?2:Number(recent.has(item.id));
+  return items.sort((a,b)=>rank(b)-rank(a));
 }
-export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit}:Props){
+export function Exhibition({account,request:r,active,motion,sound,toggleSound,exit,visit}:Props){
   const {width:win,height:screen}=useWindowDimensions();
   const [box,measure]=useState({w:0,h:0});
   const {w,h}=box;
   const size=Math.max(1,Math.min(w*.97,h,490));
-  const model=r.kind==='moto'||r.kind==='granada'?r.kind:undefined;
+  const model=r.kind==='moto'||r.kind==='granada'||r.kind==='managua'?r.kind:undefined;
   const frame=useRef(new Animated.Value(0)).current;
   const [done,stop]=useState(!motion);
   const finish=useCallback(()=>stop(true),[]);
-  const [result,set]=useState<ShopItem[]|null>(null);
+  const [result,set]=useState<DisplayItem[]|null>(null);
   const [failed,fail]=useState(false);
   const [attempt,retry]=useState(0);
   useEffect(()=>{
@@ -141,18 +149,22 @@ export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit
   useEffect(()=>{
     if(!active||result||failed)return;
     let current=true;
-    void collect(r,()=>current).then(rows=>{if(current)set(rows);}).catch(()=>{if(current)fail(true);});
+    void collect(r,account,()=>current).then(rows=>{if(current)set(rows);}).catch(()=>{if(current)fail(true);});
     return ()=>{current=false;};
-  },[r,active,result,failed,attempt]);
+  },[r,account,active,result,failed,attempt]);
   const hero=model?null:result?.[0];
-  const uri=photoFor(hero?.image,SERVER_URL);
+  const photos=useMemo(()=>[...new Set((hero?.photos??[hero?.image]).map(source=>photoFor(source,SERVER_URL))
+    .filter((url):url is string=>!!url))].slice(0,8),[hero]);
+  const [angle,turn]=useState(0);
+  const uri=photos[angle];
+  const before=hero&&r.kind==='saved'?previousPrice(r,hero):null;
   const [loaded,ready]=useState(false);
   const [missing,unavailable]=useState(false);
   const run=!!(active&&motion&&!done&&w&&h&&(model||uri&&loaded&&!missing));
   const path=useMemo(()=>trajectory(frame,w,h,size),[frame,w,h,size]);
   const other=model?result:result?.slice(1);
-  const isCity=model==='granada';
-  const name=isCity?'Granada':model?'Motocicletas':r.kind==='saved'?r.query:'Mercadito';
+  const isCity=model==='granada'||model==='managua';
+  const name=model==='managua'?'Managua':isCity?'Granada':model?'Motocicletas':r.kind==='saved'?r.query:'Mercadito';
   const small=screen<650||win<345;
   const recent=r.kind==='saved'&&result?fresh(result,r.since,Date.now()).length:0;
   const delivered=useRef(false);
@@ -174,7 +186,7 @@ export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit
     finish();
     if(isCity){
       report(false);
-      void WebBrowser.openBrowserAsync(SERVER_URL+'/hogar?place='+granadaCode+'&q=casa').catch(()=>report(true));
+      void WebBrowser.openBrowserAsync(SERVER_URL+'/hogar?place='+(model==='managua'?managuaCode:granadaCode)+'&q=casa').catch(()=>report(true));
     }else if(model)visit(undefined,'moto');
     else if(hero)visit(hero);
     else exit();
@@ -188,7 +200,7 @@ export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit
     </View>
     <Text style={[s.title,{fontSize:small?22:28}]} numberOfLines={1}>{name}</Text>
     <Text style={s.note} numberOfLines={2}>{isCity?'Nicaragua  ·  Maqueta artística sin direcciones privadas':model?'Modelo ilustrativo  ·  360°':
-      recent?recent===1?'Un anuncio nuevo desde que guardaste':recent+' anuncios nuevos desde que guardaste':r.kind==='saved'?'Tu búsqueda guardada':'Anuncio de Mirador'}</Text>
+      before?'Bajó de '+before+' a '+hero?.detail:recent?recent===1?'Un anuncio nuevo desde que guardaste':recent+' anuncios nuevos desde que guardaste':r.kind==='saved'?'Tu búsqueda guardada':'Anuncio de Mirador'}</Text>
     <View style={s.stage} onLayout={e=>measure({w:e.nativeEvent.layout.width,h:e.nativeEvent.layout.height})}>
       {run&&!model&&<Animated.View pointerEvents="none" style={{position:'absolute',left:w*.018,
         width:Math.min(w*.37,h*.47),height:Math.min(w*.37,h*.47),top:h*.18,
@@ -203,13 +215,22 @@ export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit
       {!!w&&!!h&&(!!model||!!hero)&&<Animated.View style={[s.center,{width:size,height:size},run?(model?{opacity:0}:path.object):null]}>
         <Image pointerEvents="none" source={halo} fadeDuration={0} resizeMode="stretch" style={{position:'absolute',width:size,height:size*.32,bottom:size*.02}}/>
         {model?<WorldModel name={model} size={size} interactive={!run} live={false} fallback={<Text style={s.note}>Modelo no disponible</Text>}/>:
-          uri&&!missing?<Image source={{uri}} onLoad={()=>ready(true)} onError={()=>unavailable(true)} resizeMode="contain" style={{width:size*.92,height:size*.92,borderRadius:18}}/>:
+          uri&&!missing?<Image key={uri} accessibilityLabel={hero?.title} source={{uri}} onLoad={()=>ready(true)} onError={()=>unavailable(true)} resizeMode="contain" style={{width:size*.92,height:size*.92,borderRadius:18}}/>:
           <Text style={s.note}>Sin foto disponible</Text>}
       </Animated.View>}
       {run&&model&&<View pointerEvents="none" style={{position:'absolute',width:size,height:size}}>
         <Introduction kind={model} sound={sound} finish={finish}/>
       </View>}
-      {!!recent&&!!w&&!!h&&motion&&active&&!delivered.current&&<Delivery width={w} height={h} sound={sound}/>}
+      {!run&&photos.length>1&&<View style={s.angles}>
+        <Pressable style={s.link} accessibilityRole="button" accessibilityLabel="Foto anterior" onPress={()=>{
+          finish();unavailable(false);turn((angle+photos.length-1)%photos.length);
+        }}><Text style={s.gold}>‹</Text></Pressable>
+        <Text style={s.label} accessibilityLiveRegion="polite">Foto {angle+1} / {photos.length}</Text>
+        <Pressable style={s.link} accessibilityRole="button" accessibilityLabel="Siguiente foto" onPress={()=>{
+          finish();unavailable(false);turn((angle+1)%photos.length);
+        }}><Text style={s.gold}>›</Text></Pressable>
+      </View>}
+      {(!!recent||!!before)&&!!w&&!!h&&motion&&active&&!delivered.current&&<Delivery width={w} height={h} sound={sound}/>}
       {run&&<Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Omitir presentación" onPress={finish}/>}
     </View>
     {run?<Pressable style={s.link} accessibilityRole="button" onPress={finish}>
@@ -226,6 +247,7 @@ export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit
       {cards.slice(0,12).map(item=>{
         const checked=pair.some(v=>v.id===item.id);
         const pic=photoFor(item.image,SERVER_URL);
+        const was=r.kind==='saved'?previousPrice(r,item):null;
         return <Pressable key={item.id} accessibilityRole={choose?'checkbox':'link'} accessibilityState={choose?{checked}:{}}
           style={[s.card,checked&&{borderColor:'#F9CB79'}]} onPress={()=>{
             if(!choose){finish();visit(item);return;}
@@ -235,7 +257,7 @@ export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit
           {!!pic&&<Image source={{uri:pic}} style={s.photo}/>}
           <View style={{flex:1,gap:2}}><Text style={s.label} numberOfLines={1}>{checked?'✓  ':''}{item.title}</Text>
             <Text style={s.gold} numberOfLines={1}>{item.detail}</Text>
-            {!!item.place&&<Text style={{color:'#C0BEBA',fontSize:12}} numberOfLines={1}>{item.place}</Text>}
+            {was?<Text style={{color:'#E9C689',fontSize:12}}>Antes {was}</Text>:!!item.place&&<Text style={{color:'#C0BEBA',fontSize:12}} numberOfLines={1}>{item.place}</Text>}
           </View></Pressable>;
       })}
     </ScrollView>}
@@ -245,7 +267,7 @@ export function Exhibition({request:r,active,motion,sound,toggleSound,exit,visit
         {!result?'Buscando anuncios…':r.kind==='listing'?'Anuncio no disponible':'Sin coincidencias en esta selección'}</Text>:null}
     {browserError&&<Text style={s.note}>No se pudo abrir Hogar.</Text>}
     <Pressable accessibilityRole="button" style={({pressed})=>[s.cta,pressed&&{opacity:.72}]} onPress={browse}>
-      <Text style={s.button} numberOfLines={1} adjustsFontSizeToFit>{isCity?'Ver casas en Granada':model?'Buscar motos en Mercadito':hero?'Ver anuncio':'Volver'}  ›</Text>
+      <Text style={s.button} numberOfLines={1} adjustsFontSizeToFit>{isCity?'Ver casas en '+name:model?'Buscar motos en Mercadito':hero?'Ver anuncio':'Volver'}  ›</Text>
     </Pressable>
     {compare&&pair.length===2&&<Compare items={pair} close={()=>{show(false);pick(prev=>prev.length===2?prev.slice(0,1):prev);}}
       open={item=>{show(false);pick([]);select(false);visit(item);}}
@@ -260,6 +282,8 @@ const s=StyleSheet.create({
   title:{fontFamily:'serif',color:'#FFF4DE',paddingHorizontal:18,marginTop:4},
   note:{color:'#BAB9B5',fontSize:13,lineHeight:19,textAlign:'center',marginTop:3,paddingHorizontal:14},
   stage:{flex:1,width:'100%',alignItems:'center',justifyContent:'center',overflow:'hidden'},
+  angles:{position:'absolute',bottom:4,alignSelf:'center',borderRadius:23,borderWidth:1,borderColor:'#664D2D',
+    backgroundColor:'rgba(9,9,12,.92)',alignItems:'center',flexDirection:'row'},
   plate:{position:'absolute',backgroundColor:'#000'},center:{alignItems:'center',justifyContent:'center'},
   strip:{paddingHorizontal:16,gap:10,paddingBottom:6},
   card:{width:208,padding:8,gap:10,flexDirection:'row',alignItems:'center',borderRadius:16,borderWidth:1,borderColor:'#34302B',backgroundColor:'#141310'},

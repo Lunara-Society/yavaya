@@ -33,7 +33,7 @@ type Props = {
   exhibit?:(request:Exhibit)=>void;
   dock:boolean; undock:()=>void;
   manual:()=>void; district:number; clip:Clip; active:boolean; full:boolean; expand:(value:boolean)=>void; reduced:boolean; dismiss:()=>void;
-  sound:boolean; quiet:()=>void; interrupt:()=>void; failed:()=>void; playing:(value:boolean)=>void;
+  sound:boolean; quiet:()=>void; interrupt:()=>void; failed:()=>void; playing:(value:boolean,intended:boolean)=>void;
   step:(delta:number)=>void; count:number; index:number; offline:boolean; retry:()=>void;
   muted:boolean; setMuted:(value:boolean)=>void; speaking:boolean;
 };
@@ -173,9 +173,9 @@ function Playback({reflect,exhibit,manual,district,clip,src,active,dock,undock,f
     return ()=>clearTimeout(timer);
   },[motion,painted,buffering,problem]);
   useEffect(()=>{
-    playing(live);
-    return ()=>playing(false);
-  },[live,playing]);
+    playing(live&&!buffering,!paused&&!ended&&!error);
+    return ()=>playing(false,false);
+  },[live,buffering,paused,ended,error,playing]);
   useEffect(()=>()=>flush(),[flush]);
   useEffect(()=>{
     if (!painted) return;

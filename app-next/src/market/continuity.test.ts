@@ -87,8 +87,8 @@ test('one check at 20 seconds, the first main-stage performance at 30 seconds to
   tick(6399);
   assert.equal(events.at(-1),'quiet');
   tick(1);
-  assert.equal(events.at(-1),'butterfly');
-  for(const cue of ['bond','seat','orbit','rain','sleep']){
+  assert.equal(events.at(-1),'hombro');
+  for(const cue of ['temporal','fuga','foto','noche','sleep']){
     tick(29999);
     assert.notEqual(events.at(-1),cue);
     tick(1);
@@ -485,7 +485,7 @@ import { around, locationUpdate, townDistance } from './geography.ts';
 
 test('voice shortcuts for the encounter still work in the home stage',()=>{
   assert.equal(performances[0],'bond');
-  assert.equal(new Set(performances).size,27);
+  assert.equal(new Set(performances).size,33);
   assert.equal(voiceIntent('Roxi, mostrame el vínculo'),'roxi');
   assert.equal(voiceIntent('El guardián con Roxi me encanta'),null);
   assert.deepEqual([0,1,2,3].map(secretAt),['eclipse','stars','quill','eclipse']);
@@ -753,10 +753,13 @@ test('both 20-second poses carry the same local, interruptible Spanish recording
   }
 });
 
-import {cinemaRequest,roomRequest,listingCard,invitation,weatherStation,observation,granadaCode,floorHit,lightAt} from './roomLogic.ts';
+import {cinemaRequest,roomRequest,listingCard,invitation,weatherStation,observation,managuaCode,granadaCode,floorHit,lightAt} from './roomLogic.ts';
 
-test('Only explicit model or Granada requests open the room',()=>{
+test('Only explicit model or city requests open the room',()=>{
   assert.deepEqual(roomRequest('Roxi, mostrame la moto en 3D, por favor.'),{kind:'moto'});
+  assert.deepEqual(roomRequest('Roxi, mostrame Managua.'),{kind:'managua'});
+  assert.deepEqual(roomRequest('Quiero ver casas en Managua'),{kind:'managua'});
+  assert.equal(roomRequest('Busco un apartamento barato en Managua'),null);
   assert.deepEqual(roomRequest('Quiero ver casas en Granada'),{kind:'granada'});
   assert.deepEqual(roomRequest('¡Mostrame Granada en miniatura!'),{kind:'granada'});
   for(const phrase of ['no busco casas en Granada','quiero vender una moto','moto','busco una casa en Granada por menos de $100','abrí Atlas'])assert.equal(roomRequest(phrase),null);
@@ -791,6 +794,7 @@ test('Returning home only offers an expressly opted-in search in a member profil
 
 test('Rain uses a nearby Atlas station within the same country, or stays off',()=>{
   const all=JSON.parse(readFileSync('src/market/places.json','utf8')) as Place[];
+  assert.equal(all.find(p=>p[0]===managuaCode)?.[1],'Managua');
   const town=all.find(p=>p[0]===granadaCode)!;
   assert.equal(town[1],'Granada');
   assert.equal(weatherStation(town)?.id,'MNMG');
@@ -889,4 +893,62 @@ test('each studio take has audio and fast start, with the four replies at equal 
     assert(b.includes('mp4a')&&b.includes('avc1')&&b.indexOf('moov')>0&&b.indexOf('moov')<b.indexOf('mdat'));
     assert.equal(b.readUInt32BE(b.indexOf('stsz')+12),n==='bota'?255:n==='vaho'?151:n==='motor'||n==='nicaragua'?132:84);
   }
+});
+
+import {companion,protectedPlayback,viewing} from './audience.ts';
+
+test('a compact autoplay has the same protection as a chosen video, including buffering',()=>{
+  for(const manual of [false,true]){
+    for(const state of [viewing(true,false,false,false,manual),viewing(true,true,true,true,manual),
+      viewing(true,true,true,false,manual)])assert(protectedPlayback(state,true,false));
+  }
+  const end=viewing(true,true,false,false,false);
+  assert.equal(end,'stopped');
+  assert(!protectedPlayback(end,true,false));
+  assert(!protectedPlayback('off',true,false));
+  assert(protectedPlayback(end,true,true));
+  assert(!protectedPlayback('playing',false,false));
+});
+test('her gaze waits for actual playback at the wrist, resets on pause, and has a cooldown',()=>{
+  const gaze=companion();
+  gaze.observe(true,0);gaze.observe(false,2200);
+  assert(!gaze.glance(3000));
+  gaze.observe(true,3001);gaze.observe(true,4500);
+  assert(!gaze.glance(5300));assert(gaze.glance(5301));
+  gaze.observe(false,5500);gaze.observe(true,6200);
+  assert(!gaze.glance(36300));assert(gaze.glance(36301));
+});
+test('six new scenes have timed reflections, audio and fast start. City film has its own soundtrack',()=>{
+  const atlas=JSON.parse(readFileSync('src/market/mirror.json','utf8'));
+  for(const [name,frames] of Object.entries({hombro:249,temporal:201,fuga:255,foto:215,noche:255,luz:159,capital:132})){
+    const file=readFileSync('assets/districts/vida/'+name+'.mp4');
+    assert(file.includes('avc1')&&file.includes('mp4a')&&file.indexOf('moov')>0&&file.indexOf('moov')<file.indexOf('mdat'));
+    assert.equal(file.readUInt32BE(file.indexOf('stsz')+12),frames);
+    if(name!=='capital')assert.equal(atlas.escena.clips[name][1],Math.round(frames*4/30));
+  }
+});
+
+
+import {previousPrice,savedSearch} from './alma.ts';
+test('reminder prices stay local to an opt-in and compare the same listing, currency and explicit amounts only',()=>{
+  const item={...firstAd,detail:'C$ 2,500',path:'/mercadito/a'};
+  const rows=[item,{...item,id:'b',path:'/mercadito/b',detail:'$5'}];
+  const without=savedSearch('moto',100,false,rows);
+  assert.deepEqual(without,{query:'moto',since:100});
+  const withHome=savedSearch('moto',100,true,rows);
+  const watch=readWatch(JSON.stringify(withHome));
+  assert.deepEqual(watch?.prices,[['a','NIO',2500]]);
+  assert.equal(previousPrice(watch,{...item,detail:'2,450 NIO'}),'C$ 2,500');
+  for(const detail of ['US$ 100','C$ 3,000','C$ 2,500','$40','C$ 120.05','consultá'])assert.equal(previousPrice(watch,{...item,detail}),null);
+  assert.equal(previousPrice(watch,{...item,id:'b',path:'/mercadito/b',detail:'C$ 150'}),null);
+  assert.equal(previousPrice(without,{...item,detail:'C$ 1'}),null);
+  assert(!readWatch(JSON.stringify({...withHome,home:false}))?.prices);
+  assert(!readWatch(JSON.stringify({...withHome,prices:[[null,'NIO',3],['a','NIO',-1]]}))?.prices);
+  const big=Array.from({length:20},(_,n)=>({...item,id:String(n),path:'/mercadito/'+n}));
+  assert.equal(savedSearch('Silla',1,true,big).prices?.length,10);
+});
+test('the display case retains seller angles only from the app media route',()=>{
+  const id='b524b7ad-26dd-4572-a0b4-3e732d34d4bd',origin='https://yavaya.lat';
+  const card=listingCard({id,price:'C$ 34',title:'Artículo',photos:[null,'bad',origin+'/media/front',origin+'/media/back','https://other.example/media/item']},id);
+  assert.deepEqual(card?.photos.map(photo=>photoFor(photo,origin)).filter(Boolean),[origin+'/media/front',origin+'/media/back']);
 });

@@ -10,8 +10,9 @@ export function performanceFor(state: IdleState): Performance | null {
 // A finite programme. Each row starts only after a real 30-second absence.
 // Rotate on the next absence, never on incidental taps, blurs or screen changes.
 export const programmes = [
+  ['hombro','temporal','fuga','foto','noche'],
+  ['luz','vaho','hurto','bota','quill'],
   ['butterfly','bond','seat','orbit','rain'],
-  ['vaho','hurto','heart','bota','quill'],
   ['stars','world','touch','breeze','smile'],
   ['quill','clock','guardian','eclipse','thanks'],
   ['heart','listen','jewel','reach','welcome'],

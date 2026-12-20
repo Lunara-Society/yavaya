@@ -1,11 +1,11 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {AppState, Platform, type GestureResponderEvent} from 'react-native';
 import {quietPeriod, type IdleState, type Performance} from './idle';
 import type {Cue} from './performance';
 import {answer,validTap,type Point} from './echo';
 
 export type Scene=Cue|'check';
-export function useIdle(eligible:boolean, encounter:number, scene:Scene) {
+export function useIdle(eligible:boolean, encounter:number, scene:Scene, video:boolean) {
   const [state,update]=useState<IdleState>(null);
   const listening=useRef(false);
   const [clock]=useState(()=>quietPeriod(value=>{
@@ -15,6 +15,7 @@ export function useIdle(eligible:boolean, encounter:number, scene:Scene) {
   const [manual,setManual]=useState(false);
   const [holding,hold]=useState(false);
   const focused=useRef(true);
+  const blocked=useRef(video);
   const touching=useRef(false);
   const seen=useRef(0);
   const turn=useRef(0);
@@ -30,8 +31,16 @@ export function useIdle(eligible:boolean, encounter:number, scene:Scene) {
   const reset=useCallback(()=>{
     stop();
     hold(false);setManual(false);
-    clock.reset(eligible && focused.current && !touching.current);
+    clock.reset(eligible && !blocked.current && focused.current && !touching.current);
   },[clock,eligible,stop]);
+
+  // An explicit scene can temporarily take the room, even during a film.
+  // Ignore the resulting pause until that scene returns control to Mirador.
+  useLayoutEffect(()=>{
+    if(video===blocked.current)return;
+    blocked.current=video;
+    if(!manual)reset();
+  },[video,manual,reset]);
 
   useEffect(()=>{
     if(!eligible)touching.current=false;
@@ -94,6 +103,7 @@ export function useIdle(eligible:boolean, encounter:number, scene:Scene) {
     onTouchCancel(e:GestureResponderEvent){e.stopPropagation();reset();},
     onTouchEnd(e:GestureResponderEvent,width:number){
       e.stopPropagation();
+      e.preventDefault(); // Avoid a synthetic press on the paused video after accepting a reply.
       const start=down.current,end=point(e);
       if(!start||!validTap(start,end)||!focused.current||e.nativeEvent.touches.length){reset();return;}
       clearTimeout(expiry.current);

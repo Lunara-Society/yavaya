@@ -8,6 +8,8 @@ import { ContactLight, edge, Hand, useOpening } from './GlassEntrance';
 import { useReel } from './useReel';
 import { Film, FilmCover } from './Film';
 import { Reflection, type Mirror } from './Reflection';
+import {viewing,type Viewing} from './audience';
+import {ObsidianGlass,type Pane} from './ObsidianGlass';
 import { Perch } from './Visitor';
 import { showcases } from './showcase';
 import { colors } from './Light';
@@ -18,13 +20,13 @@ const rim = require('../../assets/districts/nexus/mirador-rim.png');
 const nativeLight = requireOptionalNativeModule<{sample:()=>Promise<number[]|null>}>('MiradorLight');
 import type {Exhibit} from './roomLogic';
 type Props = {
-  atmosphere:boolean;
+  atmosphere:boolean;rememberPane:(box:Pane)=>void;
   exhibit?:(request:Exhibit)=>void;
   place?:string; dock:boolean; undock:()=>void;
   stage:StageBox; total:number; id:number; general:boolean; full:boolean; expand:(wide:boolean)=>void;
   ready:boolean; quick:boolean; performed:()=>void; active:boolean; reduced:boolean;
   sound:boolean; quiet:()=>void; interrupt:()=>void; dismiss:()=>void;
-  onWatch:(watching:boolean)=>void;
+  onWatch:(watching:Viewing)=>void;
   reserveAudio:(reserved:boolean)=>void;
   muted:boolean; setMuted:(value:boolean)=>void; speaking:boolean;
 };
@@ -83,19 +85,19 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
   const product = clip.action?.kind === 'order' || clip.action?.kind === 'want';
   const box = useMemo(()=>glassBox(stage,clip.aspect,product),[stage,clip.aspect,product]);
   const [playingClip,setPlayingClip]=useState<string|number|null>(null);
-  const setRunning=useCallback((playing:boolean)=>setPlayingClip(playing ? clip.src : null),[clip.src]);
+  const [stopped,setStopped]=useState<string|number|null>(null);
+  const setRunning=useCallback((playing:boolean,intended:boolean)=>{
+    setPlayingClip(playing ? clip.src : null);
+    setStopped(intended ? null : clip.src);
+  },[clip.src]);
   const running=playingClip===clip.src;
-  // Background autoplay is not a touch. A deliberate play, swipe or tap
-  // protects the current clip from the inactivity timer until it stops.
   const [engaged,engage] = useState(false);
   const [pendingClip,stepManually] = useState<string|number|null>(null);
   const manualStep=pendingClip!==null;
   const manual=useCallback(()=>stepManually(clip.src),[clip.src]);
   const {onWatch}=props;
-  useEffect(()=>{
-    onWatch(active && (manualStep || (engaged && running)));
-    return ()=>onWatch(false);
-  },[manualStep,engaged,active,running,onWatch]);
+  const state=viewing(active,phase==='landed'&&!reel.loading,stopped!==clip.src,running,manualStep);
+  useLayoutEffect(()=>{onWatch(state);return ()=>onWatch('off');},[state,onWatch]);
   useEffect(()=>{
     if(!active){engage(false);stepManually(null);return;}
     if(!running)engage(false);
@@ -111,6 +113,10 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
   const mirror=useRef<Mirror>(null);
   const reflect=useCallback((seconds:number)=>mirror.current?.time(seconds),[]);
   const room=props.atmosphere && active && live && !dock && !full && !reduced;
+  const {rememberPane}=props;
+  useLayoutEffect(()=>{
+    if(room)rememberPane(box);
+  },[room,box,rememberPane]);
   const {cast,pool} = useSpill(room && running && active && !dock && !full && live && !reduced,id);
   const zoom = useSharedValue(0);
   const float = useSharedValue(0);
@@ -168,6 +174,8 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
   const ready = live && !reel.loading;
   return <View style={[StyleSheet.absoluteFill,{zIndex:6}]} pointerEvents={live ? 'box-none':'none'}
     accessibilityViewIsModal={full} importantForAccessibility={live ? 'auto' : 'no-hide-descendants'}>
+    {active && props.atmosphere && !reduced && !full && !dock && (phase==='reach'||phase==='short') &&
+      <ObsidianGlass box={box} delay={phase==='reach'?465:0} quick={phase==='short'}/>}
     {phase === 'reach' && <Hand {...{box,stage,frame,sound,finish}} />}
     <A.View pointerEvents="none" style={[StyleSheet.absoluteFill,ambient]}>
       {room&&!clip.id&&<Reflection key={String(clip.src)} ref={mirror} layer="cine"
@@ -175,7 +183,7 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
         left={box.left} top={floor-2} height={Math.max(15,Math.min(box.width*.39,total-floor,stage.y+stage.height-floor))}/>}
       {room&&[.13,.49,.74].map((f,i)=><A.Image key={i} source={star} fadeDuration={0} resizeMode="stretch"
         style={[{position:'absolute',left:box.left+box.width*f-12,top:floor-26,width:24,height:54+9*i,opacity:.29},pool]}/>)}
-      {live && <A.Image source={rim} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.body.left,
+      {live && !running && <A.Image source={rim} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.body.left,
         top:stage.y+box.body.top,width:box.body.plate,height:box.body.height,opacity:.52},cast]} />}
       <A.Image source={caustic} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',
         left:box.left-box.width*.39,top:floor-46,width:box.width*1.86,height:94,opacity:.69},pool]}/>
@@ -183,8 +191,8 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
         top:floor-23,width:box.width*1.64,height:56,opacity:.75},pool]} />
       <A.Image source={star} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.left,
         top:floor-3,width:box.width,height:8,opacity:product ? .9 : .45},pool]} />
-      <A.Image source={star} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.left+box.width*.52,
-        top:box.top-38,width:box.width,height:box.height+76,opacity:.17},cast]} />
+      <A.Image source={star} fadeDuration={0} resizeMode="stretch" style={[{position:'absolute',left:box.left+box.width*.84,
+        top:box.top-14,width:box.width*.32,height:box.height+28,opacity:.12},cast]} />
     </A.View>
     <A.View pointerEvents={full ? 'auto':'none'} style={[StyleSheet.absoluteFill,{backgroundColor:'#000'},darkness]} />
     <A.View onTouchStart={()=>engage(true)} style={[styles.sheet,pane]}>
@@ -199,7 +207,7 @@ function Glass(props: Props & ReturnType<typeof useOpening> & {checking:boolean}
       </A.View>
     </A.View>
     <Perch play={room&&running&&!engaged&&!props.speaking&&box.top>78} width={stage.width}
-      x={box.left+box.width*.44} y={box.top} sound={sound&&!props.muted}/>
+      x={box.left+box.width*.44} y={box.top} sound={false}/>
     {!reduced && phase !== 'landed' && phase !== 'waiting' && <ContactLight box={box} frame={frame} />}
   </View>;
 }

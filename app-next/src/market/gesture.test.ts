@@ -57,8 +57,8 @@ test('changing direction during descent picks up the same hand position at every
   assert.equal(after('catchUp', 0), 'hold');
 });
 
-test('all 24 takes join cleanly and reject stale frames after a seek', () => {
-  assert.equal(track.length, 3420);
+test('all performance takes join cleanly and reject stale frames after a seek', () => {
+  assert.equal(track.length, 3766);
   const raised = track[takes.hold[0].start], down = track[0];
   let start = 0;
   for (const key of Object.keys(takes) as Pose[]) {

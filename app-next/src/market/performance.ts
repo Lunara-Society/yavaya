@@ -1,4 +1,4 @@
-export const cues = ['bond','heart','world','thanks','guardian','welcome','jewel','breeze','smile','listen','quill','clock','attention','stars','spark','explain','reach','touch','eclipse','rest','butterfly','orbit','rain','seat','vaho','bota','hurto'] as const;
+export const cues = ['bond','heart','world','thanks','guardian','welcome','jewel','breeze','smile','listen','quill','clock','attention','stars','spark','explain','reach','touch','eclipse','rest','butterfly','orbit','rain','seat','vaho','bota','hurto','hombro','temporal','fuga','foto','noche','luz'] as const;
 export type Cue = typeof cues[number];
 // The tracked palm take starts at 1.8s. Let her fingers settle before the light appears.
 export function palmProgress(seconds:number){return Math.min(1,Math.max(0,(seconds*60-116)/177));}

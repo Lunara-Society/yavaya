@@ -22,6 +22,12 @@ const takes:Record<Take,number>={
   gracias:require('../../assets/districts/eco/gracias.mp4'),
   buenas:require('../../assets/districts/eco/buenas.mp4'),
   aqui:require('../../assets/districts/eco/aqui.mp4'),
+  hombro:require('../../assets/districts/vida/hombro.mp4'),
+  temporal:require('../../assets/districts/vida/temporal.mp4'),
+  fuga:require('../../assets/districts/vida/fuga.mp4'),
+  foto:require('../../assets/districts/vida/foto.mp4'),
+  noche:require('../../assets/districts/vida/noche.mp4'),
+  luz:require('../../assets/districts/vida/luz.mp4'),
   vaho:require('../../assets/districts/eco/vaho.mp4'),
   bota:require('../../assets/districts/eco/bota.mp4'),
   hurto:require('../../assets/districts/aurora/mundo.mp4'),
@@ -51,6 +57,7 @@ const takes:Record<Take,number>={
 };
 
 const clips:Record<Take,string>={
+  hombro:'hombro',temporal:'temporal',fuga:'fuga',foto:'foto',noche:'noche',luz:'luz',
   hola:'hola',gracias:'gracias',buenas:'buenas',aqui:'aqui',vaho:'vaho',bota:'bota',hurto:'mundo',check:'consulta',seat:'sillon',butterfly:'mariposa',
   orbit:'orbita',rain:'lluvia',bond:'vinculo',heart:'cristal',thanks:'latido',stars:'estrellas',breeze:'brisa',
   eclipse:'eclipse',quill:'pluma',world:'mundo',guardian:'guardian',welcome:'saludo',smile:'sonrisa',

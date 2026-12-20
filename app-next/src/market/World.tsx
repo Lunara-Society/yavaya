@@ -3,9 +3,10 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {Animated,Easing,PanResponder,StyleSheet,View} from 'react-native';
 import {worldPeriod,wrapFrame,type World} from './aurora';
 
-type Rotation=World|'moto'|'granada';
+type Rotation=World|'moto'|'granada'|'managua';
 const assets:Record<Rotation,()=>number>={
   moto:()=>require('../../assets/districts/umbral/moto.webp'),
+  managua:()=>require('../../assets/districts/vida/managua.webp'),
   granada:()=>require('../../assets/districts/umbral/granada.webp'),
   mercado:()=>require('../../assets/districts/aurora/mercado.webp'),
   salud:()=>require('../../assets/districts/aurora/salud.webp'),
