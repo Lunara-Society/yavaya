@@ -20,10 +20,19 @@ and the server. This page is the shared checklist. Mark items done here when the
 
 ## Blockers to clear before the first upload
 
-1. **Was a bundle ever uploaded to the "yavaya.lat" app in Play Console?** (Owner: Play Console → the app →
-   Test and release → App bundle explorer.) If **no**, the first upload sets the new upload key and all is well.
-   If **yes**, it was signed by the old app's key, and that key has to be found first. The old Expo project
-   (9e779c70…) is not visible from this Expo login.
+1. **Upload key (20 Dec, open).** Play Console already holds version codes 1 and 2 for yavaya.lat. Its upload
+   certificate SHA-256 is `1A:35:C6:D8:D7:D7:3E:9D:30:CC:B0:23:CF:C9:9E:00:97:55:E4:68:FD:04:0B:00:2C:99:AB:C4:AA:C5:AB:39`
+   (public; checked by the Play-listing assistant in Play Console). It is not the old EAS key in
+   docs/synapse/PROJECT_MEMORY.md (`1C:5E:…:E6:E9`), it is not in this repository or its history, and the new
+   Expo project (yavaya-next, b349fa51) has never built yavaya.lat. The old Expo project (9e779c70) is not visible
+   from Claude's Expo login. Do not run the store build with a new key until this is settled:
+   - **Found:** the owner finds the keystore with that SHA-256 (expo.dev → each Yavaya project → Credentials →
+     Android → yavaya.lat lists each keystore's SHA-256) and uploads it to yavaya-next → Credentials → Android →
+     yavaya.lat. The key goes from the owner's browser to Expo only. Then run the store build; the first bundle is
+     version code 3 (app-next/app.config.js).
+   - **Lost:** run the store build (Expo makes a new key), take the public certificate from the bundle
+     (`keytool -printcert -rfc -jarfile app.aab`), and the owner requests an upload key reset in Play Console
+     (App integrity). The app signing key does not change.
 2. **Account deletion: DONE (20 Dec).** In the app at the bottom of Mis anuncios, and on the web at
    https://yavaya.lat/account/delete (this is the link for the Data safety form). The privacy policy explains
    what is deleted and what is kept: https://yavaya.lat/privacy#borrar-cuenta. Details in
