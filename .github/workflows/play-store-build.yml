@@ -1,0 +1,49 @@
+name: Yavaya Google Play build
+# Starts the store build of the new app (app-next/, "Yavaya", package yavaya.lat) on Expo's
+# build servers, which hold the Play upload key (generated there on the first build and never
+# in this repository). Run by hand only: Actions → Yavaya Google Play build → Run workflow.
+# It builds an app bundle (.aab) and stops. It never submits to Google Play: uploading the
+# bundle and releasing it stay the owner's decision in Play Console.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: yavaya-play-build
+  cancel-in-progress: false
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app-next
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install and check the app
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          npm install --prefix "$RUNNER_TEMP/eas" --no-audit --no-fund eas-cli@27.11.0
+      - name: Check the store configuration
+        env:
+          EAS_BUILD_PROFILE: production
+        run: |
+          npx --no-install expo config --json --type public | node -e "
+            const c = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+            if (c.name !== 'Yavaya' || c.android.package !== 'yavaya.lat' || c.scheme !== 'yavaya') {
+              throw Error('Store configuration is not the Yavaya store app');
+            }
+            console.log('Store app:', c.name, c.android.package);"
+      - name: Start the app bundle build on Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          "$RUNNER_TEMP/eas/node_modules/.bin/eas" project:info | grep -F 'b349fa51-aa74-4ba6-ad51-2d45709330ef'
+          "$RUNNER_TEMP/eas/node_modules/.bin/eas" build --platform android --profile production \
+            --non-interactive --no-wait --message "${GITHUB_SHA::7} Google Play"

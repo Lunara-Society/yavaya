@@ -32,3 +32,19 @@
 # Web-check only files
 /mobile/public/
 /mobile/dist/
+
+# The new app (app-next/), which goes to Google Play as "Yavaya" (owner, 20 Dec). Its own
+# .gitignore is repeated here because EAS reads only this file.
+!/app-next
+/app-next/node_modules/
+/app-next/.expo/
+/app-next/android/
+/app-next/ios/
+/app-next/dist/
+/app-next/**/*.jks
+/app-next/**/*.keystore
+/app-next/**/*.pem
+/app-next/**/.env*.local
+# Source art and offline tools are not part of the app build
+/app-next/art/
+/app-next/tools/
