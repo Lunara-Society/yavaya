@@ -33,6 +33,12 @@ and the server. This page is the shared checklist. Mark items done here when the
    - **Lost:** run the store build (Expo makes a new key), take the public certificate from the bundle
      (`keytool -printcert -rfc -jarfile app.aab`), and the owner requests an upload key reset in Play Console
      (App integrity). The app signing key does not change.
+   - **20 Dec result:** the owner had deleted the old Expo project, so the key is lost. Store build run
+     50632928397 (local EAS build, commit 7917874): yavaya.lat, version code 3, account deletion included, signed
+     with the Expo key "Build Credentials T4zjzkAf_1", upload certificate SHA-256
+     `6B:BD:88:88:2B:C5:C3:53:68:E5:4B:2F:CC:3F:C6:31:BF:2D:7B:F8:07:DE:AA:33:BB:8A:8F:E6:D0:1A:85:98`.
+     The bundle and its upload_certificate.pem are the run's artifact (kept 14 days). Next: upload key reset
+     with that certificate, then upload this bundle once Google approves.
 2. **Account deletion: DONE (20 Dec).** In the app at the bottom of Mis anuncios, and on the web at
    https://yavaya.lat/account/delete (this is the link for the Data safety form). The privacy policy explains
    what is deleted and what is kept: https://yavaya.lat/privacy#borrar-cuenta. Details in
