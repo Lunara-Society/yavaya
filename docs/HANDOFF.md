@@ -135,6 +135,19 @@ Do these in order once the owner confirms (check `account_get_usage` status is n
    - Every morning a scheduled task makes the list (create it with the owner's yes when this starts). Once a
      week, add up sent, answered and joined from what the owner reports, and drop the sources that don't work.
 
+3. "Roxi does it for you" inside Yavaya (owner, 20 Dec, from a video about a voice phone-control demo, not
+   that tool: it is iPhone-only and experimental, Google Play bans Android apps that use the accessibility
+   permission to drive other apps, and it sends and pays on its own after a 3-second countdown).
+   What to take from it:
+   - Roxi starts working while the member is still talking: "véndeme la bici en 3,000 córdobas, aquí la foto"
+     opens Vender and fills the title, price, photo and district.
+   - A live strip shows what she heard and what she is doing, with a Detener (Stop) button.
+   - Publishing, paying and sending are always one tap by the member. No countdown ever acts on its own.
+   - Outside Yavaya, only through official hand-offs: a WhatsApp message written and opened ready to send, maps,
+     phone calls. Never by controlling other apps.
+   Inside the app only (screens Roxi can already open, plus drafts). It fits Google Play and the rule that Roxi
+   prepares and the member confirms.
+
 ## Paused (owner said skip for now)
 - Rebuilding the other 15 worlds in Blender (drafts and kit in mobile/tools/3d/blender/worlds/).
 
