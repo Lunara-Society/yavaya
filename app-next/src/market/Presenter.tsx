@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 import { framing, scaleOf, signature } from './continuity';
 import { blocking, type StageBox } from './glass';
-import { Floor, Room } from './Floor';
+import { Floor, Room, Surface } from './Floor';
 import { Feather } from './Feather';
 import { featherVisible } from './reach';
 import { colors } from './Light';
@@ -35,6 +35,7 @@ type Props = {
   idle: IdleState;
   district: Selection;
   idleSound: boolean;
+  rain?:boolean;
   done: (cue:Cue|'check')=>void;
   active: boolean;
   sound: boolean;
@@ -54,7 +55,7 @@ type Props = {
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ ambient, selected, origin, pick, idle, district, idleSound, done, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
+export function Presenter({ ambient, selected, origin, pick, idle, district, idleSound, rain, done, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
   const player = useVideoPlayer(reduced ? null : STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -113,11 +114,21 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
   const offset = side.left + side.plate / 2 - bounds.width / 2;
   const slide = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    const move = Animated.timing(slide, { toValue: alongside ? 1 : 0, useNativeDriver: true,
-      duration: reduced || welcoming ? 0 : alongside ? 620 : 315, easing: Easing.inOut(Easing.cubic) });
+    const move = Animated.timing(slide, { toValue: alongside && !idle ? 1 : 0, useNativeDriver: true,
+      duration: reduced || welcoming ? 0 : idle ? 518 : alongside ? 620 : 315, easing: Easing.inOut(Easing.cubic) });
     move.start();
     return () => move.stop();
-  }, [slide, alongside, reduced, welcoming]);
+  }, [slide, alongside, reduced, welcoming, !!idle]);
+  // Reserve a clear strip below the soles while the check-in is captioned.
+  const inset=useRef(new Animated.Value(0)).current;
+  const reserve=checking||idle==='quiet';
+  useEffect(()=>{
+    const position=Animated.timing(inset,{toValue:reserve?1:0,duration:reduced?0:reserve?458:410,
+      easing:Easing.inOut(Easing.cubic),useNativeDriver:true});
+    position.start();
+    return ()=>position.stop();
+  },[inset,reserve,reduced]);
+  const margin=Math.max(0,Math.min(51,54-(bounds.height*.5-height*.444)));
   const size = plate * scaleOf(selected ?? 0);
   const expand = useRef(new Animated.Value(0)).current;
   const engaged = useRef(talking);
@@ -294,6 +305,8 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
     }}>
       <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, {opacity: stageLight, transform:[
         { translateX: Animated.multiply(slide, offset) },
+        { translateY: Animated.multiply(inset,-margin*.49) },
+        { scale: inset.interpolate({inputRange:[0,1],outputRange:[1,1-margin/Math.max(120,height*.865)]}) },
         { scale: slide.interpolate({ inputRange:[0,1], outputRange:[1,plate ? side.plate / plate : 1] }) },
       ]}]}>
       <Animated.View pointerEvents="none" style={{ position: 'absolute', left, top, width: plate, height, opacity: to(1, .09) }}>
@@ -364,7 +377,8 @@ export function Presenter({ ambient, selected, origin, pick, idle, district, idl
         </View>}
       </Animated.View>
       {!welcoming && !expanded && !reduced &&
-        <Room id={idle ? null : district} live={active && !sleep && ambient} sleep={sleep}/>}
+        <Room id={idle ? null : district} rain={rain} live={active && !sleep && ambient} sleep={sleep}/>}
+      {!welcoming&&!expanded&&active&&!reduced&&ambient&&!talking&&<Surface width={bounds.width} height={bounds.height}/>}
       {checking && <CheckIn/>}
       {intro}
       {moving && traveling && flight && flight.id === selected && plate > 0 &&

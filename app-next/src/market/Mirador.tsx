@@ -13,7 +13,9 @@ const caustic = require('../../assets/districts/nocturna/pool.png');
 const star = require('../../assets/districts/nexus/star.png');
 const rim = require('../../assets/districts/nexus/mirador-rim.png');
 const nativeLight = requireOptionalNativeModule<{sample:()=>Promise<number[]|null>}>('MiradorLight');
+import type {Exhibit} from './roomLogic';
 type Props = {
+  exhibit?:(request:Exhibit)=>void;
   place?:string; dock:boolean; undock:()=>void;
   stage:StageBox; total:number; id:number; general:boolean; full:boolean; expand:(wide:boolean)=>void;
   ready:boolean; quick:boolean; performed:()=>void; active:boolean; reduced:boolean;

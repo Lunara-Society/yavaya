@@ -1,7 +1,7 @@
 /** Every word the new app shows or says, in one place (platform/CLAUDE.md: no hard-coded user-facing strings). */
 export const S = {
   roxiCheck:'¿Hola?… ¿Seguís ahí?',
-  idleHelp:'En la pantalla principal, Roxi te pregunta si seguís ahí a los 20 segundos. A los 30 empieza su primera escena. Tocá la pantalla para volver al instante. En Directo se desactivan estas escenas.',
+  idleHelp:'En la pantalla principal, a los 20 segundos Roxi toca el cristal dos veces y te pregunta si seguís ahí. A los 30 empieza su primera escena. Tocá la pantalla para volver al instante. En Directo se desactivan estas escenas.',
   atlas:'Atlas',
   localGreeting:{morning:'Buenos días',afternoon:'Buenas tardes',night:'Buenas noches'},
   findTown:'Buscar una ciudad o un pueblo',

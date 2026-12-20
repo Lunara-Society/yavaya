@@ -4,6 +4,7 @@ import * as Updates from 'expo-updates';
 import * as SecureStore from 'expo-secure-store';
 import {renderPolicy,slowFrames} from './aurora';
 import {S} from '../strings';
+import {Climate,type useWeather} from './Weather';
 
 const modes=['auto','full','direct'] as const;
 type Mode=typeof modes[number];
@@ -92,7 +93,7 @@ function UpdatesPanel(){
       available?'Hay una actualización disponible.':'Al iniciar, Yavaya busca novedades en segundo plano.');
   return <View style={s.section}>
     <Text style={s.heading}>Actualizaciones</Text>
-    <Text style={s.version}>Nexus 2  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
+    <Text style={s.version}>Nexus 3  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
     <Text style={s.body} accessibilityLiveRegion="polite">{status}</Text>
     {enabled&&<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy}
       onPress={()=>void act()} style={[s.download,busy&&{opacity:.55}]}>
@@ -100,7 +101,7 @@ function UpdatesPanel(){
     </Pressable>}
   </View>;
 }
-export function Options({quality,reduced,exit}:{quality:ReturnType<typeof useQuality>;reduced:boolean;exit:()=>void}){
+export function Options({quality,reduced,exit,weather}:{weather:ReturnType<typeof useWeather>;quality:ReturnType<typeof useQuality>;reduced:boolean;exit:()=>void}){
   return <View style={s.root} accessibilityViewIsModal>
     <View style={s.head}>
       <Text accessibilityRole="header" style={s.title}>Ajustes</Text>
@@ -123,7 +124,9 @@ export function Options({quality,reduced,exit}:{quality:ReturnType<typeof useQua
       {quality.slow&&<Text style={s.body}>Se redujeron los efectos para esta visita.</Text>}
       {quality.warning&&<Text style={s.body}>El cambio funciona ahora, pero no se pudo guardar.</Text>}
       <Text style={s.help}>{S.idleHelp}</Text>
+      <Text style={s.help}>En Distritos, elegí Moto 360° o Granada 360°. También podés decirle a Roxi «Mostrame la moto en 3D» o «Quiero ver casas en Granada». Las miniaturas son ilustrativas. Los anuncios usan las fotos de quienes publican.</Text>
       <UpdatesPanel/>
+      <Climate weather={weather}/>
       <Text style={s.help}>En Automático o Nexus, abrí Distritos para repetir Obsidiana, ver El Guardián o entrar a Alma. Tocá la luz y mové el dedo. Con Buscar podés dictar o escribir lo que necesitás en Mercadito. Tocá la miniatura para entrar en Vitrina.</Text>
     </ScrollView>
   </View>;

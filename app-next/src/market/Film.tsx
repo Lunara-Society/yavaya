@@ -8,6 +8,7 @@ import { sessionToken } from '../../../mobile/src/business/api';
 import { SERVER_URL } from '../../../mobile/src/core/env';
 import { driver } from '../roxi/driver';
 import { S } from '../strings';
+import {cinemaRequest,type Exhibit} from './roomLogic';
 import { cues, type Clip } from './glass';
 import { screenPlayback } from './playback';
 import { report } from './useReel';
@@ -28,6 +29,7 @@ export function FilmCover({poster,district}:{poster:string|null;district:number}
 }
 
 type Props = {
+  exhibit?:(request:Exhibit)=>void;
   dock:boolean; undock:()=>void;
   manual:()=>void; district:number; clip:Clip; active:boolean; full:boolean; expand:(value:boolean)=>void; reduced:boolean; dismiss:()=>void;
   sound:boolean; quiet:()=>void; interrupt:()=>void; failed:()=>void; playing:(value:boolean)=>void;
@@ -74,7 +76,7 @@ export function Film(props:Props) {
   return <Playback key={String(src)} {...props} src={src} failed={next} />;
 }
 
-function Playback({manual,district,clip,src,active,dock,undock,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
+function Playback({exhibit,manual,district,clip,src,active,dock,undock,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
   Props & {src:string|number}) {
   const auth = useAuth();
   const token = useRef(sessionToken()).current;
@@ -245,6 +247,7 @@ function Playback({manual,district,clip,src,active,dock,undock,full,expand,reduc
   };
 
   const action = clip.action;
+  const art=cinemaRequest(clip);
   const button = action?.label ?? (clip.page ? S.miradorProfile : null);
   const transport = ended ? S.marketReplay : paused ? S.marketStart : S.marketPause;
   return <>
@@ -280,6 +283,8 @@ function Playback({manual,district,clip,src,active,dock,undock,full,expand,reduc
       </Animated.View>
     </View>
     {!dock && <View pointerEvents="box-none" style={[s.footer,full && s.large]}>
+      {full&&show&&art&&exhibit&&<Pressable accessibilityRole="button" style={{alignSelf:'flex-start',minHeight:44,justifyContent:'center',paddingHorizontal:15,borderRadius:23,backgroundColor:'#18150FF2'}}
+        onPress={()=>{interrupt();exhibit(art);}}><Text style={{fontSize:15,color:'#F5D59D'}}>Ver con Roxi  ›</Text></Pressable>}
       {(show || !!button) && <View style={s.words} pointerEvents="none">
         <Text style={[s.title,full && s.head]} numberOfLines={full ? 2 : 1} adjustsFontSizeToFit={!full}>{clip.title}</Text>
         {!!clip.byline && <Text style={s.meta} numberOfLines={1}>{clip.byline}</Text>}

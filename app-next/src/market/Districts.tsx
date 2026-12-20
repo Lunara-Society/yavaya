@@ -10,6 +10,9 @@ import { Presencia, presenceAvailable } from './Presencia';
 import { Options, useQuality } from './Options';
 import { mayIdle } from './idle';
 import { stageMode, voiceIntent } from './performance';
+import { useWeather } from './Weather';
+import { Exhibition, Invitation } from './Exhibition';
+import { roomRequest, type Exhibit } from './roomLogic';
 import { Atlas, usePlace } from './Atlas';
 import * as WebBrowser from 'expo-web-browser';
 import { SERVER_URL } from '../../../mobile/src/core/env';
@@ -75,9 +78,11 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
 }
 
 export function Districts({ reader, sound, setSound, arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
-  const [panel,setPanel]=useState<'atlas'|'options'|'presencia'|'vitrina'|null>(null);
+  const [panel,setPanel]=useState<'atlas'|'options'|'presencia'|'vitrina'|'exhibit'|null>(null);
+  const [feature,offer]=useState<{account:string;request:Exhibit}|null>(null);
   const profile=usePlace();
-  const leave = useCallback(() => setPanel(null), []);
+  const leave = useCallback(() => {setPanel(null);offer(null);}, []);
+  useEffect(()=>{if(panel==='exhibit'&&feature?.account!==profile.account)leave();},[panel,feature,profile.account,leave]);
   const [direct] = useState(createDirector);
   const { screen } = useDriver();
   const voice = useRoxi();
@@ -100,6 +105,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const available=mode.home;
   const quality=useQuality(reduced,available&&!opening&&!calling&&!expanded);
   const still=quality.still;
+  const weather=useWeather(profile.account,profile.place?.code,foreground&&!still&&quality.ambient&&!opening&&!screen&&!calling&&(available||panel==='options'));
   const canEnter=presenceAvailable&&!still;
   useEffect(()=>{if(!canEnter&&panel==='presencia')leave();},[canEnter,panel,leave]);
   const live = available && !opening && quality.ambient && !calling;
@@ -126,8 +132,8 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const quiet=idle!==null;
   const screenLight=useRef(new Animated.Value(1)).current;
   useEffect(()=>{
-    const dim=Animated.timing(screenLight,{toValue:quiet?(idle==='sleep' ? .12 : .29):1,
-      duration:still?0:quiet?630:155,useNativeDriver:true});
+    const dim=Animated.timing(screenLight,{toValue:quiet?0:1,
+      duration:still?0:quiet?320:380,useNativeDriver:true});
     dim.start();
     return ()=>dim.stop();
   },[screenLight,quiet,idle,still]);
@@ -151,7 +157,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const remember = useReturn(restore);
   const controls = useRef(new Animated.Value(0)).current;
   const toggleSound = () => { if (sound && !opening) interrupt(); setSound(!sound); };
-  const present=(target:'atlas'|'roxi'|'options'|'presencia'|'vitrina')=>{
+  const present=(target:'atlas'|'roxi'|'options'|'presencia'|'vitrina'|'exhibit')=>{
     if(target==='presencia'&&!canEnter)target='roxi';
     interrupt();reset();remember.interact();setNotice(null);setWide(false);
     if(target==='roxi'){
@@ -162,6 +168,9 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     }
     setPanel(target);
   };
+  const showExhibit=(request:Exhibit)=>{
+    setGrid(false);cancel();offer({account:profile.account,request});present('exhibit');
+  };
   // Only a new, complete request in a voice session can change the scene.
   const heard=useRef<number|null>(null);
   const last=voice.lines.at(-1);
@@ -169,6 +178,8 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     if(!last||last.id===heard.current)return;
     heard.current=last.id;
     if(last.who!=='you'||!calling||!available||opening)return;
+    const find=roomRequest(last.text);
+    if(find){voice.end();showExhibit(find);return;}
     const target=voiceIntent(last.text);
     if(!target)return;
     voice.end();
@@ -287,7 +298,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     if (selected !== null) return open(selected);
     setGrid(true);
   };
-  const {width:windowWidth,fontScale}=useWindowDimensions();
+  const {width:windowWidth,height:windowHeight,fontScale}=useWindowDimensions();
   const rows=homeBar(stage.width || Math.min(windowWidth,640),fontScale,selected!==null,hidden || screenChoice.off===true);
   const shortcuts:Record<Shortcut,{title:string;brief:string;press:()=>void}>={
     districts:{title:S.districts,brief:S.districts,press:()=>{interrupt();cancel();setGrid(true);}},
@@ -314,7 +325,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        {panel==='presencia'||panel==='vitrina' ? <View style={{flex:1}}/> : <Presenter key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
+        {panel==='presencia'||panel==='vitrina'||panel==='exhibit' ? <View style={{flex:1}}/> : <Presenter rain={weather.rain} key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
           selected={opening || quiet ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
@@ -344,6 +355,8 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
           <Animated.View pointerEvents={railEnabled ? 'auto' : 'none'} accessibilityElementsHidden={!railEnabled}
             importantForAccessibility={railEnabled ? 'auto' : 'no-hide-descendants'}
             style={{ opacity: controls, transform:[{translateY:controls.interpolate({inputRange:[0,1],outputRange:[12,0]})}] }}>
+            <Invitation key={profile.account} account={profile.account} offer={showExhibit}
+              visible={available&&!opening&&!quiet&&!expanded&&!immersive&&windowHeight>=580}/>
             {rows.map(row=><View key={row[0].key} style={styles.shortcuts}>
               {row.map(({key,weight,short},index)=>{
                 const {title,brief,press}=shortcuts[key];
@@ -386,9 +399,9 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
       </View>
       {mounted && selected !== null && stage.height>0 && total>0 && <Animated.View
         style={[StyleSheet.absoluteFill,{opacity:showScreen?screenLight:0,zIndex:dock?14:6}]}
-        importantForAccessibility={showScreen?'auto':'no-hide-descendants'} accessibilityElementsHidden={!showScreen}
-        pointerEvents={showScreen?'box-none':'none'}>
-        <Mirador key={selected + '-' + all + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
+        importantForAccessibility={showScreen&&!quiet?'auto':'no-hide-descendants'} accessibilityElementsHidden={!showScreen||quiet}
+        pointerEvents={showScreen&&!quiet?'box-none':'none'}>
+        <Mirador exhibit={showExhibit} key={selected + '-' + all + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
         place={profile.place?.code} dock={dock} undock={()=>setGrid(false)}
         id={selected} general={all} ready={settled === selected || wide} full={wide} expand={setWide}
         active={foreground && showScreen && !quiet} onWatch={setWatching} reduced={still} sound={sound} quiet={toggleSound} interrupt={interrupt}
@@ -405,8 +418,11 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
         toggleSound={toggleSound} fromHand={false} motion={!still&&quality.ambient}
         enter={(item,query)=>visit(selected??marketId,item,query)}
         exit={()=>{leave();setGrid(true);}} redirect={id=>{remember.interact();restore(id);}}/>}
-      {panel==='atlas' && <Atlas key={profile.account} profile={profile} motion={foreground&&quality.ambient} exit={leave}/>}
-      {panel==='options'&&<Options quality={quality} reduced={reduced} exit={leave}/>}
+      {panel==='exhibit'&&feature&&feature.account===profile.account&&<Exhibition key={profile.account}
+        request={feature.request} active={foreground&&!screen&&!calling} sound={sound} toggleSound={toggleSound}
+        motion={!reader&&!still&&quality.ambient} exit={leave} visit={(item,query)=>visit(marketId,item,query)}/>}
+      {panel==='atlas' && <Atlas exhibit={()=>showExhibit({kind:'granada'})} key={profile.account} profile={profile} motion={foreground&&quality.ambient} exit={leave}/>}
+      {panel==='options'&&<Options weather={weather} quality={quality} reduced={reduced} exit={leave}/>}
       {cinema && selected !== null && <View style={[StyleSheet.absoluteFill,styles.cinema]} accessibilityViewIsModal>
         <DistrictCinema key={selected} id={selected} autoStart={!still} browsing={screen !== null}
           sound={sound} toggleSound={toggleSound} browse={browse} close={cancel} />
@@ -443,6 +459,15 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
+              <View style={{width:'100%',flexDirection:'row',marginBottom:6}}>
+                {(['moto','granada'] as const).map(kind=><Pressable key={kind} accessibilityRole="button"
+                  style={({pressed})=>[{flex:1,minHeight:46,justifyContent:'center',alignItems:'center'},pressed&&styles.down]}
+                  onPress={()=>showExhibit({kind})}>
+                  <Text style={styles.navigation} numberOfLines={1} adjustsFontSizeToFit>
+                    {kind==='moto'?'Moto 360°  ›':'Granada 360°  ›'}
+                  </Text>
+                </Pressable>)}
+              </View>
               {S.districtNames.map((name, id) => (
                 <Pressable key={name} accessibilityRole="button" accessibilityState={{selected: selected === id}}
                   accessibilityLabel={name}

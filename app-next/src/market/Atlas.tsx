@@ -68,7 +68,8 @@ function Beacon({motion}:{motion:boolean}){
   </>;
 }
 
-export function Atlas({exit,profile,motion}:{exit:()=>void;profile:ReturnType<typeof usePlace>;motion:boolean}){
+import {granadaCode} from './roomLogic';
+export function Atlas({exit,profile,motion,exhibit}:{exhibit?:()=>void;exit:()=>void;profile:ReturnType<typeof usePlace>;motion:boolean}){
   const {place,change,enabled,error,time,first}=profile;
   const all=catalog();
   const [pin,select]=useState(()=>all.find(row=>row[0]===place?.code)??all.find(row=>row[1]==='Managua')??all[0]);
@@ -151,6 +152,8 @@ export function Atlas({exit,profile,motion}:{exit:()=>void;profile:ReturnType<ty
       <View style={s.pair}>
         <Text style={s.place} numberOfLines={2}>{pin[1]}</Text><Text style={[s.small,{maxWidth:'46%'}]} numberOfLines={2}>{area(pin)}</Text>
       </View>
+      {pin[0]===granadaCode&&exhibit&&<Pressable accessibilityRole="button" onPress={exhibit}
+        style={{alignSelf:'flex-start',minHeight:46,justifyContent:'center'}}><Text style={s.gold}>Ver Granada en miniatura  ›</Text></Pressable>}
       {nearby.length>0&&<ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.neighbors}>{nearby.map(({p,distance})=>
         <Pressable accessibilityRole="button" key={p[0]} onPress={()=>move(p,5)} style={s.neighbor}>

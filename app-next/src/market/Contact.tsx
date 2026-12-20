@@ -55,14 +55,17 @@ export const Contact = memo(function Contact({ size, flight, active }: {size: nu
 });
 
 export function useIgnition(flight: Flight | null, allow: boolean) {
-  const engine = useAudioPlayer(IGNITION);
+  const motor=useAudioPlayer(IGNITION);
+  const tone=useAudioPlayer(require('../../assets/districts/umbral/pulso.m4a'));
+  const bike=!!flight&&showcases[flight.id]?.key==='yavayago';
+  const engine=bike?motor:tone;
   const handled = useRef(0);
   useEffect(() => {
     if (!flight || !flight.pick || handled.current === flight.pick) return;
     handled.current = flight.pick;
-    if (!allow || showcases[flight.id].key !== 'yavayago') return;
+    if (!allow) return;
     let active = true;
-    engine.volume = .66;
+    engine.volume = bike ? .66 : .57;
     const rewind = engine.seekTo(0).catch(() => undefined);
     const timer = setTimeout(() => {
       void rewind.then(() => { if (active) engine.play(); });
@@ -72,5 +75,5 @@ export function useIgnition(flight: Flight | null, allow: boolean) {
       clearTimeout(timer);
       engine.pause();
     };
-  }, [engine, flight, allow]);
+  }, [engine, flight, allow, bike]);
 }

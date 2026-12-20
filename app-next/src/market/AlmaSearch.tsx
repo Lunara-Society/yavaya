@@ -11,7 +11,7 @@ import {Compare} from './Showroom';
 
 const speech=requireOptionalNativeModule<{dictate:()=>Promise<string>}>('Presencia');
 type Result={items:ShopItem[];next:number|null};
-async function read(query:string,page:number,account:string|null|undefined,keep:()=>boolean){
+export async function readResults(query:string,page:number,account:string|null|undefined,keep:()=>boolean){
   const intent=interpret(query);
   if(!intent)throw Error('query');
   let next:number|null=page;
@@ -51,16 +51,16 @@ export function useAlma(account:string,enabled:boolean){
     report(null);
     if(!watch||!enabled)return;
     let live=true;
-    void read(watch.query,1,sessionToken(),()=>live).then(result=>{
+    void readResults(watch.query,1,sessionToken(),()=>live).then(result=>{
       if(live)report(fresh(result.items,watch.since,Date.now()).length);
     }).catch(()=>{});
     return ()=>{live=false;};
   },[watch,enabled]);
-  async function save(query:string|null){
+  async function save(query:string|null,home=false){
     if(!key||lock.current)return;
     busy(true);lock.current=true;
     try{
-      const record=query?{query,since:Date.now()}:null;
+      const record:Watch|null=query?{query,since:watch?.query===query?watch.since:Date.now(),...(home?{home:true as const}:{})}:null;
       if(record)await SecureStore.setItemAsync(key,JSON.stringify(record));
       else await SecureStore.deleteItemAsync(key);
       set(record);say(record?'Guardada en este teléfono.':'Búsqueda borrada del teléfono.');
@@ -105,7 +105,7 @@ export function AlmaSearch({memory,active,exit,open,focus,comparison}:Props){
     if(page===1){select([]);update({items:[],next:null});at(0);}
     const keep=()=>id===ticket.current&&running.current;
     try{
-      const result=await read(clean,page,sessionToken(),keep);
+      const result=await readResults(clean,page,sessionToken(),keep);
       if(!keep())throw Error('inactive');
       const previous=page===1?[]:data.items;
       const added=result.items.filter(x=>!previous.some(p=>p.id===x.id));
@@ -186,6 +186,8 @@ export function AlmaSearch({memory,active,exit,open,focus,comparison}:Props){
         {memory.canSave?<>
           {remembered?<>
             <Text style={s.text}>Guardada en este teléfono</Text>
+            <Text style={s.note}>Si activás el aviso de inicio, tu búsqueda y los resultados nuevos aparecerán al volver a la sala. Podés quitarlo cuando quieras.</Text>
+            {action(memory.watch?.home?'Quitar aviso de inicio':'Mostrar al volver al inicio',()=>void memory.save(query,!memory.watch?.home),false,memory.saving)}
             {action('Borrar búsqueda',()=>void memory.save(null),false,memory.saving)}
           </>:<>
             <Text style={s.note}>Si la guardás, Roxi buscará novedades al abrir Alma en este teléfono.{memory.watch?' Reemplaza tu búsqueda anterior.':''}</Text>

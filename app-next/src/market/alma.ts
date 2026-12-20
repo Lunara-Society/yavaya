@@ -3,7 +3,7 @@ import type {ShopItem} from '../shop/paging.ts';
 import {validItem} from './presenceLogic.ts';
 
 export type Intent={term:string;city:string;limit:number|null;currency:'USD'|'NIO'|null;strict:boolean};
-export type Watch={query:string;since:number};
+export type Watch={query:string;since:number;home?:true};
 export function watchKey(account:string){
   return /^member\.[a-zA-Z0-9._-]+$/.test(account)?'alma.search.1.'+account:null;
 }
@@ -12,7 +12,7 @@ export function readWatch(raw:string|null):Watch|null {
   try{
     const x=JSON.parse(raw);
     if(typeof x.query==='string'&&x.query.trim()&&x.query.length<=80&&Number.isSafeInteger(x.since)&&x.since>0)
-      return {query:x.query,since:x.since};
+      return {query:x.query,since:x.since,...(x.home===true?{home:true as const}:{})};
   }catch{}
   return null;
 }

@@ -752,3 +752,89 @@ test('both 20-second poses carry the same local, interruptible Spanish recording
     assert.ok(bytes.includes(Buffer.from('mp4a')));
   }
 });
+
+import {cinemaRequest,roomRequest,listingCard,invitation,weatherStation,observation,granadaCode,floorHit,lightAt} from './roomLogic.ts';
+
+test('Only explicit model or Granada requests open the room',()=>{
+  assert.deepEqual(roomRequest('Roxi, mostrame la moto en 3D, por favor.'),{kind:'moto'});
+  assert.deepEqual(roomRequest('Quiero ver casas en Granada'),{kind:'granada'});
+  assert.deepEqual(roomRequest('¡Mostrame Granada en miniatura!'),{kind:'granada'});
+  for(const phrase of ['no busco casas en Granada','quiero vender una moto','moto','busco una casa en Granada por menos de $100','abrí Atlas'])assert.equal(roomRequest(phrase),null);
+  assert.deepEqual(stageMode('exhibit',true,false),{home:false,hidden:true});
+});
+
+test('Mirador keeps seller identity separate from the illustrative district films',()=>{
+  const film={district:'yavayago',action:null,id:null};
+  assert.deepEqual(cinemaRequest(film),{kind:'moto'});
+  assert.deepEqual(cinemaRequest({...film,district:'hogar'}),{kind:'granada'});
+  assert.equal(cinemaRequest({...film,id:'video'}),null);
+  const id='b524b7ad-26dd-4572-a0b4-3e732d34d4bd';
+  const action={kind:'want',page:'/mercadito/'+id,whatsapp:null,signIn:false,label:'Quiero'};
+  assert.deepEqual(cinemaRequest({...film,id:'post',action}),{kind:'listing',id});
+  for(const page of ['//bad/mercadito/'+id,action.page+'/extra',action.page+'?query=1','/mercadito/other'])assert.equal(cinemaRequest({...film,action:{...action,page}}),null);
+  const data={id,price:'C$ 3,000',title:'Producto',photos:['https://yavaya.lat/media/photo']};
+  const row=listingCard(data,id);
+  assert.equal(row?.path,action.page);
+  assert.equal(row?.image,data.photos[0]);
+  assert.equal(listingCard({...data,id:'other'},id),null);
+  assert.equal(listingCard({...data,title:null},id),null);
+});
+
+test('Returning home only offers an expressly opted-in search in a member profile',()=>{
+  const save={query:'motos en Granada',since:8907};
+  const opt={...save,home:true};
+  assert.deepEqual(invitation('member.5',JSON.stringify(opt)),opt);
+  for(const raw of [null,'}',JSON.stringify(save),JSON.stringify({...save,home:1}),JSON.stringify({...opt,query:'no quiero'})])
+    assert.equal(invitation('member.5',raw),null);
+  assert.equal(invitation('guest',JSON.stringify(opt)),null);
+});
+
+test('Rain uses a nearby Atlas station within the same country, or stays off',()=>{
+  const all=JSON.parse(readFileSync('src/market/places.json','utf8')) as Place[];
+  const town=all.find(p=>p[0]===granadaCode)!;
+  assert.equal(town[1],'Granada');
+  assert.equal(weatherStation(town)?.id,'MNMG');
+  assert.equal(weatherStation(['ca.cr.x','other',town[2],town[3]]),null);
+  assert.equal(weatherStation(['ca.ni.x','far',130000,-850000]),null);
+  assert.equal(weatherStation(),null);
+});
+
+test('A stale, forecast, neighboring or missing METAR cannot start rain',()=>{
+  const now=Date.UTC(2026,11,20,12,30);
+  const header='2026/12/20 12:00\nMNMG 201200Z 05008KT 9999 ';
+  for(const code of ['-RA','+SHRA','TSRA','DZ'])assert.equal(observation(header+code,'MNMG',now)?.rain,true);
+  for(const code of ['VCSH','BKN030 TEMPO TSRA','RMK RA','NOSIG -RA','BECMG +RA'])
+    assert.equal(observation(header+code,'MNMG',now)?.rain,false);
+  assert.equal(observation(header+'NIL','MNMG',now),null);
+  assert.equal(observation(header+'RA','MNBL',now),null);
+  assert.equal(observation(header+'RA','MNMG',now+61*60000),null);
+  assert.equal(observation(header+'RA','MNMG',now-40*60000),null);
+});
+
+test('Light follows local time and floor reflections stay underfoot',()=>{
+  assert.notEqual(lightAt(new Date(2026,11,21,10)).tint,lightAt(new Date(2026,11,21,23)).tint);
+  assert.equal(lightAt(new Date(2026,11,20)).holiday,true);
+  assert.equal(lightAt(new Date(2026,11,27)).holiday,false);
+  assert.equal(floorHit(40,300,320,550),null);
+  assert.equal(floorHit(40,0,0,0),null);
+  assert.equal(floorHit(-5,501,320,550),null);
+  assert.ok(floorHit(130,490,320,550)!.span<floorHit(130,549,320,550)!.span);
+});
+
+test('The tracked handoff matches the take, two complete transparent 36-view turntables and local sound',()=>{
+  const dir='assets/districts/umbral/';
+  const samples=JSON.parse(readFileSync('src/market/lift.json','utf8')) as number[][];
+  const take=readFileSync(dir+'entrega.mp4');
+  assert.equal(take.readUInt32BE(take.indexOf('stsz')+12),157);
+  assert.equal(samples.length,157);
+  assert.ok(samples.every(([x,y])=>x>=0&&x<720&&y>=0&&y<1280));
+  assert.ok(samples[30][0]<samples[60][0]);
+  assert.ok(readFileSync(dir+'pulso.m4a').includes('mp4a'));
+  for(const name of ['granada','moto']){
+    const atlas=readFileSync(dir+name+'.webp');
+    assert.equal(atlas.toString('ascii',8,16),'WEBPVP8X');
+    assert.ok(atlas[20]&16);
+    assert.equal(atlas.readUIntLE(24,3)+1,320*6);
+    assert.equal(atlas.readUIntLE(27,3)+1,320*6);
+  }
+});
