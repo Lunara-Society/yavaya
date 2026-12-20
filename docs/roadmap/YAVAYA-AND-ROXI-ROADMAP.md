@@ -33,7 +33,7 @@ Last updated 20 Dec 2026. Details live in the documents linked from each section
 | Selling tools | Mis anuncios, Trae tus anuncios, Libreta del fiado, Encuentro seguro, the weekly "Lo nuevo" roundup (Fridays). |
 | YouTube @yavaya-t7r | Guide film plus 10 Shorts, all public, in the playlist "Guía de Yavaya". |
 | Discord | Yavaya server with a bot. Announcements go out from scheduled tasks. |
-| Google Play | Store build ready (docs/PLAY-STORE.md). Blockers: account deletion, a check for older uploads, no token sales in the app, a 12-tester closed test for 14 days. |
+| Google Play | Store build ready (docs/PLAY-STORE.md). Account deletion done (20 Dec). Blockers left: a check for older uploads, no token sales in the app, a 12-tester closed test for 14 days. |
 | ElevenLabs | Past due. Roxi's live voice and new generations wait on the payment. |
 
 ---
@@ -52,8 +52,8 @@ Last updated 20 Dec 2026. Details live in the documents linked from each section
    example the Mercado Oriental) with a source for every fact and no glow effects. Candidate for its music: ACE-Step.
 
 ### B. Google Play release (docs/PLAY-STORE.md)
-- Owner: check Play Console for any earlier upload, and decide what account deletion erases.
-- Claude: build account deletion (in the app and on the web).
+- Done: account deletion in the app and on the web (20 Dec).
+- Owner: check Play Console for any earlier upload.
 - ChatGPT: store texts, screenshots, Data safety form, permissions.
 - Then: closed test with 12+ testers for 14 days, then production.
 
@@ -135,7 +135,6 @@ Verdicts: ✅ use, 🟡 later / with conditions, ❌ not for us. "Video" means a
 
 ## 6. Open questions for the owner
 - Mirador: wide films, or upright copies (possibly made with LTX Reframe)?
-- Account deletion: what is erased and what is kept?
 - Play Console: was a bundle ever uploaded to "yavaya.lat"?
 - Phone testing: a spare Android phone plus a computer, or a cloud phone?
 - ACE-Step music test: add it to the documentary Shorts work?

@@ -24,10 +24,10 @@ and the server. This page is the shared checklist. Mark items done here when the
    Test and release → App bundle explorer.) If **no**, the first upload sets the new upload key and all is well.
    If **yes**, it was signed by the old app's key, and that key has to be found first. The old Expo project
    (9e779c70…) is not visible from this Expo login.
-2. **Account deletion (Google requires it).** Yavaya has accounts, so Play needs a way to delete an account
-   **inside the app** and **from a web page** whose link goes in the Data safety form. Neither exists yet.
-   Claude builds it once the owner decides what is erased and what is kept (for example the token ledger and
-   audit records for legal and fraud reasons, which Google allows if the policy says so).
+2. **Account deletion: DONE (20 Dec).** In the app at the bottom of Mis anuncios, and on the web at
+   https://yavaya.lat/account/delete (this is the link for the Data safety form). The privacy policy explains
+   what is deleted and what is kept: https://yavaya.lat/privacy#borrar-cuenta. Details in
+   platform/docs/CONFIGURATION.md, "Account deletion".
 3. **Selling digital things.** The app spends tokens (renewing a listing). Google requires Google Play Billing
    for buying digital items inside the app, so the app must not sell tokens or link to a token purchase page.
    Check every screen and every page the app opens in the browser before upload.
