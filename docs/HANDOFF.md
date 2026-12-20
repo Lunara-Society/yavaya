@@ -148,6 +148,12 @@ Do these in order once the owner confirms (check `account_get_usage` status is n
    Inside the app only (screens Roxi can already open, plus drafts). It fits Google Play and the rule that Roxi
    prepares and the member confirms.
 
+4. Documentary-style Shorts for the YouTube channel (owner, 20 Dec): try the free "cinematic-film" Claude skill
+   (topic to script, free-to-use archive photos, voice, one camera move, captions). First check its code for
+   safety, as with Sculta. Then make one 60-second Spanish test Short (for example the Mercado Oriental) with an
+   ElevenLabs voice, a source for every fact (no invented numbers), and no sparkle or glow effects (design
+   standard). The owner judges it, and nothing is published without his yes.
+
 ## Paused (owner said skip for now)
 - Rebuilding the other 15 worlds in Blender (drafts and kit in mobile/tools/3d/blender/worlds/).
   Toolkit for when it restarts (checked 20 Dec):
