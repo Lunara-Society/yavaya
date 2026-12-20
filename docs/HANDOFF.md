@@ -174,7 +174,8 @@ Do these in order once the owner confirms (check `account_get_usage` status is n
   - Poly Haven (polyhaven.com, CC0): free textures, materials and HDRI lighting for the final look.
   - Later and paid: Hunyuan 3D (photo to 3D model) needs a 16 GB GPU, so it would run through a paid service
     after checking its licence first. Idea: members' product photos as 3D spins in the Mercadito.
-  - Not for us: MapAnything (copies real places, needs a GPU); UniRig (rigging) never touches Roxi (identity lock).
+  - Not now: MapAnything (copies real places, needs a GPU). UniRig (rigging) and lip-sync tools belong to the
+    long-term plan for a 3D Roxi: they may improve her, but never change her look (see Long-term vision).
 
 ## Five ideas built 18 Dec (after "Create all that")
 
