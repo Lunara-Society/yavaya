@@ -154,6 +154,15 @@ Do these in order once the owner confirms (check `account_get_usage` status is n
    ElevenLabs voice, a source for every fact (no invented numbers), and no sparkle or glow effects (design
    standard). The owner judges it, and nothing is published without his yes.
 
+## Long-term vision (owner, 20 Dec)
+- Yavaya will become a mix of today's app and an open-world game set in the Yavaya world ("like GTA 6, but our world").
+- The identity lock (rule 12) protects who Roxi is: her face, hair, clothes and original look. It is not a
+  technology freeze. Her quality must keep rising as better tools arrive (3D face, lip sync with real emotion,
+  movement, voice) until she feels like a real person in the phone. Improve her, never redesign or replace her.
+- Tools that make Roxi more lifelike (for example NVIDIA Audio2Face, 3D face capture, lip sync) or that build
+  toward the game world (Blender, Unreal, game-studio agents) are roadmap material, not identity-lock conflicts.
+- Today's rules stay until the owner changes them, starting with "Roxi prepares, the member confirms".
+
 ## Paused (owner said skip for now)
 - Rebuilding the other 15 worlds in Blender (drafts and kit in mobile/tools/3d/blender/worlds/).
   Toolkit for when it restarts (checked 20 Dec):
