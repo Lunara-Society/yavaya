@@ -1,0 +1,140 @@
+# Yavaya and Roxi: the roadmap
+
+One place for the big picture: where Yavaya and Roxi are going, what comes next, and every tool, skill and
+product we have looked at, with a verdict. It is kept by Claude and the owner. ChatGPT reads it too.
+
+Last updated 20 Dec 2026. Details live in the documents linked from each section. This page is the map.
+
+---
+
+## 1. The vision (owner, 20 Dec 2026)
+
+- **Yavaya becomes part app, part game.** Today it is a community app for Central America: buying and selling,
+  services, jobs, delivery, community support. Later it will mix all of that with an open-world game set in the
+  Yavaya world: "like GTA 6, but our world".
+- **Roxi keeps getting better, without limit.** Her identity is locked: her face, hair, clothes, the original
+  Guardian and the YAVAYA lettering. Her *quality* is not. As tools arrive (3D face, lip sync with emotion,
+  natural movement, voice, real intelligence), she should improve "to an insane level", until people feel a real
+  person is inside the phone. Improve her, never redesign or replace her.
+- **Her freedom grows step by step.** The goal is a Roxi who moves, decides and acts on her own. "For now she is
+  limited for good reason": she prepares, and the member confirms anything that publishes, pays or sends.
+  Two things keep trust while she grows: members stay in charge of their money and messages, and she is
+  lifelike but still known as an AI when someone sincerely asks (app stores and more and more laws require it).
+
+---
+
+## 2. Where we are now
+
+| Area | State |
+|---|---|
+| New app ("Yavaya", app-next/) | On the owner's phone, built in GitHub, updates itself over the air (Expo free plan). ChatGPT: Roxi's movement and the district visuals. Claude: selling, plumbing, Roxi doing things. |
+| Website yavaya.lat | Live on Railway, deploys from `main`. |
+| Mirador home screen | Plays the district films and members' videos, with sound, on/off and mute. Open question: keep the wide films or make lighter upright copies. LTX Reframe may answer it (section 5). |
+| Selling tools | Mis anuncios, Trae tus anuncios, Libreta del fiado, Encuentro seguro, the weekly "Lo nuevo" roundup (Fridays). |
+| YouTube @yavaya-t7r | Guide film plus 10 Shorts, all public, in the playlist "Guía de Yavaya". |
+| Discord | Yavaya server with a bot. Announcements go out from scheduled tasks. |
+| Google Play | Store build ready (docs/PLAY-STORE.md). Blockers: account deletion, a check for older uploads, no token sales in the app, a 12-tester closed test for 14 days. |
+| ElevenLabs | Past due. Roxi's live voice and new generations wait on the payment. |
+
+---
+
+## 3. Next, in order
+
+### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
+1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run
+   their tests, then test live (app Foto, Preguntar a Roxi, WhatsApp voice and photos).
+2. **Daily list of people asking, all of Central America.** Only public posts, 10–15 people a day, a draft reply
+   in their words, and the owner sends each one by hand. No bots on social apps, no phone numbers collected.
+3. **"Roxi does it for you."** She starts working while the member talks (opens Vender and fills it in). A live
+   strip shows what she heard and is doing, with Stop. The member taps to publish, pay or send. Outside Yavaya
+   only through official hand-offs (WhatsApp ready to send, maps, calls).
+4. **Documentary-style Shorts.** Check the "cinematic-film" skill, then make one 60-second Spanish test Short (for
+   example the Mercado Oriental) with a source for every fact and no glow effects. Candidate for its music: ACE-Step.
+
+### B. Google Play release (docs/PLAY-STORE.md)
+- Owner: check Play Console for any earlier upload, and decide what account deletion erases.
+- Claude: build account deletion (in the app and on the web).
+- ChatGPT: store texts, screenshots, Data safety form, permissions.
+- Then: closed test with 12+ testers for 14 days, then production.
+
+### C. Growth and money
+- **LinkedIn Premium:** 15 InMails a month to investors, partners and press, written by Claude and sent by the
+  owner. Weekly "who viewed your profile" follow-ups. A sharp "About" section.
+- **Volcano Summit** (Antigua, Guatemala): apply to Startup Avenue when the next round opens.
+- **Vadim Danko / LATAM Commerce:** connected. A possible guest spot on the podcast.
+- **HeyGen credits:** Ambassador application (5,000 credits) and Discord posts, drafted in docs/HEYGEN-CREDITS.md.
+  A Monday task watches for new contests.
+- **"Roxi te encuentra clientes":** Roxi matches sellers with what members ask for inside Yavaya, and the seller
+  taps send. A possible paid feature; the owner sets the price.
+
+### D. Later
+- **Rebuild the district worlds in 3D** (paused by the owner). Toolkit in section 5.
+- **Testing on a real phone** with Phone Harness (needs a computer plus a spare Android phone, or a paid cloud phone).
+- **The game world** (vision): Blender and Unreal pipelines, game-studio agents, 3D Roxi with real lip sync.
+
+---
+
+## 4. Rules that do not change without the owner
+Kept in full in docs/HANDOFF.md ("Standing rules"). The short version: publish nothing without the owner's yes;
+never commit secrets; no paid services without approval; Roxi prepares and the member confirms; no invented
+numbers, users or reviews; Yavaya never imitates other apps; the design standard (no particles, glitter, neon or
+constant glow); Classic view stays one switch away.
+
+---
+
+## 5. Tools, skills and products we checked
+
+Verdicts: ✅ use, 🟡 later / with conditions, ❌ not for us. "Video" means a YouTube Short the owner sent.
+
+### 3D, the game world and Roxi's future
+| Product | What it is | Verdict |
+|---|---|---|
+| **Sculta** (npm `sculta-3d`, GPL-3.0) | Tiny 3D modelling engine for AI agents; makes models and previews in milliseconds, no GPU | ✅ Quick layouts and simple props. Checked clean. Run on demand with `npx -y sculta-3d`. |
+| **Blender** + **Blender MCP** | Full 3D program; MCP lets an AI drive it | 🟡 The real build tool for the worlds. MCP needs a desktop Blender. |
+| **Poly Haven** | Free (CC0) textures, materials, HDRI lighting | ✅ The final look of the worlds. |
+| **Hunyuan 3D** (Tencent) | One photo to a detailed 3D model | 🟡 Needs a 16 GB GPU (paid service) and a licence check. Idea: product photos as 3D spins. |
+| **UniRig** | Adds a skeleton to a 3D model so it can move | 🟡 For a future 3D Roxi and game characters. Must keep her exact look. |
+| **NVIDIA Audio2Face** | Lip sync and facial emotion from a voice | 🟡 Roadmap for a 3D Roxi who talks like a real person. Needs an NVIDIA GPU. |
+| **MapAnything** (Meta) | Photos or video of a place to a 3D scene | 🟡 Not now. Maybe later to capture real Central American streets for the game world. |
+| **Unreal Engine plugin** | AI builds in Unreal Engine | 🟡 For the game world later. Yavaya is not built in Unreal today. |
+| **Claude Code Game Studios** | 49 AI agents acting as a game studio | 🟡 For the game world later. |
+| **ACE-Step** | Original music made on your own computer | 🟡 Music for Shorts, films and the game. Test one song and check the licence first. |
+
+### Video and content
+| Product | What it is | Verdict |
+|---|---|---|
+| **LTX Reframe** (LTX) | Turns wide video into vertical or square by generating the missing edges, up to 60 s, with an API | ✅ Strong candidate for the Mirador screen and Shorts: wide district films to upright without cropping. Likely paid, so check the price first. Every result must keep Roxi exactly as she is. |
+| **cinematic-film** skill | Topic to narrated documentary from free archive photos | ✅ On the list (A4). |
+| **HeyGen** | AI avatar and video tool, connected | 🟡 Free plan. Credits through the Ambassador program. |
+| **ElevenLabs** | Roxi's voice and live agents, sound, video | ✅ Core. Waiting on payment. |
+| **vidIQ** | YouTube tools, posting | ✅ In use (3 uploads a day on the free plan). |
+| **Reanimate** | Copies any animation frame by frame | ❌ Built for copying. Against "never imitate". |
+
+### Roxi's abilities
+| Product | What it is | Verdict |
+|---|---|---|
+| **Stardive** (iPhone voice control of other apps) | Taps through other apps by voice | ❌ iPhone-only lab project; Google Play bans it on Android. We took the idea: "Roxi does it for you" (A3). |
+| **OCRia-nano-1** (LlamaIndex) | Tiny model that reads PDFs and scans | 🟡 Later: printed price lists or menus to listings, supplier invoices. Not for handwriting. Free under US$2M revenue. |
+
+### Growth, research and business
+| Product | What it is | Verdict |
+|---|---|---|
+| **lead-finder** skill (first video) | AI finds people with a need on social apps and messages them | 🟡 Idea kept, method changed: our safe daily list (A2). No bots, no auto-messages. |
+| **Hire Your McK** | Strategy decks (PowerPoint and Excel) from public data, with a source for every number, and says when data is missing | ✅ Fits "no invented numbers". For the investor deck, Volcano Summit, market research. Check its code before use. |
+| **LinkedIn Premium** | InMails, profile viewers | ✅ The owner subscribed 20 Dec. |
+| **Craft Anything** | Clones any app, website or game | ❌ Against "never imitate"; legal and Play Store risk. |
+
+### Testing and building
+| Product | What it is | Verdict |
+|---|---|---|
+| **Phone Harness** | AI uses a real phone (Android over USB or Wi-Fi) | ✅ For testing Yavaya on a real phone. Needs the owner's computer plus a spare phone, or a paid cloud phone. Never for social posting. |
+| **Expo / EAS** | App builds and over-the-air updates | ✅ In use. Store build profile ready. |
+
+---
+
+## 6. Open questions for the owner
+- Mirador: wide films, or upright copies (possibly made with LTX Reframe)?
+- Account deletion: what is erased and what is kept?
+- Play Console: was a bundle ever uploaded to "yavaya.lat"?
+- Phone testing: a spare Android phone plus a computer, or a cloud phone?
+- ACE-Step music test: add it to the documentary Shorts work?
