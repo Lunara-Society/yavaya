@@ -10,7 +10,11 @@
 //   (platform/src/server/auth/mobile.ts, MOBILE_REDIRECTS).
 // - runtime version from the native fingerprint, so an over-the-air update on the
 //   `production` channel only ever reaches a store build whose native code matches it.
+// - versionCode 2: Play Console already holds version codes 1 and 2 for yavaya.lat. EAS keeps
+//   the build number remotely (eas.json) and starts from this value only on its first store
+//   build, which therefore becomes 3. Later builds count up from the remote number.
 const STORE_PROFILE = 'production';
+const LAST_PLAY_VERSION_CODE = 2;
 
 module.exports = ({ config }) => {
   if (process.env.EAS_BUILD_PROFILE !== STORE_PROFILE) return config;
@@ -18,7 +22,7 @@ module.exports = ({ config }) => {
     ...config,
     name: 'Yavaya',
     scheme: 'yavaya',
-    android: { ...config.android, package: 'yavaya.lat' },
+    android: { ...config.android, package: 'yavaya.lat', versionCode: LAST_PLAY_VERSION_CODE },
     runtimeVersion: { policy: 'fingerprint' },
     updates: {
       ...config.updates,
