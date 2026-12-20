@@ -150,6 +150,16 @@ Do these in order once the owner confirms (check `account_get_usage` status is n
 
 ## Paused (owner said skip for now)
 - Rebuilding the other 15 worlds in Blender (drafts and kit in mobile/tools/3d/blender/worlds/).
+  Toolkit for when it restarts (checked 20 Dec):
+  - Sculta (npm `sculta-3d`, GPL-3.0, checked clean by Kenwea): quick layout drafts and simple props, built and
+    previewed in under a second with no GPU. Run it on demand, no install: `npx -y sculta-3d eval --strict --scene
+    --out x.glb --render x.png`. It makes flat, simple shapes, so it is a draft tool, not the final look.
+  - Blender (install headless in the session and run the scripts in mobile/tools/3d/blender/) for the real
+    build. Blender MCP only helps where Blender runs on a desktop.
+  - Poly Haven (polyhaven.com, CC0): free textures, materials and HDRI lighting for the final look.
+  - Later and paid: Hunyuan 3D (photo to 3D model) needs a 16 GB GPU, so it would run through a paid service
+    after checking its licence first. Idea: members' product photos as 3D spins in the Mercadito.
+  - Not for us: MapAnything (copies real places, needs a GPU); UniRig (rigging) never touches Roxi (identity lock).
 
 ## Five ideas built 18 Dec (after "Create all that")
 
