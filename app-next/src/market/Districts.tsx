@@ -153,7 +153,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   useEffect(() => {
     if (!visible) setWide(false);
     if (arrival !== 'obsidiana') setAwake(false);
-    if (arrival === 'guardian' || arrival === 'obsidiana') { setPerformed(false); setHidden(false); }
+    if (arrival === 'guardian' || arrival === 'obsidiana' || arrival === 'opening') { setPerformed(false); setHidden(false); }
   },[visible,arrival]);
   const performedOnce = useCallback(() => setPerformed(true),[]);
   const pane=useRef<Pane|null>(null);
@@ -222,15 +222,15 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   // A final Android Back can leave the Activity cached. Replay only on
   // returning from that explicit exit, never on a lock, call or app switch.
   const exiting=useRef(false);
-  const departed=useRef(false);
+  // Cover the cached activity as it leaves, before it can show a stale home frame on re-entry.
   useEffect(()=>{
-    if(!foreground){departed.current=exiting.current;return;}
-    if(!departed.current)return;
-    departed.current=false;
-    exiting.current=false;
-    if(!reader && !still && !opening && available && !calling && !expanded)replay('obsidiana');
-  },[foreground,reader,still,opening,available,calling,expanded,replay]);
+    if (foreground || !exiting.current) return;
+    exiting.current = false;
+    if (!reader && !still && !opening && !calling && !expanded) replay('opening');
+  },[foreground,reader,still,opening,calling,expanded,replay]);
   const back = useCallback(() => {
+    if (arrival === 'pending' || arrival === 'blackout') return true;
+    if (arrival === 'opening') { interrupt(); return true; }
     if (screen || cinema || panel==='presencia' || panel==='vitrina') return false;
     if (panel) {leave();return true;}
     if (grid) {if(gallery)showScenes(false);else setGrid(false);return true;}
@@ -245,7 +245,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     else if (selected !== null) dispatch({type: 'lower'});
     else {exiting.current=true;return false;}
     return true;
-  }, [panel, quiet, leave, screen, cinema, grid, gallery, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact, immersive, visible, settled, dismiss]);
+  }, [arrival, panel, quiet, leave, screen, cinema, grid, gallery, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact, immersive, visible, settled, dismiss]);
 
   useEffect(() => {
     if (cinema || screen) return;

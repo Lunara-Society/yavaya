@@ -1,15 +1,58 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { entrance, framing, scaleOf, scene, signature } from './continuity.ts';
+import { blackInterval, entrance, framing, scaleOf, scene, signature } from './continuity.ts';
 import { after, attention, families, retarget, takes, type Pose } from './gesture.ts';
 
-test('every eligible cold start replays Obsidiana, independent of prior launches', () => {
+test('every eligible cold start plays the full-screen Roxi opening, never the replay films', () => {
   for (const mode of [null,'auto','full']) {
-    for(let i=0;i<3;i++)assert.equal(entrance(false,false,mode),'obsidiana');
+    for(let i=0;i<3;i++)assert.equal(entrance(false,false,mode),'opening');
     assert.equal(entrance(true,false,mode),'open');
     assert.equal(entrance(false,true,mode),'open');
   }
   assert.equal(entrance(false,false,'direct'),'open');
+});
+
+test('the opening cuts on frame 228 with a 9.5-second stereo master and a fast-start header', () => {
+  const clip = readFileSync('assets/districts/nexus/roxi-opening.mp4');
+  const size = clip.indexOf('stsz');
+  const header = clip.indexOf('mvhd');
+  assert.ok(size > 0 && header > 0 && header < clip.indexOf('mdat'));
+  assert.equal(clip.readUInt32BE(size + 12), 228);
+  assert.equal(clip.readUInt32BE(header + 20) / clip.readUInt32BE(header + 16), 9.5);
+  const avc = clip.indexOf('avc1', clip.indexOf('stsd'));
+  assert.deepEqual([clip.readUInt16BE(avc + 28), clip.readUInt16BE(avc + 30)], [720, 1280]);
+  assert.equal(clip.readUInt16BE(clip.indexOf('mp4a') + 20), 2);
+});
+
+test('the blackout ends once at 700 ms, with no time counted during a lock', context => {
+  context.mock.timers.enable({apis:['setTimeout']});
+  let now = 0;
+  context.mock.method(performance, 'now', () => now);
+  for (const lock of [false, true]) {
+    let opens = 0;
+    const hold = blackInterval(() => { opens++; });
+    hold.resume();
+    context.mock.timers.tick(250);
+    now += 250;
+    if (lock) {
+      hold.pause();
+      context.mock.timers.tick(9000);
+      now += 9000;
+      assert.equal(opens, 0);
+      hold.resume();
+    }
+    hold.resume();
+    context.mock.timers.tick(449);
+    assert.equal(opens, 0);
+    context.mock.timers.tick(1);
+    assert.equal(opens, 1);
+    context.mock.timers.tick(5000);
+    assert.equal(opens, 1);
+  }
+  const cancelled = blackInterval(() => assert.fail('unmounted stage opened'));
+  cancelled.resume();
+  cancelled.pause();
+  context.mock.timers.tick(5000);
 });
 
 test('the offline Obsidiana clip has 720 video samples, stereo audio and a streaming header', () => {

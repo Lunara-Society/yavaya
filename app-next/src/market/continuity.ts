@@ -1,11 +1,30 @@
 /** Voice only changes the performance. It never replaces the stage or its selected district. */
-export type Entrance = 'guardian' | 'obsidiana';
-export type Arrival = 'pending' | Entrance | 'open';
+export type Entrance = 'guardian' | 'obsidiana' | 'opening';
+export type Arrival = 'pending' | Entrance | 'blackout' | 'open';
 export type Mode = 'starting' | 'live' | 'idle' | 'unsupported';
 
 // A launch belongs to this mounted stage, never to a persistent installation flag.
 export function entrance(reduced:boolean, reader:boolean, quality:string|null):Arrival {
-  return reduced || reader || quality==='direct' ? 'open' : 'obsidiana';
+  return reduced || reader || quality==='direct' ? 'open' : 'opening';
+}
+
+// Count only visible time. A lock during black should not reveal the home screen early.
+export function blackInterval(finish: () => void) {
+  let remaining = 700;
+  let start = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const pause = () => {
+    if (timer === undefined) return;
+    clearTimeout(timer);
+    timer = undefined;
+    remaining = Math.max(0, remaining - (performance.now() - start));
+  };
+  const resume = () => {
+    if (timer !== undefined) return;
+    start = performance.now();
+    timer = setTimeout(() => { timer = undefined; finish(); }, remaining);
+  };
+  return {pause, resume};
 }
 
 export function scene(phase: Mode, selected: number | null) {

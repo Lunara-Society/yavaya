@@ -1,12 +1,13 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, View } from 'react-native';
+import { AccessibilityInfo, AppState, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../mobile/src/business/auth';
 import { useRoxi } from '../../mobile/src/roxi/voice-context';
 import { GoogleButton } from './GoogleButton';
-import { entrance, type Arrival } from './market/continuity';
+import { blackInterval, entrance, type Arrival } from './market/continuity';
+import { RoxiOpening } from './market/RoxiOpening';
 import { Districts } from './market/Districts';
 import { driver } from './roxi/driver';
 import { GREETED_ON_KEY, localDay, shouldGreet } from './roxi/greeting';
@@ -80,11 +81,25 @@ export function Stage() {
 
   const finish = useCallback(() => setArrival('open'), []);
 
+  const cut = useCallback(() => {
+    setArrival(previous => previous === 'opening' ? 'blackout' : previous);
+  }, []);
+  const covered = arrival === 'pending' || arrival === 'opening' || arrival === 'blackout';
+  const black = useRef<ReturnType<typeof blackInterval> | null>(null);
+  useEffect(() => {
+    if (arrival !== 'blackout') { black.current = null; return; }
+    const hold = black.current ??= blackInterval(finish);
+    if (foreground) hold.resume();
+    return hold.pause;
+  }, [arrival, finish, foreground]);
+
   const interrupt = useCallback(() => {
+    if (arrival === 'blackout') return;
+    if (arrival === 'opening') { cut(); return; }
     maySpeak.current = false;
     greeting.pause();
     if (arrival !== 'open') finish();
-  }, [arrival, finish, greeting]);
+  }, [arrival, finish, greeting, cut]);
 
   useEffect(() => {
     if (!foreground || !sound) greeting.pause();
@@ -96,15 +111,30 @@ export function Stage() {
     return () => clearTimeout(timer);
   }, [arrival, foreground, sound, finish, speak, greeting, voice.phase]);
 
+  // Keep the stage warm but inert. The launch film owns the whole window, outside the safe insets.
   return (
-    <View style={{flex: 1, backgroundColor: '#000', paddingTop: insets.top, paddingBottom: insets.bottom}}>
-      <Shop />
-      <Districts reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
-        greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
-        replay={film => { interrupt(); setArrival(film); }}
-        google={auth.status === 'signed_out' ?
-          <GoogleButton onPress={() => { interrupt(); void auth.signIn('google'); }} /> : null}
-        browse={() => { interrupt(); driver.show({kind: 'shop', query: ''}); }} />
+    <View style={styles.root}>
+      <View style={[styles.root, {paddingTop: insets.top, paddingBottom: insets.bottom}, covered && styles.hidden]}
+        pointerEvents={covered ? 'none' : 'auto'} accessibilityElementsHidden={covered}
+        importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
+        <Shop />
+        <Districts reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
+          greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
+          replay={film => { interrupt(); setArrival(film); }}
+          google={auth.status === 'signed_out' ?
+            <GoogleButton onPress={() => { interrupt(); void auth.signIn('google'); }} /> : null}
+          browse={() => { interrupt(); driver.show({kind: 'shop', query: ''}); }} />
+      </View>
+      {covered && <View style={[StyleSheet.absoluteFill, styles.cover]} testID="roxi-launch">
+        <StatusBar hidden animated={false} />
+        {arrival === 'opening' && <RoxiOpening active={foreground} sound={sound} cut={cut} />}
+      </View>}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#000' },
+  hidden: { opacity: 0 },
+  cover: { backgroundColor: '#000' },
+});
