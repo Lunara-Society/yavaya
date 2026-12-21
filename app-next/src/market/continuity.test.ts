@@ -28,9 +28,13 @@ test('the blackout ends once at 700 ms, with no time counted during a lock', con
   context.mock.timers.enable({apis:['setTimeout']});
   let now = 0;
   context.mock.method(performance, 'now', () => now);
+  const schedule = (done: () => void) => blackInterval(ms => {
+    const timer = setTimeout(done, ms);
+    return () => clearTimeout(timer);
+  });
   for (const lock of [false, true]) {
     let opens = 0;
-    const hold = blackInterval(() => { opens++; });
+    const hold = schedule(() => { opens++; });
     hold.resume();
     context.mock.timers.tick(250);
     now += 250;
@@ -49,7 +53,7 @@ test('the blackout ends once at 700 ms, with no time counted during a lock', con
     context.mock.timers.tick(5000);
     assert.equal(opens, 1);
   }
-  const cancelled = blackInterval(() => assert.fail('unmounted stage opened'));
+  const cancelled = schedule(() => assert.fail('unmounted stage opened'));
   cancelled.resume();
   cancelled.pause();
   context.mock.timers.tick(5000);

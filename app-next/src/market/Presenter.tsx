@@ -69,6 +69,9 @@ export function Presenter({ sharing, ambient, selected, origin, pick, idle, dist
   });
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
   const [firstFrame, setFirstFrame] = useState(false);
+  // The decoder can paint while hidden and briefly clear its texture on the first seek.
+  // Keep the matching ready pose over it until the requested take actually advances.
+  const [inMotion, setInMotion] = useState(false);
   const [failed, setFailed] = useState(false);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [traveling, setTraveling] = useState(false);
@@ -111,6 +114,7 @@ export function Presenter({ sharing, ambient, selected, origin, pick, idle, dist
   useEffect(() => {
     if (!welcoming) return;
     started.current = false;
+    setInMotion(false);
     pending.current = false;
     setFlight(null);
     player.currentTime = 0;
@@ -197,6 +201,7 @@ export function Presenter({ sharing, ambient, selected, origin, pick, idle, dist
       if (!seeking.current && frame >= section.end) playSection(after(pose.current, target.current));
       return;
     }
+    if (!inMotion && frame > section.start) setInMotion(true);
     seeking.current = false;
     lastFrame.current = frame;
     mirror.current?.time(currentTime);
@@ -325,7 +330,7 @@ export function Presenter({ sharing, ambient, selected, origin, pick, idle, dist
       <Animated.View pointerEvents="none" style={{ position: 'absolute', left, top, width: plate, height, opacity: to(1, .09) }}>
         {!still&&<VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain"
           onFirstFrameRender={() => setFirstFrame(true)} style={StyleSheet.absoluteFill} />}
-        {(!firstFrame || still) && <Image source={still && selected !== null ? HELD : READY}
+        {(!firstFrame || !inMotion || still) && <Image source={still && selected !== null ? HELD : READY}
           resizeMode="contain" fadeDuration={0} style={styles.fill} />}
         {!action&&ambient&&active&&!welcoming&&!sleep&&firstFrame&&!still&&<Reflection ref={mirror} layer="soles"
           clip="presentation" width={plate} top={height*.936}/>}

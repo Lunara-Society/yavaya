@@ -106,7 +106,8 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const [screenAudio, reserveScreenAudio] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const {calling, hand} = scene(voice.phase, selected);
-  const opening = arrival !== 'open';
+  // During the black interval lay out the normal page. Stage keeps playback and input off.
+  const opening = arrival !== 'open' && arrival !== 'blackout';
   const obsidiana = arrival === 'obsidiana';
   const [awake, setAwake] = useState(false);
   const railEnabled = !opening || obsidiana;

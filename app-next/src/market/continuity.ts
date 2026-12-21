@@ -9,20 +9,20 @@ export function entrance(reduced:boolean, reader:boolean, quality:string|null):A
 }
 
 // Count only visible time. A lock during black should not reveal the home screen early.
-export function blackInterval(finish: () => void) {
+export function blackInterval(startHold: (ms: number) => () => void) {
   let remaining = 700;
   let start = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let stop: (() => void) | undefined;
   const pause = () => {
-    if (timer === undefined) return;
-    clearTimeout(timer);
-    timer = undefined;
+    if (!stop) return;
+    stop();
+    stop = undefined;
     remaining = Math.max(0, remaining - (performance.now() - start));
   };
   const resume = () => {
-    if (timer !== undefined) return;
+    if (stop) return;
     start = performance.now();
-    timer = setTimeout(() => { timer = undefined; finish(); }, remaining);
+    stop = startHold(remaining);
   };
   return {pause, resume};
 }

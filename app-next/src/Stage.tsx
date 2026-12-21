@@ -1,7 +1,7 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as SecureStore from 'expo-secure-store';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, StatusBar, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, AppState, Easing, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../mobile/src/business/auth';
 import { useRoxi } from '../../mobile/src/roxi/voice-context';
@@ -85,14 +85,6 @@ export function Stage() {
     setArrival(previous => previous === 'opening' ? 'blackout' : previous);
   }, []);
   const covered = arrival === 'pending' || arrival === 'opening' || arrival === 'blackout';
-  const black = useRef<ReturnType<typeof blackInterval> | null>(null);
-  useEffect(() => {
-    if (arrival !== 'blackout') { black.current = null; return; }
-    const hold = black.current ??= blackInterval(finish);
-    if (foreground) hold.resume();
-    return hold.pause;
-  }, [arrival, finish, foreground]);
-
   const interrupt = useCallback(() => {
     if (arrival === 'blackout') return;
     if (arrival === 'opening') { cut(); return; }
@@ -114,23 +106,49 @@ export function Stage() {
   // Keep the stage warm but inert. The launch film owns the whole window, outside the safe insets.
   return (
     <View style={styles.root}>
-      <View style={[styles.root, {paddingTop: insets.top, paddingBottom: insets.bottom}, covered && styles.hidden]}
+      <View style={[styles.root, {paddingTop: insets.top, paddingBottom: insets.bottom}, covered && arrival !== 'blackout' && styles.hidden]}
         pointerEvents={covered ? 'none' : 'auto'} accessibilityElementsHidden={covered}
         importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
         <Shop />
-        <Districts reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
+        <Districts reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground && arrival !== 'blackout'}
           greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
           replay={film => { interrupt(); setArrival(film); }}
           google={auth.status === 'signed_out' ?
             <GoogleButton onPress={() => { interrupt(); void auth.signIn('google'); }} /> : null}
           browse={() => { interrupt(); driver.show({kind: 'shop', query: ''}); }} />
       </View>
-      {covered && <View style={[StyleSheet.absoluteFill, styles.cover]} testID="roxi-launch">
-        <StatusBar hidden animated={false} />
-        {arrival === 'opening' && <RoxiOpening active={foreground} sound={sound} cut={cut} />}
-      </View>}
+      {covered && <StatusBar hidden animated={false} />}
+      {covered && (arrival === 'blackout'
+        ? <Blackout active={foreground} finish={finish} />
+        : <View style={[StyleSheet.absoluteFill, styles.cover]} testID="roxi-launch">
+            {arrival === 'opening' && <RoxiOpening active={foreground} sound={sound} cut={cut} />}
+          </View>)}
     </View>
   );
+}
+
+// Cut on the UI thread. Home is already painted underneath, so no render is needed for the reveal.
+function Blackout({active, finish}: {active: boolean; finish: () => void}) {
+  const [clock] = useState(() => new Animated.Value(0));
+  const [hold] = useState(() => blackInterval(ms => {
+    clock.setValue(0);
+    const run = Animated.timing(clock, {
+      toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: true, isInteraction: false,
+    });
+    // Let the revealed frame present before waking the gesture, audio and animation systems.
+    let frame: number | undefined;
+    run.start(({finished}) => { if (finished) frame = requestAnimationFrame(finish); });
+    return () => {
+      run.stop();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }));
+  useLayoutEffect(() => {
+    if (active) hold.resume();
+    return hold.pause;
+  }, [hold, active]);
+  const opacity = clock.interpolate({inputRange:[0, .999999, 1], outputRange:[1, 1, 0]});
+  return <Animated.View testID="roxi-launch" style={[StyleSheet.absoluteFill, styles.cover, {opacity}]} />;
 }
 
 const styles = StyleSheet.create({
