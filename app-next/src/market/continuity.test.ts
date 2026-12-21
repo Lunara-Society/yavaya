@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blackInterval, entrance, framing, scaleOf, scene, signature } from './continuity.ts';
+import { advanceArrival, blackInterval, entrance, framing, scaleOf, scene, signature } from './continuity.ts';
 import { after, attention, families, retarget, takes, type Pose } from './gesture.ts';
 
-test('every eligible cold start plays the full-screen Roxi opening, never the replay films', () => {
+test('every eligible cold start begins with the full-screen Roxi opening', () => {
   for (const mode of [null,'auto','full']) {
     for(let i=0;i<3;i++)assert.equal(entrance(false,false,mode),'opening');
     assert.equal(entrance(true,false,mode),'open');
@@ -24,7 +24,21 @@ test('the opening cuts on frame 228 with a 9.5-second stereo master and a fast-s
   assert.equal(clip.readUInt16BE(clip.indexOf('mp4a') + 20), 2);
 });
 
-test('the blackout ends once at 700 ms, with no time counted during a lock', context => {
+test('the tap leads to black, then Obsidiana, and stale events cannot bypass either', () => {
+  const black = advanceArrival('opening', 'opening');
+  assert.equal(black, 'blackout');
+  assert.equal(advanceArrival(black, 'opening'), black);
+  const film = advanceArrival(black, 'blackout');
+  assert.equal(film, 'obsidiana');
+  assert.equal(advanceArrival(film, 'blackout'), film);
+  assert.equal(advanceArrival('opening', 'blackout'), 'opening');
+  for (const state of ['open','guardian','pending'] as const) {
+    assert.equal(advanceArrival(state, 'blackout'), state);
+    assert.equal(advanceArrival(state, 'opening'), state);
+  }
+});
+
+test('the blackout ends once at 1500 ms, with no time counted during a lock', context => {
   context.mock.timers.enable({apis:['setTimeout']});
   let now = 0;
   context.mock.method(performance, 'now', () => now);
@@ -46,7 +60,7 @@ test('the blackout ends once at 700 ms, with no time counted during a lock', con
       hold.resume();
     }
     hold.resume();
-    context.mock.timers.tick(449);
+    context.mock.timers.tick(1249);
     assert.equal(opens, 0);
     context.mock.timers.tick(1);
     assert.equal(opens, 1);

@@ -106,9 +106,9 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const [screenAudio, reserveScreenAudio] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const {calling, hand} = scene(voice.phase, selected);
-  // During the black interval lay out the normal page. Stage keeps playback and input off.
-  const opening = arrival !== 'open' && arrival !== 'blackout';
-  const obsidiana = arrival === 'obsidiana';
+  // Prime the next film at frame zero under the black cover. Home stays asleep until it ends.
+  const opening = arrival !== 'open';
+  const obsidiana = arrival === 'blackout' || arrival === 'obsidiana';
   const [awake, setAwake] = useState(false);
   const railEnabled = !opening || obsidiana;
   const railLit = !opening || (obsidiana && awake);
@@ -361,7 +361,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
           onObject={() => { if (selected !== null) choose(selected); }}
-          intro={obsidiana ? <Obsidiana active={available && !calling} sound={sound}
+          intro={obsidiana ? <Obsidiana active={arrival === 'obsidiana' && available && !calling} sound={sound}
             awaken={() => setAwake(true)} finish={finish} skip={interrupt} /> : undefined}
           portrait={arrival === 'guardian' ? <Guardian active={available} sound={sound} greet={greet} finish={finish} />
             : arrival === 'pending' ? <View style={[StyleSheet.absoluteFill, styles.black]} /> : undefined}

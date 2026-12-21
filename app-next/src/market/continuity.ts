@@ -8,9 +8,15 @@ export function entrance(reduced:boolean, reader:boolean, quality:string|null):A
   return reduced || reader || quality==='direct' ? 'open' : 'opening';
 }
 
-// Count only visible time. A lock during black should not reveal the home screen early.
+// Each callback owns exactly one transition. A late callback cannot advance the next film.
+export function advanceArrival(current: Arrival, completed: 'opening' | 'blackout'): Arrival {
+  if (current !== completed) return current;
+  return completed === 'opening' ? 'blackout' : 'obsidiana';
+}
+
+// Only visible time counts toward the silent pause between films.
 export function blackInterval(startHold: (ms: number) => () => void) {
-  let remaining = 700;
+  let remaining = 1500;
   let start = 0;
   let stop: (() => void) | undefined;
   const pause = () => {

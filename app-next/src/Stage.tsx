@@ -1,12 +1,12 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, Easing, StatusBar, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, AppState, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../mobile/src/business/auth';
 import { useRoxi } from '../../mobile/src/roxi/voice-context';
 import { GoogleButton } from './GoogleButton';
-import { blackInterval, entrance, type Arrival } from './market/continuity';
+import { advanceArrival, blackInterval, entrance, type Arrival } from './market/continuity';
 import { RoxiOpening } from './market/RoxiOpening';
 import { Districts } from './market/Districts';
 import { driver } from './roxi/driver';
@@ -82,7 +82,10 @@ export function Stage() {
   const finish = useCallback(() => setArrival('open'), []);
 
   const cut = useCallback(() => {
-    setArrival(previous => previous === 'opening' ? 'blackout' : previous);
+    setArrival(previous => advanceArrival(previous, 'opening'));
+  }, []);
+  const reveal = useCallback(() => {
+    setArrival(previous => advanceArrival(previous, 'blackout'));
   }, []);
   const covered = arrival === 'pending' || arrival === 'opening' || arrival === 'blackout';
   const interrupt = useCallback(() => {
@@ -119,7 +122,7 @@ export function Stage() {
       </View>
       {covered && <StatusBar hidden animated={false} />}
       {covered && (arrival === 'blackout'
-        ? <Blackout active={foreground} finish={finish} />
+        ? <Blackout active={foreground} finish={reveal} />
         : <View style={[StyleSheet.absoluteFill, styles.cover]} testID="roxi-launch">
             {arrival === 'opening' && <RoxiOpening active={foreground} sound={sound} cut={cut} />}
           </View>)}
@@ -127,28 +130,18 @@ export function Stage() {
   );
 }
 
-// Cut on the UI thread. Home is already painted underneath, so no render is needed for the reveal.
+// Keep the cover opaque until the same commit that activates Obsidiana.
 function Blackout({active, finish}: {active: boolean; finish: () => void}) {
-  const [clock] = useState(() => new Animated.Value(0));
   const [hold] = useState(() => blackInterval(ms => {
-    clock.setValue(0);
-    const run = Animated.timing(clock, {
-      toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: true, isInteraction: false,
-    });
-    // Let the revealed frame present before waking the gesture, audio and animation systems.
-    let frame: number | undefined;
-    run.start(({finished}) => { if (finished) frame = requestAnimationFrame(finish); });
-    return () => {
-      run.stop();
-      if (frame !== undefined) cancelAnimationFrame(frame);
-    };
+    const timer = setTimeout(finish, ms);
+    return () => clearTimeout(timer);
   }));
   useLayoutEffect(() => {
-    if (active) hold.resume();
-    return hold.pause;
+    if (!active) return;
+    const frame = requestAnimationFrame(hold.resume);
+    return () => { cancelAnimationFrame(frame); hold.pause(); };
   }, [hold, active]);
-  const opacity = clock.interpolate({inputRange:[0, .999999, 1], outputRange:[1, 1, 0]});
-  return <Animated.View testID="roxi-launch" style={[StyleSheet.absoluteFill, styles.cover, {opacity}]} />;
+  return <View testID="roxi-launch" style={[StyleSheet.absoluteFill, styles.cover]} />;
 }
 
 const styles = StyleSheet.create({
