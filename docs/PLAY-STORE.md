@@ -96,6 +96,14 @@ and the server. This page is the shared checklist. Mark items done here when the
   the hour of their last morning (one, never a history), the hour by which they are expected, and who may see it; it is encrypted on
   the way and deleted with the account. In the form: *App activity, other actions*, collected and optional, for the app to work, not
   shared with other companies. It is not a health record and not an emergency service, and the app and the site both say so.
+- **Sign-in details for Google's reviewers (Play Console, App content, "Sign-in details"; needed, or the review fails):** parts of the app
+  need an account, so Google asks for one it can use at any time, with no code sent to anybody's phone
+  (<https://support.google.com/googleplay/android-developer/answer/15748846>). Do not give a Google account: Google's own
+  check stops an unknown person. Make a new member just for them at https://yavaya.lat/register, with an email the owner can open and
+  a password of its own, confirm the email, and leave "dos pasos" off. Then write in the form (in English): "Open Salud, then 'Buenos
+  días', and tap 'Entrar con mi correo'. Enter the email and the password. The same account works everywhere in the app. Selling,
+  'Mis anuncios', 'Fiado' and 'No vas solo' need it; most of the rest opens without an account." The password goes only in
+  that form, never in this repository or in a chat.
 - **Data safety form, content rating, target audience (not for children), store texts in Spanish, icon 512 px,
   feature graphic 1024 × 500, phone screenshots.** Use the real app, with no invented numbers or reviews.
 - **Roxi stays exactly as she is** (identity lock): screenshots and graphics use her real look, never a redraw.

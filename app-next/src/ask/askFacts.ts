@@ -1,9 +1,9 @@
 import { ZONES } from '../engine/zones.ts';
-import { isHere } from '../hub/medical.ts';
+import { hasMedical, isHere, MEDICAL_TOOLS } from '../hub/medical.ts';
 import { homeOf } from '../hub/rooms.ts';
 import type { Screen } from '../roxi/driver.ts';
 import { amountIn, capitalise, priceOf, TITLE_MAX } from '../shop/paste.ts';
-import { ASK, BACK, CUES, FILLERS, PARTS } from '../words/ask.ts';
+import { ASK, BACK, CUES, FILLERS, HURT, PARTS } from '../words/ask.ts';
 import { DISTRICTS } from '../words/hubs.ts';
 import { GUIDES } from '../words/aid.ts';
 import { topicOf } from '../salud/aidFacts.ts';
@@ -25,10 +25,17 @@ export type Hit = {
   score: number;
 };
 
-const RULES: ReadonlyArray<{ id: string; cues: readonly Cue[] }> = Object.entries(CUES).filter(([id]) => isHere(id)).map(([id, lines]) => ({ id, cues: readCues(lines) }));
+const ENOUGH = 2;
+/**
+ * Without the medical tools, whoever hurts or worries about their health is still led to people: somebody who goes with them to
+ * the doctor, and the numbers to call. What the missing tools listen for counts a little less there than what is their own.
+ */
+const less = (cues: readonly Cue[], by: number): Cue[] => cues.map(({ weight, words }) => ({ weight: Math.max(ENOUGH, weight - by), words }));
+const missing = hasMedical ? [] : MEDICAL_TOOLS.flatMap((id) => readCues(CUES[id] ?? []));
+const LED: Record<string, readonly Cue[]> = hasMedical ? {} : { company: less(missing, 1), emergency: [...less(missing, 2), ...readCues(HURT)] };
+const RULES: ReadonlyArray<{ id: string; cues: readonly Cue[] }> = Object.entries(CUES).filter(([id]) => isHere(id)).map(([id, lines]) => ({ id, cues: [...readCues(lines), ...(LED[id] ?? [])] }));
 /** Every word the tools listen for. */
 const KNOWN = RULES.flatMap(({ cues }) => cues.flatMap(({ words }) => words));
-const ENOUGH = 2;
 const MOST = 4;
 
 /** Spaces between words. Matches the gap in "una  moto". Tester: https://regex101.com/?flavor=javascript&regex=%5Cs%2B */

@@ -15,11 +15,12 @@ const { screenForPath } = await import('./src/roxi/driver.ts');
 const here = { now: new Date(), place: { latitude: 12, longitude: -86 }, town: 'Managua', code: 'NI.ni.mn.managua' };
 const said = ['tengo la presión en 150 95', 'me duele la rodilla', 'me quemé con aceite caliente', 'mis medicinas', 'primeros auxilios', ...ASK.examples.map(({ said }) => said)];
 console.log(JSON.stringify({
+  hurt: Object.fromEntries(['me quemé con aceite caliente', 'me picó un alacrán', 'me duele la rodilla izquierda', 'tengo la presión en 150 95', 'mis medicinas', 'mi hijo tiene fiebre'].map((text) => [text, understand(text).map(({ id }) => id)])),
   rooms: ROOMS, found: said.flatMap((text) => understand(text).map(({ id }) => id)), examples: ASK.examples.map(({ said }) => understand(said).length),
   fainted: answer('mi papá se desmayó', here), paths: ['/salud/presion', '/salud/medicinas', '/app/salud/aid', '/app/salud/sheet?with=23'].map((path) => screenForPath(path)),
 }));`;
 const play = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', LOOK], { env: { ...process.env, EXPO_PUBLIC_MEDICAL: 'none', NODE_OPTIONS: '' }, encoding: 'utf8' })) as {
-  rooms: typeof ROOMS; found: string[]; examples: number[]; fainted: { call?: string; more?: unknown } | null; paths: unknown[];
+  hurt: Record<string, string[]>; rooms: typeof ROOMS; found: string[]; examples: number[]; fainted: { call?: string; more?: unknown } | null; paths: unknown[];
 };
 
 test('everywhere but in Google Play, the medical tools are there', () => {
@@ -38,6 +39,12 @@ test('and whoever is in danger still gets the number to call, and every example 
   assert.equal(play.fainted?.call, '102');
   assert.equal(play.fainted?.more, undefined);
   assert.ok(play.examples.every((found) => found > 0));
+});
+
+test('whoever is hurt or worried is led to the numbers and to somebody who goes with them', () => {
+  assert.deepEqual(['me quemé con aceite caliente', 'me picó un alacrán'].map((text) => play.hurt[text]![0]), ['emergency', 'emergency']);
+  const others = Object.values(play.hurt).slice(2);
+  assert.ok(others.every((found) => found.includes('company') && found.includes('emergency')), JSON.stringify(play.hurt));
 });
 
 test('the build for Google Play is the one that asks for it', () => {

@@ -13,6 +13,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const here = import.meta.dirname;
+const { leavesOut, MEDICAL_FILES } = createRequire(import.meta.url)('../store/medical-files.cjs');
 const app = path.resolve(here, '../..');
 const tools = process.env.SCREENS;
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -44,6 +45,8 @@ const bundle = await esbuild.build({
       build.onLoad({ filter: /.*/, namespace: 'plan' }, () => ({ contents: plan.entry, resolveDir: app, loader: 'tsx' }));
       const web = outside.resolve('react-native-web').replace(/cjs\/index\.js$/, 'index.js');
       build.onResolve({ filter: /^react-native$/ }, () => ({ path: 'react-native', namespace: 'rn' }));
+      // EXPO_PUBLIC_MEDICAL=none draws the app made for Google Play: what it does not have is an empty file, as in metro.config.js.
+      if (leavesOut) build.onLoad({ filter: MEDICAL_FILES }, () => ({ contents: 'module.exports = {};', loader: 'js' }));
       // What react-native-web leaves out and a library still imports by name.
       build.onLoad({ filter: /.*/, namespace: 'rn' }, () => ({ contents: `export * from ${JSON.stringify(web)}; export { TurboModuleRegistry, PermissionsAndroid } from ${JSON.stringify(stub('quiet.ts'))};`, resolveDir: app }));
       build.onResolve({ filter: /^react(-dom)?(\/.*)?$/ }, (args) => ({ path: outside.resolve(args.path) }));

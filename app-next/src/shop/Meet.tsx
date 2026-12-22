@@ -89,6 +89,7 @@ export function Meet({ title, role, onBack }: { title: string; role: Role; onBac
         <Pressable accessibilityRole="button" onPress={() => void auth.signIn('google')} style={styles.primary}>
           <Text style={styles.primaryText}>{S.googleSignIn}</Text>
         </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => void auth.signIn('any')} style={styles.pill}><Text style={styles.pillText}>{S.mailSignIn}</Text></Pressable>
         <Pressable accessibilityRole="button" onPress={onBack} style={styles.pill}><Text style={styles.pillText}>{S.shopBack}</Text></Pressable>
       </View>
     );

@@ -86,6 +86,7 @@ export const S = {
   signInButton: 'Entrar',
   /** Google allows the call to action in the app's language. */
   googleSignIn: 'Continuar con Google',
+  mailSignIn: 'Entrar con mi correo',
   mute: 'Silenciar micrófono',
   unmute: 'Activar micrófono',
   listening: 'Roxi te escucha',

@@ -71,6 +71,12 @@ export const DANGERS: Record<'ambulance' | 'police' | 'fire' | 'hurt' | 'alone',
 };
 
 /**
+ * What happens to people and is not in DANGERS, for the app without "Primeros auxilios" (src/hub/medical.ts): whoever says it is
+ * given the numbers to call.
+ */
+export const HURT: readonly string[] = ['6 quem*', '6 quemadura*', '5 herida*', '5 herido', '5 cort* dedo', '5 cort* mano', '5 golpe*', '6 alacran', '6 abejas', '6 avispa*', '6 mordio', '6 mordida', '6 intoxic*', '6 parto', '6 rompio fuente', '6 fractur*', '6 quebr* brazo', '6 quebr* pierna', '6 insolacion', '5 hinch*', '6 le dio corriente', '6 atragant*', '5 fiebre alta', '6 primeros auxilios'];
+
+/**
  * What people say for each thing, as they say it here. Each line is a weight and the words that must all be there, in
  * any order; `*` lets a word go on ("vend*" is vendo, vendemos). 6 is danger, 4 leaves no doubt, 2 is a good hint, 1 only
  * helps another. Spelling does not matter: words are compared by how they sound.
