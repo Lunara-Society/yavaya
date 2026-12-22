@@ -30,14 +30,21 @@ export function useNow(on: boolean, every = 500): number {
   return now;
 }
 
+/** Whether the phone says things out loud. */
+export function VoiceKey({ voice, onVoice }: { voice: boolean; onVoice: () => void }) {
+  return (
+    <Pressable accessibilityRole="switch" accessibilityLabel={AID.voiceOn} accessibilityState={{ checked: voice }} hitSlop={4} onPressIn={tap} onPress={onVoice} style={({ pressed }) => [obsidian, styles.key, pressed && kit.quietDown]}>
+      <Icon name="hear" size={24} tint={voice ? ink.gold : ink.soft} weight={1.8} />
+      {voice ? null : <View style={styles.muted} />}
+    </Pressable>
+  );
+}
+
 /** In the bar of every step: the voice, and the ambulance. */
 export function Bar({ voice, onVoice, number }: { voice: boolean; onVoice: () => void; number: string }) {
   return (
     <>
-      <Pressable accessibilityRole="switch" accessibilityLabel={AID.voiceOn} accessibilityState={{ checked: voice }} hitSlop={4} onPressIn={tap} onPress={onVoice} style={({ pressed }) => [obsidian, styles.key, pressed && kit.quietDown]}>
-        <Icon name="hear" size={24} tint={voice ? ink.gold : ink.soft} weight={1.8} />
-        {voice ? null : <View style={styles.muted} />}
-      </Pressable>
+      <VoiceKey voice={voice} onVoice={onVoice} />
       <Pressable accessibilityRole="button" accessibilityLabel={AID.call(number)} hitSlop={4} onPress={() => void dial(number)} style={({ pressed }) => [obsidian, styles.pill, pressed && kit.quietDown]}>
         <Icon name="phone" size={21} tint={ink.ember} weight={1.9} />
         <Text style={styles.pillText} maxFontSizeMultiplier={1.3}>{number}</Text>

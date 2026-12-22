@@ -53,6 +53,26 @@ export function useTilt(active: boolean): void {
 type Hearing = { heard: (text: string) => void; ended: (why: Why | null) => void };
 let hearing: Hearing | null = null;
 
+/**
+ * A phone that listens says all the time how loud it is. When its own voice typing breaks down it says nothing more, not even
+ * that it ended, and the screen would wait for ever: after this long without a sign, it has ended.
+ */
+const DEAF_MS = 10_000;
+const LOOK_MS = 1000;
+let sign = { at: 0, text: false };
+let guard: ReturnType<typeof setInterval> | null = null;
+const alive = (text = false) => { sign = { at: Date.now(), text: sign.text || text }; };
+function unguard(): void { if (guard) clearInterval(guard); guard = null; }
+function keepGuard(): void {
+  unguard();
+  sign = { at: Date.now(), text: false };
+  guard = setInterval(() => {
+    if (Date.now() - sign.at < DEAF_MS) return;
+    void native?.hush();
+    finish(sign.text ? null : 'silence');
+  }, LOOK_MS);
+}
+
 /** How loud the voice is, for what is not drawn in 3D: the gold line under a field runs as far as it goes. */
 export const loud = new Animated.Value(0);
 const LOUD_MS = 110;
@@ -63,11 +83,12 @@ function level(now: number): void {
 function finish(why: Why | null): void {
   const last = hearing;
   hearing = null;
+  unguard();
   level(0);
   last?.ended(why);
 }
-native?.addListener('heard', ({ text }) => hearing?.heard(text));
-native?.addListener('level', (now) => level(now.level));
+native?.addListener('heard', ({ text }) => { alive(text !== ''); hearing?.heard(text); });
+native?.addListener('level', (now) => { alive(); level(now.level); });
 native?.addListener('ended', ({ text, why }) => { if (text) hearing?.heard(text); finish(why); });
 
 let hears: boolean | null = null;
@@ -110,6 +131,7 @@ export function useEar(onHeard: (text: string) => void, languages?: string[]): E
   const drop = useCallback(() => {
     if (hearing !== me) return;
     hearing = null;
+    unguard();
     level(0);
     setListening(false);
     void native?.hush();
@@ -129,13 +151,14 @@ export function useEar(onHeard: (text: string) => void, languages?: string[]): E
       finish(null);
       hearing = me;
       setListening(true);
+      keepGuard();
       await native.listen(languages ?? languagesOf(placeCode));
     } catch (error) {
       failed(error, 'ear');
       if (hearing === me) finish('other');
     }
   }, [languages, me]);
-  const enough = useCallback(() => void native?.enough(), []);
+  const enough = useCallback(() => { alive(); void native?.enough(); }, []);
   const forgive = useCallback(() => setProblem(null), []);
   return { listening, problem, start, enough, drop, forgive };
 }

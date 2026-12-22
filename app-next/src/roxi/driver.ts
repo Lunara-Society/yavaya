@@ -45,6 +45,8 @@ const BOARDS = ['salud', 'hogar', 'movilidad', 'aprender', 'negocios', 'campo', 
 const TOOLS: Record<string, { district: string; tool: string }> = {
   '/salud/compania': { district: 'salud', tool: 'company' },
   '/salud/buenos-dias': { district: 'salud', tool: 'sunrise' },
+  // Not a page of the website: where the reminders to measure lead (src/vitals/WeekPage.tsx).
+  '/salud/presion': { district: 'salud', tool: 'vitals' },
   // Not a page of the website: where the phone's own medicine reminders lead (src/salud/Care.tsx).
   '/salud/medicinas': { district: 'salud', tool: 'care' },
   // The same, for the rescue call: its alert opens the screen that is ringing (src/quiet/Rescue.tsx).

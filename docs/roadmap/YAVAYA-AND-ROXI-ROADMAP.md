@@ -127,6 +127,13 @@ sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is 
   house for each one, whose window lights up. If a sun does not come up, the family is told and led through what to do. A hug flies to
   the other window as a guardabarranco. The phone says good morning, the date, and what there is to take and where there is to go. Built
   22 Dec 2026. *Next:* instant alerts (needs Firebase), "avisá que llegaste" for the way home, a photo that arrives with the hug.
+- **"Presión y azúcar"** (Salud). The nurse's notebook, to talk to. Somebody measures their pressure, sugar, fever or oxygen and says the
+  number out loud; a brass gauge swings to it, asks if it heard well, and says in plain words what it means for that person (a woman
+  expecting, somebody with diabetes, a child) and what to do now, with the ambulance under the thumb when nobody should wait. It
+  shows how to measure properly, waits the five minutes with them, keeps the week the doctor asks for, and makes the sheet to print
+  or to send by WhatsApp. No signal, no account, nothing leaves the phone. Built 22 Dec 2026. *Next:* a doctor or a nurse to
+  review it; reading the number off the meter with the camera; the family abroad seeing the week, if the person wants. Sources:
+  docs/salud/VITALS.md.
 
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run

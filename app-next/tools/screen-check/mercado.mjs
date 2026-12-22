@@ -1,4 +1,4 @@
-// The stall and its tools, the boards and the safety page, with a made-up server.
+// The stall and its tools, the boards and the safety page, with a made-up server. NOBODY=1 is a market where nobody sells yet.
 const since = '2026-03-02T12:00:00Z';
 const picture = (a, b) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><rect x="90" y="150" width="220" height="150" rx="14" fill="rgba(0,0,0,.28)"/></svg>`)}`;
 const items = [
@@ -21,7 +21,7 @@ export const api = {
   '/api/mobile/v1/boards/salud': { ok: true, corners: [{ key: 'home_care', label: 'Cuidado en casa' }, { key: 'medical_equipment', label: 'Equipo médico' }, { key: 'blood_donation', label: 'Donación de sangre' }], items: [post, { ...post, id: '1f8fad5b-d9cb-469f-a165-70867728950e', title: 'Busco donante O negativo', kind: 'request', subdistrictLabel: 'Donación de sangre', photos: [], town: 'Managua' }], hasMore: false, page: 1 },
   [`/api/mobile/v1/boards/post/${post.id}`]: { ok: true, post, contact: 'https://wa.me/505', signIn: false },
   '/api/mobile/v1/safety': { ok: true, blocks: [{ yayId: 'YAY-7', name: 'Persona bloqueada' }] },
-  '/api/mobile/v1/feed/mercadito': { ok: true, items: items.map((item) => ({ id: item.id, title: item.title, detail: item.price, place: 'Masaya', image: item.image, featured: false, seller: item.seller })), page: 1, hasMore: false },
+  '/api/mobile/v1/feed/mercadito': { ok: true, items: (process.env.NOBODY ? [] : items).map((item) => ({ id: item.id, title: item.title, detail: item.price, place: 'Masaya', image: item.image, featured: false, seller: item.seller })), page: 1, hasMore: false },
   '/api/mobile/v1/mercadito/2f8fad5b-d9cb-469f-a165-70867728950e': { id: '2f8fad5b-d9cb-469f-a165-70867728950e', title: items[0].title, description: 'Tejida a mano en Masaya, hilo de algodón. Aguanta dos personas. Se puede ver en la casa cualquier tarde.', price: items[0].price, category: 'Artesanía', condition: 'Nuevo', status: 'published', place: 'Masaya', featured: false, photos: [items[0].image], seller: { displayName: 'Rosa Mendoza', yayId: 'YAY-9367-4947', memberSince: since, phoneVerified: true }, behalf: 'Doña Julia', url: 'https://yavaya.lat/mercadito/x', own: false, contact: { kind: 'whatsapp', href: 'https://wa.me/505' } },
   '/api/mobile/v1/mercadito/3f8fad5b-d9cb-469f-a165-70867728950e': { id: '3f8fad5b-d9cb-469f-a165-70867728950e', title: items[0].title, description: 'Tejida a mano en Masaya, hilo de algodón.', price: items[0].price, category: 'Artesanía', condition: 'Nuevo', status: 'published', place: 'Masaya', featured: false, photos: [items[0].image], seller: { displayName: 'Rosa Mendoza', yayId: 'YAY-9367-4947', memberSince: since, phoneVerified: true }, behalf: null, url: 'https://yavaya.lat/mercadito/x', own: true, contact: null },
 };
@@ -66,6 +66,7 @@ const all = {
   'film-preparing': async (page) => { await page.getByRole('button', { name: 'Publicar en el Mirador' }).click(); await wait(page, 1200); },
   'film-live': async (page) => { await wait(page, 5200); },
   shop: async (page) => { await page.evaluate(() => { globalThis.driver.close(); globalThis.driver.show({ kind: 'shop', query: '' }); }); await wait(page, 1500); },
+  'shop-search': async (page) => { await page.getByPlaceholder('Buscar en el Mercadito').fill('guitarra'); await wait(page, 1500); },
   listing: open({ kind: 'listing', id: '2f8fad5b-d9cb-469f-a165-70867728950e' }, 1400),
   'listing-own': async (page) => { await page.evaluate(() => globalThis.driver.show({ kind: 'listing', id: '3f8fad5b-d9cb-469f-a165-70867728950e' })); await wait(page, 1200); await page.mouse.move(200, 500); await page.mouse.wheel(0, 900); await wait(page, 500); },
   'listing-low': async (page) => { await page.mouse.move(200, 500); await page.mouse.wheel(0, 900); await wait(page, 500); },

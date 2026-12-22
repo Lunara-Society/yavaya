@@ -195,6 +195,17 @@ waits in the phone (`deliver.ts`) and goes with the next round. The server's sid
 `platform/docs/SUNRISE.md`. **It needs the server of this branch: until `main` has it, only the part without an account works.** The
 family without the app has the web page and the emails. Marimba: `tools/sound/marimba.py`.
 
+**"Presión y azúcar"** (`src/vitals/`, tool `vitals`, in Salud; addresses `/app/salud/vitals`, `?with=presion:150/95`,
+`azucar:210`, `fiebre:38.5` or `oxigeno:91`): a reading is said out loud ("ciento veintiocho sobre ochenta y dos") or typed, and a brass
+instrument in 3D (`engine/dialScene.ts`) swings to it. The phone asks "¿Oí bien?" and understands "sí", "no" or the number again
+(`heardFacts.ts`, `useMeasuring.ts`); the first time it asks whose it is, because the same number is fine for one and an emergency for
+another. Then it says what it means, what to do, and with which signs nobody waits; what is very high is measured again after a minute,
+and low sugar has its fifteen minutes and an alert. Step by step it goes as the health services ask (5 minutes of rest, two readings,
+their average). History with a chart, several people, a week for the doctor with its reminders, and a sheet to print or to send by
+WhatsApp. The limits are data (`vitalsFacts.ts`) and the dial's stretches are made from the same data, so what is seen and what is said
+cannot differ. **Every limit and every sentence has its source in `docs/salud/VITALS.md`; change none without one.** No doctor has reviewed
+it yet. Nothing leaves the phone.
+
 **The phone's own back button** does what the arrow of the page on top does (`hub/back.ts`): `Room` says so by itself, and a tool that fills the
 screen without one calls `useBack`. Inside a window Android only tells the window, so `BackHandler` does nothing in a tool.
 
@@ -208,7 +219,7 @@ tool has an address: `/app/<district>/<tool>?with=…`, `roxi/driver.ts`), keeps
 product, tips the phone, speaks to it, has it read the sample papers, and lists what broke in `problems.txt`. Nothing it does is counted as people using the app.
 
 **Tools to see a screen without a phone:** `app-next/tools/screen-check/` draws the real screens with a made-up server
-(`home`, `ask`, `voice`, `read`, `trick`, `mercado`, `salud`, `atlas`, `work`, `last`, `english`, `interview`, `power`, `pet`, `moto`, `aid`, `letters`, `sunrise`; `STILL=1` for less motion, `SIZE=360x640` for a small
+(`home`, `ask`, `voice`, `read`, `trick`, `mercado`, `salud`, `atlas`, `work`, `last`, `english`, `interview`, `power`, `pet`, `moto`, `aid`, `letters`, `sunrise`, `vitals`; `STILL=1` for less motion, `SIZE=360x640` for a small
 phone, `SENSES=0` for one that does not hear), `tools/scene-check/` the 3D scenes. How to run them is at the top of
 each `check.mjs`.
 
@@ -229,7 +240,8 @@ under it: `getError` came back in 3 ms while the drawing took 120. So the last f
 its picture before it is shown (`engine/Stage3D.tsx`), and `engine/pace.ts` (tested on pretend phones) sets how often a scene
 is drawn. The virtual phone stops altogether when an app closes its pretend camera (four times out of four, whatever came after); a real
 phone does not. So the tour visits the camera last, reads the paper on a virtual phone without one, and if it dies anywhere else it is
-started again and `stopped.txt` says what the machine knew. A phone that
+started again and `stopped.txt` says what the machine knew. The phone's own voice
+typing can break down without a word, not even that it ended: `hub/senses.ts` gives it ten seconds without a sign. A phone that
 cannot keep up gets fewer pixels, then a picture that stands still, until the app is closed (`3d` in the app-health list). Two files
 whose names differ only in capitals break the previewer. A phone needs one new installation file for this wave: it has new
 native parts, so it cannot arrive over the air.

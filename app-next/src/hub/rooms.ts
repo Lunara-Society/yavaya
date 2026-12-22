@@ -12,7 +12,7 @@ export type Room = {
 
 export const ROOMS: Record<string, Room> = {
   mercado: { path: '/mercadito', stage: 'model', tools: ['sell', 'stall', 'film', 'present', 'street', 'shop', 'deal', 'wanted', 'fiado', 'godparent', 'hour', 'mine', 'alerts'], posts: { from: 'feed', key: 'mercadito' } },
-  salud: { path: '/salud', stage: 'body', tools: ['company', 'sunrise', 'aid', 'sheet', 'read', 'speak', 'care', 'calm', 'emergency'], posts: { from: 'board', key: 'salud' } },
+  salud: { path: '/salud', stage: 'body', tools: ['company', 'sunrise', 'vitals', 'aid', 'sheet', 'care', 'read', 'speak', 'calm', 'emergency'], posts: { from: 'board', key: 'salud' } },
   barrio: { path: '/barrio', stage: 'model', tools: ['cuts', 'power', 'trick', 'lights', 'aid', 'emergency'], posts: { from: 'board', key: 'barrio' } },
   comunidad: { path: '/community', stage: 'model', tools: ['trick', 'lights', 'hour', 'godparent'], posts: { from: 'feed', key: 'community' } },
   hogar: { path: '/hogar', stage: 'model', tools: ['power', 'works'], posts: { from: 'board', key: 'hogar' } },

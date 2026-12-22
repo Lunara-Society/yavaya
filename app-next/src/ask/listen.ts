@@ -42,8 +42,8 @@ const SOUNDS: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 export const sound = (word: string): string => SOUNDS.reduce((heard, [from, to]) => heard.replace(from, to), plain(word));
 
-/** A word as it is written, and as it sounds. */
-export type Token = { letters: string; sound: string };
+/** A word as it is written, and as it sounds. `sure`: it is a word we know, just as it is. */
+export type Token = { letters: string; sound: string; sure?: boolean };
 export const listen = (text: string): Token[] => (plain(text).match(WORDS) ?? []).map((letters) => ({ letters, sound: sound(letters) }));
 
 /** One letter wrong, missing, left over, or two swapped: how a hurried thumb writes. */
@@ -61,9 +61,13 @@ const FORGIVEN = 7;
 export type Heard = Token & { open: boolean };
 export const heard = (word: string): Heard => { const letters = plain(word.replace('*', '')); return { letters, sound: sound(letters), open: word.endsWith('*') }; };
 
-const alike = (said: string, word: string, open: boolean): boolean => said === word || (open && said.startsWith(word)) || (word.length >= FORGIVEN && oneApart(open ? said.slice(0, word.length) : said, word));
-/** A misspelling is forgiven by its sound, and a slip of the thumb by its letters. */
-export const isWord = (token: Token, word: Heard): boolean => alike(token.sound, word.sound, word.open) || alike(token.letters, word.letters, word.open);
+const same = (said: string, word: string, open: boolean): boolean => said === word || (open && said.startsWith(word));
+const nearly = (said: string, word: string, open: boolean): boolean => word.length >= FORGIVEN && oneApart(open ? said.slice(0, word.length) : said, word);
+const isExactly = (token: Token, word: Heard): boolean => same(token.sound, word.sound, word.open) || same(token.letters, word.letters, word.open);
+/** A misspelling is forgiven by its sound, and a slip of the thumb by its letters: unless what they wrote is a word of its own. */
+export const isWord = (token: Token, word: Heard): boolean => isExactly(token, word) || (!token.sure && (nearly(token.sound, word.sound, word.open) || nearly(token.letters, word.letters, word.open)));
+/** Marks the words that are among these: "precio" is a price, and never "presión" with a letter wrong. */
+export const knowing = (said: readonly Token[], known: readonly Heard[]): Token[] => said.map((token) => ({ ...token, sure: known.some((word) => isExactly(token, word)) }));
 
 /** "3x4" and "3 × 4" as people say them: "3 por 4". Matches "3x" in "3x4"; rejects "x4" and "taxi". Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%28%5Cd%29%5Cs*%5Bx%C3%97*%5D%5Cs*%28%3F%3D%5Cd%29 */
 const TIMES = /(\d)\s*[x×*]\s*(?=\d)/g;

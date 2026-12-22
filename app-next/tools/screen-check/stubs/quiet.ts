@@ -4,11 +4,11 @@ const nothing = async (..._: unknown[]): Promise<any> => undefined;
 const still = { play() {}, pause() {}, replay() {}, seekBy() {}, replace() {}, replaceAsync: nothing, release() {}, addListener: () => ({ remove() {} }), seekTo: nothing, currentTime: 0, duration: 0, status: 'idle', playing: false, muted: true, volume: 1, loop: false };
 export const selectionAsync = nothing, impactAsync = nothing, notificationAsync = nothing;
 export const ImpactFeedbackStyle = { Light: 'l', Medium: 'm' }, NotificationFeedbackType = { Success: 's', Warning: 'w' };
-/** The phone's voice: silent, and for the plans with a paper it still goes from word to word. */
+/** The phone's voice: silent, and for the plans with a paper or a conversation (`speaks`) it still goes from word to word. */
 let saying = 0;
 export const stop = async () => { saying += 1; };
 export async function speak(text: string, { onBoundary, onDone }: { onBoundary?: (event: { charIndex: number }) => void; onDone?: () => void } = {}) {
-  if (!plan().papers) return;
+  if (!plan().papers && !plan().speaks) return;
   saying += 1;
   const mine = saying;
   for (const { index } of text.matchAll(/\S+/g)) {
@@ -43,7 +43,7 @@ const senses = {
   tell: (name: string, event: unknown) => listeners.get(name)?.forEach((listener) => listener(event)),
 };
 Object.assign(globalThis, { SENSES: senses });
-type Plan = { senses?: boolean; papers?: Array<{ uri: string } & Record<string, unknown>>; spanish?: string[] };
+type Plan = { senses?: boolean; speaks?: boolean; papers?: Array<{ uri: string } & Record<string, unknown>>; spanish?: string[] };
 const plan = (): Plan => (globalThis as { PLAN?: Plan }).PLAN ?? {};
 /** A phone that reads papers: each photo is the next one of the plan's, with its words already found. */
 const reader = {

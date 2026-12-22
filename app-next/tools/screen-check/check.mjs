@@ -67,7 +67,7 @@ const bundle = await esbuild.build({
   }],
 });
 const page = path.join(tmpdir(), `screen-${process.pid}.html`);
-writeFileSync(page, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body,#root{height:100%;margin:0;background:#000}body{overflow:hidden}#root{display:flex}</style><div id="root"></div><script>window.DISK=${JSON.stringify(plan.disk ?? {})};window.PLAN=${JSON.stringify({ signedIn: plan.signedIn ?? true, senses: plan.senses ?? false, papers: plan.papers, spanish: plan.spanish })};${bundle.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
+writeFileSync(page, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body,#root{height:100%;margin:0;background:#000}body{overflow:hidden}#root{display:flex}</style><div id="root"></div><script>window.DISK=${JSON.stringify(plan.disk ?? {})};window.PLAN=${JSON.stringify({ signedIn: plan.signedIn ?? true, senses: plan.senses ?? false, speaks: plan.speaks ?? false, flat: plan.flat ?? false, papers: plan.papers, spanish: plan.spanish })};${bundle.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-web-security'] });
 const tab = await browser.newPage({ viewport: size, deviceScaleFactor: plan.scale ?? 2, hasTouch: true, locale: 'es-NI', timezoneId: 'America/Managua', reducedMotion: plan.still ? 'reduce' : 'no-preference' });

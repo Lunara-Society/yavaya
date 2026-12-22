@@ -10,6 +10,7 @@ import { markListing, markQuery } from '../market/bookmarks';
 import { S } from '../strings';
 import { H, TOOLS } from '../words/hubs';
 import { Icon } from '../hub/icons';
+import { Gold, Quiet } from '../hub/kit';
 import { obsidian, words } from '../hub/material';
 import { driver, inShop } from '../roxi/driver';
 import { useDriver } from '../roxi/useDriver';
@@ -172,7 +173,7 @@ export function Shop() {
                   <Icon name="next" size={20} />
                 </Pressable>
               )}
-              ListEmptyComponent={loading ? null : <Text style={styles.note}>{failed ? S.shopError : S.shopEmpty}</Text>}
+              ListEmptyComponent={loading ? null : <Nothing failed={failed} query={query.trim()} retry={() => void load(1, query.trim())} />}
               ListFooterComponent={<Footer loading={loading} failed={failed && items.length > 0} retry={() => void load(page + 1, query.trim())} />}
             />
           </>
@@ -198,6 +199,13 @@ function Card({ item, onPress, pins }: { item: ShopItem; onPress: () => void; pi
       <SaveMark mark={markListing(item.id,item.title)} pins={pins} />
     </View>
   );
+}
+
+/** Nobody sells that: the phone can say when somebody does. And an empty market is waiting for its first seller. */
+function Nothing({ failed, query, retry }: { failed: boolean; query: string; retry: () => void }) {
+  if (failed) return <View style={styles.nothing}><Text style={styles.note}>{S.shopError}</Text><Quiet label={S.shopRetry} onPress={retry} /></View>;
+  if (query) return <View style={styles.nothing}><Text style={styles.note}>{S.shopEmpty}</Text><Quiet label={S.shopTell} icon="bell" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'wanted', with: query })} /></View>;
+  return <View style={styles.nothing}><Text style={styles.note}>{S.shopFirst}</Text><Gold label={S.shopPublish} icon="camera" onPress={() => driver.show({ kind: 'sell', fields: {} })} /></View>;
 }
 
 function Footer({ loading, failed, retry }: { loading: boolean; failed: boolean; retry: () => void }) {
@@ -240,4 +248,5 @@ const styles = StyleSheet.create({
   doing: { color: color.void, backgroundColor: color.metal, textAlign: 'center', fontSize: type.pill, fontWeight: '600', paddingVertical: space[2], paddingHorizontal: space[4] },
   note: { color: color.textSecondary, fontSize: type.status, textAlign: 'center', padding: space[6] },
   footer: { margin: space[5] },
+  nothing: { paddingHorizontal: space[4], paddingBottom: space[5] },
 });

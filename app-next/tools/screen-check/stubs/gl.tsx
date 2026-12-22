@@ -4,6 +4,8 @@ export type ExpoWebGLRenderingContext = WebGL2RenderingContext & { endFrameEXP: 
 export function GLView({ onContextCreate, style }: { onContextCreate: (gl: ExpoWebGLRenderingContext) => void; style: { width: number; height: number; transform?: Array<{ scale: number }> } & object }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
+    // A phone whose graphics are too old (`flat`): nothing can be made on what it gives.
+    if ((globalThis as { PLAN?: { flat?: boolean } }).PLAN?.flat) { onContextCreate({} as ExpoWebGLRenderingContext); return; }
     const el = canvas.current!;
     el.width = style.width * devicePixelRatio;
     el.height = style.height * devicePixelRatio;

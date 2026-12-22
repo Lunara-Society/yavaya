@@ -49,6 +49,21 @@ and the server. This page is the shared checklist. Mark items done here when the
 4. **Closed test first.** The developer account is personal and new, so Google requires a closed test with at
    least 12 testers opted in for 14 days in a row before production can be requested (docs/synapse/KNOWN_ISSUES.md #1).
 
+5. **Health tools need an organization account (found 22 Dec, open: the owner decides).** Google only takes health apps "such as
+   medical apps" from an *organization* developer account, and ours is personal
+   (<https://support.google.com/googleplay/android-developer/answer/10788890>, 1.2;
+   <https://support.google.com/googleplay/android-developer/answer/13634885>). What counts are the features under "Medical" in the
+   Health apps declaration (<https://support.google.com/googleplay/android-developer/answer/14738291>). Other developers write that
+   every app with one of those ticked was refused from a personal account ("Some types of apps can only be distributed by
+   organizations"), that the 14-day test does not help, and that an honest form without them passes
+   (<https://dev.ootssu.com/en/posts/one-checkbox-demanded-a-company>). Two roads:
+   - **Now, on the personal account:** the store app leaves out the medical tools ("Primeros auxilios", "Presión y azúcar", "Mis medicinas
+     y citas", "Hoja para el doctor"). In the form: *Stress Management, Relaxation, Mental Acuity* only. They come back in a later
+     version, sent to Google for review like any other: never over the air.
+   - **With an organization account:** everything. The personal account can be turned into one inside Play Console, for good
+     (<https://support.google.com/googleplay/android-developer/answer/16260648>): it needs a registered organization, its D-U-N-S number
+     (free, up to 30 days) and its website proved, then 72 hours before sending an app.
+
 ## For ChatGPT: the listing and forms
 
 - **Privacy policy URL:** https://yavaya.lat/privacy. Check it covers the app: microphone for Roxi, photos,
@@ -58,9 +73,14 @@ and the server. This page is the shared checklist. Mark items done here when the
   photos through the system picker (selling photos). Storage permissions may arrive from libraries; decide
   whether to block them in `app.json` → `blockedPermissions`.
 - **Health apps declaration (every published app has to send it, also one without health features):** Play Console, App
-  content, "Health apps". Ours has some, so they are ticked: *Emergency and First Aid* ("Primeros auxilios", emergency
-  numbers), medicine and appointment reminders ("Mis medicinas y citas", nothing leaves the phone), and calm breathing. It is
-  not a medical device, gives no diagnosis and no doses, and no doctor has reviewed the first aid yet. Google says how:
+  content, "Health apps". With the medical tools in the app (see blocker 5), these are ticked: *Emergency and First Aid* ("Primeros
+  auxilios"), *Diseases and Conditions Management* ("Presión y azúcar"), *Medication and Treatment Management* and *Healthcare
+  Services and Management* ("Mis medicinas y citas", "Hoja para el doctor"), and *Stress Management, Relaxation, Mental Acuity* ("Un
+  momento de calma"). Without them, only the last one. Nothing of it leaves the phone, it is not a medical device, gives no diagnosis
+  and no doses, and no doctor has reviewed it yet. The store description then has to say, in these words, that Yavaya is "not a
+  medical device and does not diagnose, treat, cure, or prevent any medical condition", that a health professional should be asked,
+  and that "Presión y azúcar" needs one's own blood pressure or sugar meter
+  (<https://support.google.com/googleplay/android-developer/answer/16679511>). Google says how:
   <https://support.google.com/googleplay/android-developer/answer/14738291> and the categories:
   <https://support.google.com/googleplay/android-developer/answer/13996367>.
 - **Data safety, Google's text reader (ML Kit, since 22 Dec):** the app never sends the photo of a paper or its words anywhere.

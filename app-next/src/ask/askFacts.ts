@@ -6,8 +6,10 @@ import { ASK, BACK, CUES, FILLERS, PARTS } from '../words/ask.ts';
 import { DISTRICTS } from '../words/hubs.ts';
 import { GUIDES } from '../words/aid.ts';
 import { topicOf } from '../salud/aidFacts.ts';
+import { fromStart, isWhole, startOf } from '../vitals/heardFacts.ts';
+import { written } from '../vitals/vitalsFacts.ts';
 import { roomIn } from './answers.ts';
-import { listen, plain, readCues, says, scoreOf, type Cue, type Token } from './listen.ts';
+import { knowing, listen, plain, readCues, says, scoreOf, type Cue, type Token } from './listen.ts';
 
 /**
  * "¿Qué necesitás?": from what somebody says to the tool that helps, with what they already said filled in. No server and
@@ -23,6 +25,8 @@ export type Hit = {
 };
 
 const RULES: ReadonlyArray<{ id: string; cues: readonly Cue[] }> = Object.entries(CUES).map(([id, lines]) => ({ id, cues: readCues(lines) }));
+/** Every word the tools listen for. */
+const KNOWN = RULES.flatMap(({ cues }) => cues.flatMap(({ words }) => words));
 const ENOUGH = 2;
 const MOST = 4;
 
@@ -92,13 +96,14 @@ const SPECIAL: Record<string, (text: string, said: readonly Token[]) => Special>
   sheet: (_text, said) => { const part = partIn(said); return part?.zone ? { with: String(part.zone), hit: { line: ASK.marked(ZONES[part.zone] ?? part.part) } } : {}; },
   works: (text) => ({ with: roomIn(text)?.join('x') }),
   aid: (text) => { const topic = topicOf(text); return topic ? { with: topic, hit: { title: GUIDES[topic].title, line: ASK.aidLine } } : {}; },
+  vitals: (text) => { const start = startOf(text); const heard = fromStart(start); return start ? { with: start, ...(heard && isWhole(heard) ? { hit: { line: ASK.vitalsLine(written(heard)) } } : {}) } : {}; },
   candle: (text) => ({ with: FOR_WHOM.exec(text)?.[1] }),
   wanted: (text) => ({ with: thingIn(text) || undefined }),
 };
 
 /** What helps with what was said, the surest first. Empty only when nothing was said. */
 export function understand(text: string, near?: string): Hit[] {
-  const said = listen(text);
+  const said = knowing(listen(text), KNOWN);
   if (said.length === 0) return [];
   const found = RULES.map(({ id, cues }) => ({ id, score: scoreOf(cues, said) })).filter(({ score }) => score >= ENOUGH).sort((a, b) => b.score - a.score).slice(0, MOST);
   return found.map(({ id, score }) => ({ score, ...hitFor(id, text, said, near) }));

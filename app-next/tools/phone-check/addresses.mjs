@@ -10,5 +10,6 @@ const doubts = ['Felicidades, su numero fue seleccionado como ganador. Reclame s
 const aid = ['respira', 'respira:baby', 'ahoga', 'quema', 'convulsion', 'parto', 'ritmo'].map((topic) => `/app/salud/aid?with=${topic}`);
 const letters = ['nombre', 'casa', 'letreros'].map((start) => `/app/aprender/letters?with=${start}`);
 const sunrise = ['gente', 'los-mios', 'codigo'].map((page) => `/app/salud/sunrise?with=${page}`);
-const started = [...aid, ...letters, ...sunrise, '/app/movilidad/moto?with=chain', '/app/hogar/works?with=4x5', '/app/salud/sheet?with=23', '/app/santuario/candle?with=mi%20abuela', '/app/mercado/ask', '/app/salud/safety'];
+const vitals = ['presion:128/82', 'presion:190/112', 'fiebre:38.5'].map((start) => `/app/salud/vitals?with=${encodeURIComponent(start)}`);
+const started = [...aid, ...letters, ...sunrise, ...vitals, '/app/movilidad/moto?with=chain', '/app/hogar/works?with=4x5', '/app/salud/sheet?with=23', '/app/santuario/candle?with=mi%20abuela', '/app/mercado/ask', '/app/salud/safety'];
 console.log([...rooms, ...tools, ...started, ...said, ...doubts].join('\n'));

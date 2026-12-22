@@ -35,6 +35,7 @@ export const ASK = {
   call: (number: string) => `Llamar al ${number}`,
   meanwhile: 'Qué hacer ya',
   aidLine: 'Paso a paso y en voz alta, mientras llega la ayuda',
+  vitalsLine: (what: string) => `Ya con lo que dijiste: ${what}`,
   // Said to somebody in danger: short, and first what to do.
   danger: { ambulance: 'Si es grave, llamá ya. No esperés.', police: 'Si hay peligro, llamá ya desde un lugar seguro.', fire: 'Salí primero y llamá desde afuera.', hurt: 'No es tu culpa y no estás sola. Aquí te pueden ayudar.', alone: 'Lo que sentís importa. Hablá con alguien ahora mismo, y quedate cerca de una persona de confianza.' } as Lookup,
   same: (many: string, value: string) => `${many} = ${value}`,
@@ -93,7 +94,8 @@ export const CUES: Record<string, readonly string[]> = {
   sheet: ['4 siento mal', '4 me pica', '3 comezon', '5 duele', '5 duelen', '5 dolor*', '4 doctor*', '4 medico', '4 consulta', '4 sintoma*', '3 enfermo', '3 enferma', '4 fiebre', '4 calentura', '3 tos', '4 vomit*', '4 diarrea', '5 mareo*', '5 maread*', '4 ardor', '3 inflamad*', '3 hinchad*', '3 picazon'],
   speak: ['6 no puedo hablar', '5 hablar por mi', '5 habla por mi', '5 perdi voz', '4 sord*', '4 mud*', '4 no entienden', '5 decir ingles doctor', '4 frases'],
   read: ['6 no se leer', '6 no sabe leer', '6 no puedo leer', '6 no puede leer', '6 leeme', '6 leer papel', '6 leer carta', '6 leer receta', '5 leer', '6 que dice papel', '6 que dice carta', '6 que dice receta', '5 que dice', '5 no veo bien', '5 no ve bien', '5 no miro bien', '5 letra* pequen*', '5 letra* chiquit*', '6 traduc*', '6 papel ingles', '6 carta ingles', '4 receta', '3 carta', '3 papel*'],
-  care: ['5 medicina*', '5 pastilla*', '4 medicamento*', '4 jarabe', '4 insulina', '4 tratamiento', '3 tomar presion', '4 recordar cita', '3 mis citas', '2 cita', '3 recordar tomar', '3 recordatorio'],
+  care: ['5 medicina*', '5 pastilla*', '7 medicina* presion', '7 pastilla* presion', '7 medicina* azucar', '7 pastilla* azucar', '4 medicamento*', '4 jarabe', '4 insulina', '4 tratamiento', '4 recordar cita', '3 mis citas', '2 cita', '3 recordar tomar', '3 recordatorio'],
+  vitals: ['5 presion', '4 tension', '5 azucar', '5 glucosa', '5 glucemia', '5 glicemia', '6 glucometro', '6 tensiometro', '6 oximetro', '6 termometro', '5 saturacion', '5 satura', '5 oxigeno', '5 temperatura', '3 fiebre', '3 calentura', '7 37 fiebre', '7 38 fiebre', '7 39 fiebre', '7 40 fiebre', '7 38 calentura', '7 39 calentura', '5 diabetes', '5 diabetic*', '5 hipertens*', '4 hipotens*'],
   calm: ['3 ayuda', '5 ansied*', '4 nervios*', '5 panico', '5 no puedo dormir', '4 insomnio', '4 estres*', '3 respirar', '4 calma*', '4 triste*', '3 llorar', '4 relajar*', '4 agobiad*', '4 desesperad*', '4 deprimid*', '4 depresion', '3 angusti*'],
   emergency: [...Object.values(DANGERS).flat(), '3 ayuda'],
   // What to do comes after who to call: two points less than between the guides.
