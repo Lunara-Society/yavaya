@@ -156,6 +156,11 @@ short, too fast). Simple rules in the open and no score. `hub/useAnswer.ts` keep
 again after each breath; some phones may beep each time, which nobody has checked yet. "Lo que no te pueden pedir" is the law,
 by country: `docs/trabajo/HIRING-RIGHTS.md`. The metronome (`engine/metronomeScene.ts`) slides its weight to how fast they spoke.
 
+**"¿Qué gasta tanta luz?"** (`src/home/`, tool `power`): they tap what is at home, a brass electricity meter
+(`engine/meterScene.ts`) turns faster the more there is, and each thing shows what it costs a month. Ideas can be tried and the
+meter slows down. The price is the country's until they write their own bill, and then the app says whether something is missing.
+Watts, prices and sources in `docs/hogar/ELECTRICITY.md`; **the prices must be looked at again every few months.**
+
 **Checked:** app typecheck and tests (`npm run check`), the server's typecheck, tests and build; every screen and 3D scene
 drawn in a browser (below); the native app compiles here for real phones; the product video's drawing, frame by frame, with
 Android's own graphics (Robolectric). **Not checked on a phone yet:** camera and filming, the video being encoded, alerts,

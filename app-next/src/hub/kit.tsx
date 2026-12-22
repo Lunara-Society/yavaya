@@ -333,6 +333,12 @@ export function Heading({ children }: { children: string }) {
   return <Text accessibilityRole="header" style={[words.heading, styles.heading]}>{children}</Text>;
 }
 
+/** Kept shut until it is wanted, so that a screen begins with one thing to do. */
+export function Opens({ label, icon, shut = true, children }: { label: string; icon: IconName; /** Whether it begins shut. */ shut?: boolean; children: ReactNode }) {
+  const [shown, setShown] = useState(!shut);
+  return shown ? <Rise style={styles.opened}>{children}</Rise> : <Quiet label={label} icon={icon} onPress={() => setShown(true)} />;
+}
+
 export function Waiting({ label }: { label?: string }) {
   return <View style={styles.waiting}><ActivityIndicator color={ink.gold} />{label ? <Text style={words.soft}>{label}</Text> : null}</View>;
 }
@@ -415,6 +421,7 @@ export const styles = StyleSheet.create({
   fact: { flexDirection: 'row', alignItems: 'baseline', gap: 14, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: ink.line },
   factValue: { flexShrink: 1, textAlign: 'right' },
   heading: { marginTop: 10 },
+  opened: { gap: 16 },
   waiting: { alignItems: 'center', gap: 12, paddingVertical: 40 },
   pair: { flexDirection: 'row', gap: 10 },
   grow: { flex: 1 },

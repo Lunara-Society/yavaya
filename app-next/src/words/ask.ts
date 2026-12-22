@@ -102,6 +102,7 @@ export const CUES: Record<string, readonly string[]> = {
   harvest: ['5 cosecha*', '4 siembra', '3 sembre', '3 sembrar', '4 gaste siembra', '3 milpa', '3 parcela', '3 finca'],
   price: ['5 cuanto vendo', '5 cuanto lo vendo', '5 que precio', '4 poner precio', '5 cuanto cobro', '4 cuanto cobrar', '4 ganancia*', '4 cuanto gano', '3 costo*'],
   quote: ['3 factura*', '5 presupuesto*', '5 cotizacion*', '5 cotizar', '5 proforma*'],
+  power: ['6 gasta luz', '6 gasta electricidad', '6 recibo luz', '6 factura luz', '6 luz cara', '6 cara luz', '6 pago mucha luz', '6 pagar menos luz', '6 ahorrar luz', '6 ahorrar energia', '6 bajar luz', '6 consumo luz', '6 fuga luz', '6 medidor luz', '5 medidor', '4 kwh', '5 cuanto gasta'],
   cv: ['5 hoja vida', '5 curriculum*', '5 curriculo*', '5 cv', '5 busco trabajo', '5 buscar trabajo', '5 necesito trabajo', '5 quiero trabajar', '5 empleo*', '4 trabajo de', '5 chamba*', '4 brete', '3 trabajo*', '3 trabajar', '4 vacante*'],
   interview: ['7 entrevista', '7 entrevist*', '6 practicar entrevista', '6 que digo entrevista', '5 preguntas trabajo', '9 prueba embarazo trabajo', '9 prueba embarazo empleo', '9 prueba embarazo contrat*', '4 nervios* trabajo'],
   english: ['6 hablar ingles', '6 hablo ingles', '6 practicar ingles', '6 pronunci*', '6 call center', '6 ingles trabajo', '5 decir ingles', '5 conversar ingles'],

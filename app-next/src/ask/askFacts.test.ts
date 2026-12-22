@@ -34,6 +34,7 @@ const SAID: Record<string, readonly string[]> = {
   harvest: ['cuánto gasté en la cosecha', 'mi siembra de maíz'],
   price: ['a cuánto vendo las rosquillas', 'qué precio le pongo', 'cuánto gano por cada pan', 'cuanto cobro por un corte de pelo'],
   quote: ['hacer un presupuesto', 'una cotización para un cliente', 'proforma'],
+  power: ['qué gasta tanta luz', 'el recibo de la luz vino muy caro', 'cómo ahorrar luz', 'cuánto gasta el aire acondicionado', 'creo que tengo una fuga de luz'],
   cv: ['busco trabajo', 'quiero hacer mi hoja de vida', 'necesito trabajo de cocinera', 'curriculum', 'busco chamba'],
   interview: ['tengo una entrevista mañana', 'tengo una entrevista de trabajo mañana', 'qué digo en la entrevista', 'me pueden pedir prueba de embarazo para un trabajo'],
   english: ['quiero hablar inglés', 'practicar inglés para un call center', 'cómo se pronuncia'],

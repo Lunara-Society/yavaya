@@ -102,6 +102,9 @@ sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is 
 - **"Practicá la entrevista"** (Trabajo). The phone asks what employers ask, the person answers out loud, and sees what helped
   and what to change. Before going: how to stay safe, and what the law of each country says nobody may ask for (a pregnancy
   test, money, an age). Sources: docs/trabajo/HIRING-RIGHTS.md.
+- **"¿Qué gasta tanta luz?"** (Hogar, Barrio, Negocios). Tap what is at home and a brass meter turns faster; see what each
+  thing costs a month, try "¿y si…?" and watch the bill come down, check it against the real bill, and find a leak. *Next:* point
+  the camera at the bill and have it read. Sources: docs/hogar/ELECTRICITY.md.
 
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run

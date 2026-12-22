@@ -1,13 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { failed } from '../alerts/health';
 import { createMetronomeScene } from '../engine/metronomeScene';
 import { Stage3D } from '../engine/Stage3D';
 import { countWords } from '../hub/breaths';
 import { done, press, useStill } from '../hub/feel';
-import type { IconName } from '../hub/icons';
 import { Key, Keys } from '../hub/Keys';
-import { Choice, Gold, Heading, Quiet, Rise, Room } from '../hub/kit';
+import { Choice, Gold, Heading, Opens, Rise, Room } from '../hub/kit';
 import { ink, words } from '../hub/material';
 import type { ToolProps } from '../hub/registry';
 import { canHear } from '../hub/senses';
@@ -99,12 +98,6 @@ export function Interview({ onBack, open }: ToolProps) {
       {canHear() ? <Text style={words.label}>{W.voice}</Text> : null}
     </Room>
   );
-}
-
-/** Kept shut until it is wanted, so the first thing to do is one. */
-function Opens({ label, icon, children }: { label: string; icon: IconName; children: ReactNode }) {
-  const [shown, setShown] = useState(false);
-  return shown ? <Rise>{children}</Rise> : <Quiet label={label} icon={icon} onPress={() => setShown(true)} />;
 }
 
 function Outcome({ question, ticks }: { question: Question; ticks: number | null }) {

@@ -55,6 +55,7 @@ export const TOOLS: Record<string, Tool> = {
   harvest: { icon: 'sprout', screen: () => require('../work/Harvest').Harvest },
   price: { icon: 'tag', screen: () => require('../work/Price').Price },
   quote: { icon: 'page', screen: () => require('../work/QuoteTool').QuoteTool },
+  power: { icon: 'bolt', screen: () => require('../home/Power').Power },
   cv: { icon: 'pen', screen: () => require('../work/Cv').Cv },
   trip: { icon: 'route', screen: () => require('../work/Trip').Trip },
   interview: { icon: 'company', screen: () => require('../work/Interview').Interview },
