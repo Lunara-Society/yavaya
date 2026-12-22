@@ -7,25 +7,30 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$OUT"; : > "$OUT/problems.txt"; : > "$OUT/times.txt"
 problem() { echo "$*" | tee -a "$OUT/problems.txt"; }
 part() { echo "$(date +%T) $*" | tee -a "$OUT/times.txt"; }
-picture() { adb exec-out screencap -p > "$OUT/$1.png" < /dev/null; }
-begin() { adb shell am start -W -n "$PKG/.MainActivity" < /dev/null | grep -E "TotalTime|Status"; sleep 10; }
+# A screen that keeps the whole phone busy must not stop the visit to the others.
+ask() { timeout "${PATIENCE:-45}" adb "$@" < /dev/null; }
+STUCK=0
+picture() { ask exec-out screencap -p > "$OUT/$1.png" || { STUCK=1; rm -f "$OUT/$1.png"; }; }
+begin() { ask shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"; sleep 10; }
+again() { ask shell am force-stop "$PKG"; begin; }
 # Something that breaks inside the app may close it, or leave it black and deaf: then it is begun again for the next screen.
 DEAD=0
 alive() {
   local dead
-  dead=$(adb logcat -d -s "unknown:BridgelessReact" < /dev/null | grep -c handleHostException)
-  if ! adb shell pidof "$PKG" > /dev/null < /dev/null; then problem "closed itself: $1"; begin
-  elif [ "$dead" -gt "$DEAD" ]; then DEAD=$dead; problem "went black: $1"; adb shell am force-stop "$PKG" < /dev/null; begin; fi
+  dead=$(ask logcat -d -s "unknown:BridgelessReact" | grep -c handleHostException)
+  if [ $STUCK = 1 ]; then STUCK=0; problem "the phone was too busy to answer: $1"; again
+  elif ! ask shell pidof "$PKG" > /dev/null; then problem "closed itself: $1"; begin
+  elif [ "$dead" -gt "$DEAD" ]; then DEAD=$dead; problem "went black: $1"; again; fi
 }
-visit() { adb shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "'https://yavaya.lat$1'" > /dev/null < /dev/null; sleep "${STAY:-6}"; }
+visit() { ask shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "'https://yavaya.lat$1'" > /dev/null; sleep "${STAY:-6}"; }
 # Presses what a screen reader would call by this name (or by one that starts like it).
 touch_on() {
   local at
-  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-  at=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E "(content-desc|text)=\"$1" | tail -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+  ask shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  at=$(ask shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E "(content-desc|text)=\"$1" | tail -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
   [ -n "$at" ] || { problem "not on the screen: $1"; picture "missing-$(echo "$1" | tr -c 'A-Za-z0-9\n' '-')"; return 1; }
   read -r left top right bottom <<< "$at"
-  adb shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
+  ask shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
 }
 
 part "installing"
