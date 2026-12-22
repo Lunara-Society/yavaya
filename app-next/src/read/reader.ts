@@ -32,7 +32,9 @@ export async function toSpanish(texts: string[], language: string): Promise<stri
   try { return (await native?.translate(texts, language)) ?? null; } catch { return null; }
 }
 
-/** A photo of somebody's papers does not stay behind. */
+/** The app's own scratch folder: the camera, the gallery's picker and the reader leave their copies there. */
+const OURS = '/cache/';
+/** A photo of somebody's papers does not stay behind. What is in their gallery is never touched. */
 export function dropPaper(...photos: readonly string[]): void {
-  photos.forEach((photo) => { try { new File(photo).delete(); } catch { /* It was never ours to delete, like one from the gallery, or is already gone. */ } });
+  photos.filter((photo) => photo.includes(OURS)).forEach((photo) => { try { new File(photo).delete(); } catch { /* It is already gone. */ } });
 }

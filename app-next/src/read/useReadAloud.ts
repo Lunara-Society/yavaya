@@ -1,5 +1,6 @@
 import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { wordAt, type Piece } from './readFacts';
 
 /** Reads the pieces one after another with the phone's own voice, and says which word it is on. */
@@ -43,6 +44,8 @@ export function useReadAloud(pieces: readonly Piece[], language: string, slow: b
 
   const pause = useCallback(() => { turn.current += 1; setPlaying(false); void Speech.stop(); }, []);
   const play = useCallback((from?: At) => { setMute(false); start(from ?? place.current ?? { piece: 0, word: 0 }); }, [start]);
+  // Somebody's papers are not read to a room after the phone is put away.
+  useEffect(() => { const watch = AppState.addEventListener('change', (state) => { if (state === 'background') pause(); }); return () => watch.remove(); }, [pause]);
   useEffect(() => () => { turn.current += 1; void Speech.stop(); }, []);
   return { at, playing, mute, play, pause };
 }

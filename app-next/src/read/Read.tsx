@@ -42,11 +42,11 @@ function Take({ onBack, onPage }: { onBack: () => void; onPage: (page: Page) => 
   const [problem, setProblem] = useState<string | null>(null);
   useEffect(() => { if (permission && !permission.granted && permission.canAskAgain) void request(); }, [permission, request]);
 
-  const read = async (uri: string, ours: boolean) => {
+  const read = async (uri: string) => {
     setProblem(null);
     setPhoto(uri);
     const page = await readPaper(uri);
-    if (ours) dropPaper(uri);
+    dropPaper(uri);
     setPhoto(null);
     if (page?.blocks.length) { done(); return onPage(page); }
     wrong();
@@ -56,7 +56,7 @@ function Take({ onBack, onPage }: { onBack: () => void; onPage: (page: Page) => 
   const take = async () => {
     try {
       const shot = await camera.current?.takePictureAsync({ quality: 0.92 });
-      if (shot) await read(shot.uri, true);
+      if (shot) await read(shot.uri);
     } catch (error) {
       failed(error, 'read');
       setProblem(W.failed);
@@ -64,7 +64,7 @@ function Take({ onBack, onPage }: { onBack: () => void; onPage: (page: Page) => 
   };
   const pick = async () => {
     const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-    if (!picked.canceled && picked.assets[0]) await read(picked.assets[0].uri, false);
+    if (!picked.canceled && picked.assets[0]) await read(picked.assets[0].uri);
   };
   if (!canRead()) return <Room title={W.title} line={W.line} onBack={onBack}><Note tone="warn">{W.old}</Note></Room>;
   const sees = permission?.granted ?? false;

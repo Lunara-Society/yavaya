@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Animated, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Image, Platform, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { tap, useStill } from '../hub/feel';
 import { READ as W } from '../words/read';
@@ -20,6 +20,10 @@ const SLIDE = { stiffness: 420, damping: 36, mass: 0.7, useNativeDriver: true } 
 const BOX = { width: 100, height: 40 };
 const ROOM = { side: 0.16, up: 0.2 };
 const HOLE = { side: 0.45, up: 0.34 };
+
+/** As a marker pen, it tints the paper and leaves the letters dark. Before Android 10 colours cannot be mixed so: it is see-through. */
+const MIXES = Platform.OS !== 'android' || Number(Platform.Version) >= 29;
+const INK: ViewStyle = MIXES ? { backgroundColor: '#FFC95C', mixBlendMode: 'multiply' } : { backgroundColor: 'rgba(255,201,92,0.4)' };
 
 type Box = { x: number; y: number; width: number; height: number; turn: number };
 /** A place on the paper as a box that leans like its letters, with some room around them. */
@@ -115,7 +119,6 @@ function holds(line: Spot, at: Spot): boolean {
 const styles = StyleSheet.create({
   window: { borderRadius: 22, overflow: 'hidden', backgroundColor: '#07090D', boxShadow: '0 18px 34px rgba(0,0,0,0.55)' },
   paper: { position: 'absolute', left: 0, top: 0, transformOrigin: 'top left' },
-  /** As a marker pen: it tints the paper and leaves the letters dark. */
-  marker: { position: 'absolute', left: 0, top: 0, ...BOX, borderRadius: 5, backgroundColor: '#FFC95C', mixBlendMode: 'multiply', transformOrigin: 'top left' },
+  marker: { position: 'absolute', left: 0, top: 0, ...BOX, borderRadius: 5, transformOrigin: 'top left', ...INK },
   edge: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 22, boxShadow: 'inset 0 1px 0 rgba(255,231,186,0.22), inset 0 -1px 0 rgba(0,0,0,0.6)' },
 });

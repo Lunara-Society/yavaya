@@ -45,7 +45,7 @@ export function Trick({ with: start, onBack }: ToolProps) {
       if (picked.canceled || !picked.assets[0]) return;
       setReading(true);
       const page = await readPaper(picked.assets[0].uri);
-      if (page) dropPaper(page.uri);
+      dropPaper(picked.assets[0].uri, ...(page ? [page.uri] : []));
       const said = page ? piecesOf(page).map((piece) => piece.text).join('\n') : '';
       if (said) setText(said.slice(0, LONGEST)); else setProblem(W.noLetters);
     } catch (error) {
