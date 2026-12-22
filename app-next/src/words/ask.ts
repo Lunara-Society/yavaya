@@ -93,6 +93,7 @@ export const CUES: Record<string, readonly string[]> = {
   calm: ['3 ayuda', '5 ansied*', '4 nervios*', '5 panico', '5 no puedo dormir', '4 insomnio', '4 estres*', '3 respirar', '4 calma*', '4 triste*', '3 llorar', '4 relajar*', '4 agobiad*', '4 desesperad*', '4 deprimid*', '4 depresion', '3 angusti*'],
   emergency: [...Object.values(DANGERS).flat(), '3 ayuda'],
 
+  trick: ['6 estafa*', '6 estafar*', '6 enganar*', '6 engano', '6 sera verdad', '6 sera cierto', '5 es verdad', '6 mensaje raro', '6 mensaje falso', '6 gane premio', '6 gane sorteo', '6 piden codigo', '6 pide codigo', '6 mandaron codigo', '6 numero desconocido', '6 link raro', '6 enlace raro', '6 extorsion*', '6 me amenazan', '6 cambio numero dinero', '6 bloquear* cuenta', '5 mensaje banco', '4 fraude', '4 mensaje'],
   cuts: ['5 cortaron luz', '5 cortaron agua', '5 fue luz', '5 no hay luz', '5 sin luz', '5 apagon*', '5 no hay agua', '5 sin agua', '5 fue agua', '5 no hay internet', '5 sin internet', '4 cayo internet', '4 fue internet', '5 sin senal', '4 corte luz', '4 corte agua', '4 cuando vuelve luz', '4 cuando viene agua', '4 cuando viene luz'],
   lights: ['5 encender pueblo', '4 mapa', '4 quien vende pueblo', '3 mi pueblo'],
   works: ['4 bloque*', '4 ladrillo*', '4 cemento', '3 arena', '3 piedrin', '4 construir', '3 pared*', '3 muro*', '5 pintura', '4 pintar', '3 materiales', '3 techo', '2 cuarto', '2 piso'],
@@ -109,7 +110,7 @@ export const CUES: Record<string, readonly string[]> = {
   poster: ['6 perdio perr*', '6 perdio gat*', '6 perdi perr*', '6 perdi gat*', '6 perdio mascota', '5 se perdio', '5 perdi mi', '5 extravi*', '5 cartel*', '5 se escapo'],
   candle: ['5 vela*', '5 murio', '5 fallecio', '5 fallec*', '5 difunt*', '5 rezar', '5 orar', '4 luto', '4 duelo', '4 oracion', '4 cementerio'],
   rescue: ['6 llamada rescate', '6 me sigue*', '6 siguiendo', '5 quiero irme', '5 me quiero ir', '5 llamada falsa', '5 que me llamen', '5 que me llame', '5 incomod*', '5 tengo miedo', '4 mala cita'],
-  safety: ['5 bloquear', '5 reportar', '5 estafa*', '5 estafaron', '6 borrar cuenta', '6 eliminar cuenta', '5 denunciar', '5 privacidad', '4 mis datos'],
+  safety: ['5 bloquear', '5 reportar', '5 estafa*', '7 me estafaron', '6 estafador*', '6 borrar cuenta', '6 eliminar cuenta', '5 denunciar', '5 privacidad', '4 mis datos'],
 
   'board:hogar': ['5 alquil*', '5 rentar', '5 busco cuarto', '5 busco casa', '5 busco apartamento', '4 apartamento', '4 cuarto barato', '4 vivir'],
   'board:aprender': ['4 clases', '4 maestr*', '4 profesor*', '4 tutor*', '3 curso*'],

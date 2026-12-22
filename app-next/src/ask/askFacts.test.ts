@@ -26,6 +26,7 @@ const SAID: Record<string, readonly string[]> = {
   care: ['recordarme tomar la pastilla', 'mis medicinas', 'se me olvida la insulina', 'medicna de la presión', 'pastiyas'],
   calm: ['tengo mucha ansiedad', 'no puedo dormir', 'estoy muy nerviosa', 'quiero relajarme', 'estoy triste', 'mucho estres'],
   emergency: ['necesito una ambulancia', 'no puede respirar', 'mi papá se desmayó', 'hay un incendio', 'me robaron el celular', 'mi marido me pega', 'me quiero morir', 'llamen a la policia', 'ambulansia', 'tengo un dolor en el pecho', 'le picó una culebra', 'emerjencia', 'está sangrando mucho'],
+  trick: ['me llegó un mensaje raro', 'dicen que gané un premio', 'será verdad este mensaje', 'me piden un código', 'creo que es una estafa', 'me quieren estafar', 'un mensaje del banco', 'me escribió un número desconocido', 'me están extorsionando'],
   cuts: ['se fue la luz', 'no hay agua', 'cuándo vuelve la luz', 'apagón en mi barrio', 'no ay lus', 'no hay internet', 'me cortaron la luz'],
   works: ['cuántos bloques necesito para un cuarto', 'cuanto cemento lleva una pared', 'quiero construir un cuarto de 4 por 5', 'cuanta pintura ocupo'],
   measures: ['cuántas libras tiene un quintal', 'cuánto es una manzana en metros', 'convertir hectáreas'],

@@ -45,6 +45,7 @@ export const TOOLS: Record<string, Tool> = {
   godparent: { icon: 'heart', screen: () => require('../stall/Godparent').Godparent },
   alerts: { icon: 'bell', screen: () => require('../alerts/Alerts').Alerts },
   lights: { icon: 'town', screen: () => require('../atlas/Lights').Lights },
+  trick: { icon: 'gauge', screen: () => require('../trick/Trick').Trick },
   cuts: { icon: 'bolt', screen: () => require('../atlas/Cuts').CutsScreen },
   bridge: { icon: 'bridge', screen: () => require('../atlas/Bridge').Bridge },
   gift: { icon: 'gift', screen: () => require('../atlas/Gift').GiftScreen },

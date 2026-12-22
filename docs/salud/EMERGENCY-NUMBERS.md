@@ -20,6 +20,7 @@ Checked on **21 December 2026**. Check again every six months, and after any new
 | Guatemala | 123 | Bomberos Municipales: ambulance and fire | UNHCR Guatemala; smartraveller.gov.au |
 | Guatemala | 1572 | Violence against women, 24 hours | Ministry of Economy guide (mineco.gob.gt), UNHCR Guatemala, La Hora |
 | Guatemala | 1582 | Emotional crisis, Mon to Fri 7:00 to 19:00 | Emisoras Unidas, 9 Sep 2026 (ALMA, FUNDEGUA) |
+| Guatemala | 1574 | Extortion ("¿Será verdad?") | guatemala.gob.gt, 13 Apr 2023; PNC's list in Publinews, 31 Jul 2026 |
 | El Salvador | 911 | Police | UNHCR El Salvador; PNC |
 | El Salvador | 132 | Ambulance (SEM) | UNHCR El Salvador; Ministry of Health through El Mundo |
 | El Salvador | 913 | Fire | UNHCR El Salvador; Bomberos |
@@ -27,9 +28,11 @@ Checked on **21 December 2026**. Check again every six months, and after any new
 | Honduras | 911 | Everything | 911.gob.hn, read on 21 Dec 2026 |
 | Honduras | 114 | Violence against women, 24 hours (National Police) | UNDP; UN Women; La Tribuna, Aug 2026 |
 | Honduras | 150 | Emotional support (Teléfono de la Esperanza) | La Prensa Honduras; findahelpline.com |
+| Honduras | 143 | Extortion, anonymous and free ("¿Será verdad?") | tramites.diger.gob.hn and dnii.gob.hn, read on 22 Dec 2026 |
 | Costa Rica | 911 | Everything | 911.go.cr |
 | Costa Rica | 800-2737869 | Emotional support ("Aquí Estoy", Psychologists' College). Sources disagree on the hours | UCR directory, Aug 2026; findahelpline.com |
 | Costa Rica | 1147 | Children (PANI) | findahelpline.com |
+| Costa Rica | 800-8000645 | OIJ's confidential line, also for extortion ("¿Será verdad?") | PZ Actual, 13 Sep 2025, quoting the OIJ |
 | Panama | 911 | Ambulance and emergencies | smartraveller.gov.au; Ministry of Health (SUME) |
 | Panama | 104 | Police | smartraveller.gov.au; Cruz Roja Panameña directory |
 | Panama | 103 | Fire | bomberos.gob.pa |

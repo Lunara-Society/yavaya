@@ -139,6 +139,10 @@ voice. What it proposes is handed to "Mis medicinas y citas" inside the app (`sa
 nothing is kept until the member saves it there. The photo is deleted on leaving. It reads print, not handwriting, and says so.
 Sample papers with where every word is: `tools/reading/` (used by the tests, the previewer and the virtual phone).
 
+**"¿Será verdad?"** (`src/trick/`): the signs of a scam on a pasted message or its screenshot. Words and weights in
+`words/trick.ts`, rules in `trickFacts.ts` (words near each other in one sentence, compared by sound; good advice such as "no
+comparta su código" is left in peace), where they come from in `docs/barrio/SCAM-SIGNS.md`. It never says a message is true.
+
 **Checked:** app typecheck and tests (`npm run check`), the server's typecheck, tests and build; every screen and 3D scene
 drawn in a browser (below); the native app compiles here for real phones; the product video's drawing, frame by frame, with
 Android's own graphics (Robolectric). **Not checked on a phone yet:** camera and filming, the video being encoded, alerts,
@@ -149,7 +153,7 @@ tool has an address: `/app/<district>/<tool>?with=…`, `roxi/driver.ts`), keeps
 product, tips the phone, speaks to it, has it read the sample papers, and lists what broke in `problems.txt`. Nothing it does is counted as people using the app.
 
 **Tools to see a screen without a phone:** `app-next/tools/screen-check/` draws the real screens with a made-up server
-(`home`, `ask`, `voice`, `read`, `mercado`, `salud`, `atlas`, `work`, `last`; `STILL=1` for less motion, `SIZE=360x640` for a small
+(`home`, `ask`, `voice`, `read`, `trick`, `mercado`, `salud`, `atlas`, `work`, `last`; `STILL=1` for less motion, `SIZE=360x640` for a small
 phone, `SENSES=0` for one that does not hear), `tools/scene-check/` the 3D scenes. How to run them is at the top of
 each `check.mjs`.
 
@@ -160,7 +164,7 @@ before it builds. An over-the-air update for the store app must be made with the
 all the films at once, also on mobile data. Google's limit is 500 MB, but above 200 MB people on mobile data get a warning.
 
 **Traps found:** the finished app is shrunk (R8, on by default since SDK 58), and what is only reached by reflection may be
-left out: expo-gl's view was, and every room with 3D turned the app black, only in a finished build. The rule that keeps it is
+left out or renamed: expo-gl's view and its `flush` were, and every room with 3D turned the app black, only in a finished build. The rule that keeps them is
 `modules/senses/android/consumer-rules.pro`. After adding a package with a native view, look at the phone check before
 sending a file. A picture for the graphics chip must not end in .jpg (Android would pack it as a drawable, with no file to
 open): `.photo` does. expo-image-picker's config plugin takes the microphone away from the whole app (`appConfig.test.ts` guards

@@ -11,6 +11,8 @@ export type Country = {
   urgent: readonly Line[];
   /** Somebody to talk to, and help against violence. Empty when no line could be confirmed. */
   support: readonly Line[];
+  /** Where threats and extortion are reported, when the country has a line of its own. */
+  extortion?: Line;
 };
 
 const women = (number: string, hint = 'Las 24 horas'): Line => ({ number, who: 'Violencia contra la mujer', hint });
@@ -33,6 +35,7 @@ export const COUNTRIES: readonly Country[] = [
       { number: '123', who: 'Bomberos Municipales', hint: 'También es la ambulancia' },
       { number: '110', who: 'Policía' },
     ],
+    extortion: { number: '1574', who: 'Antiextorsión', hint: 'Policía Nacional Civil' },
     support: [women('1572'), { number: '1582', who: 'Alguien que te escuche', hint: 'Lunes a viernes, de 7 de la mañana a 7 de la noche' }],
   },
   {
@@ -42,11 +45,13 @@ export const COUNTRIES: readonly Country[] = [
   },
   {
     code: 'hn', name: 'Honduras',
+    extortion: { number: '143', who: 'Denuncia de extorsión', hint: 'Gratis, y no te piden tu nombre' },
     urgent: [{ number: '911', who: 'Ambulancia, policía y bomberos' }],
     support: [{ number: '150', who: 'Alguien que te escuche', hint: 'Teléfono de la Esperanza' }, women('114')],
   },
   {
     code: 'cr', name: 'Costa Rica',
+    extortion: { number: '800-8000645', who: 'Línea confidencial del OIJ', hint: 'Si estás en peligro ahora mismo, el 911' },
     urgent: [{ number: '911', who: 'Ambulancia, policía y bomberos' }],
     support: [{ number: '800-2737869', who: 'Alguien que te escuche', hint: 'Aquí Estoy. El horario puede cambiar' }, { number: '1147', who: 'Niñez en peligro', hint: 'PANI' }],
   },

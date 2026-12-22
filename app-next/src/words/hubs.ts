@@ -80,6 +80,7 @@ export const TOOLS: Record<string, { title: string; line: string }> = {
   company: { title: 'No vas solo', line: 'Alguien que te acompañe al hospital o a una cita' },
   sheet: { title: 'Hoja para el doctor', line: 'Mostrá dónde te duele y llevalo escrito' },
   speak: { title: 'Hablá por mí', line: 'Tocá una frase y el teléfono la dice en voz alta' },
+  trick: { title: '¿Será verdad?', line: 'Pegá un mensaje raro y mirá si es un engaño' },
   read: { title: 'Leeme este papel', line: 'Apuntá la cámara y el teléfono te lo lee en voz alta' },
   care: { title: 'Mis medicinas y citas', line: 'Tu teléfono te recuerda cada una' },
   calm: { title: 'Un momento de calma', line: 'Respirá con el agua, sin prisa' },

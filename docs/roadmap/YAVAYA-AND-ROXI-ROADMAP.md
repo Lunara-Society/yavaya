@@ -92,9 +92,10 @@ sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is 
   y citas" with one press, to be checked before saving. It works without signal and nothing leaves the phone.
 - **Light that follows the hand.** Tip the phone and the light runs over the gold and the glass, and what is in 3D has depth.
 
-**Next idea, ready to build on this (no new native part, so it can arrive over the air):** *"¿Será verdad?"* Somebody gets a
-message saying they won a prize or must pay today. They paste it or pick its screenshot, and the app points at the signs of
-a trick on the message itself, says what to do, and gives the bank's or the police's number. For older people above all.
+- **"¿Será verdad?"** (Barrio, Comunidad, Negocios, Diáspora). Somebody gets a message saying they won a prize, or that their
+  account will be blocked. They paste it or pick its screenshot; a needle swings to how much it looks like a trick, the signs
+  are marked on the message itself, and it says what to do. For a threat it gives their country's number. For older people
+  above all, and for sellers who get a picture of a payment that never arrived. Sources: docs/barrio/SCAM-SIGNS.md.
 
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run
