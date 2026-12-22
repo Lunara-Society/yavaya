@@ -42,6 +42,7 @@ const SAID: Record<string, readonly string[]> = {
   bridge: ['qué hora es en Madrid', 'cuándo llamar a mi familia', 'ke ora es en Miami'],
   gift: ['mandarle un regalo a mi mamá', 'quiero regalar flores', 'es el cumpleaños de mi hija'],
   trip: ['repartir la gasolina', 'cuánto pone cada quien', 'vamos de viaje a la playa'],
+  pet: ['vacunas de mi perro', 'cuándo le toca la vacuna a mi gata', 'desparasitar al cachorro', 'una placa para el collar', 'carné de vacunas de mi mascota', 'antirrábica gratis', 'mi perrita tiene lombrices'],
   poster: ['se perdió mi perro', 'perdí a mi gata', 'se me escapó el perro', 'hacer un cartel'],
   candle: ['una vela para mi abuela', 'murió mi tío', 'quiero rezar', 'encender una bela'],
   rescue: ['me quiero ir de aquí', 'que me llamen para irme', 'un hombre me sigue', 'me siento incómoda en esta cita', 'tengo miedo'],

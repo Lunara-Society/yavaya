@@ -105,6 +105,8 @@ sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is 
 - **"¿Qué gasta tanta luz?"** (Hogar, Barrio, Negocios). Tap what is at home and a brass meter turns faster; see what each
   thing costs a month, try "¿y si…?" and watch the bill come down, check it against the real bill, and find a leak. *Next:* point
   the camera at the bill and have it read. Sources: docs/hogar/ELECTRICITY.md.
+- **"El carné de tu mascota"** (Animales). What each dog or cat needs next, with the phone's reminder; a gold medal in 3D with its
+  photo and name; and a collar tag to print, whose code writes to the family. Built 22 Dec 2026.
 
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run

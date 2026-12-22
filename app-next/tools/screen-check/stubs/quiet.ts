@@ -30,7 +30,7 @@ export const defineTask = () => undefined, isTaskDefined = () => true, isTaskReg
 export const BackgroundTaskResult = { Success: 1, Failed: 2 };
 export const requestMediaLibraryPermissionsAsync = async () => ({ granted: true }), requestCameraPermissionsAsync = async () => ({ granted: true });
 export const launchImageLibraryAsync = async () => (plan().papers ? { canceled: false, assets: [{ uri: plan().papers!.at(0)!.uri }] } : { canceled: true, assets: [] }), launchCameraAsync = async () => ({ canceled: true, assets: [] });
-export const useVideoPlayer = () => still, VideoView = () => null, useAudioPlayer = () => still, ImageManipulator = { manipulate: (uri: string) => ({ resize() {}, renderAsync: async () => ({ saveAsync: async () => ({ uri, width: 400, height: 400 }) }) }) }, SaveFormat = { JPEG: 'jpeg' };
+export const useVideoPlayer = () => still, VideoView = () => null, useAudioPlayer = () => still, ImageManipulator = { manipulate: (uri: string) => ({ resize() { return this; }, crop() { return this; }, renderAsync: async () => ({ saveAsync: async () => ({ uri, width: 400, height: 400 }) }) }) }, SaveFormat = { JPEG: 'jpeg' };
 export const TurboModuleRegistry = { get: () => null, getEnforcing: () => ({}) }, getAssetByID = () => null, registerAsset = () => 0;
 export default {};
 

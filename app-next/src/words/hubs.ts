@@ -101,6 +101,7 @@ export const TOOLS: Record<string, { title: string; line: string }> = {
   bridge: { title: 'El puente', line: 'La hora de allá, la hora de aquí y cuándo llamar' },
   gift: { title: 'Un regalo desde lejos', line: 'Elegilo vos; alguien de allá lo entrega' },
   trip: { title: 'Repartir el viaje', line: 'Cuánto pone cada quien, sin discutir' },
+  pet: { title: 'El carné de tu mascota', line: 'Qué vacuna le toca, sus avisos y su placa con código' },
   poster: { title: 'Cartel de «se perdió»', line: 'Con su foto, para imprimir y para WhatsApp' },
   candle: { title: 'Una vela por alguien', line: 'Encendela con el dedo. Dura un día entero' },
   rescue: { title: 'Llamada de rescate', line: 'Tu teléfono suena y tenés una razón para irte' },

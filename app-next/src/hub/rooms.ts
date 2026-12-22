@@ -23,7 +23,7 @@ export const ROOMS: Record<string, Room> = {
   aprender: { path: '/aprender', stage: 'model', tools: ['english', 'cards', 'read'], posts: { from: 'board', key: 'aprender' } },
   diaspora: { path: '/diaspora', stage: 'model', tools: ['bridge', 'gift', 'company', 'read', 'trick'], posts: { from: 'board', key: 'diaspora' } },
   movilidad: { path: '/movilidad', stage: 'model', tools: ['trip'], posts: { from: 'board', key: 'movilidad' } },
-  animales: { path: '/animals', stage: 'model', tools: ['poster'], posts: { from: 'feed', key: 'animals' } },
+  animales: { path: '/animals', stage: 'model', tools: ['pet', 'poster'], posts: { from: 'feed', key: 'animals' } },
   santuario: { path: '/sanctuary', stage: 'model', tools: ['candle', 'calm'] },
   violeta: { path: '/violeta', stage: 'model', tools: ['rescue', 'emergency', 'calm'] },
   yavayago: { path: '/yavayago', stage: 'model', tools: ['trip'] },

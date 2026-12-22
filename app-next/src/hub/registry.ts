@@ -61,6 +61,7 @@ export const TOOLS: Record<string, Tool> = {
   interview: { icon: 'company', screen: () => require('../work/Interview').Interview },
   english: { icon: 'mic', screen: () => require('../learn/SayIt').SayIt },
   cards: { icon: 'cards', screen: () => require('../learn/Cards').Cards },
+  pet: { icon: 'medal', screen: () => require('../animals/Pet').Pet },
   poster: { icon: 'poster', screen: () => require('../animals/Poster').Poster },
   candle: { icon: 'candle', screen: () => require('../quiet/Candle').Candle },
   rescue: { icon: 'phone', screen: () => require('../quiet/Rescue').Rescue },

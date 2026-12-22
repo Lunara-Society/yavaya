@@ -110,6 +110,7 @@ export const CUES: Record<string, readonly string[]> = {
   bridge: ['4 llamar mama', '4 llamar papa', '4 llamar hij*', '5 que hora', '5 diferencia hora*', '4 llamar familia', '4 cuando llamar', '4 llamar casa', '3 extranjero'],
   gift: ['5 regalo*', '5 regalar*', '4 mandar mama', '4 enviar mama', '4 sorpresa', '4 cumpleanos', '3 flores', '4 mandar algo'],
   trip: ['4 viaje*', '5 gasolina', '5 repartir', '4 combustible', '5 cada quien', '5 cuanto pone', '4 pasaje'],
+  pet: ['7 vacun* perr*', '7 vacun* gat*', '7 vacun* mascota*', '7 vacun* cachorr*', '7 desparasit*', '7 antirrabic*', '6 vacun* animal*', '6 lombric* perr*', '6 lombric* gat*', '6 placa collar', '6 placa perr*', '6 placa gat*', '6 carne mascota', '6 carnet mascota', '6 carne perr*', '6 carnet perr*', '6 carne gat*', '6 carnet gat*', '6 le toca perr*', '6 le toca gat*', '5 parvo*', '5 moquillo'],
   poster: ['6 perdio perr*', '6 perdio gat*', '6 perdi perr*', '6 perdi gat*', '6 perdio mascota', '5 se perdio', '5 perdi mi', '5 extravi*', '5 cartel*', '5 se escapo'],
   candle: ['5 vela*', '5 murio', '5 fallecio', '5 fallec*', '5 difunt*', '5 rezar', '5 orar', '4 luto', '4 duelo', '4 oracion', '4 cementerio'],
   rescue: ['6 llamada rescate', '6 me sigue*', '6 siguiendo', '5 quiero irme', '5 me quiero ir', '5 llamada falsa', '5 que me llamen', '5 que me llame', '5 incomod*', '5 tengo miedo', '4 mala cita'],

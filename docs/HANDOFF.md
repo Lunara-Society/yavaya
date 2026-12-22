@@ -161,6 +161,11 @@ by country: `docs/trabajo/HIRING-RIGHTS.md`. The metronome (`engine/metronomeSce
 meter slows down. The price is the country's until they write their own bill, and then the app says whether something is missing.
 Watts, prices and sources in `docs/hogar/ELECTRICITY.md`; **the prices must be looked at again every few months.**
 
+**"El carné de tu mascota"** (`src/animals/`): what each dog or cat of the house needs next, worked out from its age, with a reminder on
+the phone; a gold medal in 3D with its photo and its name; a sheet with the collar's tag, whose code writes to the family; and, if it
+is lost, the poster already filled in. Rules, sources and the free rabies campaigns by country: `docs/animales/PET-HEALTH.md`
+(**the campaigns' dates must be looked at every January**).
+
 **Checked:** app typecheck and tests (`npm run check`), the server's typecheck, tests and build; every screen and 3D scene
 drawn in a browser (below); the native app compiles here for real phones; the product video's drawing, frame by frame, with
 Android's own graphics (Robolectric). **Not checked on a phone yet:** camera and filming, the video being encoded, alerts,
