@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { rateLimitCounters } from '@/server/db/schema';
-import { BARRIO_SIGNAL_RULES, DEAL_RULES, MEDIA_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES } from '@/config/business-rules';
+import { BARRIO_SIGNAL_RULES, DEAL_RULES, MEDIA_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, SUNRISE_RULES } from '@/config/business-rules';
 
 /**
  * Server-side rate limiting.
@@ -52,6 +52,10 @@ export const RATE_LIMITS = {
   report: { bucket: 'report', limit: 20, windowSeconds: 60 * 60 },
   /** "No vas solo": guesses at the four-digit code of one visit. Ten thousand codes, five tries an hour. */
   companyCode: { bucket: 'company_code', limit: 5, windowSeconds: 60 * 60 },
+  /** "Buenos días": invitations made, codes tried (by member, or by network when nobody is signed in), and hugs sent back. */
+  sunriseInvite: { bucket: 'sunrise_invite', limit: SUNRISE_RULES.invitesPerDay, windowSeconds: 24 * 60 * 60 },
+  sunriseCode: { bucket: 'sunrise_code', limit: SUNRISE_RULES.codeTriesPerHour, windowSeconds: 60 * 60 },
+  sunriseHug: { bucket: 'sunrise_hug', limit: SUNRISE_RULES.hugsPerDay, windowSeconds: 24 * 60 * 60 },
   /** "¿Se te fue la luz?": a member's words about one service. */
   barrioSignal: { bucket: 'barrio_signal', limit: BARRIO_SIGNAL_RULES.perHour, windowSeconds: 60 * 60 },
   /** "Trato hecho": codes a seller opens, and codes a buyer tries. */

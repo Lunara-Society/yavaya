@@ -1013,7 +1013,19 @@ export const siteEn: SiteContent = {
           ],
         },
         {
-          id: 'app',
+          id: 'buenos-dias',
+          title: 'If you use Good morning',
+          text: 'It is for someone who lives alone and wants somebody to know they are up. That is why it keeps as little as it can.',
+          list: [
+            'We keep **only your last sun**: the day and time you raised it. Today’s erases yesterday’s. There is no history of your mornings, not even in the audit trail.',
+            'We also keep the hour by which you want people told, your phone’s time zone, whether you are resting, and who can see your sun. **Never where you are, and nothing about your health.**',
+            'Only the people you accepted see it. Either of you can end it at any time, and the other is told they can no longer see it.',
+            'Good morning’s alerts are deleted after 3 days. If someone asked for them by email, that email carries your name and says your sun did not rise.',
+            'Your people’s phone numbers, if you write them down in the app, stay only on your phone.',
+          ],
+        },
+        {
+          id: 'en-tu-telefono',
           title: 'The app on your phone',
           text: 'Some things stay **only on your phone** and Yavaya never receives them:',
           list: [

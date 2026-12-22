@@ -56,6 +56,7 @@ missed tick costs nothing and an overlapping one is harmless:
 | Verify the audit chain | `jobs.cjs verify-audit-chain` | daily, alert on failure |
 | Deliver words prepared ahead | `jobs.cjs deliver-words` | every 15 min |
 | Daily light: tell members at their 8 a.m. | `jobs.cjs daily-light` | every 15 min |
+| "Buenos días": tell people whose sun has not come up, and send the emails they asked for (`SUNRISE_RULES`) | `jobs.cjs sunrise-watch` | every 15 min; without it nobody is told |
 | Adoption follow-ups (30 days) | `jobs.cjs adoption-follow-ups` | hourly |
 | Close lost-and-found posts (60 days) | `jobs.cjs expire-lost-found` | hourly |
 | Close work posts (30 days) | `jobs.cjs expire-work-posts` | hourly |

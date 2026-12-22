@@ -63,6 +63,7 @@ describe('scheduled jobs', () => {
       'roxi-upkeep',
       'send-digests',
       'starter-tokens',
+      'sunrise-watch',
       'tick',
       'verify-audit-chain',
     ]);

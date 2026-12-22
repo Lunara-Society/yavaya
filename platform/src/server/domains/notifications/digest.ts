@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
-import { and, desc, eq, gte, inArray, isNull, lte, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lte, notInArray, sql } from 'drizzle-orm';
 import type { Database, Executor } from '@/server/db/client';
 import { notificationPreferences, notifications } from '@/server/db/schema';
 import { serverEnv } from '@/config/env';
@@ -27,9 +27,11 @@ export const DIGEST_CATEGORY = 'digest';
 /**
  * Notifications that never go into the summary. The daily light arrives for
  * every member every morning; mailing it would turn a gentle in-app note into
- * a daily email nobody asked for.
+ * a daily email nobody asked for. A sun that did not come up is news for that
+ * morning only, and has its own email (domains/sunrise): read in the summary
+ * of the next day it would frighten somebody about a day that is over.
  */
-const NOT_SUMMARISED = 'daily';
+const NOT_SUMMARISED = ['daily', 'sunrise'];
 
 /** Signs "this member may switch the summary off" without a session. */
 export function unsubscribeSignature(userId: string, secret = serverEnv().SESSION_SECRET): string {
@@ -84,7 +86,7 @@ async function dueRecipients(database: Database, now: Date): Promise<Recipient[]
       )
       and exists (
         select 1 from notifications n
-        where n.user_id = u.id and n.read_at is null and n.emailed_at is null and n.category <> ${NOT_SUMMARISED}
+        where n.user_id = u.id and n.read_at is null and n.emailed_at is null and n.category not in (${sql.join(NOT_SUMMARISED.map((category) => sql`${category}`), sql`, `)})
           and n.created_at >= ${oldest.toISOString()}::timestamptz and n.created_at <= ${youngest.toISOString()}::timestamptz
       )
       and not exists (
@@ -116,7 +118,8 @@ export type DigestDelivery = {
   send: (message: EmailMessage) => Promise<unknown>;
 };
 
-const realDelivery: DigestDelivery = {
+/** The mail server itself. Anything else that writes to members through a schedule leans on it too. */
+export const realDelivery: DigestDelivery = {
   available: () => {
     try {
       return canDeliverEmail() && serverEnv().EMAIL_PROVIDER !== 'console';
@@ -153,7 +156,7 @@ export async function sendDailyDigests(
           eq(notifications.userId, recipient.userId),
           isNull(notifications.readAt),
           isNull(notifications.emailedAt),
-          ne(notifications.category, NOT_SUMMARISED),
+          notInArray(notifications.category, NOT_SUMMARISED),
           gte(notifications.createdAt, oldest),
           lte(notifications.createdAt, youngest),
         ),

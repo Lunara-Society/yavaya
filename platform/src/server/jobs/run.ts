@@ -7,6 +7,7 @@ import { purgeExpiredRateLimits } from '@/server/security/rate-limit';
 import { verifyAuditChain } from '@/server/domains/audit/service';
 import { deliverScheduledWords } from '@/server/domains/sanctuary/service';
 import { deliverDailyLight } from '@/server/domains/sanctuary/daily';
+import { sunriseUpkeep } from '@/server/domains/sunrise/service';
 import { sendDailyDigests } from '@/server/domains/notifications/digest';
 import { sendAdoptionFollowUps } from '@/server/domains/animals/service';
 import { expireLostFound } from '@/server/domains/animals/lost-found';
@@ -127,6 +128,12 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
     return { summary: `announced ${result.delivered} word(s) to ${result.notified} follower(s); ${result.skipped} past their day` };
   },
 
+  /** "Buenos días": whose sun has not come up by the hour they set, and the emails their people asked for. */
+  'sunrise-watch': async () => {
+    const result = await sunriseUpkeep(db());
+    return { summary: `announced ${result.told} missing sun(s), mailed ${result.mailed}, failed ${result.failed}`, failed: result.failed > 0 };
+  },
+
   /** The daily prayer, saying, quote or blessing: members are told at their 8 o'clock. */
   'daily-light': async () => {
     const result = await deliverDailyLight(db());
@@ -244,7 +251,7 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
    */
   tick: async () => {
     const now = new Date();
-    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-sessions', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'send-digests', 'ops-email'];
+    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-sessions', 'sunrise-watch', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'send-digests', 'ops-email'];
     if (now.getUTCHours() === 9 && now.getUTCMinutes() < 15) names.push('verify-audit-chain');
     const lines: string[] = [];
     let failed = false;

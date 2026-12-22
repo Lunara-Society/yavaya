@@ -22,6 +22,8 @@ export const APP_COUNTS = [
   'present.made',
   'film.start',
   'film.sent',
+  'sunrise.up',
+  'sunrise.shared',
 ] as const;
 export type AppCount = (typeof APP_COUNTS)[number];
 

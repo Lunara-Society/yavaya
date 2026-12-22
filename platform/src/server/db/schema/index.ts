@@ -34,3 +34,4 @@ export * from './play';
 export * from './mirador';
 export * from './aid';
 export * from './company';
+export * from './sunrise';

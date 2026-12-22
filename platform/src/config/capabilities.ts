@@ -366,6 +366,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.app_evidence.tests',
   },
   {
+    key: 'sunrise',
+    nameKey: 'capability.sunrise.name',
+    detailKey: 'capability.sunrise.detail',
+    /* Built (docs/SUNRISE.md). It leans on the quarter-hour schedule, and says it is not an emergency service. */
+    state: 'REAL',
+    group: 'district',
+    evidenceKey: 'capability.app_evidence.tests',
+  },
+  {
     key: 'live_cuts',
     nameKey: 'capability.live_cuts.name',
     detailKey: 'capability.live_cuts.detail',

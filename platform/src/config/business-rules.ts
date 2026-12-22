@@ -843,6 +843,39 @@ export const YAVAYA_HOUR = {
 } as const;
 
 /**
+ * "Buenos días" (docs/SUNRISE.md): whoever lives alone raises the sun each
+ * morning, and the people they chose know they are well. Chosen by Yavaya on
+ * 22 December 2026; none is a price.
+ */
+export const SUNRISE_RULES = {
+  /** A sun before this hour is still last night's: somebody who cannot sleep has not got up. */
+  dayStartsMinute: 3 * 60,
+  /** By when it should be up when nobody chose another hour, and between which hours they can choose. */
+  byMinute: 9 * 60,
+  earliestMinute: 5 * 60,
+  latestMinute: 12 * 60,
+  stepMinutes: 15,
+  /** People who can see one sun, and suns one person can look after. */
+  maxPeople: 8,
+  maxSuns: 12,
+  /** Mornings in a row their people are told. After that the app may simply not be used any more. */
+  maxMissed: 3,
+  /** Long enough for a grandson who comes on Sunday to set up the phone. */
+  inviteDays: 7,
+  codeLength: 8,
+  invitesPerDay: 12,
+  codeTriesPerHour: 10,
+  hugsPerDay: 30,
+  /** A sun raised without signal still counts when the phone delivers it this much later. */
+  lateHours: 30,
+  maxRestDays: 60,
+  /** News older than this is not mailed any more, and older than that is not kept: nobody's mornings become a history. */
+  mailHours: 6,
+  newsDays: 3,
+  batch: 500,
+} as const;
+
+/**
  * "No vas solo" (docs/COMPANY.md): company for a person who has to go to a
  * hospital or an appointment alone. Limits that protect both people, chosen
  * by Yavaya on 21 December 2026 with the owner's idea; none is a price.

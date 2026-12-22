@@ -5,6 +5,7 @@ import type { Executor } from '@/server/db/client';
 import { companyOffers, companyRequests, miradorBlocks, userBlocks, users } from '@/server/db/schema';
 import { errors } from '@/server/errors';
 import { recordAudit } from '@/server/domains/audit/service';
+import { closeSunrisesOf } from '@/server/domains/sunrise/close';
 import { formatYayId } from '@/server/domains/identity/yay-id';
 
 /**
@@ -53,6 +54,8 @@ export async function setBlocked(tx: Executor, params: { userId: string; otherUs
     sql`(${companyOffers.companionUserId} = ${params.otherUserId} and ${companyOffers.requestId} in (select id from company_requests where requester_user_id = ${params.userId}))
       or (${companyOffers.companionUserId} = ${params.userId} and ${companyOffers.requestId} in (select id from company_requests where requester_user_id = ${params.otherUserId}))`,
   );
+  // And neither keeps looking at the other's window.
+  await closeSunrisesOf(tx, params.userId, params.otherUserId);
   await recordAudit(tx, { actorType: 'user', actorUserId: params.userId, action: 'safety.member_blocked', subjectType: 'user', subjectId: params.otherUserId, metadata: {} });
 }
 

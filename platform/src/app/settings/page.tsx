@@ -394,6 +394,12 @@ const NOTIFICATION_ROWS: Array<{
     detailKey: 'settings.notify.mirador_detail',
   },
   {
+    category: 'sunrise',
+    channel: 'in_app',
+    labelKey: 'settings.notify.sunrise',
+    detailKey: 'settings.notify.sunrise_detail',
+  },
+  {
     category: 'moderation',
     channel: 'in_app',
     labelKey: 'settings.notify.moderation',

@@ -2052,6 +2052,10 @@ The owner approved these ideas; nobody has set their numbers. Each lives in
 
 - **"No vas solo"** (`COMPANY_RULES`, docs/COMPANY.md): needs `ROXI_KEY`, the
   key that already seals Roxi's memory. Without it the feature stays hidden.
+- **"Buenos días"** (`SUNRISE_RULES`, docs/SUNRISE.md, added 22 December): the
+  sun should be up by nine unless they choose another hour, their people are
+  told for three mornings at most, eight people can see one sun. It depends on
+  the tick running every fifteen minutes.
 - **"¿Se te fue la luz?"** (`BARRIO_SIGNAL_RULES`): a word counts for twelve
   hours, three neighbours make a cut "confirmed".
 - **"Trato hecho"** (`DEAL_RULES`): a code lasts fifteen minutes. A deal never

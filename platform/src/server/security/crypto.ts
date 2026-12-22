@@ -98,6 +98,14 @@ export function generateNumericCode(digits = 6): string {
   return String(randomInt(0, max)).padStart(digits, '0');
 }
 
+/** No vowels, so no word comes out by accident; no 0, 1, I, L or O, so nobody has to ask which one it is. */
+const READABLE = '23456789BCDFGHJKMNPQRSTVWXYZ';
+
+/** A code people read out over the phone or copy from a paper. */
+export function generateReadableCode(length: number): string {
+  return Array.from({ length }, () => READABLE[randomInt(0, READABLE.length)]).join('');
+}
+
 /** Unkeyed digest — for session tokens, where the input is already random. */
 export function sha256(value: string): string {
   return createHash('sha256').update(value, 'utf8').digest('hex');

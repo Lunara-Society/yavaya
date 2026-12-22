@@ -1026,7 +1026,19 @@ export const siteEs = {
           ],
         },
         {
-          id: 'app',
+          id: 'buenos-dias',
+          title: 'Si usas Buenos días',
+          text: 'Es para quien vive solo y quiere que alguien sepa que amaneció. Por eso guarda lo menos posible.',
+          list: [
+            'Guardamos **solo tu último sol**: el día y la hora en que lo levantaste. El de hoy borra el de ayer. No hay un historial de tus mañanas, ni siquiera en el registro de auditoría.',
+            'También guardamos la hora a la que quieres que avisemos, la zona horaria de tu teléfono, si estás descansando y quién puede ver tu sol. **Nunca dónde estás ni nada de tu salud.**',
+            'Lo ven únicamente las personas que aceptaste. Cualquiera de los dos puede terminarlo cuando quiera, y al otro se le avisa que ya no lo ve.',
+            'Los avisos de Buenos días se borran a los 3 días. Si alguien pidió recibirlos por correo, ese correo dice tu nombre y que tu sol no salió.',
+            'Los teléfonos de tu gente, si los anotas en la app, se quedan solo en tu teléfono.',
+          ],
+        },
+        {
+          id: 'en-tu-telefono',
           title: 'La app en tu teléfono',
           text: 'Algunas cosas se quedan **solo en tu teléfono** y Yavaya nunca las recibe:',
           list: [

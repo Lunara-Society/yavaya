@@ -1,0 +1,29 @@
+/* "Buenos días" (docs/SUNRISE.md). One column, large type and large buttons: many who read it are older, or worried. Nothing moves. */
+.bd { max-width: 760px; padding-block: 26px 64px; }
+.bd-hero { padding: clamp(40px, 9vw, 88px) 0 34px; border-bottom: 1px solid color-mix(in srgb, #d8b466 45%, transparent); background: linear-gradient(180deg, #0a1322 0%, #16273a 52%, #7c4b26 92%, #c98a45 100%); color: #fbf6ea; }
+.bd-hero h1 { margin: 0 0 12px; font-size: clamp(2.4rem, 10vw, 4.2rem); line-height: 1; color: #fbf6ea; }
+.bd-hero .lead { max-width: 32em; margin: 0; font-size: 1.15rem; line-height: 1.5; color: #f1e8d6; }
+.bd h2 { margin: 40px 0 14px; }
+.bd-notice { margin: 22px 0; padding: 14px 16px; border-left: 3px solid #d8b466; background: color-mix(in srgb, #d8b466 9%, transparent); line-height: 1.5; }
+.bd-error { margin: 18px 0; padding: 14px 16px; border-left: 3px solid #d0654a; background: color-mix(in srgb, #d0654a 12%, transparent); line-height: 1.5; font-weight: 600; }
+.bd-sun { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; padding: 20px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.bd-window { display: block; width: clamp(84px, 24vw, 116px); height: auto; }
+.bd-sun h3 { margin: 0 0 4px; font-size: 1.5rem; line-height: 1.15; }
+.bd-sun p { margin: 4px 0; font-size: 1.1rem; line-height: 1.45; }
+.bd-sun[data-state='late'] .bd-state { font-weight: 700; color: #e08a6d; }
+:root[data-theme='light'] .bd-sun[data-state='late'] .bd-state { color: #a63d20; }
+.bd-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.bd-buttons form { margin: 0; }
+.bd-person { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.bd-person p { margin: 0; font-size: 1.1rem; }
+.bd-hour { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 18px 0 6px; }
+.bd-hour label { display: grid; gap: 6px; font-weight: 600; }
+.bd-hour select { min-height: 50px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface, transparent); color: inherit; font: inherit; }
+.bd-code { margin: 8px 0 14px; font-size: clamp(2rem, 9vw, 3rem); font-weight: 700; letter-spacing: 0.12em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bd-link { overflow-wrap: anywhere; }
+.bd-check { display: flex; align-items: center; gap: 12px; margin: 16px 0 20px; font-size: 1.1rem; }
+.bd-check input { width: 26px; height: 26px; accent-color: #c99b35; }
+.bd-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 2px; }
+.bd-steps li { counter-increment: step; display: grid; grid-template-columns: 2.4rem 1fr; gap: 10px; padding: 16px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); line-height: 1.5; }
+.bd-steps li::before { content: counter(step); font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; color: #b88a35; }
+@media (max-width: 430px) { .bd-sun { gap: 14px; } .bd-buttons .btn { width: 100%; } .bd-buttons form { flex: 1 1 100%; } }
