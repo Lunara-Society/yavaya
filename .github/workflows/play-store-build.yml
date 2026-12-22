@@ -94,7 +94,9 @@ jobs:
         run: |
           aab="$RUNNER_TEMP/bundle/yavaya.aab"
           keytool -printcert -jarfile "$aab" | grep -E 'SHA256:|Owner:'
-          keytool -printcert -rfc -jarfile "$aab" > "$RUNNER_TEMP/bundle/upload_certificate.pem"
+          # Only the certificate itself: keytool writes "Signer #1" above it, and Play Console is asked to read this file.
+          keytool -printcert -rfc -jarfile "$aab" | sed -n '/BEGIN CERTIFICATE/,/END CERTIFICATE/p' > "$RUNNER_TEMP/bundle/upload_certificate.pem"
+          openssl x509 -in "$RUNNER_TEMP/bundle/upload_certificate.pem" -noout -fingerprint -sha256
       - uses: actions/upload-artifact@v4
         with:
           name: yavaya-google-play-bundle
