@@ -12,7 +12,7 @@ export type Room = {
 
 export const ROOMS: Record<string, Room> = {
   mercado: { path: '/mercadito', stage: 'model', tools: ['sell', 'stall', 'film', 'present', 'street', 'shop', 'deal', 'wanted', 'fiado', 'godparent', 'hour', 'mine', 'alerts'], posts: { from: 'feed', key: 'mercadito' } },
-  salud: { path: '/salud', stage: 'body', tools: ['company', 'sheet', 'speak', 'care', 'calm', 'emergency'], posts: { from: 'board', key: 'salud' } },
+  salud: { path: '/salud', stage: 'body', tools: ['company', 'sheet', 'read', 'speak', 'care', 'calm', 'emergency'], posts: { from: 'board', key: 'salud' } },
   barrio: { path: '/barrio', stage: 'model', tools: ['cuts', 'lights', 'emergency'], posts: { from: 'board', key: 'barrio' } },
   comunidad: { path: '/community', stage: 'model', tools: ['lights', 'hour', 'godparent'], posts: { from: 'feed', key: 'community' } },
   hogar: { path: '/hogar', stage: 'model', tools: ['works'], posts: { from: 'board', key: 'hogar' } },
@@ -20,8 +20,8 @@ export const ROOMS: Record<string, Room> = {
   negocios: { path: '/negocios', stage: 'model', tools: ['price', 'film', 'fiado', 'stall'], posts: { from: 'board', key: 'negocios' } },
   servicios: { path: '/services', stage: 'model', tools: ['quote', 'film', 'price'] },
   trabajo: { path: '/work', stage: 'model', tools: ['cv'], posts: { from: 'feed', key: 'work' } },
-  aprender: { path: '/aprender', stage: 'model', tools: ['cards'], posts: { from: 'board', key: 'aprender' } },
-  diaspora: { path: '/diaspora', stage: 'model', tools: ['bridge', 'gift', 'company'], posts: { from: 'board', key: 'diaspora' } },
+  aprender: { path: '/aprender', stage: 'model', tools: ['cards', 'read'], posts: { from: 'board', key: 'aprender' } },
+  diaspora: { path: '/diaspora', stage: 'model', tools: ['bridge', 'gift', 'company', 'read'], posts: { from: 'board', key: 'diaspora' } },
   movilidad: { path: '/movilidad', stage: 'model', tools: ['trip'], posts: { from: 'board', key: 'movilidad' } },
   animales: { path: '/animals', stage: 'model', tools: ['poster'], posts: { from: 'feed', key: 'animals' } },
   santuario: { path: '/sanctuary', stage: 'model', tools: ['candle', 'calm'] },

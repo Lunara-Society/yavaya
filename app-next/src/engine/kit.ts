@@ -18,6 +18,10 @@ export type Scene3D = {
 
 export type Gl = WebGL2RenderingContext;
 
+/** How the phone is held, -1 to 1 to each side of the middle, and how loud it is being spoken to, 0 to 1 (src/hub/senses.ts). */
+export const hand = { x: 0, y: 0 };
+export const voice = { level: 0 };
+
 /** Longest step a scene is told about: after a pause it continues, it does not catch up. */
 export const MAX_STEP = 0.05;
 

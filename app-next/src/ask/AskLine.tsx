@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { tap, useStill } from '../hub/feel';
 import { Icon } from '../hub/icons';
-import { ink, recess } from '../hub/material';
+import { gold, ink, recess } from '../hub/material';
+import { canHear } from '../hub/senses';
 import { ASK } from '../words/ask';
+import { H } from '../words/hubs';
+import { speakFirst } from './aloud';
 
 /**
  * The question on the home. Between one time and the next that it asks, it shows something people can say.
@@ -30,17 +33,25 @@ export function AskLine({ onPress, short = false }: { onPress: () => void; short
   }, [shown, still]);
   const line = LINES[still ? 0 : at]!;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={ASK.title} onPressIn={tap} onPress={onPress} style={({ pressed }) => [recess, styles.line, short && styles.short, pressed && styles.down]}>
-      <Icon name="search" size={19} tint={ink.gold} weight={1.9} />
-      <Animated.View style={[!short && styles.grow, { opacity: shown }]}><Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.text, short && styles.small, line === ASK.title && styles.asked]}>{line}</Text></Animated.View>
-      {short ? null : <View style={styles.end}><Icon name="next" size={17} tint={ink.soft} /></View>}
-    </Pressable>
+    <View style={[recess, styles.line, short && styles.short]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={ASK.title} onPressIn={tap} onPress={onPress} style={({ pressed }) => [styles.ask, short ? styles.askShort : styles.grow, pressed && styles.down]}>
+        <Icon name="search" size={19} tint={ink.gold} weight={1.9} />
+        <Animated.View style={[!short && styles.grow, { opacity: shown }]}><Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.text, short && styles.small, line === ASK.title && styles.asked]}>{line}</Text></Animated.View>
+      </Pressable>
+      {canHear() ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={H.speak} hitSlop={6} onPressIn={tap} onPress={() => { speakFirst(); onPress(); }} style={({ pressed }) => [gold, styles.mic, pressed && styles.down]}><Icon name="mic" size={19} tint={ink.onGold} weight={2} /></Pressable>
+      ) : null}
+      {canHear() || short ? null : <View pointerEvents="none" style={styles.end}><Icon name="next" size={17} tint={ink.soft} /></View>}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  line: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 11, paddingLeft: 16, paddingRight: 8, borderRadius: 24 },
-  short: { gap: 7, paddingLeft: 12, paddingRight: 14 },
+  line: { height: 48, flexDirection: 'row', alignItems: 'center', paddingRight: 6, borderRadius: 24 },
+  short: { height: 44, paddingRight: 4 },
+  ask: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 11, paddingLeft: 16, paddingRight: 8 },
+  askShort: { height: 44, gap: 6, paddingLeft: 11, paddingRight: 7 },
+  mic: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   small: { fontSize: 14.5 },
   down: { opacity: 0.75 },
   grow: { flex: 1 },

@@ -4,9 +4,12 @@ import {
   type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { H } from '../words/hubs';
+import { goOn } from './dictate';
 import { press as pressFeel, tap, tick, useStill } from './feel';
 import { Icon, type IconName } from './icons';
 import { gap, gold, ink, obsidian, recess, sheen, words } from './material';
+import { canHear, leaning, loud, useEar } from './senses';
 
 /**
  * The parts every hub and tool is built from. A tool says what it does; how a slab gives under a
@@ -44,12 +47,13 @@ const LEAN = 3.2;
 const SINK = 0.984;
 const SPRING = { stiffness: 260, damping: 22, mass: 0.7, useNativeDriver: true } as const;
 const SHEEN_TRAVEL = 1.6;
+const SHEEN_LEAN = 0.9;
 
 type SlabProps = { children: ReactNode; onPress?: (box: { x: number; y: number; width: number; height: number }) => void; label?: string; style?: StyleProp<ViewStyle>; disabled?: boolean };
 
 /**
  * A slab of obsidian. Pressed, it leans towards the thumb, because it is resting on something soft.
- * A band of light crosses it as the room scrolls past, the way a lamp would show on real glass.
+ * A band of light crosses it as the room scrolls past or the phone is tipped, the way a lamp would show on real glass.
  */
 export function Slab({ children, onPress, label, style, disabled = false }: SlabProps) {
   const scroll = useContext(Scroll);
@@ -62,7 +66,9 @@ export function Slab({ children, onPress, label, style, disabled = false }: Slab
   const settle = (toValue: number) => Animated.spring(down, { toValue, ...SPRING }).start();
   const light = useMemo(() => {
     if (!scroll || still) return null;
-    return scroll.interpolate({ inputRange: [size.y - window.height, size.y + size.height], outputRange: [-size.width * SHEEN_TRAVEL, size.width * SHEEN_TRAVEL], extrapolate: 'clamp' });
+    const passing = scroll.interpolate({ inputRange: [size.y - window.height, size.y + size.height], outputRange: [-size.width * SHEEN_TRAVEL, size.width * SHEEN_TRAVEL], extrapolate: 'clamp' });
+    // And as the phone is tipped in the hand.
+    return Animated.add(passing, leaning.x.interpolate({ inputRange: [-1, 1], outputRange: [-size.width * SHEEN_LEAN, size.width * SHEEN_LEAN] }));
   }, [scroll, still, size, window.height]);
   const surface = (
     <Animated.View
@@ -147,10 +153,23 @@ export function Sure({ label, ask, yes, no, onYes, icon, tone = 'plain' }: { lab
   );
 }
 
-/** Where the member writes: cut into the slab, with a gold line that runs along it while they do. */
+/**
+ * Where the member writes, or says it out loud: cut into the slab, with a gold line that runs along it while they write, and
+ * as far as their voice goes while they speak. Numbers and phones are only written: said aloud they come out wrong.
+ */
 export function Field({ label, hint, error, style, inputStyle, ...input }: { label: string; hint?: string; error?: string | null; style?: StyleProp<ViewStyle>; inputStyle?: StyleProp<TextStyle> } & Omit<TextInputProps, 'style'>) {
   const line = useRef(new Animated.Value(0)).current;
   const run = (toValue: number) => Animated.timing(line, { toValue, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  const written = useRef('');
+  const { listening, problem, start, enough } = useEar((said) => input.onChangeText?.(goOn(written.current, said).slice(0, input.maxLength)));
+  const hears = canHear() && !input.keyboardType && input.editable !== false;
+  const speak = () => {
+    tap();
+    if (listening) return enough();
+    written.current = input.value ?? '';
+    void start();
+  };
+  const wrong = problem ? H.unheard[problem] : error;
   return (
     <View style={[styles.field, style]}>
       <Text style={words.label}>{label}</Text>
@@ -163,11 +182,17 @@ export function Field({ label, hint, error, style, inputStyle, ...input }: { lab
           {...input}
           onFocus={(event) => { run(1); input.onFocus?.(event); }}
           onBlur={(event) => { run(0); input.onBlur?.(event); }}
-          style={[styles.input, input.multiline && styles.tall, inputStyle]}
+          {...(listening && !input.value ? { placeholder: H.listening } : {})}
+          style={[styles.input, input.multiline && styles.tall, hears && styles.heard, inputStyle]}
         />
-        <Animated.View pointerEvents="none" style={[styles.line, { transform: [{ scaleX: line }] }]} />
+        {hears ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`${listening ? H.enough : H.speak}: ${label}`} hitSlop={5} onPress={speak} style={[styles.mic, listening && gold]}>
+            <Icon name={listening ? 'square' : 'mic'} size={20} tint={listening ? ink.onGold : ink.gold} weight={1.9} />
+          </Pressable>
+        ) : null}
+        <Animated.View pointerEvents="none" style={[styles.line, { transform: [{ scaleX: listening ? loud : line }] }]} />
       </View>
-      {error ? <Text accessibilityLiveRegion="polite" style={[words.label, { color: ink.ember }]}>{error}</Text> : hint ? <Text style={words.label}>{hint}</Text> : null}
+      {wrong ? <Text accessibilityLiveRegion="polite" style={[words.label, { color: ink.ember }]}>{wrong}</Text> : hint ? <Text style={words.label}>{hint}</Text> : null}
     </View>
   );
 }
@@ -364,6 +389,8 @@ export const styles = StyleSheet.create({
   recess: { overflow: 'hidden' },
   input: { minHeight: 54, paddingHorizontal: 16, paddingVertical: 14, fontSize: 17, color: ink.text },
   tall: { minHeight: 118, textAlignVertical: 'top' },
+  heard: { paddingRight: 54 },
+  mic: { position: 'absolute', right: 7, bottom: 7, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   line: { position: 'absolute', left: 14, right: 14, bottom: 0, height: 2, backgroundColor: ink.gold, transformOrigin: 'left' },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: 15, paddingVertical: 10, borderRadius: 14 },

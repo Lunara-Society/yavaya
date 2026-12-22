@@ -1,17 +1,40 @@
 #!/bin/bash
 # Opens every screen of the app on the Android that is plugged in or running, takes a picture of each, and says what broke.
-#   run.sh <app.apk> <presenter-test.apk> <folder for the pictures>
+#   run.sh <app.apk> <folder for the pictures> [module=its-test.apk …]
 set -u
-APP=$1; TEST=$2; OUT=$3; PKG=${PKG:-yavaya.lat.next}
+APP=$1; OUT=$2; shift 2; PKG=${PKG:-yavaya.lat.next}
 HERE="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$OUT"; : > "$OUT/problems.txt"
 problem() { echo "$*" | tee -a "$OUT/problems.txt"; }
-picture() { adb exec-out screencap -p > "$OUT/$1.png"; }
-alive() { adb shell pidof "$PKG" > /dev/null || { problem "closed itself: $1"; adb shell am start -W -n "$PKG/.MainActivity" > /dev/null; sleep 8; }; }
+picture() { adb exec-out screencap -p > "$OUT/$1.png" < /dev/null; }
+begin() { adb shell am start -W -n "$PKG/.MainActivity" < /dev/null | grep -E "TotalTime|Status"; sleep 10; }
+# Something that breaks inside the app may close it, or leave it black and deaf: then it is begun again for the next screen.
+DEAD=0
+alive() {
+  local dead
+  dead=$(adb logcat -d -s "unknown:BridgelessReact" < /dev/null | grep -c handleHostException)
+  if ! adb shell pidof "$PKG" > /dev/null < /dev/null; then problem "closed itself: $1"; begin
+  elif [ "$dead" -gt "$DEAD" ]; then DEAD=$dead; problem "went black: $1"; adb shell am force-stop "$PKG" < /dev/null; begin; fi
+}
+visit() { adb shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "'https://yavaya.lat$1'" > /dev/null < /dev/null; sleep "${STAY:-6}"; }
+# Presses what a screen reader would call by this name (or by one that starts like it).
+touch_on() {
+  local at
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  at=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E "(content-desc|text)=\"$1" | tail -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+  [ -n "$at" ] || { problem "not on the screen: $1"; picture "missing-$(echo "$1" | tr -c 'A-Za-z0-9\n' '-')"; return 1; }
+  read -r left top right bottom <<< "$at"
+  adb shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
+}
 
 adb install -r "$APP" | tail -1
 for permission in CAMERA RECORD_AUDIO POST_NOTIFICATIONS; do adb shell pm grant "$PKG" "android.permission.$permission" 2> /dev/null; done
 adb shell settings put system screen_off_timeout 1800000
+# The virtual phone's own launcher gives up while everything starts, and its dialog would cover our screens.
+adb shell settings put global hide_error_dialogs 1
+adb push "$HERE/../reading/receta.jpg" /sdcard/Pictures/receta.jpg > /dev/null
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/receta.jpg > /dev/null
+sleep 15
 adb logcat -c
 
 adb shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"
@@ -21,20 +44,39 @@ alive opening
 number=10
 while read -r address; do
   name="$number-$(echo "$address" | sed 's#^/app/##; s#?with=#-#; s#%20#-#g; s#[^A-Za-z0-9-]#-#g' | cut -c1-60)"
-  adb shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "'https://yavaya.lat$address'" > /dev/null < /dev/null
-  sleep "${STAY:-6}"
-  picture "$name" < /dev/null
-  alive "$address" < /dev/null
+  visit "$address"
+  picture "$name"
+  alive "$address"
   number=$((number + 1))
 done < <(node "$HERE/addresses.mjs" 2> /dev/null)
 
+echo "--- tipped in the hand, and spoken to"
+visit "/app/mercado/ask?with=me%20duele%20la%20rodilla"
+adb emu sensor set acceleration 0:8.6:4.7 > /dev/null; sleep 4; picture "90-held-straight"
+adb emu sensor set acceleration 4.6:7.3:4.7 > /dev/null; sleep 1.5; picture "91-held-tipped"
+adb emu sensor set acceleration 0:8.6:4.7 > /dev/null
+visit "/app/mercado/ask"
+touch_on "Decirlo con tu voz" && { sleep 1.5; picture "92-listening"; sleep 9; picture "93-nothing-said"; }
+alive "tipped and spoken to"
+
+echo "--- reads a paper from the gallery"
+visit "/app/salud/read"
+if touch_on "Elegir una foto"; then
+  sleep 6; picture "94-gallery"
+  touch_on "Photo taken" && { sleep 4; picture "95-reading"; sleep 4; picture "96-reading-on"; sleep 8; picture "97-reading-later"; }
+fi
+alive "a paper"
+
 adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|TOTAL RSS|Graphics:" | tee "$OUT/memory.txt"
 adb logcat -d -v time > "$OUT/logcat.txt"
-grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in|\[falla\]|ReactNativeJS.*([Ee]rror|TypeError)|Fatal signal" "$OUT/logcat.txt" | cut -c1-400 | sort | uniq -c | sort -rn | head -60 | tee -a "$OUT/problems.txt"
+grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in yavaya|\[falla\]|ReactNativeJS.*([Ee]rror|TypeError)|Fatal signal|handleHostException|E/unknown:FabricUIManager.*(Exception|Error)" "$OUT/logcat.txt" | cut -c1-400 | sort | uniq -c | sort -rn | head -60 | tee -a "$OUT/problems.txt"
 
-echo "--- the video"
-adb install -r -t "$TEST" | tail -1
-adb shell am instrument -w expo.modules.presenter.test/androidx.test.runner.AndroidJUnitRunner | tee "$OUT/video.txt"
-adb pull /sdcard/Android/data/expo.modules.presenter.test/files "$OUT/video" > /dev/null 2>&1
-grep -q "^OK (" "$OUT/video.txt" || problem "the video could not be made"
+echo "--- our native parts, on their own"
+for pair in "$@"; do
+  module=${pair%%=*}
+  adb install -r -t "${pair#*=}" | tail -1
+  adb shell am instrument -w "expo.modules.$module.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/test-$module.txt"
+  adb pull "/sdcard/Android/data/expo.modules.$module.test/files" "$OUT/$module" > /dev/null 2>&1
+  grep -q "^OK (" "$OUT/test-$module.txt" || problem "its test failed: $module"
+done
 echo "--- problems"; cat "$OUT/problems.txt"

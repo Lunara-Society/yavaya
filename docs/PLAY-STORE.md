@@ -53,9 +53,15 @@ and the server. This page is the shared checklist. Mark items done here when the
 
 - **Privacy policy URL:** https://yavaya.lat/privacy. Check it covers the app: microphone for Roxi, photos,
   location if used, and account deletion once it exists.
-- **Permissions to explain:** RECORD_AUDIO (talking to Roxi; spoken searches only when the member turns them on),
+- **Permissions to explain:** RECORD_AUDIO (talking to Roxi; the microphone in every text box, which is the phone's own voice
+  typing), CAMERA (selling photos and films, the QR of a deal, "Leeme este papel"),
   photos through the system picker (selling photos). Storage permissions may arrive from libraries; decide
   whether to block them in `app.json` → `blockedPermissions`.
+- **Data safety, Google's text reader (ML Kit, since 22 Dec):** the app never sends the photo of a paper or its words anywhere.
+  But Google's own library sends Google technical data, and the form must say so: device information, app version, an
+  installation identifier (not tied to a person), performance, errors and the languages found; encrypted, not shared with
+  others, for diagnostics and analytics. Google's list: https://developers.google.com/ml-kit/android-data-disclosure. Voice
+  typing is the phone's service: the app gets only the text. Our privacy page says both (yavaya.lat/privacy#app).
 - **Data safety form, content rating, target audience (not for children), store texts in Spanish, icon 512 px,
   feature graphic 1024 × 500, phone screenshots.** Use the real app, with no invented numbers or reviews.
 - **Roxi stays exactly as she is** (identity lock): screenshots and graphics use her real look, never a redraw.

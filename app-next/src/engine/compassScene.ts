@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Gl, Scene3D } from './kit.ts';
+import { hand, voice, type Gl, type Scene3D } from './kit.ts';
 import { makeQuad } from './quad.ts';
 
 /**
@@ -20,15 +20,16 @@ export const SIGNS_AT = 0.655;
 export const RADIUS = 0.462;
 
 const FRAGMENT = /* glsl */ `
-  uniform float heading, sure;
+  uniform float heading, sure, voice; uniform vec2 hand;
   const float TAU = 6.2831853;
   const vec3 GOLD = vec3(1., .765, .40);
   float hash(float n) { return fract(sin(n * 91.345) * 47453.5453); }
   float grain(float a) { float i = floor(a), f = fract(a); return mix(hash(i), hash(i + 1.), f * f * (3. - 2. * f)); }
 
-  /* What polished metal sees in this room: a large warm lamp up on the left, a thin cool strip on the right, dark elsewhere. */
+  /* What polished metal sees in this room: a large warm lamp up on the left, a thin cool strip on the right, dark elsewhere.
+     Tip the phone and the lamp runs over the gold, as it would in a hand. */
   vec3 studio(vec3 r) {
-    float lamp = smoothstep(.52, .96, dot(r, normalize(vec3(-.50, .58, .64))));
+    float lamp = smoothstep(.52, .96, dot(r, normalize(vec3(-.50 + hand.x * .55, .58 + hand.y * .45, .64))));
     float strip = smoothstep(.90, .985, dot(r, normalize(vec3(.86, -.10, .50))));
     float back = smoothstep(.75, .99, dot(r, normalize(vec3(.30, .80, .30))));
     return vec3(.050, .054, .064) + vec3(.085) * smoothstep(-.6, .8, r.y - r.x * .5) + vec3(1., .965, .90) * (lamp * 1.18 + back * .16) + vec3(.62, .80, 1.) * strip * .42;
@@ -72,13 +73,15 @@ const FRAGMENT = /* glsl */ `
         body = metal(vec3(-out_ * mix(.95, .30, slope), .80), GOLD) * mix(.34, .78, slope);
       } else {
         /* The dial: black, brushed from the middle, so the lamp opens on it in two soft fans. */
-        float fan = pow(abs(cos(th - .72)), 7.) + .45 * pow(abs(cos(th + 1.02)), 22.);
+        float fan = pow(abs(cos(th - .72 - hand.x * .55)), 7.) + .45 * pow(abs(cos(th + 1.02 - hand.x * .55)), 22.);
         float brush = .84 + .32 * grain(th * 210.) * smoothstep(.05, .5, r);
         body = vec3(.0036, .0046, .0072) + vec3(.034, .033, .034) * fan * brush * smoothstep(.0, .55, r);
         body *= 1. - .62 * smoothstep(.70, .872, r) * smoothstep(-.4, .9, dot(out_, normalize(vec2(-.55, .75))));
         /* Minutes, printed; districts, set in gold. */
         float minute = abs(fract(th / TAU * ${MARKS * 4}. + .5) - .5) / ${MARKS * 4}. * TAU * r;
-        body += vec3(.150, .118, .070) * smoothstep(.0042 + px, .0042, minute) * smoothstep(px, 0., abs(r - .832) - .016);
+        /* Spoken to, the minutes light up from the top, both ways, as far as the voice goes. */
+        float heard = smoothstep(.03, -.03, abs(th) / (TAU * .5) - voice) * step(.01, voice);
+        body += mix(vec3(.150, .118, .070), vec3(.95, .72, .38), heard) * smoothstep(.0042 + px, .0042, minute) * smoothstep(px, 0., abs(r - .832) - .016);
         float a = (fract(th / TAU * ${MARKS}. + .5) - .5) / ${MARKS}. * TAU;
         vec2 q = vec2(sin(a) * r, cos(a) * r - .822);
         float bar = max(abs(q.x) - .0088, abs(q.y) - .031);
@@ -120,7 +123,7 @@ const FRAGMENT = /* glsl */ `
         if (cap < 1.05) body = mix(metal(vec3(p / .064 * (cap > .62 ? 1.15 : .55), sqrt(max(1.05 - min(cap, 1.), .05))), GOLD), body, smoothstep(1. - px * 14., 1.03, cap));
 
         /* The glass: the window of the room on it, very faint, and its edge. */
-        vec2 g = turn(-.30) * (p - vec2(-.30, .40));
+        vec2 g = turn(-.30) * (p - vec2(-.30 + hand.x * .16, .40 + hand.y * .12));
         float pane = smoothstep(.035, -.02, max(abs(g.x) - .270, abs(g.y) - .185)) * (1. - .9 * smoothstep(.012, .004, min(abs(g.x + .02), abs(g.y - .01))));
         body += vec3(.017, .019, .022) * pane * smoothstep(-.42, .32, g.x + g.y);
         body += vec3(.020, .024, .032) * smoothstep(.70, .872, r) * smoothstep(-.2, .9, dot(out_, normalize(vec2(-.6, .7))));
@@ -139,7 +142,7 @@ const LIGHT = 5;
 const FINE = 1 / 120;
 
 export function createCompassScene(gl: Gl, width: number, height: number): CompassScene {
-  const quad = makeQuad(gl, width, height, FRAGMENT, { heading: { value: 0 }, sure: { value: 0 } });
+  const quad = makeQuad(gl, width, height, FRAGMENT, { heading: { value: 0 }, sure: { value: 0 }, voice: { value: 0 }, hand: { value: new THREE.Vector2() } });
   const needle = { at: 0, speed: 0, goal: 0, sure: 0 };
   // Small equal steps, so a slow phone swings the same as a fast one.
   const swing = () => {
@@ -156,6 +159,8 @@ export function createCompassScene(gl: Gl, width: number, height: number): Compa
     frame(dt) {
       Array.from({ length: Math.max(1, Math.round(dt / FINE)) }).forEach(swing);
       quad.uniforms.heading.value = needle.at;
+      quad.uniforms.hand.value.set(hand.x, hand.y);
+      quad.uniforms.voice.value += (voice.level - quad.uniforms.voice.value) * (1 - Math.exp(-LIGHT * 3 * dt));
       quad.uniforms.sure.value += (needle.sure - quad.uniforms.sure.value) * (1 - Math.exp(-LIGHT * dt));
       quad.draw();
     },

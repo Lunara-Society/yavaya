@@ -3,7 +3,11 @@ import type { Lookup } from './lookup';
 /** "¿Qué necesitás?": what is said, and how people say what they need. The rules that read it are in src/ask/askFacts.ts. */
 export const ASK = {
   title: '¿Qué necesitás?',
-  line: 'Contámelo con tus palabras, o dictalo con el micrófono de tu teclado. Funciona sin internet.',
+  line: 'Escribilo con tus palabras, o tocá el micrófono y decilo.',
+  lineWritten: 'Contámelo con tus palabras, o dictalo con el micrófono de tu teclado.',
+  hear: 'Escuchar',
+  ownWritten: 'Lo que escribís no sale de tu teléfono y funciona sin internet.',
+  own: 'Lo que escribís no sale de tu teléfono y funciona sin internet. Tu voz la pasa a letras el servicio de voz de tu teléfono.',
   placeholder: 'Escribí aquí',
   go: 'Ir',
   clear: 'Borrar',
@@ -46,9 +50,9 @@ export const ASK = {
   hourIn: (city: string) => `Hora de ${city}`,
   ahead: (hours: number) => (hours === 0 ? 'La misma hora que aquí' : `${Math.abs(hours)} ${Math.abs(hours) === 1 ? 'hora' : 'horas'} ${hours > 0 ? 'más' : 'menos'} que aquí`),
   days: (count: number) => (count === 0 ? 'Es hoy' : count === 1 ? 'Falta 1 día' : `Faltan ${count} días`),
-  seeWorks: 'Ver la lista completa',
+  seeWorks: 'Ver la lista',
   seeMoon: 'Ver la luna',
-  seeMeasures: 'Ver todas las medidas',
+  seeMeasures: 'Ver medidas',
   seeBridge: 'Abrir el puente',
 } as const;
 
@@ -84,6 +88,7 @@ export const CUES: Record<string, readonly string[]> = {
   company: ['3 ayuda', '5 acompan*', '6 sol* hospital', '5 sol* clinica', '5 sol* doctor', '5 sol* cita', '5 no quiero ir sol*', '5 no tengo nadie', '4 estoy sol*', '4 siento sol*', '4 compania', '3 hospital', '3 clinica', '3 operan', '3 operar', '3 operacion', '3 cirugia', '4 cuidar mama', '4 cuidar papa', '4 cuidar abuel*', '4 cuidador*', '4 enfermera', '3 cuidar enferm*', '3 visit*'],
   sheet: ['4 siento mal', '4 me pica', '3 comezon', '5 duele', '5 duelen', '5 dolor*', '4 doctor*', '4 medico', '4 consulta', '4 sintoma*', '3 enfermo', '3 enferma', '4 fiebre', '4 calentura', '3 tos', '4 vomit*', '4 diarrea', '5 mareo*', '5 maread*', '4 ardor', '3 inflamad*', '3 hinchad*', '3 picazon'],
   speak: ['6 no puedo hablar', '5 hablar por mi', '5 habla por mi', '5 perdi voz', '4 sord*', '4 mud*', '4 no entienden', '5 decir ingles doctor', '4 frases'],
+  read: ['6 no se leer', '6 no sabe leer', '6 no puedo leer', '6 no puede leer', '6 leeme', '6 leer papel', '6 leer carta', '6 leer receta', '5 leer', '6 que dice papel', '6 que dice carta', '6 que dice receta', '5 que dice', '5 no veo bien', '5 no ve bien', '5 no miro bien', '5 letra* pequen*', '5 letra* chiquit*', '6 traduc*', '6 papel ingles', '6 carta ingles', '4 receta', '3 carta', '3 papel*'],
   care: ['5 medicina*', '5 pastilla*', '4 medicamento*', '4 jarabe', '4 insulina', '4 tratamiento', '3 tomar presion', '4 recordar cita', '3 mis citas', '2 cita', '3 recordar tomar', '3 recordatorio'],
   calm: ['3 ayuda', '5 ansied*', '4 nervios*', '5 panico', '5 no puedo dormir', '4 insomnio', '4 estres*', '3 respirar', '4 calma*', '4 triste*', '3 llorar', '4 relajar*', '4 agobiad*', '4 desesperad*', '4 deprimid*', '4 depresion', '3 angusti*'],
   emergency: [...Object.values(DANGERS).flat(), '3 ayuda'],

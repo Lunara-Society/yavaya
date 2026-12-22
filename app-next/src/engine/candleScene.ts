@@ -1,4 +1,4 @@
-import { damp, type Gl, type Scene3D } from './kit.ts';
+import { damp, hand, type Gl, type Scene3D } from './kit.ts';
 import { makeQuad } from './quad.ts';
 
 /**
@@ -154,6 +154,7 @@ const FRAGMENT = /* glsl */ `
 
 const NEAR = 0.24;
 
+const UPRIGHT = 1.15;
 export function createCandleScene(gl: Gl, width: number, height: number): CandleScene {
   const quad = makeQuad(gl, width, height, FRAGMENT, { time: { value: 0 }, lit: { value: 0 }, left: { value: 1 }, warm: { value: 0 }, lean: { value: [0, 0] as [number, number] } });
   const goal = { lit: 0, left: 1, warm: 0 };
@@ -177,7 +178,8 @@ export function createCandleScene(gl: Gl, width: number, height: number): Candle
       // A flame gives way and comes back past its place, once or twice: a soft spring.
       const across = air ? (air.x - 0.5) * aspect : 0;
       const close = air ? Math.max(0, 1 - Math.hypot(across, 1 - air.y - top() - 0.07) / NEAR) : 0;
-      const wanted = -Math.sign(across || 1) * close * 1.5;
+      // Fire points up: tip the phone and it leans the other way.
+      const wanted = -Math.sign(across || 1) * close * 1.5 - hand.x * UPRIGHT;
       const step = Math.min(dt, 0.034);
       speed += ((wanted - u.lean.value[0]) * 70 - speed * 6.5) * step;
       u.lean.value[0] += speed * step;

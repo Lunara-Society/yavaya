@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { damp, disposeTree, makeRenderer, type Gl, type Scene3D } from './kit.ts';
+import { damp, hand, disposeTree, makeRenderer, type Gl, type Scene3D } from './kit.ts';
 import { makePieces, type Piece } from './parts.ts';
 import { bringPicture, type Picture } from './picture.ts';
 
@@ -291,6 +291,9 @@ function on({ x, z, turn }: Stand, at: readonly [number, number, number]): [numb
   return [x + at[0] * Math.cos(turn) + at[2] * Math.sin(turn), at[1], z - at[0] * Math.sin(turn) + at[2] * Math.cos(turn)];
 }
 
+/** How far one looks around by tipping the phone: a step aside, and a turn of the head. */
+const PEEK = { aside: 0.16, turn: 0.055, up: 0.035 };
+
 export function createStreetScene(gl: Gl, width: number, height: number): StreetScene {
   const renderer = makeRenderer(gl, width, height);
   renderer.setClearColor(0x05070b, 1);
@@ -505,8 +508,8 @@ export function createStreetScene(gl: Gl, width: number, height: number): Street
       }
       pictures.forEach((picture) => { picture.own.shown.value = damp(picture.own.shown.value, picture.goal, 3, dt); });
       const breath = Math.sin(shared.time.value * 0.9) * 0.006;
-      camera.position.set(body.x, EYE + breath + Math.abs(Math.sin(step * 2.1)) * 0.028 + coming * COMING.up, body.z + coming * COMING.back);
-      camera.rotation.set(body.tilt + coming * COMING.tilt, body.turn, 0);
+      camera.position.set(body.x + hand.x * PEEK.aside, EYE + breath + Math.abs(Math.sin(step * 2.1)) * 0.028 + coming * COMING.up, body.z + coming * COMING.back);
+      camera.rotation.set(body.tilt + coming * COMING.tilt - hand.y * PEEK.up, body.turn - hand.x * PEEK.turn, 0);
       camera.updateMatrixWorld();
       shared.eye.value.copy(camera.position);
       sky.position.set(0, 0, body.z);

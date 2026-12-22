@@ -1,0 +1,21 @@
+apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
+
+group = 'expo.modules.reader'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.reader"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // All three work on the phone itself: no account, no key and nothing to pay.
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+  implementation 'com.google.mlkit:language-id:17.0.6'
+  implementation 'com.google.mlkit:translate:17.0.3'
+  implementation 'androidx.exifinterface:exifinterface:1.4.1'
+}

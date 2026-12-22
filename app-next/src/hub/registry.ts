@@ -30,6 +30,7 @@ export const TOOLS: Record<string, Tool> = {
   company: { icon: 'company', screen: () => require('../salud/Company').Company },
   sheet: { icon: 'body', screen: () => require('../salud/Sheet').Sheet },
   speak: { icon: 'voice', screen: () => require('../salud/Speak').Speak },
+  read: { icon: 'read', screen: () => require('../read/Read').Read },
   care: { icon: 'pill', screen: () => require('../salud/Care').Care },
   calm: { icon: 'water', screen: () => require('../salud/Calm').Calm },
   emergency: { icon: 'phone', screen: () => require('../salud/Emergency').Emergency },

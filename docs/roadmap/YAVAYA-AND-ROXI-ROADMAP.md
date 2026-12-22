@@ -83,6 +83,19 @@ What has an answer is answered there: pounds in a quintal, blocks for a wall, pe
 in Madrid, days to Christmas, and in an emergency their own country's number with a button to call. It reads words by their
 sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is back, she can use the same door.
 
+**For who does not write, does not read, or does not see well** (22 Dec):
+- **Say it instead of writing it.** A microphone on the home, in the question and in every text box. It is the phone's own
+  voice typing, free and without ElevenLabs.
+- **"Leeme este papel"** (Salud, Aprender, Diáspora). Point the camera at a prescription, a letter or a box, and the phone
+  reads it out loud. The paper comes closer and a marker slides from word to word with the voice, so it also teaches to
+  read. A letter in English goes into Spanish. From a prescription, the medicine and the appointment go into "Mis medicinas
+  y citas" with one press, to be checked before saving. It works without signal and nothing leaves the phone.
+- **Light that follows the hand.** Tip the phone and the light runs over the gold and the glass, and what is in 3D has depth.
+
+**Next idea, ready to build on this (no new native part, so it can arrive over the air):** *"¿Será verdad?"* Somebody gets a
+message saying they won a prize or must pay today. They paste it or pick its screenshot, and the app points at the signs of
+a trick on the message itself, says what to do, and gives the bank's or the police's number. For older people above all.
+
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run
    their tests, then test live (app Foto, Preguntar a Roxi, WhatsApp voice and photos).

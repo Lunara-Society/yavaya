@@ -39,11 +39,14 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx --no-install expo prebuild --platform android --no-install
-          test=modules/presenter/android/src/androidTest/java/expo/modules/presenter
-          mkdir -p "$test" && cp tools/phone-check/PresenterTest.kt "$test/"
-          cat tools/phone-check/test.gradle >> modules/presenter/android/build.gradle
+          for part in Presenter Reader; do
+            module=$(echo "$part" | tr 'A-Z' 'a-z')
+            test=modules/$module/android/src/androidTest/java/expo/modules/$module
+            mkdir -p "$test" && cp "tools/phone-check/${part}Test.kt" "$test/"
+            cat tools/phone-check/test.gradle >> "modules/$module/android/build.gradle"
+          done
           cd android
-          ./gradlew :app:assembleRelease :presenter:assembleDebugAndroidTest --no-daemon --max-workers=4 \
+          ./gradlew :app:assembleRelease :presenter:assembleDebugAndroidTest :reader:assembleDebugAndroidTest --no-daemon --max-workers=4 \
             -PreactNativeArchitectures=x86_64 -Pkotlin.compiler.execution.strategy=in-process \
             -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
       - name: Let the virtual phone use the machine's own processor
@@ -63,7 +66,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           working-directory: app-next
-          script: bash tools/phone-check/run.sh android/app/build/outputs/apk/release/app-release.apk modules/presenter/android/build/outputs/apk/androidTest/debug/presenter-debug-androidTest.apk ../phone-check
+          script: bash tools/phone-check/run.sh android/app/build/outputs/apk/release/app-release.apk ../phone-check presenter=modules/presenter/android/build/outputs/apk/androidTest/debug/presenter-debug-androidTest.apk reader=modules/reader/android/build/outputs/apk/androidTest/debug/reader-debug-androidTest.apk
       - name: Keep the pictures
         if: always()
         uses: actions/upload-artifact@v4

@@ -273,6 +273,8 @@ export const CARE = {
   removeAsk: '¿Quitarla y dejar de recordártela?',
   goWithMe: 'Que alguien me acompañe',
   notExact: 'Puede sonar unos minutos después. Para que suene en punto, permití «Alarmas y recordatorios» cuando tu teléfono te lo pida.',
+  fromPaper: 'Esto salió de tu papel. Comparalo antes de guardar: el teléfono puede leer mal.',
+  fromPaperNoHour: 'El día salió de tu papel. La hora no la decía: ponela vos.',
   notMedical: 'Te recordamos lo que vos escribís. La dosis la decide quien te atiende.',
   remindTitle: (name: string) => `Hora de ${name}`,
   remindVisit: (what: string) => `Mañana: ${what}`,

@@ -34,7 +34,7 @@ const swapped = { 'business/auth': 1, 'roxi/voice-context': 1, 'core/env': 1, '.
 const bundle = await esbuild.build({
   stdin: { contents: `import { createRoot } from 'react-dom/client'; import { SafeAreaProvider } from 'react-native-safe-area-context'; import Root from 'plan-entry';
     createRoot(document.getElementById('root')).render(<SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: innerWidth, height: innerHeight }, insets: { top: 34, bottom: 20, left: 0, right: 0 } }}><Root /></SafeAreaProvider>);`, resolveDir: app, loader: 'tsx' },
-  bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', 'process.env.EXPO_OS': '"web"', global: 'globalThis' },
+  bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', 'process.env.EXPO_OS': '"web"', 'process.env.EXPO_PUBLIC_CHECK': '"1"', global: 'globalThis' },
   resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js', '.jsx', '.json'], mainFields: ['browser', 'module', 'main'],
   loader: { '.png': 'dataurl', '.webp': 'dataurl', '.jpg': 'dataurl', '.photo': 'dataurl', '.js': 'jsx', '.mp4': 'empty', '.mp3': 'empty', '.m4a': 'empty', '.ttf': 'empty' },
   plugins: [{
@@ -45,7 +45,7 @@ const bundle = await esbuild.build({
       const web = outside.resolve('react-native-web').replace(/cjs\/index\.js$/, 'index.js');
       build.onResolve({ filter: /^react-native$/ }, () => ({ path: 'react-native', namespace: 'rn' }));
       // What react-native-web leaves out and a library still imports by name.
-      build.onLoad({ filter: /.*/, namespace: 'rn' }, () => ({ contents: `export * from ${JSON.stringify(web)}; export { TurboModuleRegistry } from ${JSON.stringify(stub('quiet.ts'))};`, resolveDir: app }));
+      build.onLoad({ filter: /.*/, namespace: 'rn' }, () => ({ contents: `export * from ${JSON.stringify(web)}; export { TurboModuleRegistry, PermissionsAndroid } from ${JSON.stringify(stub('quiet.ts'))};`, resolveDir: app }));
       build.onResolve({ filter: /^react(-dom)?(\/.*)?$/ }, (args) => ({ path: outside.resolve(args.path) }));
       // Two files whose names differ only in their capitals (Fiado.tsx, fiado.ts) are two files, as on the phone.
       build.onResolve({ filter: /^\.{1,2}\// }, (args) => {
@@ -67,7 +67,7 @@ const bundle = await esbuild.build({
   }],
 });
 const page = path.join(tmpdir(), `screen-${process.pid}.html`);
-writeFileSync(page, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body,#root{height:100%;margin:0;background:#000}body{overflow:hidden}#root{display:flex}</style><div id="root"></div><script>window.DISK=${JSON.stringify(plan.disk ?? {})};window.PLAN=${JSON.stringify({ signedIn: plan.signedIn ?? true })};${bundle.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
+writeFileSync(page, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body,#root{height:100%;margin:0;background:#000}body{overflow:hidden}#root{display:flex}</style><div id="root"></div><script>window.DISK=${JSON.stringify(plan.disk ?? {})};window.PLAN=${JSON.stringify({ signedIn: plan.signedIn ?? true, senses: plan.senses ?? false, papers: plan.papers, spanish: plan.spanish })};${bundle.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-web-security'] });
 const tab = await browser.newPage({ viewport: size, deviceScaleFactor: plan.scale ?? 2, hasTouch: true, locale: 'es-NI', timezoneId: 'America/Managua', reducedMotion: plan.still ? 'reduce' : 'no-preference' });

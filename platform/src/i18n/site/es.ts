@@ -1063,6 +1063,16 @@ export const siteEs = {
           ],
         },
         {
+          id: 'app',
+          title: 'Si usas la app en tu teléfono',
+          text: 'La app pide cada permiso solo cuando hace falta, y sigue funcionando sin los que no le des.',
+          list: [
+            '**Micrófono.** Si tocas el micrófono para decir algo en vez de escribirlo, lo pasa a letras el servicio de voz de tu teléfono, casi siempre el de **Google**; según tu teléfono, el audio puede pasar por sus servidores. Yavaya no oye ni guarda ese audio: recibe solo las letras, y puedes corregirlas antes de usarlas.',
+            '**Cámara.** «Leeme este papel» busca las letras de la foto **en tu propio teléfono**, con una herramienta de Google (ML Kit). La foto y lo que dice no salen de tu teléfono, y la foto se borra cuando sales de ahí. Google recibe datos técnicos de su herramienta: el modelo del teléfono, cuánto tardó, los errores y en qué idioma estaba. Nunca la foto ni sus palabras.',
+            '**Se queda solo en tu teléfono:** tus medicinas y citas, la hoja para el doctor, tus frases para hablar, tus cuentas de cosecha y de viaje, y tu hoja de vida. Yavaya no las recibe.',
+          ],
+        },
+        {
           id: 'whatsapp',
           title: 'Si escribes al WhatsApp de Yavaya',
           text: 'Los mensajes que envías al número de WhatsApp de Yavaya (+505 5836 5522) llegan a una bandeja privada del equipo dentro de Yavaya, además de al teléfono.',

@@ -1050,6 +1050,16 @@ export const siteEn: SiteContent = {
           ],
         },
         {
+          id: 'app',
+          title: 'If you use the app on your phone',
+          text: 'The app asks for each permission only when it is needed, and keeps working without the ones you do not give.',
+          list: [
+            '**Microphone.** If you tap the microphone to say something instead of writing it, your phone\'s own voice service turns it into text, almost always **Google**\'s; depending on your phone, the audio may go through its servers. Yavaya does not hear or keep that audio: it receives only the text, and you can correct it before using it.',
+            '**Camera.** “Leeme este papel” (read me this paper) finds the letters in the photo **on your own phone**, with a Google tool (ML Kit). The photo and what it says do not leave your phone, and the photo is deleted when you leave that screen. Google receives technical data about its tool: the phone\'s model, how long it took, errors and which language it was in. Never the photo or its words.',
+            '**Kept only on your phone:** your medicines and appointments, the sheet for the doctor, your phrases for speaking, your harvest and trip accounts, and your CV. Yavaya does not receive them.',
+          ],
+        },
+        {
           id: 'whatsapp',
           title: 'If you write to Yavaya on WhatsApp',
           text: 'Messages you send to Yavaya\'s WhatsApp number (+505 5836 5522) reach a private team inbox inside Yavaya, as well as the phone.',

@@ -1,6 +1,15 @@
 /** The hubs' words (src/hub): each district's room, its tools, and what every screen shares. The rest of the app's are in ../strings.ts. */
 export const H = {
   back: 'Volver',
+  speak: 'Decirlo con tu voz',
+  enough: 'Ya terminé de hablar',
+  listening: 'Te escucho…',
+  unheard: {
+    silence: 'No te oí. Acercate el teléfono y probá otra vez.',
+    permission: 'Para oírte, Yavaya necesita permiso para usar el micrófono. Se da en Ajustes, Aplicaciones, Yavaya, Permisos.',
+    network: 'Tu teléfono necesita internet para escribir lo que decís. Mientras tanto, podés escribirlo vos.',
+    other: 'Tu teléfono no pudo escribir lo que dijiste. Podés escribirlo vos.',
+  },
   close: 'Cerrar',
   webPage: 'Abrir la página completa',
   safety: 'Seguridad y privacidad',
@@ -71,6 +80,7 @@ export const TOOLS: Record<string, { title: string; line: string }> = {
   company: { title: 'No vas solo', line: 'Alguien que te acompañe al hospital o a una cita' },
   sheet: { title: 'Hoja para el doctor', line: 'Mostrá dónde te duele y llevalo escrito' },
   speak: { title: 'Hablá por mí', line: 'Tocá una frase y el teléfono la dice en voz alta' },
+  read: { title: 'Leeme este papel', line: 'Apuntá la cámara y el teléfono te lo lee en voz alta' },
   care: { title: 'Mis medicinas y citas', line: 'Tu teléfono te recuerda cada una' },
   calm: { title: 'Un momento de calma', line: 'Respirá con el agua, sin prisa' },
   emergency: { title: 'Emergencias', line: 'El número correcto de tu país, a un toque' },

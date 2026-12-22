@@ -12,6 +12,8 @@ export default () => <View style={{ flex: 1, backgroundColor: '#000', paddingTop
 const [width, height] = (process.env.SIZE ?? '412x892').split('x').map(Number);
 export const size = { width, height };
 export const api = {};
+// With SENSES=0 it is a phone that cannot write down what is said to it.
+export const senses = process.env.SENSES !== '0';
 const wait = (page, ms) => page.waitForTimeout(ms);
 export const shots = {
   home: (page) => wait(page, 2500),

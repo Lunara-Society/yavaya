@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { failed } from '../alerts/health';
 import { press, tap, useStill } from '../hub/feel';
+import { canHear, useEar } from '../hub/senses';
+import { useVoice } from '../hub/voice';
 import { Icon, type IconName } from '../hub/icons';
 import { Gold, Heading, Note, Quiet, Rise, Room, Slab, styles as kit } from '../hub/kit';
 import { gold, ink, recess, words } from '../hub/material';
@@ -11,7 +13,8 @@ import { TOOLS, type ToolProps } from '../hub/registry';
 import { useWhere } from '../hub/useWhere';
 import { driver, type Screen } from '../roxi/driver';
 import { ASK as W } from '../words/ask';
-import { TOOLS as TOOL_WORDS } from '../words/hubs';
+import { H, TOOLS as TOOL_WORDS } from '../words/hubs';
+import { takeTurn } from './aloud';
 import { answer, type Answer } from './answers';
 import { districtOf, thingIn, understand, type Hit } from './askFacts';
 import { Compass } from './Compass';
@@ -37,6 +40,11 @@ export function Ask({ district, with: start, onBack }: ToolProps) {
   const [town] = useTown();
   const { place, name } = useWhere(town);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const hears = canHear();
+  const { listening, problem, start: listen, enough, forgive } = useEar(setText);
+  // Opened with the microphone on the home, it listens at once.
+  const [aloud] = useState(takeTurn);
+  useEffect(() => { if (aloud) void listen(); }, [aloud, listen]);
   const said = text.trim();
   const hits = useMemo(() => understand(said, district), [district, said]);
   const found = useMemo(() => answer(said, { now: new Date(), place, town: name, code: town?.code }), [name, place, said, town]);
@@ -44,10 +52,10 @@ export function Ask({ district, with: start, onBack }: ToolProps) {
 
   // Until something is written, the needle shows what can be asked, one example after another.
   useEffect(() => {
-    if (said || still) return undefined;
+    if (said || still || listening) return undefined;
     const timer = setInterval(() => setTurn((n) => n + 1), EXAMPLE_MS);
     return () => clearInterval(timer);
-  }, [said, still]);
+  }, [listening, said, still]);
 
   const go = (screen: Screen) => {
     // What was asked stays here, so coming back finds it as it was.
@@ -59,20 +67,28 @@ export function Ask({ district, with: start, onBack }: ToolProps) {
   const more = found?.more?.screen;
   const points = !said ? example.district : hits[0] ? districtOf(hits[0]) : more && 'district' in more ? more.district : null;
   return (
-    <Room title={W.title} line={W.line} onBack={onBack}
-      stage={<Compass size={Math.min(width - 36, LARGEST, height * SHARE)} district={points} sure={!said || (hits[0]?.score ?? CERTAIN) >= CERTAIN ? 1 : 0.5} felt={Boolean(said)} />}
+    <Room title={W.title} line={hears ? W.line : W.lineWritten} onBack={onBack}
+      stage={<Compass size={Math.min(width - 36, LARGEST, height * SHARE)} district={points} sure={listening && !said ? 0 : !said || (hits[0]?.score ?? CERTAIN) >= CERTAIN ? 1 : 0.5} felt={Boolean(said)} />}
       footer={(
         <View style={styles.bar}>
           <View style={[recess, styles.well]}>
-            <TextInput ref={input} value={text} onChangeText={setText} accessibilityLabel={W.title} placeholder={example.said} placeholderTextColor="rgba(226,231,242,0.42)" cursorColor={ink.gold} selectionColor="rgba(221,187,121,0.4)"
-              autoFocus={!start} returnKeyType="go" submitBehavior="submit" onSubmitEditing={() => { if (first) { press(); go(first); } }} maxLength={160} style={styles.input} />
+            <TextInput ref={input} value={text} onChangeText={(next) => { forgive(); setText(next); }} accessibilityLabel={W.title} placeholder={listening ? H.listening : example.said} placeholderTextColor="rgba(226,231,242,0.42)" cursorColor={ink.gold} selectionColor="rgba(221,187,121,0.4)"
+              autoFocus={!start && !aloud} returnKeyType="go" submitBehavior="submit" onSubmitEditing={() => { if (first) { press(); go(first); } }} maxLength={160} style={styles.input} />
             {text ? <Pressable accessibilityRole="button" accessibilityLabel={W.clear} hitSlop={6} onPress={() => { tap(); setText(''); input.current?.focus(); }} style={styles.clear}><Icon name="close" size={18} tint={ink.soft} /></Pressable> : null}
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={W.go} accessibilityState={{ disabled: !first }} disabled={!first} onPress={() => { press(); if (first) go(first); }} style={[gold, styles.go, !first && styles.dim]}>
-            <Icon name="next" size={24} tint={ink.onGold} weight={2.2} />
-          </Pressable>
+          {/* As in WhatsApp: with nothing written, the button listens; with something written, it goes. */}
+          {hears && (listening || !said) ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={listening ? H.enough : H.speak} onPress={() => { press(); if (listening) return enough(); Keyboard.dismiss(); void listen(town?.code); }} style={[gold, styles.go]}>
+              <Icon name={listening ? 'square' : 'mic'} size={listening ? 22 : 25} tint={ink.onGold} weight={2} />
+            </Pressable>
+          ) : (
+            <Pressable accessibilityRole="button" accessibilityLabel={W.go} accessibilityState={{ disabled: !first }} disabled={!first} onPress={() => { press(); if (first) go(first); }} style={[gold, styles.go, !first && styles.dim]}>
+              <Icon name="next" size={24} tint={ink.onGold} weight={2.2} />
+            </Pressable>
+          )}
         </View>
       )}>
+      {problem ? <Note tone="warn">{H.unheard[problem]}</Note> : null}
       {found ? <Rise key={`${found.title}${found.line}`}><Told found={found} go={go} /></Rise> : null}
       {hits.map((hit, order) => <Rise key={`${hit.id}${hit.title ?? ''}`} order={order}><Offer hit={hit} go={go} /></Rise>)}
       {lost ? (
@@ -90,6 +106,7 @@ export function Ask({ district, with: start, onBack }: ToolProps) {
               <Icon name={iconOf(item.district)} size={20} tint={ink.gold} /><Text style={[words.body, kit.grow]}>{item.said}</Text>
             </Pressable>
           ))}
+          <Text style={words.label}>{hears ? W.own : W.ownWritten}</Text>
         </>
       ) : null}
     </Room>
@@ -102,6 +119,8 @@ const iconOf = (district: string): IconName => RING.find((place) => place.distri
 /** An answer, as large as it matters. */
 function Told({ found, go }: { found: Answer; go: (screen: Screen) => void }) {
   const { title, line, detail, more, call } = found;
+  const { speaking, say, hush } = useVoice();
+  const aloud = [title, line, detail].filter(Boolean).join('. ');
   const dial = async () => { if (call && !(await callShort(call))) failed('no dialler', 'ask'); };
   return (
     <Slab>
@@ -109,7 +128,10 @@ function Told({ found, go }: { found: Answer; go: (screen: Screen) => void }) {
       <Text style={words.body}>{line}</Text>
       {detail ? <Text style={call ? words.body : words.soft}>{detail}</Text> : null}
       {call ? <Gold label={W.call(call)} icon="phone" onPress={() => void dial()} /> : null}
-      {more ? <Quiet label={more.label} icon="next" onPress={() => go(more.screen)} /> : null}
+      <View style={kit.pair}>
+        <View style={kit.grow}><Quiet label={W.hear} icon={speaking ? 'square' : 'voice'} onPress={() => (speaking ? hush() : say(aloud))} /></View>
+        {more ? <View style={kit.grow}><Quiet label={more.label} icon="next" onPress={() => go(more.screen)} /></View> : null}
+      </View>
     </Slab>
   );
 }
@@ -129,7 +151,7 @@ function Offer({ hit, go }: { hit: Hit; go: (screen: Screen) => void }) {
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   well: { flex: 1, flexDirection: 'row', alignItems: 'center', borderRadius: 18 },
-  input: { flex: 1, minHeight: 56, paddingHorizontal: 18, fontSize: 18, color: ink.text },
+  input: { flex: 1, minWidth: 0, minHeight: 56, paddingHorizontal: 18, fontSize: 18, color: ink.text },
   clear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   go: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: 0.4 },

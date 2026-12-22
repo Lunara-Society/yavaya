@@ -118,6 +118,27 @@ real phrases, all must land). `engine/compassScene.ts` is the compass, `ask/ring
 Dot: the line on the home is `ask/AskLine.tsx`, placed in `Districts.tsx` (style `ask`); it never covers Roxi, and on phones
 under 720 dp tall it becomes a short button beside her.
 
+**Said out loud, and held in a hand** (`app-next/modules/senses`, our own native part; `src/hub/senses.ts` is its app side):
+- *Voice:* every text box (`Field` in `hub/kit.tsx`), the question and the line on the home have a microphone, for people who
+  do not write well. It is the phone's own voice typing (free, no account, no ElevenLabs): the app asks for the microphone the
+  first time, records and keeps nothing, and gets only the words. It asks for the town's Spanish first (`es-NI`…), then the
+  phone's, then another. Phones without it show no microphone. Numbers and phones are only written. A link from outside can
+  open the question, and cannot make the phone listen (`ask/aloud.ts`). An answer is read aloud only when asked ("Escuchar"):
+  somebody may be hiding. The minute marks of the compass, and the gold line under a box, go as far as the voice does.
+- *Tilt:* while a room is open, the lamp follows the phone: the band of light on each slab, the compass, the cards; models and
+  the body turn a little, the street and the moon have depth, a candle's flame stays upright. It says nothing while the phone
+  rests, stops in the background, and is off for people who asked for less movement. In 3D read `hand` and `voice` from
+  `engine/kit.ts` each frame; elsewhere use `leaning` and `loud`. They are driven natively: animate what they are added to
+  with `useNativeDriver: true`, or the phone (not the previewer) stops with an error.
+
+**"Leeme este papel"** (`src/read/`, native part `app-next/modules/reader`): Google's ML Kit on the phone finds the letters
+(bundled, so it works from the first minute without signal), tells the language and puts it into Spanish (that dictionary is
+some 30 MB and is brought once, after saying so). `readFacts.ts` turns what was found into pieces that are said in one breath,
+finds phones, medicines and appointments, and proposes hours; `Paper.tsx` is the zoom and the marker; `useReadAloud.ts` the
+voice. What it proposes is handed to "Mis medicinas y citas" inside the app (`salud/careStart.ts`), never by an address, and
+nothing is kept until the member saves it there. The photo is deleted on leaving. It reads print, not handwriting, and says so.
+Sample papers with where every word is: `tools/reading/` (used by the tests, the previewer and the virtual phone).
+
 **Checked:** app typecheck and tests (`npm run check`), the server's typecheck, tests and build; every screen and 3D scene
 drawn in a browser (below); the native app compiles here for real phones; the product video's drawing, frame by frame, with
 Android's own graphics (Robolectric). **Not checked on a phone yet:** camera and filming, the video being encoded, alerts,
@@ -125,10 +146,11 @@ photos shared from WhatsApp, printing, 3D speed on a mid-range phone. Say so unt
 
 **A real Android looks at every push:** `.github/workflows/phone-check.yml` opens each screen on a virtual phone (every
 tool has an address: `/app/<district>/<tool>?with=…`, `roxi/driver.ts`), keeps a picture of each, joins Roxi's film with a
-product, and lists what broke in `problems.txt`. Nothing it does is counted as people using the app.
+product, tips the phone, speaks to it, has it read the sample papers, and lists what broke in `problems.txt`. Nothing it does is counted as people using the app.
 
 **Tools to see a screen without a phone:** `app-next/tools/screen-check/` draws the real screens with a made-up server
-(`home`, `ask`, `mercado`, `salud`, `atlas`, `work`, `last`; `STILL=1` for less motion, `SIZE=360x640` for a small phone), `tools/scene-check/` the 3D scenes. How to run them is at the top of
+(`home`, `ask`, `voice`, `read`, `mercado`, `salud`, `atlas`, `work`, `last`; `STILL=1` for less motion, `SIZE=360x640` for a small
+phone, `SENSES=0` for one that does not hear), `tools/scene-check/` the 3D scenes. How to run them is at the top of
 each `check.mjs`.
 
 **The store's lighter app:** with `EAS_BUILD_PROFILE=production` (or `YAVAYA_FILMS=later`) metro leaves the 15 district
@@ -137,7 +159,10 @@ films out (61 MB) and `src/films/library.ts` brings them on Wi-Fi from `yavaya.l
 before it builds. An over-the-air update for the store app must be made with the same variable set, or phones would download
 all the films at once, also on mobile data. Google's limit is 500 MB, but above 200 MB people on mobile data get a warning.
 
-**Traps found:** a picture for the graphics chip must not end in .jpg (Android would pack it as a drawable, with no file to
+**Traps found:** the finished app is shrunk (R8, on by default since SDK 58), and what is only reached by reflection may be
+left out: expo-gl's view was, and every room with 3D turned the app black, only in a finished build. The rule that keeps it is
+`modules/senses/android/consumer-rules.pro`. After adding a package with a native view, look at the phone check before
+sending a file. A picture for the graphics chip must not end in .jpg (Android would pack it as a drawable, with no file to
 open): `.photo` does. expo-image-picker's config plugin takes the microphone away from the whole app (`appConfig.test.ts` guards
 it). A window that changes size makes a new 3D scene, which must be told everything again (`hub/useScene.ts` does). With less motion asked for, a scene is taken to its end unseen and
 drawn once (`settle` in `engine/kit.ts`). Two files

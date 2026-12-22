@@ -10,6 +10,7 @@ import { Note, Room } from './kit';
 import { obsidian } from './material';
 import { ROOMS, TOOLS, type ToolProps } from './registry';
 import { RoxiBar } from './RoxiBar';
+import { useTilt } from './senses';
 
 /**
  * The window every district's room and its tools live in. A tool grows out of the slab that was
@@ -25,6 +26,7 @@ export function HubHost() {
   const shown = screen?.kind === 'hub' || screen?.kind === 'tool' ? screen : null;
   const [district, setDistrict] = useState(shown?.district ?? null);
   const from = useRef<Box | null>(null);
+  useTilt(shown !== null);
   useEffect(() => { if (shown) setDistrict(shown.district); }, [shown]);
   const [kind, name] = [shown?.kind, shown?.kind === 'tool' ? shown.tool : shown?.district];
   useEffect(() => { if (kind) count(kind === 'hub' ? 'hub.open' : 'tool.open'); }, [kind, name]);

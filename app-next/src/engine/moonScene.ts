@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { damp, type Gl, type Scene3D } from './kit.ts';
+import { damp, hand, type Gl, type Scene3D } from './kit.ts';
 import { bringPicture, type Picture } from './picture.ts';
 import { makeQuad } from './quad.ts';
 
@@ -29,13 +29,14 @@ const EDGE = 3;
 const LEAN = 0.9;
 
 const FRAGMENT = /* glsl */ `
-  uniform float time, lit, lean, shown; uniform sampler2D face; uniform vec3 sun;
+  uniform float time, lit, lean, shown; uniform sampler2D face; uniform vec3 sun; uniform vec2 hand;
   const float HORIZON = .235;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1.)), f.x), f.y); }
   float rough(vec2 p) { return noise(p) * .54 + noise(p * 2.1 + 5.) * .28 + noise(p * 4.7 + 11.) * .18; }
   float radius() { return min(.262, aspect * .315); }
-  vec2 middle() { return vec2(0., .620); }
+  /* Tipping the phone, what is near moves more than what is far: the island, then the moon, and the clouds hardly. */
+  vec2 middle() { return vec2(-hand.x * .010, .620 - hand.y * .006); }
 
   /* What comes from the moon at this place of its disc: rgb, and how much of the view it covers. */
   vec4 moon(vec2 p) {
@@ -66,6 +67,7 @@ const FRAGMENT = /* glsl */ `
 
   /* Two volcanoes on one island: a sharp one and an old, wide one. */
   float land(float x) {
+    x += hand.x * .022;
     float a = abs(x + .150), b = abs(x - .185);
     float sharp = .158 * exp(-pow(a / .098, 1.08)); sharp = min(sharp, .139 - .006 * exp(-pow((x + .150) / .010, 2.)));
     float old = .098 * exp(-pow(b / .112, 1.5)); old = min(old, .090 + (noise(vec2(x * 60., 3.)) - .5) * .004);
@@ -141,7 +143,7 @@ export function createMoonScene(gl: Gl, width: number, height: number): MoonScen
   const sun = new THREE.Vector3(0, 0, 1);
   const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
   blank.needsUpdate = true;
-  const quad = makeQuad(gl, width, height, FRAGMENT, { time: { value: 0 }, lit: { value: 0 }, lean: { value: 0 }, shown: { value: 0 }, face: { value: blank as THREE.Texture }, sun: { value: sun } });
+  const quad = makeQuad(gl, width, height, FRAGMENT, { time: { value: 0 }, lit: { value: 0 }, lean: { value: 0 }, shown: { value: 0 }, face: { value: blank as THREE.Texture }, sun: { value: sun }, hand: { value: new THREE.Vector2() } });
   const now: MoonNight = { part: 0, lit: 0, lean: 0 };
   let goal: MoonNight | null = null;
   let drop: (() => void) | null = null;
@@ -162,6 +164,7 @@ export function createMoonScene(gl: Gl, width: number, height: number): MoonScen
     },
     frame(dt) {
       quad.uniforms.time.value += dt;
+      quad.uniforms.hand.value.set(hand.x, hand.y);
       if (goal) {
         now.part = (now.part + short(now.part, goal.part, 1) * (1 - Math.exp(-RATE * dt)) + 1) % 1;
         now.lean += short(now.lean, goal.lean, 360) * (1 - Math.exp(-RATE * dt));

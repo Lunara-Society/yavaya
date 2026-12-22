@@ -6,7 +6,7 @@
   "scripts": {
     "start": "expo start",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/roxi/presence.test.ts src/roxi/greeting.test.ts src/market/playback.test.ts src/market/gesture.test.ts src/market/continuity.test.ts src/shop/paging.test.ts src/roxi/driver.test.ts src/market/pages.test.ts src/roxi/photos.test.ts src/shop/brief.test.ts src/shop/mine.test.ts src/shop/paste.test.ts src/shop/fiado.test.ts src/shop/meeting.test.ts src/market/screenChoice.test.ts src/salud/sheetFacts.test.ts src/salud/careFacts.test.ts src/shop/sellDraft.test.ts src/stall/stallFacts.test.ts src/stall/hourFacts.test.ts src/atlas/bridgeFacts.test.ts src/work/facts.test.ts src/work/documents.test.ts src/work/tripFacts.test.ts src/learn/cardsFacts.test.ts src/quiet/candleFacts.test.ts src/quiet/rescueFacts.test.ts src/animals/posterPaper.test.ts src/links/links.test.ts src/links/appConfig.test.ts src/street/streetFacts.test.ts src/film/filmFacts.test.ts src/films/shelf.test.ts src/work/moonFacts.test.ts src/ask/askFacts.test.ts src/ask/answers.test.ts",
+    "test": "node --test \"src/**/*.test.ts\"",
     "check": "npm run typecheck && npm test"
   },
   "dependencies": {

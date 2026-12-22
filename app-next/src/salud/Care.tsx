@@ -10,6 +10,7 @@ import { useLocal } from '../local/store';
 import { H } from '../words/hubs';
 import { CARE as W } from '../words/salud';
 import { EMPTY_BOOK, clock, dosesFor, hourWords, markDose, minutesOf, timeOf, visitsAhead, type CareBook, type Dose, type Medicine, type Visit } from './careFacts';
+import { takeCareStart } from './careStart';
 import { dayWords, momentWords } from './companyFacts';
 
 /**
@@ -19,11 +20,13 @@ import { dayWords, momentWords } from './companyFacts';
 const EVERY_MS = 30_000;
 const DAY = 1440;
 const HALF_HOUR = 30;
+const QUARTER = 15;
 const HOURS_MS = 3_600_000;
 const DAYS_SHOWN = 60;
 const EVENING = 19;
 
 const inDays = (days: number): Date => { const today = new Date(); return new Date(today.getFullYear(), today.getMonth(), today.getDate() + days, 12); };
+const daysUntil = (date: Date): number => Math.max(0, Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12).getTime() - inDays(0).getTime()) / (24 * HOURS_MS)));
 const idFor = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 /** Sets the phone's reminders for one medicine: one a day at each of its hours. */
@@ -46,7 +49,10 @@ async function remindVisit(visit: Visit): Promise<void> {
 
 export function Care({ onBack, open }: ToolProps) {
   const [book, setBook] = useLocal<CareBook>('cuidado', EMPTY_BOOK);
-  const [page, setPage] = useState<'today' | 'medicine' | 'visit'>('today');
+  // Something read from a paper opens its form already filled in; nothing is kept until it is saved there.
+  const [start, setStart] = useState(takeCareStart);
+  const [page, setPage] = useState<'today' | 'medicine' | 'visit'>(start ? ('medicine' in start ? 'medicine' : 'visit') : 'today');
+  const leave = () => { setStart(null); setPage('today'); };
   const [warning, setWarning] = useState<string | null>(null);
 
   const allowed = async (exact: boolean) => {
@@ -55,18 +61,18 @@ export function Care({ onBack, open }: ToolProps) {
   };
   const addMedicine = async (medicine: Medicine) => {
     setBook((before) => ({ ...before, medicines: [...before.medicines, medicine] }));
-    setPage('today');
+    leave();
     await allowed(true);
     await remindMedicine(medicine);
   };
   const addVisit = async (visit: Visit) => {
     setBook((before) => ({ ...before, visits: [...before.visits, visit] }));
-    setPage('today');
+    leave();
     await allowed(false);
     await remindVisit(visit);
   };
-  if (page === 'medicine') return <NewMedicine onBack={() => setPage('today')} onSave={(medicine) => void addMedicine(medicine)} />;
-  if (page === 'visit') return <NewVisit onBack={() => setPage('today')} onSave={(visit) => void addVisit(visit)} />;
+  if (page === 'medicine') return <NewMedicine start={start && 'medicine' in start ? start.medicine : null} onBack={leave} onSave={(medicine) => void addMedicine(medicine)} />;
+  if (page === 'visit') return <NewVisit start={start && 'visit' in start ? start.visit : null} onBack={leave} onSave={(visit) => void addVisit(visit)} />;
   return (
     <Room title={W.title} line={W.line} onBack={onBack}>
       <Today book={book} setBook={setBook} />
@@ -148,11 +154,11 @@ function Visits({ book, setBook, open }: Changing & { open: ToolProps['open'] })
   );
 }
 
-function NewMedicine({ onBack, onSave }: { onBack: () => void; onSave: (medicine: Medicine) => void }) {
-  const [name, setName] = useState('');
-  const [dose, setDose] = useState('');
+function NewMedicine({ start, onBack, onSave }: { start: Omit<Medicine, 'id'> | null; onBack: () => void; onSave: (medicine: Medicine) => void }) {
+  const [name, setName] = useState(start?.name ?? '');
+  const [dose, setDose] = useState(start?.dose ?? '');
   const [at, setAt] = useState(8 * 60);
-  const [times, setTimes] = useState<string[]>([]);
+  const [times, setTimes] = useState<string[]>(start?.times ?? []);
   const [missing, setMissing] = useState(false);
   const add = () => { done(); setTimes((before) => [...new Set([...before, timeOf(at)])].sort((a, b) => minutesOf(a) - minutesOf(b))); };
   const save = () => {
@@ -161,6 +167,7 @@ function NewMedicine({ onBack, onSave }: { onBack: () => void; onSave: (medicine
   };
   return (
     <Room title={W.addMedicine} line={W.notMedical} onBack={onBack} footer={<Gold label={W.save} onPress={save} />}>
+      {start ? <Note>{W.fromPaper}</Note> : null}
       <Field label={W.name} value={name} onChangeText={setName} placeholder={W.namePlaceholder} maxLength={60} />
       <Field label={W.dose} value={dose} onChangeText={setDose} placeholder={W.dosePlaceholder} maxLength={80} />
       <Dial label={W.times} min={0} max={DAY - HALF_HOUR} step={HALF_HOUR} value={at} onChange={setAt} show={(minutes) => hourWords(timeOf(minutes))} />
@@ -171,11 +178,11 @@ function NewMedicine({ onBack, onSave }: { onBack: () => void; onSave: (medicine
   );
 }
 
-function NewVisit({ onBack, onSave }: { onBack: () => void; onSave: (visit: Visit) => void }) {
+function NewVisit({ start, onBack, onSave }: { start: { at: Date; hasHour: boolean } | null; onBack: () => void; onSave: (visit: Visit) => void }) {
   const [what, setWhat] = useState('');
   const [place, setPlace] = useState('');
-  const [day, setDay] = useState(1);
-  const [at, setAt] = useState(8 * 60);
+  const [day, setDay] = useState(start ? daysUntil(start.at) : 1);
+  const [at, setAt] = useState(start ? Math.floor(minutesOf(clock(start.at)) / QUARTER) * QUARTER : 8 * 60);
   const [missing, setMissing] = useState(false);
   const save = () => {
     if (!what.trim()) { wrong(); return setMissing(true); }
@@ -185,10 +192,11 @@ function NewVisit({ onBack, onSave }: { onBack: () => void; onSave: (visit: Visi
   };
   return (
     <Room title={W.addVisit} onBack={onBack} footer={<Gold label={W.save} onPress={save} />}>
+      {start ? <Note>{start.hasHour ? W.fromPaper : W.fromPaperNoHour}</Note> : null}
       <Field label={W.what} value={what} onChangeText={setWhat} placeholder={W.whatPlaceholder} maxLength={80} error={missing ? W.needVisit : null} />
       <Field label={W.place} value={place} onChangeText={setPlace} placeholder={W.placePlaceholder} maxLength={120} />
-      <Dial label={W.day} min={0} max={DAYS_SHOWN} value={day} onChange={setDay} show={(days) => dayWords(inDays(days))} />
-      <Dial label={W.hour} min={0} max={DAY - HALF_HOUR} step={HALF_HOUR} value={at} onChange={setAt} show={(minutes) => hourWords(timeOf(minutes))} />
+      <Dial label={W.day} min={0} max={Math.max(DAYS_SHOWN, day)} value={day} onChange={setDay} show={(days) => dayWords(inDays(days))} />
+      <Dial label={W.hour} min={0} max={DAY - QUARTER} step={QUARTER} value={at} onChange={setAt} show={(minutes) => hourWords(timeOf(minutes))} />
     </Room>
   );
 }

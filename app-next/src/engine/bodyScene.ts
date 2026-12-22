@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { BODY } from './bodyMesh.ts';
 import { BACK_ZONES } from './zones.ts';
-import { damp, disposeTree, makeRenderer, studio, type Gl, type Scene3D } from './kit.ts';
+import { damp, disposeTree, hand, makeRenderer, studio, type Gl, type Scene3D } from './kit.ts';
 
 /**
  * "¿Dónde te duele?": a person in obsidian glass that turns under the finger. Touching a place
@@ -126,6 +126,9 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
+/** Tipping the phone shows a little of its side. */
+const GLANCE = 0.16;
+
 export function createBodyScene(gl: Gl, width: number, height: number, options: { still?: boolean } = {}): BodyScene {
   const renderer = makeRenderer(gl, width, height);
   const scene = new THREE.Scene();
@@ -204,7 +207,7 @@ export function createBodyScene(gl: Gl, width: number, height: number, options: 
   const matrix = new THREE.Matrix4();
 
   const place = () => {
-    figure.rotation.y = yaw;
+    figure.rotation.y = yaw + hand.x * GLANCE;
     figure.updateMatrixWorld(true);
     matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(figure.matrixWorld);
   };
