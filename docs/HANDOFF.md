@@ -240,7 +240,10 @@ under it: `getError` came back in 3 ms while the drawing took 120. So the last f
 its picture before it is shown (`engine/Stage3D.tsx`), and `engine/pace.ts` (tested on pretend phones) sets how often a scene
 is drawn. The virtual phone stops altogether when an app closes its pretend camera (four times out of four, whatever came after); a real
 phone does not. So the tour visits the camera last, reads the paper on a virtual phone without one, and if it dies anywhere else it is
-started again and `stopped.txt` says what the machine knew. The phone's own voice
+started again and `stopped.txt` says what the machine knew. The street, and the light that sweeps over a paper while it is read, stop it too:
+tried part by part on 22 Dec, it falls inside its own old way of drawing (SwiftShader), always at the same step, never in the app; drawn
+the other way it has (ANGLE, `-gpu swangle_indirect`) both open, so the tour draws those two so. The build for Google Play opens its own
+finished bundle on a virtual phone ("store-check" in the run of `play-store-build.yml`), without the medical tools, before anybody uploads it. The phone's own voice
 typing can break down without a word, not even that it ended: `hub/senses.ts` gives it ten seconds without a sign. A phone that
 cannot keep up gets fewer pixels, then a picture that stands still, until the app is closed (`3d` in the app-health list). Two files
 whose names differ only in capitals break the previewer. A phone needs one new installation file for this wave: it has new

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { screenForPath } from '../roxi/driver.ts';
@@ -22,4 +23,19 @@ test('every yavaya.lat address the app takes has a screen to open', () => {
   const paths = new Set(expo.android.intentFilters.flatMap((filter) => filter.data.map((data) => data.pathPrefix)));
   assert.ok(paths.size > 0);
   paths.forEach((path) => assert.ok(screenForPath(path) ?? screenForPath(`${path}/aZ09`), path));
+});
+
+/** The settings as a build with this profile gets them. */
+const configOf = (profile: string) => JSON.parse(execFileSync(process.execPath, ['-e', "console.log(JSON.stringify(require('./app.config.js')({ config: require('./app.json').expo })))"], {
+  cwd: new URL('../..', import.meta.url), env: { ...process.env, EAS_BUILD_PROFILE: profile },
+}).toString()) as { name: string; version: string; scheme: string; plugins: unknown[]; android: { package: string } };
+
+test('only the build for Google Play is the store app, and it asks for nothing that goes on by itself', () => {
+  assert.deepEqual(configOf('preview'), expo);
+  const store = configOf('production');
+  assert.deepEqual([store.name, store.version, store.scheme, store.android.package], ['Yavaya', '1.0.0', 'yavaya', 'yavaya.lat']);
+  // Sound with the app closed, and sharing the screen: for each Google asks for a form and a film.
+  assert.ok(!store.plugins.includes('expo-audio'));
+  assert.ok(JSON.stringify(store.plugins).includes('"enableBackgroundPlayback":false'));
+  assert.ok(store.plugins.includes('./tools/store/withStoreManifest.js'));
 });

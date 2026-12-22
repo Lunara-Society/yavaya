@@ -1,5 +1,6 @@
 // Every screen of the app, by its address (src/roxi/driver.ts): the rooms, all their tools, and some that start with something.
 // Not the two that open the camera, nor the street, which has stopped the virtual phone: run.sh leaves them for the end.
+import { isHere } from '../../src/hub/medical.ts';
 import { ROOMS } from '../../src/hub/rooms.ts';
 
 const rooms = Object.keys(ROOMS).map((district) => `/app/${district}`);
@@ -12,4 +13,6 @@ const letters = ['nombre', 'casa', 'letreros'].map((start) => `/app/aprender/let
 const sunrise = ['gente', 'los-mios', 'codigo'].map((page) => `/app/salud/sunrise?with=${page}`);
 const vitals = ['presion:128/82', 'presion:190/112', 'fiebre:38.5'].map((start) => `/app/salud/vitals?with=${encodeURIComponent(start)}`);
 const started = [...aid, ...letters, ...sunrise, ...vitals, '/app/movilidad/moto?with=chain', '/app/hogar/works?with=4x5', '/app/salud/sheet?with=23', '/app/santuario/candle?with=mi%20abuela', '/app/mercado/ask', '/app/salud/safety'];
-console.log([...rooms, ...tools, ...started, ...said, ...doubts].join('\n'));
+// EXPO_PUBLIC_MEDICAL=none visits the app made for Google Play. Finds "aid" in "/app/salud/aid?with=parto". Tester: https://regex101.com/?flavor=javascript&regex=%5E%5C%2Fapp%5C%2F%5B%5E%2F%5D%2B%5C%2F%28%5B%5E%3F%5D%2B%29
+const toolOf = (address) => /^\/app\/[^/]+\/([^?]+)/.exec(address)?.[1] ?? '';
+console.log([...rooms, ...tools, ...started, ...said, ...doubts].filter((address) => isHere(toolOf(address))).join('\n'));

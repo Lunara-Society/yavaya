@@ -13,16 +13,21 @@
 // - versionCode 2: Play Console already holds version codes 1 and 2 for yavaya.lat. EAS keeps
 //   the build number remotely (eas.json) and starts from this value only on its first store
 //   build, which therefore becomes 3. Later builds count up from the remote number.
+// - version 1.0.0: what people read in the store. The everyday app keeps its own.
+// - no sound with the app closed and no sharing of the screen: the app does neither, and Google asks for a form and a film for both.
 const STORE_PROFILE = 'production';
 const LAST_PLAY_VERSION_CODE = 2;
+const FIRST_PUBLIC_VERSION = '1.0.0';
 
 module.exports = ({ config }) => {
   if (process.env.EAS_BUILD_PROFILE !== STORE_PROFILE) return config;
   return {
     ...config,
     name: 'Yavaya',
+    version: FIRST_PUBLIC_VERSION,
     scheme: 'yavaya',
     android: { ...config.android, package: 'yavaya.lat', versionCode: LAST_PLAY_VERSION_CODE },
+    plugins: [...config.plugins.map((plugin) => (plugin === 'expo-audio' ? ['expo-audio', { enableBackgroundPlayback: false }] : plugin)), './tools/store/withStoreManifest.js'],
     runtimeVersion: { policy: 'fingerprint' },
     updates: {
       ...config.updates,

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Opens every screen of the app on the Android that is plugged in or running, takes a picture of each, and says what broke.
 #   run.sh <app.apk> <folder for the pictures> [module=its-test.apk …]
+# SCREENS=only opens the screens and nothing more: for the file made for Google Play, which counts itself when it is left.
 # A virtual phone sometimes stops altogether. PHONE is the command that starts it again, so the visit can go on.
 set -u
 APP=$1; OUT=$2; shift 2; PKG=${PKG:-yavaya.lat.next}
@@ -45,6 +46,11 @@ restart() {
   sleep 20
   prepare; begin
 }
+
+# Two of our pages stop the whole virtual phone: the street, and the light that sweeps over a paper. It falls inside its own way of
+# drawing (SwiftShader), at the same step of code it makes itself; without that light, or drawn the other way it has (ANGLE), it does
+# not. Found part by part on 22 Dec 2026. A real phone draws with neither, so nothing of ours is changed for it.
+other_way() { PHONE=${PHONE/swiftshader_indirect/swangle_indirect}; }
 
 STOPPED=0
 # Says what the machine knows about why the virtual phone stopped, and starts it again.
@@ -131,8 +137,16 @@ watch_alone() {
   [ -s "$OUT/$name-50.png" ] || problem "not seen by itself either: $address"
   alive "$address"
 }
+# What broke, in few words, for whoever reads only one file.
+finish() {
+  ask shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|TOTAL RSS|Graphics:" | tee "$OUT/memory.txt"
+  grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in yavaya|\[falla\]|ReactNativeJS.*([Ee]rror|TypeError)|Fatal signal|handleHostException|E/unknown:FabricUIManager.*(Exception|Error)" "$OUT/logcat.txt" | cut -c1-400 | sort | uniq -c | sort -rn | head -60 | tee -a "$OUT/problems.txt"
+  rm -f "$OUT/problems.first" "$OUT/missed.txt"
+  part "--- problems"; cat "$OUT/problems.txt"
+}
+[ "${SCREENS:-}" = only ] && { finish; exit 0; }
+
 command -v gdb > /dev/null || sudo -n apt-get install -y -qq gdb > /dev/null 2>&1
-watch_alone "s-street" "/app/mercado/street"
 
 part "--- tipped in the hand, and spoken to"
 visit "/app/mercado/ask?with=me%20duele%20la%20rodilla"
@@ -159,9 +173,10 @@ visit "/app/mercado/film"; picture "80-camera"; STUCK=0
 visit "/app/campo"; picture "81-camera-closed"; STUCK=0
 there || problem "its pretend camera stopped the virtual phone when it was closed (expected)"
 
-part "--- reads a paper from the gallery, on a phone without a camera"
+part "--- the street, and a paper from the gallery: drawn the other way, on a phone without a camera"
+[ -n "${PHONE:-}" ] && { other_way; restart -camera-back none -camera-front none; }
+watch_alone "s-street" "/app/mercado/street"
 paper() {
-  [ -n "${PHONE:-}" ] && restart -camera-back none -camera-front none
   visit "/app/salud/read"
   touch_on "Elegir una foto" || return
   sleep 6; picture "94-gallery"
@@ -171,12 +186,8 @@ paper() {
   sleep 8; picture "97-reading-later"
 }
 paper
-[ -s "$OUT/97-reading-later.png" ] || { STUCK=0; part "--- the paper, once more"; SCREEN=$SMALLER; paper; }
+[ -s "$OUT/97-reading-later.png" ] || { STUCK=0; part "--- the paper, once more"; SCREEN=$SMALLER; [ -n "${PHONE:-}" ] && restart -camera-back none -camera-front none; paper; }
 [ -s "$OUT/97-reading-later.png" ] || problem "the paper was not read, twice"
 STUCK=0; alive "a paper"
 
-ask shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|TOTAL RSS|Graphics:" | tee "$OUT/memory.txt"
-grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in yavaya|\[falla\]|ReactNativeJS.*([Ee]rror|TypeError)|Fatal signal|handleHostException|E/unknown:FabricUIManager.*(Exception|Error)" "$OUT/logcat.txt" | cut -c1-400 | sort | uniq -c | sort -rn | head -60 | tee -a "$OUT/problems.txt"
-
-rm -f "$OUT/problems.first" "$OUT/missed.txt"
-part "--- problems"; cat "$OUT/problems.txt"
+finish

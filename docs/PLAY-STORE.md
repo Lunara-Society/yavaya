@@ -68,6 +68,35 @@ and the server. This page is the shared checklist. Mark items done here when the
      (<https://support.google.com/googleplay/android-developer/answer/16260648>): it needs a registered organization, its D-U-N-S number
      (free, up to 30 days) and its website proved, then 72 hours before sending an app.
 
+## The road to the store, in order
+
+Only the owner (or ChatGPT with him, in Play Console) can press these. Sources: Google's pages
+<https://support.google.com/googleplay/android-developer/answer/9842756>,
+<https://support.google.com/googleplay/android-developer/answer/9845334> and
+<https://support.google.com/googleplay/android-developer/answer/14151465>.
+
+1. **Upload key reset:** Play Console, "Manage Play app signing", "Upload key certificate", *Request upload key reset*, and choose
+   `upload_certificate.pem` (it comes with the build). Until Google accepts it, no file made with our key can be uploaded.
+2. **Internal test (optional, minutes, no review):** the owner alone, to see that the app from the store opens on his phone. Never put the
+   12 testers here: who is in the internal test does not get the closed one until they leave it.
+3. **Forms** under "App content": privacy policy, ads (no), sign-in details, target audience, content rating, Data safety, Health apps.
+4. **Closed test:** "Test and release", "Testing", "Closed testing", "Manage track", "Testers": a list with the Gmail address of at least 12
+   people (15 is wiser: one who leaves starts again), upload the file, send for review. The link for testers can take some hours.
+5. **14 days in a row** with at least 12 people in. Ask them to use it and to say what they do not like: Google asks later how they
+   used it, what they said and what was changed because of it.
+6. **Production request:** the questions above, then a review of about seven days.
+
+**Message to find testers** (personal, by WhatsApp; the owner sends it, never a bot):
+
+> ¡Hola! Estoy por lanzar Yavaya, la app para comprar, vender y ayudarnos entre centroamericanos. Google me pide que 12 personas la prueben
+> 14 días antes de abrirla a todos. ¿Me ayudás? Solo necesitás un teléfono Android. Mandame el Gmail que usás en Google Play y te
+> paso el enlace. Es gratis y la podés borrar cuando terminen los 14 días.
+
+**Message with the link** (when the test is open):
+
+> ¡Gracias por ayudarme! 1) Abrí este enlace en tu teléfono: [enlace]. 2) Aceptá ser tester. 3) Instalá Yavaya desde Google Play. Lo más
+> importante: quedate en la prueba los 14 días, no te salgas antes. Usala un ratito cuando puedas y contame qué te gustó, qué no y qué te falló.
+
 ## For ChatGPT: the listing and forms
 
 - **Privacy policy URL:** https://yavaya.lat/privacy. Check it covers the app: microphone for Roxi, photos,
@@ -87,6 +116,12 @@ and the server. This page is the shared checklist. Mark items done here when the
   (<https://support.google.com/googleplay/android-developer/answer/16679511>). Google says how:
   <https://support.google.com/googleplay/android-developer/answer/14738291> and the categories:
   <https://support.google.com/googleplay/android-developer/answer/13996367>.
+- **Foreground services: nothing to declare (since 22 Dec).** The store app asks for no service that goes on by itself: no sound with the app
+  closed, no sharing of the screen (`app-next/app.config.js`, `app-next/tools/store/withStoreManifest.js`). Google asks for a form and a film
+  for each (<https://support.google.com/googleplay/android-developer/answer/13392821>), and the build stops if one comes back. All native
+  parts are ready for phones with 16 KB pages (checked on the 22 Dec build), and the app is made for Android 16 (API 36).
+- **After the first upload:** Play Console shows the "App signing key certificate" (SHA-256). Send it to Claude: it is public, and with it
+  the links to yavaya.lat open in the store app (`platform/src/config/android-app.ts`).
 - **Data safety, Google's text reader (ML Kit, since 22 Dec):** the app never sends the photo of a paper or its words anywhere.
   But Google's own library sends Google technical data, and the form must say so: device information, app version, an
   installation identifier (not tied to a person), performance, errors and the languages found; encrypted, not shared with
