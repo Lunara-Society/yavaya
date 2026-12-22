@@ -34,6 +34,9 @@ test('every district opens its own room, and a board post opens in the app', () 
 
 test('an alert, a seller’s page and a scanned deal open their tool', () => {
   assert.deepEqual(screenForPath('/salud/compania'), { kind: 'tool', district: 'salud', tool: 'company' });
+  assert.deepEqual(screenForPath('/salud/buenos-dias'), { kind: 'tool', district: 'salud', tool: 'sunrise' });
+  assert.deepEqual(screenForPath('/salud/buenos-dias/K7MT4QXB'), { kind: 'tool', district: 'salud', tool: 'sunrise', with: 'K7MT4QXB' });
+  assert.equal(screenForPath('/salud/buenos-dias/K7MT4QXB/otro'), null);
   assert.deepEqual(screenForPath('/members/9367-4947'), { kind: 'tool', district: 'mercado', tool: 'stall', with: '9367-4947' });
   assert.deepEqual(screenForPath('/trato/aZ09_-x'), { kind: 'tool', district: 'mercado', tool: 'deal', with: 'aZ09_-x' });
   // The family's private link is for a browser: the app has nothing more to say there.

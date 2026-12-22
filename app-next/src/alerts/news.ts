@@ -3,6 +3,7 @@ import * as TaskManager from 'expo-task-manager';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { restoreSession } from '../../../mobile/src/business/auth';
 import { readLocal, writeLocal } from '../local/store';
+import { deliverSun, waitingSun } from '../sunrise/deliver';
 import { failed } from './health';
 import { mayAlert, showNow } from './local';
 
@@ -44,16 +45,25 @@ async function look(show: boolean): Promise<void> {
 
 TaskManager.defineTask(TASK, async () => {
   try {
-    const kept = readLocal(STATE, START);
-    if (!kept.on || quietHour(new Date().getHours())) return BackgroundTask.BackgroundTaskResult.Success;
+    const looks = readLocal(STATE, START).on && !quietHour(new Date().getHours());
+    // A sun raised without signal is delivered at any hour, whether or not the alerts are on: somebody is waiting for it.
+    if (!looks && !waitingSun()) return BackgroundTask.BackgroundTaskResult.Success;
     // The app was closed: the session is read from the phone's keystore before asking.
-    if (await restoreSession()) await look(true);
+    if (await restoreSession()) {
+      await deliverSun();
+      if (looks) await look(true);
+    }
     return BackgroundTask.BackgroundTaskResult.Success;
   } catch (error) {
     failed(error, 'background');
     return BackgroundTask.BackgroundTaskResult.Failed;
   }
 });
+
+/** Something could not be sent: the phone tries again by itself, with the app closed. */
+export function tryInTheBackground(): void {
+  BackgroundTask.registerTaskAsync(TASK, { minimumInterval: EVERY_MINUTES }).catch((error: unknown) => failed(error, 'background'));
+}
 
 export const newsAreOn = (): boolean => readLocal(STATE, START).on;
 

@@ -44,6 +44,7 @@ const BOARDS = ['salud', 'hogar', 'movilidad', 'aprender', 'negocios', 'campo', 
 /** Pages that are one tool: where each opens. The rest of the path, when there is one, goes with it. */
 const TOOLS: Record<string, { district: string; tool: string }> = {
   '/salud/compania': { district: 'salud', tool: 'company' },
+  '/salud/buenos-dias': { district: 'salud', tool: 'sunrise' },
   // Not a page of the website: where the phone's own medicine reminders lead (src/salud/Care.tsx).
   '/salud/medicinas': { district: 'salud', tool: 'care' },
   // The same, for the rescue call: its alert opens the screen that is ringing (src/quiet/Rescue.tsx).
@@ -65,6 +66,10 @@ const POST = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 function roomForPath(pathname: string): Screen | null {
   const tool = TOOLS[pathname];
   if (tool) return { kind: 'tool', ...tool };
+  // An invitation: the page of the tool, and its code after it.
+  const cut = pathname.lastIndexOf('/');
+  const invited = TOOLS[pathname.slice(0, cut)];
+  if (invited?.tool === 'sunrise' && WORD.test(pathname.slice(cut + 1))) return { kind: 'tool', ...invited, with: pathname.slice(cut + 1) };
   const [first = '', second = '', ...rest] = pathname.split('/').filter(Boolean);
   if (rest.length > 0) return null;
   if (first === 'trato' && WORD.test(second)) return { kind: 'tool', district: 'mercado', tool: 'deal', with: second };

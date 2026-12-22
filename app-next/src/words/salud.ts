@@ -1,3 +1,4 @@
+import { atHour } from './hours.ts';
 import type { Lookup } from './lookup.ts';
 
 /** Words of the health room (src/salud). Nothing here diagnoses, and it says so where somebody could think it does. */
@@ -252,7 +253,7 @@ export const CARE = {
   lateHint: 'Si ya casi toca la otra, preguntá en la farmacia. Nunca dos juntas para reponer.',
   next: 'Lo que sigue',
   took: 'Ya la tomé',
-  tookAt: (hour: string) => `Tomada a las ${hour}`,
+  tookAt: (hour: string) => `Tomada ${atHour(hour)}`,
   addMedicine: 'Agregar una medicina',
   addVisit: 'Agregar una cita',
   name: '¿Qué medicina es?',

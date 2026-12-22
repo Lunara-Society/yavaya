@@ -20,6 +20,7 @@ const SAID: Record<string, readonly string[]> = {
   godparent: ['mi vecina no sabe usar el teléfono y quiere vender', 'ayudar a un vecino a vender'],
   alerts: ['quitar los avisos', 'notificaciones'],
   company: ['no quiero ir sola al hospital', 'nadie me acompaña a la cita', 'busco una enfermera para cuidar a mi mamá', 'me siento muy sola', 'voy sola al ospital', 'mi mamá necesita compañía', 'me operan el lunes', 'estoy solo y no tengo a nadie', 'alguien que me acompane'],
+  sunrise: ['vivo sola', 'mi mamá vive sola y me preocupa', 'mi abuelo vive solo', 'quiero saber si mi mamá amaneció bien', 'que sepan que estoy bien', 'estar pendiente de mi papá', 'si me pasa algo nadie se entera', 'bibo solo'],
   sheet: ['me duele la rodilla', 'tengo dolor de cabeza', 'tengo fiebre y tos', 'que le digo al doctor', 'me duele mucho la espalda baja', 'tengo calentura', 'ando mareada', 'me siento mal', 'me duelen los pies'],
   read: ['leeme este papel', 'no sé leer', 'qué dice esta carta', 'no veo bien la letra', 'me llegó una carta en inglés', 'mi abuela no puede leer', 'leer la receta del doctor', 'traducir un papel', 'la letra es muy pequeña', 'no miro bien'],
   speak: ['no puedo hablar', 'mi mamá es sorda', 'perdí la voz'],

@@ -116,12 +116,17 @@ sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is 
   counted (30 and 2 breaths too), 20 minutes of water counted while the next step is read, how long a fit lasts, and the hours a
   doctor will ask for, sent by WhatsApp. Say "se quemó con aceite" and its page opens. No signal, no account. Built 22 Dec 2026.
   *Next:* a doctor or the Red Cross of one country to review it; a card to print for the wall; a short course with practice.
+  Sources: docs/salud/FIRST-AID.md.
 - **"Aprendé a leer"** (Aprender). For grown people who cannot read or write. They say their name, and pour it in gold with a finger into
   black stone, letter by letter, until they write it alone; then 28 short lessons with words of every day, read out loud to the phone,
   and the signs of the street. Nothing has to be read to use it. No signal, no account. Built 22 Dec 2026. *Next:* a teacher of adults
   to review it (CONALFA in Guatemala first: the order of the letters is theirs); numbers and money the same way; reading a real bill
-  with the camera as the last lesson.
-  Sources: docs/salud/FIRST-AID.md.
+  with the camera as the last lesson. Sources: docs/aprender/READING.md.
+- **"Buenos días"** (Salud, Diáspora). For people who live alone, and for whoever worries about them from far away. Each morning they raise
+  the sun in their window with a finger, to the notes of a marimba, and the people they chose see that they woke up well: a street with a
+  house for each one, whose window lights up. If a sun does not come up, the family is told and led through what to do. A hug flies to
+  the other window as a guardabarranco. The phone says good morning, the date, and what there is to take and where there is to go. Built
+  22 Dec 2026. *Next:* instant alerts (needs Firebase), "avisá que llegaste" for the way home, a photo that arrives with the hug.
 
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run

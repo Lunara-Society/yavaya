@@ -186,6 +186,15 @@ every button is a sign. The lessons are data (`lessons.ts`); a test makes sure t
 is one line in `pictures.ts`: it is drawn on the screen and cut in the stone. Sources and what a teacher should look at:
 `docs/aprender/READING.md`. **No literacy teacher has reviewed it yet.**
 
+**"Buenos días"** (`src/sunrise/`, tool `sunrise`, in Salud and Diáspora; addresses `/app/salud/sunrise`, `?with=gente`, `los-mios`, `codigo`
+or an invitation's code; `yavaya.lat/salud/buenos-dias/<code>` opens it too): for people who live alone. Each morning they raise the sun
+in their own window with a finger (or a button), and the people they chose see that they are up. Without sun by their hour, those people are
+told, and their page says what to do, in order. A hug is a guardabarranco that flies from one window to the other (`engine/bird.ts`,
+`windowScene.ts`, `housesScene.ts`). It works without an account too, with WhatsApp and the phone's own reminders; a sun without signal
+waits in the phone (`deliver.ts`) and goes with the next round. The server's side, its rules and what it must never become:
+`platform/docs/SUNRISE.md`. **It needs the server of this branch: until `main` has it, only the part without an account works.** The
+family without the app has the web page and the emails. Marimba: `tools/sound/marimba.py`.
+
 **The phone's own back button** does what the arrow of the page on top does (`hub/back.ts`): `Room` says so by itself, and a tool that fills the
 screen without one calls `useBack`. Inside a window Android only tells the window, so `BackHandler` does nothing in a tool.
 
@@ -199,7 +208,7 @@ tool has an address: `/app/<district>/<tool>?with=…`, `roxi/driver.ts`), keeps
 product, tips the phone, speaks to it, has it read the sample papers, and lists what broke in `problems.txt`. Nothing it does is counted as people using the app.
 
 **Tools to see a screen without a phone:** `app-next/tools/screen-check/` draws the real screens with a made-up server
-(`home`, `ask`, `voice`, `read`, `trick`, `mercado`, `salud`, `atlas`, `work`, `last`, `english`, `interview`, `power`, `pet`, `moto`; `STILL=1` for less motion, `SIZE=360x640` for a small
+(`home`, `ask`, `voice`, `read`, `trick`, `mercado`, `salud`, `atlas`, `work`, `last`, `english`, `interview`, `power`, `pet`, `moto`, `aid`, `letters`, `sunrise`; `STILL=1` for less motion, `SIZE=360x640` for a small
 phone, `SENSES=0` for one that does not hear), `tools/scene-check/` the 3D scenes. How to run them is at the top of
 each `check.mjs`.
 

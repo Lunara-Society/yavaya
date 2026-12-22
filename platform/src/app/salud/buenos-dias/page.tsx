@@ -43,13 +43,15 @@ export default async function SunrisePage({ searchParams }: { searchParams: Prom
   const { c, t, locale, language, theme, member, userId } = site;
   const [mine, theirs, zone] = await Promise.all([userId ? mySunrise(db(), userId) : null, userId ? theirSunrises(db(), userId) : ([] as TheirSunrise[]), viewerTimeZone(userId ?? undefined)]);
   const time = (iso: string, where = zone) => zonedFormat(intlLocale(locale), where, { timeStyle: 'short' }).format(new Date(iso));
+  // In Spanish one o'clock is one and the others are many: "a la 1:15", "a las 2:15".
+  const said = (iso: string) => (locale === 'es' ? `${time(iso).startsWith('1:') ? 'la' : 'las'} ${time(iso)}` : time(iso));
   const date = (iso: string) => zonedFormat(intlLocale(locale), zone, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso));
   const error = query.error && KEY.test(query.error) ? (query.error as MessageKey) : null;
   const invite = query.invite && CODE.test(query.invite) ? query.invite : null;
   const link = `${siteUrl()}${PAGE}/${invite}`;
 
   const stateLine = (sun: MySunrise | TheirSunrise, name: string) => {
-    if (sun.state === 'up') return t('sunrise.state.up', { time: time(sun.lastAt) });
+    if (sun.state === 'up') return t('sunrise.state.up', { time: said(sun.lastAt) });
     if (sun.state === 'waiting') return t('sunrise.state.waiting', { time: hourOf(sun.byMinute) });
     if (sun.state === 'resting') return t('sunrise.state.resting', { date: date(`${sun.restUntil}T12:00:00Z`) });
     if (sun.state === 'spoke') return t('sunrise.state.spoke', { who: sun.spoke?.name ?? '', name });
@@ -120,7 +122,7 @@ export default async function SunrisePage({ searchParams }: { searchParams: Prom
                 <SunWindow state={mine?.state ?? 'waiting'} id="mine" />
                 <div>
                   {!mine ? <p>{t('sunrise.mine.none')}</p> : null}
-                  {mine?.state === 'up' ? <p className="bd-state">{t('sunrise.mine.up', { time: time(mine.lastAt) })}</p> : null}
+                  {mine?.state === 'up' ? <p className="bd-state">{t('sunrise.mine.up', { time: said(mine.lastAt) })}</p> : null}
                   {mine?.restUntil && mine.state === 'resting' ? <p>{t('sunrise.mine.resting', { date: date(`${mine.restUntil}T12:00:00Z`) })}</p> : null}
                   <div className="bd-buttons">
                     {mine?.state === 'up' ? null : (

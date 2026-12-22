@@ -1,3 +1,5 @@
+import { atHour } from './hours.ts';
+
 /** Words of the last four tools: the study cards, the lost-pet poster, the candle and the rescue call. */
 export const CARDS = {
   title: 'Tarjetas para aprender',
@@ -94,7 +96,7 @@ export const RESCUE = {
   when: '¿En cuánto tiempo?',
   whens: { 0: 'Ahora', 1: 'En 1 min', 3: 'En 3 min', 5: 'En 5 min', 10: 'En 10 min' },
   start: 'Que me llame',
-  waiting: (who: string, clock: string) => `${who} te llama a las ${clock}`,
+  waiting: (who: string, clock: string) => `${who} te llama ${atHour(clock)}`,
   waitingLine: 'Podés bloquear el teléfono y guardarlo. Suena solo.',
   cancel: 'Ya no hace falta',
   noAlerts: 'Para que suene con el teléfono bloqueado, permití los avisos. Si no, dejá la app abierta.',

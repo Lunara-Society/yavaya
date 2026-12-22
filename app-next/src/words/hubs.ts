@@ -81,6 +81,7 @@ export const TOOLS: Record<string, { title: string; line: string }> = {
   hour: { title: 'La Hora Yavaya', line: 'Una hora a la semana, todos a la vez' },
   alerts: { title: 'Avisos', line: 'Lo nuevo para vos, y cuándo querés saberlo' },
   company: { title: 'No vas solo', line: 'Alguien que te acompañe al hospital o a una cita' },
+  sunrise: { title: 'Buenos días', line: 'Levantá tu sol cada mañana, y los tuyos saben que estás bien' },
   sheet: { title: 'Hoja para el doctor', line: 'Mostrá dónde te duele y llevalo escrito' },
   speak: { title: 'Hablá por mí', line: 'Tocá una frase y el teléfono la dice en voz alta' },
   trick: { title: '¿Será verdad?', line: 'Pegá un mensaje raro y mirá si es un engaño' },

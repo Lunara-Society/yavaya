@@ -68,6 +68,10 @@ and the server. This page is the shared checklist. Mark items done here when the
   installation identifier (not tied to a person), performance, errors and the languages found; encrypted, not shared with
   others, for diagnostics and analytics. Google's list: https://developers.google.com/ml-kit/android-data-disclosure. Voice
   typing is the phone's service: the app gets only the text. Our privacy page says both (yavaya.lat/privacy#app).
+- **Data safety, "Buenos días" (since 22 Dec):** only for who uses it with an account, and only for the people they chose. The server keeps
+  the hour of their last morning (one, never a history), the hour by which they are expected, and who may see it; it is encrypted on
+  the way and deleted with the account. In the form: *App activity, other actions*, collected and optional, for the app to work, not
+  shared with other companies. It is not a health record and not an emergency service, and the app and the site both say so.
 - **Data safety form, content rating, target audience (not for children), store texts in Spanish, icon 512 px,
   feature graphic 1024 × 500, phone screenshots.** Use the real app, with no invented numbers or reviews.
 - **Roxi stays exactly as she is** (identity lock): screenshots and graphics use her real look, never a redraw.

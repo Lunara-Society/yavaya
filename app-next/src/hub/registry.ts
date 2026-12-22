@@ -28,6 +28,7 @@ export const TOOLS: Record<string, Tool> = {
   mine: { icon: 'pen', go: () => driver.show({ kind: 'mine' }) },
   fiado: { icon: 'book', go: () => driver.show({ kind: 'fiado' }) },
   company: { icon: 'company', screen: () => require('../salud/Company').Company },
+  sunrise: { icon: 'sun', screen: () => require('../sunrise/Sunrise').Sunrise },
   sheet: { icon: 'body', screen: () => require('../salud/Sheet').Sheet },
   speak: { icon: 'voice', screen: () => require('../salud/Speak').Speak },
   read: { icon: 'read', screen: () => require('../read/Read').Read },

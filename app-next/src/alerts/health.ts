@@ -10,7 +10,8 @@ import { apiRequest } from '../../../mobile/src/business/api';
  */
 export type Count =
   | 'open' | 'hub.open' | 'tool.open' | 'sell.start' | 'sell.done' | 'company.ask' | 'company.asked' | 'company.join' | 'company.joined'
-  | 'body.done' | 'alerts.on' | 'share.in' | 'sign_in' | 'report.sent' | 'deal.done' | 'present.made' | 'film.start' | 'film.sent';
+  | 'body.done' | 'alerts.on' | 'share.in' | 'sign_in' | 'report.sent' | 'deal.done' | 'present.made' | 'film.start' | 'film.sent'
+  | 'sunrise.up' | 'sunrise.shared';
 
 /** Our own phone check (.github/workflows/phone-check.yml) opens every screen: that is nobody using the app, and it reads what fails on the spot. */
 const CHECKING = process.env.EXPO_PUBLIC_CHECK === '1';
