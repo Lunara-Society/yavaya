@@ -53,7 +53,8 @@ and the server. This page is the shared checklist. Mark items done here when the
 4. **Closed test first.** The developer account is personal and new, so Google requires a closed test with at
    least 12 testers opted in for 14 days in a row before production can be requested (docs/synapse/KNOWN_ISSUES.md #1).
 
-5. **Health tools need an organization account (found 22 Dec, open: the owner decides).** Google only takes health apps "such as
+5. **Health tools need an organization account. DECIDED (owner, 22 Dec): there is no company yet, so the first road below: the personal
+   account, with version 5, without the medical tools.** Google only takes health apps "such as
    medical apps" from an *organization* developer account, and ours is personal
    (<https://support.google.com/googleplay/android-developer/answer/10788890>, 1.2;
    <https://support.google.com/googleplay/android-developer/answer/13634885>). What counts are the features under "Medical" in the
@@ -144,5 +145,9 @@ Only the owner (or ChatGPT with him, in Play Console) can press these. Sources: 
   'Mis anuncios', 'Fiado' and 'No vas solo' need it; most of the rest opens without an account." The password goes only in
   that form, never in this repository or in a chat.
 - **Data safety form, content rating, target audience (not for children), store texts in Spanish, icon 512 px,
-  feature graphic 1024 × 500, phone screenshots.** Use the real app, with no invented numbers or reviews.
+  feature graphic 1024 × 500, 2 to 8 phone screenshots of 9:16 (<https://support.google.com/googleplay/android-developer/answer/9866151>).** Use
+  the real app, with no invented numbers or reviews.
+- **What the listing must not show or say (22 Dec):** "Primeros auxilios", "Presión y azúcar", "Mis medicinas y citas" and "Hoja para el doctor".
+  They are not in the store version, so no picture and no word of them. Salud in the store is company, "Buenos días", "Leeme este papel",
+  "Hablá por mí", "Un momento de calma" and the emergency numbers.
 - **Roxi stays exactly as she is** (identity lock): screenshots and graphics use her real look, never a redraw.
