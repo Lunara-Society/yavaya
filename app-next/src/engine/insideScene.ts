@@ -3,7 +3,7 @@ import type { Point } from './forge.ts';
 import { damp, hand, type Gl, type Scene3D } from './kit.ts';
 import type { Turnable } from './orbit.ts';
 import { STUDIO } from './studioLight.ts';
-import { makeTable } from './table.ts';
+import { makeTable, type Operator } from './table.ts';
 
 /**
  * A machine of the house on black glass, that can be cut open and taken apart. It works: its water runs, its valve closes. A
@@ -61,6 +61,8 @@ export type InsideScene = Scene3D & Turnable & {
   run: (seconds: number) => void;
   pick: (x: number, y: number) => string | null;
   spots: () => Spot[];
+  /** Whoever films it takes the camera, and stands still what the finger would turn; null gives it back. */
+  film: (operator: Operator | null) => void;
 };
 
 const PACE = 4.2;
@@ -213,6 +215,7 @@ export function createInsideScene(machine: Machine) {
     const placeOf = (part: string, at: Point) => { place.set(...at); const own = moved.get(part); return own ? place.applyMatrix4(own) : place; };
     let picked: string | null = null;
     let running = 0;
+    let filmed = false;
 
     const aim = (seat: Seat) => view.orbit.aim(seat.turn, seat.tilt);
     const onView = (part: string, at: Point) => { const spot = placeOf(part, at); return view.project(spot.x + model.position.x, spot.y, spot.z + model.position.z); };
@@ -236,6 +239,7 @@ export function createInsideScene(machine: Machine) {
         const near = parts.flatMap((part) => [seats[part]!.at, ...(seats[part]!.more ?? [])].map((at) => { const spot = onView(part, at); return { part, far: Math.hypot((spot.x - x) * (width / height), spot.y - y) }; })).sort((a, b) => a.far - b.far)[0];
         return near && near.far < TOUCH ? near.part : null;
       },
+      film(operator) { filmed = operator !== null; if (filmed) model.position.set(0, 0, 0); view.film(operator); },
       spots: () => parts.map((part) => ({ part, ...onView(part, seats[part]!.at) })),
       frame(dt) {
         running = Math.max(0, running - dt);
@@ -260,8 +264,7 @@ export function createInsideScene(machine: Machine) {
         const seat = picked ? seats[picked]! : between(whole, apart, now.apart!);
         const { x, y, z } = picked ? placeOf(picked, seat.at) : place.set(...seat.at);
         view.look({ far: seat.far, high: y });
-        model.position.x = damp(model.position.x, -x, 4, dt);
-        model.position.z = damp(model.position.z, -z, 4, dt);
+        if (!filmed) { model.position.x = damp(model.position.x, -x, 4, dt); model.position.z = damp(model.position.z, -z, 4, dt); }
         model.updateWorldMatrix(true, false);
         model.worldToLocal(shared.eye.value.copy(view.eye()));
         view.draw(dt);

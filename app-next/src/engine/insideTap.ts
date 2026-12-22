@@ -21,9 +21,9 @@ const of = (look: Look, part: TapPart) => ({ ...look, part: number(part) });
 const cut = (look: Look) => ({ ...look, shell: true });
 
 /** Where its water goes, from the pipe to the spout; how wide the body is around it, and how wide the way. */
-const WAY: readonly (readonly [number, number])[] = [[0.06, 0.556], [0.15, 0.548], [0.222, 0.512], [0.254, 0.446], [0.258, 0.33]];
-const BODY = { pipe: -0.42, high: 0.5, around: 0.122, spout: 0.056, bore: 0.034, inlet: 0.058 };
-const MOUTH: Point = [0.258, 0.318, 0];
+export const WAY: readonly (readonly [number, number])[] = [[0.06, 0.556], [0.15, 0.548], [0.222, 0.512], [0.254, 0.446], [0.258, 0.33]];
+export const BODY = { pipe: -0.42, high: 0.5, around: 0.122, spout: 0.056, bore: 0.034, inlet: 0.058 };
+export const MOUTH: Point = [0.258, 0.318, 0];
 const SHUT: Point = [BODY.pipe, 0.215, 0.05];
 /** How far the stem climbs when it is opened, and how many times it goes round for that. */
 const THREAD = { climb: 0.052, turns: 1.25 };

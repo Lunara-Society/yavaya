@@ -6,6 +6,8 @@ on:
     branches: [preview/mercadito-v2]
     paths:
       - 'app-next/**'
+      # The film studio is not in the app: a new film does not need a new app.
+      - '!app-next/tools/studio/**'
       - '.github/workflows/phone-check.yml'
   workflow_dispatch:
 permissions:

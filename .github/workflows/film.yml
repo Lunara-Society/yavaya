@@ -1,0 +1,131 @@
+name: Film
+# Films one of our films with the big camera (app-next/tools/studio). What to film, how large and how carefully is written in
+# call.json; pushing a change to that file starts it. The first job sets everything up, the crew films a share of the pictures
+# each, and the last one lays the titles and the sound over them. The film is in the run's "film" file. Nothing is published.
+on:
+  push:
+    paths:
+      - 'app-next/tools/studio/call.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: film-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      crew: ${{ steps.call.outputs.crew }}
+      film: ${{ steps.call.outputs.film }}
+      wide: ${{ steps.call.outputs.wide }}
+      rays: ${{ steps.call.outputs.rays }}
+      machines: ${{ steps.call.outputs.machines }}
+    defaults:
+      run:
+        working-directory: app-next
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Read the call
+        id: call
+        run: |
+          node -e '
+            const { film, wide, rays, machines } = JSON.parse(require("fs").readFileSync("tools/studio/call.json", "utf8"));
+            const plain = (value) => { if (!/^[a-z0-9]+$/.test(String(value))) throw new Error(`call.json: ${value}`); return value; };
+            console.log(`film=${plain(film)}\nwide=${plain(wide)}\nrays=${plain(rays)}\nmachines=${plain(machines)}\ncrew=${JSON.stringify(Array.from({ length: Number(machines) }, (_, i) => i))}`);
+          ' >> "$GITHUB_OUTPUT"
+      - name: Bring the tools
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund playwright@1.66.1 esbuild@0.28.2
+          "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Write the score and cast the machines
+        env:
+          NODE_PATH: ${{ runner.temp }}/tools/node_modules
+          FILM: ${{ steps.call.outputs.film }}
+        run: |
+          node tools/studio/shoot.mjs "$FILM" set --score
+          for stage in $(node -p '[...new Set(JSON.parse(require("fs").readFileSync("set/score.json", "utf8")).shots.map(({ stage }) => stage))].filter((stage) => stage !== "water").join(" ")'); do node tools/studio/blender/cast.ts "$stage" "set/cast/$stage"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: set
+          path: app-next/set
+          retention-days: 5
+  camera:
+    needs: set
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        share: ${{ fromJSON(needs.set.outputs.crew) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            app-next/tools/studio
+            platform/public/brand
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Bring Blender
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+          pip install --no-cache-dir bpy==5.3.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: set
+          path: set
+      - name: Film
+        env:
+          SHARE: ${{ matrix.share }}/${{ needs.set.outputs.machines }}
+          WIDE: ${{ needs.set.outputs.wide }}
+          RAYS: ${{ needs.set.outputs.rays }}
+        run: python app-next/tools/studio/blender/film.py set/score.json set/cast pictures all --share "$SHARE" --wide "$WIDE" --rays "$RAYS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pictures-${{ matrix.share }}
+          path: pictures
+          compression-level: 0
+          retention-days: 5
+  finish:
+    needs: [set, camera]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pictures-*
+          path: pictures
+          merge-multiple: true
+      - name: Lay the titles and the sound over it
+        working-directory: app-next
+        env:
+          NODE_PATH: ${{ runner.temp }}/tools/node_modules
+          FILM: ${{ needs.set.outputs.film }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund playwright@1.66.1 esbuild@0.28.2
+          "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps chromium
+          sudo apt-get install -y -q ffmpeg python3-numpy
+          node tools/studio/shoot.mjs "$FILM" film --over ../pictures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film
+          path: app-next/film/*.mp4
+          compression-level: 0
+          retention-days: 30

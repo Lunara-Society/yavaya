@@ -24,28 +24,53 @@ const vector = (point: Point) => new THREE.Vector3(...point);
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const towards = (axis: Point) => new THREE.Quaternion().setFromUnitVectors(UP, vector(axis).normalize());
 
+/** How finely things are finished. A phone never comes close enough to see a corner; a film does, and says so (tools/studio). */
+export const finish = { fine: false };
+const FINER = 4;
+/** What has this many sides or fewer is a nut: its sides are flat, and stay that many. */
+const NUT = 8;
+const sides = (many: number) => (finish.fine && many > NUT ? many * FINER : many);
+/** An edge that was only broken, not rounded: as wide as this, and only where the line turns more than this. */
+const EDGE = { wide: 0.0024, turns: 0.9, steps: 6 };
+type Profile = readonly (readonly [number, number])[];
+/** The same line without corners: a slow bend becomes one curve, and a sharp edge is broken as a tool would. */
+function softened(profile: Profile): Profile {
+  return profile.flatMap((point, i) => {
+    const [before, after] = [profile[i - 1], profile[i + 1]];
+    if (!before || !after) return [point];
+    const [a, b] = [before, after].map((other) => Math.hypot(other[0] - point[0], other[1] - point[1])) as [number, number];
+    if (!a || !b) return [point];
+    const turn = Math.acos(Math.max(-1, Math.min(1, ((point[0] - before[0]) * (after[0] - point[0]) + (point[1] - before[1]) * (after[1] - point[1])) / (a * b))));
+    const cut = turn > EDGE.turns ? Math.min(EDGE.wide, 0.25 * Math.min(a, b)) : 0.5 * Math.min(a, b);
+    const [start, end] = [[before, a], [after, b]].map(([other, far]) => [0, 1].map((side) => point[side]! + (((other as readonly [number, number])[side]! - point[side]!) * cut) / (far as number))) as [number[], number[]];
+    return range(EDGE.steps + 1).map((step) => { const t = step / EDGE.steps; return [0, 1].map((side) => (1 - t) ** 2 * start[side]! + 2 * t * (1 - t) * point[side]! + t * t * end[side]!) as unknown as readonly [number, number]; });
+  });
+}
+
 /** A pipe bent through some points. */
 export const pipe = (points: readonly Point[], radius: number, { along = points.length * 8, around = 10 } = {}): THREE.BufferGeometry =>
-  new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(vector), false, 'centripetal'), along, radius, around, false);
+  new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(vector), false, 'centripetal'), sides(along), radius, sides(around), false);
 
 /** A rod from one point to another, as wide at each end as it is told. */
 export function rod(from: Point, to: Point, start: number, end = start, around = 14): THREE.BufferGeometry {
   const [a, b] = [vector(from), vector(to)];
-  const shape = new THREE.CylinderGeometry(end, start, a.distanceTo(b), around, 1);
+  const shape = new THREE.CylinderGeometry(end, start, a.distanceTo(b), sides(around), 1);
   shape.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, b.clone().sub(a).normalize()));
   return shape.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
 }
 
 /** Turned on a lathe: a profile of [radius, height] spun around an axis and set in its place. */
-export function turned(profile: readonly (readonly [number, number])[], at: Point, axis: Point = [0, 0, 1], around = 36): THREE.BufferGeometry {
-  const shape = new THREE.LatheGeometry(profile.map(([radius, height]) => new THREE.Vector2(radius, height)), around);
+export function turned(profile: Profile, at: Point, axis: Point = [0, 0, 1], around = 36): THREE.BufferGeometry {
+  const round = new THREE.LatheGeometry((finish.fine ? softened(profile) : profile).map(([radius, height]) => new THREE.Vector2(radius, height)), sides(around));
+  const shape = around > NUT ? round : round.toNonIndexed();
+  if (around <= NUT) shape.computeVertexNormals();
   shape.applyQuaternion(towards(axis));
   return shape.translate(...at);
 }
 
 /** A ring around z, or around another axis. */
 export function ring(at: Point, radius: number, thick: number, { axis = [0, 0, 1] as Point, around = 64, across = 12 } = {}): THREE.BufferGeometry {
-  const shape = new THREE.TorusGeometry(radius, thick, across, around);
+  const shape = new THREE.TorusGeometry(radius, thick, sides(across), sides(around));
   shape.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), vector(axis).normalize()));
   return shape.translate(...at);
 }
@@ -79,7 +104,8 @@ export function smooth(ribs: readonly Rib[], more = 5): Rib[] {
 }
 
 /** A skin stretched over ribs, closed at both ends: a tank, a seat, a casing. `open` leaves them open, for what has a hole through it. */
-export function skin(ribs: readonly Rib[], around = 28, open = false): THREE.BufferGeometry {
+export function skin(ribs: readonly Rib[], many = 28, open = false): THREE.BufferGeometry {
+  const around = sides(many);
   const bent = (value: number, power: number) => Math.sign(value) * Math.pow(Math.abs(value), 2 / power);
   const points = ribs.flatMap(({ at: [x, y, z], wide, up, down, square = 2.4 }) => range(around).map((i): Point => {
     const angle = (i / around) * Math.PI * 2;
@@ -108,7 +134,7 @@ export type Slice = { y: number; wide: number; deep: number; x?: number; z?: num
 export function standing(stretches: readonly (readonly Slice[])[], { around = 40, more = 4, ring = false } = {}): THREE.BufferGeometry {
   const ribs = stretches.flatMap((slices) => {
     const lying = slices.map(({ y, wide, deep, x = 0, z = 0, square = 2.4 }): Rib => ({ at: [y, -x, z], wide: deep, up: wide, down: wide, square }));
-    return lying[0]!.at[0] < lying.at(-1)!.at[0] ? smooth(lying, more) : smooth(lying.reverse(), more).reverse();
+    return lying[0]!.at[0] < lying.at(-1)!.at[0] ? smooth(lying, sides(more * 3) / 3) : smooth(lying.reverse(), sides(more * 3) / 3).reverse();
   });
   return skin(ring ? [...ribs, ribs[0]!] : ribs, around, ring).rotateZ(Math.PI / 2);
 }
