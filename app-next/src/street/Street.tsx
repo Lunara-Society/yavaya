@@ -46,7 +46,10 @@ function signSpot(spot: Spot | null | undefined, width: number) {
   return { x: Math.max(keep, Math.min(1 - keep, spot.x)), y: spot.y, size };
 }
 
-export function Street({ onBack, open }: ToolProps) {
+export function Street({ onBack, open, with: given }: ToolProps) {
+  const parts = (given ?? '').split('.').filter(Boolean);
+  (globalThis as { WATCH?: string[] }).WATCH = parts;
+  const onlySigns = parts.length === 1 && parts[0] === 'signs';
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const still = useStill();
@@ -80,15 +83,15 @@ export function Street({ onBack, open }: ToolProps) {
   useBack(at === null ? onBack : () => visit(null));
   const hands = useWalk(scene, width, height, visit, () => { setAt(null); setWalked(true); });
   const chosen = at === null ? null : street[at] ?? null;
-  const signs = at === null ? street.map((stall, index) => ({ stall, index })).filter(({ index }) => { const its = Math.floor(index / 2); return its >= row - 1 && its < row + AHEAD; }) : [];
+  const signs = at === null && (parts.length === 0 || parts.includes('signs')) ? street.map((stall, index) => ({ stall, index })).filter(({ index }) => { const its = Math.floor(index / 2); return its >= row - 1 && its < row + AHEAD; }) : [];
 
   return (
     <View style={kit.room}>
-      <Stage3D make={make} scene={scene} active onFail={(error) => failed(error, 'street')} style={StyleSheet.absoluteFill} fallback={<Plain sellers={sellers} />} />
+      {onlySigns ? null : <Stage3D make={make} scene={scene} active onFail={(error) => failed(error, 'street')} style={StyleSheet.absoluteFill} fallback={<Plain sellers={sellers} />} />}
       <View {...hands} accessible accessibilityLabel={W.scene} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         {signs.map(({ stall, index }) => (
-          <Follow key={index} width={width} height={height} active where={() => signSpot(scene.current?.sign(index), width)}>
+          <Follow key={index} width={width} height={height} active where={() => signSpot(onlySigns ? { x: 0.2 + (index % 2) * 0.5, y: 0.2 + index * 0.06, size: 0.18 } : scene.current?.sign(index), width)}>
             <View style={[styles.sign, !stall && styles.freeSign]}><Text numberOfLines={1} style={[styles.signText, !stall && styles.freeText]}>{stall ? stall.seller?.name ?? stall.items[0]!.title : W.free}</Text></View>
           </Follow>
         ))}

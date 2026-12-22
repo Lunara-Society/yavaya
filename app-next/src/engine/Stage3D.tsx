@@ -78,6 +78,7 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
       const said = performance.now();
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, POINT);
       at.pace = learn(at.pace, { frames: at.frames, spread: said - at.first, own: (at.own + said - began) / at.frames, waited: performance.now() - said }, limit);
+      if (cold) console.warn(`[watch] seen, waited ${Math.round(performance.now() - said)} ms`);
       at.frames = 0;
     } : undefined);
     if (!asks) at.own += performance.now() - began;

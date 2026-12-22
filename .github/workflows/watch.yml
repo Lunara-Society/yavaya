@@ -1,0 +1,68 @@
+name: Watch one page
+# Only on its own branch: two pages stop the virtual phone, and this says with which of their parts.
+on:
+  push:
+    branches: [claude/street-watch]
+permissions:
+  contents: read
+concurrency:
+  group: watch
+  cancel-in-progress: true
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults: { run: { working-directory: app-next } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Make the app for a virtual phone
+        env: { NODE_ENV: production, EXPO_PUBLIC_CHECK: '1' }
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install expo prebuild --platform android --no-install
+          cd android
+          for go in 1 2 3; do
+            ./gradlew :app:assembleRelease --no-daemon --max-workers=4 -PreactNativeArchitectures=x86_64 -Pkotlin.compiler.execution.strategy=in-process \
+              -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" && break
+            if [ $go = 3 ]; then exit 1; fi
+            sleep 40
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: app, path: app-next/android/app/build/outputs/apk/release/app-release.apk, retention-days: 2 }
+  watch:
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix: { what: [street, paper] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { name: app, path: app }
+      - name: Let the virtual phone use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          ram-size: 4096M
+          disk-size: 8G
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -feature -HardwareDecoder -noaudio -no-boot-anim -no-snapshot
+          script: PHONE="$ANDROID_HOME/emulator/emulator -port 5554 -avd test -no-window -gpu swiftshader_indirect -feature -HardwareDecoder -noaudio -no-boot-anim -no-snapshot" bash app-next/tools/phone-check/watch.sh app/app-release.apk watched ${{ matrix.what }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'watched-${{ matrix.what }}', path: watched, retention-days: 5 }

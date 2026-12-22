@@ -10,6 +10,7 @@ import type { Page, Piece, Spot } from './readFacts';
  * word to word with the voice. When nothing is being read, it is seen whole.
  */
 const CLOSEST = 3.2;
+const watch = (what: string) => ((globalThis as { WATCH?: string[] }).WATCH ?? []).includes(what);
 /** What is being said takes this much of the width. */
 const FILL = 0.9;
 /** The line being said stays a little above the middle, so what comes next is seen under it. */
@@ -100,8 +101,8 @@ export function Paper({ page, piece, word, width, height, onTouch }: { page: Pag
     <Pressable accessibilityRole="image" accessibilityLabel={W.paper} onPress={(event) => touch(event.nativeEvent.locationX, event.nativeEvent.locationY)} style={[styles.window, { width, height }]}>
       <Animated.View pointerEvents="none" style={[styles.paper, { width, height: tall, transform: [{ translateX: view.x }, { translateY: view.y }, { scale: view.k }] }]}>
         <Image source={{ uri: page.uri }} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
-        {dark ? <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${page.width} ${page.height}`}><Path d={dark} fill="#04060A" fillOpacity={0.66} fillRule="evenodd" /></Svg> : null}
-        <Animated.View style={[styles.marker, { opacity: marker.shown, transform: [{ translateX: marker.x }, { translateY: marker.y }, { rotate: marker.turn.interpolate({ inputRange: [-Math.PI, Math.PI], outputRange: ['-180deg', '180deg'] }) }, { scaleX: marker.wide }, { scaleY: marker.high }] }]} />
+        {dark && !watch('nosvg') ? <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${page.width} ${page.height}`}><Path d={dark} fill="#04060A" fillOpacity={0.66} fillRule="evenodd" /></Svg> : null}
+        {watch('nomarker') ? null : <Animated.View style={[styles.marker, { opacity: marker.shown, transform: [{ translateX: marker.x }, { translateY: marker.y }, { rotate: marker.turn.interpolate({ inputRange: [-Math.PI, Math.PI], outputRange: ['-180deg', '180deg'] }) }, { scaleX: marker.wide }, { scaleY: marker.high }] }, watch('noblend') && { mixBlendMode: 'normal' as const, opacity: 0.4 }]} />}
       </Animated.View>
       <View pointerEvents="none" style={styles.edge} />
     </Pressable>

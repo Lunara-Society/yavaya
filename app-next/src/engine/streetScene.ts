@@ -328,7 +328,8 @@ export function createStreetScene(gl: Gl, width: number, height: number): Street
   scene.add(wood.mesh, shutters.mesh, cloth.mesh, iron.mesh, bulb.mesh, fruit.mesh, flags.mesh);
 
   const long = FIRST + MOST_ROWS * APART + START + 16;
-  const plane = (w: number, h: number, paint: string, place: (mesh: THREE.Mesh) => void) => { const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material(paint, both)); place(mesh); scene.add(mesh); return mesh; };
+  const planes: Array<[string, THREE.Mesh]> = [];
+  const plane = (w: number, h: number, paint: string, place: (mesh: THREE.Mesh) => void) => { const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material(paint, both)); place(mesh); scene.add(mesh); planes.push([paint === STONES ? 'stones' : paint === WALLS ? 'walls' : 'tiles', mesh]); return mesh; };
   const middle = START + 5 - long / 2;
   plane(WALL * 2, long, STONES, (mesh) => { mesh.rotation.x = -Math.PI / 2; mesh.position.set(0, 0, middle); });
   [-1, 1].forEach((side) => {
@@ -357,6 +358,13 @@ export function createStreetScene(gl: Gl, width: number, height: number): Street
     return { mesh, own, goal: 0, drop: null as (() => void) | null };
   });
 
+  const watched = ((globalThis as { WATCH?: string[] }).WATCH ?? []);
+  if (watched.length && !watched.includes('all')) {
+    const kept = new Set(watched);
+    const named: Array<[string, THREE.Object3D]> = [['wood', wood.mesh], ['shutters', shutters.mesh], ['cloth', cloth.mesh], ['iron', iron.mesh], ['bulb', bulb.mesh], ['fruit', fruit.mesh], ['flags', flags.mesh], ['sky', sky], ['church', church], ...planes.map(([name, mesh]) => [name, mesh] as [string, THREE.Object3D]), ...pictures.map(({ mesh }) => ['pictures', mesh] as [string, THREE.Object3D])];
+    named.forEach(([name, mesh]) => { if (!kept.has(name)) scene.remove(mesh); });
+  }
+  console.warn(`[watch] street built: ${watched.join('.') || 'whole'}`);
   let count = 0;
   const body = { z: START, x: 0, turn: 0, tilt: AHEAD, speed: 0, spin: 0 };
   let held = false;

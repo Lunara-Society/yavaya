@@ -39,12 +39,15 @@ export function warmUp(draw: Draw, wipe: () => void, onScreen: () => boolean): W
       const all = paintedIn(scene);
       const next = all.find(({ paint }) => !made.has(paint));
       if (next) made.add(next.paint);
+      const began = Date.now();
+      console.warn(`[watch] paint ${made.size} begins: ${next?.paint.replace(/\s+/g, ' ').slice(-150)}`);
       // Hidden by itself and not with what hangs from it, which may be painted already.
       const waiting = all.filter(({ paint }) => !made.has(paint)).map(({ node }) => ({ node, layers: node.layers.mask }));
       waiting.forEach(({ node }) => node.layers.disableAll());
       try { draw(scene, camera); } finally { waiting.forEach(({ node, layers }) => { node.layers.mask = layers; }); }
       cold = waiting.length > 0;
       if (cold) wipe();
+      console.warn(`[watch] paint ${made.size} said in ${Date.now() - began} ms`);
     },
   };
 }

@@ -23,7 +23,8 @@ import { useReadAloud } from './useReadAloud';
  * "Leeme este papel": for who does not read, does not see well, or got a letter in another language. A photo of the paper,
  * and the phone reads it out loud, showing where it is. It works without signal and nothing leaves the phone.
  */
-export function Read({ onBack, open }: ToolProps) {
+export function Read({ onBack, open, with: given }: ToolProps) {
+  (globalThis as { WATCH?: string[] }).WATCH = (given ?? '').split('.').filter(Boolean);
   const [page, setPage] = useState<Page | null>(null);
   const photo = page?.uri;
   useEffect(() => () => { if (photo) dropPaper(photo); }, [photo]);
@@ -32,6 +33,7 @@ export function Read({ onBack, open }: ToolProps) {
 }
 
 const WINDOW = 0.5;
+const watch = (what: string) => ((globalThis as { WATCH?: string[] }).WATCH ?? []).includes(what);
 
 function Take({ onBack, onPage }: { onBack: () => void; onPage: (page: Page) => void }) {
   const { width, height } = useWindowDimensions();
@@ -45,7 +47,9 @@ function Take({ onBack, onPage }: { onBack: () => void; onPage: (page: Page) => 
   const read = async (uri: string) => {
     setProblem(null);
     setPhoto(uri);
+    console.warn('[watch] the photo is shown');
     const page = await readPaper(uri);
+    console.warn(`[watch] read: ${page?.blocks.length} blocks`);
     dropPaper(uri);
     setPhoto(null);
     if (page?.blocks.length) { done(); return onPage(page); }
@@ -75,8 +79,8 @@ function Take({ onBack, onPage }: { onBack: () => void; onPage: (page: Page) => 
       {permission && !sees ? <Note tone="warn">{W.denied}</Note> : null}
       {sees || photo ? (
         <View style={[styles.window, { height: height * WINDOW }]}>
-          {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} animateShutter={false} />}
-          {photo ? <Looking width={width} height={height * WINDOW} /> : CORNERS.map((corner) => <View key={corner.key} pointerEvents="none" style={[styles.corner, corner.style]} />)}
+          {photo ? watch('noimage') ? null : <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" enableTorch={torch} animateShutter={false} />}
+          {photo ? watch('nobar') ? null : <Looking width={width} height={height * WINDOW} /> : CORNERS.map((corner) => <View key={corner.key} pointerEvents="none" style={[styles.corner, corner.style]} />)}
         </View>
       ) : null}
       <Text style={words.soft}>{W.point}</Text>
