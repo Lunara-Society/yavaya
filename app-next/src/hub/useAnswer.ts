@@ -44,6 +44,12 @@ export function useAnswer(): Answer {
   const rest = useCallback(() => { if (again.current) clearTimeout(again.current); again.current = null; }, []);
   useEffect(() => rest, [rest]);
 
+  /** If they said they were done just as the phone was beginning to listen, it does not go on listening. */
+  const listen = useCallback(async () => {
+    await start();
+    if (asked.current) quit();
+  }, [quit, start]);
+
   const finish = useCallback(() => {
     rest();
     setPace(paceOf(breaths.current));
@@ -63,8 +69,8 @@ export function useAnswer(): Answer {
     setBreath('');
     const over = !breath || asked.current || problem !== null || Date.now() - began.current > LONGEST_MS;
     if (over) return finish();
-    again.current = setTimeout(() => (AppState.currentState === 'active' && !asked.current ? void start() : finish()), BETWEEN_MS);
-  }, [breath, finish, listening, open, problem, start]);
+    again.current = setTimeout(() => (AppState.currentState === 'active' && !asked.current ? void listen() : finish()), BETWEEN_MS);
+  }, [breath, finish, listen, listening, open, problem]);
 
   // The phone could not even begin: they said no to the microphone, or it has no voice service.
   useEffect(() => { if (open && problem !== null && !listening) finish(); }, [finish, listening, open, problem]);
@@ -78,8 +84,8 @@ export function useAnswer(): Answer {
     setBreath('');
     setPace(null);
     setOpen(true);
-    void start();
-  }, [start]);
+    void listen();
+  }, [listen]);
   const end = useCallback(() => { asked.current = true; if (listening) enough(); else finish(); }, [enough, finish, listening]);
   const drop = useCallback(() => {
     rest();
