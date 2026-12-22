@@ -48,6 +48,8 @@ jobs:
               throw Error('Store configuration is not the Yavaya store app');
             }
             console.log('Store app:', c.name, c.android.package);"
+          # While the account is a person's, Google takes no medical tools (docs/PLAY-STORE.md, blocker 5).
+          node tools/store/left-out.mjs
       - name: Publish the films the store app leaves out
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,6 +67,14 @@ jobs:
           "$RUNNER_TEMP/eas/node_modules/.bin/eas" project:info | grep -F 'b349fa51-aa74-4ba6-ad51-2d45709330ef'
           "$RUNNER_TEMP/eas/node_modules/.bin/eas" build --platform android --profile production \
             --non-interactive --local --output "$RUNNER_TEMP/bundle/yavaya.aab"
+      - name: Look inside the finished bundle
+        run: |
+          code="$RUNNER_TEMP/index.android.bundle"
+          unzip -p "$RUNNER_TEMP/bundle/yavaya.aab" base/assets/index.android.bundle > "$code"
+          # One sentence that every version has, to know that this is the right file; and one of "Primeros auxilios".
+          grep -aq 'Terminar el descanso' "$code" || { echo 'This is not the code of the app'; exit 1; }
+          if grep -aq 'Alguien arrodillado le toca los hombros' "$code"; then echo 'The medical tools are inside'; exit 1; fi
+          echo 'No medical tools inside.'
       - name: Show the bundle's upload certificate
         run: |
           aab="$RUNNER_TEMP/bundle/yavaya.aab"

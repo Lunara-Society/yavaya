@@ -7,6 +7,7 @@ import { done, press, tick, useStill, wrong } from '../hub/feel';
 import { Key, Keys } from '../hub/Keys';
 import { Gold, Note, Quiet, Rise, Room, Slab, Waiting, styles as kit } from '../hub/kit';
 import { ink, words } from '../hub/material';
+import { isHere } from '../hub/medical';
 import { call, callShort, share } from '../hub/outside';
 import type { ToolProps } from '../hub/registry';
 import { useLocal } from '../local/store';
@@ -123,7 +124,8 @@ function Told({ page, onBack, open }: { page: Page; onBack: () => void; open: To
   const pieces = spanish ?? written;
   const voice = foreign && !spanish ? LANGUAGES[foreign]!.voice : 'es';
   const { at, playing, mute, play, pause } = useReadAloud(pieces, voice, slow);
-  const finds = useMemo(() => findsIn(written, new Date(), foreign ?? 'es'), [foreign, written]);
+  // A medicine or a visit is worth finding when there is a tool that reminds of it.
+  const finds = useMemo(() => findsIn(written, new Date(), foreign ?? 'es').filter(({ kind }) => kind === 'phone' || isHere('care')), [foreign, written]);
   const waits = foreign !== null && !spanish && !asIs;
 
   // They asked for it to be read: it starts by itself. In another language, it first asks which way.

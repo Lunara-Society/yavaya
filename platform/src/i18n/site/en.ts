@@ -1029,7 +1029,7 @@ export const siteEn: SiteContent = {
           title: 'The app on your phone',
           text: 'Some things stay **only on your phone** and Yavaya never receives them:',
           list: [
-            'The **sheet for the doctor**: where it hurts, how much and since when. Also your medicines, their reminders, your appointments and your phrases for speaking. If you delete the app, they are deleted.',
+            'The **sheet for the doctor**: where it hurts, how much and since when. Also your blood pressure, sugar, fever and oxygen readings, with the name of whose they are; your medicines, their reminders, your appointments and your phrases for speaking. If you delete the app, they are deleted.',
             'The copy of your **credit notebook** for using it without signal, and listings you left half written.',
             'If you turn **alerts** on, your phone asks Yavaya from time to time whether there is anything new for you, with your session.',
             'The app counts how often each part is opened and what failed, by day and version. Those numbers arrive **with no name, no phone and nothing that says who it was**, and are deleted after 60 days.',
@@ -1068,7 +1068,7 @@ export const siteEn: SiteContent = {
           list: [
             '**Microphone.** If you tap the microphone to say something instead of writing it, your phone\'s own voice service turns it into text, almost always **Google**\'s; depending on your phone, the audio may go through its servers. Yavaya does not hear or keep that audio: it receives only the text, and you can correct it before using it.',
             '**Camera.** “Leeme este papel” (read me this paper) finds the letters in the photo **on your own phone**, with a Google tool (ML Kit). The photo and what it says do not leave your phone, and the photo is deleted when you leave that screen. Google receives technical data about its tool: the phone\'s model, how long it took, errors and which language it was in. Never the photo or its words.',
-            '**Kept only on your phone:** your medicines and appointments, the sheet for the doctor, your phrases for speaking, your harvest and trip accounts, and your CV. Yavaya does not receive them.',
+            '**Kept only on your phone:** your medicines and appointments, your blood pressure, sugar, fever and oxygen readings, the sheet for the doctor, your phrases for speaking, your harvest and trip accounts, and your CV. Yavaya does not receive them.',
           ],
         },
         {

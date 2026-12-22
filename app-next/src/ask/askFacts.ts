@@ -1,4 +1,5 @@
 import { ZONES } from '../engine/zones.ts';
+import { isHere } from '../hub/medical.ts';
 import { homeOf } from '../hub/rooms.ts';
 import type { Screen } from '../roxi/driver.ts';
 import { amountIn, capitalise, priceOf, TITLE_MAX } from '../shop/paste.ts';
@@ -24,7 +25,7 @@ export type Hit = {
   score: number;
 };
 
-const RULES: ReadonlyArray<{ id: string; cues: readonly Cue[] }> = Object.entries(CUES).map(([id, lines]) => ({ id, cues: readCues(lines) }));
+const RULES: ReadonlyArray<{ id: string; cues: readonly Cue[] }> = Object.entries(CUES).filter(([id]) => isHere(id)).map(([id, lines]) => ({ id, cues: readCues(lines) }));
 /** Every word the tools listen for. */
 const KNOWN = RULES.flatMap(({ cues }) => cues.flatMap(({ words }) => words));
 const ENOUGH = 2;

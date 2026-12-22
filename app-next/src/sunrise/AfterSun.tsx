@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { call, whatsapp } from '../hub/outside';
 import { Gold, Heading, Note, Quiet, Slab, styles as kit } from '../hub/kit';
 import { ink, words } from '../hub/material';
+import { isHere } from '../hub/medical';
 import { useTown } from '../hub/PlaceField';
 import { useTeller, type Said } from '../letters/useTeller';
 import { readLocal } from '../local/store';
@@ -87,9 +88,9 @@ export function AfterSun({ sun, hug, justNow, onPeople, onTheirs, onCall, open }
         <Text style={words.heading}>{upper(dateWords(new Date()))}</Text>
         {today.doses.map((dose) => <Row key={`d${dose.minute}`} minute={dose.minute} text={W.dose(together(dose.names))} />)}
         {today.visits.map((visit) => <Row key={`v${visit.minute}${visit.what}`} minute={visit.minute} text={W.visit(visit.what, visit.place)} />)}
-        {today.doses.length + today.visits.length === 0 ? <Text style={words.soft}>{W.dayFree}</Text> : null}
+        {isHere('care') && today.doses.length + today.visits.length === 0 ? <Text style={words.soft}>{W.dayFree}</Text> : null}
         <Quiet label={speaking ? W.dayHush : W.dayAloud} icon="hear" onPress={() => (speaking ? hush() : tell(lines))} />
-        <Quiet label={W.dayOpen} icon="pill" onPress={() => open('care')} />
+        {isHere('care') ? <Quiet label={W.dayOpen} icon="pill" onPress={() => open('care')} /> : null}
       </Slab>
       {inNeed.length ? null : <Quiet label={theirs.length ? W.others : W.seeSomebody} icon="heart" onPress={onTheirs} />}
       <Text style={words.label}>{W.limits}</Text>

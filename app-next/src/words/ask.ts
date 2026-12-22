@@ -1,3 +1,4 @@
+import { hasMedical } from '../hub/medical.ts';
 import { AID_CUES } from './aid.ts';
 import type { Lookup } from './lookup';
 
@@ -15,7 +16,7 @@ export const ASK = {
   compass: (district: string) => `Una brújula de oro. Señala: ${district}`,
   examplesTitle: 'Por ejemplo',
   examples: [
-    { said: 'Me duele la espalda', district: 'salud' },
+    hasMedical ? { said: 'Me duele la espalda', district: 'salud' } : { said: '¿Será verdad este mensaje?', district: 'barrio' },
     { said: 'Vendo mi bicicleta a 1500', district: 'mercado' },
     { said: '¿Cuándo hay luna llena?', district: 'campo' },
     { said: 'No quiero ir sola al hospital', district: 'salud' },
@@ -99,7 +100,7 @@ export const CUES: Record<string, readonly string[]> = {
   calm: ['3 ayuda', '5 ansied*', '4 nervios*', '5 panico', '5 no puedo dormir', '4 insomnio', '4 estres*', '3 respirar', '4 calma*', '4 triste*', '3 llorar', '4 relajar*', '4 agobiad*', '4 desesperad*', '4 deprimid*', '4 depresion', '3 angusti*'],
   emergency: [...Object.values(DANGERS).flat(), '3 ayuda'],
   // What to do comes after who to call: two points less than between the guides.
-  aid: ['9 primeros auxilios', '5 botiquin', ...Object.values(AID_CUES).flat().map((cue) => `${Math.max(1, Number(cue[0]) - 2)}${cue.slice(1)}`)],
+  aid: hasMedical ? ['9 primeros auxilios', '5 botiquin', ...Object.values(AID_CUES).flat().map((cue) => `${Math.max(1, Number(cue[0]) - 2)}${cue.slice(1)}`)] : [],
 
   trick: ['6 estafa*', '6 estafar*', '6 enganar*', '6 engano', '6 sera verdad', '6 sera cierto', '5 es verdad', '6 mensaje raro', '6 mensaje falso', '6 gane premio', '6 gane sorteo', '6 piden codigo', '6 pide codigo', '6 mandaron codigo', '6 numero desconocido', '6 link raro', '6 enlace raro', '6 extorsion*', '6 me amenazan', '6 cambio numero dinero', '6 bloquear* cuenta', '5 mensaje banco', '4 fraude', '4 mensaje'],
   cuts: ['5 cortaron luz', '5 cortaron agua', '5 fue luz', '5 no hay luz', '5 sin luz', '5 apagon*', '5 no hay agua', '5 sin agua', '5 fue agua', '5 no hay internet', '5 sin internet', '4 cayo internet', '4 fue internet', '5 sin senal', '4 corte luz', '4 corte agua', '4 cuando vuelve luz', '4 cuando viene agua', '4 cuando viene luz'],

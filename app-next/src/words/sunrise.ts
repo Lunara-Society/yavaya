@@ -92,6 +92,7 @@ export const SUNRISE = {
   wakeHour: '¿A qué hora?',
   aloud: 'Que la voz me salude',
   aloudHint: 'Dice qué día es, qué medicinas te tocan y tus citas.',
+  aloudHintShort: 'Dice qué día es y quién sabe que estás bien.',
   nameLabel: '¿Cómo te digo?',
   namePlaceholder: 'Rosa',
   friendTitle: 'Avisar por WhatsApp',

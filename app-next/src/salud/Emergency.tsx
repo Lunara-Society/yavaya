@@ -5,6 +5,7 @@ import { done, press } from '../hub/feel';
 import { Icon } from '../hub/icons';
 import { Choice, Field, Gold, Heading, Note, Quiet, Rise, Room, Slab, styles as kit } from '../hub/kit';
 import { ink, recess, words } from '../hub/material';
+import { isHere } from '../hub/medical';
 import { call, callShort, whatsapp } from '../hub/outside';
 import { useTown } from '../hub/PlaceField';
 import type { ToolProps } from '../hub/registry';
@@ -26,7 +27,7 @@ export function Emergency({ onBack, open }: ToolProps) {
   return (
     <Room title={W.title} line={W.line} onBack={onBack}>
       {country.urgent.map((line, index) => <Rise key={line.number} order={index}><Number line={line} leading={index === 0} /></Rise>)}
-      <Quiet label={W.meanwhile} icon="aid" onPress={() => open('aid')} />
+      {isHere('aid') ? <Quiet label={W.meanwhile} icon="aid" onPress={() => open('aid')} /> : null}
       <TrustedPerson />
       <Heading>{W.support}</Heading>
       {country.support.length === 0 ? <Note>{W.noSupport}</Note> : null}

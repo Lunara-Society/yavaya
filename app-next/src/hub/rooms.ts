@@ -1,3 +1,5 @@
+import { hasMedical, isHere } from './medical.ts';
+
 /** What is in every district's room and in what order: plain facts, without any screen (those are in registry.ts). */
 export type Stage = 'body' | 'model';
 
@@ -10,7 +12,7 @@ export type Room = {
   posts?: { from: 'board' | 'feed'; key: string };
 };
 
-export const ROOMS: Record<string, Room> = {
+const ALL: Record<string, Room> = {
   mercado: { path: '/mercadito', stage: 'model', tools: ['sell', 'stall', 'film', 'present', 'street', 'shop', 'deal', 'wanted', 'fiado', 'godparent', 'hour', 'mine', 'alerts'], posts: { from: 'feed', key: 'mercadito' } },
   salud: { path: '/salud', stage: 'body', tools: ['company', 'sunrise', 'vitals', 'aid', 'sheet', 'care', 'read', 'speak', 'calm', 'emergency'], posts: { from: 'board', key: 'salud' } },
   barrio: { path: '/barrio', stage: 'model', tools: ['cuts', 'power', 'trick', 'lights', 'aid', 'emergency'], posts: { from: 'board', key: 'barrio' } },
@@ -28,6 +30,9 @@ export const ROOMS: Record<string, Room> = {
   violeta: { path: '/violeta', stage: 'model', tools: ['rescue', 'emergency', 'calm'] },
   yavayago: { path: '/yavayago', stage: 'model', tools: ['moto', 'trip'] },
 };
+
+/** With what this app has. The body belongs to a medical tool: without it, Salud has its own piece on the table, as every room. */
+export const ROOMS: Record<string, Room> = Object.fromEntries(Object.entries(ALL).map(([district, room]) => [district, { ...room, stage: hasMedical ? room.stage : 'model', tools: room.tools.filter(isHere) }]));
 
 /** Where a tool lives: in the room somebody is in, when it has it; if not, in the first that does. */
 export const homeOf = (tool: string, near?: string): string => (near && ROOMS[near]?.tools.includes(tool) ? near : Object.keys(ROOMS).find((key) => ROOMS[key]!.tools.includes(tool)) ?? 'mercado');

@@ -1042,7 +1042,7 @@ export const siteEs = {
           title: 'La app en tu teléfono',
           text: 'Algunas cosas se quedan **solo en tu teléfono** y Yavaya nunca las recibe:',
           list: [
-            'La **hoja para el doctor**: dónde te duele, cuánto y desde cuándo. También tus medicinas, sus recordatorios, tus citas y tus frases para hablar. Si borras la app, se borran.',
+            'La **hoja para el doctor**: dónde te duele, cuánto y desde cuándo. También tus medidas de presión, azúcar, fiebre y oxígeno, con el nombre de quien las tiene; tus medicinas, sus recordatorios, tus citas y tus frases para hablar. Si borras la app, se borran.',
             'La copia de tu **libreta del fiado** para usarla sin señal, y los anuncios que dejaste a medias.',
             'Si enciendes los **avisos**, tu teléfono le pregunta a Yavaya de vez en cuando si hay algo nuevo para ti, con tu sesión.',
             'La app cuenta cuántas veces se abre cada parte y qué falló, por día y por versión. Esos números llegan **sin nombre, sin teléfono y sin nada que diga quién fue**, y se borran a los 60 días.',
@@ -1081,7 +1081,7 @@ export const siteEs = {
           list: [
             '**Micrófono.** Si tocas el micrófono para decir algo en vez de escribirlo, lo pasa a letras el servicio de voz de tu teléfono, casi siempre el de **Google**; según tu teléfono, el audio puede pasar por sus servidores. Yavaya no oye ni guarda ese audio: recibe solo las letras, y puedes corregirlas antes de usarlas.',
             '**Cámara.** «Leeme este papel» busca las letras de la foto **en tu propio teléfono**, con una herramienta de Google (ML Kit). La foto y lo que dice no salen de tu teléfono, y la foto se borra cuando sales de ahí. Google recibe datos técnicos de su herramienta: el modelo del teléfono, cuánto tardó, los errores y en qué idioma estaba. Nunca la foto ni sus palabras.',
-            '**Se queda solo en tu teléfono:** tus medicinas y citas, la hoja para el doctor, tus frases para hablar, tus cuentas de cosecha y de viaje, y tu hoja de vida. Yavaya no las recibe.',
+            '**Se queda solo en tu teléfono:** tus medicinas y citas, tus medidas de presión, azúcar, fiebre y oxígeno, la hoja para el doctor, tus frases para hablar, tus cuentas de cosecha y de viaje, y tu hoja de vida. Yavaya no las recibe.',
           ],
         },
         {

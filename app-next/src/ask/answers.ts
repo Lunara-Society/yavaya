@@ -1,3 +1,4 @@
+import { isHere } from '../hub/medical.ts';
 import type { Screen } from '../roxi/driver.ts';
 import { dayWords, hourWords } from '../salud/companyFacts.ts';
 import { topicOf } from '../salud/aidFacts.ts';
@@ -40,7 +41,7 @@ function danger(text: string, { code }: Here): Answer | null {
   const lines: readonly Line[] = [...support, ...urgent];
   const line = ANSWERS_AS[kind].map((word) => lines.find(({ who, hint }) => says(listen(`${who} ${hint ?? ''}`), [word]))).find(Boolean) ?? urgent[0]!;
   // While the ambulance comes there is something to do, and the first minutes are theirs.
-  const more = kind === 'ambulance' ? { label: ASK.meanwhile, screen: tool('salud', 'aid', topicOf(text) ?? undefined) } : undefined;
+  const more = kind === 'ambulance' && isHere('aid') ? { label: ASK.meanwhile, screen: tool('salud', 'aid', topicOf(text) ?? undefined) } : undefined;
   return { title: line.number, line: line.who, detail: ASK.danger[kind], call: line.number, more };
 }
 

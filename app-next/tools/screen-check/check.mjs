@@ -34,7 +34,7 @@ const swapped = { 'business/auth': 1, 'roxi/voice-context': 1, 'core/env': 1, '.
 const bundle = await esbuild.build({
   stdin: { contents: `import { createRoot } from 'react-dom/client'; import { SafeAreaProvider } from 'react-native-safe-area-context'; import Root from 'plan-entry';
     createRoot(document.getElementById('root')).render(<SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: innerWidth, height: innerHeight }, insets: { top: 34, bottom: 20, left: 0, right: 0 } }}><Root /></SafeAreaProvider>);`, resolveDir: app, loader: 'tsx' },
-  bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', 'process.env.EXPO_OS': '"web"', 'process.env.EXPO_PUBLIC_CHECK': '"1"', global: 'globalThis' },
+  bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', 'process.env.EXPO_OS': '"web"', 'process.env.EXPO_PUBLIC_CHECK': '"1"', 'process.env.EXPO_PUBLIC_MEDICAL': JSON.stringify(process.env.EXPO_PUBLIC_MEDICAL ?? ''), global: 'globalThis' },
   resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js', '.jsx', '.json'], mainFields: ['browser', 'module', 'main'],
   loader: { '.png': 'dataurl', '.webp': 'dataurl', '.jpg': 'dataurl', '.photo': 'dataurl', '.js': 'jsx', '.mp4': 'empty', '.mp3': 'empty', '.m4a': 'empty', '.ttf': 'empty' },
   plugins: [{

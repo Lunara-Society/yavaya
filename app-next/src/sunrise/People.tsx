@@ -5,6 +5,7 @@ import { agoWords } from '../alerts/Alerts';
 import { done, wrong } from '../hub/feel';
 import { Choice, Dial, Field, Gold, Heading, Note, Opens, Quiet, Slab, Sure, Switch, Room, styles as kit } from '../hub/kit';
 import { words } from '../hub/material';
+import { isHere } from '../hub/medical';
 import { SignedIn } from '../hub/SignIn';
 import { hourWords } from '../salud/careFacts';
 import { H } from '../words/hubs';
@@ -118,7 +119,7 @@ function Mornings({ sun: { book, setBook } }: { sun: Sunrise }) {
       <Switch label={W.wake} hint={W.wakeHint} value={on} onChange={(next) => void wake(next)} />
       {refused ? <Note tone="warn">{H.noAlerts}</Note> : null}
       {on ? <Dial label={W.wakeHour} min={WAKE.from} max={WAKE.to} step={WAKE.step} value={book.wakeMinute ?? WAKE.usual} onChange={(wakeMinute) => setBook((before) => ({ ...before, wakeMinute }))} show={(value) => hourWords(timeOf(value))} /> : null}
-      <Switch label={W.aloud} hint={W.aloudHint} value={book.aloud} onChange={(aloud) => setBook((before) => ({ ...before, aloud }))} />
+      <Switch label={W.aloud} hint={isHere('care') ? W.aloudHint : W.aloudHintShort} value={book.aloud} onChange={(aloud) => setBook((before) => ({ ...before, aloud }))} />
     </>
   );
 }

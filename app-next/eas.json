@@ -16,7 +16,10 @@
       "android": {
         "buildType": "app-bundle"
       },
-      "channel": "production"
+      "channel": "production",
+      "env": {
+        "EXPO_PUBLIC_MEDICAL": "none"
+      }
     }
   },
   "submit": {

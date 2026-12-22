@@ -57,9 +57,13 @@ and the server. This page is the shared checklist. Mark items done here when the
    every app with one of those ticked was refused from a personal account ("Some types of apps can only be distributed by
    organizations"), that the 14-day test does not help, and that an honest form without them passes
    (<https://dev.ootssu.com/en/posts/one-checkbox-demanded-a-company>). Two roads:
-   - **Now, on the personal account:** the store app leaves out the medical tools ("Primeros auxilios", "Presión y azúcar", "Mis medicinas
-     y citas", "Hoja para el doctor"). In the form: *Stress Management, Relaxation, Mental Acuity* only. They come back in a later
-     version, sent to Google for review like any other: never over the air.
+   - **Now, on the personal account (this is how it is built today):** the store app leaves out the medical tools ("Primeros auxilios",
+     "Presión y azúcar", "Mis medicinas y citas", "Hoja para el doctor"). They are not hidden, which Google forbids: their code is not in the
+     bundle, and the build stops if a sentence of theirs is (`tools/store/left-out.mjs`). In the form: *Stress Management, Relaxation,
+     Mental Acuity* only ("Un momento de calma"). "Emergencias" is a list of phone numbers and "No vas solo" is neighbours keeping
+     each other company: neither is medical, and the listing must not say otherwise. The medical tools come back in a later version,
+     sent to Google for review like any other, never over the air: take `EXPO_PUBLIC_MEDICAL` out of `app-next/eas.json`.
+     The everyday app (the file we send, and its updates) has them all.
    - **With an organization account:** everything. The personal account can be turned into one inside Play Console, for good
      (<https://support.google.com/googleplay/android-developer/answer/16260648>): it needs a registered organization, its D-U-N-S number
      (free, up to 30 days) and its website proved, then 72 hours before sending an app.

@@ -9,6 +9,7 @@
  * Nothing here publishes, pays or sends: the screens she opens wait for the member's tap.
  */
 
+import { isHere } from '../hub/medical.ts';
 import { ROOMS as INSIDE } from '../hub/rooms.ts';
 
 export type Screen =
@@ -67,7 +68,7 @@ const POST = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 /** The rooms' part of the map: a district, one of its posts, or a page that is a tool. */
 function roomForPath(pathname: string): Screen | null {
   const tool = TOOLS[pathname];
-  if (tool) return { kind: 'tool', ...tool };
+  if (tool && isHere(tool.tool)) return { kind: 'tool', ...tool };
   // An invitation: the page of the tool, and its code after it.
   const cut = pathname.lastIndexOf('/');
   const invited = TOOLS[pathname.slice(0, cut)];

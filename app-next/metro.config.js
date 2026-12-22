@@ -17,8 +17,16 @@ config.resolver.assetExts.push('photo');
 const lighter = process.env.EAS_BUILD_PROFILE === 'production' || process.env.YAVAYA_FILMS === 'later';
 // Example: '../../assets/districts/films/salud.mp4' matches; '../../assets/districts/mercadito-v2.mp4' does not (try it at https://regex101.com)
 const DISTRICT_FILM = /\/districts\/films\/[a-z]+\.mp4$/;
-if (lighter) {
-  config.resolver.resolveRequest = (context, name, platform) =>
-    DISTRICT_FILM.test(name) ? { type: 'empty' } : context.resolveRequest(context, name, platform);
+// The app made for Google Play has no medical tools (src/hub/medical.ts): not hidden, but left out, down to their words.
+const noMedical = process.env.EXPO_PUBLIC_MEDICAL === 'none';
+// Example: '/app-next/src/vitals/Vitals.tsx' matches; '/app-next/src/salud/careFacts.ts', which also tells others the time,
+// does not (try it at https://regex101.com)
+const MEDICAL = /\/app-next\/src\/(?:vitals\/|words\/(?:aid|vitals)\.|salud\/(?:Aid|aid|Care\.|Sheet\.|BodyStage\.))/;
+if (lighter || noMedical) {
+  config.resolver.resolveRequest = (context, name, platform) => {
+    if (lighter && DISTRICT_FILM.test(name)) return { type: 'empty' };
+    const found = context.resolveRequest(context, name, platform);
+    return noMedical && found.type === 'sourceFile' && MEDICAL.test(found.filePath) ? { type: 'empty' } : found;
+  };
 }
 module.exports = config;
