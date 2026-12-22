@@ -195,6 +195,10 @@ waits in the phone (`deliver.ts`) and goes with the next round. The server's sid
 `platform/docs/SUNRISE.md`. **It needs the server of this branch: until `main` has it, only the part without an account works.** The
 family without the app has the web page and the emails. Marimba: `tools/sound/marimba.py`.
 
+**Films.** `app-next/tools/studio/` makes films of our own 3D scenes, with real light, titles, music and sound, for free. Read the skill
+`.claude/skills/yavaya-film/SKILL.md` before making one, and `.claude/skills/yavaya-3d/SKILL.md` before building anything in 3D (both are plain text, for
+whoever works here). `call.json` pushed to the branch `claude/film` starts the machines (`film.yml`). No film is published without the owner's OK.
+
 **"Por dentro"** (`src/inside/`, tool `inside`, in Hogar; addresses and every source: `docs/hogar/INSIDE.md`): a toilet, a tap and a gas
 cylinder that work, are cut open by a blade of light and come apart, each piece with its name. Whoever has one that fails says what they
 see; the piece at fault gives off light and the machine goes through every step of mending it. Drops are counted by tapping along and

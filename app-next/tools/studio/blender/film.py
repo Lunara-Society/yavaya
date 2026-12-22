@@ -149,7 +149,7 @@ class Matter:
         return self.give(Emission_Color=color, Emission_Strength=strength)
 
 
-def cast_metal(name, bright, worn, dark, rough=(0.16, 0.36), grain=0.10, edge=0.0, scratched=0.05):
+def cast_metal(name, bright, worn, dark, rough=(0.16, 0.36), grain=0.10, edge=0.0, scratched=0.022):
     """Metal that was poured, polished long ago, and used since: darker in its corners, duller where hands do not reach."""
     m = Matter(name)
     corner = m.between(m.hidden(0.035), 0.18, 0.72)

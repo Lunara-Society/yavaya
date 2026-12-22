@@ -36,6 +36,8 @@ Last updated 22 Dec 2026. Details live in the documents linked from each section
 | The big wave (section 3.0) | Built on 21–22 Dec and checked here. It reaches the phone with the next installation file, and its server part with the next deploy. |
 | Website yavaya.lat | Live on Railway, deploys from `main`. |
 | Mirador home screen | Plays the district films and members' videos, with sound, on/off and mute. Open question: keep the wide films or make lighter upright copies. LTX Reframe may answer it (section 5). |
+| "Por dentro" (Hogar) | A toilet, a tap and a gas cylinder in 3D: open them, take them apart, find what is wrong and mend it step by step. On the phone since 22 Dec, over the air. |
+| Film studio | Ours and free (section 5). |
 | Selling tools | Mis anuncios, Trae tus anuncios, Libreta del fiado, Encuentro seguro, the weekly "Lo nuevo" roundup (Fridays). |
 | YouTube @yavaya-t7r | Guide film plus 10 Shorts, all public, in the playlist "Guía de Yavaya". |
 | Discord | Yavaya server with a bot. Announcements go out from scheduled tasks. |
@@ -187,7 +189,8 @@ Verdicts: ✅ use, 🟡 later / with conditions, ❌ not for us. "Video" means a
 | Product | What it is | Verdict |
 |---|---|---|
 | **Sculta** (npm `sculta-3d`, GPL-3.0) | Tiny 3D modelling engine for AI agents; makes models and previews in milliseconds, no GPU | ✅ Quick layouts and simple props. Checked clean. Run on demand with `npx -y sculta-3d`. |
-| **Blender** + **Blender MCP** | Full 3D program; MCP lets an AI drive it | 🟡 The real build tool for the worlds. MCP needs a desktop Blender. |
+| **Blender** (`bpy`, GPL) | Full 3D program with real light, also as a Python module that needs no screen | ✅ In use since 22 Dec: the big camera of our film studio (`app-next/tools/studio/blender`). Free. Also the build tool for the worlds. |
+| **Blender MCP** | Lets an AI drive a desktop Blender | ❌ Not needed: our studio drives Blender directly. |
 | **Poly Haven** | Free (CC0) textures, materials, HDRI lighting | ✅ The final look of the worlds. |
 | **Hunyuan 3D** (Tencent) | One photo to a detailed 3D model | 🟡 Needs a 16 GB GPU (paid service) and a licence check. Idea: product photos as 3D spins. |
 | **UniRig** | Adds a skeleton to a 3D model so it can move | 🟡 For a future 3D Roxi and game characters. Must keep her exact look. |
@@ -195,6 +198,13 @@ Verdicts: ✅ use, 🟡 later / with conditions, ❌ not for us. "Video" means a
 | **MapAnything** (Meta) | Photos or video of a place to a 3D scene | 🟡 Not now. Maybe later to capture real Central American streets for the game world. |
 | **Unreal Engine plugin** | AI builds in Unreal Engine | 🟡 For the game world later. Yavaya is not built in Unreal today. |
 | **Claude Code Game Studios** | 49 AI agents acting as a game studio | 🟡 For the game world later. |
+| **Teardown** (MIT) | Skill: a machine that works and comes apart, in 3D | ✅ Idea used for "Por dentro" (22 Dec). |
+| **Anatomy Reveal** (MIT) | Skill: opens something in layers to show what is inside | ✅ Idea used for "Por dentro". |
+| **img2threejs** (Apache-2.0) | One photo to an editable 3D model written as code | 🟡 Its free path is good for props. Its detailed path needs a paid service. |
+| **Spark** (MIT) | Real places as 3D photographs (Gaussian splats) on the web | 🟡 For walking a real street later. Heavy for cheap phones today. |
+| **WebGL Fluid Simulation** (MIT) | Ink and smoke that follow the finger | 🟡 Pretty, but it has to serve something first. |
+| **three.quarks** (MIT) | Particle effects for three.js | ❌ Particles are against our design standard. |
+| **Rhubarb Lip Sync** | Finds the mouth shapes in a recorded voice, free, on our own machine | 🟡 For Roxi when her voice is back. Dot owns her look; check its licence first. |
 | **ACE-Step** | Original music made on your own computer | 🟡 Music for Shorts, films and the game. Test one song and check the licence first. |
 
 ### Video and content
@@ -206,6 +216,16 @@ Verdicts: ✅ use, 🟡 later / with conditions, ❌ not for us. "Video" means a
 | **ElevenLabs** | Roxi's voice and live agents, sound, video | ✅ Core. Waiting on payment. |
 | **vidIQ** | YouTube tools, posting | ✅ In use (3 uploads a day on the free plan). |
 | **Reanimate** | Copies any animation frame by frame | ❌ Built for copying. Against "never imitate". |
+| **Our own film studio** (`app-next/tools/studio`, skill `yavaya-film`) | Films our own 3D scenes with real light, and makes titles, music and sound. Free, on GitHub's machines | ✅ Built 22 Dec from what the 20 tools of the owner's video taught us. First film: "La gota". |
+| **Motionmaxxing** (Apache-2.0) | Rules of motion measured in real films | ✅ The best of the twenty for making films. Its numbers are in our skill. |
+| **LottieFiles motion-design-skill** (MIT) | Rules of timing and easing | ✅ In our skill. |
+| **Cinetic** (MIT), **Anidoodle** (Apache-2.0), **Huashu Motion** (MIT) | Make films from code | ✅ As teachers: proof before slogans, a picture depends only on its number, many exposures for one picture. Their looks are not ours, so we don't use them to make films. |
+| **GSAP skills** (MIT) | Rules for a web animation library | 🟡 Only if the website needs it. |
+| **Motion Canvas** (MIT), **Manim** (MIT) | Drawn explanations from code (Manim: mathematics) | 🟡 For a lesson in Aprender one day. |
+| **OpenFilm** (MIT) | A video editor that an AI can use | 🟡 If we ever edit footage that people filmed. |
+| **MG Styles 15** (MIT), **Huashu Art Motion** (MIT) | Ready-made looks for motion graphics | ❌ Our films have one look: ours. |
+| **Real-ESRGAN** (BSD-3) | Makes small pictures large by guessing detail | ❌ for Roxi's face and sellers' photos: it invents. 🟡 for backgrounds. |
+| **REA Video** | Remakes other people's videos | ❌ Against "never imitate". |
 
 ### Roxi's abilities
 | Product | What it is | Verdict |
