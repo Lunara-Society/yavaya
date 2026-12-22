@@ -109,6 +109,31 @@ done 3< "$OUT/missed.txt"
 
 [ -s "$OUT/missed.txt" ] && screen "720x1600 280"
 
+# What the machine is doing while the virtual phone does not answer: which of its threads work, and in what.
+examine() {
+  local pid; pid=$(pgrep -f qemu-system | head -1)
+  [ -n "$pid" ] || { echo "== $(date +%T) $1: there is no virtual phone" >> "$OUT/stuck.txt"; return; }
+  { echo "== $(date +%T) $1"; top -H -b -n 1 -p "$pid" | sed -n '7,20p'
+    command -v gdb > /dev/null && sudo -n timeout 60 gdb -p "$pid" -batch -ex 'set pagination off' -ex 'thread apply all bt 14' 2> /dev/null | grep -E '^(Thread|#)' | cut -c1-220
+  } >> "$OUT/stuck.txt" 2>&1
+}
+# A screen that has stopped the whole phone is opened by itself, on a phone that has just begun, and watched.
+watch_alone() {
+  local name=$1 address=$2 at
+  part "--- by itself: $address"
+  again
+  ask shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "'https://yavaya.lat$address'" > /dev/null 2>&1
+  for at in 04 09 16 30 50; do
+    sleep $([ $at = 04 ] && echo 4 || echo 6)
+    PATIENCE=12 picture "$name-$at"
+    [ -s "$OUT/$name-$at.png" ] || examine "$address, after $at s"
+  done
+  [ -s "$OUT/$name-50.png" ] || problem "not seen by itself either: $address"
+  alive "$address"
+}
+command -v gdb > /dev/null || sudo -n apt-get install -y -qq gdb > /dev/null 2>&1
+watch_alone "s-street" "/app/mercado/street"
+
 part "--- tipped in the hand, and spoken to"
 visit "/app/mercado/ask?with=me%20duele%20la%20rodilla"
 adb emu sensor set acceleration 0:8.6:4.7 > /dev/null; sleep 4; picture "90-held-straight"
@@ -140,7 +165,10 @@ paper() {
   visit "/app/salud/read"
   touch_on "Elegir una foto" || return
   sleep 6; picture "94-gallery"
-  touch_on "Photo taken" && { sleep 4; picture "95-reading"; sleep 4; picture "96-reading-on"; sleep 8; picture "97-reading-later"; }
+  touch_on "Photo taken" || return
+  sleep 4; picture "95-reading"; sleep 4; picture "96-reading-on"
+  [ -s "$OUT/96-reading-on.png" ] || examine "reading a paper"
+  sleep 8; picture "97-reading-later"
 }
 paper
 [ -s "$OUT/97-reading-later.png" ] || { STUCK=0; part "--- the paper, once more"; SCREEN=$SMALLER; paper; }

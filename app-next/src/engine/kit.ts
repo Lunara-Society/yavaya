@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { warmUp } from './warm.ts';
 
 /**
  * The app's small 3D kit: what every live scene shares, free of React and of the phone, so the
@@ -61,10 +62,16 @@ export function makeRenderer(gl: Gl, width: number, height: number): THREE.WebGL
   renderer.setClearColor(0x000000, 0);
   // Reading a shader's log is not supported everywhere on phones; a scene that cannot compile falls back (Stage3D.tsx).
   renderer.debug.checkShaderErrors = false;
-  const draw = renderer.render.bind(renderer);
-  renderer.render = (...what) => { if (!resting) draw(...what); };
+  const warming = warmUp(renderer.render.bind(renderer), () => renderer.clear(), () => renderer.getRenderTarget() === null);
+  unseen.set(gl, warming.cold);
+  renderer.render = (...what) => { if (!resting) warming.draw(...what); };
   return renderer;
 }
+
+/** The scenes that are still being made ready (warm.ts), by the context they draw on. */
+const unseen = new WeakMap<object, () => boolean>();
+/** What it draws is not shown yet: it does not say how fast this phone is, and somebody who waits for one picture has to ask again. */
+export const isCold = (gl: object): boolean => unseen.get(gl)?.() ?? false;
 
 /** While a scene is taken to where it is going without being seen, nothing is drawn. */
 let resting = false;
@@ -79,10 +86,10 @@ export function settle(scene: Scene3D): void {
 
 /** Moves a scene on by more than one step holds, so it keeps to the clock on a phone that draws few frames. Only the last is drawn. */
 export function advance(scene: Scene3D, dt: number): void {
-  const unseen = Math.max(0, Math.ceil(dt / MAX_STEP) - 1);
+  const skipped = Math.max(0, Math.ceil(dt / MAX_STEP) - 1);
   resting = true;
-  try { Array.from({ length: unseen }).forEach(() => scene.frame(MAX_STEP)); } finally { resting = false; }
-  scene.frame(dt - unseen * MAX_STEP);
+  try { Array.from({ length: skipped }).forEach(() => scene.frame(MAX_STEP)); } finally { resting = false; }
+  scene.frame(dt - skipped * MAX_STEP);
 }
 
 /** Frees everything a scene put on the GPU. */

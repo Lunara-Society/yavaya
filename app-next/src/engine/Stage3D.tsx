@@ -2,7 +2,7 @@ import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { PixelRatio, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { failed as noteFailure } from '../alerts/health';
-import { advance, MAX_STEP, settle, type Gl, type Scene3D } from './kit';
+import { advance, isCold, MAX_STEP, settle, type Gl, type Scene3D } from './kit';
 import { due, freshPace, learn, SHARPNESS, tooMuch } from './pace';
 
 /**
@@ -13,6 +13,8 @@ import { due, freshPace, learn, SHARPNESS, tooMuch } from './pace';
 
 const MS = 1000;
 const SAMPLES = 4;
+/** More than any scene has. */
+const MOST_PAINTS = 40;
 /** After a pause a scene continues; it does not catch up with more than this. */
 const LONGEST_S = 0.15;
 /** Where the point of the picture that is asked for is put. Nobody looks at it. */
@@ -70,13 +72,17 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
     if (at.frames === 0) Object.assign(at, { first: began, own: 0 });
     at.frames += 1;
     const asks = at.frames >= at.pace.batch;
-    draw(dt, asks ? (gl) => {
+    const cold = context.current !== null && isCold(context.current);
+    // Its time begins when it is first seen: what comes in, comes in before somebody's eyes.
+    draw(cold ? 0 : dt, asks ? (gl) => {
       const said = performance.now();
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, POINT);
       at.pace = learn(at.pace, { frames: at.frames, spread: said - at.first, own: (at.own + said - began) / at.frames, waited: performance.now() - said }, limit);
       at.frames = 0;
     } : undefined);
     if (!asks) at.own += performance.now() - began;
+    // While its paints are being made, one a picture, how long that takes says nothing about what comes after.
+    if (cold) at.pace = freshPace();
   }, [draw]);
 
   const tick = useCallback((now: number) => {
@@ -118,6 +124,8 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
     context.current?.getError();
     if (scene.current) settle(scene.current);
     draw(MAX_STEP);
+    // Nobody will ask for another picture: this one is only done when it can be seen.
+    Array.from({ length: MOST_PAINTS }).every(() => { const cold = Boolean(context.current && isCold(context.current)); if (cold) draw(0); return cold; });
   }, [draw, scene]);
 
   // Standing still: one picture now, and one more each time the screen says something changed.
