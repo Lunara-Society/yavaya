@@ -1,5 +1,6 @@
 import {
   bigint,
+  boolean,
   char,
   index,
   jsonb,
@@ -62,6 +63,15 @@ export const mercaditoListings = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     closedAt: timestamp('closed_at', { withTimezone: true }),
     removedBy: uuid('removed_by').references(() => users.id, { onDelete: 'set null' }),
+    /**
+     * "Padrino del barrio": published by the member for a neighbour who does
+     * not use a phone for this, with that neighbour's permission. The name is
+     * public, as they agreed; their number, when they left one, is sealed and
+     * is the one a buyer writes to. Null for everything a member sells themselves.
+     */
+    behalfName: text('behalf_name'),
+    behalfPhoneSealed: text('behalf_phone_sealed'),
+    behalfConsentAt: timestamp('behalf_consent_at', { withTimezone: true }),
   },
   (table) => [
     index('mercadito_listings_browse_idx').on(table.status, table.publishedAt),
@@ -107,4 +117,39 @@ export const mercaditoSavedSearches = pgTable(
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('mercadito_saved_searches_user_idx').on(table.userId, table.createdAt)],
+);
+
+/**
+ * "Trato hecho": the seller shows a code, the buyer scans it standing there,
+ * and Yavaya knows two people really met over this listing. Only then can
+ * each say whether it went well, so the count on a profile cannot be bought
+ * or written by a friend from home.
+ */
+export const mercaditoDeals = pgTable(
+  'mercadito_deals',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    listingId: uuid('listing_id')
+      .notNull()
+      .references(() => mercaditoListings.id, { onDelete: 'cascade' }),
+    sellerUserId: uuid('seller_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    buyerUserId: uuid('buyer_user_id').references(() => users.id, { onDelete: 'cascade' }),
+    /** The scanned code, stored only as a hash, and useless after `expiresAt` or once used. */
+    tokenHash: text('token_hash').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    doneAt: timestamp('done_at', { withTimezone: true }),
+    /** Each side's word on how it went: true for good. Null until they say. */
+    sellerSays: boolean('seller_says'),
+    buyerSays: boolean('buyer_says'),
+  },
+  (table) => [
+    uniqueIndex('mercadito_deals_token_key').on(table.tokenHash),
+    /** The same two people and the same thing count once. */
+    uniqueIndex('mercadito_deals_once_key').on(table.listingId, table.buyerUserId),
+    index('mercadito_deals_seller_idx').on(table.sellerUserId, table.doneAt),
+    index('mercadito_deals_buyer_idx').on(table.buyerUserId, table.doneAt),
+  ],
 );

@@ -996,7 +996,41 @@ export const siteEn: SiteContent = {
             'Your **WhatsApp number**, if you add it, is used only for the contact button, which signed-in members see. You can remove it at any time.',
             'If you **verify your phone**, the number is sent to our SMS provider only to deliver your code. The verified number is kept on your account and shown to no one, unless it is also your WhatsApp number.',
             'If someone **reports** a listing, the report and its author are seen only by moderators. The seller does not learn who reported.',
+            'If you publish **for a neighbour**, their name is shown because they gave you permission, and their phone is stored encrypted and used only for that listing’s contact button.',
+            'If you confirm a **deal**, we keep that those two accounts met over that listing and whether each said it went well. Your profile shows only the number.',
             'If you withdraw a listing or remove a photo, it stops being shown. A listing removed by moderation is kept as evidence, shown to no one.',
+          ],
+        },
+        {
+          id: 'compania',
+          title: 'If you ask for or give company (You are not alone)',
+          text: 'There are people here who are going to be alone, and sometimes ill. So almost everything stays closed until you choose.',
+          list: [
+            'The list of requests is seen **only by people who signed up to keep company**, and shows what the company is for, the town, the day and the hours. Never the hospital, your name, your phone or what you wrote.',
+            'The exact place, the name, the note, the phone numbers and the meeting code are stored **encrypted**. Only the person you chose sees them, from when you choose them until shortly after it ends.',
+            'The link for your family says that you are with someone and how it is going, in fixed phrases. It does not say why, or where, or your name. Anyone who has the link can see it.',
+            'Of a companion we show their name, how long they have been on Yavaya, whether their phone is verified, what they say they can do (which Yavaya does not check) and how many people they have been with.',
+          ],
+        },
+        {
+          id: 'app',
+          title: 'The app on your phone',
+          text: 'Some things stay **only on your phone** and Yavaya never receives them:',
+          list: [
+            'The **sheet for the doctor**: where it hurts, how much and since when. Also your medicines, their reminders, your appointments and your phrases for speaking. If you delete the app, they are deleted.',
+            'The copy of your **credit notebook** for using it without signal, and listings you left half written.',
+            'If you turn **alerts** on, your phone asks Yavaya from time to time whether there is anything new for you, with your session.',
+            'The app counts how often each part is opened and what failed, by day and version. Those numbers arrive **with no name, no phone and nothing that says who it was**, and are deleted after 60 days.',
+            'The **camera**, the **microphone** and your **photos** are used only when you open them for something: selling, scanning a code, talking to Roxi or recording.',
+          ],
+        },
+        {
+          id: 'seguridad',
+          title: 'If you report or block',
+          text: 'From the app you can report a post, a person, a companion or something Roxi said, and block anyone you like.',
+          list: [
+            'Only moderators see the report and who sent it. Of what Roxi said, we keep the sentence you report.',
+            'If you block someone, you stop seeing each other across Yavaya. The other person is not told, and you can undo it whenever you like.',
           ],
         },
         {

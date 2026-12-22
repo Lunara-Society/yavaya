@@ -26,6 +26,8 @@ export type QueueKey =
   | 'mercadito_reports'
   | 'community_reports'
   | 'profile_reports'
+  | 'board_reports'
+  | 'app_reports'
   | 'safe_space_reports'
   | 'go_stores'
   | 'go_drivers'
@@ -39,6 +41,9 @@ const openTickets = (district: string) => sql`
   select count(distinct t.id)::int as n, min(t.created_at) as oldest
   from tickets t join reports r on r.ticket_id = t.id
   where r.district = ${district} and t.status in (${sql.join(OPEN_TICKET_STATUSES.map((s) => sql`${s}`), sql`, `)})`;
+const aboutSubject = (subject: string) => sql`
+  select count(*)::int as n, min(created_at) as oldest from tickets
+  where subject_type = ${subject} and status in (${sql.join(OPEN_TICKET_STATUSES.map((s) => sql`${s}`), sql`, `)})`;
 const pending = (table: string, status: string, column = 'status', since = 'updated_at') =>
   sql.raw(`select count(*)::int as n, min(${since}) as oldest from ${table} where ${column} = '${status}'`);
 
@@ -55,6 +60,9 @@ QUEUES.push(
   { key: 'mercadito_reports', href: '/admin/mercadito', permission: 'listings.moderate', query: openTickets('mercadito') },
   { key: 'community_reports', href: '/admin/community', permission: 'moderation.queue.read', query: openTickets('community') },
   { key: 'profile_reports', href: '/admin/profiles', permission: 'moderation.queue.read', query: openTickets('profiles') },
+  // The eight districts on the shared board, together: each report carries its own district.
+  { key: 'board_reports', href: '/admin/distritos', permission: 'moderation.queue.read', query: aboutSubject('board_post') },
+  { key: 'app_reports', href: '/admin/app', permission: 'moderation.queue.read', query: openTickets('app') },
   { key: 'go_stores', href: '/admin/yavayago#stores', permission: 'stores.review', query: pending('go_stores', 'pending') },
   { key: 'go_drivers', href: '/admin/yavayago#drivers', permission: 'drivers.review', query: pending('go_drivers', 'pending') },
   { key: 'safe_space_reports', href: '/admin/violeta', permission: 'safe_space.review', query: pending('safe_space_reports', 'open', 'status', 'created_at') },

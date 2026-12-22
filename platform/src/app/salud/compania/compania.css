@@ -1,0 +1,17 @@
+/* "No vas solo" (docs/COMPANY.md). A calm page: one column, large type, a gold rule, and nothing that moves. Many who read it are worried or older. */
+.cp { max-width: 720px; padding-block: 28px 64px; }
+.cp-hero { padding: clamp(40px, 9vw, 84px) 0 30px; border-bottom: 1px solid color-mix(in srgb, #d8b466 45%, transparent); background: linear-gradient(180deg, #0a0f14, #0d1518); color: #fbf6ea; }
+.cp-hero h1 { margin: 0 0 12px; font-size: clamp(2.3rem, 9vw, 3.8rem); line-height: 1; color: #fbf6ea; }
+.cp-hero .lead { max-width: 32em; margin: 0; font-size: 1.15rem; line-height: 1.5; color: #e9e2d2; }
+.cp-notice { margin: 22px 0; padding: 14px 16px; border-left: 3px solid #d8b466; background: color-mix(in srgb, #d8b466 9%, transparent); line-height: 1.5; }
+.cp-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 2px; }
+.cp-steps li { counter-increment: step; display: grid; grid-template-columns: 2.4rem 1fr; gap: 10px; padding: 16px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); line-height: 1.5; }
+.cp-steps li::before { content: counter(step); font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; color: #b88a35; }
+.cp-row { padding: 16px 0; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.cp-row p { margin: 3px 0; }
+.cp-row strong { font-size: 1.1rem; }
+.cp-state { margin: 26px 0 6px; font-size: clamp(1.7rem, 6vw, 2.5rem); line-height: 1.15; }
+.cp-line { font-size: 1.1rem; line-height: 1.5; margin: 6px 0; }
+.cp-track { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 22px 0; padding: 0; list-style: none; }
+.cp-track li { padding-top: 10px; border-top: 4px solid color-mix(in srgb, currentColor 16%, transparent); font-size: 0.9rem; line-height: 1.3; }
+.cp-track li[data-on='true'] { border-color: #b88a35; font-weight: 700; }

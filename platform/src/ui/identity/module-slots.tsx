@@ -1,3 +1,5 @@
+import type { DealCount } from '@/server/domains/mercadito/deals';
+import type { Founder } from '@/server/domains/geography/lights';
 import Link from 'next/link';
 import type { MessageKey, Translator } from '@/i18n';
 import type { TrustShield } from '@/server/domains/trust/shield';
@@ -27,6 +29,21 @@ export function TrustSlot({ shield, t }: { shield: TrustShield; t: Translator })
         <Medallions shield={shield} t={t} />
       </section>
     </>
+  );
+}
+
+/** What happened face to face: deals confirmed by scanning a code, and the towns this member was among the first to sell in. Nothing shows until there is something true to say. */
+export function StreetFacts({ deals, founder, t }: { deals: DealCount; founder: Founder[]; t: Translator }) {
+  if (deals.done === 0 && founder.length === 0) return null;
+  return (
+    <section className="card">
+      {deals.done > 0 ? <p className="mb0">{deals.done === 1 ? t('deal.count_one', { good: deals.good }) : t('deal.count', { done: deals.done, good: deals.good })}</p> : null}
+      {founder.map((plaque) => (
+        <p key={plaque.town} className="mb0">
+          <strong>{t('town.founder', { town: plaque.town, number: plaque.number })}</strong>
+        </p>
+      ))}
+    </section>
   );
 }
 

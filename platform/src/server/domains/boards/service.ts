@@ -13,6 +13,7 @@ import { OPEN_TICKET_STATUSES, openTicketFor } from '@/server/domains/moderation
 import { dayKey, notify } from '@/server/domains/notifications/service';
 import { subtreeIds } from '@/server/domains/geography/service';
 import { insertMediaRows, markRemoved, type StoredImage } from '@/server/domains/media/service';
+import { apart } from '@/server/domains/safety/blocks';
 
 /**
  * The board districts: Hogar, Movilidad, Salud y Bienestar, Aprender,
@@ -296,6 +297,7 @@ export async function listBoardPosts(
   const conditions = [eq(boardPosts.district, params.district), live()];
   if (params.subdistrict && isSubdistrict(params.district, params.subdistrict)) conditions.push(eq(boardPosts.subdistrict, params.subdistrict));
   if (params.kind) conditions.push(eq(boardPosts.kind, params.kind));
+  if (params.viewerId) conditions.push(apart(params.viewerId, boardPosts.authorUserId));
   const query = params.query?.trim().slice(0, 80);
   if (query) {
     const pattern = `%${escapeLike(query)}%`;

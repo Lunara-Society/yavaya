@@ -1009,7 +1009,41 @@ export const siteEs = {
             'Tu **número de WhatsApp**, si lo agregas, se usa solo para el botón de contacto, que ven los miembros con sesión iniciada. Puedes quitarlo cuando quieras.',
             'Si **verificas tu teléfono**, el número se envía a nuestro proveedor de SMS solo para mandarte el código. El número verificado se guarda en tu cuenta y no se muestra a nadie, salvo que sea también tu número de WhatsApp.',
             'Si alguien **reporta** una publicación, el reporte y su autor solo los ven los moderadores. El vendedor no sabe quién reportó.',
+            'Si publicas **por un vecino**, su nombre se muestra porque te dio permiso, y su teléfono se guarda cifrado y solo se usa en el botón de contacto de ese anuncio.',
+            'Si confirmas un **trato hecho**, guardamos que esas dos cuentas se encontraron por ese anuncio y si cada una dijo que salió bien. En tu perfil se ve solo el número.',
             'Si retiras una publicación o quitas una foto, deja de mostrarse. Una publicación retirada por moderación se conserva como evidencia, sin mostrarse a nadie.',
+          ],
+        },
+        {
+          id: 'compania',
+          title: 'Si pides o das compañía (No vas solo)',
+          text: 'Aquí hay personas que van a estar solas, y a veces enfermas. Por eso casi todo está cerrado hasta que tú eliges.',
+          list: [
+            'La lista de pedidos la ven **solo quienes se inscribieron para acompañar**, y muestra para qué es la compañía, el pueblo, el día y las horas. Nunca el hospital, tu nombre, tu teléfono ni lo que escribiste.',
+            'El lugar exacto, el nombre, la nota, los teléfonos y el código del encuentro se guardan **cifrados**. Los ve únicamente la persona que elegiste, desde que la eliges y hasta poco después de terminar.',
+            'El enlace para tu familia dice que estás con alguien y cómo va, con frases fijas. No dice el motivo, ni el lugar, ni tu nombre. Quien tenga el enlace puede verlo.',
+            'De quien acompaña se muestra su nombre, desde cuándo está en Yavaya, si verificó su teléfono, lo que dice saber hacer (que Yavaya no comprueba) y a cuántas personas acompañó.',
+          ],
+        },
+        {
+          id: 'app',
+          title: 'La app en tu teléfono',
+          text: 'Algunas cosas se quedan **solo en tu teléfono** y Yavaya nunca las recibe:',
+          list: [
+            'La **hoja para el doctor**: dónde te duele, cuánto y desde cuándo. También tus medicinas, sus recordatorios, tus citas y tus frases para hablar. Si borras la app, se borran.',
+            'La copia de tu **libreta del fiado** para usarla sin señal, y los anuncios que dejaste a medias.',
+            'Si enciendes los **avisos**, tu teléfono le pregunta a Yavaya de vez en cuando si hay algo nuevo para ti, con tu sesión.',
+            'La app cuenta cuántas veces se abre cada parte y qué falló, por día y por versión. Esos números llegan **sin nombre, sin teléfono y sin nada que diga quién fue**, y se borran a los 60 días.',
+            'La **cámara**, el **micrófono** y las **fotos** se usan solo cuando tú las abres para algo: vender, escanear un código, hablar con Roxi o grabar.',
+          ],
+        },
+        {
+          id: 'seguridad',
+          title: 'Si reportas o bloqueas',
+          text: 'Desde la app puedes reportar una publicación, a una persona, un acompañamiento o algo que dijo Roxi, y bloquear a quien quieras.',
+          list: [
+            'El reporte y su autor los ven solo los moderadores. De lo que dijo Roxi se guarda la frase que reportas.',
+            'Si bloqueas a alguien, dejan de verse en todo Yavaya. A la otra persona no se le avisa, y puedes quitar el bloqueo cuando quieras.',
           ],
         },
         {

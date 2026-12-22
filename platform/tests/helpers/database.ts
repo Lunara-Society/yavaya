@@ -13,6 +13,8 @@ export async function resetTransactionalData(): Promise<void> {
   await db().execute(sql`
     truncate table
       audit_events,
+      app_counts,
+      app_failures,
       token_ledger,
       token_accounts,
       starter_grants,

@@ -10,13 +10,15 @@ import { findPublicMember } from '@/server/domains/identity/profile';
 import { publishedIdentity } from '@/server/domains/identity/studio';
 import { loadModuleData, moduleHasContent } from '@/server/domains/identity/profile-modules';
 import { buildTrustShield } from '@/server/domains/trust/shield';
+import { dealCount } from '@/server/domains/mercadito/deals';
+import { founderOf } from '@/server/domains/geography/lights';
 import { publicTeamRole } from '@/server/domains/access/staff';
 import { canSee, visibleModules, type ProfileModuleId, type ProfileViewer } from '@/config/identity-studio';
 import { formatYayId } from '@/server/domains/identity/yay-id';
 import { Icon } from '@/ui/site/icons';
 import { ProfileCanvas } from '@/ui/identity/profile-canvas';
 import { assetsFor, canvasLabels } from '@/ui/identity/labels';
-import { ListingsSlot, ServicesSlot, StoreSlot, TrustSlot, WorkSlot } from '@/ui/identity/module-slots';
+import { ListingsSlot, ServicesSlot, StoreSlot, StreetFacts, TrustSlot, WorkSlot } from '@/ui/identity/module-slots';
 import type { MessageKey } from '@/i18n/dictionaries/es';
 import { loginHref } from '@/server/auth/return-path';
 import { PROFILE_REPORT_CATEGORIES } from '@/server/domains/identity/profile-reports';
@@ -58,11 +60,13 @@ export default async function MemberProfilePage({ params, searchParams }: PagePr
   const config = await publishedIdentity(db(), profile.userId);
   const visible = visibleModules(config, viewer);
 
-  const [shield, team, data, formerly] = await Promise.all([
+  const [shield, team, data, formerly, deals, founder] = await Promise.all([
     buildTrustShield(db(), profile.userId),
     publicTeamRole(db(), profile.userId),
     loadModuleData(db(), { userId: profile.userId, yayDigits: profile.yayDigits, locale, modules: visible }),
     recentPreviousName(db(), profile),
+    dealCount(db(), profile.userId),
+    founderOf(db(), profile.userId, locale),
   ]);
   if (!shield) notFound();
 
@@ -126,7 +130,12 @@ export default async function MemberProfilePage({ params, searchParams }: PagePr
         whatsapp={contact && canSee(contact.visibility, viewer) ? data.whatsapp : null}
         moreForMembers={moreForMembers}
         slots={{
-          trust: <TrustSlot shield={shield} t={t} />,
+          trust: (
+            <>
+              <TrustSlot shield={shield} t={t} />
+              <StreetFacts deals={deals} founder={founder} t={t} />
+            </>
+          ),
           listings: filled.has('listings') ? <ListingsSlot listings={data.listings} t={t} locale={locale} /> : undefined,
           work: data.work ? <WorkSlot work={data.work} t={t} /> : undefined,
           services: data.services ? <ServicesSlot services={data.services} t={t} /> : undefined,

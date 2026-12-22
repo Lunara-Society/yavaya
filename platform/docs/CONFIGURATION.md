@@ -2044,3 +2044,26 @@ button at the bottom of Mis anuncios. Privacy policy: section "Borrar tu cuenta"
   reports, moderation and enforcement records, audit events. Reviews written by others stay, without the name.
 - **Still open:** how long the kept records are retained, and the legal data controller (privacy policy,
   "Lo que falta definir"). Members who cannot sign in ask on WhatsApp, and an operator deletes for them.
+
+## Added 21 December 2026 (the owner's ideas; the numbers are Yavaya's own defaults)
+
+The owner approved these ideas; nobody has set their numbers. Each lives in
+`src/config/business-rules.ts` and can be changed in one place.
+
+- **"No vas solo"** (`COMPANY_RULES`, docs/COMPANY.md): needs `ROXI_KEY`, the
+  key that already seals Roxi's memory. Without it the feature stays hidden.
+- **"¿Se te fue la luz?"** (`BARRIO_SIGNAL_RULES`): a word counts for twelve
+  hours, three neighbours make a cut "confirmed".
+- **"Trato hecho"** (`DEAL_RULES`): a code lasts fifteen minutes. A deal never
+  changes anybody's reputation score: it is shown as its own count. Whether it
+  should feed the score is the owner's decision.
+- **"Padrino del barrio"** (`NEIGHBOUR_LISTING_RULES`): twenty open listings
+  for neighbours, apart from the member's own free ones. A new account's limit
+  still applies to both.
+- **"Encendé tu pueblo"** (`TOWN_LIGHT_RULES`): the first ten sellers of a town
+  are its founders. This is not the founding hundred members (`FOUNDER_RULES`).
+- **"La Hora Yavaya"** (`YAVAYA_HOUR`): Saturdays, six to seven in the evening.
+- **Links that open the app** (`src/config/android-app.ts`): Google Play signs
+  the published app with its own certificate, whose fingerprint must be added
+  there once Play shows it, or links will keep opening the browser.
+

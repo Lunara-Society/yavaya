@@ -84,3 +84,28 @@ export const boardAlerts = pgTable(
   },
   (table) => [index('board_alerts_user_idx').on(table.userId, table.district), index('board_alerts_district_idx').on(table.district)],
 );
+
+/**
+ * "¿Se te fue la luz?": one tap from a neighbour saying a service went out in
+ * their town, or came back. A cut is not written anywhere: it is what the
+ * latest word of each neighbour adds up to (server/domains/barrio), so
+ * nobody has to remember to close it and no single person can invent one.
+ */
+export const barrioSignals = pgTable(
+  'barrio_signals',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** power, water or internet (config/barrio.ts). */
+    service: text('service').notNull(),
+    /** out or back. */
+    state: text('state').notNull(),
+    locationId: uuid('location_id')
+      .notNull()
+      .references(() => locations.id, { onDelete: 'restrict' }),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('barrio_signals_place_idx').on(table.locationId, table.service, table.at), index('barrio_signals_recent_idx').on(table.at), index('barrio_signals_user_idx').on(table.userId, table.service, table.at)],
+);

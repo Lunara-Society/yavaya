@@ -29,6 +29,8 @@ export type FeedItem = {
   path: string;
   featured: boolean;
   at: string;
+  /** Mercadito only: who sells it, so that one seller's things stand on one stall. */
+  seller?: { name: string; yayId: string };
 };
 
 const MAX_PAGE = 50;
@@ -45,7 +47,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ dist
   const headers = { 'Cache-Control': 'private, max-age=30' };
 
   if (district === 'mercadito') {
-    const result = await browseListings(db(), { query, page, locale });
+    // A member who blocked somebody does not meet their listings.
+    const viewerId = (await currentSession())?.user.userId ?? null;
+    // `place` is a town's code: what is for sale there, for a gift that has to be delivered nearby.
+    const placeCode = url.searchParams.get('place')?.trim().slice(0, 80) || undefined;
+    const result = await browseListings(db(), { query, page, locale, viewerId, placeCode });
     const items: FeedItem[] = result.items.map((item) => ({
       id: item.id,
       title: item.title,
@@ -55,6 +61,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ dist
       path: `/mercadito/${item.id}`,
       featured: item.featured,
       at: item.publishedAt.toISOString(),
+      seller: item.seller,
     }));
     return NextResponse.json({ items, hasMore: result.hasMore, page: result.page }, { headers });
   }

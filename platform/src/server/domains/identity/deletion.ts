@@ -26,6 +26,11 @@ import {
   roxiFiadoPeople,
   roxiItems,
   roxiTrustedContacts,
+  companyCompanions,
+  companyOffers,
+  companyRequests,
+  companyThanks,
+  userBlocks,
   sanctuaryDevotionals,
   servicesProviderProfiles,
   servicesRequests,
@@ -80,6 +85,11 @@ const PERSONAL: Owned[] = [
   { table: roxiItems, owner: roxiItems.userId },
   { table: roxiFiadoPeople, owner: roxiFiadoPeople.userId },
   { table: roxiTrustedContacts, owner: roxiTrustedContacts.userId },
+  { table: companyThanks, owner: companyThanks.fromUserId },
+  { table: companyOffers, owner: companyOffers.companionUserId },
+  { table: companyRequests, owner: companyRequests.requesterUserId },
+  { table: companyCompanions, owner: companyCompanions.userId },
+  { table: userBlocks, owner: userBlocks.blockerUserId },
   { table: roxiDrafts, owner: roxiDrafts.userId },
   { table: whatsappContacts, owner: whatsappContacts.userId },
 ];
@@ -98,6 +108,8 @@ async function removePublicContent(tx: Executor, userId: string, now: Date): Pro
   await tx.update(animalsListings).set({ ...removedBy, updatedAt: now }).where(and(eq(animalsListings.rescuerUserId, userId), ne(animalsListings.status, REMOVED)));
   await tx.update(animalsLostFound).set({ ...removedBy, updatedAt: now }).where(and(eq(animalsLostFound.authorUserId, userId), ne(animalsLostFound.status, REMOVED)));
   await tx.update(sanctuaryDevotionals).set(removedBy).where(and(eq(sanctuaryDevotionals.authorUserId, userId), ne(sanctuaryDevotionals.status, REMOVED)));
+  // Someone waiting for this member's company is not left waiting: the request opens again.
+  await tx.update(companyRequests).set({ status: 'open', companionUserId: null, matchedAt: null }).where(and(eq(companyRequests.companionUserId, userId), eq(companyRequests.status, 'matched')));
   // A provider, store or driver who left cannot be booked or sent orders.
   await tx.update(servicesProviderProfiles).set({ status: 'suspended', updatedAt: now }).where(eq(servicesProviderProfiles.userId, userId));
   await tx.update(goStores).set({ status: 'suspended', updatedAt: now }).where(eq(goStores.ownerUserId, userId));

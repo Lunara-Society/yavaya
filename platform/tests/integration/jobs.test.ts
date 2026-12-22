@@ -54,6 +54,7 @@ describe('scheduled jobs', () => {
       'mirador-upkeep',
       'ops-email',
       'purge-activity',
+      'purge-app-health',
       'purge-rate-limits',
       'purge-safe-space',
       'purge-sessions',

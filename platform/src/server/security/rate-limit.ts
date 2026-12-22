@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { rateLimitCounters } from '@/server/db/schema';
-import { MEDIA_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, MIRADOR_RULES, SANCTUARY_RULES } from '@/config/business-rules';
+import { BARRIO_SIGNAL_RULES, DEAL_RULES, MEDIA_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES } from '@/config/business-rules';
 
 /**
  * Server-side rate limiting.
@@ -50,6 +50,15 @@ export const RATE_LIMITS = {
    */
   phoneTarget: { bucket: 'phone_target', limit: 5, windowSeconds: 24 * 60 * 60 },
   report: { bucket: 'report', limit: 20, windowSeconds: 60 * 60 },
+  /** "No vas solo": guesses at the four-digit code of one visit. Ten thousand codes, five tries an hour. */
+  companyCode: { bucket: 'company_code', limit: 5, windowSeconds: 60 * 60 },
+  /** "¿Se te fue la luz?": a member's words about one service. */
+  barrioSignal: { bucket: 'barrio_signal', limit: BARRIO_SIGNAL_RULES.perHour, windowSeconds: 60 * 60 },
+  /** "Trato hecho": codes a seller opens, and codes a buyer tries. */
+  dealCode: { bucket: 'deal_code', limit: DEAL_RULES.codesPerDay, windowSeconds: 24 * 60 * 60 },
+  dealScan: { bucket: 'deal_scan', limit: 30, windowSeconds: 60 * 60 },
+  /** Counts and failures from one phone's network: a phone sends a few a day. */
+  appHealth: { bucket: 'app_health', limit: 60, windowSeconds: 60 * 60 },
   /** Mirador (docs/mirador/README.md): videos started per day, comments per hour, and taps (likes, saves, follows, views) per hour — enough for a long evening of watching, not for a script. */
   miradorUpload: { bucket: 'mirador_upload', limit: MIRADOR_RULES.uploadsPerDay, windowSeconds: 24 * 60 * 60 },
   sanctuaryCandle: { bucket: 'sanctuary_candle', limit: SANCTUARY_RULES.candlesPerDay, windowSeconds: 24 * 60 * 60 },

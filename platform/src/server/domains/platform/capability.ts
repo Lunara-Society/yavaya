@@ -5,6 +5,7 @@ import { listProviderAvailability } from '@/server/domains/payments/service';
 import { emailAvailability } from '@/server/domains/notifications/email/service';
 import { mediaStorageAvailability } from '@/server/domains/media/storage';
 import { safeSpaceAvailable } from '@/server/domains/safe-space/service';
+import { companyAvailable } from '@/server/domains/company/service';
 import { twoStepAvailable } from '@/server/domains/identity/two-step';
 import { canVerifyPhones, phoneVerifierAvailability } from '@/server/domains/identity/phone/verifier';
 import { googleSignIn } from '@/server/domains/identity/google';
@@ -254,6 +255,9 @@ function measured(capability: Capability): Capability {
   }
   if (capability.key === 'password_reset') {
     return emailCapabilityState() === 'REAL' ? { ...capability, state: 'REAL', blockedBy: undefined } : capability;
+  }
+  if (capability.key === 'company') {
+    return companyAvailable() ? { ...capability, state: 'REAL', blockedBy: undefined } : capability;
   }
   if (capability.key === 'safe_space') {
     return safeSpaceAvailable() ? { ...capability, state: 'REAL', blockedBy: undefined } : capability;

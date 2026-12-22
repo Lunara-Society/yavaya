@@ -137,6 +137,8 @@ export default async function ListingPage({ params, searchParams }: Params) {
               {t('mercadito.listing.description')}
             </h2>
             <p className="mk-desc">{listing.description}</p>
+            {/* "Padrino del barrio": whose thing it really is, as they agreed. */}
+            {listing.behalfName ? <p className="mk-banner">{t('mercadito.behalf', { name: listing.behalfName })}</p> : null}
           </div>
 
           <aside className="mk-side">

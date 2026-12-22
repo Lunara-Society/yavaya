@@ -8,7 +8,7 @@ import { bearerToken } from '@/server/auth/bearer';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { errors, toClientError } from '@/server/errors';
 import { discardStored, storeImages, type StoredImage } from '@/server/domains/media/service';
-import { PHOTO_PURPOSE, publishListing, updateListing } from '@/server/domains/mercadito/service';
+import { PHOTO_PURPOSE, publishListing, readBehalf, updateListing } from '@/server/domains/mercadito/service';
 import { listingInputSchema } from '@/server/domains/mercadito/rules';
 import { claimDraftForPublish, type DraftSource } from '@/server/domains/roxi/drafts';
 import { confirmPublishedOnWhatsapp } from '@/server/domains/whatsapp/listing';
@@ -123,7 +123,15 @@ export async function POST(request: Request) {
         const claimed = draftId ? await claimDraftForPublish(tx, { userId, draftId, keepPhotoIds: keep }) : null;
         dropped = claimed?.dropped ?? [];
         source = claimed?.source ?? null;
+        // "Padrino del barrio": published for a neighbour, with their permission.
+        const behalf = await readBehalf(tx, userId, {
+          name: String(form.get('behalfName') ?? ''),
+          phone: String(form.get('behalfPhone') ?? ''),
+          consent: form.get('behalfConsent') === '1',
+          locationId: parsed.data.locationId,
+        });
         return publishListing(tx, {
+          behalf,
           listingId,
           sellerUserId: userId,
           input: parsed.data,

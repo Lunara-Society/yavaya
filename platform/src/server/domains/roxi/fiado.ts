@@ -102,6 +102,16 @@ export function normalizePhone(value: unknown, countryPrefix: string | null): st
   return full.length >= PHONE_MIN_DIGITS && full.length <= PHONE_MAX_DIGITS ? full : null;
 }
 
+/** The dialling prefix of the country a place is in: what a number typed without one means there. */
+export async function placePhonePrefix(executor: Executor, place: { code: string; path: readonly string[] }): Promise<string | null> {
+  const [country] = await executor
+    .select({ prefix: locations.phonePrefix })
+    .from(locations)
+    .where(and(inArray(locations.code, [place.code, ...place.path]), isNotNull(locations.phonePrefix)))
+    .limit(1);
+  return country?.prefix ?? null;
+}
+
 /** The dialling prefix of the country the member lives in, from the place on their profile; null without one. */
 export async function memberPhonePrefix(executor: Executor, userId: string): Promise<string | null> {
   const [row] = await executor
@@ -110,14 +120,7 @@ export async function memberPhonePrefix(executor: Executor, userId: string): Pro
     .innerJoin(locations, eq(locations.id, userProfiles.locationId))
     .where(eq(userProfiles.userId, userId))
     .limit(1);
-  if (!row) return null;
-  const codes = [...((row.path as string[] | null) ?? []), row.code];
-  const [country] = await executor
-    .select({ prefix: locations.phonePrefix })
-    .from(locations)
-    .where(and(inArray(locations.code, codes), isNotNull(locations.phonePrefix)))
-    .limit(1);
-  return country?.prefix ?? null;
+  return row ? placePhonePrefix(executor, { code: row.code, path: (row.path as string[] | null) ?? [] }) : null;
 }
 
 export type Balance = { currency: string; amount: number };

@@ -148,6 +148,11 @@ const nextConfig: NextConfig = {
         destination: to,
         permanent: true,
       })),
+      // The store's app leaves the districts' films out and brings them later, on Wi-Fi
+      // (app-next/src/films/library.ts). It only knows this address; where they are kept can
+      // change without a new app. A release of our own public repository costs nothing to
+      // download from; each name carries its film's fingerprint (app-next/tools/films/list.mjs).
+      { source: '/app/films/:film', destination: 'https://github.com/Lunara-Society/yavaya/releases/download/app-films/:film', permanent: false },
     ];
   },
   async headers() {

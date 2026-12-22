@@ -773,6 +773,116 @@ export const BOARD_RULES = {
 } as const;
 
 /**
+ * "¿Se te fue la luz?" (server/domains/barrio): what the neighbours' latest
+ * word adds up to. Yavaya's own defaults, 21 December 2026.
+ */
+export const BARRIO_SIGNAL_RULES = {
+  /** A word older than this no longer counts: a cut is news for hours, not days. */
+  windowHours: 12,
+  /** Neighbours who must agree before a cut is shown as confirmed; below it, it says "reported". */
+  confirmedBy: 3,
+  /** Changes of mind one member may send per service in an hour. */
+  perHour: 6,
+  /** Towns listed at most, those with most neighbours affected first. */
+  listLimit: 40,
+} as const;
+
+/** "Trato hecho" (server/domains/mercadito/deals.ts). */
+export const DEAL_RULES = {
+  /** The seller's code is for the person standing in front of them, now. */
+  codeMinutes: 15,
+  /** Codes one seller may open in a day. */
+  codesPerDay: 40,
+  /** How long each side is asked whether it went well, and how many are asked about at once. */
+  askForDays: 30,
+  listLimit: 20,
+} as const;
+
+/** Reports and the queue of what the app itself needs looked at (server/domains/safety). */
+export const SAFETY_RULES = {
+  noteMaxLength: 1000,
+  /** Enough of what Roxi said to judge it. */
+  quoteMaxLength: 600,
+  idMaxLength: 80,
+  queueLimit: 100,
+} as const;
+
+/**
+ * "Encendé tu pueblo": the first people to sell in a town are its founders,
+ * for good. The owner's idea of 21 December 2026; how many is Yavaya's own
+ * default.
+ */
+export const TOWN_LIGHT_RULES = {
+  foundersPerTown: 10,
+  /** Lit towns sent to the map at once. */
+  lightsLimit: 3000,
+} as const;
+
+/**
+ * "Padrino del barrio": a member publishing for neighbours who do not use a
+ * phone. These listings do not use up the member's own free ones
+ * (`MERCADITO_RULES.freeOpenListings`), up to this many open at once.
+ * Yavaya's own default for the owner's idea of 21 December 2026.
+ */
+export const NEIGHBOUR_LISTING_RULES = {
+  maxOpen: 20,
+  nameMaxLength: 60,
+} as const;
+
+/**
+ * "La Hora Yavaya": one hour a week in which everyone publishes and buys at
+ * the same time, so the place is full even while it is small. The owner's
+ * idea, 21 December 2026; the day and hour are Yavaya's own default and one
+ * change here moves them everywhere. Times are the site's day time zone.
+ */
+export const YAVAYA_HOUR = {
+  /** 0 is Sunday; 6 is Saturday. */
+  weekday: 6,
+  startHour: 18,
+  minutes: 60,
+} as const;
+
+/**
+ * "No vas solo" (docs/COMPANY.md): company for a person who has to go to a
+ * hospital or an appointment alone. Limits that protect both people, chosen
+ * by Yavaya on 21 December 2026 with the owner's idea; none is a price.
+ */
+export const COMPANY_RULES = {
+  /** Requests one member may have open at once: a person has one or two appointments, a script has hundreds. */
+  maxOpenRequests: 3,
+  /** Requests one companion may be waiting on an answer from. */
+  maxPendingOffers: 10,
+  /** How far ahead company can be asked for. */
+  maxDaysAhead: 60,
+  minHours: 1,
+  /** A night by a hospital bed. */
+  maxHours: 14,
+  /** The exact place, the name and the note, all sealed: enough to be found and to say what matters. */
+  placeMaxLength: 90,
+  nameMaxLength: 60,
+  noteMaxLength: 500,
+  /** What a companion writes about themselves, public. */
+  aboutMaxLength: 240,
+  priceMaxLength: 60,
+  /**
+   * Visits behind a private door open to a companion only once they have
+   * kept company this many times somewhere public.
+   */
+  privateVisitsAfter: 1,
+  /** Digits of the code the person says when they meet, so nobody can take the companion's place. */
+  codeDigits: 4,
+  /** Hours after the start in which a request can still be met or finished; then it closes by itself. */
+  graceHours: 24,
+  /** Hours the exact details stay readable to the companion once it is over. */
+  detailsHoursAfter: 24,
+  /** Days the family's link keeps answering once it is over. */
+  followDaysAfter: 3,
+  /** Companions told about one new request at most, the ones whose place covers it. */
+  notifyLimit: 60,
+  pageSize: 30,
+} as const;
+
+/**
  * "Cerca de mí" (app/cerca): open posts of every board district around a
  * point, nearest first. Yavaya's own defaults (13 November 2026), not the
  * owner's: a post is placed at its town's centre, so a radius smaller than a

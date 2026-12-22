@@ -1,6 +1,6 @@
 import 'server-only';
 import { dayKey, notify } from '@/server/domains/notifications/service';
-import { and, asc, count, desc, eq, gt, gte, inArray, ne, notInArray, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, ne, notInArray, sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import {
   auditEvents,
@@ -13,7 +13,7 @@ import {
   userProfiles,
   users,
 } from '@/server/db/schema';
-import { MERCADITO_RULES, REPUTATION_RULES } from '@/config/business-rules';
+import { MERCADITO_RULES, NEIGHBOUR_LISTING_RULES, REPUTATION_RULES } from '@/config/business-rules';
 import { statusKeyFor } from '@/server/domains/trust/shield';
 import { DomainError, errors } from '@/server/errors';
 import { recordAudit } from '@/server/domains/audit/service';
@@ -21,6 +21,9 @@ import { actionCost, chargeForAction } from '@/server/domains/tokens/service';
 import { publishActivity } from '@/server/domains/notifications/activity';
 import { getSetting } from '@/server/domains/platform/settings';
 import { formatYayId } from '@/server/domains/identity/yay-id';
+import { memberPhonePrefix, normalizePhone, placePhonePrefix } from '@/server/domains/roxi/fiado';
+import { apart } from '@/server/domains/safety/blocks';
+import { openPrivate, sealPrivate } from '@/server/security/private-text';
 import { hashesUsedByOthers, insertMediaRows, markRemoved, type StoredImage } from '@/server/domains/media/service';
 import { openSystemTicket } from './moderation';
 import {
@@ -67,8 +70,38 @@ export async function openListingCount(executor: Executor, userId: string): Prom
   const [row] = await executor
     .select({ open: count() })
     .from(mercaditoListings)
-    .where(and(eq(mercaditoListings.sellerUserId, userId), inArray(mercaditoListings.status, [...OPEN_STATUSES])));
+    // Listings published for a neighbour are the neighbour's, not the member's: they have their own limit.
+    .where(and(eq(mercaditoListings.sellerUserId, userId), inArray(mercaditoListings.status, [...OPEN_STATUSES]), isNull(mercaditoListings.behalfName)));
   return row?.open ?? 0;
+}
+
+/** Open listings a member has published for neighbours ("Padrino del barrio"). */
+export async function neighbourListingCount(executor: Executor, userId: string): Promise<number> {
+  const [row] = await executor
+    .select({ open: count() })
+    .from(mercaditoListings)
+    .where(and(eq(mercaditoListings.sellerUserId, userId), inArray(mercaditoListings.status, [...OPEN_STATUSES]), isNotNull(mercaditoListings.behalfName)));
+  return row?.open ?? 0;
+}
+
+/** Whom a listing is published for, when it is for a neighbour. */
+export type Behalf = { name: string; phone: string | null };
+const BEHALF_PURPOSE = 'mercadito.behalf';
+
+/**
+ * Reads "it is for a neighbour" from a form: the name the listing will show,
+ * the neighbour's own number when they have one, and their permission. Without
+ * the permission there is no listing for them.
+ */
+export async function readBehalf(executor: Executor, helperId: string, input: { name: string; phone: string; consent: boolean; locationId: string }): Promise<Behalf | null> {
+  const name = input.name.trim().slice(0, NEIGHBOUR_LISTING_RULES.nameMaxLength);
+  if (!name) return null;
+  if (!input.consent) throw errors.validation('mercadito.error.behalf_consent');
+  const [place] = await executor.select({ code: locations.code, path: locations.path }).from(locations).where(eq(locations.id, input.locationId)).limit(1);
+  const prefix = place ? await placePhonePrefix(executor, { code: place.code, path: (place.path as string[] | null) ?? [] }) : null;
+  const phone = normalizePhone(input.phone, prefix ?? (await memberPhonePrefix(executor, helperId)));
+  if (phone === null) throw errors.validation('mercadito.error.behalf_phone');
+  return { name, phone: phone || null };
 }
 
 /**
@@ -203,6 +236,8 @@ export async function publishListing(
     audit?: AuditContext;
     /** Set when Roxi drafted the listing: the member still read it, priced it and sent it. */
     assistedBy?: 'roxi';
+    /** "Padrino del barrio": the neighbour this is published for. */
+    behalf?: Behalf | null;
   },
 ): Promise<{ listingId: string; deduplicated: boolean; cost: number }> {
   // Serialises this seller's publishes, so two tabs cannot both pass the
@@ -262,8 +297,13 @@ export async function publishListing(
   await resolvePlace(tx, input.locationId, input.currency);
   // Counted before this listing exists: the allowance is "this many open at
   // once", so closing or selling one frees its place for the next.
+  const behalf = params.behalf ?? null;
   const [{ freeOpenListings }, openBefore] = await Promise.all([pricingRules(tx), openListingCount(tx, params.sellerUserId)]);
-  const actionKey = openBefore < freeOpenListings ? 'mercadito.publish_listing_free' : 'mercadito.publish_listing';
+  if (behalf && (await neighbourListingCount(tx, params.sellerUserId)) >= NEIGHBOUR_LISTING_RULES.maxOpen) {
+    throw errors.conflict('mercadito.error.behalf_limit', { max: NEIGHBOUR_LISTING_RULES.maxOpen });
+  }
+  // Helping a neighbour never costs the helper.
+  const actionKey = behalf || openBefore < freeOpenListings ? 'mercadito.publish_listing_free' : 'mercadito.publish_listing';
   const flags = await screen(tx, {
     listingId: params.listingId,
     sellerUserId: params.sellerUserId,
@@ -283,6 +323,13 @@ export async function publishListing(
     condition: input.condition,
     locationId: input.locationId,
     flags,
+    ...(behalf
+      ? {
+          behalfName: behalf.name,
+          behalfPhoneSealed: behalf.phone ? sealPrivate(BEHALF_PURPOSE, behalf.phone, 'mercadito.error.behalf_unavailable') : null,
+          behalfConsentAt: new Date(),
+        }
+      : {}),
   });
   await tx.insert(mercaditoListingPhotos).values(
     images.map((image, position) => ({ listingId: params.listingId, mediaId: image.id, position })),
@@ -324,6 +371,7 @@ export async function publishListing(
       cost: charge.cost,
       flags,
       ...(params.assistedBy ? { assistedBy: params.assistedBy } : {}),
+      ...(behalf ? { forNeighbour: true } : {}),
     },
   });
   await notifySavedSearchMatches(tx, { listingId: params.listingId, sellerUserId: params.sellerUserId });
@@ -617,6 +665,8 @@ export type ListingCard = {
    * Derived from the same evidence as the Trust Shield, never stored.
    */
   trust: { score: number; statusKey: string; emailVerified: boolean; identityVerified: boolean };
+  /** Whose it is, as their own page says it: the app's market street puts one stall per seller. */
+  seller: { name: string; yayId: string };
 };
 
 /** Columns every listing card needs, the seller's trust included. */
@@ -638,6 +688,8 @@ const cardColumns = {
   sellerEmailVerifiedAt: users.emailVerifiedAt,
   sellerIdentityVerifiedAt: users.identityVerifiedAt,
   sellerScore: reputationScores.score,
+  sellerName: users.displayName,
+  sellerYayId: users.yayId,
 };
 
 type CardRow = {
@@ -672,6 +724,7 @@ function toCard(row: CardRow, locale: string): ListingCard {
       emailVerified: row.sellerEmailVerifiedAt !== null,
       identityVerified: row.sellerIdentityVerifiedAt !== null,
     },
+    seller: { name: row.sellerName, yayId: formatYayId(row.sellerYayId) },
   };
 }
 
@@ -762,7 +815,8 @@ export async function priceCheck(
 
 export async function browseListings(
   executor: Executor,
-  params: { query?: string; category?: ListingCategory; placeCode?: string; page?: number; locale: string },
+  /** `viewerId` leaves out members the viewer blocked, or who blocked them. */
+  params: { query?: string; category?: ListingCategory; placeCode?: string; page?: number; locale: string; viewerId?: string | null },
 ): Promise<{ items: ListingCard[]; hasMore: boolean; page: number }> {
   const page = Math.max(1, Math.min(params.page ?? 1, 500));
   const size = MERCADITO_RULES.pageSize;
@@ -775,7 +829,7 @@ export async function browseListings(
     .innerJoin(users, eq(users.id, mercaditoListings.sellerUserId))
     .leftJoin(reputationScores, eq(reputationScores.userId, mercaditoListings.sellerUserId))
     .leftJoin(userProfiles, eq(userProfiles.userId, mercaditoListings.sellerUserId))
-    .where(and(...conditions))
+    .where(and(...conditions, params.viewerId ? apart(params.viewerId, mercaditoListings.sellerUserId) : undefined))
     // "Listings with no phone: reduced visibility" (Master Bible): a seller
     // buyers cannot reach sorts after those they can, never out of sight.
     // A renewed listing sorts by its renewal; its "published" date stays the real one.
@@ -790,10 +844,12 @@ export async function browseListings(
   };
 }
 
-export type ListingDetail = Omit<ListingCard, 'trust'> & {
+export type ListingDetail = Omit<ListingCard, 'trust' | 'seller'> & {
   featuredUntil: Date | null;
   renewedAt: Date | null;
   description: string;
+  /** "Padrino del barrio": the neighbour this is sold for, when the member published it for one. */
+  behalfName: string | null;
   flags: string[];
   updatedAt: Date;
   locationId: string;
@@ -836,6 +892,8 @@ export async function getListing(executor: Executor, id: string, locale: string)
       whatsapp: userProfiles.whatsappE164,
       sellerPhone: users.phoneE164,
       sellerPhoneVerifiedAt: users.phoneVerifiedAt,
+      behalfName: mercaditoListings.behalfName,
+      behalfPhoneSealed: mercaditoListings.behalfPhoneSealed,
     })
     .from(mercaditoListings)
     .innerJoin(locations, eq(locations.id, mercaditoListings.locationId))
@@ -861,10 +919,13 @@ export async function getListing(executor: Executor, id: string, locale: string)
       .orderBy(desc(locations.depth)),
   ]);
 
+  // A neighbour's own number, when they left one, is where a buyer writes; otherwise the helper answers for them.
+  const neighbourPhone = openPrivate(BEHALF_PURPOSE, row.behalfPhoneSealed);
   return {
     id: row.id,
     title: row.title,
     description: row.description,
+    behalfName: row.behalfName,
     priceMinor: row.priceMinor,
     currencyCode: row.currencyCode,
     category: row.category,
@@ -889,11 +950,11 @@ export async function getListing(executor: Executor, id: string, locale: string)
       yayId: formatYayId(row.sellerYayId),
       displayName: row.sellerName,
       memberSince: row.sellerSince,
-      whatsappE164: row.whatsapp,
+      whatsappE164: neighbourPhone ?? row.whatsapp,
       // Verified means *this* number: the WhatsApp number buyers are sent to
       // is the one the seller proved they hold by SMS. A seller with some
       // other verified phone does not make this one trustworthy.
-      phoneVerified: row.whatsapp !== null && row.sellerPhoneVerifiedAt !== null && row.whatsapp === row.sellerPhone,
+      phoneVerified: neighbourPhone === null && row.whatsapp !== null && row.sellerPhoneVerifiedAt !== null && row.whatsapp === row.sellerPhone,
     },
   };
 }

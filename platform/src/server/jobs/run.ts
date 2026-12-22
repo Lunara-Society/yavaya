@@ -20,6 +20,7 @@ import { grantDueStarterTokens } from '@/server/domains/tokens/service';
 import { goUpkeep } from '@/server/domains/go/service';
 import { tripsUpkeep } from '@/server/domains/go/trips';
 import { purgeSiteStats } from '@/server/domains/stats/service';
+import { purgeAppHealth } from '@/server/domains/ops/app-health';
 import { meterOpenConversations, plansUpkeep } from '@/server/domains/roxi/billing';
 import { deliverDueReminders } from '@/server/domains/roxi/items';
 import { runWatches, sendDailyOpportunities } from '@/server/domains/roxi/world';
@@ -86,6 +87,11 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
   'purge-site-stats': async () => {
     const removed = await purgeSiteStats(db());
     return { summary: `deleted ${removed.views} page-count and ${removed.vitals} speed row(s) past their time` };
+  },
+
+  /** The app's own counts, its failures and old words about cuts (docs/APP-HEALTH.md). */
+  'purge-app-health': async () => {
+    return { summary: `deleted ${await purgeAppHealth(db())} old app record(s)` };
   },
 
   /** Drops rate-limit counters whose window has closed. */
@@ -238,7 +244,7 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
    */
   tick: async () => {
     const now = new Date();
-    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-sessions', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'send-digests', 'ops-email'];
+    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-sessions', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'send-digests', 'ops-email'];
     if (now.getUTCHours() === 9 && now.getUTCMinutes() < 15) names.push('verify-audit-chain');
     const lines: string[] = [];
     let failed = false;

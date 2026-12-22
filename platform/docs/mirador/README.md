@@ -66,6 +66,17 @@ YavayaGo store, active Servicios profile or open board post
 again every time the video is shown: a listing sold, a store no longer
 approved or a post closed just stops showing its button.
 
+### From the app
+
+`app-next/src/film/` ("Filmá y vendé"). `GET /api/mobile/v1/film` says whether
+Mirador is open to the member, the limits above, and what of theirs a video can
+point at, with its photo and price. The phone films (three shots, each told on
+the screen as it is due) or takes a video it already has, including the one it
+makes of Roxi holding a product (`app-next/src/present/`), and then uses the
+same upload routes as the website: start, parts, complete with the words, the
+link and `publish`. Nothing is sent until the member presses "Publicar", so a
+take they throw away costs no data.
+
 ### Processing
 
 `domains/mirador/process.ts`, after the upload's answer (`after()`), with the

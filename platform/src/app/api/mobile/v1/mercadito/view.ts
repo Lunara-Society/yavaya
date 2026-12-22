@@ -20,6 +20,8 @@ export type AppListing = {
   featured: boolean;
   photos: string[];
   seller: { displayName: string; yayId: string; memberSince: string; phoneVerified: boolean };
+  /** "Padrino del barrio": the neighbour it is sold for. The contact button reaches them when they left a number. */
+  behalf: string | null;
   /** The listing's page, for sharing. */
   url: string;
   /** Whose screen this is: the seller's own listing shows "manage", never "contact". */
@@ -72,6 +74,7 @@ export function appListing(listing: ListingDetail, viewer: Viewer, base: string,
       memberSince: listing.seller.memberSince.toISOString(),
       phoneVerified: listing.seller.phoneVerified,
     },
+    behalf: listing.behalfName,
     url,
     own: listing.seller.userId === viewer.userId,
     contact: contactFor(listing, viewer, words.contactMessage(listing.title, url)),
