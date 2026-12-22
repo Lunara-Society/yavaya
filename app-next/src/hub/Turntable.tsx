@@ -23,14 +23,18 @@ type Props<T extends Scene3D & Turnable> = {
   label: string;
   both?: boolean;
   onTap?: (x: number, y: number) => void;
+  /** A finger began to turn it, or let it go. */
+  onTurn?: (turning: boolean) => void;
   fallback?: ReactNode;
 };
 
-export function Turntable<T extends Scene3D & Turnable>({ height, make, scene, active, still, stir = 0, label, both = false, onTap, fallback }: Props<T>) {
+export function Turntable<T extends Scene3D & Turnable>({ height, make, scene, active, still, stir = 0, label, both = false, onTap, onTurn, fallback }: Props<T>) {
   const [moved, setMoved] = useState(0);
   const box = useRef({ width: 1, height: 1 });
   const tapped = useRef(onTap);
   tapped.current = onTap;
+  const turned = useRef(onTurn);
+  turned.current = onTurn;
   const hands = useMemo(() => {
     const last = { x: 0, y: 0 };
     const across = (dx: number, dy: number) => Math.abs(dx) > MOVED && (both || Math.abs(dx) > Math.abs(dy));
@@ -41,17 +45,18 @@ export function Turntable<T extends Scene3D & Turnable>({ height, make, scene, a
       onPanResponderGrant: () => { last.x = 0; last.y = 0; },
       onPanResponderMove: (_, g) => {
         if (Math.abs(g.dx) < MOVED && Math.abs(g.dy) < MOVED) return;
+        if (last.x === 0 && last.y === 0) turned.current?.(true);
         scene.current?.drag(g.dx - last.x, both ? g.dy - last.y : (g.dy - last.y) * 0.4);
         last.x = g.dx;
         last.y = g.dy;
         setMoved((n) => n + 1);
       },
       onPanResponderRelease: (event, g) => {
-        if (Math.abs(g.dx) > MOVED || Math.abs(g.dy) > MOVED) { scene.current?.release(g.vx * MS); return; }
+        if (Math.abs(g.dx) > MOVED || Math.abs(g.dy) > MOVED) { scene.current?.release(g.vx * MS); turned.current?.(false); return; }
         const { locationX, locationY } = event.nativeEvent;
         tapped.current?.(locationX / box.current.width, locationY / box.current.height);
       },
-      onPanResponderTerminate: () => scene.current?.release(0),
+      onPanResponderTerminate: () => { scene.current?.release(0); turned.current?.(false); },
     });
   }, [both, scene]);
   return (

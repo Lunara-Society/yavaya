@@ -308,8 +308,6 @@ export const AID = {
   who: '¿Quién es?',
   next: 'Siguiente',
   dont: 'No hagás esto',
-  voiceOn: 'Decirlo en voz alta',
-  voiceOff: 'Callar la voz',
   gold: 'La figura dorada sos vos',
   seconds: (n: number) => `${n} segundos`,
   count: (n: number) => `Contar ${n} minutos`,

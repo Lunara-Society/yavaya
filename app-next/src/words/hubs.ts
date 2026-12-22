@@ -34,6 +34,7 @@ export const H = {
   delete: 'Borrar',
   save: 'Guardar',
   done: 'Listo',
+  aloud: 'Decirlo en voz alta',
   yes: 'Sí',
   no: 'No',
   /** Short names for the home and the shop's top line. */
@@ -99,6 +100,7 @@ export const TOOLS: Record<string, { title: string; line: string }> = {
   harvest: { title: 'Cuaderno de cosecha', line: 'Lo que gastaste, lo que sacaste y lo que queda' },
   price: { title: '¿A cuánto lo vendo?', line: 'Tu costo, tu precio y lo que te queda' },
   quote: { title: 'Hacer un presupuesto', line: 'Mano de obra y materiales, en un PDF' },
+  inside: { title: 'Por dentro', line: 'Abrí el inodoro, la llave o el cilindro de gas, y arreglalo paso a paso' },
   power: { title: '¿Qué gasta tanta luz?', line: 'Mirá cuánto te cuesta cada aparato y cómo bajar el recibo' },
   cv: { title: 'Mi hoja de vida', line: 'Contestá unas preguntas y salí con tu PDF' },
   interview: { title: 'Practicá la entrevista', line: 'El teléfono pregunta, vos contestás y te dice qué mejorar' },

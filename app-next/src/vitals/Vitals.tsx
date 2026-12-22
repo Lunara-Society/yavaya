@@ -9,7 +9,7 @@ import { useTown } from '../hub/PlaceField';
 import type { ToolProps } from '../hub/registry';
 import { useVoice } from '../hub/voice';
 import { useLocal } from '../local/store';
-import { VoiceKey } from '../salud/AidParts';
+import { VoiceKey } from '../hub/steps';
 import { countryOf } from '../salud/emergencyNumbers';
 import { HOW, KIND_WORDS, VITALS as W } from '../words/vitals';
 import { clockOf, partly, saidOf, shownOf, shownWait, toldOf, type Shown } from './dialWords';

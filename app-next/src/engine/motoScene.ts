@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { damp, hand, type Gl, type Scene3D } from './kit.ts';
 import { chainRoad, makeBody, makeFrontSprocket, makeLinks, makeStand, makeWheel, numberOf, PARTS, PITCH, SPROCKET, STAND, WHEEL, type Part } from './motoShape.ts';
 import type { Turnable } from './orbit.ts';
+import { STUDIO } from './studioLight.ts';
 import { makeTable } from './table.ts';
 
 /**
@@ -105,13 +106,7 @@ const FRAGMENT = /* glsl */ `
   uniform vec3 paint, before, eye; uniform float under, focus, chosen, coat; uniform vec2 sway;
   varying vec3 vNormal, vEye, vTint, vPlace, vShape; varying vec4 vFact, vMood;
   ${FLOOR}
-  /* One lamp of the studio, long as a door, seen in what shines. \`soft\` is how rough the thing is. */
-  float lamp(vec3 R, vec3 D, vec3 along, vec2 size, float soft) {
-    vec3 A = normalize(along - D * dot(along, D)), B = cross(D, A);
-    float d = dot(R, D);
-    vec2 q = abs(vec2(dot(R, A), dot(R, B))) / max(d, .08);
-    return step(0., d) * smoothstep(size.x + soft, size.x - soft, q.x) * smoothstep(size.y + soft, size.y - soft, q.y);
-  }
+  ${STUDIO}
   void main() {
     vec3 N = normalize(vNormal), V = normalize(vEye);
     if (dot(N, V) < 0.) N = -N;
@@ -144,24 +139,8 @@ const FRAGMENT = /* glsl */ `
     base *= mix(1., (.10 + .55 * smoothstep(.16, 1., bowl)) * (.62 + .38 * sin(q.x * 38.)) * (.80 + .20 * step(.0, sin(q.y * 11.))), clear);
     base = mix(base, vec3(.9, .92, .95), clear * smoothstep(.17, .13, bowl) * .6);
 
-    /* The studio: a long lamp above on the left, one behind that draws the edges, a cool strip on the right, a low one on the
-       left, and a white wall behind whoever looks. */
-    vec3 key = normalize(vec3(-.40 + sway.x * .55, .78, .48 + sway.y * .2)), rear = normalize(vec3(.12, .62, -.78)), cool = normalize(vec3(.95, .14, .26)), low = normalize(vec3(-.84, .05, .52)), wall = normalize(vec3(-.16, .16, .97));
-    float soft = mix(.62, .022, gloss * gloss);
-    vec3 R = reflect(-V, N);
-    vec3 seen = mix(vec3(.006, .007, .010), vec3(.030, .035, .048), smoothstep(-.5, .9, R.y));
-    seen += vec3(1.04, .93, .78) * lamp(R, key, vec3(1., 0., .1), vec2(1.05, .19), soft) * mix(.8, 9., gloss * gloss);
-    seen += vec3(1.02, .92, .78) * lamp(R, rear, vec3(1., 0., 0.), vec2(1.5, .16), soft) * mix(.5, 5.5, gloss * gloss);
-    seen += vec3(1., .82, .58) * lamp(R, low, vec3(0., 1., 0.), vec2(.62, .07), soft) * mix(.2, 3., gloss * gloss);
-    seen += vec3(.42, .61, .90) * lamp(R, cool, vec3(0., 1., .1), vec2(.85, .10), soft) * mix(.3, 3.6, gloss * gloss);
-    seen += vec3(.23, .22, .21) * smoothstep(.55, 1., dot(R, wall)) * mix(1.5, .8, gloss);
-    seen += vec3(.20, .165, .12) * exp(-pow((R.y + .05) * mix(3., 15., gloss), 2.)) * (.35 + .65 * max(R.z, 0.));
-    float edge = pow(1. - nv, 5.);
-    vec3 mirror = mix(vec3(.045), base, metal);
-    mirror += (1. - mirror) * edge * mix(.12, .85, gloss);
-    float warm = max(dot(N, key), 0.), cold = max(dot(N, cool), 0.), back = max(dot(N, rear), 0.), up = N.y * .5 + .5;
-    vec3 c = base * (1. - metal) * (.13 + .24 * up + .20 * max(N.z, 0.) + 1.35 * warm * vec3(1.1, .97, .80) + .42 * cold * vec3(.6, .8, 1.1) + .5 * back);
-    c += seen * mirror + base * metal * (.022 + .045 * up);
+    vec3 seen; float warm, up;
+    vec3 c = studioLit(base, gloss, metal, N, V, sway, seen, warm, up);
     c *= shade * (.42 + .58 * smoothstep(-.02, .28, vPlace.y));
 
     /* What was not asked for steps back. */
@@ -180,7 +159,7 @@ const FRAGMENT = /* glsl */ `
       c = glass.rgb + min(c, vec3(1.6)) * .50 * exp(-vPlace.y * 3.1);
       a = glass.a;
     }
-    gl_FragColor = vec4(pow(c / (1. + max(c.r, max(c.g, c.b)) * .22), vec3(1. / 2.2)), a);
+    gl_FragColor = vec4(developed(c), a);
   }`;
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);

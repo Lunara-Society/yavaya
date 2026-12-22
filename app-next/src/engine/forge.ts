@@ -15,6 +15,8 @@ export type Look = {
   part?: number;
   /** Painted the colour its owner chose. */
   painted?: boolean;
+  /** A shell that is cut open to look inside (insideScene.ts). */
+  shell?: boolean;
 };
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -76,8 +78,8 @@ export function smooth(ribs: readonly Rib[], more = 5): Rib[] {
   return [...places, xs.at(-1)!].map((x) => ({ at: [x, y(x), z(x)], wide: wide(x), up: up(x), down: down(x), square: square(x) }));
 }
 
-/** A skin stretched over ribs, closed at both ends: a tank, a seat, a casing. */
-export function skin(ribs: readonly Rib[], around = 28): THREE.BufferGeometry {
+/** A skin stretched over ribs, closed at both ends: a tank, a seat, a casing. `open` leaves them open, for what has a hole through it. */
+export function skin(ribs: readonly Rib[], around = 28, open = false): THREE.BufferGeometry {
   const bent = (value: number, power: number) => Math.sign(value) * Math.pow(Math.abs(value), 2 / power);
   const points = ribs.flatMap(({ at: [x, y, z], wide, up, down, square = 2.4 }) => range(around).map((i): Point => {
     const angle = (i / around) * Math.PI * 2;
@@ -94,9 +96,21 @@ export function skin(ribs: readonly Rib[], around = 28): THREE.BufferGeometry {
   const caps = range(around).flatMap((i) => { const j = (i + 1) % around; return [front, j, i, back, end + i, end + j]; });
   const shape = new THREE.BufferGeometry();
   shape.setAttribute('position', new THREE.Float32BufferAttribute([...points, first, last].flat(), 3));
-  shape.setIndex([...faces, ...caps]);
+  shape.setIndex(open ? faces : [...faces, ...caps]);
   shape.computeVertexNormals();
   return shape;
+}
+
+/** A slice of something that stands: how high it is, half as wide and half as deep, and where its middle is. */
+export type Slice = { y: number; wide: number; deep: number; x?: number; z?: number; square?: number };
+
+/** A skin around something that stands: up its outside and, for a vessel, over its rim and down its inside. Each stretch goes only up or only down. `ring` joins its end to its beginning. */
+export function standing(stretches: readonly (readonly Slice[])[], { around = 40, more = 4, ring = false } = {}): THREE.BufferGeometry {
+  const ribs = stretches.flatMap((slices) => {
+    const lying = slices.map(({ y, wide, deep, x = 0, z = 0, square = 2.4 }): Rib => ({ at: [y, -x, z], wide: deep, up: wide, down: wide, square }));
+    return lying[0]!.at[0] < lying.at(-1)!.at[0] ? smooth(lying, more) : smooth(lying.reverse(), more).reverse();
+  });
+  return skin(ring ? [...ribs, ribs[0]!] : ribs, around, ring).rotateZ(Math.PI / 2);
 }
 
 /** A block with soft edges. `lean` tips it around z. */
@@ -176,7 +190,7 @@ export function forge() {
         const own = shape.getAttribute('position').count;
         position.set(shape.getAttribute('position').array, start * 3);
         normal.set(shape.getAttribute('normal').array, start * 3);
-        range(own).forEach((i) => { tint.set(look.tint, (start + i) * 3); fact.set([look.gloss, look.metal, look.part ?? 0, look.painted ? 1 : 0], (start + i) * 4); });
+        range(own).forEach((i) => { tint.set(look.tint, (start + i) * 3); fact.set([look.gloss, look.metal, look.part ?? 0, look.painted || look.shell ? 1 : 0], (start + i) * 4); });
         const order = shape.getIndex();
         range(order?.count ?? own).forEach((i) => index.push(start + (order ? order.getX(i) : i)));
         shape.dispose();

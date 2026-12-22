@@ -79,7 +79,6 @@ export function lengthOf(seconds: number): string {
   return [minutes > 0 && AID.minutes(minutes), (rest > 0 || minutes === 0) && AID.secondsLong(rest)].filter(Boolean).join(AID.and);
 }
 export const noteLine = ({ what, at, lasted }: Note): string => (lasted === undefined ? AID.notedAt(what, hourOf(at)) : AID.lasted(what, lengthOf(lasted)));
-export const clock = (seconds: number): string => `${Math.floor(seconds / MINUTE_S)}:${String(Math.floor(seconds % MINUTE_S)).padStart(2, '0')}`;
 
 /** ---- Practising the beat ---- */
 /** The guidelines' limits. */

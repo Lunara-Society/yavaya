@@ -10,6 +10,7 @@ import { topicOf } from '../salud/aidFacts.ts';
 import { fromStart, isWhole, startOf } from '../vitals/heardFacts.ts';
 import { written } from '../vitals/vitalsFacts.ts';
 import { roomIn } from './answers.ts';
+import { machineOf } from '../inside/insideFacts.ts';
 import { knowing, listen, plain, readCues, says, scoreOf, type Cue, type Token } from './listen.ts';
 
 /**
@@ -105,6 +106,7 @@ const SPECIAL: Record<string, (text: string, said: readonly Token[]) => Special>
   works: (text) => ({ with: roomIn(text)?.join('x') }),
   aid: (text) => { const topic = topicOf(text); return topic ? { with: topic, hit: { title: GUIDES[topic].title, line: ASK.aidLine } } : {}; },
   vitals: (text) => { const start = startOf(text); const heard = fromStart(start); return start ? { with: start, ...(heard && isWhole(heard) ? { hit: { line: ASK.vitalsLine(written(heard)) } } : {}) } : {}; },
+  inside: (_text, said) => { const start = machineOf((word) => says(said, [word])); return start ? { with: start.with, ...(start.line ? { hit: { title: start.title, line: start.line } } : {}) } : {}; },
   candle: (text) => ({ with: FOR_WHOM.exec(text)?.[1] }),
   wanted: (text) => ({ with: thingIn(text) || undefined }),
 };

@@ -5,7 +5,7 @@ import { done, tick, wrong } from '../hub/feel';
 import { canHear, useEar } from '../hub/senses';
 import type { Voice } from '../hub/voice';
 import { useLocal } from '../local/store';
-import { useNow } from '../salud/AidParts';
+import { useNow } from '../hub/steps';
 import { HOW, VITALS as W } from '../words/vitals';
 import { saidOf, toldOf, type Why } from './dialWords';
 import { answerIn, isWhole, lowerOf, typable, typed, understood, type Heard } from './heardFacts';

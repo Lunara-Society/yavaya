@@ -195,6 +195,13 @@ waits in the phone (`deliver.ts`) and goes with the next round. The server's sid
 `platform/docs/SUNRISE.md`. **It needs the server of this branch: until `main` has it, only the part without an account works.** The
 family without the app has the web page and the emails. Marimba: `tools/sound/marimba.py`.
 
+**"Por dentro"** (`src/inside/`, tool `inside`, in Hogar; addresses and every source: `docs/hogar/INSIDE.md`): a toilet, a tap and a gas
+cylinder that work, are cut open by a blade of light and come apart, each piece with its name. Whoever has one that fails says what they
+see; the piece at fault gives off light and the machine goes through every step of mending it. Drops are counted by tapping along and
+become litres; a cylinder is weighed against its tare, so a short one is found before it is paid. Gas: how to find a leak and who to
+call, never how to repair it. Another machine is one more file: that page says how. `hub/steps.tsx` holds what every step-by-step tool
+shares (voice key, answers, running time), and `engine/studioLight.ts` the light of the motorcycle and these machines.
+
 **"Presión y azúcar"** (`src/vitals/`, tool `vitals`, in Salud; addresses `/app/salud/vitals`, `?with=presion:150/95`,
 `azucar:210`, `fiebre:38.5` or `oxigeno:91`): a reading is said out loud ("ciento veintiocho sobre ochenta y dos") or typed, and a brass
 instrument in 3D (`engine/dialScene.ts`) swings to it. The phone asks "¿Oí bien?" and understands "sí", "no" or the number again
@@ -219,7 +226,7 @@ tool has an address: `/app/<district>/<tool>?with=…`, `roxi/driver.ts`), keeps
 product, tips the phone, speaks to it, has it read the sample papers, and lists what broke in `problems.txt`. Nothing it does is counted as people using the app.
 
 **Tools to see a screen without a phone:** `app-next/tools/screen-check/` draws the real screens with a made-up server
-(`home`, `ask`, `voice`, `read`, `trick`, `mercado`, `salud`, `atlas`, `work`, `last`, `english`, `interview`, `power`, `pet`, `moto`, `aid`, `letters`, `sunrise`, `vitals`; `STILL=1` for less motion, `SIZE=360x640` for a small
+(`home`, `ask`, `voice`, `read`, `trick`, `mercado`, `salud`, `atlas`, `work`, `last`, `english`, `interview`, `power`, `pet`, `moto`, `aid`, `letters`, `sunrise`, `vitals`, `inside`; `STILL=1` for less motion, `SIZE=360x640` for a small
 phone, `SENSES=0` for one that does not hear), `tools/scene-check/` the 3D scenes. How to run them is at the top of
 each `check.mjs`.
 

@@ -3,10 +3,12 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 import { BREATHS, PUSHES, type Beat } from '../engine/rhythm';
 import { done } from '../hub/feel';
 import { ink, words } from '../hub/material';
+import { useNow } from '../hub/steps';
+import { clock } from '../hub/clock';
 import type { Voice } from '../hub/voice';
 import { AID } from '../words/aid';
-import { clock } from './aidFacts';
-import { useArrival, useNow } from './AidParts';
+import {  } from './aidFacts';
+import { useArrival } from './AidParts';
 
 /** A chest that is being pushed: the count, for how long, and when to change places. */
 const MS = 1000;

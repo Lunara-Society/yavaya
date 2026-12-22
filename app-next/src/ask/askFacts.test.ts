@@ -37,6 +37,7 @@ const SAID: Record<string, readonly string[]> = {
   harvest: ['cuánto gasté en la cosecha', 'mi siembra de maíz'],
   price: ['a cuánto vendo las rosquillas', 'qué precio le pongo', 'poner precio a mis tortillas', 'cuánto gano por cada pan', 'cuanto cobro por un corte de pelo'],
   quote: ['hacer un presupuesto', 'una cotización para un cliente', 'proforma'],
+  inside: ['huele a gas', 'el inodoro no deja de correr', 'gotea la llave', 'se me va el agua del inodoro', 'cómo cambio el empaque', 'cuánto gas me queda', 'la llave del baño gotea', 'el recibo del agua vino caro'],
   power: ['qué gasta tanta luz', 'el recibo de la luz vino muy caro', 'cómo ahorrar luz', 'cuánto gasta el aire acondicionado', 'creo que tengo una fuga de luz'],
   cv: ['busco trabajo', 'quiero hacer mi hoja de vida', 'necesito trabajo de cocinera', 'curriculum', 'busco chamba'],
   interview: ['tengo una entrevista mañana', 'tengo una entrevista de trabajo mañana', 'qué digo en la entrevista', 'me pueden pedir prueba de embarazo para un trabajo'],
@@ -72,6 +73,7 @@ test('what was already said is not asked again', () => {
   assert.deepEqual(understand('busco una refri barata')[0]!.screen, { kind: 'shop', query: 'refri' });
   assert.deepEqual(understand('me duele la rodilla izquierda')[0]!.screen, { kind: 'tool', district: 'salud', tool: 'sheet', with: '23' });
   assert.deepEqual(understand('me duele la rodilla')[0]!.screen, { kind: 'tool', district: 'salud', tool: 'sheet' });
+  assert.deepEqual(['huele a gas', 'cuánto gas me queda', 'el inodoro bota agua', 'gotea la llave'].map((said) => { const { screen } = understand(said)[0]!; return 'with' in screen ? screen.with : null; }), ['smell', 'weigh', 'toilet', 'tap']);
   assert.deepEqual(understand('un cuarto de 4 x 5')[0]!.screen, { kind: 'tool', district: 'hogar', tool: 'works', with: '4x5' });
   assert.deepEqual(understand('una vela para mi abuela Rosa')[0]!.screen, { kind: 'tool', district: 'santuario', tool: 'candle', with: 'mi abuela Rosa' });
 });

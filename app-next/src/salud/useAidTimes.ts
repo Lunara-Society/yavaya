@@ -4,7 +4,7 @@ import { done, wrong } from '../hub/feel';
 import type { Voice } from '../hub/voice';
 import { AID, type Step } from '../words/aid';
 import type { Note } from './aidFacts';
-import { useNow } from './AidParts';
+import { useNow } from '../hub/steps';
 
 /** What is counted while the next steps are read: a time that has to go by, and one that is being measured for the doctor. */
 const MS = 1000;

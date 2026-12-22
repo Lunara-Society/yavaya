@@ -59,6 +59,7 @@ export const TOOLS: Record<string, Tool> = {
   price: { icon: 'tag', screen: () => require('../work/Price').Price },
   quote: { icon: 'page', screen: () => require('../work/QuoteTool').QuoteTool },
   power: { icon: 'bolt', screen: () => require('../home/Power').Power },
+  inside: { icon: 'tap', screen: () => require('../inside/Inside').Inside },
   cv: { icon: 'pen', screen: () => require('../work/Cv').Cv },
   moto: { icon: 'moto', screen: () => require('../moto/Moto').Moto },
   trip: { icon: 'route', screen: () => require('../work/Trip').Trip },
