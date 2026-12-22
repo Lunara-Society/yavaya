@@ -6,6 +6,7 @@ import { AccessibilityInfo, Animated, Image, Linking, PanResponder, Pressable, S
 import { useAuth } from '../../../mobile/src/business/auth';
 import { sessionToken } from '../../../mobile/src/business/api';
 import { SERVER_URL } from '../../../mobile/src/core/env';
+import { playable } from '../films/library';
 import { driver } from '../roxi/driver';
 import { S } from '../strings';
 import {cinemaRequest,type Exhibit} from './roomLogic';
@@ -122,8 +123,8 @@ function Playback({reflect,exhibit,manual,district,clip,src,active,dock,undock,f
     active, paused, ended, error, sound, muted, speaking, screenReader, readerChose,
   });
   const live = motion && painted;
-  const source = useMemo(()=>typeof src === 'number' ? src : {uri:SERVER_URL+src,
-    ...(clip.id && token ? {headers:{Authorization:'Bearer '+token}} : {})},[src,clip.id,token]);
+  const source = useMemo(()=>!clip.id ? playable(src) : {uri:SERVER_URL+src,
+    ...(token ? {headers:{Authorization:'Bearer '+token}} : {})},[src,clip.id,token]);
   const player = useVideoPlayer(source,p=>{
     p.loop = false; p.muted = !audible; p.audioMixingMode = 'auto'; p.timeUpdateEventInterval = .16;
   });

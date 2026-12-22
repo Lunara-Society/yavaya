@@ -23,3 +23,6 @@ export const localDay = (when: Date): string =>
 
 /** She greets out loud unless she already did today. */
 export const shouldGreet = (lastGreetedOn: string | null, today: string): boolean => lastGreetedOn !== today;
+
+/** Where this phone remembers the last day the whole opening was shown. */
+export const OPENED_ON_KEY = 'stage.openedOn';

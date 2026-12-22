@@ -1,5 +1,7 @@
 node_modules/
 .expo/
-android/
-ios/
+# The projects Expo makes, at the top only: our own native modules keep their code in modules/*/android.
+/android/
+/ios/
+modules/*/android/build/
 dist/

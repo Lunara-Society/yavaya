@@ -3,7 +3,7 @@
 One place for the big picture: where Yavaya and Roxi are going, what comes next, and every tool, skill and
 product we have looked at, with a verdict. It is kept by Claude and the owner. ChatGPT reads it too.
 
-Last updated 20 Dec 2026. Details live in the documents linked from each section. This page is the map.
+Last updated 22 Dec 2026. Details live in the documents linked from each section. This page is the map.
 
 ---
 
@@ -21,6 +21,11 @@ Last updated 20 Dec 2026. Details live in the documents linked from each section
   Two things keep trust while she grows: members stay in charge of their money and messages, and she is
   lifelike but still known as an AI when someone sincerely asks (app stores and more and more laws require it).
 
+- **What matters most right now (owner, 21 Dec 2026):** the app must be "extremely super ultra high level of visual
+  high tech", with cool interaction and intelligent ideas "that will significantly help people around Central
+  America", extending what people can do inside each district, "constantly moving, creating, evolving". Listings
+  will come; they are not the worry now. In Salud: nobody should have to go to the hospital alone.
+
 ---
 
 ## 2. Where we are now
@@ -28,6 +33,7 @@ Last updated 20 Dec 2026. Details live in the documents linked from each section
 | Area | State |
 |---|---|
 | New app ("Yavaya", app-next/) | On the owner's phone, built in GitHub, updates itself over the air (Expo free plan). ChatGPT: Roxi's movement and the district visuals. Claude: selling, plumbing, Roxi doing things. |
+| The big wave (section 3.0) | Built on 21–22 Dec and checked here. It reaches the phone with the next installation file, and its server part with the next deploy. |
 | Website yavaya.lat | Live on Railway, deploys from `main`. |
 | Mirador home screen | Plays the district films and members' videos, with sound, on/off and mute. Open question: keep the wide films or make lighter upright copies. LTX Reframe may answer it (section 5). |
 | Selling tools | Mis anuncios, Trae tus anuncios, Libreta del fiado, Encuentro seguro, the weekly "Lo nuevo" roundup (Fridays). |
@@ -39,6 +45,43 @@ Last updated 20 Dec 2026. Details live in the documents linked from each section
 ---
 
 ## 3. Next, in order
+
+### 0. The big wave: 17 ideas the owner approved on 21 Dec ("Make everything you said"), plus Salud
+Everything below is built. How each was checked, and what has only been seen on a computer and not yet on a phone, is in
+docs/HANDOFF.md ("The big wave").
+
+| # | Idea | Where in the app |
+|---|---|---|
+| Salud | **No vas solo:** ask for somebody to go with you to the hospital, or offer to go. A follow link for the family, a word to recognise each other, community members and not medical staff. Also a 3D body to show where it hurts, a sheet for the doctor, the phone's voice for who cannot speak, medicines and appointments, breathing, emergency numbers | Salud |
+| 1 | Google safety pack: report and block everywhere, a flag for what Roxi says, community rules | everywhere |
+| 2 | **Roxi presents your product:** the phone makes a 9-second video of her holding it, for WhatsApp or the Mirador | Mercadito, your own advert |
+| 3 | **Light up your town:** Central America in relief, towns light up when somebody sells there | Barrio, Comunidad |
+| 4 | Sell in 20 seconds: photos shared from WhatsApp open the form already filled in | Vender |
+| 5 | Neighbourhood godparent: publish for a neighbour who does not use a phone | Mercadito, Comunidad |
+| 6 | Credit notebook up front, works without signal | home bar |
+| 7 | My stall: page, QR code and a poster to print | Mercadito |
+| 8 | Gifts from far away | Diáspora |
+| 9 | Phone alerts | Avisos |
+| 10 | "Lo busco": told when somebody sells it | Mercadito |
+| 11 | La Hora Yavaya, Saturdays 18:00–19:00 | Mercadito, Comunidad |
+| 12 | "Trato hecho": a real deal proved by a QR code between two phones | Mercadito |
+| 13 | Lighter app: the store's build leaves the district films out and brings them later on Wi-Fi. The whole opening plays once a day | store build |
+| 14 | yavaya.lat links open the app | everywhere |
+| 15 | **Film and sell:** the camera says what to show, shot by shot; one press puts it in the Mirador with a button to buy | Mercadito, Servicios, Negocios, Campo |
+| 16 | Panel of how the app is doing, for the test period | yavaya.lat/admin/app |
+| 17 | **The living market:** a street at dusk where every stall is a real seller; the free ones light up when you stand before them | Mercadito |
+
+More, one for each district: bricks and paint calculator (Hogar), land measures, the harvest account and the real moon of
+every night, with when people sow, the tides and a reminder (Campo), fair price (Negocios), quotes (Servicios), CV
+(Trabajo), English cards (Aprender), shared trips (Movilidad), lost-pet poster (Animales), a candle for somebody
+(Santuario), a call that gets you out of a bad place (Violeta), hours between countries (Diáspora).
+
+**"¿Qué necesitás?"** ties all of it together. On the home, under the name, there is one question. People write (or dictate
+with their keyboard) what they need in their own words: "me duele la rodilla izquierda", "vendo mi bici a 1500", "se fue la
+luz". A gold compass swings to the district that helps and the right tool opens with what they said already filled in.
+What has an answer is answered there: pounds in a quintal, blocks for a wall, percentages, when the moon is full, the hour
+in Madrid, days to Christmas, and in an emergency their own country's number with a button to call. It reads words by their
+sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is back, she can use the same door.
 
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run

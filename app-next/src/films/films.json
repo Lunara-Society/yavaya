@@ -1,0 +1,62 @@
+{
+  "animales": {
+    "file": "animales-04123060.mp4",
+    "bytes": 3505644
+  },
+  "aprender": {
+    "file": "aprender-78de5f77.mp4",
+    "bytes": 3510325
+  },
+  "barrio": {
+    "file": "barrio-194fa70a.mp4",
+    "bytes": 3502728
+  },
+  "campo": {
+    "file": "campo-7a1e7477.mp4",
+    "bytes": 3443653
+  },
+  "comunidad": {
+    "file": "comunidad-383c74ba.mp4",
+    "bytes": 3515068
+  },
+  "diaspora": {
+    "file": "diaspora-7118d25b.mp4",
+    "bytes": 3507131
+  },
+  "hogar": {
+    "file": "hogar-41bacd94.mp4",
+    "bytes": 3495174
+  },
+  "movilidad": {
+    "file": "movilidad-cf9e8ff6.mp4",
+    "bytes": 3505673
+  },
+  "negocios": {
+    "file": "negocios-e1ce3ac9.mp4",
+    "bytes": 3518119
+  },
+  "salud": {
+    "file": "salud-91be8c4b.mp4",
+    "bytes": 3511671
+  },
+  "santuario": {
+    "file": "santuario-baf6f6be.mp4",
+    "bytes": 7781979
+  },
+  "servicios": {
+    "file": "servicios-356fa530.mp4",
+    "bytes": 3488471
+  },
+  "trabajo": {
+    "file": "trabajo-3c1a7851.mp4",
+    "bytes": 3471977
+  },
+  "violeta": {
+    "file": "violeta-01a18f99.mp4",
+    "bytes": 3509509
+  },
+  "yavayago": {
+    "file": "yavayago-3ed2aa5a.mp4",
+    "bytes": 7811457
+  }
+}

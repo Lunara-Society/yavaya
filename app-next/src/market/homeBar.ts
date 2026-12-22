@@ -1,17 +1,18 @@
-export type Shortcut = 'districts' | 'atlas' | 'screen' | 'film';
+export type Shortcut = 'districts' | 'atlas' | 'fiado' | 'screen' | 'film';
 type Button = { key:Shortcut; weight:number; short:boolean };
 
 // Widths include the symbol, the space on either side of the label and a 48 dp hit target.
-// Prefer the long Spanish actions. If the short forms cannot fit, keep the two
+// Prefer the long Spanish actions. If the short forms cannot fit, keep the
 // navigation buttons together on top and the playback controls together below.
-const full:Record<Shortcut,number>={districts:72,atlas:52,screen:148,film:121};
-const compact:Record<Shortcut,number>={districts:72,atlas:52,screen:84,film:58};
+const full:Record<Shortcut,number>={districts:72,atlas:52,fiado:54,screen:148,film:121};
+const compact:Record<Shortcut,number>={districts:72,atlas:52,fiado:54,screen:84,film:58};
 export const edgeInset=10;
 export const buttonHeight=48;
 export function homeBar(width:number,fontScale:number,selected:boolean,screenOff:boolean):Button[][] {
   const scale=Math.max(1,fontScale);
   const budget=(width-2*edgeInset)/scale;
-  const navigation:Shortcut[]=['districts','atlas'];
+  // The credit notebook is opened many times a day, often without signal: it stays one tap away.
+  const navigation:Shortcut[]=['districts','atlas','fiado'];
   const media:Shortcut[]=!selected?[]:screenOff?['screen','film']:['film'];
   const keys=navigation.concat(media);
   const cost=(row:Shortcut[],sizes:Record<Shortcut,number>)=>row.reduce((sum,k)=>sum+sizes[k],0);

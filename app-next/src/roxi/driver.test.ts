@@ -22,6 +22,25 @@ test('pages the app has no screen for stay on the website', () => {
   assert.equal(screenForPath(`/mercadito/${ID}/edit`), null);
 });
 
+test('every district opens its own room, and a board post opens in the app', () => {
+  assert.deepEqual(screenForPath('/salud'), { kind: 'hub', district: 'salud' });
+  assert.deepEqual(screenForPath('/work/'), { kind: 'hub', district: 'trabajo' });
+  assert.deepEqual(screenForPath('/sanctuary?x=1'), { kind: 'hub', district: 'santuario' });
+  assert.deepEqual(screenForPath(`/hogar/${ID}`), { kind: 'tool', district: 'hogar', tool: 'post', with: ID });
+  assert.equal(screenForPath(`/work/${ID}`), null);
+  assert.equal(screenForPath('/hogar/new'), null);
+  assert.equal(screenForPath('/toString'), null);
+});
+
+test('an alert, a seller’s page and a scanned deal open their tool', () => {
+  assert.deepEqual(screenForPath('/salud/compania'), { kind: 'tool', district: 'salud', tool: 'company' });
+  assert.deepEqual(screenForPath('/members/9367-4947'), { kind: 'tool', district: 'mercado', tool: 'stall', with: '9367-4947' });
+  assert.deepEqual(screenForPath('/trato/aZ09_-x'), { kind: 'tool', district: 'mercado', tool: 'deal', with: 'aZ09_-x' });
+  // The family's private link is for a browser: the app has nothing more to say there.
+  assert.equal(screenForPath('/salud/compania/aZ09_-x'), null);
+  assert.equal(screenForPath('/members/9367-4947/tarjeta'), null);
+});
+
 test('go shows the screen and tells the member; close goes back to the stage', () => {
   const seen: string[] = [];
   const stop = driver.subscribe(() => seen.push(driver.get().screen?.kind ?? 'stage'));
@@ -30,4 +49,29 @@ test('go shows the screen and tells the member; close goes back to the stage', (
   driver.close();
   stop();
   assert.deepEqual(seen, ['shop', 'stage']);
+});
+
+test('back goes to where they came from, and never round in circles', () => {
+  const at = () => { const { screen } = driver.get(); return screen ? [screen.kind, 'tool' in screen ? screen.tool : '', 'query' in screen ? screen.query : ''].filter(Boolean).join(':') : 'stage'; };
+  driver.close();
+  driver.show({ kind: 'shop', query: '' });
+  driver.show({ kind: 'shop', query: 'bici' });
+  driver.show({ kind: 'hub', district: 'mercado' });
+  driver.show({ kind: 'tool', district: 'mercado', tool: 'stall' });
+  driver.show({ kind: 'listing', id: ID });
+  driver.back();
+  assert.equal(at(), 'tool:stall');
+  driver.show({ kind: 'hub', district: 'mercado' });
+  driver.back();
+  assert.equal(at(), 'shop:bici');
+  driver.back();
+  assert.equal(at(), 'stage');
+});
+
+test('a tool opened from outside folds into its room, and from there to the stage', () => {
+  driver.close();
+  driver.go('/salud/medicinas');
+  driver.show({ kind: 'hub', district: 'salud' }, true);
+  driver.back();
+  assert.equal(driver.get().screen, null);
 });

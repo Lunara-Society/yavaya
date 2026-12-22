@@ -8,7 +8,10 @@ import { color, radius, space, type } from '../design/tokens';
 import { useBookmarks, SaveMark, SavedRow } from '../market/SavedPins';
 import { markListing, markQuery } from '../market/bookmarks';
 import { S } from '../strings';
-import { driver } from '../roxi/driver';
+import { H, TOOLS } from '../words/hubs';
+import { Icon } from '../hub/icons';
+import { obsidian, words } from '../hub/material';
+import { driver, inShop } from '../roxi/driver';
 import { useDriver } from '../roxi/useDriver';
 import { ListingView } from './ListingView';
 import { Fiado } from './Fiado';
@@ -44,10 +47,16 @@ export function Shop() {
   const [query, setQuery] = useState('');
   // The screen comes from the driver: the member's taps and Roxi's tools open the same screens.
   const { screen, doing } = useDriver();
-  const visible = screen !== null;
+  const visible = inShop(screen);
   const open = screen?.kind === 'listing' ? screen.id : null;
   const onClose = driver.close;
-  const backToShop = () => driver.show({ kind: 'shop', query });
+  // What was being searched stays with the shop, so coming back from a listing finds the same list.
+  const searching = screen?.kind === 'shop' && screen.query !== query;
+  const noted = useRef(query);
+  useEffect(() => {
+    if (searching && noted.current !== query) driver.show({ kind: 'shop', query });
+    noted.current = query;
+  }, [query, searching]);
   // When Roxi searches, the box shows her words and the list follows.
   const roxiQuery = screen?.kind === 'shop' ? screen.query : null;
   useEffect(() => { if (roxiQuery !== null) setQuery(roxiQuery); }, [roxiQuery]);
@@ -90,7 +99,7 @@ export function Shop() {
   const more = () => { if (hasMore && !loading && !failed) void load(page + 1, query.trim()); };
 
   return (
-    <Modal visible={visible} animationType="fade" onRequestClose={screen?.kind === 'shop' ? onClose : backToShop} statusBarTranslucent>
+    <Modal visible={visible} animationType="fade" onRequestClose={driver.back} statusBarTranslucent>
       <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
         {voice.phase === 'live' && (
           <View style={styles.session}>
@@ -107,20 +116,20 @@ export function Shop() {
           </View>
         )}
         {doing ? <Text style={styles.doing} accessibilityLiveRegion="polite">{doing}</Text> : null}
-        {screen?.kind === 'sell' ? <Sell fields={screen.fields} onClose={backToShop} /> : null}
-        {open ? <ListingView id={open} onBack={backToShop} /> : null}
-        {screen?.kind === 'mine' ? <Mine onBack={backToShop} /> : null}
-        {screen?.kind === 'fiado' ? <Fiado onBack={() => driver.show({ kind: 'mine' })} /> : null}
-        {screen?.kind === 'meet' ? <Meet title={screen.title} role={screen.role} onBack={() => driver.show({ kind: 'listing', id: screen.id })} /> : null}
+        {screen?.kind === 'sell' ? <Sell fields={screen.fields} onClose={driver.back} /> : null}
+        {open ? <ListingView id={open} onBack={driver.back} /> : null}
+        {screen?.kind === 'mine' ? <Mine onBack={driver.back} /> : null}
+        {screen?.kind === 'fiado' ? <Fiado onBack={driver.back} /> : null}
+        {screen?.kind === 'meet' ? <Meet title={screen.title} role={screen.role} onBack={driver.back} /> : null}
         {screen?.kind === 'shop' ? (
           <>
             <View style={styles.header}>
-              <Text style={styles.title}>{S.shopTitle}</Text>
-              <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'mine' })} style={styles.sell}>
-                <Text style={styles.sellText}>{S.shopMine}</Text>
+              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>{S.shopTitle}</Text>
+              <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'hub', district: 'mercado' })} style={styles.sell}>
+                <Text style={styles.sellText}>{H.myStall}</Text>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'sell', fields: {} })} style={styles.sell}>
-                <Text style={styles.sellText}>{S.shopPublish}</Text>
+                <Text style={styles.sellText}>{H.sellShort}</Text>
               </Pressable>
               <Pressable accessibilityRole="button" accessibilityLabel={S.shopClose} onPress={onClose} style={styles.close}>
                 <Text style={styles.closeText}>{S.close}</Text>
@@ -152,6 +161,13 @@ export function Shop() {
               onEndReached={more}
               onEndReachedThreshold={LOAD_AHEAD}
               renderItem={({ item }) => <Card item={item} pins={pins} onPress={() => driver.show({ kind: 'listing', id: item.id })} />}
+              ListHeaderComponent={query.trim() ? null : (
+                <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'street' })} style={({ pressed }) => [obsidian, styles.street, pressed && styles.streetDown]}>
+                  <Icon name="town" size={26} />
+                  <View style={styles.streetWords}><Text style={styles.streetTitle}>{TOOLS.street!.title}</Text><Text style={styles.streetLine}>{TOOLS.street!.line}</Text></View>
+                  <Icon name="next" size={20} />
+                </Pressable>
+              )}
               ListEmptyComponent={loading ? null : <Text style={styles.note}>{failed ? S.shopError : S.shopEmpty}</Text>}
               ListFooterComponent={<Footer loading={loading} failed={failed && items.length > 0} retry={() => void load(page + 1, query.trim())} />}
             />
@@ -204,6 +220,11 @@ const styles = StyleSheet.create({
   search: { minHeight: 49, paddingRight: 52, paddingLeft: space[4], paddingVertical: space[3], borderRadius: radius.pill, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass, color: color.text, fontSize: type.status },
   grid: { paddingHorizontal: space[4], paddingBottom: space[7], gap: space[3] },
   gridRow: { gap: space[3] },
+  street: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4] },
+  streetDown: { transform: [{ scale: 0.985 }] },
+  streetWords: { flex: 1 },
+  streetTitle: words.heading,
+  streetLine: words.label,
   card: { flex: 1 / COLUMNS, borderRadius: radius.panel, overflow: 'hidden', borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass },
   cardPhoto: { width: '100%', aspectRatio: CARD_PHOTO_ASPECT, backgroundColor: color.hairline },
   cardInfo: { padding: space[3], gap: space[1] },

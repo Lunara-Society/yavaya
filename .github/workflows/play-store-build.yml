@@ -10,7 +10,8 @@ name: Yavaya Google Play build
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  # To publish the districts' films, which this build leaves out and the app downloads later on Wi-Fi.
+  contents: write
 concurrency:
   group: yavaya-play-build
   cancel-in-progress: false
@@ -47,6 +48,14 @@ jobs:
               throw Error('Store configuration is not the Yavaya store app');
             }
             console.log('Store app:', c.name, c.android.package);"
+      - name: Publish the films the store app leaves out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node tools/films/list.mjs "$RUNNER_TEMP/films"
+          gh release view app-films --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create app-films --repo "$GITHUB_REPOSITORY" \
+            --title "Films for the app" --notes "The districts' films. The app downloads them by itself, on Wi-Fi."
+          gh release upload app-films "$RUNNER_TEMP"/films/*.mp4 --clobber --repo "$GITHUB_REPOSITORY"
       - name: Build the app bundle
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

@@ -122,13 +122,15 @@ export function priceOf(text: string): string | undefined {
   const worded = PRICE_AROUND_WORD.exec(text);
   const raw = marked?.[1] ?? worded?.[1] ?? worded?.[2];
   if (!raw) return undefined;
-  const whole = raw.replace(TRAILING_SEPARATOR, '').replace(THOUSANDS_SEPARATOR, '').replace(',', '.');
-  const value = Number.parseFloat(whole);
+  const value = amountIn(raw);
   return Number.isFinite(value) && value > 0 ? String(Math.round(value)) : undefined;
 }
 
+/** A number as people write it: "1,500", "1.500", "12.50" and "12,5" all read as what they mean. */
+export const amountIn = (raw: string): number => Number.parseFloat(raw.replace(TRAILING_SEPARATOR, '').replace(THOUSANDS_SEPARATOR, '').replace(',', '.'));
+
 /** Capitalises an ordinary first word ("bicicleta" → "Bicicleta"), never a brand's own spelling like "iPhone". */
-function capitalise(text: string): string {
+export function capitalise(text: string): string {
   const [first = '', second = ''] = text;
   const ordinary = first === first.toLowerCase() && second === second.toLowerCase();
   return ordinary ? first.toUpperCase() + text.slice(1) : text;

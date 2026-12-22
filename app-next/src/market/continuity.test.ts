@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import { advanceArrival, blackInterval, entrance, framing, scaleOf, scene, signature } from './continuity.ts';
 import { after, attention, families, retarget, takes, type Pose } from './gesture.ts';
 
-test('every eligible cold start begins with the full-screen Roxi opening', () => {
+test('the first eligible cold start of the day begins with the full-screen Roxi opening', () => {
   for (const mode of [null,'auto','full']) {
     for(let i=0;i<3;i++)assert.equal(entrance(false,false,mode),'opening');
     assert.equal(entrance(true,false,mode),'open');
     assert.equal(entrance(false,true,mode),'open');
   }
   assert.equal(entrance(false,false,'direct'),'open');
+  // Once a day: whoever comes back the same day finds the stage already there.
+  assert.equal(entrance(false,false,null,true),'open');
 });
 
 test('the opening cuts on frame 228 with a 9.5-second stereo master and a fast-start header', () => {
@@ -517,12 +519,12 @@ test('place and district are independent and local time follows the phone',()=>{
 
 import { buttonHeight, edgeInset, homeBar, railHeight } from './homeBar.ts';
 test('the home bar keeps all actions reachable as the screen turns off or selection changes',()=>{
-  assert.deepEqual(homeBar(360,1,true,true).map(r=>r.map(b=>b.key)),[['districts','atlas','screen','film']]);
-  assert.deepEqual(homeBar(360,1,true,false).flat().map(b=>b.key),['districts','atlas','film']);
-  assert.deepEqual(homeBar(360,1,false,true).flat().map(b=>b.key),['districts','atlas']);
+  assert.deepEqual(homeBar(360,1,true,true).map(r=>r.map(b=>b.key)),[['districts','atlas','fiado','screen','film']]);
+  assert.deepEqual(homeBar(360,1,true,false).flat().map(b=>b.key),['districts','atlas','fiado','film']);
+  assert.deepEqual(homeBar(360,1,false,true).flat().map(b=>b.key),['districts','atlas','fiado']);
   assert.ok(homeBar(360,1,true,true)[0].every(b=>b.short));
-  assert.ok(homeBar(440,1,true,true)[0].every(b=>!b.short));
-  assert.deepEqual(homeBar(320,1.5,true,true).map(r=>r.map(b=>b.key)),[['districts','atlas'],['screen','film']]);
+  assert.ok(homeBar(480,1,true,true)[0].every(b=>!b.short));
+  assert.deepEqual(homeBar(320,1.5,true,true).map(r=>r.map(b=>b.key)),[['districts','atlas','fiado'],['screen','film']]);
 });
 test('all shortcuts have full touch targets and the label row clears the stage at larger text sizes',()=>{
   for(const w of [280,320,360,384,412,480,640])for(const scale of [.85,1,1.15,1.3,1.5,2]){

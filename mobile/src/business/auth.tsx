@@ -89,6 +89,16 @@ async function store(token: string | null): Promise<void> {
   }
 }
 
+/**
+ * The kept session, for work done while the app is closed (app-next/src/alerts/news.ts), when no
+ * screen has read it yet. Says whether there is one.
+ */
+export async function restoreSession(): Promise<boolean> {
+  const kept = await readStored();
+  if (kept) setSessionToken(kept);
+  return kept !== null;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthState['status']>('checking');
   const [member, setMember] = useState<Member | null>(null);

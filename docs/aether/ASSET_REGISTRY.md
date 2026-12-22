@@ -220,6 +220,21 @@ domain), shaders in `mobile/src/render/shaders.ts`. Details:
 "Presencia Oro": `design/films/oro/` (renders and HeyGen catalog audio kept
 out of git; the audio licence for public use is unverified).
 
+### Added on 21–22 Dec 2026 (the app's hubs)
+
+| Asset | Where | Source and licence | AI-generated |
+| --- | --- | --- | --- |
+| Relief and borders of Central America (map of lit towns) | `app-next/src/engine/reliefMap.ts`, made by `tools/map/relief.py` | Elevation: AWS Terrain Tiles (SRTM and GMTED2010 by USGS, ETOPO1 by NOAA), credited on the map's own screen. Borders: Natural Earth, public domain | no |
+| The body people touch to say where it hurts | `app-next/src/engine/bodyMesh*`, made by `tools/body/` | MakeHuman base mesh, CC0 | no |
+| Film for "Roxi presenta tu producto" (8.9 s, own music) | `app-next/modules/presenter/android/src/main/assets/presenter/present.mp4`, made by `tools/film/present.sh` and `tools/sound/present.py` | Cut from the app's own film of Roxi (`nexus/presentation.mp4`); music synthesised here | Roxi's film, yes; the video says "Roxi es virtual" |
+| Letters on that video | `presenter/fraunces.ttf`, `presenter/jakarta.ttf` | Fraunces and Plus Jakarta Sans, SIL OFL 1.1, licences beside them | no |
+| The moon's real face and mountains (La luna) | `app-next/assets/luna/cara.photo` (a JPEG; see `metro.config.js` for the ending), made by `app-next/tools/moon/bake.py` | CGI Moon Kit, NASA's Scientific Visualization Studio (public domain), from the Lunar Reconnaissance Orbiter's camera and laser altimeter. Credited on the screen | no |
+| Ringtone of the rescue call and the alerts | `app-next/assets/sound/llamada.mp3`, made by `tools/sound/ring.py` | Synthesised here | no |
+| Alert icon | `app-next/assets/notification-icon.png`, traced by `tools/icon/` | From the app's own icon | no |
+
+The market street, the candle, the table models and the rest of the 3D are drawn by code
+(`app-next/src/engine/`): no outside models or textures, except the moon's face above.
+
 ## 5. Missing assets
 
 | Needed | For | Who can provide | State |

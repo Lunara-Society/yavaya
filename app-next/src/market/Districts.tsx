@@ -22,6 +22,11 @@ import { S } from '../strings';
 import { createDirector } from './gesture';
 import { useDriver } from '../roxi/useDriver';
 import { driver } from '../roxi/driver';
+import { AskLine } from '../ask/AskLine';
+import { Icon } from '../hub/icons';
+import { Report } from '../hub/Report';
+import { H, TOOLS } from '../words/hubs';
+import { SAFETY } from '../words/safety';
 import { districtPath } from './pages';
 import { scene, type Arrival, type Entrance } from './continuity';
 import { Miniature } from './Light';
@@ -63,6 +68,9 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
   const { state, level, muted, lines, note, phase } = useRoxi();
   const { doing } = useDriver();
   const line = lines.at(-1);
+  // What she just said can be reported without leaving the conversation (Google Play, AI-generated content).
+  const [flagged, setFlagged] = useState<string | null>(null);
+  const said = !note && !doing && !muted && phase === 'live' && line?.who === 'roxi' ? line.text : null;
   const glow = useAnimatedStyle(() => ({
     opacity: reduced || muted ? .55 : .42 + level.value * .58,
     transform: [{scaleX: reduced || muted ? 1 : 1 + level.value * 1.41}],
@@ -75,6 +83,10 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
         {note ?? doing ?? (phase === 'starting' ? S.connecting : muted ? S.muted :
           line && line.who !== 'you' ? line.text : S.listening)}
       </Text>
+      {said && <Pressable accessibilityRole="button" accessibilityLabel={SAFETY.flagRoxi} hitSlop={{top:4,bottom:10,left:20,right:20}} onPress={() => setFlagged(said)} style={styles.flag}>
+        <Icon name="flag" size={15} weight={1.7} tint={color.textSecondary} /><Text style={styles.label}>{SAFETY.report}</Text>
+      </Pressable>}
+      {flagged && <Report kind="roxi" id="roxi" quote={flagged} onClose={() => setFlagged(null)} />}
     </View>
   );
 }
@@ -334,6 +346,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const shortcuts:Record<Shortcut,{title:string;brief:string;press:()=>void}>={
     districts:{title:S.districts,brief:S.districts,press:()=>{interrupt();cancel();setGrid(true);}},
     atlas:{title:S.atlas,brief:S.atlas,press:()=>present('atlas')},
+    fiado:{title:TOOLS.fiado!.title,brief:H.fiadoShort,press:()=>{interrupt();driver.show({kind:'fiado'});}},
     screen:{title:S.miradorOpen,brief:S.screenShort,press:()=>{if (obsidiana) interrupt();turnOn();}},
     film:{title:S.cinema,brief:S.cinemaShort,press:()=>{if(selected!==null)choose(selected, null, true);}},
   };
@@ -346,7 +359,10 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
         accessibilityElementsHidden={mode.hidden || immersive}
         importantForAccessibility={mode.hidden || immersive ? 'no-hide-descendants' : 'auto'}>
         <View style={styles.header}>
-          {google ?? <View />}
+          {google ?? <Pressable accessibilityRole="button" accessibilityLabel={TOOLS.sell!.title} hitSlop={6} style={({pressed})=>[styles.sell,pressed&&styles.down]}
+            onPress={()=>{interrupt();driver.show({kind:'sell',fields:{}});}}>
+            <Icon name="plus" size={17} weight={2.2} tint="#1A1206" /><Text style={styles.sellText} maxFontSizeMultiplier={1.15}>{H.sellShort}</Text>
+          </Pressable>}
           {!google && <View pointerEvents="none" style={styles.title}>
             <Text style={styles.brand} maxFontSizeMultiplier={1.1}>YAVAYA</Text>
           </View>}
@@ -356,6 +372,10 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
+        {!google && !panel && !notice && !calling && !opening && !expanded && windowHeight>=560 && <Animated.View pointerEvents={railEnabled ? 'box-none' : 'none'} style={[styles.ask,windowHeight<720&&styles.askShort,{opacity:controls}]}
+          accessibilityElementsHidden={!railEnabled} importantForAccessibility={railEnabled ? 'auto' : 'no-hide-descendants'}>
+          <AskLine short={windowHeight<720} onPress={()=>{interrupt();driver.show({kind:'tool',district:'mercado',tool:'ask'});}} />
+        </Animated.View>}
         {panel==='presencia'||panel==='vitrina'||panel==='exhibit' ? <View style={{flex:1}}/> : <Presenter sharing={visible && !immersive && watching==='playing' && !reader && !speaking && !notice} storm={!!weather.sample?.storm} rain={weather.rain} key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} holding={holding} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
           selected={opening || quiet ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
@@ -396,7 +416,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
                   {index>0&&<View pointerEvents="none" style={styles.separator}/>}
                   {key==='screen'&&<View pointerEvents="none" style={styles.power}><View style={styles.stem}/></View>}
                   {key==='film'&&<View pointerEvents="none" style={styles.play}/>}
-                  <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit>{short?brief:title}</Text>
+                  <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit>{short||key==='fiado'?brief:title}</Text>
                 </Pressable>;
               })}
             </View>)}
@@ -581,6 +601,14 @@ const styles = StyleSheet.create({
   header: { zIndex: 2, height:50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   title: { position:'absolute',left:0,right:0,top:0,height:50,alignItems:'center',justifyContent:'center',zIndex:3 },
   brand: { fontFamily:'serif',color:'#F2CF8D',fontSize:24,letterSpacing:4,textShadowColor:'#67411A',textShadowRadius:6 },
+  // Above Roxi where there is room; on a small phone, beside her. She is never covered.
+  ask: { position:'absolute', zIndex:3, top:54, left:16, right:16 },
+  askShort: { right:'auto' },
+  sell: { zIndex:4, flexDirection:'row', alignItems:'center', gap:5, height:36, marginVertical:6, paddingLeft:9, paddingRight:13, borderRadius:12,
+    backgroundColor:'#CFA861', backgroundImage:'linear-gradient(176deg, #F8E8BF 0%, #E2BF7C 26%, #C2954A 58%, #A97C36 80%, #D2AC67 100%)',
+    boxShadow:'inset 0 1px 0 rgba(255,250,232,0.85), inset 0 -1px 0 rgba(84,54,12,0.65), 0 5px 10px rgba(0,0,0,0.6)' },
+  sellText: { fontSize:15, fontWeight:'700', color:'#1A1206' },
+  flag: { flexDirection:'row', alignItems:'center', gap:6, marginTop:8, minHeight:34 },
   sound: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: space[2] },
   label: { color: color.textSecondary, fontSize: 13 },
   dot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1, borderColor: color.metal },

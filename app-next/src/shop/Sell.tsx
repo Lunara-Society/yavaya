@@ -1,275 +1,186 @@
 import * as Crypto from 'expo-crypto';
-import * as ImagePicker from 'expo-image-picker';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { apiRequest, sessionToken } from '../../../mobile/src/business/api';
+import { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { LISTING_CATEGORIES, LISTING_CONDITIONS } from '../../../mobile/src/roxi/tools';
-import { color, radius, space, type } from '../design/tokens';
+import { count } from '../alerts/health';
+import { done, wrong } from '../hub/feel';
+import { Agree, Choice, Field, Gold, Note, Quiet, Room, Sure, styles as kit } from '../hub/kit';
+import { ink, words } from '../hub/material';
+import { PhotoStrip, type Photo } from '../hub/photos';
+import { PlaceField, useTown, type Town } from '../hub/PlaceField';
+import { sendForm } from '../hub/server';
+import { SignedIn } from '../hub/SignIn';
+import { forgetLocal, useLocal } from '../local/store';
 import { driver } from '../roxi/driver';
-import { forgetPhotos, shownPhotos } from '../roxi/photos';
-import { DESCRIPTION_MAX as DESCRIPTION_LIMIT, readPasted, TITLE_MAX as TITLE_LIMIT } from './paste';
+import { forgetPhotos, onPhoto, shownPhotos } from '../roxi/photos';
 import { S } from '../strings';
+import { H } from '../words/hubs';
+import { SELL as W } from '../words/shared';
+import { DESCRIPTION_MAX, TITLE_MAX, readPasted } from './paste';
+import { EMPTY_SELL, describe, isEmpty, missingIn, withTitle, type SellDraft } from './sellDraft';
 
 /**
- * Selling inside the app. Roxi may fill this in (prepare_listing → driver → here); only the
- * member's own tap on "Publicar" sends it, to the same publish route as the website's form
- * (platform/src/app/api/mercadito/listings/route.ts), so the same rules, limits and token costs apply.
+ * Selling in twenty seconds: a photo, what it is, the price. The town is the last one used, the kind
+ * of thing comes from its name, and everything else is there for who wants it. What is written stays
+ * on the phone until it is published. Roxi may fill it in (driver); only the member's tap publishes,
+ * through the same route and rules as the website (platform/src/app/api/mercadito/listings).
+ *
+ * With `behalf`, it is "Padrino del barrio": the same form for a neighbour's product, with their
+ * name, their phone and their permission.
  */
+type Props = { fields: Record<string, string>; onClose: () => void; behalf?: boolean };
+type Neighbour = { name: string; phone: string; consent: boolean };
 
-/** The server's MERCADITO_RULES.maxPhotos (platform/src/config/business-rules.ts); the server checks it again. */
-const MAX_PHOTOS = 6;
-/** Phone photos are large; this keeps each well under the server's 8 MB limit while staying sharp. */
-const PHOTO_QUALITY = 0.8;
-/** Wait after the last letter before looking a place up. */
-const PLACE_PAUSE_MS = 350;
-const FALLBACK_CURRENCY = 'USD';
+/** The server's MERCADITO_RULES.maxPhotos; the server checks it again. */
+const MOST_PHOTOS = 6;
+const DRAFT = 'vender';
+const NEIGHBOUR_DRAFT = 'padrino';
+const PRICE_FONT = 34;
+/** Anything that is not part of a price. Matches "C$ " in "C$ 4,500"; never matches digits, "." or ",". Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5B%5E%5Cd.%2C%5D */
+const NOT_PRICE = /[^\d.,]/g;
 
-type Place = { id: string; name: string; context: string; currencyCode: string | null };
-type Photo = { uri: string; name: string; type: string };
-type Props = { fields: Record<string, string>; onClose: () => void };
-
-/** Places Yavaya knows (platform/src/app/api/places): none when the lookup fails, never a made-up place. */
-async function findPlaces(query: string): Promise<Place[]> {
-  try {
-    const reply = await apiRequest(`/api/places?${query}`);
-    return reply.ok ? ((reply.body as { places?: Place[] } | null)?.places ?? []) : [];
-  } catch {
-    return [];
-  }
+/** The town Roxi found, by its id. */
+async function townById(id: string): Promise<Town | null> {
+  const reply = await apiRequest(`/api/places?id=${encodeURIComponent(id)}`);
+  const place = (reply.body as { places?: Array<{ id: string; code: string; name: string; context: string; currencyCode: string | null }> } | null)?.places?.[0];
+  return place ? { id: place.id, code: place.code, name: place.name, context: place.context, currency: place.currencyCode ?? 'USD' } : null;
 }
 
-export function Sell({ fields, onClose }: Props) {
+export function Sell({ fields, onClose, behalf = false }: Props) {
   const auth = useAuth();
-  // Roxi's draft comes with the photos the member showed her in the call ("Roxi ve"); they can be removed.
-  const [photos, setPhotos] = useState<Photo[]>(() => (Object.keys(fields).length > 0 ? shownPhotos() : []));
-  const [title, setTitle] = useState(fields.title ?? '');
-  const [description, setDescription] = useState(fields.description ?? '');
-  const [price, setPrice] = useState(fields.price ?? '');
-  const [category, setCategory] = useState(fields.category ?? '');
-  const [condition, setCondition] = useState(fields.condition ?? '');
-  const [place, setPlace] = useState<Place | null>(null);
-  const [placeQuery, setPlaceQuery] = useState('');
-  const [placeHits, setPlaceHits] = useState<Place[]>([]);
-  const [currency, setCurrency] = useState(FALLBACK_CURRENCY);
-  const [sending, setSending] = useState(false);
+  const given = Object.keys(fields).length > 0;
+  const fromShare = fields.from === 'share';
+  // Roxi always says what it is; a tool that only worked out a price, or a message shared from WhatsApp, does not speak for her.
+  const byRoxi = given && Boolean(fields.title) && !fromShare;
+  const name = behalf ? NEIGHBOUR_DRAFT : DRAFT;
+  const [draft, setDraft] = useLocal<SellDraft>(name, EMPTY_SELL);
+  const [resumed] = useState(() => !given && !isEmpty(draft));
+  const [photos, setPhotos] = useState<Photo[]>(() => shownPhotos());
+  const [shared, setShared] = useState(() => (fromShare || !given) && shownPhotos().length > 0);
+  const [town, setTown] = useTown();
+  const [neighbour, setNeighbour] = useState<Neighbour>({ name: '', phone: '', consent: false });
+  const [more, setMore] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [pasteOpen, setPasteOpen] = useState(false);
-  const [pasted, setPasted] = useState('');
-  const [pasteNote, setPasteNote] = useState<string | null>(null);
-  const filledByRoxi = Object.keys(fields).length > 0;
+  const change = (part: Partial<SellDraft>) => { setProblem(null); setDraft((before) => ({ ...before, ...part })); };
 
-  // "Trae tus anuncios": fill the form from an ad the member already wrote elsewhere.
-  function fillFromPaste() {
-    const read = readPasted(pasted);
-    if (read.title) setTitle(read.title);
-    if (read.description) setDescription(read.description);
-    if (read.price) setPrice(read.price);
-    if (read.category) setCategory(read.category);
-    if (read.condition) setCondition(read.condition);
-    const filled = Object.keys(read).length;
-    setPasteNote(filled > 0 ? S.sellPasteFilled : S.sellPasteNothing);
-    if (filled > 0) setPasteOpen(false);
-  }
-  useEffect(() => { if (filledByRoxi) forgetPhotos(); }, [filledByRoxi]);
-
-  // Roxi found the place by its id: show its name, and take its country's currency.
+  useEffect(() => { count('sell.start'); forgetPhotos(); }, []);
+  // A photo that arrives while the form is open, shared from another app or shown to Roxi, goes in with the others.
+  useEffect(() => onPhoto(() => {
+    const arrived = shownPhotos();
+    forgetPhotos();
+    setShared(true);
+    setPhotos((before) => [...before, ...arrived.filter((photo) => !before.some((kept) => kept.uri === photo.uri))].slice(0, MOST_PHOTOS));
+  }), []);
+  // What Roxi heard goes in over the draft, for the member to check.
   useEffect(() => {
-    if (fields.locationId) void lookUpPlace(fields.locationId);
-  }, [fields.locationId]);
+    if (!given) return;
+    setDraft((before) => ({ ...withTitle(before, fields.title ?? before.title), ...pick(fields) }));
+    const arrive = async () => { const found = fields.locationId ? await townById(fields.locationId) : null; if (found) setTown(found); };
+    void arrive();
+  }, [given, fields, setDraft, setTown]);
 
-  async function lookUpPlace(id: string) {
-    const found = (await findPlaces(`id=${encodeURIComponent(id)}`))[0];
-    if (found) choosePlace(found);
-  }
+  const currency = town?.currency ?? 'USD';
+  const missing = missingIn(draft, photos.length, town !== null) ?? (behalf && !(neighbour.name.trim() && neighbour.phone.trim() && neighbour.consent) ? 'behalf' : null);
 
-  // The member types a town: look it up after a short pause.
-  useEffect(() => {
-    const asked = placeQuery.trim();
-    if (!asked || asked === place?.name) return setPlaceHits([]);
-    const timer = setTimeout(async () => setPlaceHits(await findPlaces(`settlements=1&q=${encodeURIComponent(asked)}`)), PLACE_PAUSE_MS);
-    return () => clearTimeout(timer);
-  }, [placeQuery, place?.name]);
-
-  function choosePlace(found: Place) {
-    setPlace(found);
-    setPlaceQuery(found.name);
-    setPlaceHits([]);
-    setCurrency(found.currencyCode ?? FALLBACK_CURRENCY);
-  }
-
-  async function addPhotos(fromCamera: boolean) {
-    const room = MAX_PHOTOS - photos.length;
-    if (room <= 0) return;
-    const permission = fromCamera ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) return;
-    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: PHOTO_QUALITY, allowsMultipleSelection: !fromCamera, selectionLimit: room };
-    const result = fromCamera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-    if (result.canceled) return;
-    const picked = result.assets.slice(0, room).map((asset, index) => ({
-      uri: asset.uri,
-      name: asset.fileName ?? `foto-${Date.now()}-${index}.jpg`,
-      type: asset.mimeType ?? 'image/jpeg',
-    }));
-    setPhotos((shown) => [...shown, ...picked]);
-  }
-
-  const ready = photos.length > 0 && title.trim() && description.trim() && price.trim() && category && condition && place;
-
-  async function publish() {
-    if (!ready || sending || !place) return setProblem(ready ? null : S.sellMissing);
-    setSending(true);
+  const publish = async () => {
+    if (missing || !town) { wrong(); if (missing === 'category') setMore(true); return setProblem(W.missing[missing ?? 'place']!); }
+    setBusy(true);
     setProblem(null);
-    const form = new FormData();
-    const entries: Record<string, string> = {
-      mode: 'create',
-      listingId: Crypto.randomUUID(),
-      title, description, price, currency, category, condition,
-      locationId: place.id,
-    };
-    Object.entries(entries).forEach(([key, value]) => form.append(key, value));
-    // React Native sends a { uri, name, type } part as the file itself.
-    photos.forEach((photo) => form.append('photos', photo as unknown as Blob));
-    try {
-      const response = await fetch(`${SERVER_URL}/api/mercadito/listings`, {
-        method: 'POST',
-        headers: { accept: 'application/json', authorization: `Bearer ${sessionToken() ?? ''}` },
-        body: form,
-      });
-      const reply = (await response.json().catch(() => null)) as { ok?: boolean; id?: string; message?: string } | null;
-      if (reply?.ok && reply.id) return driver.show({ kind: 'listing', id: reply.id });
-      setProblem(reply?.message ?? S.sellFailed);
-    } catch {
-      setProblem(S.sellFailed);
-    } finally {
-      setSending(false);
-    }
-  }
-
-  if (auth.status !== 'signed_in') {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.body}>{S.sellSignIn}</Text>
-        <Pressable accessibilityRole="button" onPress={() => void auth.signIn('google')} style={styles.primary}><Text style={styles.primaryText}>{S.googleSignIn}</Text></Pressable>
-        <Pressable accessibilityRole="button" onPress={onClose} style={styles.secondary}><Text style={styles.secondaryText}>{S.shopBack}</Text></Pressable>
-      </View>
-    );
-  }
+    const reply = await sendForm<{ id: string }>('/api/mercadito/listings', {
+      mode: 'create', listingId: Crypto.randomUUID(), title: draft.title.trim(), description: describe(draft, S.conditions[draft.condition] ?? ''), price: draft.price, currency, category: draft.category, condition: draft.condition, locationId: town.id,
+      ...(behalf ? { behalfName: neighbour.name.trim(), behalfPhone: neighbour.phone.trim(), behalfConsent: '1' } : {}),
+    }, photos);
+    setBusy(false);
+    if (!reply.ok) { wrong(); return setProblem(reply.status === 0 ? W.failed : reply.message); }
+    done();
+    count('sell.done');
+    setDraft(EMPTY_SELL);
+    forgetLocal(name);
+    driver.show({ kind: 'listing', id: reply.data.id }, true);
+  };
+  const clear = () => { setDraft(EMPTY_SELL); setPhotos([]); setProblem(null); };
 
   return (
-    <View style={styles.root}>
-      <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
-        <Text style={styles.heading}>{S.sellTitle}</Text>
-        {filledByRoxi ? <Text style={styles.roxi}>{S.shopRoxiFilled}</Text> : null}
-        {pasteNote ? <Text style={styles.roxi}>{pasteNote}</Text> : null}
-        {pasteOpen ? (
-          <View style={styles.paste}>
-            <Text style={styles.meta}>{S.sellPasteHint}</Text>
-            <TextInput value={pasted} onChangeText={setPasted} placeholder={S.sellPastePlaceholder} placeholderTextColor={color.textSecondary} style={[styles.input, styles.multiline]} multiline maxLength={DESCRIPTION_LIMIT} autoFocus />
-            <View style={styles.photoButtons}>
-              <Pressable accessibilityRole="button" onPress={() => setPasteOpen(false)} style={styles.secondary}><Text style={styles.secondaryText}>{S.mineCancel}</Text></Pressable>
-              <Pressable accessibilityRole="button" onPress={fillFromPaste} style={styles.secondary}><Text style={styles.secondaryText}>{S.sellPasteFill}</Text></Pressable>
-            </View>
-          </View>
-        ) : (
-          <Pressable accessibilityRole="button" onPress={() => { setPasteOpen(true); setPasteNote(null); }} style={styles.secondary}>
-            <Text style={styles.secondaryText}>{S.sellPasteOpen}</Text>
-          </Pressable>
-        )}
+    <Room title={behalf ? W.behalfTitle : W.title} line={behalf ? W.behalfLine : W.line} onBack={onClose}
+      footer={<SignedIn why={W.signIn}><Gold label={busy ? W.publishing : W.publish} busy={busy} onPress={() => void publish()} /></SignedIn>}>
+      {byRoxi ? <Note>{W.roxi}</Note> : null}
+      {shared ? <Note>{W.shared}</Note> : null}
+      {resumed ? <Note>{W.draft}</Note> : null}
+      <PhotoStrip photos={photos} most={MOST_PHOTOS} onChange={(next) => { setProblem(null); setPhotos(next); }} first={W.first} hint={W.firstHint} />
+      <Field label={W.name} value={draft.title} placeholder={W.namePlaceholder} maxLength={TITLE_MAX} onChangeText={(title) => { setProblem(null); setDraft((before) => withTitle(before, title)); }} />
+      <Price value={draft.price} currency={currency} onChange={(price) => change({ price })} />
+      <PlaceField label={W.place} town={town} onChange={(next) => { setProblem(null); setTown(next); }} />
+      {behalf ? <NeighbourFields value={neighbour} onChange={(next) => { setProblem(null); setNeighbour(next); }} /> : null}
+      <Quiet label={more ? W.less : W.more} icon={more ? 'minus' : 'plus'} onPress={() => setMore((now) => !now)} />
+      {more ? <Details draft={draft} change={change} setDraft={setDraft} /> : null}
+      {problem ? <Note tone="warn">{problem}</Note> : null}
+      {auth.status === 'signed_in' && !isEmpty(draft) ? <Sure label={W.discard} ask={W.discardAsk} yes={H.yes} no={H.no} onYes={clear} /> : null}
+    </Room>
+  );
+}
 
-        <Text style={styles.label}>{S.sellPhotos} ({photos.length}/{MAX_PHOTOS})</Text>
-        <ScrollView horizontal contentContainerStyle={styles.photos}>
-          {photos.map((photo) => (
-            <Pressable key={photo.uri} accessibilityRole="button" accessibilityLabel={S.sellRemovePhoto} onLongPress={() => setPhotos((shown) => shown.filter((p) => p.uri !== photo.uri))}>
-              <Image source={{ uri: photo.uri }} style={styles.photo} accessibilityIgnoresInvertColors />
-            </Pressable>
-          ))}
-          {photos.length < MAX_PHOTOS ? (
-            <View style={styles.photoButtons}>
-              <Pressable accessibilityRole="button" onPress={() => void addPhotos(true)} style={styles.secondary}><Text style={styles.secondaryText}>{S.sellTakePhoto}</Text></Pressable>
-              <Pressable accessibilityRole="button" onPress={() => void addPhotos(false)} style={styles.secondary}><Text style={styles.secondaryText}>{S.sellAddPhoto}</Text></Pressable>
-            </View>
-          ) : null}
-        </ScrollView>
+/** The fields Roxi sent that the form knows, without the empty ones. */
+const pick = (fields: Record<string, string>): Partial<SellDraft> => ({
+  ...(fields.price ? { price: fields.price } : {}),
+  ...(fields.description ? { description: fields.description } : {}),
+  ...(fields.category ? { category: fields.category, guessed: false } : {}),
+  ...(fields.condition ? { condition: fields.condition } : {}),
+});
 
-        <Text style={styles.label}>{S.sellName}</Text>
-        <TextInput value={title} onChangeText={setTitle} style={styles.input} maxLength={TITLE_LIMIT} placeholderTextColor={color.textSecondary} />
-        <Text style={styles.label}>{S.sellDescription}</Text>
-        <TextInput value={description} onChangeText={setDescription} style={[styles.input, styles.multiline]} multiline maxLength={DESCRIPTION_LIMIT} />
-        <Text style={styles.label}>{S.sellPrice} ({currency})</Text>
-        <TextInput value={price} onChangeText={setPrice} style={styles.input} keyboardType="decimal-pad" />
-
-        <Text style={styles.label}>{S.sellCategory}</Text>
-        <Chips options={LISTING_CATEGORIES} names={S.categories} chosen={category} choose={setCategory} />
-        <Text style={styles.label}>{S.sellCondition}</Text>
-        <Chips options={LISTING_CONDITIONS} names={S.conditions} chosen={condition} choose={setCondition} />
-
-        <Text style={styles.label}>{S.sellPlace}</Text>
-        <TextInput value={placeQuery} onChangeText={(value) => { setPlaceQuery(value); if (place && value !== place.name) setPlace(null); }} placeholder={S.sellPlaceSearch} placeholderTextColor={color.textSecondary} style={styles.input} />
-        {place ? <Text style={styles.meta}>{place.name}, {place.context}</Text> : null}
-        {placeHits.map((hit) => (
-          <Pressable key={hit.id} accessibilityRole="button" onPress={() => choosePlace(hit)} style={styles.hit}>
-            <Text style={styles.body}>{hit.name}</Text>
-            <Text style={styles.meta}>{hit.context}</Text>
-          </Pressable>
-        ))}
-        {problem ? <Text style={styles.problem}>{problem}</Text> : null}
-      </ScrollView>
-      <View style={styles.actions}>
-        <Pressable accessibilityRole="button" onPress={onClose} style={styles.secondary}><Text style={styles.secondaryText}>{S.shopBack}</Text></Pressable>
-        <Pressable accessibilityRole="button" accessibilityState={{ disabled: sending }} onPress={() => void publish()} style={[styles.primary, !ready && styles.dim]}>
-          {sending ? <ActivityIndicator color={color.void} /> : <Text style={styles.primaryText}>{S.sellPublish}</Text>}
-        </Pressable>
-      </View>
+/** The price, large: it is the first thing a buyer looks for, so it is the first thing a seller sees. */
+function Price({ value, currency, onChange }: { value: string; currency: string; onChange: (price: string) => void }) {
+  return (
+    <View style={styles.price}>
+      <Text style={[words.heading, styles.currency]}>{currency}</Text>
+      <Field label={W.price} value={value} keyboardType="decimal-pad" maxLength={12} onChangeText={(text) => onChange(text.replace(NOT_PRICE, ''))} style={kit.grow} inputStyle={styles.amount} />
     </View>
   );
 }
 
-function Chips({ options, names, chosen, choose }: { options: readonly string[]; names: Record<string, string>; chosen: string; choose: (value: string) => void }) {
+function NeighbourFields({ value, onChange }: { value: Neighbour; onChange: (next: Neighbour) => void }) {
   return (
-    <View style={styles.chips}>
-      {options.map((option) => (
-        <Pressable key={option} accessibilityRole="button" accessibilityState={{ selected: option === chosen }} onPress={() => choose(option)} style={[styles.chip, option === chosen && styles.chipOn]}>
-          <Text style={option === chosen ? styles.chipTextOn : styles.chipText}>{names[option] ?? option}</Text>
-        </Pressable>
-      ))}
-    </View>
+    <>
+      <Field label={W.behalfName} value={value.name} maxLength={60} onChangeText={(name) => onChange({ ...value, name })} />
+      <Field label={W.behalfPhone} value={value.phone} maxLength={24} keyboardType="phone-pad" placeholder="8888 7777" onChangeText={(phone) => onChange({ ...value, phone })} />
+      <Agree label={W.behalfConsent} value={value.consent} onChange={(consent) => onChange({ ...value, consent })} />
+      <Note>{W.behalfNote}</Note>
+    </>
   );
 }
 
-/** Photos in the strip: small enough that three fit across a phone. */
-const PHOTO_SIZE = 96;
-/** A description box tall enough for a few lines. */
-const DESCRIPTION_HEIGHT = 120;
-const DIM_OPACITY = 0.5;
+function Details({ draft, change, setDraft }: { draft: SellDraft; change: (part: Partial<SellDraft>) => void; setDraft: (next: (before: SellDraft) => SellDraft) => void }) {
+  const [pasted, setPasted] = useState<string | null>(null);
+  const [nothing, setNothing] = useState(false);
+  const categories = useMemo(() => LISTING_CATEGORIES.map((value) => ({ value, label: S.categories[value] ?? value })), []);
+  const conditions = useMemo(() => LISTING_CONDITIONS.map((value) => ({ value, label: S.conditions[value] ?? value })), []);
+  const fill = () => {
+    const read = readPasted(pasted ?? '');
+    if (Object.keys(read).length === 0) return setNothing(true);
+    setDraft((before) => ({ ...withTitle(before, read.title ?? before.title), ...pick(read as Record<string, string>) }));
+    setPasted(null);
+  };
+  return (
+    <>
+      <Choice label={W.category} options={categories} value={draft.category || null} onChange={(category) => change({ category, guessed: false })} />
+      {draft.category && draft.guessed ? <Text style={words.label}>{W.guessed}</Text> : null}
+      <Choice label={W.condition} options={conditions} value={draft.condition || null} onChange={(condition) => change({ condition })} />
+      <Field label={W.description} value={draft.description} placeholder={W.descriptionPlaceholder} multiline maxLength={DESCRIPTION_MAX} onChangeText={(description) => change({ description })} />
+      {pasted === null ? <Quiet label={W.paste} icon="page" onPress={() => { setNothing(false); setPasted(''); }} /> : (
+        <>
+          <Field label={W.paste} value={pasted} placeholder={W.pastePlaceholder} multiline maxLength={DESCRIPTION_MAX} onChangeText={setPasted} autoFocus />
+          <Quiet label={W.pasteFill} icon="check" onPress={fill} />
+        </>
+      )}
+      {nothing ? <Note tone="warn">{W.pasteNothing}</Note> : null}
+    </>
+  );
+}
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.void },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[4], padding: space[5] },
-  form: { padding: space[5], gap: space[2], paddingBottom: space[7] },
-  heading: { color: color.metal, fontSize: type.button, fontWeight: '600', marginBottom: space[2] },
-  roxi: { color: color.void, backgroundColor: color.metal, borderRadius: radius.panel, padding: space[3], overflow: 'hidden', fontSize: type.pill },
-  paste: { gap: space[2] },
-  label: { color: color.textSecondary, fontSize: type.pill, marginTop: space[3] },
-  input: { color: color.text, fontSize: type.status, borderWidth: 1, borderColor: color.hairline, borderRadius: radius.panel, backgroundColor: color.glass, paddingHorizontal: space[4], paddingVertical: space[3] },
-  multiline: { minHeight: DESCRIPTION_HEIGHT, textAlignVertical: 'top' },
-  photos: { gap: space[3], alignItems: 'center' },
-  photo: { width: PHOTO_SIZE, height: PHOTO_SIZE, borderRadius: radius.panel },
-  photoButtons: { gap: space[2] },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  chip: { borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingVertical: space[2], paddingHorizontal: space[3] },
-  chipOn: { backgroundColor: color.metal, borderColor: color.metal },
-  chipText: { color: color.text, fontSize: type.pill },
-  chipTextOn: { color: color.void, fontSize: type.pill, fontWeight: '600' },
-  hit: { paddingVertical: space[2], borderBottomWidth: 1, borderBottomColor: color.hairline },
-  body: { color: color.text, fontSize: type.status },
-  meta: { color: color.textSecondary, fontSize: type.pill },
-  problem: { color: color.text, backgroundColor: color.glass, borderWidth: 1, borderColor: color.metal, borderRadius: radius.panel, padding: space[3], marginTop: space[3] },
-  actions: { flexDirection: 'row', gap: space[3], padding: space[4], borderTopWidth: 1, borderTopColor: color.hairline, backgroundColor: color.glass },
-  primary: { flex: 1, alignItems: 'center', borderRadius: radius.pill, backgroundColor: color.metal, paddingVertical: space[3], paddingHorizontal: space[4] },
-  primaryText: { color: color.void, fontSize: type.pill, fontWeight: '600' },
-  secondary: { borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingVertical: space[3], paddingHorizontal: space[4] },
-  secondaryText: { color: color.text, fontSize: type.pill },
-  dim: { opacity: DIM_OPACITY },
+  price: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
+  currency: { color: ink.gold, paddingBottom: 15 },
+  amount: { fontSize: PRICE_FONT, lineHeight: 42, fontWeight: '300', color: ink.title, fontVariant: ['tabular-nums'] },
 });

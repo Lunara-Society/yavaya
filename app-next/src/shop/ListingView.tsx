@@ -5,8 +5,12 @@ import { useAuth } from '../../../mobile/src/business/auth';
 import { useRoxi } from '../../../mobile/src/roxi/voice-context';
 import { listingBrief } from './brief';
 import { color, radius, space, type } from '../design/tokens';
+import { Icon } from '../hub/icons';
+import { Report } from '../hub/Report';
 import { driver } from '../roxi/driver';
 import { S } from '../strings';
+import { SAFETY } from '../words/safety';
+import { FASTER, SELL, STALL } from '../words/shared';
 
 /** The server's listing for the app (platform/src/app/api/mobile/v1/mercadito/view.ts). */
 type AppListing = {
@@ -21,6 +25,8 @@ type AppListing = {
   featured: boolean;
   photos: string[];
   seller: { displayName: string; yayId: string; memberSince: string; phoneVerified: boolean };
+  /** "Padrino del barrio": the neighbour it is sold for. A server that is not up to date does not say. */
+  behalf?: string | null;
   url: string;
   own: boolean;
   contact: { kind: 'whatsapp'; href: string } | { kind: 'sign_in' } | null;
@@ -41,6 +47,7 @@ export function ListingView({ id, onBack }: Props) {
   const auth = useAuth();
   const { width } = useWindowDimensions();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
+  const [reporting, setReporting] = useState(false);
   const voice = useRoxi();
   // The listing's facts wait here while the call opens, and go to Roxi as soon as she is live.
   const waiting = useRef<string | null>(null);
@@ -97,7 +104,21 @@ export function ListingView({ id, onBack }: Props) {
             <Text style={styles.meta}>{S.shopSeller}</Text>
             <Text style={styles.sellerName}>{listing.seller.displayName}</Text>
             {listing.seller.phoneVerified ? <Text style={styles.meta}>{S.shopVerifiedPhone}</Text> : null}
+            {listing.behalf ? <Text style={styles.meta}>{SELL.behalfShown(listing.behalf)}</Text> : null}
+            <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'stall', with: listing.seller.yayId })} style={styles.stall}>
+              <Text style={styles.stallText}>{STALL.visit}  ›</Text>
+            </Pressable>
           </View>
+          {listing.own && listing.status === 'published' ? (
+            <View style={styles.faster}>
+              <Text style={styles.sellerName}>{FASTER.title}</Text>
+              {(['present', 'film'] as const).map((tool) => (
+                <Pressable key={tool} accessibilityRole="button" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool, with: listing.id })} style={styles.way}>
+                  <Icon name={tool === 'film' ? 'video' : 'film'} size={21} tint={color.metal} /><Text style={styles.wayText}>{FASTER[tool]}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
           {listing.status === 'published' || listing.status === 'reserved' ? (
             <Pressable
               accessibilityRole="button"
@@ -116,6 +137,11 @@ export function ListingView({ id, onBack }: Props) {
               <Text style={styles.secondaryText}>{S.askRoxi}</Text>
             </Pressable>
           )}
+          {listing.own ? null : (
+            <Pressable accessibilityRole="button" onPress={() => setReporting(true)} hitSlop={8} style={styles.report}>
+              <Icon name="flag" size={16} weight={1.7} tint={color.textSecondary} /><Text style={styles.meta}>{SAFETY.reportOrBlock}</Text>
+            </Pressable>
+          )}
         </View>
       </ScrollView>
       <View style={styles.actions}>
@@ -125,6 +151,7 @@ export function ListingView({ id, onBack }: Props) {
         </Pressable>
         <Action listing={listing} onSignIn={() => void auth.signIn('google')} />
       </View>
+      {reporting ? <Report kind="listing" id={listing.id} yayId={listing.seller.yayId} onClose={(blocked) => { setReporting(false); if (blocked) onBack(); }} /> : null}
     </View>
   );
 }
@@ -145,7 +172,7 @@ function Action({ listing, onSignIn }: { listing: AppListing; onSignIn: () => vo
 function Primary({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.primary}>
-      <Text style={styles.primaryText} numberOfLines={1}>{label}</Text>
+      <Text style={styles.primaryText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>
     </Pressable>
   );
 }
@@ -169,4 +196,10 @@ const styles = StyleSheet.create({
   secondary: { borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingVertical: space[3], paddingHorizontal: space[4] },
   secondaryText: { color: color.text, fontSize: type.pill },
   ask: { marginTop: space[4], alignItems: 'center' },
+  stall: { minHeight: 44, justifyContent: 'center' },
+  stallText: { color: color.metal, fontSize: type.pill, fontWeight: '600' },
+  faster: { marginTop: space[4], padding: space[4], gap: space[1], borderRadius: radius.panel, borderWidth: 1, borderColor: color.metalSoft, backgroundColor: color.glass },
+  way: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space[3] },
+  wayText: { flexShrink: 1, color: color.metal, fontSize: type.pill, fontWeight: '600' },
+  report: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2], minHeight: 48, marginTop: space[3] },
 });

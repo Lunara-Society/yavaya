@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiRequest, sessionToken } from '../../../mobile/src/business/api';
 import { SERVER_URL } from '../../../mobile/src/core/env';
 import { reelPath } from './geography';
+import { filmOf } from '../films/library';
 import { S } from '../strings';
 import { districtPath } from './pages';
 import { readReel, type Clip } from './glass';
@@ -14,7 +15,7 @@ export function useReel(id:number,general:boolean,checking:boolean,place?:string
   const [offline,setOffline] = useState(false);
   const fallback = useMemo<Clip>(() => {
     const entry = showcases[id];
-    return {src:entry.movie(),poster:null,id:null,byline:'',title:S.districtNames[id],ai:false,
+    return {src:filmOf(entry),poster:null,id:null,byline:'',title:S.districtNames[id],ai:false,
       aspect:entry.aspect,action:null,page:null,district:districtPath(entry.key)?.slice(1) ?? null,captions:null};
   },[id]);
 

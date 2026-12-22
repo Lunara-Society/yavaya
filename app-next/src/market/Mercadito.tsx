@@ -1,9 +1,10 @@
 import { Bloom } from './Bloom';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, BackHandler, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 import { color, space, type } from '../design/tokens';
+import { filmOf, playable } from '../films/library';
 import { S } from '../strings';
 import { changeFilm, shouldPlay } from './playback';
 import { courier, Miniature } from './Light';
@@ -30,7 +31,8 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   const width = Math.min(bounds.width, bounds.height * exhibit.aspect);
   const height = width / exhibit.aspect;
   const [ready, setReady] = useState(false);
-  const player = useVideoPlayer(exhibit.movie(), p => {
+  const source = useMemo(() => playable(filmOf(exhibit)), [exhibit]);
+  const player = useVideoPlayer(source, p => {
     p.muted = true;
     p.loop = false;
     p.audioMixingMode = 'auto';

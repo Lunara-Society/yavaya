@@ -9,8 +9,11 @@ import { GoogleButton } from './GoogleButton';
 import { advanceArrival, blackInterval, entrance, type Arrival } from './market/continuity';
 import { RoxiOpening } from './market/RoxiOpening';
 import { Districts } from './market/Districts';
+import { HubHost } from './hub/HubHost';
+import { Arrivals } from './links/Arrivals';
 import { driver } from './roxi/driver';
-import { GREETED_ON_KEY, localDay, shouldGreet } from './roxi/greeting';
+import { useDriver } from './roxi/useDriver';
+import { GREETED_ON_KEY, localDay, OPENED_ON_KEY, shouldGreet } from './roxi/greeting';
 import { Shop } from './shop/Shop';
 
 const GREETING = require('../assets/roxi/roxi-greeting.mp3');
@@ -47,8 +50,9 @@ export function Stage() {
       if (flag) setArrival('open');
     });
     const load = async () => {
-      const [day, reduce, reader, quality] = await Promise.all([
+      const [day, opened, reduce, reader, quality] = await Promise.all([
         SecureStore.getItemAsync(GREETED_ON_KEY).catch(() => null),
+        SecureStore.getItemAsync(OPENED_ON_KEY).catch(() => null),
         AccessibilityInfo.isReduceMotionEnabled().catch(() => true),
         AccessibilityInfo.isScreenReaderEnabled().catch(() => true),
         SecureStore.getItemAsync('nexus.render.v1').catch(() => 'direct'),
@@ -60,7 +64,7 @@ export function Stage() {
       setReaderEnabled(readerChanged ?? reader);
       // A tap or accessibility change during startup takes precedence over a late read.
       setArrival(previous => previous === 'pending'
-        ? entrance(flag, readerChanged ?? reader, quality) : previous);
+        ? entrance(flag, readerChanged ?? reader, quality, opened === localDay(new Date())) : previous);
     };
     void load();
     const safe = setTimeout(() => {
@@ -79,7 +83,16 @@ export function Stage() {
     void SecureStore.setItemAsync(GREETED_ON_KEY, day).catch(() => undefined);
   }, [greeting, sound]);
 
+  // Remembered as it begins: an opening that was skipped or cut by a phone call was still seen today.
+  useEffect(() => { if (arrival === 'opening') void SecureStore.setItemAsync(OPENED_ON_KEY, localDay(new Date())).catch(() => undefined); }, [arrival]);
   const finish = useCallback(() => setArrival('open'), []);
+  // Somebody who came for something, from an alert, a link or a shared photo, is not made to watch the opening.
+  const { screen } = useDriver();
+  useEffect(() => {
+    if (!screen || arrival === 'open') return;
+    maySpeak.current = false;
+    finish();
+  }, [screen, arrival, finish]);
 
   const cut = useCallback(() => {
     setArrival(previous => advanceArrival(previous, 'opening'));
@@ -113,6 +126,8 @@ export function Stage() {
         pointerEvents={covered ? 'none' : 'auto'} accessibilityElementsHidden={covered}
         importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
         <Shop />
+        <HubHost />
+        <Arrivals />
         <Districts reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground && arrival !== 'blackout'}
           greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
           replay={film => { interrupt(); setArrival(film); }}

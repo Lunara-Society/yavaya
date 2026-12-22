@@ -15,7 +15,7 @@ Read this first. It replaces the earlier chat's memory.
 6. Work on branch `claude/yavaya-lat-migration-uzwusm` and fast-forward `main`. Railway deploys production from `main`.
 7. Commit trailer exactly:
    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-   Claude-Session: https://claude.ai/code/session_01St1KEr4mUsXaSM8kp251i1
+   Claude-Session: https://claude.ai/code/session_01St1KEsy3jTiNG6riAjnZvV
    (A new chat's session link replaces this one.) No model names anywhere else in the repo.
 8. No pull requests unless asked. Don't touch Lunara-Society/YavayaGo or Lunara-Society.github.io.
 9. No paid services without explicit approval (Expo Starter not approved; AI 3D/image generators cost credits, so ask first).
@@ -85,6 +85,60 @@ environment's settings, never in chat; a new chat picks it up. Until then eas-cl
    the Actions secrets API): the owner saves it in GitHub. Server facts for the selling work: currentSession() accepts
    the app's Bearer token; mobile/v1/feed/mercadito already browses; the web publish route api/mercadito/listings
    refuses other origins, so the app needs its own mobile/v1 routes over the same mercadito service functions.
+
+## The big wave (21–22 Dec 2026): a room with real tools in every district
+The owner approved 17 ideas ("Make everything you said") and asked for Salud: people who are alone and go to the
+hospital alone. The list with where each one lives is in docs/roadmap/YAVAYA-AND-ROXI-ROADMAP.md, section 3.0.
+
+**How the app is built now** (`app-next/src/`): `hub/` is the kit every district room is made of (`registry.ts` says which
+tools each district has; one tool, one screen, loaded when it is opened). `engine/` is our own small 3D kit over three and
+expo-gl (street, candle, body, map, tables). `words/` holds every sentence, in voseo. `roxi/driver.ts` moves between
+screens and keeps the way back. `alerts/`, `links/`, `films/`, `film/`, `present/`, `street/`, `salud/`, `stall/`, `atlas/`,
+`work/`, `learn/`, `animals/`, `quiet/`, `board/` are the tools. Files named `...Facts.ts` hold the rules and have tests.
+Server: `platform/src/app/api/mobile/v1/` (company, barrio, boards, safety, alerts, lights, deals, searches, health,
+stall, film), docs in `platform/docs/COMPANY.md`, `APP-HEALTH.md` and `mirador/README.md`. Migration 0060 runs on deploy.
+
+**Defaults Claude chose; the owner may change any of them:**
+- Company to the hospital: limits and texts in `platform/src/config/company.ts`. Companions are members, never "nurses".
+- A power cut is shown for 12 hours and needs 3 neighbours. A deal's code lasts 15 minutes.
+- A godparent may publish for up to 20 neighbours. 10 founders per town.
+- La Hora Yavaya: Saturdays 18:00–19:00, reminder at 17:30.
+- Alerts are looked for about every 30 minutes, never between 21:00 and 7:00. Instant ones need Firebase (not set up).
+- Study cards: 8 new ones a day. A candle burns 24 hours. The rescue call comes in 0, 1, 3, 5 or 10 minutes.
+- The street has at least 12 stalls, with a free one after every four sellers.
+- Filming: three shots of 4, 4 and 6 seconds; up to 60. Nothing is sent until "Publicar".
+- The whole opening (23 s) plays once a day; the rest of that day the app opens straight on the stage.
+- La luna: 30 nights ahead, a phase's reminder at 17:00, and what people sow by it is said as custom, with the note that
+  science has not found that the moon changes a harvest. Checked against the US Naval Observatory (`moonFacts.test.ts`).
+
+**"¿Qué necesitás?"** (`src/ask/`): `words/ask.ts` holds what people say for each tool (weight, then the words that must all be
+there); `listen.ts` compares by sound and forgives a slip; `askFacts.ts` picks the tool and fills it in; `answers.ts` answers
+with the same rules the tools use. To teach it something, add the words there and a line in `askFacts.test.ts` (about 160
+real phrases, all must land). `engine/compassScene.ts` is the compass, `ask/ring.ts` the order of the districts on it. For
+Dot: the line on the home is `ask/AskLine.tsx`, placed in `Districts.tsx` (style `ask`); it never covers Roxi, and on phones
+under 720 dp tall it becomes a short button beside her.
+
+**Checked:** app typecheck and tests (`npm run check`), the server's typecheck, tests and build; every screen and 3D scene
+drawn in a browser (below); the native app compiles here for real phones; the product video's drawing, frame by frame, with
+Android's own graphics (Robolectric). **Not checked on a phone yet:** camera and filming, the video being encoded, alerts,
+photos shared from WhatsApp, printing, 3D speed on a mid-range phone. Say so until somebody has tried them.
+
+**Tools to see a screen without a phone:** `app-next/tools/screen-check/` draws the real screens with a made-up server
+(`home`, `ask`, `mercado`, `salud`, `atlas`, `work`, `last`; `STILL=1` for less motion, `SIZE=360x640` for a small phone), `tools/scene-check/` the 3D scenes. How to run them is at the top of
+each `check.mjs`.
+
+**The store's lighter app:** with `EAS_BUILD_PROFILE=production` (or `YAVAYA_FILMS=later`) metro leaves the 15 district
+films out (61 MB) and `src/films/library.ts` brings them on Wi-Fi from `yavaya.lat/app/films/<file>`, which sends to the
+`app-films` release of this repository (free, no download limit). `play-store-build.yml` publishes that release by itself
+before it builds. An over-the-air update for the store app must be made with the same variable set, or phones would download
+all the films at once, also on mobile data. Google's limit is 500 MB, but above 200 MB people on mobile data get a warning.
+
+**Traps found:** a picture for the graphics chip must not end in .jpg (Android would pack it as a drawable, with no file to
+open): `.photo` does. expo-image-picker's config plugin takes the microphone away from the whole app (`appConfig.test.ts` guards
+it). A window that changes size makes a new 3D scene, which must be told everything again (`hub/useScene.ts` does). With less motion asked for, a scene is taken to its end unseen and
+drawn once (`settle` in `engine/kit.ts`). Two files
+whose names differ only in capitals break the previewer. A phone needs one new installation file for this wave: it has new
+native parts, so it cannot arrive over the air.
 
 ## Current state
 - Mobile app version 0.15.0, published over the air (update group eb27fc1f-365b-446e-b52d-18a868e7e9c7, preview channel, runtime 6de36af0, from the 0.8.2 APK, build 23fdb2de-3a80-4b9d-96c0-e5205b421efc). 223/223 tests pass.

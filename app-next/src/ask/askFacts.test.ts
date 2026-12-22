@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ROOMS } from '../hub/rooms.ts';
+import { ASK, CUES } from '../words/ask.ts';
+import { TOOLS } from '../words/hubs.ts';
+import { districtOf, partIn, saleIn, thingIn, understand } from './askFacts.ts';
+import { listen, sound } from './listen.ts';
+
+// How people here write it, and what should come first. Misspelled on purpose where people misspell it.
+const SAID: Record<string, readonly string[]> = {
+  sell: ['vendo mi bici a 1500', 'quiero vender un celular', 'kiero bender mi moto', 'remato ropa de niño', 'vendo frijol rojo', 'Vendo casa en Masaya en 45000 dólares', 'necesito vender unas gallinas', 'ofrezco nacatamales los sábados', 'vendo 3 quintales de maíz', 'vendo zapatos número 38', 'como vendo algo aqui', 'quien compra maiz', '2 manzanas de tierra en venta'],
+  shop: ['busco una refri barata', 'quiero comprar una moto', 'quién vende queso', 'dónde venden uniformes', 'busco cocina de gas', 'necesito una cama', 'donde consigo repuestos para lavadora', 'cuanto cuesta un celular'],
+  wanted: ['avisame cuando vendan una guitarra', 'avísenme cuando haya un sofá'],
+  mine: ['ya vendí la mesa', 'ver mis anuncios', 'borrar un anuncio'],
+  fiado: ['doña Ana me debe 200', 'apuntar un fiado', 'cuanto me deben', 'le presté 500 a Juan', 'la libreta', 'juan me pagó un abono'],
+  stall: ['mi pulpería', 'quiero mi código para pegar en el puesto', 'mi tienda'],
+  present: ['un video de mi producto para mi estado de whatsapp', 'que Roxi presente mi producto', 'promocionar mis pasteles'],
+  film: ['quiero filmar lo que vendo', 'grabar un video'],
+  street: ['caminar por el mercado', 'pasear un rato'],
+  godparent: ['mi vecina no sabe usar el teléfono y quiere vender', 'ayudar a un vecino a vender'],
+  alerts: ['quitar los avisos', 'notificaciones'],
+  company: ['no quiero ir sola al hospital', 'nadie me acompaña a la cita', 'busco una enfermera para cuidar a mi mamá', 'me siento muy sola', 'voy sola al ospital', 'mi mamá necesita compañía', 'me operan el lunes', 'estoy solo y no tengo a nadie', 'alguien que me acompane'],
+  sheet: ['me duele la rodilla', 'tengo dolor de cabeza', 'tengo fiebre y tos', 'que le digo al doctor', 'me duele mucho la espalda baja', 'tengo calentura', 'ando mareada', 'me siento mal', 'me duelen los pies'],
+  speak: ['no puedo hablar', 'mi mamá es sorda', 'perdí la voz'],
+  care: ['recordarme tomar la pastilla', 'mis medicinas', 'se me olvida la insulina', 'medicna de la presión', 'pastiyas'],
+  calm: ['tengo mucha ansiedad', 'no puedo dormir', 'estoy muy nerviosa', 'quiero relajarme', 'estoy triste', 'mucho estres'],
+  emergency: ['necesito una ambulancia', 'no puede respirar', 'mi papá se desmayó', 'hay un incendio', 'me robaron el celular', 'mi marido me pega', 'me quiero morir', 'llamen a la policia', 'ambulansia', 'tengo un dolor en el pecho', 'le picó una culebra', 'emerjencia', 'está sangrando mucho'],
+  cuts: ['se fue la luz', 'no hay agua', 'cuándo vuelve la luz', 'apagón en mi barrio', 'no ay lus', 'no hay internet', 'me cortaron la luz'],
+  works: ['cuántos bloques necesito para un cuarto', 'cuanto cemento lleva una pared', 'quiero construir un cuarto de 4 por 5', 'cuanta pintura ocupo'],
+  measures: ['cuántas libras tiene un quintal', 'cuánto es una manzana en metros', 'convertir hectáreas'],
+  moon: ['cuándo hay luna llena', 'luna tierna', 'cuándo sembrar el frijol', 'a qué hora anochece', 'cómo está la marea'],
+  harvest: ['cuánto gasté en la cosecha', 'mi siembra de maíz'],
+  price: ['a cuánto vendo las rosquillas', 'qué precio le pongo', 'cuánto gano por cada pan', 'cuanto cobro por un corte de pelo'],
+  quote: ['hacer un presupuesto', 'una cotización para un cliente', 'proforma'],
+  cv: ['busco trabajo', 'quiero hacer mi hoja de vida', 'necesito trabajo de cocinera', 'curriculum', 'busco chamba', 'tengo una entrevista mañana'],
+  cards: ['quiero aprender inglés', 'estudiar para el examen', 'esamen de matematicas'],
+  bridge: ['qué hora es en Madrid', 'cuándo llamar a mi familia', 'ke ora es en Miami'],
+  gift: ['mandarle un regalo a mi mamá', 'quiero regalar flores', 'es el cumpleaños de mi hija'],
+  trip: ['repartir la gasolina', 'cuánto pone cada quien', 'vamos de viaje a la playa'],
+  poster: ['se perdió mi perro', 'perdí a mi gata', 'se me escapó el perro', 'hacer un cartel'],
+  candle: ['una vela para mi abuela', 'murió mi tío', 'quiero rezar', 'encender una bela'],
+  rescue: ['me quiero ir de aquí', 'que me llamen para irme', 'un hombre me sigue', 'me siento incómoda en esta cita', 'tengo miedo'],
+  safety: ['me estafaron', 'bloquear a alguien', 'borrar mi cuenta'],
+  board: ['busco cuarto en alquiler', 'alquilo una casa', 'clases de guitarra', 'raid a Managua', 'busco apartamento'],
+  room: ['necesito un plomero', 'adoptar un gatito', 'mandar un paquete a Granada', 'busco electricista', 'donar ropa', 'mi vaca está enferma'],
+};
+
+test('what people say leads to what helps, also when it is misspelled', () => {
+  const wrong = Object.entries(SAID).flatMap(([id, lines]) => lines.map((line) => ({ line, id, got: understand(line)[0]?.id ?? 'nothing' }))).filter(({ id, got }) => got !== id);
+  assert.deepEqual(wrong, []);
+});
+
+test('nothing said, nothing answered; and words nobody taught it are not forced into a tool', () => {
+  assert.deepEqual(understand('   '), []);
+  assert.deepEqual(understand('¿?'), []);
+  assert.deepEqual(understand('asdfgh qwerty'), []);
+});
+
+test('what was already said is not asked again', () => {
+  assert.deepEqual(understand('vendo mi bici a 1500')[0]!.screen, { kind: 'sell', fields: { title: 'Bici', price: '1500' } });
+  assert.deepEqual(understand('busco una refri barata')[0]!.screen, { kind: 'shop', query: 'refri' });
+  assert.deepEqual(understand('me duele la rodilla izquierda')[0]!.screen, { kind: 'tool', district: 'salud', tool: 'sheet', with: '23' });
+  assert.deepEqual(understand('me duele la rodilla')[0]!.screen, { kind: 'tool', district: 'salud', tool: 'sheet' });
+  assert.deepEqual(understand('un cuarto de 4 x 5')[0]!.screen, { kind: 'tool', district: 'hogar', tool: 'works', with: '4x5' });
+  assert.deepEqual(understand('una vela para mi abuela Rosa')[0]!.screen, { kind: 'tool', district: 'santuario', tool: 'candle', with: 'mi abuela Rosa' });
+});
+
+test('the name and the price of what is sold are told apart', () => {
+  assert.deepEqual(saleIn('Vendo terreno de 2 manzanas a 15000 dólares'), { title: 'Terreno de 2 manzanas', price: '15000' });
+  assert.deepEqual(saleIn('vendo casa en Masaya'), { title: 'Casa en Masaya', price: '' });
+  assert.deepEqual(saleIn('vendo 3 quintales de frijol a C$ 1,200'), { title: '3 quintales de frijol', price: '1200' });
+  assert.deepEqual(saleIn('quiero vender mi casa y no sé el precio'), { title: 'Casa', price: '' });
+  assert.equal(thingIn('¿Quién vende queso seco?'), 'queso seco');
+});
+
+test('the part that hurts is marked only when it is certain which one', () => {
+  assert.deepEqual(partIn(listen('me duele la espalda baja')), { zone: 8, part: 'Espalda' });
+  assert.deepEqual(partIn(listen('me duele la espalda')), { zone: null, part: 'Espalda' });
+  assert.equal(partIn(listen('tengo fiebre')), null);
+});
+
+test('words are compared by how they sound', () => {
+  [['vaca', 'baca'], ['hospital', 'ospital'], ['llave', 'yabe'], ['quiero', 'kiero'], ['zapato', 'sapato'], ['gente', 'jente'], ['comprar', 'conprar'], ['excelente', 'exelente']].forEach(([a, b]) => assert.equal(sound(a!), sound(b!), `${a} ${b}`));
+  assert.notEqual(sound('pero'), sound('perro'));
+  assert.notEqual(sound('noche'), sound('noce'));
+});
+
+test('everything it can lead to exists, and every example shown is understood', () => {
+  Object.keys(CUES).forEach((id) => { const [kind, where] = id.split(':'); assert.ok(where ? ROOMS[where] && ['board', 'room'].includes(kind!) : TOOLS[id], id); });
+  ASK.examples.forEach(({ said, district }) => assert.equal(districtOf(understand(said)[0]!), district, said));
+});

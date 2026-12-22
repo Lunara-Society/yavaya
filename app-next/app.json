@@ -19,11 +19,217 @@
       "permissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS",
-        "android.permission.VIBRATE"
+        "android.permission.VIBRATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.CAMERA"
       ],
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "allowBackup": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/mercadito"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/salud"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/trato"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/members"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/hogar"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/movilidad"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/aprender"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/negocios"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/campo"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/barrio"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/diaspora"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/services"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/work"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/community"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/animals"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/violeta"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/sanctuary"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/yavayago"
+            },
+            {
+              "scheme": "https",
+              "host": "yavaya.lat",
+              "pathPrefix": "/fiado"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/mercadito"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/salud"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/trato"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/members"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/hogar"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/movilidad"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/aprender"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/negocios"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/campo"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/barrio"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/diaspora"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/services"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/work"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/community"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/animals"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/violeta"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/sanctuary"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/yavayago"
+            },
+            {
+              "scheme": "https",
+              "host": "www.yavaya.lat",
+              "pathPrefix": "/fiado"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
       ]
     },
     "ios": {
@@ -48,7 +254,44 @@
       "expo-video",
       "@livekit/react-native-expo-plugin",
       "@config-plugins/react-native-webrtc",
-      "expo-audio"
+      "expo-audio",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#CFA861",
+          "sounds": [
+            "./assets/sound/llamada.mp3"
+          ]
+        }
+      ],
+      "expo-background-task",
+      [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": false
+          },
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "image/*",
+              "text/plain"
+            ],
+            "multipleShareMimeTypes": [
+              "image/*"
+            ]
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Yavaya usa la cámara para leer el código de un trato y para tus fotos.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ]
     ],
     "extra": {
       "variant": "preview",

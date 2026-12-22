@@ -3,9 +3,10 @@ export type Entrance = 'guardian' | 'obsidiana' | 'opening';
 export type Arrival = 'pending' | Entrance | 'blackout' | 'open';
 export type Mode = 'starting' | 'live' | 'idle' | 'unsupported';
 
-// A launch belongs to this mounted stage, never to a persistent installation flag.
-export function entrance(reduced:boolean, reader:boolean, quality:string|null):Arrival {
-  return reduced || reader || quality==='direct' ? 'open' : 'opening';
+// The whole opening, 23 seconds, plays the first time the app is opened each day (owner, 21 Dec 2026). Later the
+// same day somebody is coming back to do something, and the stage is simply there. Both films stay in Options.
+export function entrance(reduced:boolean, reader:boolean, quality:string|null, seenToday=false):Arrival {
+  return reduced || reader || quality==='direct' || seenToday ? 'open' : 'opening';
 }
 
 // Each callback owns exactly one transition. A late callback cannot advance the next film.

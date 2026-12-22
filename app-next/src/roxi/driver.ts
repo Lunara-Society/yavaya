@@ -15,7 +15,13 @@ export type Screen =
   | { kind: 'sell'; fields: Record<string, string> }
   | { kind: 'mine' }
   | { kind: 'fiado' }
-  | { kind: 'meet'; id: string; title: string; role: 'buyer' | 'seller' };
+  | { kind: 'meet'; id: string; title: string; role: 'buyer' | 'seller' }
+  /** A district's own room (src/hub), and one of its tools. `with` is what the tool needs to start: an id, a code. */
+  | { kind: 'hub'; district: string }
+  | { kind: 'tool'; district: string; tool: string; with?: string };
+
+/** The screens the shop's window holds; the hubs have their own (src/hub/HubHost.tsx). */
+export const inShop = (screen: Screen | null): boolean => screen !== null && screen.kind !== 'hub' && screen.kind !== 'tool';
 
 export type DriverState = { screen: Screen | null; doing: string | null };
 
@@ -26,6 +32,47 @@ export type DriverState = { screen: Screen | null; doing: string | null };
  */
 const LISTING_PATH = /^\/mercadito\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
+/** The website's slug for each district that has a room in the app, and the room's own name. */
+const ROOMS: Record<string, string> = {
+  salud: 'salud', hogar: 'hogar', movilidad: 'movilidad', aprender: 'aprender', negocios: 'negocios', campo: 'campo', barrio: 'barrio', diaspora: 'diaspora',
+  services: 'servicios', work: 'trabajo', community: 'comunidad', animals: 'animales', violeta: 'violeta', sanctuary: 'santuario', yavayago: 'yavayago',
+};
+/** The districts on the shared board: a post of theirs opens in the app (platform/src/config/boards.ts). */
+const BOARDS = ['salud', 'hogar', 'movilidad', 'aprender', 'negocios', 'campo', 'barrio', 'diaspora'];
+/** Pages that are one tool: where each opens. The rest of the path, when there is one, goes with it. */
+const TOOLS: Record<string, { district: string; tool: string }> = {
+  '/salud/compania': { district: 'salud', tool: 'company' },
+  // Not a page of the website: where the phone's own medicine reminders lead (src/salud/Care.tsx).
+  '/salud/medicinas': { district: 'salud', tool: 'care' },
+  // The same, for the rescue call: its alert opens the screen that is ringing (src/quiet/Rescue.tsx).
+  '/violeta/llamada': { district: 'violeta', tool: 'rescue' },
+  // And for a night of the moon somebody asked to be told about (src/work/Moon.tsx).
+  '/campo/luna': { district: 'campo', tool: 'moon' },
+  '/mercadito/guardadas': { district: 'mercado', tool: 'wanted' },
+  '/notifications': { district: 'mercado', tool: 'alerts' },
+};
+/**
+ * One word of a path, as ids, codes and slugs are written. Matches "0f8fad5b-d9cb" and "aZ9_x"; rejects "a/b" and "".
+ * Tester: https://regex101.com/?flavor=javascript&regex=%5E%5BA-Za-z0-9_-%5D%2B%24
+ */
+const WORD = /^[A-Za-z0-9_-]+$/;
+/** A post's id: a UUID. Tester: https://regex101.com/?flavor=javascript&flags=i&regex=%5E%5B0-9a-f%5D%7B8%7D%28-%5B0-9a-f%5D%7B4%7D%29%7B3%7D-%5B0-9a-f%5D%7B12%7D%24 */
+const POST = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** The rooms' part of the map: a district, one of its posts, or a page that is a tool. */
+function roomForPath(pathname: string): Screen | null {
+  const tool = TOOLS[pathname];
+  if (tool) return { kind: 'tool', ...tool };
+  const [first = '', second = '', ...rest] = pathname.split('/').filter(Boolean);
+  if (rest.length > 0) return null;
+  if (first === 'trato' && WORD.test(second)) return { kind: 'tool', district: 'mercado', tool: 'deal', with: second };
+  if (first === 'members' && WORD.test(second)) return { kind: 'tool', district: 'mercado', tool: 'stall', with: second };
+  const district = Object.hasOwn(ROOMS, first) ? ROOMS[first]! : null;
+  if (!district) return null;
+  if (!second) return { kind: 'hub', district };
+  return BOARDS.includes(first) && POST.test(second) ? { kind: 'tool', district, tool: 'post', with: second.toLowerCase() } : null;
+}
+
 /** The native screen for a website path, or null when the app has none (the website opens). */
 export function screenForPath(path: string, draft: Record<string, string> = {}): Screen | null {
   const url = new URL(path, 'https://app.invalid');
@@ -34,11 +81,17 @@ export function screenForPath(path: string, draft: Record<string, string> = {}):
   if (url.pathname === '/mercadito/mine') return { kind: 'mine' };
   if (url.pathname === '/fiado') return { kind: 'fiado' };
   const listing = LISTING_PATH.exec(url.pathname);
-  return listing ? { kind: 'listing', id: listing[1]!.toLowerCase() } : null;
+  return listing ? { kind: 'listing', id: listing[1]!.toLowerCase() } : roomForPath(url.pathname);
 }
 
 let state: DriverState = { screen: null, doing: null };
 const listeners = new Set<() => void>();
+
+/** Where the member came from, oldest first: "Volver" goes there, whichever door they came in by. */
+let trail: Screen[] = [];
+const MOST_BACK = 12;
+/** Two screens with the same name are one place: a search that changes, or a form being filled in, is not a step. */
+const nameOf = (screen: Screen): string => [screen.kind, 'district' in screen ? screen.district : '', 'tool' in screen ? screen.tool : '', 'id' in screen ? screen.id : '', 'with' in screen ? (screen.with ?? '') : ''].join('|');
 
 function set(next: Partial<DriverState>): void {
   state = { ...state, ...next };
@@ -51,10 +104,28 @@ export const driver = {
     listeners.add(listener);
     return () => listeners.delete(listener);
   },
-  /** Opens a native screen (the member's own tap, or Roxi's). */
-  show: (screen: Screen): void => set({ screen }),
+  /** Opens a native screen (the member's own tap, or Roxi's). With `instead`, in place of this one: going back skips it. */
+  show(screen: Screen, instead = false): void {
+    const from = state.screen;
+    const before = trail.findLastIndex((step) => nameOf(step) === nameOf(screen));
+    // Somewhere they had already been is a way back, not one more step away.
+    if (before >= 0) trail = trail.slice(0, before);
+    else if (from && !instead && nameOf(from) !== nameOf(screen)) trail = [...trail, from].slice(-MOST_BACK);
+    set({ screen });
+  },
+  /** The screen this one was opened from, when it was not the stage. */
+  from: (): Screen | null => trail.at(-1) ?? null,
+  /** One step back: the screen they came from, or the stage. */
+  back(): void {
+    const last = trail.at(-1) ?? null;
+    trail = trail.slice(0, -1);
+    set({ screen: last });
+  },
   /** Back to the stage. */
-  close: (): void => set({ screen: null }),
+  close(): void {
+    trail = [];
+    set({ screen: null });
+  },
   /** What Roxi is doing now, shown while she does it; null when she is done. */
   doing: (line: string | null): void => set({ doing: line }),
   /**
@@ -64,7 +135,7 @@ export const driver = {
   go(path: string, draft?: Record<string, string>): boolean {
     const screen = screenForPath(path, draft);
     if (!screen) return false;
-    set({ screen });
+    driver.show(screen);
     return true;
   },
 };
