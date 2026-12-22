@@ -4,6 +4,7 @@ name: Film
 # each, and the last one lays the titles and the sound over them. The film is in the run's "film" file. Nothing is published.
 on:
   push:
+    branches: [claude/film]
     paths:
       - 'app-next/tools/studio/call.json'
   workflow_dispatch:
