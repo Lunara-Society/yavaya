@@ -7,5 +7,6 @@ const seen = new Set(['film', 'read']);
 const tools = Object.entries(ROOMS).flatMap(([district, { tools: own }]) => own.filter((tool) => !seen.has(tool) && seen.add(tool)).map((tool) => `/app/${district}/${tool}`));
 const said = ['me duele la rodilla izquierda', 'cuando hay luna llena', 'mi papa se desmayo', 'vendo mi bici a 1500'].map((text) => `/app/mercado/ask?with=${encodeURIComponent(text)}`);
 const doubts = ['Felicidades, su numero fue seleccionado como ganador. Reclame su premio en https://bit.ly/3xYz y deposite 500 de tramite', 'Sabemos donde vive. Si llama a la policia atengase a las consecuencias'].map((text) => `/app/barrio/trick?with=${encodeURIComponent(text)}`);
-const started = ['/app/movilidad/moto?with=chain', '/app/hogar/works?with=4x5', '/app/salud/sheet?with=23', '/app/santuario/candle?with=mi%20abuela', '/app/mercado/ask', '/app/salud/safety'];
+const aid = ['respira', 'respira:baby', 'ahoga', 'quema', 'convulsion', 'parto', 'ritmo'].map((topic) => `/app/salud/aid?with=${topic}`);
+const started = [...aid, '/app/movilidad/moto?with=chain', '/app/hogar/works?with=4x5', '/app/salud/sheet?with=23', '/app/santuario/candle?with=mi%20abuela', '/app/mercado/ask', '/app/salud/safety'];
 console.log([...rooms, ...tools, ...started, ...said, ...doubts].join('\n'));

@@ -17,6 +17,9 @@ const all = {
   bike: say('vendo mi bici a 1500'),
   moon: say('¿cuándo hay luna llena?'),
   danger: say('mi papá se desmayó'),
+  snake: say('lo picó una culebra'),
+  burn: say('me quemé con aceite'),
+  meanwhile: async (page) => { await say('mi papá se desmayó')(page); await page.getByRole('button', { name: 'Qué hacer ya' }).last().click(); await wait(page, 4200); },
   wall: say('cuántos bloques lleva una pared de 3 por 4'),
   lost: say('zanfoña tubular'),
   // What is left of the screen when the keyboard is open.

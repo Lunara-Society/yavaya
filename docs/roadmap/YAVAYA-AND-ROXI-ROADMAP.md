@@ -111,6 +111,12 @@ sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is 
   Touch a part to see when it is due and how it is done, with each maker's own numbers. A 30-second look before riding, what each
   kilometre costs (so that errands are not charged below cost), and the list for the mechanic. For delivery riders above all. Built
   22 Dec 2026. *Next:* cars; its name raised in gold on the tank; a card for a stolen one. Sources: docs/movilidad/MOTO-CARE.md.
+- **"Primeros auxilios"** (Salud, Barrio, Campo, Movilidad). What to do right now, in 21 emergencies: one short sentence at a time, said out
+  loud, and done over and over by two people of glass in 3D; the golden one is you. A beat for the chest that is heard, seen and
+  counted (30 and 2 breaths too), 20 minutes of water counted while the next step is read, how long a fit lasts, and the hours a
+  doctor will ask for, sent by WhatsApp. Say "se quemó con aceite" and its page opens. No signal, no account. Built 22 Dec 2026.
+  *Next:* a doctor or the Red Cross of one country to review it; a card to print for the wall; a short course with practice.
+  Sources: docs/salud/FIRST-AID.md.
 
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run

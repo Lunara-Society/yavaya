@@ -171,6 +171,14 @@ up on it. Touched, a part comes close and says when it is due, how it is done an
 look round it before riding; what each kilometre costs in petrol; reminders; and the list for the mechanic, by WhatsApp. The waits are
 each maker's own, from their manuals: `docs/movilidad/MOTO-CARE.md`.
 
+**"Primeros auxilios"** (`src/salud/Aid*.tsx`, tool `aid`; addresses `/app/salud/aid?with=quema`, `respira:baby`, or `ritmo` to practise): 21
+emergencies, a step at a time. The sentences are data (`words/aid.ts`), the way through them is `salud/aidFacts.ts`, and two people of
+glass act each one (`engine/aidActs.ts` says the postures, `pose.ts` and `people.ts` make them; a new posture is a few lines, looked at with
+`tools/scene-check/aid.mjs`). `engine/rhythm.ts` is the one clock of the beat: the sound (`tools/sound/beat.py`), the hands and the count
+follow it. `hub/Awake.tsx` keeps the screen on with a silent film, so no new installation file was needed. **Every sentence comes from
+a source in `docs/salud/FIRST-AID.md`; change none without one.** A doctor has not reviewed it yet. The body has bones now
+(`tools/body/skin.py`): Salud's own body uses the same mesh.
+
 **The phone's own back button** does what the arrow of the page on top does (`hub/back.ts`): `Room` says so by itself, and a tool that fills the
 screen without one calls `useBack`. Inside a window Android only tells the window, so `BackHandler` does nothing in a tool.
 

@@ -43,4 +43,20 @@ Checked on **21 December 2026**. Check again every six months, and after any new
 | Spain | 112 / 024 | Everything / suicidal crisis | sanidad.gob.es |
 | Mexico | 911 / 800 911 2000 | Everything / Línea de la Vida | several guides agree; one lists the second number differently |
 
+Poison lines, for "Tomó veneno" in "Primeros auxilios". Read on 22 December 2026 in PAHO's directory of poison centres
+(https://paho.org/sites/default/files/2021-cde-directorio-centros-toxicologicos-lac_0.pdf) and REDCIATOX (redciatox.org), unless it says otherwise:
+
+| Country | Number | Hours |
+| --- | --- | --- |
+| Nicaragua | 8755-0983 | 24 h |
+| Guatemala | 1-801-0029832 (free) | 24 h |
+| El Salvador | 6027-1459 | 24 h |
+| Honduras | 3392-4403 | 24 h |
+| Costa Rica | 800-4686-9422 (free) | 24 h |
+| Panama | 523-4948 | 8:00 to 17:00 |
+| United States | 1-800-222-1222 (free, with interpreters) | 24 h. https://poisonhelp.hrsa.gov/es/faq |
+| Spain | 915 620 420 | 24 h. https://www.mjusticia.gob.es/es/institucional/organismos/instituto-nacional/servicios/servicio-informacion/servicio-informacion1 |
+
+Mexico and Belize: no national line could be confirmed, so the app gives the ambulance.
+
 Not found, so not shown: a confirmed emotional support line in Nicaragua, El Salvador or Belize.

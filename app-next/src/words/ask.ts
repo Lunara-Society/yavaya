@@ -1,3 +1,4 @@
+import { AID_CUES } from './aid.ts';
 import type { Lookup } from './lookup';
 
 /** "¿Qué necesitás?": what is said, and how people say what they need. The rules that read it are in src/ask/askFacts.ts. */
@@ -32,6 +33,8 @@ export const ASK = {
   boardOf: { hogar: 'Casas, cuartos y quien ayude en casa', aprender: 'Clases y maestros cerca de vos', movilidad: 'Quién va para allá', campo: 'Quién compra y quién vende cosecha', barrio: 'Lo que cuentan tus vecinos' } as Lookup,
   roomOf: { animales: 'Animales', yavayago: 'YavayaGo', servicios: 'Servicios', trabajo: 'Trabajo', comunidad: 'Comunidad' } as Lookup,
   call: (number: string) => `Llamar al ${number}`,
+  meanwhile: 'Qué hacer ya',
+  aidLine: 'Paso a paso y en voz alta, mientras llega la ayuda',
   // Said to somebody in danger: short, and first what to do.
   danger: { ambulance: 'Si es grave, llamá ya. No esperés.', police: 'Si hay peligro, llamá ya desde un lugar seguro.', fire: 'Salí primero y llamá desde afuera.', hurt: 'No es tu culpa y no estás sola. Aquí te pueden ayudar.', alone: 'Lo que sentís importa. Hablá con alguien ahora mismo, y quedate cerca de una persona de confianza.' } as Lookup,
   same: (many: string, value: string) => `${many} = ${value}`,
@@ -92,6 +95,8 @@ export const CUES: Record<string, readonly string[]> = {
   care: ['5 medicina*', '5 pastilla*', '4 medicamento*', '4 jarabe', '4 insulina', '4 tratamiento', '3 tomar presion', '4 recordar cita', '3 mis citas', '2 cita', '3 recordar tomar', '3 recordatorio'],
   calm: ['3 ayuda', '5 ansied*', '4 nervios*', '5 panico', '5 no puedo dormir', '4 insomnio', '4 estres*', '3 respirar', '4 calma*', '4 triste*', '3 llorar', '4 relajar*', '4 agobiad*', '4 desesperad*', '4 deprimid*', '4 depresion', '3 angusti*'],
   emergency: [...Object.values(DANGERS).flat(), '3 ayuda'],
+  // What to do comes after who to call: two points less than between the guides.
+  aid: ['9 primeros auxilios', '5 botiquin', ...Object.values(AID_CUES).flat().map((cue) => `${Math.max(1, Number(cue[0]) - 2)}${cue.slice(1)}`)],
 
   trick: ['6 estafa*', '6 estafar*', '6 enganar*', '6 engano', '6 sera verdad', '6 sera cierto', '5 es verdad', '6 mensaje raro', '6 mensaje falso', '6 gane premio', '6 gane sorteo', '6 piden codigo', '6 pide codigo', '6 mandaron codigo', '6 numero desconocido', '6 link raro', '6 enlace raro', '6 extorsion*', '6 me amenazan', '6 cambio numero dinero', '6 bloquear* cuenta', '5 mensaje banco', '4 fraude', '4 mensaje'],
   cuts: ['5 cortaron luz', '5 cortaron agua', '5 fue luz', '5 no hay luz', '5 sin luz', '5 apagon*', '5 no hay agua', '5 sin agua', '5 fue agua', '5 no hay internet', '5 sin internet', '4 cayo internet', '4 fue internet', '5 sin senal', '4 corte luz', '4 corte agua', '4 cuando vuelve luz', '4 cuando viene agua', '4 cuando viene luz'],

@@ -57,7 +57,7 @@ inside=np.zeros(len(T),bool)
 ax=np.stack([np.zeros(len(T)),c[:,1],np.full(len(T),.55)],1)
 rad=c-ax; rad/=np.linalg.norm(rad,axis=1)[:,None]+1e-9
 deep=np.linalg.norm(c-np.array([0,7.1,.9]),axis=1)
-inside=(headw>.6)&((fn*rad).sum(1)<-.1)&(np.linalg.norm((c-ax)[:,[0,2]],axis=1)<1.35)
+inside=(headw>.6)&((fn*rad).sum(1)<-.1)&(np.linalg.norm((c-ax)[:,[0,2]],axis=1)<1.35)&(c[:,1]<P[:,1].max()-.5)
 print('inside removed',inside.sum())
 T2=T[~inside];Z2=Z[~inside]
 # split vertices along zone borders, so each vertex knows one zone

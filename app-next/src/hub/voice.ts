@@ -8,7 +8,8 @@ import { useCallback, useEffect, useState } from 'react';
 const RATE = 0.94;
 
 export type Manner = { /** 1 is as people talk; half of it, for who is learning. */ rate?: number; /** Told at every word, as it begins. */ onWord?: () => void };
-export function useVoice(): { speaking: string | null; say: (text: string, language?: string, manner?: Manner) => void; hush: () => void } {
+export type Voice = { speaking: string | null; say: (text: string, language?: string, manner?: Manner) => void; hush: () => void };
+export function useVoice(): Voice {
   const [speaking, setSpeaking] = useState<string | null>(null);
   const hush = useCallback(() => { void Speech.stop(); setSpeaking(null); }, []);
   const say = useCallback((text: string, language = 'es', { rate = RATE, onWord }: Manner = {}) => {

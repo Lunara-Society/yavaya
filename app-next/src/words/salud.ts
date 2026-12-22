@@ -172,6 +172,7 @@ export const EMERGENCY = {
   country: '¿En qué país estás?',
   support: 'Para hablar con alguien',
   noSupport: 'No encontramos una línea de apoyo confirmada en este país. No te quedés solo con esto: llamá a alguien de confianza, o pedí compañía aquí mismo.',
+  meanwhile: 'Qué hacer mientras llega',
   askCompany: 'Pedir compañía',
   trusted: 'Mi persona de confianza',
   trustedLine: 'Le mandás un mensaje ya escrito, con un toque.',

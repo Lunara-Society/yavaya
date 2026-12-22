@@ -26,6 +26,7 @@ export function Emergency({ onBack, open }: ToolProps) {
   return (
     <Room title={W.title} line={W.line} onBack={onBack}>
       {country.urgent.map((line, index) => <Rise key={line.number} order={index}><Number line={line} leading={index === 0} /></Rise>)}
+      <Quiet label={W.meanwhile} icon="aid" onPress={() => open('aid')} />
       <TrustedPerson />
       <Heading>{W.support}</Heading>
       {country.support.length === 0 ? <Note>{W.noSupport}</Note> : null}

@@ -18,6 +18,8 @@ const drawings = {
   /** A loudspeaker: something is said out loud. `voice` is a message. */
   hear: 'M4 9.600h3.600L12 6v12l-4.400-3.600H4zM15.300 9.300a4 4 0 0 1 0 5.400M17.800 6.800a7.500 7.500 0 0 1 0 10.400',
   voice: 'M4 5h16v11.5H10L5.5 20.5v-4H4zM8 9.2h8M8 12.4h5',
+  /** A first-aid box, with its handle. Never the Red Cross's own sign, which is theirs. */
+  aid: 'M4 8h16v11.500H4zM9 8V5.500h6V8M12 10.800v6M9 13.800h6',
   pill: 'M7.5 7.5h9a4.5 4.5 0 0 1 0 9h-9a4.5 4.5 0 0 1 0-9M12 7.5v9',
   water: 'M3 8.5c2-1.8 4-1.8 6 0s4 1.8 6 0 4-1.8 6 0M3 13.5c2-1.8 4-1.8 6 0s4 1.8 6 0 4-1.8 6 0M3 18.5c2-1.8 4-1.8 6 0s4 1.8 6 0 4-1.8 6 0',
   phone: 'M6.2 3.5h2.9l1.6 4.6-2 1.5a12.6 12.6 0 0 0 5.7 5.7l1.5-2 4.6 1.6v2.9a2.7 2.7 0 0 1-2.7 2.7C10.200 20.500 3.500 13.800 3.500 6.200A2.700 2.700 0 0 1 6.200 3.500z',

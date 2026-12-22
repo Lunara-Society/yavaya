@@ -4,6 +4,8 @@ import type { Screen } from '../roxi/driver.ts';
 import { amountIn, capitalise, priceOf, TITLE_MAX } from '../shop/paste.ts';
 import { ASK, BACK, CUES, FILLERS, PARTS } from '../words/ask.ts';
 import { DISTRICTS } from '../words/hubs.ts';
+import { GUIDES } from '../words/aid.ts';
+import { topicOf } from '../salud/aidFacts.ts';
 import { roomIn } from './answers.ts';
 import { listen, plain, readCues, says, scoreOf, type Cue, type Token } from './listen.ts';
 
@@ -89,6 +91,7 @@ const SPECIAL: Record<string, (text: string, said: readonly Token[]) => Special>
   fiado: () => ({ hit: { screen: { kind: 'fiado' } } }),
   sheet: (_text, said) => { const part = partIn(said); return part?.zone ? { with: String(part.zone), hit: { line: ASK.marked(ZONES[part.zone] ?? part.part) } } : {}; },
   works: (text) => ({ with: roomIn(text)?.join('x') }),
+  aid: (text) => { const topic = topicOf(text); return topic ? { with: topic, hit: { title: GUIDES[topic].title, line: ASK.aidLine } } : {}; },
   candle: (text) => ({ with: FOR_WHOM.exec(text)?.[1] }),
   wanted: (text) => ({ with: thingIn(text) || undefined }),
 };

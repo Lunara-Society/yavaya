@@ -88,6 +88,7 @@ export const TOOLS: Record<string, { title: string; line: string }> = {
   care: { title: 'Mis medicinas y citas', line: 'Tu teléfono te recuerda cada una' },
   calm: { title: 'Un momento de calma', line: 'Respirá con el agua, sin prisa' },
   emergency: { title: 'Emergencias', line: 'El número correcto de tu país, a un toque' },
+  aid: { title: 'Primeros auxilios', line: 'Qué hacer ya, paso a paso y en voz alta' },
   cuts: { title: '¿Se te fue la luz?', line: 'Luz, agua e internet, según tus vecinos' },
   lights: { title: 'Encendé tu pueblo', line: 'El mapa de quienes ya publicaron' },
   works: { title: '¿Cuánto material llevo?', line: 'Tu cuarto en 3D, con bloques, cemento y pintura' },

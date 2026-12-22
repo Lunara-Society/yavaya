@@ -1,5 +1,6 @@
 import type { Screen } from '../roxi/driver.ts';
 import { dayWords, hourWords } from '../salud/companyFacts.ts';
+import { topicOf } from '../salud/aidFacts.ts';
 import { countryOf, type Line } from '../salud/emergencyNumbers.ts';
 import { ASK, CLOCKS, DANGERS, FEASTS, MONTHS, NUMBERS, SAID, UNITS, type UnitName } from '../words/ask.ts';
 import { MOON } from '../words/districts.ts';
@@ -38,7 +39,9 @@ function danger(text: string, { code }: Here): Answer | null {
   const { urgent, support } = countryOf(code);
   const lines: readonly Line[] = [...support, ...urgent];
   const line = ANSWERS_AS[kind].map((word) => lines.find(({ who, hint }) => says(listen(`${who} ${hint ?? ''}`), [word]))).find(Boolean) ?? urgent[0]!;
-  return { title: line.number, line: line.who, detail: ASK.danger[kind], call: line.number };
+  // While the ambulance comes there is something to do, and the first minutes are theirs.
+  const more = kind === 'ambulance' ? { label: ASK.meanwhile, screen: tool('salud', 'aid', topicOf(text) ?? undefined) } : undefined;
+  return { title: line.number, line: line.who, detail: ASK.danger[kind], call: line.number, more };
 }
 
 /** ---- Sums ---- */

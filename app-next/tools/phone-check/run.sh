@@ -86,16 +86,20 @@ adb shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"
 for at in 04 10 18 30 45 60; do sleep $([ $at = 04 ] && echo 4 || echo 7); picture "00-opening-$at"; done
 alive opening
 
-number=10
+look() { part "$2"; visit "$2"; picture "$1"; alive "$2"; }
+number=10; : > "$OUT/missed.txt"
 # The addresses come by a way of their own (3): what asks the phone things inside would swallow the rest of them.
 while read -r address <&3; do
   name="$number-$(echo "$address" | sed 's#^/app/##; s#?with=#-#; s#%20#-#g; s#[^A-Za-z0-9-]#-#g' | cut -c1-60)"
-  part "$address"
-  visit "$address"
-  picture "$name"
-  alive "$address"
+  look "$name" "$address"
+  [ -s "$OUT/$name.png" ] || echo "$name $address" >> "$OUT/missed.txt"
   number=$((number + 1))
 done 3< <(node "$HERE/addresses.mjs" 2> /dev/null)
+# A phone that stopped took some screens with it. Those get a second chance: one that fails twice is really broken.
+while read -r name address <&3; do
+  look "$name" "$address"
+  [ -s "$OUT/$name.png" ] || problem "not seen, twice: $address"
+done 3< "$OUT/missed.txt"
 
 part "--- tipped in the hand, and spoken to"
 visit "/app/mercado/ask?with=me%20duele%20la%20rodilla"
@@ -123,16 +127,20 @@ visit "/app/campo"; picture "81-camera-closed"; STUCK=0
 there || problem "its pretend camera stopped the virtual phone when it was closed (expected)"
 
 part "--- reads a paper from the gallery, on a phone without a camera"
-[ -n "${PHONE:-}" ] && restart -camera-back none -camera-front none
-visit "/app/salud/read"
-if touch_on "Elegir una foto"; then
+paper() {
+  [ -n "${PHONE:-}" ] && restart -camera-back none -camera-front none
+  visit "/app/salud/read"
+  touch_on "Elegir una foto" || return
   sleep 6; picture "94-gallery"
   touch_on "Photo taken" && { sleep 4; picture "95-reading"; sleep 4; picture "96-reading-on"; sleep 8; picture "97-reading-later"; }
-fi
-alive "a paper"
+}
+paper
+[ -s "$OUT/97-reading-later.png" ] || { STUCK=0; part "--- the paper, once more"; paper; }
+[ -s "$OUT/97-reading-later.png" ] || problem "the paper was not read, twice"
+STUCK=0; alive "a paper"
 
 ask shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|TOTAL RSS|Graphics:" | tee "$OUT/memory.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in yavaya|\[falla\]|ReactNativeJS.*([Ee]rror|TypeError)|Fatal signal|handleHostException|E/unknown:FabricUIManager.*(Exception|Error)" "$OUT/logcat.txt" | cut -c1-400 | sort | uniq -c | sort -rn | head -60 | tee -a "$OUT/problems.txt"
 
-rm -f "$OUT/problems.first"
+rm -f "$OUT/problems.first" "$OUT/missed.txt"
 part "--- problems"; cat "$OUT/problems.txt"

@@ -34,6 +34,7 @@ export const TOOLS: Record<string, Tool> = {
   care: { icon: 'pill', screen: () => require('../salud/Care').Care },
   calm: { icon: 'water', screen: () => require('../salud/Calm').Calm },
   emergency: { icon: 'phone', screen: () => require('../salud/Emergency').Emergency },
+  aid: { icon: 'aid', screen: () => require('../salud/Aid').Aid },
   board: { icon: 'page', screen: () => require('../board/Board').Board },
   post: { icon: 'page', screen: () => require('../board/Post').Post },
   publishPost: { icon: 'plus', screen: () => require('../board/PublishPost').PublishPost },

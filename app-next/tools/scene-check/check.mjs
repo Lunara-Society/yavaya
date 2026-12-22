@@ -4,7 +4,8 @@
 //   node tools/scene-check/check.mjs <script.mjs> <out-dir>
 //
 // The script exports `entry` (the module to bundle, relative to src/engine), `size` [w, h] and
-// `shots`: { name: async (page) => … } where `page` runs code against window.scene.
+// `shots`: { name: async (page) => … } where `page` runs code against window.scene. With `clear`, what
+// is not drawn is left out of the picture, for pictures that are laid over something else.
 // Needs esbuild and Playwright's Chromium; neither ships with the app.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -27,7 +28,7 @@ const bundle = await esbuild.build({
   loader: { '.png': 'dataurl', '.webp': 'dataurl', '.jpg': 'dataurl' },
 });
 const page = path.join(tmpdir(), `scene-${process.pid}.html`);
-writeFileSync(page, `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="${width}" height="${height}"></canvas><script>
+writeFileSync(page, `<!doctype html><meta charset="utf-8"><body style="margin:0;background:${plan.clear ? 'transparent' : '#000'}"><canvas id="c" width="${width}" height="${height}"></canvas><script>
 // Behind a phone's context there is no canvas: whoever asks for it has to fail here too.
 const born = HTMLCanvasElement.prototype.getContext;
 HTMLCanvasElement.prototype.getContext = function (...how) { const gl = born.apply(this, how); if (gl && how[0] === 'webgl2') Object.defineProperty(gl, 'canvas', { value: undefined }); return gl; };
@@ -40,6 +41,6 @@ await tab.goto(pathToFileURL(page).href);
 const run = (fn, arg) => tab.evaluate(fn, arg);
 for (const [name, step] of Object.entries(plan.shots)) {
   await step(run);
-  await tab.screenshot({ path: path.join(out, `${name}.png`) });
+  await tab.screenshot({ path: path.join(out, `${name}.png`), omitBackground: Boolean(plan.clear) });
 }
 await browser.close();
