@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { screenForPath } from '../roxi/driver.ts';
@@ -38,4 +38,14 @@ test('only the build for Google Play is the store app, and it asks for nothing t
   assert.ok(!store.plugins.includes('expo-audio'));
   assert.ok(JSON.stringify(store.plugins).includes('"enableBackgroundPlayback":false'));
   assert.ok(store.plugins.includes('./tools/store/withStoreManifest.js'));
+});
+
+test('what the settings read goes along to the build for Google Play', () => {
+  const root = new URL('../../..', import.meta.url);
+  // Finds "./tools/store/medical-files.cjs" in "require('./tools/store/medical-files.cjs')". Tester: https://regex101.com/?flavor=javascript&regex=%27%5C.%5C%2F%28tools%5C%2F%5B%5E%27%5D%2B%29%27&flags=g
+  const files = ['app.config.js', 'metro.config.js'].flatMap((name) => [...readFileSync(new URL(`app-next/${name}`, root), 'utf8').matchAll(/'\.\/(tools\/[^']+)'/g)].map(([, file]) => `app-next/${file}`));
+  assert.ok(files.length > 1);
+  // Git reads the list as the build does: 1 is "not left behind".
+  const left = files.filter((file) => spawnSync('git', ['-c', 'core.excludesFile=.easignore', 'check-ignore', '-q', '--no-index', file], { cwd: root }).status !== 1);
+  assert.deepEqual(left, []);
 });

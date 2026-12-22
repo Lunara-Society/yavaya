@@ -45,6 +45,7 @@
 /app-next/**/*.keystore
 /app-next/**/*.pem
 /app-next/**/.env*.local
-# Source art and offline tools are not part of the app build
+# Source art and offline tools are not part of the app build, except what its own settings read (app.config.js, metro.config.js)
 /app-next/art/
-/app-next/tools/
+/app-next/tools/*
+!/app-next/tools/store
