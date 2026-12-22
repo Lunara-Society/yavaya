@@ -27,10 +27,10 @@ export function Follow({ where, width, height, active, children }: { where: () =
 }
 
 /** What something in a scene is and what it is worth, beside it, on the side that is free. */
-export const Tag = ({ side, label, amount, golden = false }: { side: 'left' | 'right'; label: string; amount: string; golden?: boolean }) => (
+export const Tag = ({ side, label, amount, golden = false }: { side: 'left' | 'right'; label: string; amount?: string; golden?: boolean }) => (
   <View style={[styles.tag, side === 'left' ? styles.left : styles.right]}>
     <Text numberOfLines={1} style={[words.label, side === 'left' && styles.end, golden && { color: ink.gold }]}>{label}</Text>
-    <Text numberOfLines={1} style={[styles.amount, side === 'left' && styles.end]}>{amount}</Text>
+    {amount ? <Text numberOfLines={1} style={[styles.amount, side === 'left' && styles.end]}>{amount}</Text> : null}
   </View>
 );
 

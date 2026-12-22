@@ -9,6 +9,8 @@ export function GLView({ onContextCreate, style }: { onContextCreate: (gl: ExpoW
     el.height = style.height * devicePixelRatio;
     const gl = el.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true }) as ExpoWebGLRenderingContext;
     gl.endFrameEXP = () => undefined;
+    // Behind a phone's context there is no canvas: whoever asks for it has to fail here too.
+    Object.defineProperty(gl, 'canvas', { value: undefined });
     // The phone reads a photo's file by its name; here it is a picture that was already loaded under that name.
     const draw = gl.texImage2D.bind(gl) as (...args: unknown[]) => void;
     gl.texImage2D = ((...args: unknown[]) => {

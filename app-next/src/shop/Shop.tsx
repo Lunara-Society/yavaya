@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRoxi } from '../../../mobile/src/roxi/voice-context';
 import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { apiRequest } from '../../../mobile/src/business/api';
@@ -35,6 +35,7 @@ const LOAD_AHEAD = 0.6;
  * server's feed door, with search, and each listing opening on its own screen. Publishing still
  * happens on the website for now ("Vender algo"), with the same rules and costs.
  */
+const FRAMED = { top: 0, right: 0, bottom: 0, left: 0 };
 export function Shop() {
   const insets = useSafeAreaInsets();
   const pins = useBookmarks();
@@ -98,9 +99,12 @@ export function Shop() {
 
   const more = () => { if (hasMore && !loading && !failed) void load(page + 1, query.trim()); };
 
+  // Selling has the whole screen, to its edges; the rest is inside this frame, and does not leave the edges free again.
+  const framed = screen?.kind !== 'sell' || voice.phase === 'live';
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={driver.back} statusBarTranslucent>
-      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <View style={[styles.root, framed && { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+        <SafeAreaInsetsContext.Provider value={framed ? FRAMED : insets}>
         {voice.phase === 'live' && (
           <View style={styles.session}>
             <Pressable accessibilityRole="button" onPress={onClose} style={styles.sessionControl}>
@@ -173,6 +177,7 @@ export function Shop() {
             />
           </>
         ) : null}
+        </SafeAreaInsetsContext.Provider>
       </View>
     </Modal>
   );

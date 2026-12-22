@@ -17,6 +17,8 @@ import { COSTING, amountOf, money, priceOne, round, type Costing } from './money
 /** "¿A cuánto lo vendo?": what one costs, cut in stone, and in gold what stays with who made it. */
 type Form = Omit<Costing, 'materials' | 'hourly' | 'other' | 'rival'> & { materials: string; hourly: string; other: string; rival: string };
 const EMPTY: Form = { ...COSTING, materials: '', hourly: '', other: '', rival: '' };
+/** Before there is a number, the column already says what a price is made of. */
+const WHAT_IT_IS_MADE_OF: Part[] = [{ key: 'materials', value: 0.46, kind: 'stone' }, { key: 'work', value: 0.32, kind: 'clay' }, { key: 'gain', value: 0.22, kind: 'gold' }];
 
 export function Price({ onBack }: ToolProps) {
   const { width } = useWindowDimensions();
@@ -28,16 +30,16 @@ export function Price({ onBack }: ToolProps) {
   const rival = amountOf(form.rival);
   const priced = useMemo(() => priceOne({ ...form, materials: amountOf(form.materials), hourly: amountOf(form.hourly), other: amountOf(form.other), rival }), [form, rival]);
   const price = round(priced.price);
-  const parts: Part[] = [
+  const known = priced.cost > 0;
+  const parts: Part[] = !known ? WHAT_IT_IS_MADE_OF : [
     { key: 'materials', value: priced.materials, kind: 'stone' }, { key: 'work', value: priced.work, kind: 'clay' }, { key: 'other', value: priced.other, kind: 'stone' },
     { key: 'gain', value: price - priced.cost, kind: 'gold' },
   ];
   const columns = rival > 0 ? [parts, [{ key: 'rival', value: rival, kind: 'stone' } as Part]] : [parts];
-  const { scene, make, stir } = useScene(createColumnsScene, (stage) => stage.setColumns(columns), [priced.materials, priced.work, priced.other, price, rival]);
+  const { scene, make, stir } = useScene(createColumnsScene, (stage) => stage.setColumns(columns), [known, priced.materials, priced.work, priced.other, price, rival]);
   const height = width * 0.86;
   // Beside another column its words go on the free side.
   const side = rival > 0 ? 'left' : 'right';
-  const known = priced.cost > 0;
   const against = !known || rival <= 0 ? null : rival < priced.cost ? W.below : rival < price ? W.tight : W.room;
   return (
     <Room title={W.title} line={W.line} onBack={onBack}
@@ -45,9 +47,9 @@ export function Price({ onBack }: ToolProps) {
       stage={(
         <View style={styles.stage}>
           <Turntable make={make} scene={scene} height={height} active still={still} stir={stir} label={W.scene} />
-          {parts.map((part, index) => (part.value > priced.price * 0.06 ? (
+          {parts.map((part, index) => (part.value > (known ? priced.price : 1) * 0.06 ? (
             <Follow key={part.key} where={() => scene.current?.anchor(0, index, side) ?? null} width={width} height={height} active>
-              <Tag side={side} label={W.parts[part.key]!} amount={money(part.value, currency)} golden={part.kind === 'gold'} />
+              <Tag side={side} label={W.parts[part.key]!} amount={known ? money(part.value, currency) : undefined} golden={part.kind === 'gold'} />
             </Follow>
           ) : null))}
           {rival > 0 ? <Follow where={() => scene.current?.anchor(1, 0, 'right') ?? null} width={width} height={height} active><Tag side="right" label={W.parts.rival!} amount={money(rival, currency)} /></Follow> : null}

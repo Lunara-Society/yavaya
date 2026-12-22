@@ -7,7 +7,10 @@ import { useAuth } from '../../../mobile/src/business/auth';
 import { SERVER_URL } from '../../../mobile/src/core/env';
 import { color, radius, space, type } from '../design/tokens';
 import { driver } from '../roxi/driver';
+import { Room } from '../hub/kit';
+import { SignedIn } from '../hub/SignIn';
 import { S } from '../strings';
+import { TOOLS } from '../words/hubs';
 import { FiadoCard } from './Fiado';
 import { readMine, sortMine, type OwnAction, type OwnListing } from './mine';
 
@@ -87,17 +90,7 @@ export function Mine({ onBack }: { onBack: () => void }) {
     ]);
   }
 
-  if (auth.status !== 'signed_in') {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.body}>{S.mineSignIn}</Text>
-        <Pressable accessibilityRole="button" onPress={() => void auth.signIn('google')} style={styles.primary}>
-          <Text style={styles.primaryText}>{S.googleSignIn}</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={onBack} style={styles.pill}><Text style={styles.pillText}>{S.shopBack}</Text></Pressable>
-      </View>
-    );
-  }
+  if (auth.status !== 'signed_in') return <Room title={S.mineTitle} line={TOOLS.mine!.line} onBack={onBack}><SignedIn why={S.mineSignIn}>{null}</SignedIn></Room>;
 
   return (
     <View style={styles.root}>

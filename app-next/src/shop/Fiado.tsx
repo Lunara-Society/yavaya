@@ -4,7 +4,10 @@ import { ActivityIndicator, Alert, FlatList, Linking, Pressable, StyleSheet, Tex
 import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { color, radius, space, type } from '../design/tokens';
+import { Room } from '../hub/kit';
+import { SignedIn } from '../hub/SignIn';
 import { S } from '../strings';
+import { TOOLS } from '../words/hubs';
 import { owing, readBook, readPage, reminderLink, type Book, type Line, type Page, type Person } from './fiado';
 
 /** The smallest comfortable tap target on a phone. */
@@ -50,17 +53,7 @@ export function Fiado({ onBack }: { onBack: () => void }) {
     if (auth.status === 'signed_in') void load();
   }, [auth.status, load]);
 
-  if (auth.status !== 'signed_in') {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.body}>{S.fiadoSignIn}</Text>
-        <Pressable accessibilityRole="button" onPress={() => void auth.signIn('google')} style={styles.primary}>
-          <Text style={styles.primaryText}>{S.googleSignIn}</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={onBack} style={styles.pill}><Text style={styles.pillText}>{S.shopBack}</Text></Pressable>
-      </View>
-    );
-  }
+  if (auth.status !== 'signed_in') return <Room title={S.fiadoTitle} line={TOOLS.fiado!.line} onBack={onBack}><SignedIn why={S.fiadoSignIn}>{null}</SignedIn></Room>;
 
   if (open) {
     return <PersonPage id={open} onBack={() => { setOpen(null); void load(); }} />;

@@ -27,7 +27,11 @@ const bundle = await esbuild.build({
   loader: { '.png': 'dataurl', '.webp': 'dataurl', '.jpg': 'dataurl' },
 });
 const page = path.join(tmpdir(), `scene-${process.pid}.html`);
-writeFileSync(page, `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="${width}" height="${height}"></canvas><script>${bundle.outputFiles[0].text}</script>`);
+writeFileSync(page, `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="${width}" height="${height}"></canvas><script>
+// Behind a phone's context there is no canvas: whoever asks for it has to fail here too.
+const born = HTMLCanvasElement.prototype.getContext;
+HTMLCanvasElement.prototype.getContext = function (...how) { const gl = born.apply(this, how); if (gl && how[0] === 'webgl2') Object.defineProperty(gl, 'canvas', { value: undefined }); return gl; };
+</script><script>${bundle.outputFiles[0].text}</script>`);
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const tab = await browser.newPage({ viewport: { width, height } });
 tab.on('console', (message) => console.log('page:', message.text().slice(0, 600)));

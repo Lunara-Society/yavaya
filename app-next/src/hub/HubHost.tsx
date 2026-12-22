@@ -11,6 +11,7 @@ import { Note, Room } from './kit';
 import { obsidian } from './material';
 import { ROOMS, TOOLS, type ToolProps } from './registry';
 import { RoxiBar } from './RoxiBar';
+import { Safe } from './Safe';
 import { useTilt } from './senses';
 
 /**
@@ -54,8 +55,8 @@ export function HubHost() {
       <View style={styles.window}>
         <RoxiBar />
         <View style={styles.window}>
-          {asking ? null : <Hub key={place} district={place} active={shown !== null && !tool} open={open} onBack={driver.back} />}
-          {tool ? <Grown key={`${tool.tool}:${tool.with ?? ''}`} from={from.current} onFolded={toRoom}>{(fold) => <Tool id={tool.tool} district={place} with={tool.with} open={open} onBack={fold} />}</Grown> : null}
+          {asking ? null : <Safe key={place} place={place} onBack={driver.back}><Hub district={place} active={shown !== null && !tool} open={open} onBack={driver.back} /></Safe>}
+          {tool ? <Grown key={`${tool.tool}:${tool.with ?? ''}`} from={from.current} onFolded={toRoom}>{(fold) => <Safe place={tool.tool} onBack={fold}><Tool id={tool.tool} district={place} with={tool.with} open={open} onBack={fold} /></Safe>}</Grown> : null}
         </View>
       </View>
     </Modal>
