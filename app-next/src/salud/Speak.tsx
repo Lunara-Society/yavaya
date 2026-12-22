@@ -41,7 +41,7 @@ export function Speak({ onBack }: ToolProps) {
         <Field label={W.own} value={text} onChangeText={setText} placeholder={W.ownPlaceholder} multiline maxLength={240} />
         {typed ? (
           <View style={kit.pair}>
-            <View style={kit.grow}><Quiet label={W.sayOwn} icon="voice" onPress={() => say({ es: typed, en: '' })} /></View>
+            <View style={kit.grow}><Quiet label={W.sayOwn} icon="hear" onPress={() => say({ es: typed, en: '' })} /></View>
             <View style={kit.grow}><Quiet label={W.keep} icon="plus" onPress={keep} /></View>
           </View>
         ) : null}
@@ -87,13 +87,13 @@ function Large({ phrase, english, onClose, again }: { phrase: Phrase | null; eng
       </Pressable>
       <View style={[styles.controls, { bottom: insets.bottom + 18 }]}>
         <Paper label={W.turn} icon="swap" onPress={() => { tap(); setTurned((now) => !now); }} />
-        <Paper label={W.again} icon="voice" onPress={() => { if (phrase) again(phrase); }} />
+        <Paper label={W.again} icon="hear" onPress={() => { if (phrase) again(phrase); }} />
       </View>
     </Modal>
   );
 }
 
-const Paper = ({ label, icon, onPress }: { label: string; icon: 'swap' | 'voice'; onPress: () => void }) => (
+const Paper = ({ label, icon, onPress }: { label: string; icon: 'swap' | 'hear'; onPress: () => void }) => (
   <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.control, pressed && styles.controlDown]}>
     <Icon name={icon} size={24} tint="#3A2D12" weight={1.8} />
     <Text style={styles.controlText}>{label}</Text>

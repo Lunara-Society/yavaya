@@ -71,7 +71,7 @@ export function Cards({ onBack }: ToolProps) {
         </View>
       ) : <Gold label={W.add} icon="plus" onPress={() => setAdding(true)} />}>
       {card ? null : <Finished count={table.done} empty={!english && own.length === 0} />}
-      {card && english ? <Quiet label={W.listen} icon="voice" onPress={() => say(card.front, 'en-US')} /> : null}
+      {card && english ? <Quiet label={W.listen} icon="hear" onPress={() => say(card.front, 'en-US')} /> : null}
       <Choice label={W.decks} options={DECKS} value={mode.deck} onChange={open} />
       {english ? <Choice label={W.first} options={[{ value: 'front' as const, label: W.sides.front }, { value: 'back' as const, label: W.sides.back }]} value={mode.first} onChange={(first) => { setMode((before) => ({ ...before, first })); setTurned(false); }} /> : null}
       {cards.length ? <Text style={words.soft}>{W.known(knownOf(cards, memories), cards.length)}</Text> : null}

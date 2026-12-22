@@ -143,6 +143,12 @@ Sample papers with where every word is: `tools/reading/` (used by the tests, the
 `words/trick.ts`, rules in `trickFacts.ts` (words near each other in one sentence, compared by sound; good advice such as "no
 comparta su código" is left in peace), where they come from in `docs/barrio/SCAM-SIGNS.md`. It never says a message is true.
 
+**"Hablá inglés"** (`src/learn/SayIt.tsx`, tool `english`): the phone says a phrase, the member repeats it, and each word turns
+to gold as it is understood. The phrases are the study cards' (`learn/english.ts`); what was heard is compared by sound and in
+order in `speakFacts.ts` ("I'll" is "I will", "two" is "to", "$10" is "ten dollars"). It listens with the phone's own voice
+typing, set to English, so it marks what a phone understood and not an accent. Progress stays on the phone. The gold string
+(`engine/stringScene.ts`) swings with the voice.
+
 **Checked:** app typecheck and tests (`npm run check`), the server's typecheck, tests and build; every screen and 3D scene
 drawn in a browser (below); the native app compiles here for real phones; the product video's drawing, frame by frame, with
 Android's own graphics (Robolectric). **Not checked on a phone yet:** camera and filming, the video being encoded, alerts,

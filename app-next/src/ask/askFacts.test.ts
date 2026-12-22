@@ -35,6 +35,7 @@ const SAID: Record<string, readonly string[]> = {
   price: ['a cuánto vendo las rosquillas', 'qué precio le pongo', 'cuánto gano por cada pan', 'cuanto cobro por un corte de pelo'],
   quote: ['hacer un presupuesto', 'una cotización para un cliente', 'proforma'],
   cv: ['busco trabajo', 'quiero hacer mi hoja de vida', 'necesito trabajo de cocinera', 'curriculum', 'busco chamba', 'tengo una entrevista mañana'],
+  english: ['quiero hablar inglés', 'practicar inglés para un call center', 'cómo se pronuncia'],
   cards: ['quiero aprender inglés', 'estudiar para el examen', 'esamen de matematicas'],
   bridge: ['qué hora es en Madrid', 'cuándo llamar a mi familia', 'ke ora es en Miami'],
   gift: ['mandarle un regalo a mi mamá', 'quiero regalar flores', 'es el cumpleaños de mi hija'],

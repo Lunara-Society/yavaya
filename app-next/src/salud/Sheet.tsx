@@ -142,7 +142,7 @@ function Paper({ sheet, onBack, onClear, open }: { sheet: DoctorSheet; onBack: (
         </View>
       </Rise>
       {problem ? <Note tone="warn">{problem}</Note> : null}
-      <Quiet label={voice.speaking ? W.stop : W.read} icon="voice" onPress={() => (voice.speaking ? voice.hush() : voice.say(speech))} />
+      <Quiet label={voice.speaking ? W.stop : W.read} icon="hear" onPress={() => (voice.speaking ? voice.hush() : voice.say(speech))} />
       <Text style={words.soft}>{W.notDiagnosis} {W.private}</Text>
       <Sure label={W.clear} ask={W.clearAsk} yes={H.yes} no={H.no} tone="warn" onYes={onClear} />
     </Room>

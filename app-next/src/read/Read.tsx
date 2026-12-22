@@ -1,12 +1,12 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { failed } from '../alerts/health';
-import { done, press, tap, tick, useStill, wrong } from '../hub/feel';
-import { Icon, type IconName } from '../hub/icons';
+import { done, press, tick, useStill, wrong } from '../hub/feel';
+import { Key, Keys } from '../hub/Keys';
 import { Gold, Note, Quiet, Rise, Room, Slab, Waiting, styles as kit } from '../hub/kit';
-import { gold, ink, obsidian, words } from '../hub/material';
+import { ink, words } from '../hub/material';
 import { call, callShort, share } from '../hub/outside';
 import type { ToolProps } from '../hub/registry';
 import { useLocal } from '../local/store';
@@ -147,11 +147,11 @@ function Told({ page, onBack, open }: { page: Page; onBack: () => void; open: To
     <Room title={W.title} onBack={onBack}
       stage={<Paper page={page} piece={piece} word={at?.word ?? 0} width={width - 36} height={height * STAGE} onTouch={(x, y) => play({ piece: pieceAt(pieces, x, y), word: 0 })} />}
       footer={(
-        <View style={styles.keys}>
+        <Keys>
           <Key icon="before" label={W.previous} disabled={waits} onPress={() => step(-1)} />
           <Key icon={playing ? 'pause' : 'play'} label={playing ? W.pause : W.play} disabled={waits} large onPress={() => { press(); if (playing) pause(); else play(); }} />
           <Key icon="after" label={W.skip} disabled={waits} onPress={() => step(1)} />
-        </View>
+        </Keys>
       )}>
       {waits && foreign ? <Foreign language={foreign} texts={written.map((item) => item.text)} onSpanish={(texts) => setSpanish(written.map((item, i) => saidAs(item, texts[i] ?? item.text)))} onAsIs={() => setAsIs(true)} /> : null}
       {spanish ? <Note>{W.machine}</Note> : null}
@@ -160,7 +160,7 @@ function Told({ page, onBack, open }: { page: Page; onBack: () => void; open: To
         <>
           <Said piece={piece ?? pieces[0] ?? null} word={piece ? at!.word : -1} size={size} />
           <View style={kit.pair}>
-            <View style={kit.grow}><Quiet label={slow ? W.normal : W.slower} icon="voice" onPress={() => { setSlow(!slow); if (playing) pause(); }} /></View>
+            <View style={kit.grow}><Quiet label={slow ? W.normal : W.slower} icon="hear" onPress={() => { setSlow(!slow); if (playing) pause(); }} /></View>
             <View style={kit.grow}><Quiet label={big ? W.smaller : W.bigger} icon="search" onPress={() => setBig(!big)} /></View>
           </View>
         </>
@@ -189,14 +189,6 @@ function Said({ piece, word, size }: { piece: Piece | null; word: number; size: 
   );
 }
 
-function Key({ icon, label, onPress, large = false, disabled = false }: { icon: IconName; label: string; onPress: () => void; large?: boolean; disabled?: boolean }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} disabled={disabled} onPressIn={tap} onPress={onPress} style={({ pressed }) => [large ? [gold, styles.large] : [obsidian, styles.small], pressed && styles.down, disabled && styles.dim]}>
-      <Icon name={icon} size={large ? 34 : 28} tint={large ? ink.onGold : ink.title} weight={large ? 2.2 : 1.8} />
-    </Pressable>
-  );
-}
-
 function Foreign({ language, texts, onSpanish, onAsIs }: { language: string; texts: string[]; onSpanish: (texts: string[]) => void; onAsIs: () => void }) {
   const [knows, setKnows] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -217,7 +209,7 @@ function Foreign({ language, texts, onSpanish, onAsIs }: { language: string; tex
       {knows ? null : <Text style={words.soft}>{W.dictionary}</Text>}
       {problem ? <Note tone="warn">{W.noDictionary}</Note> : null}
       <Gold label={busy ? W.translating : W.toSpanish} icon="page" busy={busy} onPress={() => void translate()} />
-      <Quiet label={W.asItIs} icon="voice" onPress={onAsIs} />
+      <Quiet label={W.asItIs} icon="hear" onPress={onAsIs} />
     </Slab>
   );
 }
@@ -250,11 +242,6 @@ const styles = StyleSheet.create({
   corner: { position: 'absolute', width: ARM, height: ARM, borderColor: ink.gold },
   bar: { position: 'absolute', left: 0, top: 0, height: BAR, backgroundImage: 'linear-gradient(180deg, rgba(255,214,140,0) 0%, rgba(255,214,140,0.34) 82%, rgba(255,240,206,0.9) 98%, rgba(255,214,140,0) 100%)' },
   waiting: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(4,6,10,0.5)' } as object,
-  keys: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 26 },
-  small: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
-  large: { width: 78, height: 78, borderRadius: 39, alignItems: 'center', justifyContent: 'center' },
-  down: { transform: [{ scale: 0.95 }] },
-  dim: { opacity: 0.4 },
   said: { color: ink.text, fontWeight: '500' },
   now: { color: '#FFD98C' },
   before: { color: ink.soft },

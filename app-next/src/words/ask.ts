@@ -103,6 +103,7 @@ export const CUES: Record<string, readonly string[]> = {
   price: ['5 cuanto vendo', '5 cuanto lo vendo', '5 que precio', '4 poner precio', '5 cuanto cobro', '4 cuanto cobrar', '4 ganancia*', '4 cuanto gano', '3 costo*'],
   quote: ['3 factura*', '5 presupuesto*', '5 cotizacion*', '5 cotizar', '5 proforma*'],
   cv: ['5 hoja vida', '5 curriculum*', '5 curriculo*', '5 cv', '5 busco trabajo', '5 buscar trabajo', '5 necesito trabajo', '5 quiero trabajar', '5 empleo*', '4 trabajo de', '5 chamba*', '4 brete', '3 trabajo*', '3 trabajar', '4 vacante*', '4 entrevista'],
+  english: ['6 hablar ingles', '6 hablo ingles', '6 practicar ingles', '6 pronunci*', '6 call center', '6 ingles trabajo', '5 decir ingles', '5 conversar ingles'],
   cards: ['4 estudiar', '4 aprender', '4 ingles', '4 tarjetas', '4 examen*', '4 memorizar', '3 tarea', '3 repasar', '4 practicar'],
   bridge: ['4 llamar mama', '4 llamar papa', '4 llamar hij*', '5 que hora', '5 diferencia hora*', '4 llamar familia', '4 cuando llamar', '4 llamar casa', '3 extranjero'],
   gift: ['5 regalo*', '5 regalar*', '4 mandar mama', '4 enviar mama', '4 sorpresa', '4 cumpleanos', '3 flores', '4 mandar algo'],

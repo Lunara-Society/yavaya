@@ -96,6 +96,9 @@ sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is 
   account will be blocked. They paste it or pick its screenshot; a needle swings to how much it looks like a trick, the signs
   are marked on the message itself, and it says what to do. For a threat it gives their country's number. For older people
   above all, and for sellers who get a picture of a payment that never arrived. Sources: docs/barrio/SCAM-SIGNS.md.
+- **"Hablá inglés"** (Aprender, Trabajo). The phone says a phrase from work, the person repeats it, and each word turns to gold
+  when it was understood; one that was not can be touched to hear it slowly. For hotels, restaurants, building sites, call
+  centres and the job interview. Nobody else hears it, so nobody is ashamed. *Next:* a whole job interview by voice.
 
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run

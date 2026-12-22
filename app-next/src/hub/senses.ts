@@ -85,26 +85,39 @@ function languagesOf(placeCode: string | undefined): string[] {
   return [...new Set([...(country ? [`es-${country.toUpperCase()}`] : []), ...(phone.startsWith('es-') ? [phone] : []), ...OTHERS])];
 }
 
-export type Ear = { listening: boolean; problem: Why | null; start: (placeCode?: string) => Promise<void>; enough: () => void; forgive: () => void };
+export type Ear = {
+  listening: boolean;
+  problem: Why | null;
+  start: (placeCode?: string) => Promise<void>;
+  /** They have said it all: what was heard is told. */
+  enough: () => void;
+  /** They went on to something else: it stops, and nothing more is told. */
+  drop: () => void;
+  forgive: () => void;
+};
 
-/** One thing said out loud, written down by the phone's own voice typing. `onHeard` is told as it goes: always all of it. */
-export function useEar(onHeard: (text: string) => void): Ear {
+/**
+ * One thing said out loud, written down by the phone's own voice typing. `onHeard` is told as it goes: always all of it. It
+ * listens in Spanish unless `languages` says otherwise, the best first (a list that does not change).
+ */
+export function useEar(onHeard: (text: string) => void, languages?: string[]): Ear {
   const [listening, setListening] = useState(false);
   const [problem, setProblem] = useState<Why | null>(null);
   const tell = useRef(onHeard);
   tell.current = onHeard;
   const here = useRef(true);
   const me = useRef<Hearing>({ heard: (text) => tell.current(text), ended: (why) => { setListening(false); setProblem(why); } }).current;
+  const drop = useCallback(() => {
+    if (hearing !== me) return;
+    hearing = null;
+    level(0);
+    setListening(false);
+    void native?.hush();
+  }, [me]);
   useEffect(() => {
     here.current = true;
-    return () => {
-      here.current = false;
-      if (hearing !== me) return;
-      hearing = null;
-      level(0);
-      void native?.hush();
-    };
-  }, [me]);
+    return () => { here.current = false; drop(); };
+  }, [drop]);
   const start = useCallback(async (placeCode?: string) => {
     if (!native) return;
     setProblem(null);
@@ -116,13 +129,13 @@ export function useEar(onHeard: (text: string) => void): Ear {
       finish(null);
       hearing = me;
       setListening(true);
-      await native.listen(languagesOf(placeCode));
+      await native.listen(languages ?? languagesOf(placeCode));
     } catch (error) {
       failed(error, 'ear');
       if (hearing === me) finish('other');
     }
-  }, [me]);
+  }, [languages, me]);
   const enough = useCallback(() => void native?.enough(), []);
   const forgive = useCallback(() => setProblem(null), []);
-  return { listening, problem, start, enough, forgive };
+  return { listening, problem, start, enough, drop, forgive };
 }
