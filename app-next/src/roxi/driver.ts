@@ -9,6 +9,8 @@
  * Nothing here publishes, pays or sends: the screens she opens wait for the member's tap.
  */
 
+import { ROOMS as INSIDE } from '../hub/rooms.ts';
+
 export type Screen =
   | { kind: 'shop'; query: string }
   | { kind: 'listing'; id: string }
@@ -73,9 +75,30 @@ function roomForPath(pathname: string): Screen | null {
   return BOARDS.includes(first) && POST.test(second) ? { kind: 'tool', district, tool: 'post', with: second.toLowerCase() } : null;
 }
 
+/** Tools that belong to no room, and open from any. */
+const ANYWHERE: readonly string[] = ['ask', 'safety'];
+/** What the app had before there were rooms: screens of their own. */
+const OLDER: Record<string, Screen> = { shop: { kind: 'shop', query: '' }, sell: { kind: 'sell', fields: {} }, mine: { kind: 'mine' }, fiado: { kind: 'fiado' } };
+const LONGEST_START = 200;
+
+/**
+ * Every tool has an address inside the app, so Roxi can open any of them and our phone check can visit them all:
+ * "/app/hogar/works?with=4x5" is the room of four by five metres, already built.
+ */
+function toolForPath({ pathname, searchParams }: URL): Screen | null {
+  const [app, district = '', tool = '', ...rest] = pathname.split('/').filter(Boolean);
+  if (app !== 'app' || rest.length > 0 || !Object.hasOwn(INSIDE, district)) return null;
+  if (!tool) return { kind: 'hub', district };
+  if (!INSIDE[district]!.tools.includes(tool) && !ANYWHERE.includes(tool)) return null;
+  if (Object.hasOwn(OLDER, tool)) return OLDER[tool]!;
+  const start = searchParams.get('with')?.slice(0, LONGEST_START);
+  return { kind: 'tool', district, tool, ...(start ? { with: start } : {}) };
+}
+
 /** The native screen for a website path, or null when the app has none (the website opens). */
 export function screenForPath(path: string, draft: Record<string, string> = {}): Screen | null {
   const url = new URL(path, 'https://app.invalid');
+  if (url.pathname.startsWith('/app/')) return toolForPath(url);
   if (url.pathname === '/mercadito' || url.pathname === '/mercadito/') return { kind: 'shop', query: url.searchParams.get('q') ?? '' };
   if (url.pathname === '/mercadito/publish') return { kind: 'sell', fields: draft };
   if (url.pathname === '/mercadito/mine') return { kind: 'mine' };

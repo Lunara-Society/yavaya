@@ -1,0 +1,7 @@
+
+// Only for the phone check: what the video maker's own test needs (tools/phone-check/PresenterTest.kt).
+android { defaultConfig { testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' } }
+dependencies {
+  androidTestImplementation 'androidx.test:runner:1.7.0'
+  androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+}

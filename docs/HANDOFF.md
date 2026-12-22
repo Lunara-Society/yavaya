@@ -123,6 +123,10 @@ drawn in a browser (below); the native app compiles here for real phones; the pr
 Android's own graphics (Robolectric). **Not checked on a phone yet:** camera and filming, the video being encoded, alerts,
 photos shared from WhatsApp, printing, 3D speed on a mid-range phone. Say so until somebody has tried them.
 
+**A real Android looks at every push:** `.github/workflows/phone-check.yml` opens each screen on a virtual phone (every
+tool has an address: `/app/<district>/<tool>?with=…`, `roxi/driver.ts`), keeps a picture of each, joins Roxi's film with a
+product, and lists what broke in `problems.txt`. Nothing it does is counted as people using the app.
+
 **Tools to see a screen without a phone:** `app-next/tools/screen-check/` draws the real screens with a made-up server
 (`home`, `ask`, `mercado`, `salud`, `atlas`, `work`, `last`; `STILL=1` for less motion, `SIZE=360x640` for a small phone), `tools/scene-check/` the 3D scenes. How to run them is at the top of
 each `check.mjs`.

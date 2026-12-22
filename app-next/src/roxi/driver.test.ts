@@ -41,6 +41,18 @@ test('an alert, a seller’s page and a scanned deal open their tool', () => {
   assert.equal(screenForPath('/members/9367-4947/tarjeta'), null);
 });
 
+test('every tool has an address inside the app, and nothing else does', () => {
+  assert.deepEqual(screenForPath('/app/hogar/works?with=4x5'), { kind: 'tool', district: 'hogar', tool: 'works', with: '4x5' });
+  assert.deepEqual(screenForPath('/app/campo/moon'), { kind: 'tool', district: 'campo', tool: 'moon' });
+  assert.deepEqual(screenForPath('/app/mercado/ask?with=se%20fue%20la%20luz'), { kind: 'tool', district: 'mercado', tool: 'ask', with: 'se fue la luz' });
+  assert.deepEqual(screenForPath('/app/negocios/fiado'), { kind: 'fiado' });
+  assert.deepEqual(screenForPath('/app/violeta'), { kind: 'hub', district: 'violeta' });
+  assert.equal(screenForPath('/app/hogar/moon'), null);
+  assert.equal(screenForPath('/app/nada/works'), null);
+  assert.equal(screenForPath('/app/hogar/works/otro'), null);
+  assert.equal(screenForPath('/app/films/x.mp4'), null);
+});
+
 test('go shows the screen and tells the member; close goes back to the stage', () => {
   const seen: string[] = [];
   const stop = driver.subscribe(() => seen.push(driver.get().screen?.kind ?? 'stage'));

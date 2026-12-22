@@ -12,6 +12,9 @@ export type Count =
   | 'open' | 'hub.open' | 'tool.open' | 'sell.start' | 'sell.done' | 'company.ask' | 'company.asked' | 'company.join' | 'company.joined'
   | 'body.done' | 'alerts.on' | 'share.in' | 'sign_in' | 'report.sent' | 'deal.done' | 'present.made' | 'film.start' | 'film.sent';
 
+/** Our own phone check (.github/workflows/phone-check.yml) opens every screen: that is nobody using the app, and it reads what fails on the spot. */
+const CHECKING = process.env.EXPO_PUBLIC_CHECK === '1';
+
 const MOST_FAILURES = 20;
 let counts: Partial<Record<Count, number>> = {};
 let failures: Array<{ message: string; place: string }> = [];
@@ -22,13 +25,14 @@ export const count = (name: Count): void => { counts[name] = (counts[name] ?? 0)
 export function failed(error: unknown, place: string): void {
   if (failures.length >= MOST_FAILURES) return;
   const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  if (CHECKING) console.warn(`[falla] ${place}: ${message}`);
   failures.push({ message, place });
 }
 
 const version = (): string => [Constants.expoConfig?.version, Updates.runtimeVersion, Updates.updateId?.slice(0, 8)].filter(Boolean).join('+') || 'dev';
 
 function send(): void {
-  if (Object.keys(counts).length === 0 && failures.length === 0) return;
+  if (CHECKING || (Object.keys(counts).length === 0 && failures.length === 0)) return;
   const body = { version: version(), counts, failures };
   counts = {};
   failures = [];
