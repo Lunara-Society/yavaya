@@ -39,6 +39,10 @@ and the server. This page is the shared checklist. Mark items done here when the
      `6B:BD:88:88:2B:C5:C3:53:68:E5:4B:2F:CC:3F:C6:31:BF:2D:7B:F8:07:DE:AA:33:BB:8A:8F:E6:D0:1A:85:98`.
      The bundle and its upload_certificate.pem are the run's artifact (kept 14 days). Next: upload key reset
      with that certificate, then upload this bundle once Google approves.
+   - **22 Dec: the file to upload is version code 5, version 1.0.0** (run 51165946828, commit c66ac22; version 4 was a build that stopped). Same
+     upload certificate. Without the medical tools (blocker 5). It was opened on a virtual phone before anybody got it: 72 screens, nothing
+     closed itself ("store-check" in that run). About 183 MB for one new phone (Google allows 500:
+     <https://support.google.com/googleplay/android-developer/answer/9859372>). The owner has the file and the certificate. Do not use version 3.
 2. **Account deletion: DONE (20 Dec).** In the app at the bottom of Mis anuncios, and on the web at
    https://yavaya.lat/account/delete (this is the link for the Data safety form). The privacy policy explains
    what is deleted and what is kept: https://yavaya.lat/privacy#borrar-cuenta. Details in

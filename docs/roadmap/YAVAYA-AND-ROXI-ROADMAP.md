@@ -163,6 +163,8 @@ sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is 
   taps send. A possible paid feature; the owner sets the price.
 
 ### D. Later
+- **A slow phone without the dark moment.** When a phone cannot keep up, a 3D scene is made again with fewer pixels, and the window is black for a
+  second or two meanwhile. Better: draw into a smaller picture and stretch it, so nothing is made twice (`app-next/src/engine/Stage3D.tsx`).
 - **Rebuild the district worlds in 3D** (paused by the owner). Toolkit in section 5.
 - **Testing on a real phone** with Phone Harness (needs a computer plus a spare Android phone, or a paid cloud phone).
 - **The game world** (vision): Blender and Unreal pipelines, game-studio agents, 3D Roxi with real lip sync.

@@ -192,6 +192,14 @@ paper() {
   sleep 4; picture "95-reading"; sleep 4; picture "96-reading-on"
   [ -s "$OUT/96-reading-on.png" ] || examine "reading a paper"
   sleep 8; picture "97-reading-later"
+  # Drawn the other way everything takes this phone longer. What matters is that it ends, and what it says then.
+  for _ in 1 2 3 4 5 6 7 8; do
+    ask shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+    ask shell cat /sdcard/ui.xml | grep -q "Buscando las letras" || break
+    sleep 8
+  done
+  picture "98-read"
+  ask shell cat /sdcard/ui.xml | grep -q "Buscando las letras" && problem "the paper was still being read after a minute and a half"
 }
 paper
 [ -s "$OUT/97-reading-later.png" ] || { STUCK=0; part "--- the paper, once more"; SCREEN=$SMALLER; [ -n "${PHONE:-}" ] && restart -camera-back none -camera-front none; paper; }
