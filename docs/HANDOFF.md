@@ -192,8 +192,11 @@ left out or renamed: expo-gl's view and its `flush` were, and every room with 3D
 sending a file. A picture for the graphics chip must not end in .jpg (Android would pack it as a drawable, with no file to
 open): `.photo` does. expo-image-picker's config plugin takes the microphone away from the whole app (`appConfig.test.ts` guards
 it). A window that changes size makes a new 3D scene, which must be told everything again (`hub/useScene.ts` does). With less motion asked for, a scene is taken to its end unseen and
-drawn once (`settle` in `engine/kit.ts`). expo-gl queues every frame and never says it is behind: `engine/Stage3D.tsx` asks
-it every few frames to finish, and `engine/pace.ts` (tested on pretend phones) sets how often a scene is drawn. A phone that
+drawn once (`settle` in `engine/kit.ts`). expo-gl queues every frame and never says it is behind, and neither does the driver
+under it: `getError` came back in 3 ms while the drawing took 120. So the last frame of every few is asked for one point of
+its picture before it is shown (`engine/Stage3D.tsx`), and `engine/pace.ts` (tested on pretend phones) sets how often a scene
+is drawn. The virtual phone died in the market street twice before that; if one dies, the tour starts it again and
+`stopped.txt` says what the machine knew. A phone that
 cannot keep up gets fewer pixels, then a picture that stands still, until the app is closed (`3d` in the app-health list). Two files
 whose names differ only in capitals break the previewer. A phone needs one new installation file for this wave: it has new
 native parts, so it cannot arrive over the air.

@@ -1,28 +1,67 @@
 #!/bin/bash
 # Opens every screen of the app on the Android that is plugged in or running, takes a picture of each, and says what broke.
 #   run.sh <app.apk> <folder for the pictures> [module=its-test.apk …]
+# A virtual phone sometimes stops altogether. PHONE is the command that starts it again, so the visit can go on.
 set -u
 APP=$1; OUT=$2; shift 2; PKG=${PKG:-yavaya.lat.next}
 HERE="$(cd "$(dirname "$0")" && pwd)"
-mkdir -p "$OUT"; : > "$OUT/problems.txt"; : > "$OUT/times.txt"
+mkdir -p "$OUT"; : > "$OUT/problems.txt"; : > "$OUT/times.txt"; : > "$OUT/logcat.txt"
 problem() { echo "$*" | tee -a "$OUT/problems.txt"; }
-part() { echo "$(date +%T) $*" | tee -a "$OUT/times.txt"; }
+# How much of the machine's memory the virtual phone is using goes next to each step: one that grows says so.
+weight() { ps -eo rss=,comm= | awk '/qemu/ { sum += $1 } END { if (sum) printf " (%d MB)", sum / 1024 }'; }
+part() { echo "$(date +%T) $*$(weight)" | tee -a "$OUT/times.txt"; }
 # A screen that keeps the whole phone busy must not stop the visit to the others.
 ask() { timeout "${PATIENCE:-45}" adb "$@" < /dev/null; }
+there() { timeout 15 adb get-state 2> /dev/null | grep -q '^device'; }
+# Kept from the beginning and as it is written, so it is there even if the phone is not.
+listen() { adb logcat -v time '*:W' ReactNativeJS:V AndroidRuntime:V DEBUG:V < /dev/null >> "$OUT/logcat.txt" 2> /dev/null & }
+
+prepare() {
+  adb shell pm path "$PKG" 2> /dev/null | grep -q package: || adb install -r "$APP" | tail -1
+  # The screen of a phone that costs little: as much fits on it, with half of the pixels. A virtual phone draws them all by hand.
+  adb shell wm size 720x1600; adb shell wm density 280
+  for permission in CAMERA RECORD_AUDIO POST_NOTIFICATIONS; do adb shell pm grant "$PKG" "android.permission.$permission" 2> /dev/null; done
+  adb shell settings put system screen_off_timeout 1800000
+  # The virtual phone's own launcher gives up while everything starts, and its dialog would cover our screens.
+  adb shell settings put global hide_error_dialogs 1
+  adb push "$HERE/../reading/receta.jpg" /sdcard/Pictures/receta.jpg > /dev/null
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/receta.jpg > /dev/null
+  sleep 15
+  adb logcat -c; listen
+}
+
+STOPPED=0
+# Says what the machine knows about why the virtual phone stopped, and starts it again.
+revive() {
+  STOPPED=$((STOPPED + 1))
+  problem "the virtual phone stopped by itself: $1"
+  { echo "== $(date +%T) $1"; free -m; (sudo -n dmesg || dmesg) 2> /dev/null | tail -30; tail -20 "$OUT/phone.txt" 2> /dev/null; } >> "$OUT/stopped.txt" 2>&1
+  find /tmp -name '*.dmp' -size -20M -newer "$OUT/problems.first" -exec cp -n {} "$OUT/" \; 2> /dev/null
+  [ -n "${PHONE:-}" ] && [ $STOPPED -le 6 ] || { problem "there is no phone to go on with"; exit 1; }
+  pkill -9 qemu-system 2> /dev/null; sleep 3
+  # shellcheck disable=SC2086 # The command and its options, as they were given.
+  nohup $PHONE >> "$OUT/phone.txt" 2>&1 &
+  timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' < /dev/null
+  there || { problem "the virtual phone does not start again"; exit 1; }
+  sleep 20
+  prepare; begin
+}
+
 STUCK=0
-picture() { ask exec-out screencap -p > "$OUT/$1.png" || { STUCK=1; rm -f "$OUT/$1.png"; }; }
+picture() { ask exec-out screencap -p > "$OUT/$1.png" && [ -s "$OUT/$1.png" ] || { STUCK=1; rm -f "$OUT/$1.png"; }; }
 begin() { ask shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"; sleep 10; }
 again() { ask shell am force-stop "$PKG"; begin; }
 # Something that breaks inside the app may close it, or leave it black and deaf: then it is begun again for the next screen.
 DEAD=0
 alive() {
   local dead
-  dead=$(ask logcat -d -s "unknown:BridgelessReact" | grep -c handleHostException)
+  there || { STUCK=0; revive "$1"; return; }
+  dead=$(grep -c handleHostException "$OUT/logcat.txt")
   if [ $STUCK = 1 ]; then STUCK=0; problem "the phone was too busy to answer: $1"; again
   elif ! ask shell pidof "$PKG" > /dev/null; then problem "closed itself: $1"; begin
   elif [ "$dead" -gt "$DEAD" ]; then DEAD=$dead; problem "went black: $1"; again; fi
 }
-visit() { ask shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "'https://yavaya.lat$1'" > /dev/null; sleep "${STAY:-6}"; }
+visit() { ask shell am start -n "$PKG/.MainActivity" -a android.intent.action.VIEW -d "'https://yavaya.lat$1'" > /dev/null 2>&1; sleep "${STAY:-6}"; }
 # Presses what a screen reader would call by this name (or by one that starts like it).
 touch_on() {
   local at
@@ -33,18 +72,9 @@ touch_on() {
   ask shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
 }
 
+touch "$OUT/problems.first"
 part "installing"
-adb install -r "$APP" | tail -1
-# The screen of a phone that costs little: as much fits on it, with half of the pixels. A virtual phone draws them all by hand.
-adb shell wm size 720x1600; adb shell wm density 280
-for permission in CAMERA RECORD_AUDIO POST_NOTIFICATIONS; do adb shell pm grant "$PKG" "android.permission.$permission" 2> /dev/null; done
-adb shell settings put system screen_off_timeout 1800000
-# The virtual phone's own launcher gives up while everything starts, and its dialog would cover our screens.
-adb shell settings put global hide_error_dialogs 1
-adb push "$HERE/../reading/receta.jpg" /sdcard/Pictures/receta.jpg > /dev/null
-adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/receta.jpg > /dev/null
-sleep 15
-adb logcat -c
+prepare
 
 part "opening"
 adb shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"
@@ -78,16 +108,17 @@ if touch_on "Elegir una foto"; then
 fi
 alive "a paper"
 
-adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|TOTAL RSS|Graphics:" | tee "$OUT/memory.txt"
-adb logcat -d -v time > "$OUT/logcat.txt"
+ask shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|TOTAL RSS|Graphics:" | tee "$OUT/memory.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in yavaya|\[falla\]|ReactNativeJS.*([Ee]rror|TypeError)|Fatal signal|handleHostException|E/unknown:FabricUIManager.*(Exception|Error)" "$OUT/logcat.txt" | cut -c1-400 | sort | uniq -c | sort -rn | head -60 | tee -a "$OUT/problems.txt"
 
 part "--- our native parts, on their own"
 for pair in "$@"; do
   module=${pair%%=*}
   adb install -r -t "${pair#*=}" | tail -1
-  adb shell am instrument -w "expo.modules.$module.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/test-$module.txt"
+  timeout 900 adb shell am instrument -w "expo.modules.$module.test/androidx.test.runner.AndroidJUnitRunner" < /dev/null | tee "$OUT/test-$module.txt"
   adb pull "/sdcard/Android/data/expo.modules.$module.test/files" "$OUT/$module" > /dev/null 2>&1
   grep -q "^OK (" "$OUT/test-$module.txt" || problem "its test failed: $module"
+  there || revive "the test of $module"
 done
+rm -f "$OUT/problems.first"
 part "--- problems"; cat "$OUT/problems.txt"

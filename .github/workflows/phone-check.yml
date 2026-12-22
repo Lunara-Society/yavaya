@@ -67,7 +67,8 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           working-directory: app-next
-          script: bash tools/phone-check/run.sh android/app/build/outputs/apk/release/app-release.apk ../phone-check presenter=modules/presenter/android/build/outputs/apk/androidTest/debug/presenter-debug-androidTest.apk reader=modules/reader/android/build/outputs/apk/androidTest/debug/reader-debug-androidTest.apk
+          # If it stops altogether, the tour starts it again and goes on (PHONE, in run.sh).
+          script: PHONE="$ANDROID_HOME/emulator/emulator -port 5554 -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot" bash tools/phone-check/run.sh android/app/build/outputs/apk/release/app-release.apk ../phone-check presenter=modules/presenter/android/build/outputs/apk/androidTest/debug/presenter-debug-androidTest.apk reader=modules/reader/android/build/outputs/apk/androidTest/debug/reader-debug-androidTest.apk
       - name: Keep the pictures
         if: always()
         uses: actions/upload-artifact@v4

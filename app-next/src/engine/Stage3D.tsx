@@ -15,6 +15,8 @@ const MS = 1000;
 const SAMPLES = 4;
 /** After a pause a scene continues; it does not catch up with more than this. */
 const LONGEST_S = 0.15;
+/** Where the point of the picture that is asked for is put. Nobody looks at it. */
+const POINT = new Uint8Array(4);
 /** Which of SHARPNESS this phone can draw. What one room found out, the next ones know, until the app is closed. */
 let found = 0;
 
@@ -41,7 +43,7 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
   const calm = still || !sharpness;
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);
   const context = useRef<ExpoWebGLRenderingContext | null>(null);
-  const loop = useRef({ handle: 0, last: 0, first: 0, frames: 0, pace: freshPace() });
+  const loop = useRef({ handle: 0, last: 0, first: 0, own: 0, frames: 0, pace: freshPace() });
   const failing = useRef(onFail);
   failing.current = onFail;
 
@@ -52,35 +54,41 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
     setFailed(true);
   }, []);
 
-  const draw = useCallback((dt: number) => {
+  /** `finished`: called once the frame is said and before it is shown, when it is the last of a batch. */
+  const draw = useCallback((dt: number, finished?: (gl: ExpoWebGLRenderingContext) => void) => {
     const gl = context.current;
     if (!gl || !scene.current) return;
     advance(scene.current, dt);
+    finished?.(gl);
     gl.endFrameEXP();
   }, [scene]);
 
-  /** Asks the GPU something, which it answers only after all that it was given before: then no frame is left waiting. */
-  const finish = useCallback((limit: number) => {
+  /** One frame of the loop. The last of a batch is asked for a point of its picture: the phone only has it when all is drawn. */
+  const next = useCallback((dt: number, limit: number) => {
     const at = loop.current;
-    const asked = performance.now();
-    context.current?.getError();
-    at.pace = learn(at.pace, { frames: at.frames, spread: asked - at.first, waited: performance.now() - asked }, limit);
-    at.frames = 0;
-  }, []);
+    const began = performance.now();
+    if (at.frames === 0) Object.assign(at, { first: began, own: 0 });
+    at.frames += 1;
+    const asks = at.frames >= at.pace.batch;
+    draw(dt, asks ? (gl) => {
+      const said = performance.now();
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, POINT);
+      at.pace = learn(at.pace, { frames: at.frames, spread: said - at.first, own: (at.own + said - began) / at.frames, waited: performance.now() - said }, limit);
+      at.frames = 0;
+    } : undefined);
+    if (!asks) at.own += performance.now() - began;
+  }, [draw]);
 
   const tick = useCallback((now: number) => {
     const at = loop.current;
     at.handle = requestAnimationFrame(tick);
     if (!sharpness || (at.last && !due(at.pace, now - at.last))) return;
     try {
-      if (at.frames >= at.pace.batch) finish(sharpness.limit);
-      if (at.frames === 0) at.first = performance.now();
-      draw(at.last ? Math.min((now - at.last) / MS, LONGEST_S) : 0);
+      next(at.last ? Math.min((now - at.last) / MS, LONGEST_S) : 0, sharpness.limit);
     } catch (error) {
       giveUp(error);
       return;
     }
-    at.frames += 1;
     at.last = now;
     if (!tooMuch(at.pace, sharpness)) return;
     at.pace = freshPace();
@@ -89,7 +97,7 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
     // With fewer pixels the window is made anew (below): nothing more is drawn in this one.
     if (SHARPNESS[found]) context.current = null;
     setLevel(found);
-  }, [draw, finish, giveUp, level, sharpness]);
+  }, [giveUp, level, next, sharpness]);
 
   const start = useCallback(() => {
     if (loop.current.handle || !context.current) return;
@@ -106,6 +114,7 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
 
   const drawAtRest = useCallback(() => {
     // Somebody turning a dial asks for many pictures: here too, one is finished before the next is begun.
+    context.current?.finish();
     context.current?.getError();
     if (scene.current) settle(scene.current);
     draw(MAX_STEP);
