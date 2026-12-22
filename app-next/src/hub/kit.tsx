@@ -337,12 +337,14 @@ export function Waiting({ label }: { label?: string }) {
   return <View style={styles.waiting}><ActivityIndicator color={ink.gold} />{label ? <Text style={words.soft}>{label}</Text> : null}</View>;
 }
 
-type RoomProps = { title: string; line?: string; onBack: () => void; backLabel?: string; children: ReactNode; footer?: ReactNode; stage?: ReactNode; action?: ReactNode; keyboard?: boolean };
+type RoomProps = { title: string; line?: string; onBack: () => void; backLabel?: string; children: ReactNode; footer?: ReactNode; stage?: ReactNode; action?: ReactNode; keyboard?: boolean; /** When this changes, what is shown is another page: it begins at its top. */ page?: string };
 
 /** One screen: a way back, what it is, what it does, and at most one gold button under the thumb. */
-export function Room({ title, line, onBack, backLabel = 'Volver', children, footer, stage, action }: RoomProps) {
+export function Room({ title, line, onBack, backLabel = 'Volver', children, footer, stage, action, page }: RoomProps) {
   const insets = useSafeAreaInsets();
   const scroll = useRef(new Animated.Value(0)).current;
+  const paper = useRef<ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => paper.current?.scrollTo({ y: 0, animated: false }), [page]);
   return (
     <Scroll.Provider value={scroll}>
       <KeyboardAvoidingView behavior="padding" style={styles.room}>
@@ -354,6 +356,7 @@ export function Room({ title, line, onBack, backLabel = 'Volver', children, foot
           {action}
         </View>
         <Animated.ScrollView
+          ref={paper}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           scrollEventThrottle={16}

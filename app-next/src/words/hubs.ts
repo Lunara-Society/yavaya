@@ -94,6 +94,7 @@ export const TOOLS: Record<string, { title: string; line: string }> = {
   price: { title: '¿A cuánto lo vendo?', line: 'Tu costo, tu precio y lo que te queda' },
   quote: { title: 'Hacer un presupuesto', line: 'Mano de obra y materiales, en un PDF' },
   cv: { title: 'Mi hoja de vida', line: 'Contestá unas preguntas y salí con tu PDF' },
+  interview: { title: 'Practicá la entrevista', line: 'El teléfono pregunta, vos contestás y te dice qué mejorar' },
   english: { title: 'Hablá inglés', line: 'Decí la frase y mirá qué palabras se te entendieron' },
   cards: { title: 'Tarjetas para aprender', line: 'Te las muestra justo antes de que se te olviden' },
   bridge: { title: 'El puente', line: 'La hora de allá, la hora de aquí y cuándo llamar' },

@@ -149,6 +149,13 @@ order in `speakFacts.ts` ("I'll" is "I will", "two" is "to", "$10" is "ten dolla
 typing, set to English, so it marks what a phone understood and not an accent. Progress stays on the phone. The gold string
 (`engine/stringScene.ts`) swings with the voice.
 
+**"Practicá la entrevista"** (`src/work/Interview*.tsx`, tool `interview`): the phone asks six questions of the kind of work
+they chose, they answer out loud, and `interviewFacts.ts` marks what helped (something that happened, a number, what they did,
+how it ended) and what got in the way (speaking ill of a boss, "no tengo experiencia" and nothing after it, filler words, too
+short, too fast). Simple rules in the open and no score. `hub/useAnswer.ts` keeps listening through pauses by asking the phone
+again after each breath; some phones may beep each time, which nobody has checked yet. "Lo que no te pueden pedir" is the law,
+by country: `docs/trabajo/HIRING-RIGHTS.md`. The metronome (`engine/metronomeScene.ts`) slides its weight to how fast they spoke.
+
 **Checked:** app typecheck and tests (`npm run check`), the server's typecheck, tests and build; every screen and 3D scene
 drawn in a browser (below); the native app compiles here for real phones; the product video's drawing, frame by frame, with
 Android's own graphics (Robolectric). **Not checked on a phone yet:** camera and filming, the video being encoded, alerts,

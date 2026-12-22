@@ -98,7 +98,10 @@ sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is 
   above all, and for sellers who get a picture of a payment that never arrived. Sources: docs/barrio/SCAM-SIGNS.md.
 - **"Hablá inglés"** (Aprender, Trabajo). The phone says a phrase from work, the person repeats it, and each word turns to gold
   when it was understood; one that was not can be touched to hear it slowly. For hotels, restaurants, building sites, call
-  centres and the job interview. Nobody else hears it, so nobody is ashamed. *Next:* a whole job interview by voice.
+  centres and the job interview. Nobody else hears it, so nobody is ashamed. *Next:* a whole job interview in English.
+- **"Practicá la entrevista"** (Trabajo). The phone asks what employers ask, the person answers out loud, and sees what helped
+  and what to change. Before going: how to stay safe, and what the law of each country says nobody may ask for (a pregnancy
+  test, money, an age). Sources: docs/trabajo/HIRING-RIGHTS.md.
 
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run

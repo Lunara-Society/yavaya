@@ -19,7 +19,7 @@ export const ROOMS: Record<string, Room> = {
   campo: { path: '/campo', stage: 'model', tools: ['moon', 'measures', 'harvest', 'film'], posts: { from: 'board', key: 'campo' } },
   negocios: { path: '/negocios', stage: 'model', tools: ['price', 'film', 'fiado', 'stall', 'trick'], posts: { from: 'board', key: 'negocios' } },
   servicios: { path: '/services', stage: 'model', tools: ['quote', 'film', 'price'] },
-  trabajo: { path: '/work', stage: 'model', tools: ['cv', 'english'], posts: { from: 'feed', key: 'work' } },
+  trabajo: { path: '/work', stage: 'model', tools: ['cv', 'interview', 'english', 'trick'], posts: { from: 'feed', key: 'work' } },
   aprender: { path: '/aprender', stage: 'model', tools: ['english', 'cards', 'read'], posts: { from: 'board', key: 'aprender' } },
   diaspora: { path: '/diaspora', stage: 'model', tools: ['bridge', 'gift', 'company', 'read', 'trick'], posts: { from: 'board', key: 'diaspora' } },
   movilidad: { path: '/movilidad', stage: 'model', tools: ['trip'], posts: { from: 'board', key: 'movilidad' } },
