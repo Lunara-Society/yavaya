@@ -4,8 +4,9 @@
 set -u
 APP=$1; OUT=$2; shift 2; PKG=${PKG:-yavaya.lat.next}
 HERE="$(cd "$(dirname "$0")" && pwd)"
-mkdir -p "$OUT"; : > "$OUT/problems.txt"
+mkdir -p "$OUT"; : > "$OUT/problems.txt"; : > "$OUT/times.txt"
 problem() { echo "$*" | tee -a "$OUT/problems.txt"; }
+part() { echo "$(date +%T) $*" | tee -a "$OUT/times.txt"; }
 picture() { adb exec-out screencap -p > "$OUT/$1.png" < /dev/null; }
 begin() { adb shell am start -W -n "$PKG/.MainActivity" < /dev/null | grep -E "TotalTime|Status"; sleep 10; }
 # Something that breaks inside the app may close it, or leave it black and deaf: then it is begun again for the next screen.
@@ -27,7 +28,10 @@ touch_on() {
   adb shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
 }
 
+part "installing"
 adb install -r "$APP" | tail -1
+# The screen of a phone that costs little: as much fits on it, with half of the pixels. A virtual phone draws them all by hand.
+adb shell wm size 720x1600; adb shell wm density 280
 for permission in CAMERA RECORD_AUDIO POST_NOTIFICATIONS; do adb shell pm grant "$PKG" "android.permission.$permission" 2> /dev/null; done
 adb shell settings put system screen_off_timeout 1800000
 # The virtual phone's own launcher gives up while everything starts, and its dialog would cover our screens.
@@ -37,6 +41,7 @@ adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:
 sleep 15
 adb logcat -c
 
+part "opening"
 adb shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"
 for at in 04 10 18 30; do sleep $([ $at = 04 ] && echo 4 || echo 7); picture "00-opening-$at"; done
 alive opening
@@ -44,13 +49,14 @@ alive opening
 number=10
 while read -r address; do
   name="$number-$(echo "$address" | sed 's#^/app/##; s#?with=#-#; s#%20#-#g; s#[^A-Za-z0-9-]#-#g' | cut -c1-60)"
+  part "$address"
   visit "$address"
   picture "$name"
   alive "$address"
   number=$((number + 1))
 done < <(node "$HERE/addresses.mjs" 2> /dev/null)
 
-echo "--- tipped in the hand, and spoken to"
+part "--- tipped in the hand, and spoken to"
 visit "/app/mercado/ask?with=me%20duele%20la%20rodilla"
 adb emu sensor set acceleration 0:8.6:4.7 > /dev/null; sleep 4; picture "90-held-straight"
 adb emu sensor set acceleration 4.6:7.3:4.7 > /dev/null; sleep 1.5; picture "91-held-tipped"
@@ -59,7 +65,7 @@ visit "/app/mercado/ask"
 touch_on "Decirlo con tu voz" && { sleep 1.5; picture "92-listening"; sleep 9; picture "93-nothing-said"; }
 alive "tipped and spoken to"
 
-echo "--- reads a paper from the gallery"
+part "--- reads a paper from the gallery"
 visit "/app/salud/read"
 if touch_on "Elegir una foto"; then
   sleep 6; picture "94-gallery"
@@ -71,7 +77,7 @@ adb shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|TOTAL RSS|Graphics:" | tee
 adb logcat -d -v time > "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in yavaya|\[falla\]|ReactNativeJS.*([Ee]rror|TypeError)|Fatal signal|handleHostException|E/unknown:FabricUIManager.*(Exception|Error)" "$OUT/logcat.txt" | cut -c1-400 | sort | uniq -c | sort -rn | head -60 | tee -a "$OUT/problems.txt"
 
-echo "--- our native parts, on their own"
+part "--- our native parts, on their own"
 for pair in "$@"; do
   module=${pair%%=*}
   adb install -r -t "${pair#*=}" | tail -1
@@ -79,4 +85,4 @@ for pair in "$@"; do
   adb pull "/sdcard/Android/data/expo.modules.$module.test/files" "$OUT/$module" > /dev/null 2>&1
   grep -q "^OK (" "$OUT/test-$module.txt" || problem "its test failed: $module"
 done
-echo "--- problems"; cat "$OUT/problems.txt"
+part "--- problems"; cat "$OUT/problems.txt"

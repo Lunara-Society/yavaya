@@ -1,6 +1,7 @@
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { PixelRatio, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { failed as noteFailure } from '../alerts/health';
 import { advance, MAX_STEP, settle, type Gl, type Scene3D } from './kit';
 import { due, freshPace, learn, SHARPNESS, tooMuch } from './pace';
 
@@ -84,6 +85,7 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
     if (!tooMuch(at.pace, sharpness)) return;
     at.pace = freshPace();
     found = Math.max(found, level + 1);
+    noteFailure(SHARPNESS[found] ? 'Too slow: drawn with fewer pixels' : 'Too slow: stands still', '3d');
     // With fewer pixels the window is made anew (below): nothing more is drawn in this one.
     if (SHARPNESS[found]) context.current = null;
     setLevel(found);
