@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { due, FASTEST_MS, freshPace, learn, SHARPNESS, tooMuch } from './pace.ts';
+
+/**
+ * A pretend phone. Its screen ticks every `tick` ms and shows one finished picture a little after each tick, unless the
+ * app is too busy to (`busy`). Its graphics need `cost(n)` ms for frame n, one after the other, and own three pictures:
+ * with one on the screen and one waiting for its turn, the next cannot be begun.
+ */
+type Phone = { tick?: number; cost: (n: number) => number; ms: number; busy?: (at: number) => boolean; level?: number };
+const SHOWN_AFTER = 7;
+
+function run({ tick = 1000 / 60, cost, ms, busy = () => false, level = 0 }: Phone) {
+  const allowed = SHARPNESS[level]!;
+  const begun: number[] = [];
+  const waits: { at: number; waited: number }[] = [];
+  const done: number[] = [];
+  const shown: number[] = [];
+  let pace = freshPace();
+  let gaveUpAt: number | null = null;
+  let first = 0;
+  let count = 0;
+  let last = -Infinity;
+  let free = 0;
+  const showing = (ready: number, after: number) => {
+    let n = Math.max(0, Math.ceil((Math.max(ready, after + 0.01) - SHOWN_AFTER) / tick));
+    while (busy(n * tick) || n * tick + SHOWN_AFTER <= after) n += 1;
+    return n * tick + SHOWN_AFTER;
+  };
+  for (let n = 0; n * tick < ms && gaveUpAt === null; n += 1) {
+    const now = n * tick;
+    // While the last tick was still waiting, this one never came.
+    if (now < free || !due(pace, now - last)) continue;
+    let at = now;
+    if (count >= pace.batch) {
+      const waited = Math.max(0, done.at(-1)! - at);
+      at += waited;
+      waits.push({ at: now, waited });
+      pace = learn(pace, { frames: count, spread: now - first, waited }, allowed.limit);
+      count = 0;
+    }
+    if (count === 0) first = at;
+    count += 1;
+    last = now;
+    free = at;
+    const i = begun.push(at) - 1;
+    done.push(Math.max(at, done[i - 1] ?? 0, shown[i - 2] ?? 0) + cost(i + 1));
+    shown.push(showing(done[i]!, shown[i - 1] ?? 0));
+    if (tooMuch(pace, allowed)) gaveUpAt = at;
+  }
+  return { begun, waits, pace, gaveUpAt, waitedFrom: (from: number) => waits.filter(({ at }) => at >= from).reduce((sum, { waited }) => sum + waited, 0), framesFrom: (from: number) => begun.filter((at) => at >= from).length };
+}
+
+test('a good phone draws every frame of its screen and never waits', () => {
+  const told = run({ cost: () => 6, ms: 3000 });
+  assert.ok(told.begun.length >= 178, String(told.begun.length));
+  assert.equal(told.waitedFrom(0), 0);
+  assert.equal(told.gaveUpAt, null);
+});
+
+test('a 90 Hz screen gets all its frames; a 120 Hz one every second, to save the battery', () => {
+  assert.ok(Math.abs(run({ tick: 1000 / 90, cost: () => 4, ms: 2000 }).begun.length - 180) <= 2);
+  assert.ok(Math.abs(run({ tick: 1000 / 120, cost: () => 4, ms: 2000 }).begun.length - 120) <= 2);
+});
+
+test('when the app was too busy to show a few pictures it goes on at full speed, and hardly waits', () => {
+  const told = run({ cost: () => 6, ms: 4000, busy: (at) => (at > 500 && at < 560) || (at > 1500 && at < 1600) });
+  assert.ok(told.framesFrom(1600) >= 135, String(told.framesFrom(1600)));
+  assert.ok(told.waitedFrom(1700) < 2300 * 0.12, String(told.waitedFrom(1700)));
+  assert.equal(told.gaveUpAt, null);
+});
+
+test('a phone that needs 25 ms finds its own rhythm and hardly waits', () => {
+  const told = run({ cost: () => 25, ms: 6000 });
+  assert.ok(told.framesFrom(1000) >= 145, String(told.framesFrom(1000)));
+  assert.ok(told.waitedFrom(1000) < 5000 * 0.08, String(told.waitedFrom(1000)));
+  assert.equal(told.gaveUpAt, null);
+});
+
+test('making the scene, and one frame that went wrong, are not taken for a slow phone', () => {
+  const told = run({ cost: (n) => (n === 1 ? 700 : n === 80 ? 400 : 8), ms: 5000 });
+  assert.equal(told.gaveUpAt, null);
+  assert.ok(told.framesFrom(4000) >= 58, String(told.framesFrom(4000)));
+});
+
+test('when the phone gets hot it slows down, and when it cools it comes back', () => {
+  const told = run({ cost: (n) => (n > 100 && n < 220 ? 30 : 8), ms: 14000 });
+  assert.equal(told.gaveUpAt, null);
+  assert.ok(told.framesFrom(13000) >= 58, String(told.framesFrom(13000)));
+});
+
+test('a phone that cannot keep up is given less within a few seconds, and then nothing that moves', () => {
+  const slow = run({ cost: () => 60, ms: 9000 });
+  assert.ok(slow.gaveUpAt !== null && slow.gaveUpAt < 2500, String(slow.gaveUpAt));
+  const worst = run({ cost: () => 300, ms: 20000 });
+  assert.ok(worst.gaveUpAt !== null && worst.gaveUpAt < 4500, String(worst.gaveUpAt));
+  // At the lower sharpness 60 ms a frame is slow but alive; 300 is not.
+  assert.equal(run({ cost: () => 60, ms: 9000, level: 1 }).gaveUpAt, null);
+  assert.ok(run({ cost: () => 300, ms: 20000, level: 1 }).gaveUpAt !== null);
+});
+
+test('no single wait is long once the scene is made', () => {
+  [20, 25, 33, 60, 110].forEach((cost) => {
+    const told = run({ cost: () => cost, ms: 9000, level: 1 });
+    const longest = Math.max(...told.waits.slice(3).map(({ waited }) => waited));
+    assert.ok(longest <= 120, `${cost}: ${longest}`);
+  });
+});
+
+test('it is never asked for more than the quickest pace', () => {
+  assert.equal(due(freshPace(), FASTEST_MS - 1), false);
+  assert.equal(due(freshPace(), FASTEST_MS), true);
+});

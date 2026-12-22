@@ -77,6 +77,14 @@ export function settle(scene: Scene3D): void {
   try { Array.from({ length: REST_STEPS }).forEach(() => scene.frame(MAX_STEP)); } finally { resting = false; }
 }
 
+/** Moves a scene on by more than one step holds, so it keeps to the clock on a phone that draws few frames. Only the last is drawn. */
+export function advance(scene: Scene3D, dt: number): void {
+  const unseen = Math.max(0, Math.ceil(dt / MAX_STEP) - 1);
+  resting = true;
+  try { Array.from({ length: unseen }).forEach(() => scene.frame(MAX_STEP)); } finally { resting = false; }
+  scene.frame(dt - unseen * MAX_STEP);
+}
+
 /** Frees everything a scene put on the GPU. */
 export function disposeTree(root: THREE.Object3D): void {
   root.traverse((node) => {
