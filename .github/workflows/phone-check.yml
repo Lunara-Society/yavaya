@@ -46,9 +46,14 @@ jobs:
             cat tools/phone-check/test.gradle >> "modules/$module/android/build.gradle"
           done
           cd android
-          ./gradlew :app:assembleRelease :presenter:assembleDebugAndroidTest :reader:assembleDebugAndroidTest --no-daemon --max-workers=4 \
-            -PreactNativeArchitectures=x86_64 -Pkotlin.compiler.execution.strategy=in-process \
-            -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          # The sites the libraries come from are down for a moment now and then. What is already made is kept, and it goes on from there.
+          for go in 1 2 3; do
+            ./gradlew :app:assembleRelease :presenter:assembleDebugAndroidTest :reader:assembleDebugAndroidTest --no-daemon --max-workers=4 \
+              -PreactNativeArchitectures=x86_64 -Pkotlin.compiler.execution.strategy=in-process \
+              -Dorg.gradle.jvmargs="-Xmx5g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" && break
+            if [ $go = 3 ]; then exit 1; fi
+            sleep 40
+          done
       - name: Let the virtual phone use the machine's own processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

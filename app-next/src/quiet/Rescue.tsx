@@ -1,9 +1,10 @@
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, Linking, Pressable, StatusBar, StyleSheet, Text, Vibration, View } from 'react-native';
+import { AppState, Linking, Pressable, StatusBar, StyleSheet, Text, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { failed } from '../alerts/health';
 import { forget, mayAlert, mayBeExact, remind } from '../alerts/local';
+import { useBack } from '../hub/back';
 import { press } from '../hub/feel';
 import { Icon } from '../hub/icons';
 import { Choice, Field, Gold, Heading, Note, Quiet, Room, Slab } from '../hub/kit';
@@ -112,10 +113,7 @@ const Script = () => (
 function Call({ who, line, children }: { who: string; line: string; children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   // Going back does not end a call on any phone.
-  useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => true);
-    return () => back.remove();
-  }, []);
+  useBack(() => undefined);
   return (
     <View style={[styles.call, { paddingTop: insets.top + 74, paddingBottom: insets.bottom + 54 }]}>
       <StatusBar hidden />

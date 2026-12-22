@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { failed } from '../alerts/health';
 import { Stage3D } from '../engine/Stage3D';
 import { createStreetScene, type Spot, type StreetScene } from '../engine/streetScene';
+import { useBack } from '../hub/back';
 import { press, tap, tick, useStill } from '../hub/feel';
 import { Follow } from '../hub/Follow';
 import { Icon } from '../hub/icons';
@@ -76,6 +77,7 @@ export function Street({ onBack, open }: ToolProps) {
   }, [scene]);
 
   const visit = useCallback((stall: number | null) => { if (stall !== null) press(); setAt(stall); scene.current?.visit(stall); }, [scene]);
+  useBack(at === null ? onBack : () => visit(null));
   const hands = useWalk(scene, width, height, visit, () => { setAt(null); setWalked(true); });
   const chosen = at === null ? null : street[at] ?? null;
   const signs = at === null ? street.map((stall, index) => ({ stall, index })).filter(({ index }) => { const its = Math.floor(index / 2); return its >= row - 1 && its < row + AHEAD; }) : [];

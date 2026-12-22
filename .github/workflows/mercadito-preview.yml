@@ -97,9 +97,14 @@ jobs:
               -storepass android -keypass android -dname 'CN=Yavaya Mercadito Preview'
           fi
           cp "$RUNNER_TEMP/preview.jks" app/debug.keystore
-          ./gradlew :app:assembleRelease --no-daemon --max-workers=2 \
-            -PreactNativeArchitectures=arm64-v8a -Pkotlin.compiler.execution.strategy=in-process \
-            -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          # The sites the libraries come from are down for a moment now and then. What is already made is kept, and it goes on from there.
+          for go in 1 2 3; do
+            ./gradlew :app:assembleRelease --no-daemon --max-workers=2 \
+              -PreactNativeArchitectures=arm64-v8a -Pkotlin.compiler.execution.strategy=in-process \
+              -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" && break
+            if [ $go = 3 ]; then exit 1; fi
+            sleep 40
+          done
       - name: Verify signature, isolated package, embedded movie and JavaScript
         run: |
           set -eo pipefail

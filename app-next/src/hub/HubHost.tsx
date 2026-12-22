@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, BackHandler, Easing, Modal, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Modal, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { count } from '../alerts/health';
 import { driver } from '../roxi/driver';
 import { useDriver } from '../roxi/useDriver';
 import { H } from '../words/hubs';
+import { goBack, useBackUnder } from './back';
 import { useStill } from './feel';
 import { Hub } from './Hub';
 import { Note, Room } from './kit';
@@ -49,7 +50,7 @@ export function HubHost() {
   const place = shown?.district ?? district;
   if (!place || !ROOMS[place]) return null;
   return (
-    <Modal visible={shown !== null} animationType="fade" onRequestClose={tool ? toRoom : driver.back} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible={shown !== null} animationType="fade" onRequestClose={() => { if (!goBack()) driver.back(); }} statusBarTranslucent navigationBarTranslucent>
       <View style={styles.window}>
         <RoxiBar />
         <View style={styles.window}>
@@ -85,11 +86,8 @@ function Grown({ from, onFolded, children }: { from: Box | null; onFolded: () =>
     if (still) return onFolded();
     Animated.timing(at, { toValue: 0, duration: FOLD_MS, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(onFolded);
   }, [at, onFolded, still]);
-  // The phone's own back folds the tool too, instead of making it vanish.
-  useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => { fold(); return true; });
-    return () => back.remove();
-  }, [fold]);
+  // For a tool that fills the screen without being a page of the kit: the phone's back folds it too, instead of making it vanish.
+  useBackUnder(fold);
   const between = (a: number, b: number) => at.interpolate({ inputRange: [0, 1], outputRange: [a, b] });
   return (
     <View style={StyleSheet.absoluteFill}>

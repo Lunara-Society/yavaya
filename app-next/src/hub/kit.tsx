@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { H } from '../words/hubs';
+import { useBack } from './back';
 import { goOn } from './dictate';
 import { press as pressFeel, tap, tick, useStill } from './feel';
 import { Icon, type IconName } from './icons';
@@ -348,6 +349,7 @@ type RoomProps = { title: string; line?: string; onBack: () => void; backLabel?:
 /** One screen: a way back, what it is, what it does, and at most one gold button under the thumb. */
 export function Room({ title, line, onBack, backLabel = 'Volver', children, footer, stage, action, page }: RoomProps) {
   const insets = useSafeAreaInsets();
+  useBack(onBack);
   const scroll = useRef(new Animated.Value(0)).current;
   const paper = useRef<ComponentRef<typeof ScrollView>>(null);
   useEffect(() => paper.current?.scrollTo({ y: 0, animated: false }), [page]);

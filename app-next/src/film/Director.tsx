@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { count, failed } from '../alerts/health';
+import { useBack } from '../hub/back';
 import { press, tap, useStill, wrong } from '../hub/feel';
 import { Icon, type IconName } from '../hub/icons';
 import { Gold, styles as kit } from '../hub/kit';
@@ -36,6 +37,8 @@ export function Director({ onBack, onFilm, problem }: { onBack: () => void; onFi
   const began = useRef(0);
   /** Going back while it films stops the camera, and what it had filmed is not offered. */
   const left = useRef(false);
+  const leave = () => { left.current = true; camera.current?.stopRecording(); onBack(); };
+  useBack(leave);
   const filming = seconds !== null;
   const shot = filming ? shotAt(seconds) : 0;
 
@@ -90,7 +93,7 @@ export function Director({ onBack, onFilm, problem }: { onBack: () => void; onFi
       <View pointerEvents="none" style={styles.bottom} />
       {sees?.granted ? <Corners width={width} height={height} still={still} at={shot === null ? null : shot} /> : null}
       <View style={[kit.bar, { paddingTop: insets.top + 6 }]}>
-        <Round icon="back" label={H.back} onPress={() => { left.current = true; camera.current?.stopRecording(); onBack(); }} />
+        <Round icon="back" label={H.back} onPress={leave} />
         <View style={kit.grow} />
         {filming ? <View style={[smoked, styles.clock]}><Text style={styles.time}>{clockOf(seconds)}</Text></View> : <Round icon="bolt" label={W.torch} on={torch} onPress={() => setTorch((on) => !on)} />}
       </View>

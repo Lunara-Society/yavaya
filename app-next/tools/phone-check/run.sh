@@ -30,6 +30,17 @@ prepare() {
   adb logcat -c; listen
 }
 
+# Puts the virtual phone out and starts it again, with some options more if they are given.
+restart() {
+  pkill -9 qemu-system 2> /dev/null; sleep 3
+  # shellcheck disable=SC2086 # The command and its options, as they were given.
+  nohup $PHONE "$@" >> "$OUT/phone.txt" 2>&1 < /dev/null &
+  timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' < /dev/null
+  there || { problem "the virtual phone does not start again"; exit 1; }
+  sleep 20
+  prepare; begin
+}
+
 STOPPED=0
 # Says what the machine knows about why the virtual phone stopped, and starts it again.
 revive() {
@@ -38,13 +49,7 @@ revive() {
   { echo "== $(date +%T) $1"; free -m; (sudo -n dmesg || dmesg) 2> /dev/null | tail -30; tail -20 "$OUT/phone.txt" 2> /dev/null; } >> "$OUT/stopped.txt" 2>&1
   find /tmp -name '*.dmp' -size -20M -newer "$OUT/problems.first" -exec cp -n {} "$OUT/" \; 2> /dev/null
   [ -n "${PHONE:-}" ] && [ $STOPPED -le 6 ] || { problem "there is no phone to go on with"; exit 1; }
-  pkill -9 qemu-system 2> /dev/null; sleep 3
-  # shellcheck disable=SC2086 # The command and its options, as they were given.
-  nohup $PHONE >> "$OUT/phone.txt" 2>&1 &
-  timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' < /dev/null
-  there || { problem "the virtual phone does not start again"; exit 1; }
-  sleep 20
-  prepare; begin
+  restart
 }
 
 STUCK=0
@@ -78,18 +83,19 @@ prepare
 
 part "opening"
 adb shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"
-for at in 04 10 18 30; do sleep $([ $at = 04 ] && echo 4 || echo 7); picture "00-opening-$at"; done
+for at in 04 10 18 30 45 60; do sleep $([ $at = 04 ] && echo 4 || echo 7); picture "00-opening-$at"; done
 alive opening
 
 number=10
-while read -r address; do
+# The addresses come by a way of their own (3): what asks the phone things inside would swallow the rest of them.
+while read -r address <&3; do
   name="$number-$(echo "$address" | sed 's#^/app/##; s#?with=#-#; s#%20#-#g; s#[^A-Za-z0-9-]#-#g' | cut -c1-60)"
   part "$address"
   visit "$address"
   picture "$name"
   alive "$address"
   number=$((number + 1))
-done < <(node "$HERE/addresses.mjs" 2> /dev/null)
+done 3< <(node "$HERE/addresses.mjs" 2> /dev/null)
 
 part "--- tipped in the hand, and spoken to"
 visit "/app/mercado/ask?with=me%20duele%20la%20rodilla"
@@ -100,7 +106,24 @@ visit "/app/mercado/ask"
 touch_on "Decirlo con tu voz" && { sleep 1.5; picture "92-listening"; sleep 9; picture "93-nothing-said"; }
 alive "tipped and spoken to"
 
-part "--- reads a paper from the gallery"
+part "--- our native parts, on their own"
+for pair in "$@"; do
+  module=${pair%%=*}
+  adb install -r -t "${pair#*=}" < /dev/null | tail -1
+  timeout 900 adb shell am instrument -w "expo.modules.$module.test/androidx.test.runner.AndroidJUnitRunner" < /dev/null | tee "$OUT/test-$module.txt"
+  adb pull "/sdcard/Android/data/expo.modules.$module.test/files" "$OUT/$module" > /dev/null 2>&1
+  grep -q "^OK (" "$OUT/test-$module.txt" || problem "its test failed: $module"
+  there || revive "the test of $module"
+done
+
+# Last of all, the camera. A virtual phone only pretends to have one, and closing it has stopped the whole phone every time.
+part "--- the camera"
+visit "/app/mercado/film"; picture "80-camera"; STUCK=0
+visit "/app/campo"; picture "81-camera-closed"; STUCK=0
+there || problem "its pretend camera stopped the virtual phone when it was closed (expected)"
+
+part "--- reads a paper from the gallery, on a phone without a camera"
+[ -n "${PHONE:-}" ] && restart -camera-back none -camera-front none
 visit "/app/salud/read"
 if touch_on "Elegir una foto"; then
   sleep 6; picture "94-gallery"
@@ -111,14 +134,5 @@ alive "a paper"
 ask shell dumpsys meminfo "$PKG" | grep -E "TOTAL PSS|TOTAL RSS|Graphics:" | tee "$OUT/memory.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: |ANR in yavaya|\[falla\]|ReactNativeJS.*([Ee]rror|TypeError)|Fatal signal|handleHostException|E/unknown:FabricUIManager.*(Exception|Error)" "$OUT/logcat.txt" | cut -c1-400 | sort | uniq -c | sort -rn | head -60 | tee -a "$OUT/problems.txt"
 
-part "--- our native parts, on their own"
-for pair in "$@"; do
-  module=${pair%%=*}
-  adb install -r -t "${pair#*=}" | tail -1
-  timeout 900 adb shell am instrument -w "expo.modules.$module.test/androidx.test.runner.AndroidJUnitRunner" < /dev/null | tee "$OUT/test-$module.txt"
-  adb pull "/sdcard/Android/data/expo.modules.$module.test/files" "$OUT/$module" > /dev/null 2>&1
-  grep -q "^OK (" "$OUT/test-$module.txt" || problem "its test failed: $module"
-  there || revive "the test of $module"
-done
 rm -f "$OUT/problems.first"
 part "--- problems"; cat "$OUT/problems.txt"
