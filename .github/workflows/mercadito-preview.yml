@@ -78,6 +78,21 @@ jobs:
           console.log('Runtime version', app.runtimeVersion);
           NODE
           npx --no-install expo prebuild --platform android --no-install
+      - name: Publish this JavaScript as an over-the-air update
+        id: update
+        # Before the installation file: it takes minutes and not a quarter of an hour, and a download site that is
+        # down for a moment must not keep what is ready from the phones that already have the app.
+        continue-on-error: true
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          NODE_ENV: production
+        # Same job, same edited app.json, so the update's runtime version is exactly the APK's.
+        run: |
+          eas="$RUNNER_TEMP/eas/node_modules/.bin/eas"
+          # The channel the APK asks for; created once, then this step only says it exists.
+          "$eas" channel:create mercadito-preview --non-interactive || echo "channel mercadito-preview already exists"
+          "$eas" update --channel mercadito-preview --platform android \
+            --message "${GITHUB_SHA::7} preview" --non-interactive
       - name: Build a standalone ARM64 APK with the preview key
         env:
           NODE_ENV: production
@@ -124,17 +139,6 @@ jobs:
               print("Bundled Mercadito video verified", hashlib.sha256(film).hexdigest())
           PY
           sha256sum "$apk" >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish this JavaScript as an over-the-air update
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          NODE_ENV: production
-        # Same job, same edited app.json, so the update's runtime version is exactly the APK's.
-        run: |
-          eas="$RUNNER_TEMP/eas/node_modules/.bin/eas"
-          # The channel the APK asks for; created once, then this step only says it exists.
-          "$eas" channel:create mercadito-preview --non-interactive || echo "channel mercadito-preview already exists"
-          "$eas" update --channel mercadito-preview --platform android \
-            --message "${GITHUB_SHA::7} preview" --non-interactive
       - uses: actions/upload-artifact@v4
         with:
           name: Yavaya-Mercadito-Android
@@ -142,3 +146,6 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: The update went out too
+        if: always() && steps.update.outcome == 'failure'
+        run: exit 1

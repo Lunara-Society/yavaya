@@ -16,10 +16,15 @@ there() { timeout 15 adb get-state 2> /dev/null | grep -q '^device'; }
 # Kept from the beginning and as it is written, so it is there even if the phone is not.
 listen() { adb logcat -v time '*:W' ReactNativeJS:V AndroidRuntime:V DEBUG:V < /dev/null >> "$OUT/logcat.txt" 2> /dev/null & }
 
+# The screen of a phone that costs little: as much fits on it, with half of the pixels. A virtual phone draws them all by hand.
+SCREEN="720x1600 280"
+# As much still, with a third of those: for what was too much for it. What is looked for is whether it opens, not how fine it is.
+SMALLER="432x960 168"
+screen() { SCREEN=$1; ask shell wm size "${1% *}"; ask shell wm density "${1#* }"; }
+
 prepare() {
   adb shell pm path "$PKG" 2> /dev/null | grep -q package: || adb install -r "$APP" | tail -1
-  # The screen of a phone that costs little: as much fits on it, with half of the pixels. A virtual phone draws them all by hand.
-  adb shell wm size 720x1600; adb shell wm density 280
+  screen "$SCREEN"
   for permission in CAMERA RECORD_AUDIO POST_NOTIFICATIONS; do adb shell pm grant "$PKG" "android.permission.$permission" 2> /dev/null; done
   adb shell settings put system screen_off_timeout 1800000
   # The virtual phone's own launcher gives up while everything starts, and its dialog would cover our screens.
@@ -95,11 +100,14 @@ while read -r address <&3; do
   [ -s "$OUT/$name.png" ] || echo "$name $address" >> "$OUT/missed.txt"
   number=$((number + 1))
 done 3< <(node "$HERE/addresses.mjs" 2> /dev/null)
-# A phone that stopped took some screens with it. Those get a second chance: one that fails twice is really broken.
+# A phone that stopped took some screens with it. Those get a second chance, on a smaller screen: one that fails twice is really broken.
+[ -s "$OUT/missed.txt" ] && { screen "$SMALLER"; again; }
 while read -r name address <&3; do
   look "$name" "$address"
   [ -s "$OUT/$name.png" ] || problem "not seen, twice: $address"
 done 3< "$OUT/missed.txt"
+
+[ -s "$OUT/missed.txt" ] && screen "720x1600 280"
 
 part "--- tipped in the hand, and spoken to"
 visit "/app/mercado/ask?with=me%20duele%20la%20rodilla"
@@ -135,7 +143,7 @@ paper() {
   touch_on "Photo taken" && { sleep 4; picture "95-reading"; sleep 4; picture "96-reading-on"; sleep 8; picture "97-reading-later"; }
 }
 paper
-[ -s "$OUT/97-reading-later.png" ] || { STUCK=0; part "--- the paper, once more"; paper; }
+[ -s "$OUT/97-reading-later.png" ] || { STUCK=0; part "--- the paper, once more"; SCREEN=$SMALLER; paper; }
 [ -s "$OUT/97-reading-later.png" ] || problem "the paper was not read, twice"
 STUCK=0; alive "a paper"
 

@@ -335,8 +335,9 @@ export function createStreetScene(gl: Gl, width: number, height: number): Street
     plane(long, 4, WALLS, (mesh) => { mesh.rotation.y = -side * Math.PI / 2; mesh.position.set(side * WALL, 2, middle); });
     plane(long, 2.3, TILES, (mesh) => { mesh.rotation.order = 'YXZ'; mesh.rotation.set(-Math.PI / 2 + 0.62, -side * Math.PI / 2, 0); mesh.position.set(side * (WALL + 0.42), 4.38, middle); });
   });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 16), new THREE.ShaderMaterial({ vertexShader: 'varying vec3 vP; void main() { vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }', fragmentShader: SKY, uniforms: shared, side: THREE.BackSide, depthWrite: false }));
-  sky.renderOrder = -2;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 16), new THREE.ShaderMaterial({ vertexShader: 'varying vec3 vP; void main() { vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = (projectionMatrix * viewMatrix * p).xyww; }', fragmentShader: SKY, uniforms: shared, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth }));
+  // As far as can be, and last: it is only painted where no house is before it.
+  sky.renderOrder = 10;
   const church = new THREE.Mesh(new THREE.PlaneGeometry(11, 9), new THREE.ShaderMaterial({ vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: CHURCH, transparent: true, depthWrite: false }));
   church.renderOrder = -1;
   scene.add(sky, church);
