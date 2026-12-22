@@ -8,6 +8,11 @@ import { ink } from './material';
 const drawings = {
   back: 'M15 5l-7 7 7 7',
   close: 'M6 6l12 12M18 6L6 18',
+  redo: 'M19.500 12a7.500 7.500 0 1 1-2.300-5.400M17.500 3v4h-4',
+  pencil: 'M15.500 4.500l4 4L8.500 19.500l-5 1 1-5zM12.800 7.200l4 4',
+  erase: 'M9 19.500h11.500M4 14.500l9.500-9.500L19 10.500l-9 9H8.500zM8.800 9.700l5.500 5.500',
+  /** An "a" as a hand writes it, on its line. */
+  letters: 'M15.500 11.500a5 5 0 1 0-10 0 5 5 0 0 0 10 0M15.500 6.500v10.200a1.800 1.800 0 0 0 3 1.200M3.500 21h17',
   next: 'M9 5l7 7-7 7',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',

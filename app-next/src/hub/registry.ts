@@ -61,6 +61,7 @@ export const TOOLS: Record<string, Tool> = {
   moto: { icon: 'moto', screen: () => require('../moto/Moto').Moto },
   trip: { icon: 'route', screen: () => require('../work/Trip').Trip },
   interview: { icon: 'company', screen: () => require('../work/Interview').Interview },
+  letters: { icon: 'letters', screen: () => require('../letters/Letters').Letters },
   english: { icon: 'mic', screen: () => require('../learn/SayIt').SayIt },
   cards: { icon: 'cards', screen: () => require('../learn/Cards').Cards },
   pet: { icon: 'medal', screen: () => require('../animals/Pet').Pet },

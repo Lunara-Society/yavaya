@@ -57,6 +57,12 @@ and the server. This page is the shared checklist. Mark items done here when the
   typing), CAMERA (selling photos and films, the QR of a deal, "Leeme este papel"),
   photos through the system picker (selling photos). Storage permissions may arrive from libraries; decide
   whether to block them in `app.json` → `blockedPermissions`.
+- **Health apps declaration (every published app has to send it, also one without health features):** Play Console, App
+  content, "Health apps". Ours has some, so they are ticked: *Emergency and First Aid* ("Primeros auxilios", emergency
+  numbers), medicine and appointment reminders ("Mis medicinas y citas", nothing leaves the phone), and calm breathing. It is
+  not a medical device, gives no diagnosis and no doses, and no doctor has reviewed the first aid yet. Google says how:
+  <https://support.google.com/googleplay/android-developer/answer/14738291> and the categories:
+  <https://support.google.com/googleplay/android-developer/answer/13996367>.
 - **Data safety, Google's text reader (ML Kit, since 22 Dec):** the app never sends the photo of a paper or its words anywhere.
   But Google's own library sends Google technical data, and the form must say so: device information, app version, an
   installation identifier (not tied to a person), performance, errors and the languages found; encrypted, not shared with

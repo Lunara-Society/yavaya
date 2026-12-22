@@ -6,7 +6,7 @@ import { color } from '../design/tokens';
  * goes or where light would catch an edge (docs/aether/DESIGN_STANDARD.md, sections 6 and 7). Depth
  * comes from one lit edge, one dark edge and the shadow underneath, never from a glow.
  */
-const gradient = (css: string): ViewStyle => ({ backgroundImage: css });
+export const gradient = (css: string): ViewStyle => ({ backgroundImage: css });
 
 export const ink = {
   title: '#F5E4C1',

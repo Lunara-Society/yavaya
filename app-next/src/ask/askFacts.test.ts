@@ -38,6 +38,7 @@ const SAID: Record<string, readonly string[]> = {
   power: ['qué gasta tanta luz', 'el recibo de la luz vino muy caro', 'cómo ahorrar luz', 'cuánto gasta el aire acondicionado', 'creo que tengo una fuga de luz'],
   cv: ['busco trabajo', 'quiero hacer mi hoja de vida', 'necesito trabajo de cocinera', 'curriculum', 'busco chamba'],
   interview: ['tengo una entrevista mañana', 'tengo una entrevista de trabajo mañana', 'qué digo en la entrevista', 'me pueden pedir prueba de embarazo para un trabajo'],
+  letters: ['quiero aprender a leer', 'aprender a escribir', 'enseñarle a leer a mi mamá', 'no sé escribir mi nombre', 'quiero aprender a firmar', 'el abecedario'],
   english: ['quiero hablar inglés', 'practicar inglés para un call center', 'cómo se pronuncia'],
   cards: ['quiero aprender inglés', 'estudiar para el examen', 'esamen de matematicas'],
   bridge: ['qué hora es en Madrid', 'cuándo llamar a mi familia', 'ke ora es en Miami'],

@@ -100,6 +100,7 @@ export const TOOLS: Record<string, { title: string; line: string }> = {
   power: { title: '¿Qué gasta tanta luz?', line: 'Mirá cuánto te cuesta cada aparato y cómo bajar el recibo' },
   cv: { title: 'Mi hoja de vida', line: 'Contestá unas preguntas y salí con tu PDF' },
   interview: { title: 'Practicá la entrevista', line: 'El teléfono pregunta, vos contestás y te dice qué mejorar' },
+  letters: { title: 'Aprendé a leer', line: 'Desde cero, con el dedo. Lo primero es tu nombre' },
   english: { title: 'Hablá inglés', line: 'Decí la frase y mirá qué palabras se te entendieron' },
   cards: { title: 'Tarjetas para aprender', line: 'Te las muestra justo antes de que se te olviden' },
   bridge: { title: 'El puente', line: 'La hora de allá, la hora de aquí y cuándo llamar' },

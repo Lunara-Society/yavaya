@@ -179,6 +179,13 @@ follow it. `hub/Awake.tsx` keeps the screen on with a silent film, so no new ins
 a source in `docs/salud/FIRST-AID.md`; change none without one.** A doctor has not reviewed it yet. The body has bones now
 (`tools/body/skin.py`): Salud's own body uses the same mesh.
 
+**"Aprendé a leer"** (`src/letters/`, tool `letters`; addresses `/app/aprender/letters`, `?with=nombre`, `letreros`, or a lesson such as
+`casa`): for grown people who never learned. Their own name first, poured in gold with a finger into black stone (`engine/slabScene.ts`),
+then 28 lessons in the order of CONALFA's workbook for adults, and the signs of the street. All of it is said by the phone's voice and
+every button is a sign. The lessons are data (`lessons.ts`); a test makes sure that none asks for a letter not taught yet. A new picture
+is one line in `pictures.ts`: it is drawn on the screen and cut in the stone. Sources and what a teacher should look at:
+`docs/aprender/READING.md`. **No literacy teacher has reviewed it yet.**
+
 **The phone's own back button** does what the arrow of the page on top does (`hub/back.ts`): `Room` says so by itself, and a tool that fills the
 screen without one calls `useBack`. Inside a window Android only tells the window, so `BackHandler` does nothing in a tool.
 

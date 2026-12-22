@@ -32,7 +32,7 @@ export function soundsOf(text: string): string[] {
 }
 
 /** For each of the first, whether it is in the second in the same order: the longest way to match them. */
-function inOrder(wanted: readonly string[], said: readonly string[]): boolean[] {
+export function inOrder(wanted: readonly string[], said: readonly string[]): boolean[] {
   const width = said.length + 1;
   // How many of the rest of both can still be matched, from the end backwards.
   const best = wanted.reduceRight<number[][]>((rows, word) => {
