@@ -64,7 +64,15 @@ revive() {
 }
 
 STUCK=0
-picture() { ask exec-out screencap -p > "$OUT/$1.png" && [ -s "$OUT/$1.png" ] || { STUCK=1; rm -f "$OUT/$1.png"; }; }
+# The virtual phone's own launcher may give up while everything starts, before its boxes can be turned off (prepare). Then its box stays over
+# every screen of ours until the launcher is put out.
+LAUNCHER=com.google.android.apps.nexuslauncher
+clear_the_way() {
+  ask shell dumpsys window windows 2> /dev/null | grep -q "Not Responding: $LAUNCHER" || return 0
+  part "its launcher is put out: its box was over the screen"
+  ask shell am force-stop $LAUNCHER; sleep 2
+}
+picture() { clear_the_way; ask exec-out screencap -p > "$OUT/$1.png" && [ -s "$OUT/$1.png" ] || { STUCK=1; rm -f "$OUT/$1.png"; }; }
 begin() { ask shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"; sleep 10; }
 again() { ask shell am force-stop "$PKG"; begin; }
 # Something that breaks inside the app may close it, or leave it black and deaf: then it is begun again for the next screen.
