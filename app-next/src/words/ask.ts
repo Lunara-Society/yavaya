@@ -109,6 +109,8 @@ export const CUES: Record<string, readonly string[]> = {
   cards: ['4 estudiar', '4 aprender', '4 ingles', '4 tarjetas', '4 examen*', '4 memorizar', '3 tarea', '3 repasar', '4 practicar'],
   bridge: ['4 llamar mama', '4 llamar papa', '4 llamar hij*', '5 que hora', '5 diferencia hora*', '4 llamar familia', '4 cuando llamar', '4 llamar casa', '3 extranjero'],
   gift: ['5 regalo*', '5 regalar*', '4 mandar mama', '4 enviar mama', '4 sorpresa', '4 cumpleanos', '3 flores', '4 mandar algo'],
+  moto: ['7 aceite moto', '6 cambi* aceite', '7 cadena moto', '6 cadena floja', '7 freno* moto', '6 no frena*', '7 llanta* moto', '6 llanta* aire', '6 aire llanta*', '6 libras llanta*', '7 bujia*', '7 candela* moto', '7 filtro moto', '7 mantenimiento moto', '7 revisar moto', '7 cuidar moto', '7 servicio moto', '7 toca moto',
+    '7 rinde moto', '7 gasta moto', '7 gasolina moto', '6 cuesta kilometro', '6 kilometraje', '6 ajuste valvulas', '7 moto no arranca', '7 moto no prende', '7 moto no enciende'],
   trip: ['4 viaje*', '5 gasolina', '5 repartir', '4 combustible', '5 cada quien', '5 cuanto pone', '4 pasaje'],
   pet: ['7 vacun* perr*', '7 vacun* gat*', '7 vacun* mascota*', '7 vacun* cachorr*', '7 desparasit*', '7 antirrabic*', '6 vacun* animal*', '6 lombric* perr*', '6 lombric* gat*', '6 placa collar', '6 placa perr*', '6 placa gat*', '6 carne mascota', '6 carnet mascota', '6 carne perr*', '6 carnet perr*', '6 carne gat*', '6 carnet gat*', '6 le toca perr*', '6 le toca gat*', '5 parvo*', '5 moquillo'],
   poster: ['6 perdio perr*', '6 perdio gat*', '6 perdi perr*', '6 perdi gat*', '6 perdio mascota', '5 se perdio', '5 perdi mi', '5 extravi*', '5 cartel*', '5 se escapo'],

@@ -107,6 +107,10 @@ sound, so misspellings work, and nothing leaves the phone. When Roxi's voice is 
   the camera at the bill and have it read. Sources: docs/hogar/ELECTRICITY.md.
 - **"El carné de tu mascota"** (Animales). What each dog or cat needs next, with the phone's reminder; a gold medal in 3D with its
   photo and name; and a collar tag to print, whose code writes to the family. Built 22 Dec 2026.
+- **"Tu moto al día"** (Movilidad, YavayaGo). A 3D motorcycle that rides in, parks, and lights up what it needs: chain, oil, brakes, tyres…
+  Touch a part to see when it is due and how it is done, with each maker's own numbers. A 30-second look before riding, what each
+  kilometre costs (so that errands are not charged below cost), and the list for the mechanic. For delivery riders above all. Built
+  22 Dec 2026. *Next:* cars; its name raised in gold on the tank; a card for a stolen one. Sources: docs/movilidad/MOTO-CARE.md.
 
 ### A. Start as soon as the owner says ElevenLabs works (details in docs/HANDOFF.md)
 1. **Roxi's live agents.** Teach the site and WhatsApp agents the new tools in platform/docs/roxi/ROADMAP.md, run

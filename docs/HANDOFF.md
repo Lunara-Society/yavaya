@@ -166,6 +166,14 @@ the phone; a gold medal in 3D with its photo and its name; a sheet with the coll
 is lost, the poster already filled in. Rules, sources and the free rabies campaigns by country: `docs/animales/PET-HEALTH.md`
 (**the campaigns' dates must be looked at every January**).
 
+**"Tu moto al día"** (`src/moto/`, tool `moto`, in Movilidad and YavayaGo): a 3D motorcycle of our own rides in, stops, and what it needs lights
+up on it. Touched, a part comes close and says when it is due, how it is done and what its maker prints (pounds of air, oil, chain). A
+look round it before riding; what each kilometre costs in petrol; reminders; and the list for the mechanic, by WhatsApp. The waits are
+each maker's own, from their manuals: `docs/movilidad/MOTO-CARE.md`.
+
+**The phone's own back button** does what the arrow of the page on top does (`hub/back.ts`): `Room` says so by itself, and a tool that fills the
+screen without one calls `useBack`. Inside a window Android only tells the window, so `BackHandler` does nothing in a tool.
+
 **Checked:** app typecheck and tests (`npm run check`), the server's typecheck, tests and build; every screen and 3D scene
 drawn in a browser (below); the native app compiles here for real phones; the product video's drawing, frame by frame, with
 Android's own graphics (Robolectric). **Not checked on a phone yet:** camera and filming, the video being encoded, alerts,
@@ -176,7 +184,7 @@ tool has an address: `/app/<district>/<tool>?with=…`, `roxi/driver.ts`), keeps
 product, tips the phone, speaks to it, has it read the sample papers, and lists what broke in `problems.txt`. Nothing it does is counted as people using the app.
 
 **Tools to see a screen without a phone:** `app-next/tools/screen-check/` draws the real screens with a made-up server
-(`home`, `ask`, `voice`, `read`, `trick`, `mercado`, `salud`, `atlas`, `work`, `last`; `STILL=1` for less motion, `SIZE=360x640` for a small
+(`home`, `ask`, `voice`, `read`, `trick`, `mercado`, `salud`, `atlas`, `work`, `last`, `english`, `interview`, `power`, `pet`, `moto`; `STILL=1` for less motion, `SIZE=360x640` for a small
 phone, `SENSES=0` for one that does not hear), `tools/scene-check/` the 3D scenes. How to run them is at the top of
 each `check.mjs`.
 
@@ -195,8 +203,9 @@ it). A window that changes size makes a new 3D scene, which must be told everyth
 drawn once (`settle` in `engine/kit.ts`). expo-gl queues every frame and never says it is behind, and neither does the driver
 under it: `getError` came back in 3 ms while the drawing took 120. So the last frame of every few is asked for one point of
 its picture before it is shown (`engine/Stage3D.tsx`), and `engine/pace.ts` (tested on pretend phones) sets how often a scene
-is drawn. The virtual phone died in the market street twice before that; if one dies, the tour starts it again and
-`stopped.txt` says what the machine knew. A phone that
+is drawn. The virtual phone stops altogether when an app closes its pretend camera (four times out of four, whatever came after); a real
+phone does not. So the tour visits the camera last, reads the paper on a virtual phone without one, and if it dies anywhere else it is
+started again and `stopped.txt` says what the machine knew. A phone that
 cannot keep up gets fewer pixels, then a picture that stands still, until the app is closed (`3d` in the app-health list). Two files
 whose names differ only in capitals break the previewer. A phone needs one new installation file for this wave: it has new
 native parts, so it cannot arrive over the air.

@@ -57,6 +57,7 @@ export const TOOLS: Record<string, Tool> = {
   quote: { icon: 'page', screen: () => require('../work/QuoteTool').QuoteTool },
   power: { icon: 'bolt', screen: () => require('../home/Power').Power },
   cv: { icon: 'pen', screen: () => require('../work/Cv').Cv },
+  moto: { icon: 'moto', screen: () => require('../moto/Moto').Moto },
   trip: { icon: 'route', screen: () => require('../work/Trip').Trip },
   interview: { icon: 'company', screen: () => require('../work/Interview').Interview },
   english: { icon: 'mic', screen: () => require('../learn/SayIt').SayIt },
