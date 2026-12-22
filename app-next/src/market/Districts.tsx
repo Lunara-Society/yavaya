@@ -372,9 +372,10 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        {!google && !panel && !notice && !calling && !opening && !expanded && windowHeight>=560 && <Animated.View pointerEvents={railEnabled ? 'box-none' : 'none'} style={[styles.ask,windowHeight<720&&styles.askShort,{opacity:controls}]}
+        {/* Without an account the name stands under the header, and the question under the name, beside Roxi. */}
+        {!panel && !notice && !calling && !opening && !expanded && windowHeight>=560 && <Animated.View pointerEvents={railEnabled ? 'box-none' : 'none'} style={[styles.ask,(!!google||windowHeight<720)&&styles.askShort,!!google&&styles.askUnder,!!google&&windowHeight<720&&styles.askEdge,{opacity:controls}]}
           accessibilityElementsHidden={!railEnabled} importantForAccessibility={railEnabled ? 'auto' : 'no-hide-descendants'}>
-          <AskLine short={windowHeight<720} onPress={()=>{interrupt();driver.show({kind:'tool',district:'mercado',tool:'ask'});}} />
+          <AskLine short={!!google||windowHeight<720} onPress={()=>{interrupt();driver.show({kind:'tool',district:'mercado',tool:'ask'});}} />
         </Animated.View>}
         {panel==='presencia'||panel==='vitrina'||panel==='exhibit' ? <View style={{flex:1}}/> : <Presenter sharing={visible && !immersive && watching==='playing' && !reader && !speaking && !notice} storm={!!weather.sample?.storm} rain={weather.rain} key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} holding={holding} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
           selected={opening || quiet ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
@@ -604,6 +605,8 @@ const styles = StyleSheet.create({
   // Above Roxi where there is room; on a small phone, beside her. She is never covered.
   ask: { position:'absolute', zIndex:3, top:54, left:16, right:16 },
   askShort: { right:'auto' },
+  askUnder: { top:92 },
+  askEdge: { left:8 },
   sell: { zIndex:4, flexDirection:'row', alignItems:'center', gap:5, height:36, marginVertical:6, paddingLeft:9, paddingRight:13, borderRadius:12,
     backgroundColor:'#CFA861', backgroundImage:'linear-gradient(176deg, #F8E8BF 0%, #E2BF7C 26%, #C2954A 58%, #A97C36 80%, #D2AC67 100%)',
     boxShadow:'inset 0 1px 0 rgba(255,250,232,0.85), inset 0 -1px 0 rgba(84,54,12,0.65), 0 5px 10px rgba(0,0,0,0.6)' },
