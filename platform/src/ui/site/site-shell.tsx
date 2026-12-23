@@ -21,6 +21,7 @@ import { resolveLocale } from '@/server/preferences';
 import { LIVE_FEED_RULES } from '@/config/business-rules';
 import { readSessionCookie } from '@/server/auth/cookies';
 import { googleSignIn } from '@/server/domains/identity/google';
+import { waysIn } from '@/server/auth/sign-in-path';
 import { AuthBar } from './auth-bar';
 import { GoogleButton } from '@/ui/components/google-button';
 import { GooglePrompt } from '@/ui/components/google-prompt';
@@ -103,6 +104,7 @@ export async function SiteShell({
   // The districts' first screen (docs/DISTRICT-FOCUS.md): the "Abriendo por etapas" row once per browser, not on every page.
   const ribbon = !home && !(focus && jar.get(RIBBON_SEEN_COOKIE)?.value === '1');
   // Signed out with a session cookie still present: the server closed it.
+  const ways = await waysIn();
   const ended = !member && Boolean(await readSessionCookie());
   const primary: PageId[] = ['districts', 'trust', 'reputation', 'tokens', 'status'];
   // The design's three links, each to the page it names: Explorar is the districts.
@@ -130,7 +132,7 @@ export async function SiteShell({
         {c.ui.skip}
       </a>
       {/* On the home page the header carries its own Entrar; the row stays only to say a session has ended. */}
-      {!member && authBar && (!home || ended) ? <AuthBar t={t} google={googleSignIn().available} ended={ended} /> : null}
+      {!member && authBar && (!home || ended) ? <AuthBar t={t} ways={ways} google={googleSignIn().available} ended={ended} /> : null}
       {!member && googlePrompt !== 'off' && !savingData && googleSignIn().available ? <GooglePrompt locale={locale} afterSignOut={googlePrompt === 'after-sign-out'} /> : null}
       {/* A member's header holds more than a visitor's (balance, notices); its phone layout gives way sooner. */}
       <header className={['top', member ? 'is-member' : null, home ? 'is-home' : null].filter(Boolean).join(' ')}>
@@ -211,7 +213,7 @@ export async function SiteShell({
                 <Icon name="search" />
               </a>
             ) : null}
-            <QuickControls t={t} language={language} theme={theme} member={member} />
+            <QuickControls t={t} ways={ways} language={language} theme={theme} member={member} />
             <details className="menu">
               <summary className="chip" aria-label={c.ui.menuOpen}>
                 <Icon name="menu" />
@@ -235,11 +237,11 @@ export async function SiteShell({
             {!member && authBar ? (
               <span className="top-auth">
                 {/* The home page's header is the design's: Entrar and Crear cuenta. Google stays on /login, /register and its own prompt. */}
-                {!home && googleSignIn().available ? <GoogleButton href="/auth/google" label={t('auth.google.continue')} className="btn-google-icon" /> : null}
-                <Link className="btn btn-line top-auth-btn" href="/login">
+                {!home && googleSignIn().available ? <GoogleButton href={ways.google} label={t('auth.google.continue')} className="btn-google-icon" /> : null}
+                <Link className="btn btn-line top-auth-btn" href={ways.login}>
                   {t('auth.submit_login')}
                 </Link>
-                <Link className="btn btn-gold top-auth-btn top-auth-register" href="/register">
+                <Link className="btn btn-gold top-auth-btn top-auth-register" href={ways.register}>
                   {home ? t('auth.submit_register') : t('auth.bar.register')}
                 </Link>
               </span>
@@ -363,7 +365,7 @@ export async function SiteShell({
             <span>{c.nav.trust}</span>
           </Link>
         )}
-        <Link href={member ? '/account' : '/login'}>
+        <Link href={member ? '/account' : ways.login}>
           <Icon name="id" />
           <span>{member ? t('nav.member_area') : t('nav.sign_in')}</span>
         </Link>

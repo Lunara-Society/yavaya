@@ -45,6 +45,7 @@ export const TOOLS: Record<string, Tool> = {
   deal: { icon: 'code', screen: () => require('../stall/Deal').Deal },
   wanted: { icon: 'search', screen: () => require('../stall/Wanted').Wanted },
   hour: { icon: 'clock', screen: () => require('../stall/Hour').Hour },
+  bring: { icon: 'company', screen: () => require('../shop/Bring').Bring },
   godparent: { icon: 'heart', screen: () => require('../stall/Godparent').Godparent },
   alerts: { icon: 'bell', screen: () => require('../alerts/Alerts').Alerts },
   lights: { icon: 'town', screen: () => require('../atlas/Lights').Lights },

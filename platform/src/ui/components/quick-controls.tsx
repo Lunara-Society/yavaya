@@ -16,11 +16,14 @@ import { SegmentedControl } from './segmented-control';
  */
 export function QuickControls({
   t,
+  ways,
   language,
   theme,
   member,
 }: {
   t: Translator;
+  /** Each comes back to the page it was tapped on (server/auth/sign-in-path.ts). */
+  ways: { login: string; register: string };
   language: LanguagePreference;
   theme: ThemePreference;
   member: { yayId: string; displayName: string } | null;
@@ -137,14 +140,14 @@ export function QuickControls({
               <p className="text-sm text-[var(--text-secondary)]">{t('auth.member_prompt')}</p>
               <div className="mt-3 flex gap-2">
                 <Link
-                  href="/register"
+                  href={ways.register}
                   className="flex min-h-touch flex-1 items-center justify-center rounded-xl px-3 text-sm font-medium"
                   style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-contrast-text)' }}
                 >
                   {t('auth.submit_register')}
                 </Link>
                 <Link
-                  href="/login"
+                  href={ways.login}
                   className="flex min-h-touch flex-1 items-center justify-center rounded-xl border px-3 text-sm font-medium"
                 >
                   {t('auth.submit_login')}

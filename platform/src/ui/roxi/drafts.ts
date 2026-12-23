@@ -8,10 +8,13 @@
  * member, and the server checks it like any other.
  */
 
+import { keptReady } from '@/ui/mercadito/ready';
+
 export const ROXI_FORMS = ['mercadito_listing', 'community_post', 'prayer_request', 'service_request', 'lost_pet', 'found_pet', 'job_post', 'work_profile', 'board_post'] as const;
 export type RoxiForm = (typeof ROXI_FORMS)[number];
 
-export type RoxiDraft = { form: RoxiForm; fields: Record<string, string | boolean>; files: File[] };
+/** `from` says that it was not Roxi: a listing somebody prepared for its seller (ui/mercadito/ready.ts). */
+export type RoxiDraft = { form: RoxiForm; fields: Record<string, string | boolean>; files: File[]; from?: 'ready' };
 
 const drafts = new Map<RoxiForm, RoxiDraft>();
 const listeners = new Set<() => void>();
@@ -25,7 +28,15 @@ export function putDraft(draft: RoxiDraft): void {
 export function takeDraft(form: RoxiForm): RoxiDraft | null {
   const draft = drafts.get(form) ?? null;
   drafts.delete(form);
-  return draft;
+  return draft ?? (form === 'mercadito_listing' ? takeReady() : null);
+}
+
+/** It stays kept until the form is sent (prefill.tsx): saving a WhatsApp number on the same page loads the form again. */
+function takeReady(): RoxiDraft | null {
+  const ready = keptReady();
+  if (!ready) return null;
+  const fields = Object.fromEntries(Object.entries(ready).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+  return { form: 'mercadito_listing', fields, files: [], from: 'ready' };
 }
 
 export function onDraft(listener: () => void): () => void {

@@ -93,6 +93,7 @@ export const CUES: Record<string, readonly string[]> = {
   film: ['5 filmar', '5 filmo', '5 grabar video', '3 grabar', '3 mirador', '3 hacer video'],
   street: ['5 caminar mercado', '4 pasear', '4 recorrer', '3 calle mercado', '4 ver puestos'],
   hour: ['5 hora yavaya', '3 ofertas semana'],
+  bring: ['6 traer vendedor*', '6 invitar vendedor*', '6 traer quien vende', '6 anuncio facebook', '6 vi facebook', '5 marketplace', '6 invitar amig* vender', '6 invitar quien vende'],
   godparent: ['5 padrino', '6 ayudar vecin* vender', '6 publicar vecin*', '6 vecin* no usa', '6 vecin* no sabe', '6 mama no sabe', '6 abuel* no sabe', '6 vender otra persona'],
   alerts: ['5 avisos', '4 notificaci*', '4 quitar avis*', '3 no avis*'],
 

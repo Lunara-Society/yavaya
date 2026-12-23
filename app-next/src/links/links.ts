@@ -5,7 +5,7 @@ const HOSTS: readonly string[] = ['yavaya.lat', 'www.yavaya.lat'];
 export function pathOf(link: string): string | null {
   try {
     const url = new URL(link);
-    return url.protocol === 'https:' && HOSTS.includes(url.hostname.toLowerCase()) ? `${url.pathname}${url.search}` : null;
+    return url.protocol === 'https:' && HOSTS.includes(url.hostname.toLowerCase()) ? `${url.pathname}${url.search}${url.hash}` : null;
   } catch {
     return null;
   }

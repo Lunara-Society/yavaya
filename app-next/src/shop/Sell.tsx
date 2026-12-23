@@ -1,11 +1,12 @@
 import * as Crypto from 'expo-crypto';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { LISTING_CATEGORIES, LISTING_CONDITIONS } from '../../../mobile/src/roxi/tools';
 import { count } from '../alerts/health';
-import { done, wrong } from '../hub/feel';
+import { done, tick, wrong } from '../hub/feel';
+import { Icon } from '../hub/icons';
 import { Agree, Choice, Field, Gold, Note, Quiet, Room, Sure, styles as kit } from '../hub/kit';
 import { ink, words } from '../hub/material';
 import { PhotoStrip, type Photo } from '../hub/photos';
@@ -18,7 +19,7 @@ import { forgetPhotos, onPhoto, shownPhotos } from '../roxi/photos';
 import { S } from '../strings';
 import { H } from '../words/hubs';
 import { SELL as W } from '../words/shared';
-import { DESCRIPTION_MAX, TITLE_MAX, readPasted } from './paste';
+import { DESCRIPTION_MAX, TITLE_MAX, moneyFor, readPasted } from './paste';
 import { EMPTY_SELL, describe, isEmpty, missingIn, withTitle, type SellDraft } from './sellDraft';
 
 /**
@@ -52,8 +53,9 @@ export function Sell({ fields, onClose, behalf = false }: Props) {
   const auth = useAuth();
   const given = Object.keys(fields).length > 0;
   const fromShare = fields.from === 'share';
+  const ready = fields.from === 'ready';
   // Roxi always says what it is; a tool that only worked out a price, or a message shared from WhatsApp, does not speak for her.
-  const byRoxi = given && Boolean(fields.title) && !fromShare;
+  const byRoxi = given && Boolean(fields.title) && !fromShare && !ready;
   const name = behalf ? NEIGHBOUR_DRAFT : DRAFT;
   const [draft, setDraft] = useLocal<SellDraft>(name, EMPTY_SELL);
   const [resumed] = useState(() => !given && !isEmpty(draft));
@@ -82,7 +84,9 @@ export function Sell({ fields, onClose, behalf = false }: Props) {
     void arrive();
   }, [given, fields, setDraft, setTown]);
 
-  const currency = town?.currency ?? 'USD';
+  const currency = moneyFor(draft.currency, town?.currency);
+  // Cars and houses are priced in dollars all over the region: one tap on the money changes it.
+  const swap = town && town.currency !== 'USD' ? () => { tick(); change({ currency: currency === 'USD' ? town.currency : 'USD' }); } : undefined;
   const missing = missingIn(draft, photos.length, town !== null) ?? (behalf && !(neighbour.name.trim() && neighbour.phone.trim() && neighbour.consent) ? 'behalf' : null);
 
   const publish = async () => {
@@ -108,10 +112,11 @@ export function Sell({ fields, onClose, behalf = false }: Props) {
       footer={<SignedIn why={W.signIn}><Gold label={busy ? W.publishing : W.publish} busy={busy} onPress={() => void publish()} /></SignedIn>}>
       {byRoxi ? <Note>{W.roxi}</Note> : null}
       {shared ? <Note>{W.shared}</Note> : null}
+      {ready ? <Note>{W.ready}</Note> : null}
       {resumed ? <Note>{W.draft}</Note> : null}
       <PhotoStrip photos={photos} most={MOST_PHOTOS} onChange={(next) => { setProblem(null); setPhotos(next); }} first={W.first} hint={W.firstHint} />
       <Field label={W.name} value={draft.title} placeholder={W.namePlaceholder} maxLength={TITLE_MAX} onChangeText={(title) => { setProblem(null); setDraft((before) => withTitle(before, title)); }} />
-      <Price value={draft.price} currency={currency} onChange={(price) => change({ price })} />
+      <Price value={draft.price} currency={currency} onCurrency={swap} onChange={(price) => change({ price })} />
       <PlaceField label={W.place} town={town} onChange={(next) => { setProblem(null); setTown(next); }} />
       {behalf ? <NeighbourFields value={neighbour} onChange={(next) => { setProblem(null); setNeighbour(next); }} /> : null}
       <Quiet label={more ? W.less : W.more} icon={more ? 'minus' : 'plus'} onPress={() => setMore((now) => !now)} />
@@ -124,17 +129,20 @@ export function Sell({ fields, onClose, behalf = false }: Props) {
 
 /** The fields Roxi sent that the form knows, without the empty ones. */
 const pick = (fields: Record<string, string>): Partial<SellDraft> => ({
-  ...(fields.price ? { price: fields.price } : {}),
+  ...(fields.price ? { price: fields.price, currency: fields.currency } : {}),
   ...(fields.description ? { description: fields.description } : {}),
   ...(fields.category ? { category: fields.category, guessed: false } : {}),
   ...(fields.condition ? { condition: fields.condition } : {}),
 });
 
 /** The price, large: it is the first thing a buyer looks for, so it is the first thing a seller sees. */
-function Price({ value, currency, onChange }: { value: string; currency: string; onChange: (price: string) => void }) {
+function Price({ value, currency, onCurrency, onChange }: { value: string; currency: string; onCurrency?: () => void; onChange: (price: string) => void }) {
   return (
     <View style={styles.price}>
-      <Text style={[words.heading, styles.currency]}>{currency}</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={W.money(currency)} disabled={!onCurrency} onPress={onCurrency} hitSlop={12} style={styles.money}>
+        <Text style={[words.heading, styles.currency]}>{currency}</Text>
+        {onCurrency ? <Icon name="swap" size={14} /> : null}
+      </Pressable>
       <Field label={W.price} value={value} keyboardType="decimal-pad" maxLength={12} onChangeText={(text) => onChange(text.replace(NOT_PRICE, ''))} style={kit.grow} inputStyle={styles.amount} />
     </View>
   );
@@ -181,6 +189,7 @@ function Details({ draft, change, setDraft }: { draft: SellDraft; change: (part:
 
 const styles = StyleSheet.create({
   price: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  currency: { color: ink.gold, paddingBottom: 15 },
+  money: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingBottom: 15 },
+  currency: { color: ink.gold },
   amount: { fontSize: PRICE_FONT, lineHeight: 42, fontWeight: '300', color: ink.title, fontVariant: ['tabular-nums'] },
 });

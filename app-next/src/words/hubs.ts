@@ -76,6 +76,7 @@ export const TOOLS: Record<string, { title: string; line: string }> = {
   deal: { title: 'Trato hecho', line: 'Un código que prueba que se encontraron' },
   present: { title: 'Roxi presenta tu producto', line: 'Un video corto para tu estado de WhatsApp' },
   film: { title: 'Filmá y vendé', line: 'Roxi te dice qué mostrar; sale en el Mirador' },
+  bring: { title: 'Traé a quien vende', line: 'Dejale su anuncio listo: solo le falta decir que sí' },
   godparent: { title: 'Padrino del barrio', line: 'Publicá por un vecino que no usa el teléfono' },
   wanted: { title: 'Lo busco', line: 'Te avisamos cuando alguien lo venda' },
   fiado: { title: 'Libreta del fiado', line: 'Quién te debe y cuánto. Solo vos la ves' },

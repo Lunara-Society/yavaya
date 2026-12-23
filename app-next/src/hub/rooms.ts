@@ -13,13 +13,13 @@ export type Room = {
 };
 
 const ALL: Record<string, Room> = {
-  mercado: { path: '/mercadito', stage: 'model', tools: ['sell', 'stall', 'film', 'present', 'street', 'shop', 'deal', 'wanted', 'fiado', 'godparent', 'hour', 'mine', 'alerts'], posts: { from: 'feed', key: 'mercadito' } },
+  mercado: { path: '/mercadito', stage: 'model', tools: ['sell', 'stall', 'film', 'present', 'street', 'shop', 'deal', 'wanted', 'fiado', 'bring', 'godparent', 'hour', 'mine', 'alerts'], posts: { from: 'feed', key: 'mercadito' } },
   salud: { path: '/salud', stage: 'body', tools: ['company', 'sunrise', 'vitals', 'aid', 'sheet', 'care', 'read', 'speak', 'calm', 'emergency'], posts: { from: 'board', key: 'salud' } },
   barrio: { path: '/barrio', stage: 'model', tools: ['cuts', 'power', 'trick', 'lights', 'aid', 'emergency'], posts: { from: 'board', key: 'barrio' } },
   comunidad: { path: '/community', stage: 'model', tools: ['trick', 'lights', 'hour', 'godparent'], posts: { from: 'feed', key: 'community' } },
   hogar: { path: '/hogar', stage: 'model', tools: ['inside', 'power', 'works'], posts: { from: 'board', key: 'hogar' } },
   campo: { path: '/campo', stage: 'model', tools: ['moon', 'measures', 'harvest', 'aid', 'film'], posts: { from: 'board', key: 'campo' } },
-  negocios: { path: '/negocios', stage: 'model', tools: ['price', 'film', 'fiado', 'stall', 'power', 'trick'], posts: { from: 'board', key: 'negocios' } },
+  negocios: { path: '/negocios', stage: 'model', tools: ['price', 'bring', 'film', 'fiado', 'stall', 'power', 'trick'], posts: { from: 'board', key: 'negocios' } },
   servicios: { path: '/services', stage: 'model', tools: ['quote', 'film', 'price'] },
   trabajo: { path: '/work', stage: 'model', tools: ['cv', 'interview', 'english', 'trick'], posts: { from: 'feed', key: 'work' } },
   aprender: { path: '/aprender', stage: 'model', tools: ['letters', 'english', 'cards', 'read'], posts: { from: 'board', key: 'aprender' } },

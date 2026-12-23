@@ -1,6 +1,6 @@
 import 'server-only';
 import { headers } from 'next/headers';
-import { loginHref } from './return-path';
+import { loginHref, safeNext } from './return-path';
 
 /**
  * The sign-in page, asked to bring the visitor back to the page they are on:
@@ -14,4 +14,12 @@ import { loginHref } from './return-path';
  */
 export async function signInPath(): Promise<string> {
   return loginHref((await headers()).get('x-pathname') ?? '/');
+}
+
+/** The three ways in the page's own frame offers, each coming back to the page it was tapped on. */
+export async function waysIn(): Promise<{ login: string; register: string; google: string }> {
+  const sent = await headers();
+  const path = safeNext(sent.get('x-pathname'));
+  const here = path === '/' ? safeNext(sent.get('x-next')) : path;
+  return { login: loginHref(here), register: loginHref(here, '/register'), google: loginHref(here).replace('/login', '/auth/google') };
 }

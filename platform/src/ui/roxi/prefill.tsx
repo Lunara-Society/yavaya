@@ -1,5 +1,6 @@
 'use client';
 
+import { dropReady } from '@/ui/mercadito/ready';
 import { useEffect, useRef, useState } from 'react';
 import { isPlacePickerField, restorePlace } from '@/ui/components/place-picker';
 import { onDraft, takeDraft, type RoxiForm } from './drafts';
@@ -25,9 +26,9 @@ function setValue(field: Field, value: string) {
  * the element's own setter and an input event, which is what a client form
  * listening for changes needs to notice them.
  */
-export function RoxiPrefill({ form, notice }: { form: RoxiForm; notice: string }) {
+export function RoxiPrefill({ form, notice, readyNotice }: { form: RoxiForm; notice: string; /** What it says when somebody else prepared it. */ readyNotice?: string }) {
   const anchor = useRef<HTMLSpanElement>(null);
-  const [applied, setApplied] = useState(false);
+  const [applied, setApplied] = useState<string | null>(null);
 
   useEffect(() => {
     const apply = () => {
@@ -72,6 +73,7 @@ export function RoxiPrefill({ form, notice }: { form: RoxiForm; notice: string }
 
       // Marks what Roxi helped write. Mercadito keeps it in the listing's audit record;
       // the other forms ignore it, and no value but this one means anything.
+      if (draft.from !== 'ready') {
       let marker = target.querySelector<HTMLInputElement>('input[name="assistant"]');
       if (!marker) {
         marker = document.createElement('input');
@@ -80,8 +82,10 @@ export function RoxiPrefill({ form, notice }: { form: RoxiForm; notice: string }
         target.append(marker);
       }
       marker.value = 'roxi';
+      }
 
-      setApplied(true);
+      if (draft.from === 'ready') target.addEventListener('submit', dropReady, { once: true });
+      setApplied(draft.from === 'ready' && readyNotice ? readyNotice : notice);
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       // The first thing still missing is usually the one only the member can say: the price.
       const empty = [...target.querySelectorAll<Field>('input[required], textarea[required], select[required]')].find(
@@ -91,13 +95,13 @@ export function RoxiPrefill({ form, notice }: { form: RoxiForm; notice: string }
     };
     apply();
     return onDraft(apply);
-  }, [form]);
+  }, [form, notice, readyNotice]);
 
   return (
     <span ref={anchor} style={{ display: 'contents' }}>
       {applied ? (
         <span className="roxi-prefill-note" role="status">
-          {notice}
+          {applied}
         </span>
       ) : null}
     </span>

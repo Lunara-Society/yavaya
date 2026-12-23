@@ -17,6 +17,7 @@ const SAID: Record<string, readonly string[]> = {
   present: ['un video de mi producto para mi estado de whatsapp', 'que Roxi presente mi producto', 'promocionar mis pasteles'],
   film: ['quiero filmar lo que vendo', 'grabar un video'],
   street: ['caminar por el mercado', 'pasear un rato'],
+  bring: ['vi un anuncio en facebook y quiero traer al vendedor', 'invitar a quien vende en marketplace'],
   godparent: ['mi vecina no sabe usar el teléfono y quiere vender', 'ayudar a un vecino a vender'],
   alerts: ['quitar los avisos', 'notificaciones'],
   company: ['no quiero ir sola al hospital', 'nadie me acompaña a la cita', 'busco una enfermera para cuidar a mi mamá', 'me siento muy sola', 'voy sola al ospital', 'mi mamá necesita compañía', 'me operan el lunes', 'estoy solo y no tengo a nadie', 'alguien que me acompane'],

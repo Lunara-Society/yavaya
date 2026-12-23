@@ -11,6 +11,7 @@
 
 import { isHere } from '../hub/medical.ts';
 import { ROOMS as INSIDE } from '../hub/rooms.ts';
+import { READY_PATH, readReady } from '../shop/ready.ts';
 
 export type Screen =
   | { kind: 'shop'; query: string }
@@ -109,6 +110,7 @@ export function screenForPath(path: string, draft: Record<string, string> = {}):
   if (url.pathname.startsWith('/app/')) return toolForPath(url);
   if (url.pathname === '/mercadito' || url.pathname === '/mercadito/') return { kind: 'shop', query: url.searchParams.get('q') ?? '' };
   if (url.pathname === '/mercadito/publish') return { kind: 'sell', fields: draft };
+  if (url.pathname === READY_PATH) { const said = readReady(url.hash); return said ? { kind: 'sell', fields: { ...said, from: 'ready' } } : { kind: 'shop', query: '' }; }
   if (url.pathname === '/mercadito/mine') return { kind: 'mine' };
   if (url.pathname === '/fiado') return { kind: 'fiado' };
   const listing = LISTING_PATH.exec(url.pathname);

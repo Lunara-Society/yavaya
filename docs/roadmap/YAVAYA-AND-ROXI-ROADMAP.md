@@ -227,6 +227,9 @@ Verdicts: ✅ use, 🟡 later / with conditions, ❌ not for us. "Video" means a
 | **Real-ESRGAN** (BSD-3) | Makes small pictures large by guessing detail | ❌ for Roxi's face and sellers' photos: it invents. 🟡 for backgrounds. |
 | **REA Video** | Remakes other people's videos | ❌ Against "never imitate". |
 
+| **LTX Shot Edit** (video, 22 Dec) | Change one picture and the change follows through a whole clip of about 10 s | 🟡 Small repairs in district films, asking the owner first: US$0.12 to 0.17 a second (docs.ltx.io/pricing, read 22 Dec). Never Roxi's face. Our own films do not need it: we change the scene. |
+| **Deepstash ad** (video, 22 Dec) | Two people in a small comic scene, one useful idea, and only then the app | ✅ The format, for Shorts with people. In the film skill. |
+
 ### Roxi's abilities
 | Product | What it is | Verdict |
 |---|---|---|
@@ -236,12 +239,20 @@ Verdicts: ✅ use, 🟡 later / with conditions, ❌ not for us. "Video" means a
 ### Growth, research and business
 | Product | What it is | Verdict |
 |---|---|---|
+| **marketplace-skill** (maverickmaltin, MIT; video "Claude just killed Facebook Marketplace") | 13 skills for selling second-hand: title, price, photos, haggling, scams. It writes; it does not post | ✅ Ideas: name it as buyers type it, say each flaw, a lowest price only you see, answers to scams. ❌ A program that reads Marketplace or writes to its sellers: Meta's terms forbid automatic access without its permission, and the owner could lose his account. **Our way, built 22 Dec: "Traé a quien vende"** (docs/HANDOFF.md). |
+| **Local lead sites** (Chris Koerner, video) | A site for "service in town" where many search and few answer; sells the calls | ✅ The idea, honestly: pages on yavaya.lat for a service in a town, saying so when nobody offers it yet. ❌ Made-up local businesses. |
+| **Sellbird** (AGPL-3.0, video) | Finds businesses on OpenStreetMap, reads their site, writes each a letter, sends after a yes | 🟡 The idea: a short list of shops per town for the owner to visit or call. ❌ Mass mail, and its code (its licence would reach ours). |
 | **lead-finder** skill (first video) | AI finds people with a need on social apps and messages them | 🟡 Idea kept, method changed: our safe daily list (A2). No bots, no auto-messages. |
 | **Hire Your McK** | Strategy decks (PowerPoint and Excel) from public data, with a source for every number, and says when data is missing | ✅ Fits "no invented numbers". For the investor deck, Volcano Summit, market research. Check its code before use. |
 | **LinkedIn Premium** | InMails, profile viewers | ✅ The owner subscribed 20 Dec. |
 | **Craft Anything** | Clones any app, website or game | ❌ Against "never imitate"; legal and Play Store risk. |
 | **Open Generative AI** (Anil-matcha, MIT) | Free app that puts image, video, lip-sync and music models in one place | ❌ Not now. Free only for open models run on your own computer with a strong NVIDIA/AMD graphics card; Kling, Veo, Sora still cost pay-per-use credits through a third party (muapi.ai). Sold as "uncensored, no content filters", which is wrong for Roxi and Play. Its models cannot hold Roxi's exact look. We already have Kling, HeyGen, Higgsfield and ElevenLabs connected. Revisit only if we get a GPU computer. |
 | **VoiceStudio** (debpalash, AGPL-3.0, ~131K stars) | Free voice studio that runs on your own machine: voice cloning, voice design, dubbing, transcription | 🟡 Plan B for voice if ElevenLabs stays unpaid; not a drop-in replacement. It makes voice files well, but Roxi's live agents need a real-time talking service (ElevenLabs Agents does that), which we would have to build ourselves on a machine with a strong graphics card. Its default voice model is non-commercial, so we would need a commercially licensed model or its paid Pro/Cloud. AGPL means any changes we make to it and serve to people must be published. Never clone a real person's voice without their written consent. Possible later use: dubbing Yavaya films into other languages. |
+
+### Making things
+| Product | What it is | Verdict |
+|---|---|---|
+| **3D Builds** (Claude, video) | A sketch becomes furniture in 3D: taken apart, tried for weight and tipping, with a cut list and steps | ✅ The idea for Hogar: "Hacé tu mueble", with the boards sold here. Strength needs sources that were read. |
 
 ### Testing and building
 | Product | What it is | Verdict |

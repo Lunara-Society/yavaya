@@ -66,6 +66,8 @@ export const SELL = {
   publishing: 'Publicando',
   roxi: 'Roxi llenó esto. Revisalo antes de publicar.',
   shared: 'Trajimos la foto que compartiste.',
+  money: (code: string) => `Precio en ${code}. Tocá para cambiar la moneda`,
+  ready: 'Alguien vio tu anuncio y te lo dejó listo. Revisalo, ponele tus fotos y publicalo.',
   draft: 'Retomamos lo que dejaste a medias.',
   discard: 'Empezar de cero',
   discardAsk: '¿Borrar lo que llevás?',
@@ -84,6 +86,27 @@ export const SELL = {
   behalfNote: 'Podés tener 20 anuncios de vecinos a la vez. No se cobra nada, ni a vos ni a ellos.',
   behalfShown: (name: string) => `Es de ${name}, que no usa el teléfono. Lo publicó un vecino con su permiso.`,
   behalfDone: (name: string) => `Listo. Contale a ${name} que lo van a llamar.`,
+} as const;
+
+export const BRING = {
+  title: 'Traé a quien vende',
+  line: '¿Viste algo bueno en Facebook o en WhatsApp? Dejáselo listo en Yavaya: solo le falta decir que sí.',
+  ad: 'Su anuncio',
+  adPlaceholder: 'Pegá aquí lo que dice',
+  picture: 'Leerlo de una captura de pantalla',
+  reading: 'Leyendo la captura',
+  noLetters: 'No pudimos leer nada ahí. Probá con otra captura, o pegá el texto.',
+  noPrice: 'Sin precio: lo pone quien vende',
+  rest: 'Lo que falte lo completa quien vende',
+  name: '¿Cómo se llama? Si lo sabés',
+  goes: 'Esto le va a llegar',
+  message: (name: string, title: string, link: string) => `Hola${name ? `, ${name}` : ''}. Vi tu anuncio: ${title}. ¿Querés que salga también en Yavaya? Es gratis y no cobra comisión. Ya te lo dejé listo: lo revisás, le ponés tus fotos y lo publicás vos, a tu nombre.\n\n${link}\n\nSi no querés, no pasa nada.`,
+  send: 'Mandárselo',
+  whatsapp: 'Mandárselo por WhatsApp',
+  again: 'A esta persona ya le escribiste por este anuncio. Si no contestó, mejor no insistir.',
+  manners: 'Se manda de uno en uno y lo mandás vos. Se publica solo si quien vende quiere. Mensajes repetidos a mucha gente hacen que Facebook cierre tu cuenta.',
+  godparent: 'Me dijo que sí, pero no usa el teléfono',
+  asked: (many: number) => (many === 1 ? 'Ya le escribiste a 1 persona.' : `Ya les escribiste a ${many} personas.`),
 } as const;
 
 export const STALL = {

@@ -216,6 +216,8 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
   requestHeaders.set('x-nonce', nonce);
   // The path, for the canonical tag the root layout renders.
   requestHeaders.set('x-pathname', request.nextUrl.pathname);
+  // Where a sign-in page was asked to go back to, so its frame's own "Entrar" and "Crear cuenta" keep it (server/auth/sign-in-path.ts).
+  requestHeaders.set('x-next', request.nextUrl.searchParams.get('next') ?? '');
   // `?lang=en` (or `es`): this page in that language, whatever the visitor's preference. It gives English an
   // address a search engine can index and a link can carry (server/preferences.ts, resolveLocale). Only these
   // two values pass; anything a client sends as the header itself is dropped.

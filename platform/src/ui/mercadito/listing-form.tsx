@@ -1,5 +1,6 @@
 'use client';
 
+import { keptReady, moneyFor } from './ready';
 import { Dictate } from '@/ui/components/dictate';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PlacePicker, type PlacePickerLabels } from '@/ui/components/place-picker';
@@ -124,6 +125,7 @@ export function ListingForm({
   initial,
   maxPhotos,
   prefillNotice,
+  readyNotice,
   presetCategory,
   draft,
 }: {
@@ -147,6 +149,8 @@ export function ListingForm({
   maxPhotos: number;
   /** When set, a draft Roxi prepared fills a new listing; the member still publishes it. */
   prefillNotice?: string;
+  /** What it says when the listing was prepared by somebody who saw it elsewhere (ui/mercadito/ready.ts). */
+  readyNotice?: string;
   /** A new listing's category chosen before the form opened (a category door in an empty Mercadito). */
   presetCategory?: string;
   /**
@@ -264,7 +268,7 @@ export function ListingForm({
 
   return (
     <form className="mk-form" onSubmit={submit} noValidate={false}>
-      {mode === 'create' && prefillNotice && !draft ? <RoxiPrefill form="mercadito_listing" notice={prefillNotice} /> : null}
+      {mode === 'create' && prefillNotice && !draft ? <RoxiPrefill form="mercadito_listing" notice={prefillNotice} readyNotice={readyNotice} /> : null}
       {draft ? (
         <p className="roxi-prefill-note" role="status">
           {draft.notice}
@@ -363,7 +367,7 @@ export function ListingForm({
             onChange={(place) => {
               setPlaceCurrency(place?.currencyCode ?? null);
               // Buyers there price in the local currency first; dollars stay one click away.
-              if (place) setCurrency(place.currencyCode);
+              if (place) setCurrency(moneyFor(keptReady()?.currency, place.currencyCode));
             }}
           />
         </label>

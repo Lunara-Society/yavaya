@@ -10,7 +10,7 @@
 export const TITLE_MAX = 90;
 export const DESCRIPTION_MAX = 4000;
 
-export type PastedListing = { title?: string; description?: string; price?: string; category?: string; condition?: string };
+export type PastedListing = { title?: string; description?: string; price?: string; /** The money it was said in: a code, or "$" when it only says that. */ currency?: string; category?: string; condition?: string };
 
 /**
  * "Vendo" / "Se vende" / "Remato" opening a title, with what follows it. Matches "Vendo iPhone 12"
@@ -108,6 +108,8 @@ export function readPasted(text: string): PastedListing {
 
   const price = priceOf(clean);
   if (price) out.price = price;
+  const money = price && moneyIn(clean);
+  if (money) out.currency = money;
   const condition = CONDITIONS.find(([, pattern]) => pattern.test(clean));
   if (condition) out.condition = condition[0];
   const words = new Set((clean.toLowerCase().match(WORD) ?? []));
@@ -124,6 +126,32 @@ export function priceOf(text: string): string | undefined {
   if (!raw) return undefined;
   const value = amountIn(raw);
   return Number.isFinite(value) && value > 0 ? String(Math.round(value)) : undefined;
+}
+
+/**
+ * How each money of the region is written beside a price, longest first: "C$" before "$". Matches "C$", "US$" and "₡" as they stand,
+ * and "Q", "L", "Lps" and the codes on their own. Each is read only from the piece of text that priceOf took its price from.
+ * Tester: https://regex101.com/?flavor=javascript&flags=i&regex=C%5C%24%7Cc%5B%C3%B3o%5Drdobas%3F%7CNIO
+ */
+const MONEY: readonly (readonly [string, RegExp])[] = [
+  ['NIO', /C\$|c[óo]rdobas?|NIO/i],
+  ['USD', /US\$|d[óo]lares|USD/i],
+  ['CRC', /₡|colones|CRC/i],
+  ['PAB', /B\/\.|balboas|PAB/i],
+  ['GTQ', /^Q|quetzales|GTQ/i],
+  ['HNL', /^L|lempiras|HNL/i],
+  ['MXN', /pesos|MXN/i],
+  ['$', /\$/],
+];
+/** The money of the first price in the text. Undefined when it does not say. */
+export function moneyIn(text: string): string | undefined {
+  const priced = (PRICE_AFTER_MARK.exec(text) ?? PRICE_AROUND_WORD.exec(text))?.[0];
+  return priced ? MONEY.find(([, mark]) => mark.test(priced))?.[0] : undefined;
+}
+/** The money a listing goes out in: dollars when it was said in dollars, else its town's. A lone "$" is pesos in Mexico and dollars in the rest of the region. */
+export function moneyFor(said: string | undefined, local: string | undefined): string {
+  if (said === '$') return local === 'MXN' ? local : 'USD';
+  return said === 'USD' ? said : local ?? (said || 'USD');
 }
 
 /** A number as people write it: "1,500", "1.500", "12.50" and "12,5" all read as what they mean. */

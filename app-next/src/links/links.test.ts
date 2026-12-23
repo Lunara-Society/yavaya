@@ -4,6 +4,7 @@ import { pathOf } from './links.ts';
 
 test('only Yavaya’s own links open a screen', () => {
   assert.equal(pathOf('https://yavaya.lat/mercadito?q=bici'), '/mercadito?q=bici');
+  assert.equal(pathOf('https://yavaya.lat/mercadito/listo#t=Bici'), '/mercadito/listo#t=Bici');
   assert.equal(pathOf('https://www.yavaya.lat/trato/aZ09'), '/trato/aZ09');
   assert.equal(pathOf('http://yavaya.lat/mercadito'), null);
   assert.equal(pathOf('https://yavaya.lat.example.com/mercadito'), null);

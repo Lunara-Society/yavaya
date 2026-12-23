@@ -7,12 +7,12 @@
  * Only a path on this site is honoured. `next` arrives in an address anyone
  * can write, and a sign-in page that forwards to another host is a phishing
  * kit; `//host` and `/\host` are other hosts to a browser, so neither passes.
- * The sign-in pages themselves are refused too: coming back to them after
- * signing in would only ask again.
+ * The sign-in pages themselves are refused too, and the one that confirms an
+ * email: coming back to them after signing in would only ask again.
  */
 export function safeNext(value: string | null | undefined): string {
   if (!value || !/^\/(?!\/)[\w\-./?=&%#]*$/.test(value)) return '/';
-  if (/^\/(login|register)(?![\w-])/.test(value)) return '/';
+  if (/^\/(login|register|verify)(?![\w-])/.test(value)) return '/';
   return value.slice(0, 200);
 }
 

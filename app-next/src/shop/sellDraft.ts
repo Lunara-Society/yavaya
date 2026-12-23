@@ -4,6 +4,8 @@ import { readPasted } from './paste.ts';
 export type SellDraft = {
   title: string;
   price: string;
+  /** The money the price was said in (paste.ts, moneyFor); nothing means the town's own. */
+  currency?: string;
   description: string;
   category: string;
   /** False once the member chose a category themselves: the name no longer changes it. */

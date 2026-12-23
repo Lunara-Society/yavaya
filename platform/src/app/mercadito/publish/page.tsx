@@ -194,6 +194,7 @@ export default async function PublishPage({ searchParams }: { searchParams: Prom
               listingId={randomUUID()}
               {...form}
               prefillNotice={t('roxi.prefill.notice')}
+              readyNotice={t('mercadito.ready.notice')}
               presetCategory={(LISTING_CATEGORIES as readonly string[]).includes(query.cat ?? '') ? query.cat : undefined}
             />
           )}

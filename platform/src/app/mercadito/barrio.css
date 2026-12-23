@@ -111,3 +111,9 @@
   @media (max-width: 999px) { .site:has(.mc-fab) .live { bottom: calc(146px + env(safe-area-inset-bottom)); } }
   @media print { .mc-fab { display: none; } }
 }
+
+/* A listing somebody prepared for its seller (/mercadito/listo): as it will look, before it exists. */
+.mk-ready-wrap { padding-block: 24px 56px; display: grid; gap: 18px; max-width: 680px; }
+.mk-ready h2 { margin-bottom: 2px; overflow-wrap: anywhere; }
+.mk-ready-price { font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.mk-ready-said { white-space: pre-line; overflow-wrap: anywhere; margin-top: 12px; }

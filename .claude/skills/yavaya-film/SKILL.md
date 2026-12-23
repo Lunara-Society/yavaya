@@ -40,6 +40,11 @@ project these machines for its own work: films of Yavaya made by hand are that; 
 - One thing to look at in each picture, in a world that is built. No labels, counters, arrows, frames or progress bars.
 - Every number has a source that was read, and is true of what is on the screen (a drop a second, and one does fall each second).
 
+**When there are people in it** (a Short with actors, or drawn)
+- One small scene everybody has lived, two people, one of them wrong in a funny way. No voice explaining.
+- It gives one thing that is useful even to who never opens Yavaya. Yavaya comes last, for two seconds, as what the other one used.
+- Said the way it is said here, in a place from here. Never a real person's story, and never a made-up user or result.
+
 **The camera**
 - Long lenses: 12 to 14 degrees for what is small, 20 to 24 for the whole. A wide lens makes it look like a toy.
 - It is always moving a little, slowly, and it goes *around* things (`between` in film.ts), never through a straight line.

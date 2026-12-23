@@ -98,6 +98,14 @@ screens and keeps the way back. `alerts/`, `links/`, `films/`, `film/`, `present
 Server: `platform/src/app/api/mobile/v1/` (company, barrio, boards, safety, alerts, lights, deals, searches, health,
 stall, film), docs in `platform/docs/COMPANY.md`, `APP-HEALTH.md` and `mirador/README.md`. Migration 0060 runs on deploy.
 
+**"Traé a quien vende" (22 Dec).** Mercado, `src/shop/Bring.tsx`: the member pastes an ad seen on Facebook or WhatsApp, or a picture of it
+is read on the phone, and gets a polite message with a link where that ad is already filled in. They send it by hand, one at a time; the
+seller checks it, adds their photos and publishes in their own name. The ad travels after the "#" of `/mercadito/listo#…`
+(`src/shop/ready.ts` and `platform/src/ui/mercadito/ready.ts`: change both), so the server never sees it before it is published, and the
+seller's browser keeps it for 7 days while they make an account. The money goes with the price: "US$ 40" stays dollars in Nicaragua, and in
+the app one tap on the money changes it. Nothing reads Facebook or writes to anyone for us: Meta forbids it. For a seller who says yes but
+has no phone, it opens "Padrino". On the website, every "Entrar" and "Crear cuenta" now comes back to the page it was tapped on.
+
 **Defaults Claude chose; the owner may change any of them:**
 - Company to the hospital: limits and texts in `platform/src/config/company.ts`. Companions are members, never "nurses".
 - A power cut is shown for 12 hours and needs 3 neighbours. A deal's code lasts 15 minutes.

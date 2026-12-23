@@ -16,6 +16,7 @@ export const APP_COUNTS = [
   'body.done',
   'alerts.on',
   'share.in',
+  'bring.sent',
   'sign_in',
   'report.sent',
   'deal.done',
