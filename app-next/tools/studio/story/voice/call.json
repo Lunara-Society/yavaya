@@ -1,1 +1,1 @@
-{ "films": ["puesto", "instrucciones", "roxi"], "each": 3, "takes": 4 }
+{ "films": [], "lines": ["puesto:2-04", "puesto:2-05", "puesto:2-06", "roxi:4-03", "roxi:4-04", "roxi:4-05"], "each": 1, "takes": 5 }
