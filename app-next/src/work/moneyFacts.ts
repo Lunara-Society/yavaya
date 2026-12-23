@@ -48,3 +48,5 @@ export function amountOf(text: string): number {
 
 export const money = (value: number, currency: string): string => `${SIGN[currency] ?? `${currency} `}${Math.round(value).toLocaleString('es-NI')}`;
 const SIGN: Record<string, string> = { NIO: 'C$ ', GTQ: 'Q ', HNL: 'L ', CRC: '₡', USD: '$ ', PAB: 'B/. ', BZD: 'BZ$ ', MXN: '$ ', EUR: '€ ' };
+/** The sign alone, as whoever sells writes it: "C$", not "NIO". Dollars say whose they are, because other countries write the same sign. */
+export const signOf = (currency: string): string => (currency === 'USD' ? 'US$' : (SIGN[currency] ?? currency).trim());

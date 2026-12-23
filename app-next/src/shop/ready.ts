@@ -49,3 +49,6 @@ export function readReady(hash: string): Record<string, string> | null {
   const found = Object.fromEntries((Object.keys(KEYS) as Key[]).map((key) => [key, fits[key](said.get(KEYS[key]) ?? '')] as const).filter(([, value]) => value));
   return found.title ? found : null;
 }
+
+/** Where a link goes, for whoever reads it: "yavaya.lat/mercadito/listo", without what it carries. */
+export const shortLink = (link: string): string => link.split('#')[0]!.split('://').at(-1)!;

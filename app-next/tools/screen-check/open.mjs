@@ -32,10 +32,12 @@ const patient = (source) => source.replace(/perPoint: 2,/, 'perPoint: 3,').repla
 
 export async function openPlan(plan, { scale, now, film = false } = {}) {
   const size = plan.size ?? { width: 412, height: 892 };
+  // What a film shows is what people will read, so there the app has its real address. Nothing reaches it: every call is answered here.
+  const server = film ? 'https://yavaya.lat' : 'https://server.invalid';
   const bundle = await esbuild.build({
     stdin: { contents: `import { createRoot } from 'react-dom/client'; import { SafeAreaProvider } from 'react-native-safe-area-context'; import Root from 'plan-entry';
       createRoot(document.getElementById('root')).render(<SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: innerWidth, height: innerHeight }, insets: { top: 34, bottom: 20, left: 0, right: 0 } }}><Root /></SafeAreaProvider>);`, resolveDir: app, loader: 'tsx' },
-    bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', 'process.env.EXPO_OS': '"web"', 'process.env.EXPO_PUBLIC_CHECK': '"1"', 'process.env.EXPO_PUBLIC_MEDICAL': JSON.stringify(process.env.EXPO_PUBLIC_MEDICAL ?? ''), global: 'globalThis' },
+    bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2022', jsx: 'automatic', define: { __DEV__: 'false', 'process.env.NODE_ENV': '"production"', 'process.env.EXPO_OS': '"web"', 'process.env.EXPO_PUBLIC_CHECK': '"1"', 'process.env.SCREEN_SERVER': JSON.stringify(server), 'process.env.EXPO_PUBLIC_MEDICAL': JSON.stringify(process.env.EXPO_PUBLIC_MEDICAL ?? ''), global: 'globalThis' },
     resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js', '.jsx', '.json'], mainFields: ['browser', 'module', 'main'],
     loader: { '.png': 'dataurl', '.webp': 'dataurl', '.jpg': 'dataurl', '.photo': 'dataurl', '.js': 'jsx', '.mp4': 'empty', '.mp3': 'empty', '.m4a': 'empty', '.ttf': 'empty' },
     plugins: [{
@@ -71,13 +73,13 @@ export async function openPlan(plan, { scale, now, film = false } = {}) {
     }],
   });
   const page = path.join(tmpdir(), `screen-${process.pid}-${opened += 1}.html`);
-  writeFileSync(page, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body,#root{height:100%;margin:0;background:#000}*:focus{outline:none}body{overflow:hidden}#root{display:flex}</style><div id="root"></div><script>window.DISK=${JSON.stringify(plan.disk ?? {})};window.PLAN=${JSON.stringify({ signedIn: plan.signedIn ?? true, senses: plan.senses ?? false, speaks: plan.speaks ?? false, flat: plan.flat ?? false, papers: plan.papers, spanish: plan.spanish })};${bundle.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
+  writeFileSync(page, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body,#root{height:100%;margin:0;background:#000}*:focus{outline:none}body{overflow:hidden}#root{display:flex}</style><div id="root"></div><script>window.DISK=${JSON.stringify(plan.disk ?? {})};window.PLAN=${JSON.stringify({ signedIn: plan.signedIn ?? true, senses: plan.senses ?? false, speaks: plan.speaks ?? false, flat: plan.flat ?? false, papers: plan.papers, spanish: plan.spanish, view: plan.view })};${bundle.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
 
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-web-security'] });
   const tab = await browser.newPage({ viewport: size, deviceScaleFactor: scale ?? plan.scale ?? 2, hasTouch: true, locale: 'es-NI', timezoneId: plan.zone ?? 'America/Managua', reducedMotion: plan.still ? 'reduce' : 'no-preference' });
   tab.on('console', (message) => { if (['error', 'warning'].includes(message.type())) console.log('page:', message.text().slice(0, 400)); });
   tab.on('pageerror', (error) => console.log('error:', String(error.stack ?? error).slice(0, 900)));
-  await tab.route('https://server.invalid/**', async (route) => {
+  await tab.route(`${server}/**`, async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     const known = plan.api?.[`${request.method()} ${url.pathname}`] ?? plan.api?.[url.pathname];

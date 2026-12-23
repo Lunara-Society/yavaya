@@ -1,10 +1,12 @@
 import * as Crypto from 'expo-crypto';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
-import { color, radius, space, type } from '../design/tokens';
-import { Room } from '../hub/kit';
+import { tap } from '../hub/feel';
+import { Icon } from '../hub/icons';
+import { Field, Gold, Note, Quiet, Room, Slab, styles as kit, Waiting } from '../hub/kit';
+import { ink, words } from '../hub/material';
 import { SignedIn } from '../hub/SignIn';
 import { S } from '../strings';
 import { TOOLS } from '../words/hubs';
@@ -59,37 +61,24 @@ export function Fiado({ onBack }: { onBack: () => void }) {
     return <PersonPage id={open} onBack={() => { setOpen(null); void load(); }} />;
   }
 
+  if (adding) return <AddPerson onDone={(saved) => { setAdding(false); if (saved) void load(); }} />;
   return (
-    <View style={styles.root}>
-      <View style={styles.header}>
-        <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>{S.shopBack}</Text></Pressable>
-        <Text style={styles.title}>{S.fiadoTitle}</Text>
-        <Pressable accessibilityRole="button" onPress={() => setAdding(true)} style={styles.pill}>
-          <Text style={styles.pillText}>{S.fiadoAddPerson}</Text>
-        </Pressable>
-      </View>
-      {book.owed.length > 0 ? <Text style={styles.total}>{S.fiadoTotal(book.owed.map((balance) => balance.label).join(' + '))}</Text> : null}
-      {adding ? <AddPerson onDone={(saved) => { setAdding(false); if (saved) void load(); }} /> : null}
-      <FlatList
-        data={book.people}
-        keyExtractor={(person) => person.id}
-        contentContainerStyle={styles.list}
-        refreshing={loading && book.people.length > 0}
-        onRefresh={() => void load()}
-        renderItem={({ item }) => <PersonRow person={item} onOpen={() => setOpen(item.id)} />}
-        ListEmptyComponent={
-          loading ? <ActivityIndicator color={color.metal} style={styles.spinner} /> : (
-            <View style={styles.center}>
-              <Text style={styles.body}>{failed ? S.fiadoError : S.fiadoEmpty}</Text>
-              {failed ? (
-                <Pressable accessibilityRole="button" onPress={() => void load()} style={styles.primary}>
-                  <Text style={styles.primaryText}>{S.shopRetry}</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          )
-        }
-      />
+    <Room title={S.fiadoTitle} line={TOOLS.fiado!.line} onBack={onBack} footer={failed ? undefined : <Gold label={S.fiadoAddPerson} icon="plus" onPress={() => setAdding(true)} />}>
+      {book.owed.length > 0 ? <Sum label={S.fiadoTotalLabel} amount={book.owed.map((balance) => balance.label).join(' + ')} /> : null}
+      {loading && book.people.length === 0 ? <Waiting /> : null}
+      {failed ? <><Note tone="warn">{S.fiadoError}</Note><Quiet label={S.shopRetry} onPress={() => void load()} /></> : null}
+      {!loading && !failed && book.people.length === 0 ? <Note>{S.fiadoEmpty}</Note> : null}
+      {book.people.map((person) => <PersonRow key={person.id} person={person} onOpen={() => setOpen(person.id)} />)}
+    </Room>
+  );
+}
+
+/** Money that is owed, as large as it matters. */
+function Sum({ label, amount }: { label: string; amount: string }) {
+  return (
+    <View accessible accessibilityLabel={`${label}: ${amount}`} style={styles.sum}>
+      <Text style={words.label}>{label}</Text>
+      <Text style={styles.amount} numberOfLines={1} adjustsFontSizeToFit>{amount}</Text>
     </View>
   );
 }
@@ -105,13 +94,15 @@ function standing(person: Person): string {
 function PersonRow({ person, onOpen }: { person: Person; onOpen: () => void }) {
   const owes = owing(person).length > 0;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${person.name}, ${standing(person)}`} onPress={onOpen} style={styles.row}>
-      <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>{person.name}</Text>
-        {person.lastDay ? <Text style={styles.meta}>{S.fiadoLast(person.lastDay)}</Text> : null}
+    <Slab label={`${person.name}, ${standing(person)}`} onPress={onOpen}>
+      <View style={styles.row}>
+        <View style={kit.grow}>
+          <Text style={words.heading} numberOfLines={1}>{person.name}</Text>
+          {person.lastDay ? <Text style={words.label}>{S.fiadoLast(person.lastDay)}</Text> : null}
+        </View>
+        <Text style={[words.body, styles.standing, owes && styles.owes]}>{standing(person)}</Text>
       </View>
-      <Text style={[styles.standing, owes && styles.standingOwes]}>{standing(person)}</Text>
-    </Pressable>
+    </Slab>
   );
 }
 
@@ -131,19 +122,11 @@ function AddPerson({ onDone }: { onDone: (saved: boolean) => void }) {
   }
 
   return (
-    <View style={styles.form}>
-      <Text style={styles.label}>{S.fiadoName}</Text>
-      <TextInput value={name} onChangeText={setName} placeholder={S.fiadoNamePlaceholder} placeholderTextColor={color.textSecondary} style={styles.input} maxLength={NAME_MAX} autoFocus />
-      <Text style={styles.label}>{S.fiadoPhone}</Text>
-      <TextInput value={phone} onChangeText={setPhone} placeholder={S.fiadoPhonePlaceholder} placeholderTextColor={color.textSecondary} style={styles.input} keyboardType="phone-pad" maxLength={PHONE_MAX} />
-      {note ? <Text style={styles.error} accessibilityLiveRegion="polite">{note}</Text> : null}
-      <View style={styles.actions}>
-        <Pressable accessibilityRole="button" disabled={busy || !name.trim()} onPress={() => void save()} style={[styles.primary, (busy || !name.trim()) && styles.disabled]}>
-          <Text style={styles.primaryText}>{S.fiadoSave}</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => onDone(false)} style={styles.pill}><Text style={styles.pillText}>{S.fiadoCancel}</Text></Pressable>
-      </View>
-    </View>
+    <Room title={S.fiadoAddPerson} onBack={() => onDone(false)} footer={<Gold label={S.fiadoSave} icon="check" busy={busy} disabled={!name.trim()} onPress={() => void save()} />}>
+      <Field label={S.fiadoName} value={name} onChangeText={setName} placeholder={S.fiadoNamePlaceholder} maxLength={NAME_MAX} autoFocus />
+      <Field label={S.fiadoPhone} value={phone} onChangeText={setPhone} placeholder={S.fiadoPhonePlaceholder} keyboardType="phone-pad" maxLength={PHONE_MAX} />
+      {note ? <Note tone="warn">{note}</Note> : null}
+    </Room>
   );
 }
 
@@ -199,54 +182,34 @@ function PersonPage({ id, onBack }: { id: string; onBack: () => void }) {
   const person = page?.person ?? null;
   const reminder = person ? reminderLink(person, S.fiadoRemindWords) : null;
 
+  if (!person) {
+    return (
+      <Room title={S.fiadoTitle} onBack={onBack} backLabel={S.fiadoBack}>
+        {loading ? <Waiting /> : <><Note tone="warn">{failed ? S.fiadoError : S.fiadoFailed}</Note><Quiet label={S.shopRetry} onPress={() => void load()} /></>}
+      </Room>
+    );
+  }
+  const debts = owing(person);
   return (
-    <View style={styles.root}>
-      <View style={styles.header}>
-        <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>{S.fiadoBack}</Text></Pressable>
-        <Text style={styles.title} numberOfLines={1}>{person?.name ?? ''}</Text>
-      </View>
-      {note ? <Text style={styles.noteBar} accessibilityLiveRegion="polite">{note}</Text> : null}
-      {!person && loading ? <ActivityIndicator color={color.metal} style={styles.spinner} /> : null}
-      {!person && !loading ? (
-        <View style={styles.center}>
-          <Text style={styles.body}>{failed ? S.fiadoError : S.fiadoFailed}</Text>
-          <Pressable accessibilityRole="button" onPress={() => void load()} style={styles.primary}><Text style={styles.primaryText}>{S.shopRetry}</Text></Pressable>
+    <Room title={person.name} onBack={onBack} backLabel={S.fiadoBack}>
+      {debts.length > 0 ? <Sum label={S.fiadoOwesLabel} amount={debts.map((balance) => balance.label).join(' + ')} /> : <Text style={words.soft}>{standing(person)}</Text>}
+      {note ? <Note tone="warn">{note}</Note> : null}
+      {writing ? (
+        <Entry kind={writing} onDone={async (body) => {
+          if (!body) return setWriting(null);
+          if (await act(body)) setWriting(null);
+        }} />
+      ) : (
+        <View style={kit.pair}>
+          <View style={kit.grow}><Quiet label={S.fiadoOwed} icon="plus" onPress={() => setWriting('owed')} /></View>
+          <View style={kit.grow}><Quiet label={S.fiadoPaid} icon="check" onPress={() => setWriting('paid')} /></View>
         </View>
-      ) : null}
-      {person ? (
-        <FlatList
-          data={page?.lines ?? []}
-          keyExtractor={(line) => line.id}
-          contentContainerStyle={styles.list}
-          refreshing={loading}
-          onRefresh={() => void load()}
-          ListHeaderComponent={
-            <View style={styles.summary}>
-              <Text style={styles.balance}>{standing(person)}</Text>
-              {writing ? (
-                <Entry kind={writing} onDone={async (body) => {
-                  if (!body) return setWriting(null);
-                  if (await act(body)) setWriting(null);
-                }} />
-              ) : (
-                <View style={styles.actions}>
-                  <Pressable accessibilityRole="button" onPress={() => setWriting('owed')} style={styles.primary}><Text style={styles.primaryText}>{S.fiadoOwed}</Text></Pressable>
-                  <Pressable accessibilityRole="button" onPress={() => setWriting('paid')} style={styles.primary}><Text style={styles.primaryText}>{S.fiadoPaid}</Text></Pressable>
-                </View>
-              )}
-              {reminder ? (
-                <Pressable accessibilityRole="button" onPress={() => void Linking.openURL(reminder)} style={styles.pill}><Text style={styles.pillText}>{S.fiadoRemind}</Text></Pressable>
-              ) : null}
-              {!reminder && owing(person).length > 0 && !person.phone ? <Text style={styles.meta}>{S.fiadoRemindNoPhone}</Text> : null}
-            </View>
-          }
-          renderItem={({ item }) => <LineRow line={item} onVoid={() => crossOut(item)} />}
-          ListFooterComponent={
-            <Pressable accessibilityRole="button" onPress={() => forget(person)} style={styles.forget}><Text style={styles.forgetText}>{S.fiadoForget}</Text></Pressable>
-          }
-        />
-      ) : null}
-    </View>
+      )}
+      {reminder && !writing ? <Gold label={S.fiadoRemind} icon="phone" onPress={() => void Linking.openURL(reminder)} /> : null}
+      {debts.length > 0 && !person.phone ? <Text style={words.label}>{S.fiadoRemindNoPhone}</Text> : null}
+      <View>{page?.lines.map((line) => <LineRow key={line.id} line={line} onVoid={() => crossOut(line)} />)}</View>
+      <Pressable accessibilityRole="button" onPressIn={tap} onPress={() => forget(person)} style={styles.forget}><Text style={[words.label, styles.forgetText]}>{S.fiadoForget}</Text></Pressable>
+    </Room>
   );
 }
 
@@ -265,19 +228,13 @@ function Entry({ kind, onDone }: { kind: 'owed' | 'paid'; onDone: (body: Record<
   }
 
   return (
-    <View style={styles.form}>
-      <Text style={styles.label}>{`${kind === 'owed' ? S.fiadoOwed : S.fiadoPaid} · ${S.fiadoAmount}`}</Text>
-      <TextInput value={amount} onChangeText={setAmount} placeholder={S.fiadoAmountPlaceholder} placeholderTextColor={color.textSecondary} style={styles.input} keyboardType="decimal-pad" maxLength={AMOUNT_MAX} autoFocus />
-      {kind === 'owed' ? (
-        <TextInput value={what} onChangeText={setWhat} placeholder={S.fiadoNotePlaceholder} placeholderTextColor={color.textSecondary} style={styles.input} maxLength={NOTE_MAX} accessibilityLabel={S.fiadoNote} />
-      ) : null}
-      <View style={styles.actions}>
-        <Pressable accessibilityRole="button" disabled={busy || !amount.trim()} onPress={() => void save()} style={[styles.primary, (busy || !amount.trim()) && styles.disabled]}>
-          <Text style={styles.primaryText}>{S.fiadoSave}</Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => void onDone(null)} style={styles.pill}><Text style={styles.pillText}>{S.fiadoCancel}</Text></Pressable>
-      </View>
-    </View>
+    <Slab>
+      <Text style={words.heading}>{kind === 'owed' ? S.fiadoOwed : S.fiadoPaid}</Text>
+      <Field label={S.fiadoAmount} value={amount} onChangeText={setAmount} placeholder={S.fiadoAmountPlaceholder} keyboardType="decimal-pad" maxLength={AMOUNT_MAX} autoFocus />
+      {kind === 'owed' ? <Field label={S.fiadoNote} value={what} onChangeText={setWhat} placeholder={S.fiadoNotePlaceholder} maxLength={NOTE_MAX} /> : null}
+      <Gold label={S.fiadoSave} icon="check" busy={busy} disabled={!amount.trim()} onPress={() => void save()} />
+      <Quiet label={S.fiadoCancel} onPress={() => void onDone(null)} />
+    </Slab>
   );
 }
 
@@ -285,12 +242,12 @@ function LineRow({ line, onVoid }: { line: Line; onVoid: () => void }) {
   const said = line.kind === 'owed_to_me' ? S.fiadoLineOwed(line.label) : S.fiadoLinePaid(line.label);
   return (
     <View style={[styles.line, line.voided && styles.lineVoid]}>
-      <View style={styles.info}>
-        <Text style={[styles.name, line.voided && styles.struck]}>{said}</Text>
-        <Text style={styles.meta}>{line.note ? `${line.day} · ${line.note}` : line.day}</Text>
+      <View style={kit.grow}>
+        <Text style={[words.body, line.kind === 'paid_to_me' && styles.owes, line.voided && styles.struck]}>{said}</Text>
+        <Text style={words.label}>{line.note ? `${line.day} · ${line.note}` : line.day}</Text>
       </View>
-      {line.voided ? <Text style={styles.meta}>{S.fiadoVoided}</Text> : (
-        <Pressable accessibilityRole="button" accessibilityLabel={`${S.fiadoVoid}: ${said}`} onPress={onVoid} style={styles.action}><Text style={styles.actionText}>{S.fiadoVoid}</Text></Pressable>
+      {line.voided ? <Text style={words.label}>{S.fiadoVoided}</Text> : (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${S.fiadoVoid}: ${said}`} onPressIn={tap} onPress={onVoid} style={styles.cross}><Text style={words.label}>{S.fiadoVoid}</Text></Pressable>
       )}
     </View>
   );
@@ -299,50 +256,26 @@ function LineRow({ line, onVoid }: { line: Line; onVoid: () => void }) {
 /** The way into the book from "Mis anuncios": one quiet card above the listings. */
 export function FiadoCard({ onOpen }: { onOpen: () => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onOpen} style={styles.row}>
-      <View style={styles.info}>
-        <Text style={styles.name}>{S.fiadoOpen}</Text>
-        <Text style={styles.meta}>{S.fiadoOpenHint}</Text>
+    <Slab label={S.fiadoOpen} onPress={onOpen}>
+      <View style={styles.row}>
+        <Icon name="page" size={24} />
+        <View style={kit.grow}><Text style={words.heading}>{S.fiadoOpen}</Text><Text style={words.label}>{S.fiadoOpenHint}</Text></View>
+        <Icon name="next" size={20} />
       </View>
-    </Pressable>
+    </Slab>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[5], paddingVertical: space[3] },
-  back: { padding: space[2] },
-  backText: { color: color.metal, fontSize: type.button },
-  title: { flex: 1, color: color.metal, fontSize: type.button, fontWeight: '600' },
-  pill: { alignSelf: 'center', minHeight: TAP_MIN, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingHorizontal: space[4] },
-  pillText: { color: color.text, fontSize: type.pill },
-  total: { color: color.metal, fontSize: type.status, fontWeight: '600', paddingHorizontal: space[5], paddingBottom: space[2] },
-  noteBar: { color: color.void, backgroundColor: color.metal, textAlign: 'center', fontSize: type.pill, fontWeight: '600', paddingVertical: space[2], paddingHorizontal: space[4] },
-  list: { paddingHorizontal: space[4], paddingBottom: space[7], gap: space[3] },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: TAP_MIN, borderRadius: radius.panel, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass, padding: space[4] },
-  info: { flex: 1, gap: space[1] },
-  name: { color: color.text, fontSize: type.status },
-  meta: { color: color.textSecondary, fontSize: type.pill },
-  standing: { color: color.textSecondary, fontSize: type.pill },
-  standingOwes: { color: color.metal, fontWeight: '600' },
-  summary: { gap: space[3], paddingBottom: space[3] },
-  balance: { color: color.metal, fontSize: type.button, fontWeight: '600' },
-  form: { gap: space[2], marginHorizontal: space[4], marginBottom: space[3], padding: space[4], borderRadius: radius.panel, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass },
-  label: { color: color.textSecondary, fontSize: type.pill },
-  input: { minHeight: TAP_MIN, borderRadius: radius.panel, borderWidth: 1, borderColor: color.metalSoft, color: color.text, fontSize: type.status, paddingHorizontal: space[3] },
-  error: { color: color.metal, fontSize: type.pill },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  action: { minHeight: TAP_MIN, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingHorizontal: space[4] },
-  actionText: { color: color.text, fontSize: type.pill },
-  line: { flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radius.panel, borderWidth: 1, borderColor: color.hairline, padding: space[3] },
+  sum: { gap: 2 },
+  amount: { ...words.number, color: ink.gold },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  standing: { color: ink.soft, fontVariant: ['tabular-nums'] },
+  owes: { color: ink.gold },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: ink.line },
   lineVoid: { opacity: VOID_OPACITY },
   struck: { textDecorationLine: 'line-through' },
-  forget: { alignSelf: 'center', minHeight: TAP_MIN, justifyContent: 'center', padding: space[4] },
-  forgetText: { color: color.textSecondary, fontSize: type.pill, textDecorationLine: 'underline' },
-  center: { alignItems: 'center', gap: space[4], padding: space[6] },
-  body: { color: color.text, fontSize: type.status, textAlign: 'center' },
-  primary: { minHeight: TAP_MIN, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: color.metal, paddingHorizontal: space[6] },
-  primaryText: { color: color.void, fontSize: type.button, fontWeight: '600' },
-  disabled: { opacity: VOID_OPACITY },
-  spinner: { margin: space[5] },
+  cross: { minHeight: TAP_MIN, justifyContent: 'center', paddingHorizontal: 12 },
+  forget: { alignSelf: 'center', minHeight: TAP_MIN, justifyContent: 'center', paddingHorizontal: 16 },
+  forgetText: { textDecorationLine: 'underline' },
 });

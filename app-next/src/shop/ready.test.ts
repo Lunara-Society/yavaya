@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { moneyFor, moneyIn, readPasted } from './paste.ts';
-import { fromPicture, readReady, readyLink } from './ready.ts';
+import { fromPicture, readReady, readyLink, shortLink } from './ready.ts';
 
 const SITE = 'https://yavaya.lat';
 const hashOf = (link: string) => new URL(link).hash;
@@ -65,4 +65,8 @@ test('an ad written on one line gives its name, and keeps the rest', () => {
   ];
   named.forEach(([text, name]) => { const read = readPasted(text); assert.equal(read.title, name, text); assert.ok(read.description, text); });
   assert.ok(readPasted(named[0]![0]).description!.includes('Poco uso'));
+});
+
+test('a link is read short, and it still says where it goes', () => {
+  assert.equal(shortLink(readyLink('https://yavaya.lat', { title: 'Guitarra', price: '2400' })), 'yavaya.lat/mercadito/listo');
 });

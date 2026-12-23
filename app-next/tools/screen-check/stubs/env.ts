@@ -1,1 +1,1 @@
-export const SERVER_URL = 'https://server.invalid';
+export const SERVER_URL = process.env.SCREEN_SERVER!;

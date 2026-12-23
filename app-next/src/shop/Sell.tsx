@@ -19,6 +19,7 @@ import { forgetPhotos, onPhoto, shownPhotos } from '../roxi/photos';
 import { S } from '../strings';
 import { H } from '../words/hubs';
 import { SELL as W } from '../words/shared';
+import { signOf } from '../work/moneyFacts';
 import { DESCRIPTION_MAX, TITLE_MAX, moneyFor, readPasted } from './paste';
 import { EMPTY_SELL, describe, isEmpty, missingIn, withTitle, type SellDraft } from './sellDraft';
 
@@ -140,7 +141,7 @@ function Price({ value, currency, onCurrency, onChange }: { value: string; curre
   return (
     <View style={styles.price}>
       <Pressable accessibilityRole="button" accessibilityLabel={W.money(currency)} disabled={!onCurrency} onPress={onCurrency} hitSlop={12} style={styles.money}>
-        <Text style={[words.heading, styles.currency]}>{currency}</Text>
+        <Text style={[words.heading, styles.currency]}>{signOf(currency)}</Text>
         {onCurrency ? <Icon name="swap" size={14} /> : null}
       </Pressable>
       <Field label={W.price} value={value} keyboardType="decimal-pad" maxLength={12} onChangeText={(text) => onChange(text.replace(NOT_PRICE, ''))} style={kit.grow} inputStyle={styles.amount} />

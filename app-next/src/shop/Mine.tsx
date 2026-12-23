@@ -1,13 +1,15 @@
 import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { SERVER_URL } from '../../../mobile/src/core/env';
-import { color, radius, space, type } from '../design/tokens';
+import { tap } from '../hub/feel';
+import { Icon } from '../hub/icons';
+import { Gold, Note, Room, styles as kit, Waiting } from '../hub/kit';
+import { gold, ink, obsidian, words } from '../hub/material';
 import { driver } from '../roxi/driver';
-import { Room } from '../hub/kit';
 import { SignedIn } from '../hub/SignIn';
 import { S } from '../strings';
 import { TOOLS } from '../words/hubs';
@@ -92,40 +94,31 @@ export function Mine({ onBack }: { onBack: () => void }) {
 
   if (auth.status !== 'signed_in') return <Room title={S.mineTitle} line={TOOLS.mine!.line} onBack={onBack}><SignedIn why={S.mineSignIn}>{null}</SignedIn></Room>;
 
+  const sell = () => driver.show({ kind: 'sell', fields: {} });
   return (
     <View style={styles.root}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>{S.shopBack}</Text></Pressable>
-        <Text style={styles.title}>{S.mineTitle}</Text>
-        <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'sell', fields: {} })} style={styles.pill}>
-          <Text style={styles.pillText}>{S.shopPublish}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={S.shopBack} onPressIn={tap} onPress={onBack} hitSlop={8} style={({ pressed }) => [obsidian, kit.back, pressed && kit.quietDown]}>
+          <Icon name="back" size={24} tint={ink.title} weight={1.9} />
         </Pressable>
+        <Text accessibilityRole="header" style={[words.title, kit.grow]} numberOfLines={1} adjustsFontSizeToFit>{S.mineTitle}</Text>
       </View>
-      {note ? <Text style={styles.note} accessibilityLiveRegion="polite">{note}</Text> : null}
+      {note ? <View style={styles.note}><Note>{note}</Note></View> : null}
       <FlatList
         data={items}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
-        refreshing={loading && items.length > 0}
-        onRefresh={() => void load()}
+        refreshControl={<RefreshControl refreshing={loading && items.length > 0} onRefresh={() => void load()} tintColor={ink.gold} colors={[ink.gold]} progressBackgroundColor="#12161F" />}
         ListHeaderComponent={<FiadoCard onOpen={() => driver.show({ kind: 'fiado' })} />}
         ListFooterComponent={
           <Pressable accessibilityRole="button" onPress={askDelete} style={styles.deleteLink}>
-            <Text style={styles.deleteText}>{S.deleteTitle}</Text>
+            <Text style={[words.label, styles.deleteText]}>{S.deleteTitle}</Text>
           </Pressable>
         }
         renderItem={({ item }) => <Row item={item} busy={busy === item.id} act={(action) => confirm(item, action)} />}
-        ListEmptyComponent={
-          loading ? <ActivityIndicator color={color.metal} style={styles.spinner} /> : (
-            <View style={styles.center}>
-              <Text style={styles.body}>{failed ? S.mineError : S.mineEmpty}</Text>
-              <Pressable accessibilityRole="button" onPress={() => (failed ? void load() : driver.show({ kind: 'sell', fields: {} }))} style={styles.primary}>
-                <Text style={styles.primaryText}>{failed ? S.shopRetry : S.shopPublish}</Text>
-              </Pressable>
-            </View>
-          )
-        }
+        ListEmptyComponent={loading ? <Waiting /> : <Note tone={failed ? 'warn' : 'plain'}>{failed ? S.mineError : S.mineEmpty}</Note>}
       />
+      <View style={kit.footer}>{failed ? <Gold label={S.shopRetry} onPress={() => void load()} /> : <Gold label={S.shopPublish} icon="camera" onPress={sell} />}</View>
     </View>
   );
 }
@@ -133,62 +126,55 @@ export function Mine({ onBack }: { onBack: () => void }) {
 function Row({ item, busy, act }: { item: OwnListing; busy: boolean; act: (action: OwnAction) => void }) {
   const live = item.status === 'published' || item.status === 'reserved';
   return (
-    <View style={[styles.row, !live && styles.rowPast]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.price}, ${item.statusLabel}`} onPress={() => driver.show({ kind: 'listing', id: item.id })} style={styles.rowTop}>
-        {item.image ? <Image source={{ uri: item.image }} style={styles.thumb} resizeMode="cover" accessibilityIgnoresInvertColors /> : <View style={styles.thumb} />}
+    <View style={[obsidian, styles.row, !live && styles.rowPast]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.price}, ${item.statusLabel}`} onPressIn={tap} onPress={() => driver.show({ kind: 'listing', id: item.id })} style={({ pressed }) => [styles.rowTop, pressed && styles.down]}>
+        {item.image ? <Image source={{ uri: item.image }} style={styles.thumb} resizeMode="cover" accessibilityIgnoresInvertColors /> : <View style={[styles.thumb, styles.empty]}><Icon name="tag" size={26} /></View>}
         <View style={styles.info}>
           <Text style={styles.price}>{item.price}</Text>
-          <Text style={styles.name} numberOfLines={2}>{item.title}</Text>
-          <Text style={styles.meta} numberOfLines={1}>{item.statusLabel} · {item.place}{item.featured ? ` · ${S.shopFeatured}` : ''}</Text>
-          {item.renewableAt ? <Text style={styles.meta}>{S.mineRenewFrom(new Date(item.renewableAt))}</Text> : null}
+          <Text style={words.body} numberOfLines={2}>{item.title}</Text>
+          <Text style={words.label} numberOfLines={1}>{[item.statusLabel, item.place, item.featured ? S.shopFeatured : null].filter(Boolean).join(' · ')}</Text>
+          {item.renewableAt ? <Text style={words.label}>{S.mineRenewFrom(new Date(item.renewableAt))}</Text> : null}
         </View>
       </Pressable>
-      {busy ? <ActivityIndicator color={color.metal} style={styles.spinner} /> : (
+      {busy ? <ActivityIndicator color={ink.gold} style={styles.spinner} /> : (
         <View style={styles.actions}>
-          {item.actions.map((action) => (
-            <Pressable key={action} accessibilityRole="button" onPress={() => act(action)} style={[styles.action, action === 'sold' && styles.actionMain]}>
-              <Text style={[styles.actionText, action === 'sold' && styles.actionMainText]}>{S.mineAction[action]}</Text>
-            </Pressable>
-          ))}
-          {item.editPath ? (
-            <Pressable accessibilityRole="button" onPress={() => void WebBrowser.openBrowserAsync(`${SERVER_URL}${item.editPath}`)} style={styles.action}>
-              <Text style={styles.actionText}>{S.mineEdit}</Text>
-            </Pressable>
-          ) : null}
+          {item.actions.map((action) => <Way key={action} label={S.mineAction[action]} main={action === 'sold'} onPress={() => act(action)} />)}
+          {item.editPath ? <Way label={S.mineEdit} onPress={() => void WebBrowser.openBrowserAsync(`${SERVER_URL}${item.editPath}`)} /> : null}
         </View>
       )}
     </View>
   );
 }
 
+/** What can be done with an ad. "Vendido" is the one everybody hopes for: it is gold. */
+function Way({ label, main = false, onPress }: { label: string; main?: boolean; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPressIn={tap} onPress={onPress} style={({ pressed }) => [styles.action, main ? gold : styles.plain, main && styles.main, pressed && styles.down]}>
+      <Text style={[styles.actionText, main && styles.mainText]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  deleteLink: { alignSelf: 'center', paddingVertical: space[4], paddingHorizontal: space[4] },
-  deleteText: { color: color.textSecondary, fontSize: type.pill, textDecorationLine: 'underline' },
   root: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[5], paddingVertical: space[3] },
-  back: { padding: space[2] },
-  backText: { color: color.metal, fontSize: type.button },
-  title: { flex: 1, color: color.metal, fontSize: type.button, fontWeight: '600' },
-  pill: { alignSelf: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingVertical: space[2], paddingHorizontal: space[4] },
-  pillText: { color: color.text, fontSize: type.pill },
-  note: { color: color.void, backgroundColor: color.metal, textAlign: 'center', fontSize: type.pill, fontWeight: '600', paddingVertical: space[2], paddingHorizontal: space[4] },
-  list: { paddingHorizontal: space[4], paddingBottom: space[7], gap: space[3] },
-  row: { borderRadius: radius.panel, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass, padding: space[3], gap: space[3] },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingTop: 6, paddingBottom: 12 },
+  note: { paddingHorizontal: 18, paddingBottom: 12 },
+  list: { paddingHorizontal: 18, paddingBottom: 24, gap: 14 },
+  row: { padding: 14, gap: 14 },
   rowPast: { opacity: PAST_OPACITY },
-  rowTop: { flexDirection: 'row', gap: space[3] },
-  thumb: { width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: radius.panel, backgroundColor: color.hairline },
-  info: { flex: 1, gap: space[1] },
-  price: { color: color.metal, fontSize: type.status, fontWeight: '600' },
-  name: { color: color.text, fontSize: type.pill },
-  meta: { color: color.textSecondary, fontSize: type.pill },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
-  action: { minHeight: TAP_MIN, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingHorizontal: space[4] },
-  actionMain: { backgroundColor: color.metal, borderColor: color.metal },
-  actionText: { color: color.text, fontSize: type.pill },
-  actionMainText: { color: color.void, fontWeight: '600' },
-  center: { alignItems: 'center', gap: space[4], padding: space[6] },
-  body: { color: color.text, fontSize: type.status, textAlign: 'center' },
-  primary: { borderRadius: radius.pill, backgroundColor: color.metal, paddingVertical: space[3], paddingHorizontal: space[6] },
-  primaryText: { color: color.void, fontSize: type.button, fontWeight: '600' },
-  spinner: { margin: space[5] },
+  rowTop: { flexDirection: 'row', gap: 14 },
+  down: { opacity: 0.8 },
+  thumb: { width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: 16, backgroundColor: '#11151D' },
+  empty: { alignItems: 'center', justifyContent: 'center' },
+  info: { flex: 1, gap: 2 },
+  price: { ...words.body, color: ink.gold, fontVariant: ['tabular-nums'] },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
+  action: { minHeight: TAP_MIN, justifyContent: 'center', borderRadius: 14, paddingHorizontal: 15 },
+  plain: { borderWidth: 1, borderColor: ink.line },
+  main: { borderRadius: 14 },
+  actionText: { ...words.soft, color: ink.title },
+  mainText: { color: ink.onGold, fontWeight: '700' },
+  spinner: { margin: 14 },
+  deleteLink: { alignSelf: 'center', minHeight: TAP_MIN, justifyContent: 'center', paddingHorizontal: 16 },
+  deleteText: { textDecorationLine: 'underline' },
 });

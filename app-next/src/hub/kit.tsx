@@ -9,7 +9,7 @@ import { useBack } from './back';
 import { goOn } from './dictate';
 import { press as pressFeel, tap, tick, useStill } from './feel';
 import { Icon, type IconName } from './icons';
-import { gap, gold, ink, obsidian, recess, sheen, words } from './material';
+import { gap, gold, ink, obsidian, recess, sheen, smoked, words } from './material';
 import { canHear, leaning, loud, useEar } from './senses';
 
 /**
@@ -18,7 +18,7 @@ import { canHear, leaning, loud, useEar } from './senses';
  */
 
 /** How far down the room the member has scrolled: what the light on each slab follows. */
-const Scroll = createContext<Animated.Value | null>(null);
+export const Scroll = createContext<Animated.Value | null>(null);
 
 const RISE_MS = 460;
 const RISE_STEP_MS = 55;
@@ -135,6 +135,16 @@ export function Quiet({ label, onPress, icon, tone = 'plain', disabled = false }
       style={({ pressed }) => [styles.button, styles.quiet, pressed && styles.quietDown, disabled && styles.dim]}>
       {icon ? <Icon name={icon} size={20} tint={tint} /> : null}
       <Text style={[words.body, styles.quietText, { color: tint }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** A sign on smoked glass, with its name under it where there is room: not everybody reads drawings. */
+export function Round({ icon, label, under, onPress, on = false, hidden = false }: { icon: IconName; label: string; under?: string; onPress: () => void; on?: boolean; hidden?: boolean }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'} disabled={hidden} onPressIn={tap} onPress={onPress} hitSlop={8} style={[under ? styles.named : null, hidden && styles.gone]}>
+      <View style={[smoked, styles.back]}><Icon name={icon} tint={on ? ink.gold : ink.title} weight={1.9} /></View>
+      {under ? <Text numberOfLines={1} style={styles.under}>{under}</Text> : null}
     </Pressable>
   );
 }
@@ -397,6 +407,9 @@ export const styles = StyleSheet.create({
   quietText: { flexShrink: 1, textAlign: 'center' },
   quietDown: { backgroundColor: 'rgba(255,231,186,0.07)' },
   dim: { opacity: 0.45 },
+  named: { width: 96, alignItems: 'center', gap: 6 },
+  under: { fontSize: 13, lineHeight: 17, color: '#E3DCCD' },
+  gone: { opacity: 0 },
   field: { gap: 8 },
   recess: { overflow: 'hidden' },
   input: { minHeight: 54, paddingHorizontal: 16, paddingVertical: 14, fontSize: 17, color: ink.text },

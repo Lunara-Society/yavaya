@@ -14,8 +14,9 @@ import { piecesOf } from '../read/readFacts';
 import { driver } from '../roxi/driver';
 import { S } from '../strings';
 import { BRING as W } from '../words/shared';
+import { signOf } from '../work/moneyFacts';
 import { DESCRIPTION_MAX, readPasted } from './paste';
-import { fromPicture, readyLink } from './ready';
+import { fromPicture, readyLink, shortLink } from './ready';
 
 /**
  * "Traé a quien vende": somebody sells well on Facebook or WhatsApp and is not here yet. Their ad is pasted, or read from a
@@ -35,7 +36,8 @@ export function Bring({ with: start, onBack }: ToolProps) {
   const said = useDeferredValue(text);
   const listing = useMemo(() => readPasted(said), [said]);
   const ready = Boolean(listing.title && listing.title.length >= 4);
-  const message = ready ? W.message(name.trim(), listing.title!, readyLink(SERVER_URL, listing)) : '';
+  const link = ready ? readyLink(SERVER_URL, listing) : '';
+  const message = ready ? W.message(name.trim(), listing.title!, link) : '';
   const again = ready && asked.some(({ title }) => title === listing.title);
 
   const pick = async () => {
@@ -71,12 +73,12 @@ export function Bring({ with: start, onBack }: ToolProps) {
         <Rise key="ready" style={styles.stack}>
           <Slab>
             <Text style={words.title}>{listing.title}</Text>
-            <Text style={[words.heading, styles.price]}>{listing.price ? `${listing.currency ?? ''} ${Number(listing.price).toLocaleString('es-NI')}`.trim() : W.noPrice}</Text>
+            <Text style={[words.heading, styles.price]}>{listing.price ? `${signOf(listing.currency ?? '')} ${Number(listing.price).toLocaleString('es-NI')}`.trim() : W.noPrice}</Text>
             <Text style={words.label}>{[listing.category && S.categories[listing.category], listing.condition && S.conditions[listing.condition]].filter(Boolean).join(' · ') || W.rest}</Text>
           </Slab>
           <Field label={W.name} value={name} maxLength={40} onChangeText={setName} />
           <Heading>{W.goes}</Heading>
-          <View style={styles.bubble}><Text style={words.body}>{message}</Text></View>
+          <Preview message={message} link={link} />
           {again ? <Note tone="warn">{W.again}</Note> : null}
           <Quiet label={W.whatsapp} icon="phone" onPress={() => void send(whatsapp)} />
           <Note>{W.manners}</Note>
@@ -88,8 +90,15 @@ export function Bring({ with: start, onBack }: ToolProps) {
   );
 }
 
+/** The message as it will arrive. The link carries the whole ad, so here it is only said where it goes. */
+function Preview({ message, link }: { message: string; link: string }) {
+  const [before, after] = message.split(link);
+  return <View style={styles.bubble}><Text style={words.body}>{before}<Text style={styles.link}>{shortLink(link)}</Text>{after}</Text></View>;
+}
+
 const styles = StyleSheet.create({
   stack: { gap: 16 },
   price: { color: ink.gold, marginTop: 2 },
+  link: { color: ink.gold },
   bubble: { alignSelf: 'flex-end', maxWidth: '94%', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, borderBottomRightRadius: 6, backgroundColor: 'rgba(46,62,72,.55)' },
 });

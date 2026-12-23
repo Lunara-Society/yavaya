@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MANZANA, landRows, weightRows, yieldRows } from './measuresFacts.ts';
-import { COSTING, amountOf, balance, money, priceOne, round } from './moneyFacts.ts';
+import { COSTING, amountOf, balance, money, priceOne, round, signOf } from './moneyFacts.ts';
 import { START, shopping } from './worksFacts.ts';
 
 test('a room of four by five, counted by hand', () => {
@@ -41,4 +41,11 @@ test('the harvest: what each quintal cost', () => {
   const crop = { id: 'c', name: 'Maíz', manzanas: 2, entries: [{ id: '1', kind: 'spent' as const, what: 'Semilla', amount: 6000, quintals: 0, day: '' }, { id: '2', kind: 'sold' as const, what: 'Venta', amount: 20000, quintals: 40, day: '' }] };
   const now = balance(crop);
   assert.deepEqual([now.left, now.costPerQuintal, now.quintalsPerManzana, now.toCover], [14000, 150, 20, 0]);
+});
+
+test('money is written in front of a number as whoever sells writes it', () => {
+  assert.deepEqual(['NIO', 'HNL', 'GTQ', 'CRC', 'PAB', 'USD'].map(signOf), ['C$', 'L', 'Q', '₡', 'B/.', 'US$']);
+  // A money nobody here uses keeps its own code, and none at all leaves the number alone.
+  assert.equal(signOf('CHF'), 'CHF');
+  assert.equal(signOf(''), '');
 });

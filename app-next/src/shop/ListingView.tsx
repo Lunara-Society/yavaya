@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { useRoxi } from '../../../mobile/src/roxi/voice-context';
-import { listingBrief } from './brief';
-import { color, radius, space, type } from '../design/tokens';
+import { tap } from '../hub/feel';
 import { Icon } from '../hub/icons';
+import { Gold, Note, Quiet, Room, Round, Scroll, Slab, styles as kit, Waiting } from '../hub/kit';
+import { gradient, ink, recess, smoked, words } from '../hub/material';
 import { Report } from '../hub/Report';
 import { driver } from '../roxi/driver';
 import { S } from '../strings';
 import { SAFETY } from '../words/safety';
-import { FASTER, SELL, STALL } from '../words/shared';
+import { FASTER, LISTING as W, SELL, STALL } from '../words/shared';
+import { listingBrief } from './brief';
 
 /** The server's listing for the app (platform/src/app/api/mobile/v1/mercadito/view.ts). */
 type AppListing = {
@@ -34,9 +37,11 @@ type AppListing = {
 
 type Load = { state: 'loading' } | { state: 'gone' } | { state: 'error' } | { state: 'ready'; listing: AppListing };
 
-/** Photos are shown 4:3, the shape most phone photos of things for sale are taken in. */
-const PHOTO_ASPECT = 0.75;
 const NOT_FOUND = 404;
+/** The photo is as wide as the phone and as tall, but it leaves the price in sight on a short one. */
+const MOST_OF_SCREEN = 0.52;
+/** Going down the page the photo stays behind, as what is far away does. */
+const BEHIND = 0.38;
 
 const STATUS_BADGE: Record<string, string | undefined> = { sold: S.shopSold, reserved: S.shopReserved };
 
@@ -45,19 +50,7 @@ type Props = { id: string; onBack: () => void };
 /** One listing, read from the server with the member's sign-in so contact follows the website's rules. */
 export function ListingView({ id, onBack }: Props) {
   const auth = useAuth();
-  const { width } = useWindowDimensions();
   const [load, setLoad] = useState<Load>({ state: 'loading' });
-  const [reporting, setReporting] = useState(false);
-  const voice = useRoxi();
-  // The listing's facts wait here while the call opens, and go to Roxi as soon as she is live.
-  const waiting = useRef<string | null>(null);
-  const { phase, context, say } = voice;
-  useEffect(() => {
-    if (phase !== 'live' || !waiting.current) return;
-    context(waiting.current);
-    waiting.current = null;
-    say(S.askRoxiOpener);
-  }, [phase, context, say]);
 
   const fetchListing = useCallback(async () => {
     setLoad({ state: 'loading' });
@@ -69,137 +62,166 @@ export function ListingView({ id, onBack }: Props) {
   // Signing in changes what the listing offers (contact appears), so read it again then.
   useEffect(() => { void fetchListing(); }, [fetchListing, auth.status]);
 
-  if (load.state === 'loading') return <View style={styles.center}><ActivityIndicator color={color.metal} /></View>;
-  if (load.state !== 'ready') {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.body}>{load.state === 'gone' ? S.shopGone : S.shopError}</Text>
-        <Pressable accessibilityRole="button" onPress={load.state === 'gone' ? onBack : () => void fetchListing()} style={styles.secondary}>
-          <Text style={styles.secondaryText}>{load.state === 'gone' ? S.shopBack : S.shopRetry}</Text>
-        </Pressable>
-      </View>
-    );
-  }
-
-  const { listing } = load;
-  const badge = STATUS_BADGE[listing.status];
+  if (load.state === 'ready') return <Ad listing={load.listing} onBack={onBack} onSignIn={() => void auth.signIn('google')} />;
+  if (load.state === 'loading') return <Room title={S.shopTitle} onBack={onBack}><Waiting /></Room>;
+  const gone = load.state === 'gone';
   return (
-    <View style={styles.root}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
-          {listing.photos.map((uri) => (
-            <Image key={uri} source={{ uri }} style={{ width, height: width * PHOTO_ASPECT }} resizeMode="cover" accessibilityIgnoresInvertColors />
+    <Room title={S.shopTitle} onBack={onBack}>
+      <Note tone="warn">{gone ? S.shopGone : S.shopError}</Note>
+      <Quiet label={gone ? S.shopBack : S.shopRetry} onPress={gone ? onBack : () => void fetchListing()} />
+    </Room>
+  );
+}
+
+function Ad({ listing, onBack, onSignIn }: { listing: AppListing; onBack: () => void; onSignIn: () => void }) {
+  const insets = useSafeAreaInsets();
+  const scroll = useRef(new Animated.Value(0)).current;
+  const [reporting, setReporting] = useState(false);
+  const ask = useAskRoxi(listing);
+  const badges = [listing.featured ? S.shopFeatured : null, STATUS_BADGE[listing.status] ?? null].filter((badge): badge is string => badge !== null);
+  const open = listing.status === 'published' || listing.status === 'reserved';
+  return (
+    <Scroll.Provider value={scroll}>
+      <View style={kit.room}>
+        <Animated.ScrollView showsVerticalScrollIndicator={false} scrollEventThrottle={16} contentContainerStyle={styles.scroll}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: true })}>
+          <Photos photos={listing.photos} title={listing.title} scroll={scroll} />
+          <View style={[kit.page, styles.info]}>
+            <Text accessibilityRole="header" style={words.title}>{listing.title}</Text>
+            <View style={styles.row}>
+              <Text style={styles.price}>{listing.price}</Text>
+              {badges.map((badge) => <Text key={badge} style={styles.badge}>{badge}</Text>)}
+            </View>
+            <Text style={[words.label, styles.close]}>{[listing.place, listing.category, listing.condition].join(' · ')}</Text>
+            {listing.description ? <Text style={words.body}>{listing.description}</Text> : null}
+            <Seller listing={listing} />
+            {listing.own && listing.status === 'published' ? <Faster id={listing.id} /> : null}
+            {open ? <Quiet label={S.meetOpen} icon="shield" onPress={() => driver.show({ kind: 'meet', id: listing.id, title: listing.title, role: listing.own ? 'seller' : 'buyer' })} /> : null}
+            {listing.own ? null : <Quiet label={S.askRoxi} icon="voice" onPress={ask} />}
+            {listing.own ? null : (
+              <Pressable accessibilityRole="button" onPressIn={tap} onPress={() => setReporting(true)} hitSlop={8} style={styles.report}>
+                <Icon name="flag" size={16} weight={1.7} tint={ink.soft} /><Text style={words.label}>{SAFETY.reportOrBlock}</Text>
+              </Pressable>
+            )}
+          </View>
+        </Animated.ScrollView>
+        <View pointerEvents="box-none" style={[kit.bar, styles.over, { paddingTop: insets.top + 6 }]}>
+          <Round icon="back" label={S.shopBack} onPress={onBack} />
+          <View style={kit.grow} pointerEvents="none" />
+          <Round icon="share" label={S.shopShare} onPress={() => void Share.share({ message: listing.url })} />
+        </View>
+        <Next listing={listing} onSignIn={onSignIn} bottom={insets.bottom} />
+        {reporting ? <Report kind="listing" id={listing.id} yayId={listing.seller.yayId} onClose={(blocked) => { setReporting(false); if (blocked) onBack(); }} /> : null}
+      </View>
+    </Scroll.Provider>
+  );
+}
+
+/** The listing's facts wait while the call opens, and go to Roxi as soon as she is live. */
+function useAskRoxi(listing: AppListing): () => void {
+  const { phase, context, say, start } = useRoxi();
+  const waiting = useRef<string | null>(null);
+  const tell = useCallback((facts: string) => { context(facts); say(S.askRoxiOpener); }, [context, say]);
+  useEffect(() => {
+    if (phase !== 'live' || !waiting.current) return;
+    tell(waiting.current);
+    waiting.current = null;
+  }, [phase, tell]);
+  return () => {
+    const facts = listingBrief(listing);
+    if (phase === 'live') return tell(facts);
+    waiting.current = facts;
+    void start();
+  };
+}
+
+/** What is for sale, as large as the phone is wide, and it melts into the page: the photo is what sells. */
+function Photos({ photos, title, scroll }: { photos: string[]; title: string; scroll: Animated.Value }) {
+  const { width, height } = useWindowDimensions();
+  const side = Math.min(width, height * MOST_OF_SCREEN);
+  const [shown, setShown] = useState(0);
+  const settled = (event: NativeSyntheticEvent<NativeScrollEvent>) => setShown(Math.round(event.nativeEvent.contentOffset.x / width));
+  const stays = useMemo(() => scroll.interpolate({ inputRange: [0, side], outputRange: [0, side * BEHIND], extrapolate: 'clamp' }), [scroll, side]);
+  return (
+    <View style={{ height: side, overflow: 'hidden' }}>
+      <Animated.View style={{ transform: [{ translateY: stays }] }}>
+        <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={settled}>
+          {photos.map((uri, i) => (
+            <Image key={uri} source={{ uri }} style={{ width, height: side }} resizeMode="cover" accessible accessibilityLabel={W.photo(title, i + 1, photos.length)} accessibilityIgnoresInvertColors />
           ))}
         </ScrollView>
-        <View style={styles.info}>
-          <View style={styles.row}>
-            <Text style={styles.price}>{listing.price}</Text>
-            {listing.featured ? <Text style={styles.badge}>{S.shopFeatured}</Text> : null}
-            {badge ? <Text style={styles.badge}>{badge}</Text> : null}
-          </View>
-          <Text style={styles.title}>{listing.title}</Text>
-          <Text style={styles.meta}>{[listing.place, listing.category, listing.condition].join(' · ')}</Text>
-          <Text style={styles.body}>{listing.description}</Text>
-          <View style={styles.seller}>
-            <Text style={styles.meta}>{S.shopSeller}</Text>
-            <Text style={styles.sellerName}>{listing.seller.displayName}</Text>
-            {listing.seller.phoneVerified ? <Text style={styles.meta}>{S.shopVerifiedPhone}</Text> : null}
-            {listing.behalf ? <Text style={styles.meta}>{SELL.behalfShown(listing.behalf)}</Text> : null}
-            <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'stall', with: listing.seller.yayId })} style={styles.stall}>
-              <Text style={styles.stallText}>{STALL.visit}  ›</Text>
-            </Pressable>
-          </View>
-          {listing.own && listing.status === 'published' ? (
-            <View style={styles.faster}>
-              <Text style={styles.sellerName}>{FASTER.title}</Text>
-              {(['present', 'film'] as const).map((tool) => (
-                <Pressable key={tool} accessibilityRole="button" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool, with: listing.id })} style={styles.way}>
-                  <Icon name={tool === 'film' ? 'video' : 'film'} size={21} tint={color.metal} /><Text style={styles.wayText}>{FASTER[tool]}</Text>
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
-          {listing.status === 'published' || listing.status === 'reserved' ? (
-            <Pressable
-              accessibilityRole="button"
-              style={[styles.secondary, styles.ask]}
-              onPress={() => driver.show({ kind: 'meet', id: listing.id, title: listing.title, role: listing.own ? 'seller' : 'buyer' })}
-            >
-              <Text style={styles.secondaryText}>{S.meetOpen}</Text>
-            </Pressable>
-          ) : null}
-          {listing.own ? null : (
-            <Pressable accessibilityRole="button" style={[styles.secondary, styles.ask]} onPress={() => {
-              waiting.current = listingBrief(listing);
-              if (phase === 'live') { context(waiting.current); waiting.current = null; say(S.askRoxiOpener); }
-              else void voice.start();
-            }}>
-              <Text style={styles.secondaryText}>{S.askRoxi}</Text>
-            </Pressable>
-          )}
-          {listing.own ? null : (
-            <Pressable accessibilityRole="button" onPress={() => setReporting(true)} hitSlop={8} style={styles.report}>
-              <Icon name="flag" size={16} weight={1.7} tint={color.textSecondary} /><Text style={styles.meta}>{SAFETY.reportOrBlock}</Text>
-            </Pressable>
-          )}
-        </View>
-      </ScrollView>
-      <View style={styles.actions}>
-        <Pressable accessibilityRole="button" onPress={onBack} style={styles.secondary}><Text style={styles.secondaryText}>{S.shopBack}</Text></Pressable>
-        <Pressable accessibilityRole="button" onPress={() => void Share.share({ message: listing.url })} style={styles.secondary}>
-          <Text style={styles.secondaryText}>{S.shopShare}</Text>
-        </Pressable>
-        <Action listing={listing} onSignIn={() => void auth.signIn('google')} />
-      </View>
-      {reporting ? <Report kind="listing" id={listing.id} yayId={listing.seller.yayId} onClose={(blocked) => { setReporting(false); if (blocked) onBack(); }} /> : null}
+      </Animated.View>
+      <View pointerEvents="none" style={styles.shade} />
+      <View pointerEvents="none" style={styles.melt} />
+      {photos.length > 1 ? <View pointerEvents="none" style={[smoked, styles.count]}><Text style={styles.counted}>{shown + 1} / {photos.length}</Text></View> : null}
     </View>
   );
 }
 
-/** The one thing to do next: write to the seller, sign in first, or (your own listing) manage it. */
-function Action({ listing, onSignIn }: { listing: AppListing; onSignIn: () => void }) {
-  if (listing.own) {
-    return <Primary label={S.shopMine} onPress={() => driver.show({ kind: 'mine' })} />;
-  }
-  if (listing.contact?.kind === 'whatsapp') {
-    const { href } = listing.contact;
-    return <Primary label={S.shopContact} onPress={() => void Linking.openURL(href)} />;
-  }
-  if (listing.contact?.kind === 'sign_in') return <Primary label={S.shopSignInToContact} onPress={onSignIn} />;
-  return listing.status === 'published' ? <Text style={styles.meta}>{S.shopNoContact}</Text> : null;
-}
-
-function Primary({ label, onPress }: { label: string; onPress: () => void }) {
+/** Whose it is. The whole slab opens their stall. */
+function Seller({ listing }: { listing: AppListing }) {
+  const { seller, behalf } = listing;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.primary}>
-      <Text style={styles.primaryText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>
-    </Pressable>
+    <Slab label={`${seller.displayName}. ${STALL.visit}`} onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'stall', with: seller.yayId })}>
+      <View style={styles.way}>
+        <View style={[recess, styles.sign]}><Icon name="stall" size={24} /></View>
+        <View style={kit.grow}>
+          <Text style={words.heading}>{seller.displayName}</Text>
+          <Text style={words.label}>{[seller.phoneVerified ? S.shopVerifiedPhone : S.shopSeller, STALL.visit].join(' · ')}</Text>
+        </View>
+        <Icon name="next" size={20} />
+      </View>
+      {behalf ? <Text style={words.label}>{SELL.behalfShown(behalf)}</Text> : null}
+    </Slab>
   );
 }
 
+/** For whoever sells: two ways to be seen by more people. */
+function Faster({ id }: { id: string }) {
+  return (
+    <Slab>
+      <Text style={words.heading}>{FASTER.title}</Text>
+      {(['present', 'film'] as const).map((tool) => (
+        <Pressable key={tool} accessibilityRole="button" onPressIn={tap} onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool, with: id })} style={({ pressed }) => [styles.way, styles.wayRow, pressed && kit.quietDown]}>
+          <Icon name={tool === 'film' ? 'video' : 'film'} size={22} />
+          <Text style={[words.body, kit.grow]}>{FASTER[tool]}</Text>
+          <Icon name="next" size={18} />
+        </Pressable>
+      ))}
+    </Slab>
+  );
+}
+
+/** The one thing to do next: write to the seller, sign in first, or (your own listing) manage it. */
+function Next({ listing, onSignIn, bottom }: { listing: AppListing; onSignIn: () => void; bottom: number }) {
+  const action = nextFor(listing, onSignIn);
+  return action ? <View style={[kit.footer, { paddingBottom: bottom + 14 }]}>{action}</View> : null;
+}
+
+function nextFor(listing: AppListing, onSignIn: () => void) {
+  const { contact } = listing;
+  if (listing.own) return <Gold label={S.shopMine} icon="tag" onPress={() => driver.show({ kind: 'mine' })} />;
+  if (contact?.kind === 'whatsapp') return <Gold label={S.shopContact} icon="phone" onPress={() => void Linking.openURL(contact.href)} />;
+  if (contact?.kind === 'sign_in') return <Gold label={S.shopSignInToContact} onPress={onSignIn} />;
+  return listing.status === 'published' ? <Text style={[words.soft, styles.center]}>{S.shopNoContact}</Text> : null;
+}
+
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.void },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[4], padding: space[5], backgroundColor: color.void },
-  scroll: { paddingBottom: space[7] },
-  info: { padding: space[5], gap: space[3] },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space[3], flexWrap: 'wrap' },
-  price: { color: color.metal, fontSize: type.button, fontWeight: '600' },
-  badge: { color: color.void, backgroundColor: color.metal, borderRadius: radius.pill, paddingHorizontal: space[3], paddingVertical: space[1], overflow: 'hidden', fontSize: type.pill },
-  title: { color: color.text, fontSize: type.button, fontWeight: '600' },
-  meta: { color: color.textSecondary, fontSize: type.pill },
-  body: { color: color.text, fontSize: type.status, lineHeight: type.statusLine },
-  seller: { marginTop: space[4], padding: space[4], gap: space[1], borderRadius: radius.panel, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass },
-  sellerName: { color: color.text, fontSize: type.status, fontWeight: '600' },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], borderTopWidth: 1, borderTopColor: color.hairline, backgroundColor: color.glass },
-  primary: { flex: 1, alignItems: 'center', borderRadius: radius.pill, backgroundColor: color.metal, paddingVertical: space[3], paddingHorizontal: space[4] },
-  primaryText: { color: color.void, fontSize: type.pill, fontWeight: '600' },
-  secondary: { borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingVertical: space[3], paddingHorizontal: space[4] },
-  secondaryText: { color: color.text, fontSize: type.pill },
-  ask: { marginTop: space[4], alignItems: 'center' },
-  stall: { minHeight: 44, justifyContent: 'center' },
-  stallText: { color: color.metal, fontSize: type.pill, fontWeight: '600' },
-  faster: { marginTop: space[4], padding: space[4], gap: space[1], borderRadius: radius.panel, borderWidth: 1, borderColor: color.metalSoft, backgroundColor: color.glass },
-  way: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space[3] },
-  wayText: { flexShrink: 1, color: color.metal, fontSize: type.pill, fontWeight: '600' },
-  report: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2], minHeight: 48, marginTop: space[3] },
+  scroll: { paddingBottom: 28 },
+  over: { position: 'absolute', top: 0, left: 0, right: 0 },
+  shade: { position: 'absolute', top: 0, left: 0, right: 0, height: 120, ...gradient('linear-gradient(180deg, rgba(4,6,10,0.62) 0%, rgba(4,6,10,0) 100%)') },
+  // A little lower than the photo's edge: between two points of the screen a line of light would be left.
+  melt: { position: 'absolute', bottom: -2, left: 0, right: 0, height: 112, ...gradient('linear-gradient(180deg, rgba(4,6,10,0) 0%, rgba(4,6,10,0.72) 66%, #04060A 100%)') },
+  count: { position: 'absolute', right: 18, bottom: 22, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6 },
+  counted: { fontSize: 14, lineHeight: 18, fontWeight: '600', color: ink.title, fontVariant: ['tabular-nums'] },
+  info: { paddingTop: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginTop: -4 },
+  price: { fontSize: 34, lineHeight: 42, fontWeight: '300', color: ink.gold, fontVariant: ['tabular-nums'] },
+  badge: { fontSize: 14, lineHeight: 19, fontWeight: '600', color: ink.gold, borderWidth: 1, borderColor: ink.gold, borderRadius: 9, paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden' },
+  close: { marginTop: -8 },
+  sign: { width: 50, height: 50, alignItems: 'center', justifyContent: 'center' },
+  way: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  wayRow: { minHeight: 50, borderRadius: 12 },
+  report: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48 },
+  center: { textAlign: 'center' },
 });

@@ -6,8 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { count, failed } from '../alerts/health';
 import { useBack } from '../hub/back';
 import { press, tap, useStill, wrong } from '../hub/feel';
-import { Icon, type IconName } from '../hub/icons';
-import { Gold, styles as kit } from '../hub/kit';
+import { Gold, Round, styles as kit } from '../hub/kit';
 import { gold, ink, smoked, words } from '../hub/material';
 import { FILM as W } from '../words/film';
 import { H } from '../words/hubs';
@@ -181,16 +180,6 @@ function Trigger({ filming, able, onPress }: { filming: boolean; able: boolean; 
   );
 }
 
-/** A sign on smoked glass, with its name under it where there is room: not everybody reads drawings. */
-function Round({ icon, label, under, onPress, on = false, hidden = false }: { icon: IconName; label: string; under?: string; onPress: () => void; on?: boolean; hidden?: boolean }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'} disabled={hidden} onPressIn={tap} onPress={onPress} hitSlop={8} style={[under ? styles.named : null, hidden && styles.gone]}>
-      <View style={[smoked, kit.back]}><Icon name={icon} tint={on ? ink.gold : ink.title} weight={1.9} /></View>
-      {under ? <Text numberOfLines={1} style={styles.under}>{under}</Text> : null}
-    </Pressable>
-  );
-}
-
 /** The corners' middle, a little over the middle of the view: the words are underneath. */
 const EYE = 0.42;
 /** `tall` is a share of what is left between the bar and the words. */
@@ -212,9 +201,6 @@ const styles = StyleSheet.create({
   length: { height: 5, borderRadius: 3, overflow: 'hidden', backgroundColor: 'rgba(240,226,196,0.24)' },
   fill: { flex: 1, borderRadius: 3, transformOrigin: 'left' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  named: { width: 96, alignItems: 'center', gap: 6 },
-  under: { fontSize: 13, lineHeight: 17, color: '#E3DCCD' },
-  gone: { opacity: 0 },
   trigger: { width: 86, height: 86, borderRadius: 43, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: 'rgba(247,235,211,0.85)', backgroundColor: 'rgba(4,6,10,0.45)' },
   disc: { width: DISC, height: DISC, borderRadius: DISC / 2 },
   square: { width: 34, height: 34, borderRadius: 9 },

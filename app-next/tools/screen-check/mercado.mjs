@@ -39,7 +39,7 @@ const tool = (name, extra = {}, ms = 1400) => open({ kind: 'tool', district: 'me
 const all = {
   hub: async (page) => { await wait(page, 2600); },
   sell: open({ kind: 'sell', fields: {} }),
-  'sell-filled': async (page) => { await page.getByLabel('¿Qué es?').fill('Mesa de madera para seis'); await page.getByLabel('Precio').fill('4500'); await page.getByRole('button', { name: 'Agregar detalles' }).click(); await page.mouse.move(200, 500); await page.mouse.wheel(0, 420); await wait(page, 500); },
+  'sell-filled': async (page) => { await page.getByLabel('¿Qué es?').fill('Mesa de madera para seis'); await page.getByRole('textbox', { name: 'Precio' }).fill('4500'); await page.getByRole('button', { name: 'Agregar detalles' }).click(); await page.mouse.move(200, 500); await page.mouse.wheel(0, 420); await wait(page, 500); },
   stall: tool('stall'),
   'stall-2': async (page) => { await page.mouse.move(200, 500); await page.mouse.wheel(0, 520); await wait(page, 500); },
   deal: tool('deal'),

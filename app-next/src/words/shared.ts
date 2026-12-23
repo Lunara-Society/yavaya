@@ -233,6 +233,11 @@ export const PRESENT = {
   scene: 'Roxi con tu producto en la mano',
 } as const;
 
+/** An ad's own page. */
+export const LISTING = {
+  photo: (title: string, which: number, of: number) => (of === 1 ? `Foto de ${title}` : `${title}: foto ${which} de ${of}`),
+} as const;
+
 /** Offered on a member's own advert: the two videos the phone can make of it. */
 export const FASTER = {
   title: 'Para que se venda más rápido',

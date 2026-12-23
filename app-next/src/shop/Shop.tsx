@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRoxi } from '../../../mobile/src/roxi/voice-context';
 import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { apiRequest } from '../../../mobile/src/business/api';
-import { color, radius, space, type } from '../design/tokens';
+import { color, space, type } from '../design/tokens';
 import { useBookmarks, SaveMark, SavedRow } from '../market/SavedPins';
 import { markListing, markQuery } from '../market/bookmarks';
 import { S } from '../strings';
 import { H, TOOLS } from '../words/hubs';
 import { Icon } from '../hub/icons';
-import { Gold, Quiet } from '../hub/kit';
-import { obsidian, words } from '../hub/material';
+import { tap } from '../hub/feel';
+import { Gold, Quiet, styles as kit } from '../hub/kit';
+import { ink, obsidian, recess, words } from '../hub/material';
 import { driver, inShop } from '../roxi/driver';
 import { useDriver } from '../roxi/useDriver';
 import { ListingView } from './ListingView';
@@ -25,6 +26,9 @@ import { addPage, readPage, type ShopItem } from './paging';
 const COLUMNS = 2;
 /** Wait this long after the last letter before searching, so each keystroke is not a request. */
 const SEARCH_PAUSE_MS = 400;
+/** The page's margin, and what is left between two cards: the last one, alone, is as wide as the others. */
+const EDGE = 18;
+const BETWEEN = 12;
 /** Square product pictures in the grid. */
 const CARD_PHOTO_ASPECT = 1;
 /** Load the next page when the member is this close (in screens) to the end. */
@@ -100,8 +104,8 @@ export function Shop() {
 
   const more = () => { if (hasMore && !loading && !failed) void load(page + 1, query.trim()); };
 
-  // Selling has the whole screen, to its edges; the rest is inside this frame, and does not leave the edges free again.
-  const framed = screen?.kind !== 'sell' || voice.phase === 'live';
+  // Selling, and an ad with its photo, have the whole screen to its edges; the rest is inside this frame, and does not leave the edges free again.
+  const framed = !(screen?.kind === 'sell' || open) || voice.phase === 'live';
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={driver.back} statusBarTranslucent>
       <View style={[styles.root, framed && { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
@@ -129,24 +133,21 @@ export function Shop() {
         {screen?.kind === 'shop' ? (
           <>
             <View style={styles.header}>
-              <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>{S.shopTitle}</Text>
-              <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'hub', district: 'mercado' })} style={styles.sell}>
-                <Text style={styles.sellText}>{H.myStall}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => driver.show({ kind: 'sell', fields: {} })} style={styles.sell}>
-                <Text style={styles.sellText}>{H.sellShort}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={S.shopClose} onPress={onClose} style={styles.close}>
-                <Text style={styles.closeText}>{S.close}</Text>
+              <Text accessibilityRole="header" style={[words.title, kit.grow]} numberOfLines={1} adjustsFontSizeToFit>{S.shopTitle}</Text>
+              <Short label={H.myStall} onPress={() => driver.show({ kind: 'hub', district: 'mercado' })} />
+              <Short label={H.sellShort} onPress={() => driver.show({ kind: 'sell', fields: {} })} />
+              <Pressable accessibilityRole="button" accessibilityLabel={S.shopClose} onPressIn={tap} onPress={onClose} hitSlop={6} style={({ pressed }) => [obsidian, kit.back, pressed && kit.quietDown]}>
+                <Icon name="close" size={22} tint={ink.title} weight={1.9} />
               </Pressable>
             </View>
             <MeetCheckIn />
-            <View style={styles.searchBar}>
+            <View style={[recess, styles.searchBar]}>
+              <Icon name="search" size={20} tint={ink.soft} />
               <TextInput
                 value={query}
                 onChangeText={setQuery}
                 placeholder={S.shopSearch}
-                placeholderTextColor={color.textSecondary}
+                placeholderTextColor={ink.soft}
                 style={styles.search}
                 returnKeyType="search"
                 autoCorrect={false}
@@ -184,17 +185,24 @@ export function Shop() {
   );
 }
 
-function Card({ item, onPress, pins }: { item: ShopItem; onPress: () => void; pins: ReturnType<typeof useBookmarks> }) {
+/** What else can be done from here, in one word: small, so that the name of the place stays the largest thing. */
+function Short({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <View style={styles.card}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.detail}`} onPress={onPress}>
-        {item.image ? <Image source={{ uri: item.image }} style={styles.cardPhoto} resizeMode="cover" accessibilityIgnoresInvertColors /> : <View style={styles.cardPhoto} />}
-        <View style={styles.cardInfo}>
-          <Text style={styles.cardPrice}>{item.detail}</Text>
-          <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
-          {item.place ? <Text style={styles.cardPlace} numberOfLines={1}>{item.place}</Text> : null}
-          {item.featured ? <Text style={styles.cardFeatured}>{S.shopFeatured}</Text> : null}
-        </View>
+    <Pressable accessibilityRole="button" onPressIn={tap} onPress={onPress} style={({ pressed }) => [obsidian, styles.short, pressed && kit.quietDown]}>
+      <Text style={styles.shortText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function Card({ item, onPress, pins }: { item: ShopItem; onPress: () => void; pins: ReturnType<typeof useBookmarks> }) {
+  const { width } = useWindowDimensions();
+  return (
+    <View style={{ width: (width - EDGE * 2 - BETWEEN * (COLUMNS - 1)) / COLUMNS }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.detail}`} onPressIn={tap} onPress={onPress} style={({ pressed }) => [styles.cardInfo, pressed && styles.cardDown]}>
+        {item.image ? <Image source={{ uri: item.image }} style={styles.cardPhoto} resizeMode="cover" accessibilityIgnoresInvertColors /> : <View style={[styles.cardPhoto, styles.cardEmpty]}><Icon name="tag" size={30} /></View>}
+        <Text style={styles.cardPrice}>{item.detail}</Text>
+        <Text style={[words.soft, styles.cardTitle]} numberOfLines={2}>{item.title}</Text>
+        {item.place ? <Text style={words.label} numberOfLines={1}>{[item.place, item.featured ? S.shopFeatured : null].filter(Boolean).join(' · ')}</Text> : null}
       </Pressable>
       <SaveMark mark={markListing(item.id,item.title)} pins={pins} />
     </View>
@@ -209,42 +217,35 @@ function Nothing({ failed, query, retry }: { failed: boolean; query: string; ret
 }
 
 function Footer({ loading, failed, retry }: { loading: boolean; failed: boolean; retry: () => void }) {
-  if (loading) return <ActivityIndicator color={color.metal} style={styles.footer} />;
-  if (!failed) return null;
-  return (
-    <Pressable accessibilityRole="button" onPress={retry} style={[styles.sell, styles.footer]}>
-      <Text style={styles.sellText}>{S.shopRetry}</Text>
-    </Pressable>
-  );
+  if (loading) return <ActivityIndicator color={ink.gold} style={styles.footer} />;
+  return failed ? <View style={styles.footer}><Quiet label={S.shopRetry} onPress={retry} /></View> : null;
 }
 
 const styles = StyleSheet.create({
   session: {flexDirection:'row', alignItems:'center', justifyContent:'space-between', paddingHorizontal:14,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor:color.metalSoft},
   sessionControl: { minHeight:46, flexShrink:1, justifyContent:'center', paddingHorizontal:6 },
-  root: { flex: 1, backgroundColor: color.void },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[5], paddingVertical: space[3] },
-  title: { flex: 1, color: color.metal, fontSize: type.button, fontWeight: '600' },
-  sell: { alignSelf: 'center', borderRadius: radius.pill, borderWidth: 1, borderColor: color.metalSoft, paddingVertical: space[2], paddingHorizontal: space[4] },
+  root: { flex: 1, backgroundColor: '#04060A' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, paddingTop: 6, paddingBottom: 12 },
+  short: { minHeight: 46, borderRadius: 15, justifyContent: 'center', paddingHorizontal: 14 },
+  shortText: { ...words.soft, color: ink.title },
   sellText: { color: color.text, fontSize: type.pill },
-  close: { padding: space[2] },
   closeText: { color: color.metal, fontSize: type.button },
-  searchBar: { marginHorizontal: space[5], marginBottom: space[3] },
-  search: { minHeight: 49, paddingRight: 52, paddingLeft: space[4], paddingVertical: space[3], borderRadius: radius.pill, borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass, color: color.text, fontSize: type.status },
-  grid: { paddingHorizontal: space[4], paddingBottom: space[7], gap: space[3] },
-  gridRow: { gap: space[3] },
-  street: { flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4] },
+  searchBar: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 18, marginBottom: 14, paddingLeft: 16 },
+  search: { flex: 1, minHeight: 52, paddingRight: 54, paddingLeft: 10, paddingVertical: 12, color: ink.text, fontSize: 17 },
+  grid: { paddingHorizontal: EDGE, paddingBottom: space[7], gap: 14 },
+  gridRow: { gap: BETWEEN },
+  street: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
   streetDown: { transform: [{ scale: 0.985 }] },
   streetWords: { flex: 1 },
   streetTitle: words.heading,
   streetLine: words.label,
-  card: { flex: 1 / COLUMNS, borderRadius: radius.panel, overflow: 'hidden', borderWidth: 1, borderColor: color.hairline, backgroundColor: color.glass },
-  cardPhoto: { width: '100%', aspectRatio: CARD_PHOTO_ASPECT, backgroundColor: color.hairline },
-  cardInfo: { padding: space[3], gap: space[1] },
-  cardPrice: { color: color.metal, fontSize: type.status, fontWeight: '600' },
-  cardTitle: { color: color.text, fontSize: type.pill },
-  cardPlace: { color: color.textSecondary, fontSize: type.pill },
-  cardFeatured: { color: color.metal, fontSize: type.pill },
+  cardDown: { opacity: 0.8 },
+  cardPhoto: { width: '100%', aspectRatio: CARD_PHOTO_ASPECT, borderRadius: 18, backgroundColor: '#11151D' },
+  cardEmpty: { alignItems: 'center', justifyContent: 'center' },
+  cardInfo: { gap: 3, paddingBottom: 4 },
+  cardPrice: { ...words.body, marginTop: 6, color: ink.gold, fontVariant: ['tabular-nums'] },
+  cardTitle: { color: ink.text },
   doing: { color: color.void, backgroundColor: color.metal, textAlign: 'center', fontSize: type.pill, fontWeight: '600', paddingVertical: space[2], paddingHorizontal: space[4] },
   note: { color: color.textSecondary, fontSize: type.status, textAlign: 'center', padding: space[6] },
   footer: { margin: space[5] },
