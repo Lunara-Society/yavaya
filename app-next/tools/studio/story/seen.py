@@ -10,6 +10,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..', 'blender'), HERE, os.path.join(HERE, 'films')]
 import bpy
+from mathutils import Vector
 
 from glass import Slab
 from market import Market
@@ -26,8 +27,21 @@ def by_hand(now, much=1.0):
     return tuple(much * (0.0042 * math.sin(now * 2.3 + k * 2.1) + 0.0026 * math.sin(now * 5.1 + k * 0.7)) for k in range(3))
 
 
+def only_near(x, z, far=3.2):
+    """What is so far away that no picture shows it goes: the machine is twice as fast without it."""
+    bpy.context.view_layer.update()
+    for thing in list(bpy.data.objects):
+        if thing.name.startswith(('street', 'sun', 'moon')) or thing.parent or thing.users_collection == () or thing.name not in bpy.context.scene.collection.objects:
+            continue
+        near = min(math.hypot(px - x, -py - z) for px, py, _ in (thing.matrix_world @ Vector(corner) for corner in thing.bound_box)) if thing.type == 'MESH' else math.hypot(thing.location.x - x, -thing.location.y - z)
+        if near > far:
+            bpy.data.objects.remove(thing)
+
+
 def pot(scene):
     Market(4, sold=SOLD)
+    if os.environ.get('NEAR'):
+        only_near(*spot(POT, -0.03, 0, -0.06)[::2])
     at = spot(POT, -0.03, 1.115, -0.06)
     whole, near = spot(POT, 0.10, 1.26, 0.98), spot(POT, 0.10, 1.19, 0.52)
     side = spot(POT, 0.46, 1.27, 0.72)

@@ -1,11 +1,12 @@
 name: Told film
 # Films one of the told films (app-next/tools/studio/story): the ones Elena narrates, with the app's real screens in them. What to
 # film, how large and how carefully is written in story/call.json; pushing a change to that file starts it. What the film is made of
-# (the filmed screens, the recorded lines) waits in the branch claude/film-set, in a folder with the film's name. With "pictures" in
-# the call nothing is filmed again: the pictures of that earlier run are put together once more. Nothing is published.
+# (the filmed screens, the recorded lines) waits in the branch claude/film-set, in a folder with the film's name. A film can be filmed
+# in parts, each with its own "which" and its own branch (claude/told-2, claude/told-3…, so that one does not stop another). With
+# "pictures" in the call nothing is filmed: what those earlier runs filmed ("123,456") is put together. Nothing is published.
 on:
   push:
-    branches: [claude/told]
+    branches: [claude/told, 'claude/told-*']
     paths:
       - 'app-next/tools/studio/story/call.json'
   workflow_dispatch:
@@ -62,6 +63,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             app-next/tools/studio
+            app-next/tools/reading
             platform/public/brand
       - uses: actions/checkout@v4
         with:
@@ -93,7 +95,8 @@ jobs:
           retention-days: 5
   finish:
     needs: [call, camera]
-    if: ${{ !cancelled() && needs.call.result == 'success' && (needs.camera.result == 'success' || needs.camera.result == 'skipped') }}
+    # A part of a film is not put together: that is for the call that names all its parts.
+    if: ${{ !cancelled() && needs.call.result == 'success' && (needs.camera.result == 'skipped' || (needs.camera.result == 'success' && needs.call.outputs.which == 'all')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -102,19 +105,24 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             app-next/tools/studio
+            app-next/tools/reading
             platform/public/brand
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           ref: claude/film-set
           path: sets
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: pictures-*
-          path: pictures
-          merge-multiple: true
-          run-id: ${{ needs.call.outputs.pictures || github.run_id }}
-          github-token: ${{ github.token }}
+      - name: Bring the pictures
+        env:
+          RUNS: ${{ needs.call.outputs.pictures || github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p pictures
+          for run in ${RUNS//,/ }; do
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'pictures-*' --dir "brought-$run"
+            find "brought-$run" -name '*.jpg' -exec mv -f -t pictures {} +
+          done
+          ls pictures | wc -l
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'

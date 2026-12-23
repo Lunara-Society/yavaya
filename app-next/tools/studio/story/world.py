@@ -55,6 +55,8 @@ def main():
             bpy.ops.wm.read_factory_settings(use_empty=True)
             scene = bpy.context.scene
             camera_settings(scene, said.wide, SIZE, said.rays)
+            # What does not move is brought once, and not again for each picture: the same picture, a couple of seconds sooner.
+            scene.render.use_persistent_data = True
             world, camera, built = film.worlds[shot.world](said.set, scene), Camera(), shot.world
             print(f'{built} is ready: {time.time() - began:.1f} s', flush=True)
             began = time.time()
