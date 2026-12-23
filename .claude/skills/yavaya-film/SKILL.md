@@ -40,6 +40,8 @@ project these machines for its own work: films of Yavaya made by hand are that; 
 - One thing to look at in each picture, in a world that is built. No labels, counters, arrows, frames or progress bars.
 - Every number has a source that was read, and is true of what is on the screen (a drop a second, and one does fall each second).
 
+For the commercial, read first `docs/roadmap/COMMERCIAL-REFERENCE.md`: the effects the owner likes, and what we leave.
+
 **When there are people in it** (a Short with actors, or drawn)
 - One small scene everybody has lived, two people, one of them wrong in a funny way. No voice explaining.
 - It gives one thing that is useful even to who never opens Yavaya. Yavaya comes last, for two seconds, as what the other one used.
