@@ -12,6 +12,7 @@ from stuff import Matter, mesh_of, place
 BLOCK, STREET, WALK = 34.0, 7.0, 1.1
 PITCH = BLOCK + STREET
 DEEP = 7.4
+OURS = 9.0
 # How these towns are painted, seen by day; the night does the rest.
 PAINT = ((0.62, 0.24, 0.13), (0.74, 0.47, 0.14), (0.13, 0.34, 0.40), (0.66, 0.60, 0.50), (0.50, 0.15, 0.16), (0.20, 0.32, 0.50), (0.70, 0.40, 0.22), (0.34, 0.44, 0.26), (0.55, 0.36, 0.44), (0.72, 0.66, 0.42))
 
@@ -93,13 +94,13 @@ def house(wide, tall, door, windows, seed, hole=None):
     if hole is not None:
         x, y, w, h = hole
         for side in (-1, 1):
-            s.box(x + side * (w / 2 + 0.06), y - h / 2 - 0.12, 0.10, 0.12, h + 0.24, 0.10, FRAME)
+            s.box(x + side * (w / 2 + 0.06), y - h / 2, 0.10, 0.12, h, 0.10, FRAME)
             # The shutters, open against the wall.
             s.box(x + side * (w / 2 + 0.12 + w / 4 + 0.02), y - h / 2 - 0.06, 0.09, w / 2, h + 0.12, 0.05, WOOD)
             for k in range(7):
                 s.box(x + side * (w / 2 + 0.12 + w / 4 + 0.02), y - h / 2 + 0.06 + k * h / 7, 0.115, w / 2 - 0.12, h / 7 - 0.07, 0.03, WOOD)
         for level in (-1, 1):
-            s.box(x, y + level * (h / 2 + 0.06) - 0.06, 0.10, w + 0.24, 0.12, 0.10, FRAME)
+            s.box(x, y + level * (h / 2 + 0.06) - 0.06, 0.106, w + 0.25, 0.12, 0.106, FRAME)
         s.box(x, y - h / 2 - 0.21, 0.26, w + 0.5, 0.09, 0.26, STONE)
     ridge = tall + 1.55
     out = 0.62
@@ -140,12 +141,12 @@ def matters():
     pane.link(where, apart.inputs[0])
     high = pane.between(apart.outputs['Z'], 1.0, 2.8)
     curtain = pane.between(pane.noise(2.2, 3, (5, 5, 0.35)), 0.30, 0.72, 0.55, 1.15)
-    color = pane.mixed(high, (1.0, 0.36, 0.085), (1.0, 0.60, 0.24))
-    pane.give(Base_Color=(0.006, 0.007, 0.010), Roughness=0.06, Emission_Color=color, Emission_Strength=pane.math('MULTIPLY', pane.math('MULTIPLY', who.outputs['Alpha'], curtain), 5.2))
+    color = pane.mixed(high, (1.0, 0.30, 0.050), (1.0, 0.50, 0.145))
+    pane.give(Base_Color=(0.006, 0.007, 0.010), Roughness=0.06, Emission_Color=color, Emission_Strength=pane.math('MULTIPLY', pane.math('MULTIPLY', who.outputs['Alpha'], curtain), 2.6))
     tile = Matter('tile')
     ours = tile.node('ObjectInfo')
     each = tile.node('NewGeometry').outputs['Random Per Island']
-    clay = tile.mixed(each, (0.34, 0.115, 0.055), (0.17, 0.060, 0.034))
+    clay = tile.mixed(each, (0.42, 0.150, 0.075), (0.22, 0.080, 0.046))
     moss = tile.math('MULTIPLY', tile.between(tile.noise(0.5, 6), 0.50, 0.72), 0.6)
     tile.give(Base_Color=tile.mixed(moss, clay, (0.045, 0.042, 0.030)), Roughness=tile.between(ours.outputs['Random'], 0.0, 1.0, 0.30, 0.46), Specular_IOR_Level=0.55)
     tile.bumps(tile.noise(11, 5), 0.25, 0.006)
@@ -174,6 +175,30 @@ def ground(half=420):
     return mesh_of('street', np.array([(-half, -half, 0), (half, -half, 0), (half, half, 0), (-half, half, 0)], float), np.array([(0, 1, 2, 3)]), [m.it], flat=True)
 
 
+def grown(seed):
+    """A tree of a patio: a mango, an avocado. A trunk, and leaves by the hundred, so that the moon finds holes in it."""
+    chance = np.random.default_rng(seed)
+    bark, leaf = Matter('bark'), Matter('leaf')
+    bark.give(Base_Color=(0.055, 0.040, 0.028), Roughness=0.9)
+    each = leaf.node('NewGeometry').outputs['Random Per Island']
+    leaf.give(Base_Color=leaf.mixed(each, (0.018, 0.052, 0.016), (0.040, 0.085, 0.022)), Roughness=0.42)
+    s = Shape()
+    trunk = [(math.cos(k * math.pi / 4) * r, y, math.sin(k * math.pi / 4) * r) for y, r in ((0, 0.28), (3.4, 0.17)) for k in range(8)]
+    s.add(trunk, [(k, (k + 1) % 8, 8 + (k + 1) % 8, 8 + k) for k in range(8)], 0)
+    clouds = [(chance.normal(0, 1.25), 4.6 + chance.normal(0, 0.75), chance.normal(0, 1.25), chance.uniform(1.0, 1.7)) for _ in range(8)]
+    for cx, cy, cz, r in clouds:
+        for _ in range(190):
+            way = chance.normal(size=3)
+            way /= np.linalg.norm(way)
+            at = np.array((cx, cy, cz)) + way * r * chance.uniform(0.72, 1.0)
+            side = np.cross(way, chance.normal(size=3))
+            side /= np.linalg.norm(side)
+            down = np.cross(way, side) * 0.34
+            side = side * 0.16
+            s.add([at - down, at + side, at + down, at - side], [(0, 1, 2, 3)], 1)
+    return s.mesh(f'tree {seed}', [bark.it, leaf.it])
+
+
 class Town:
     """`blocks` says which ones there are: (column, row); row 0 is ours and the numbers go down as they go away."""
 
@@ -184,7 +209,8 @@ class Town:
         made = matters()
         kinds = [(7.4, 3.7, -2.2, (0.3, 2.3)), (8.6, 4.1, 0.0, (-2.6, 2.6)), (10.2, 3.9, -3.4, (-0.9, 1.4, 3.6)), (6.6, 4.3, 1.7, (-1.3,)), (9.4, 3.6, 3.2, (-3.0, -0.4)), (7.8, 4.4, -2.3, (0.4, 2.5))]
         self.meshes = [(wide, house(wide, tall, door, windows, 10 * i).mesh(f'house {i}', made)) for i, (wide, tall, door, windows) in enumerate(kinds)]
-        self.ours = house(9.0, 4.35, -3.1, (3.1,), 99, self.HOLE).mesh('our house', made)
+        self.trees = [grown(seed) for seed in (1, 2, 3)]
+        self.ours = house(OURS, 4.35, -3.1, (3.1,), 99, self.HOLE).mesh('our house', made)
         self.houses = {}
         yard = Matter('yard')
         yard.give(Base_Color=(0.014, 0.016, 0.012), Roughness=0.95)
@@ -217,26 +243,31 @@ class Town:
         for side, (turn, dx, dz) in enumerate(((0, 0, half), (90, half, 0), (180, 0, -half), (270, -half, 0))):
             # The fronts and the backs go from corner to corner; the sides fit between them.
             room = BLOCK if side in (0, 2) else BLOCK - 2 * DEEP
-            at, i, row_of = -room / 2, 0, []
-            while at < room / 2 - 0.5:
-                left = room / 2 - at
-                wide, mesh = self.chance.choice(self.meshes)
-                row_of.append((at, wide, mesh))
-                at += wide
-                i += 1
-            stretch = room / sum(wide for _, wide, _ in row_of)
-            at = -room / 2
-            for i, (_, wide, mesh) in enumerate(row_of):
-                middle = at + wide * stretch / 2
-                at += wide * stretch
-                angle = math.radians(turn)
-                hx, hz = x + dx + middle * math.cos(angle), z + dz - middle * math.sin(angle)
-                if (column, row, side) == (0, 0, 0) and abs(middle) < 4.6:
-                    if 'ours' not in self.houses:
-                        self.put(self.ours, x, z + half, 0, 'ours', 0.0, (0.66, 0.42, 0.16))
-                    continue
-                thing = self.put(mesh, hx, hz, turn, (column, row, side, i), self.chance.uniform(0.35, 1.0) if self.chance.random() < 0.16 else 0.0)
-                thing.scale = (stretch * 0.999, 1, self.chance.uniform(0.94, 1.08))
+            stretches = [(-room / 2, room / 2)]
+            if (column, row, side) == (0, 0, 0):
+                self.put(self.ours, x, z + half, 0, 'ours', 0.0, (0.66, 0.42, 0.16))
+                stretches = [(-room / 2, -OURS / 2), (OURS / 2, room / 2)]
+            i = 0
+            for start, end in stretches:
+                row_of = []
+                while sum(wide for wide, _ in row_of) < end - start - 2.5:
+                    row_of.append(self.chance.choice(self.meshes))
+                stretch = (end - start) / sum(wide for wide, _ in row_of)
+                at = start
+                for wide, mesh in row_of:
+                    middle = at + wide * stretch / 2
+                    at += wide * stretch
+                    angle = math.radians(turn)
+                    hx, hz = x + dx + middle * math.cos(angle), z + dz - middle * math.sin(angle)
+                    thing = self.put(mesh, hx, hz, turn, (column, row, side, i), self.chance.uniform(0.35, 1.0) if self.chance.random() < 0.16 else 0.0)
+                    thing.scale = (stretch * 0.999, 1, self.chance.uniform(0.94, 1.08))
+                    i += 1
+        for _ in range(self.chance.choice((1, 2, 2, 3))):
+            tree = bpy.data.objects.new('tree', self.chance.choice(self.trees))
+            wide = half - DEEP - 3.2
+            tree.location = (x + self.chance.uniform(-wide, wide), -(z + self.chance.uniform(-wide, wide)), 0.1)
+            tree.rotation_euler.z, tree.scale = self.chance.uniform(0, 6.28), (self.chance.uniform(0.8, 1.35),) * 3
+            bpy.context.scene.collection.objects.link(tree)
 
 
 def lantern(x, z, high=4.6, power=130):
@@ -248,7 +279,7 @@ def lantern(x, z, high=4.6, power=130):
     return thing
 
 
-def golden_way(points, name='way', wide=0.20, turn=2.6, glow=9.0):
+def golden_way(points, name='way', wide=0.20, turn=2.6, glow=3.4):
     """A line of light laid on the street from one door to another: it goes around the corners, and grows from its start."""
     path, last = [], None
     for i, (x, z) in enumerate(points):
@@ -266,7 +297,7 @@ def golden_way(points, name='way', wide=0.20, turn=2.6, glow=9.0):
     for point, (x, z) in zip(line.points, path):
         point.co = (x, -z, 0.05, 1)
     m = Matter(name)
-    m.give(Base_Color=(0.9, 0.55, 0.16), Metallic=1.0, Roughness=0.3, Emission_Color=(1.0, 0.50, 0.13), Emission_Strength=glow)
+    m.give(Base_Color=(0.9, 0.55, 0.16), Metallic=1.0, Roughness=0.3, Emission_Color=(1.0, 0.43, 0.065), Emission_Strength=glow)
     curve.materials.append(m.it)
     thing = bpy.data.objects.new(name, curve)
     thing.scale = (1, 1, 0.35)
@@ -287,13 +318,23 @@ def dusk():
     for out, into in ((where.outputs['Generated'], height.inputs[0]), (height.outputs['Z'], ramp.inputs[0]), (ramp.outputs[0], tree.nodes['Background'].inputs[0])):
         tree.links.new(out, into)
     ramp.color_ramp.interpolation = 'EASE'
-    stops = ((0.0, (0.105, 0.052, 0.040)), (0.045, (0.075, 0.048, 0.056)), (0.14, (0.022, 0.027, 0.052)), (0.42, (0.0065, 0.010, 0.024)), (1.0, (0.0030, 0.0050, 0.013)))
+    stops = ((0.0, (0.34, 0.145, 0.085)), (0.035, (0.25, 0.130, 0.120)), (0.12, (0.075, 0.078, 0.150)), (0.40, (0.022, 0.034, 0.082)), (1.0, (0.012, 0.020, 0.050)))
     while len(ramp.color_ramp.elements) < len(stops):
         ramp.color_ramp.elements.new(0.5)
     for stop, (at, color) in zip(ramp.color_ramp.elements, stops):
         stop.position, stop.color = at, (*color, 1)
     tree.nodes['Background'].inputs[1].default_value = 1.0
     return world
+
+
+def moon(strength=1.1, high=40, turn=152):
+    """The moon, behind the town and to the left: it draws the edge of every tile."""
+    sun = bpy.data.lights.new('moon', 'SUN')
+    sun.energy, sun.color, sun.angle = strength, (0.50, 0.66, 1.0), math.radians(2)
+    thing = bpy.data.objects.new('moon', sun)
+    thing.rotation_euler = (math.radians(90 - high), 0, math.radians(turn))
+    bpy.context.scene.collection.objects.link(thing)
+    return thing
 
 
 def volcano(x, z, wide, high, seed=3, color=(0.012, 0.014, 0.022)):

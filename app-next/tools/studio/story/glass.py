@@ -82,7 +82,7 @@ class Slab:
     def screen(self):
         m = Matter(self.name + ' screen')
         self.picture = m.node('TexImage', image=self.image, extension='EXTEND', interpolation='Cubic')
-        m.give(Base_Color=(0.0012, 0.0014, 0.0018), Roughness=0.045, IOR=1.5, Emission_Color=self.picture.outputs[0], Emission_Strength=m.dial('light', 1.0))
+        m.give(Base_Color=(0.0012, 0.0014, 0.0018), Roughness=0.03, IOR=1.5, Specular_IOR_Level=0.07, Emission_Color=self.picture.outputs[0], Emission_Strength=m.dial('light', 1.0))
         return m
 
     def show(self, file):
