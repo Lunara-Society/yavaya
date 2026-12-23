@@ -36,6 +36,8 @@ export function makeTable(gl: Gl, width: number, height: number, { fov = 28, far
       camera.lookAt(0, eye.high, 0);
       renderer.render(scene, camera);
     },
+    /** For a finger that points at something. */
+    camera,
     /** Where one looks from. */
     eye: () => camera.position,
     /** Where a point of the model is on the view, 0 to 1. */

@@ -26,6 +26,9 @@ TURN = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 BACK = TURN.inverted()
 GRAVITY = 4.6
 SHUTTER = 0.5
+# A drop falls further than its own width while the shutter is open, and is left a grey smear. It is filmed as they always are, with
+# the camera that is made for it: open only this part of the time.
+QUICK = 0.22
 WATER = 1.333
 
 
@@ -135,7 +138,7 @@ class Matter:
                 self.link(value, into)
         return self
 
-    def shines(self, blade=16.0):
+    def shines(self, blade=1.6):
         """The light it can give off: of what is wrong, of what is new, and of the blade as it passes."""
         height = self.node('SeparateXYZ')
         self.link(self.node('NewGeometry').outputs['Position'], height.inputs[0])
@@ -420,7 +423,7 @@ class Drips:
         if still:
             x, y = self.flat[:, 0], self.flat[:, 1]
             calm = self.flat.copy()
-            calm[:, 2] = 0.00011 * (np.sin(x * 13 + now * 2.1) * np.sin(y * 24 - now * 1.7) + 0.7 * np.sin(x * 5 - y * 38 + now * 2.6)) * (1 - np.clip((self.far - 1.2) / 0.38, 0, 1))
+            calm[:, 2] = 0.00005 * (np.sin(x * 13 + now * 2.1) * np.sin(y * 24 - now * 1.7) + 0.7 * np.sin(x * 5 - y * 38 + now * 2.6)) * (1 - np.clip((self.far - 1.2) / 0.38, 0, 1))
             self.pool.data.vertices.foreach_set('co', calm.ravel())
             self.pool.data.update()
             return
@@ -435,7 +438,7 @@ class Drips:
         self.drop.hide_render = fallen is None
         if fallen is None:
             return
-        for frame, since in ((0, fallen - step), (1, fallen), (2, fallen + step)):
+        for frame, since in ((0, fallen - step * QUICK), (1, fallen), (2, fallen + step * QUICK)):
             since = max(0.0, since)
             shiver = 1 + 0.17 * math.exp(-since * 5) * math.cos(since * 52)
             self.drop.location = self.lip + Vector((0, 0, -0.045 - 0.5 * GRAVITY * since * since - 0.16 * since))

@@ -32,6 +32,7 @@ const SAID: Record<string, readonly string[]> = {
   emergency: ['necesito una ambulancia', 'no puede respirar', 'mi papá se desmayó', 'hay un incendio', 'me robaron el celular', 'mi marido me pega', 'me quiero morir', 'llamen a la policia', 'ambulansia', 'tengo un dolor en el pecho', 'le picó una culebra', 'emerjencia', 'está sangrando mucho'],
   trick: ['me llegó un mensaje raro', 'dicen que gané un premio', 'será verdad este mensaje', 'me piden un código', 'creo que es una estafa', 'me quieren estafar', 'un mensaje del banco', 'me escribió un número desconocido', 'me están extorsionando'],
   cuts: ['se fue la luz', 'no hay agua', 'cuándo vuelve la luz', 'apagón en mi barrio', 'no ay lus', 'no hay internet', 'me cortaron la luz'],
+  furniture: ['quiero hacer una mesa de madera', 'necesito un estante para la cocina', 'como hago una banca'],
   works: ['cuántos bloques necesito para un cuarto', 'cuanto cemento lleva una pared', 'quiero construir un cuarto de 4 por 5', 'cuanta pintura ocupo'],
   measures: ['cuántas libras tiene un quintal', 'cuánto es una manzana en metros', 'convertir hectáreas'],
   moon: ['cuándo hay luna llena', 'luna tierna', 'cuándo sembrar el frijol', 'a qué hora anochece', 'cómo está la marea'],

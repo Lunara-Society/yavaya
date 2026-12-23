@@ -344,10 +344,10 @@ export function Waiting({ label }: { label?: string }) {
   return <View style={styles.waiting}><ActivityIndicator color={ink.gold} />{label ? <Text style={words.soft}>{label}</Text> : null}</View>;
 }
 
-type RoomProps = { title: string; line?: string; onBack: () => void; backLabel?: string; children: ReactNode; footer?: ReactNode; stage?: ReactNode; action?: ReactNode; keyboard?: boolean; /** When this changes, what is shown is another page: it begins at its top. */ page?: string };
+type RoomProps = { title: string; line?: string; onBack: () => void; backLabel?: string; children: ReactNode; footer?: ReactNode; stage?: ReactNode; /** It stays in sight while what is under it scrolls, for when what one changes is seen in it. */ stays?: boolean; action?: ReactNode; keyboard?: boolean; /** When this changes, what is shown is another page: it begins at its top. */ page?: string };
 
 /** One screen: a way back, what it is, what it does, and at most one gold button under the thumb. */
-export function Room({ title, line, onBack, backLabel = 'Volver', children, footer, stage, action, page }: RoomProps) {
+export function Room({ title, line, onBack, backLabel = 'Volver', children, footer, stage, stays = false, action, page }: RoomProps) {
   const insets = useSafeAreaInsets();
   useBack(onBack);
   const scroll = useRef(new Animated.Value(0)).current;
@@ -367,6 +367,7 @@ export function Room({ title, line, onBack, backLabel = 'Volver', children, foot
           ref={paper}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          stickyHeaderIndices={stage && stays ? [line ? 2 : 1] : undefined}
           scrollEventThrottle={16}
           onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: true })}
           contentContainerStyle={[styles.page, { paddingBottom: (footer ? 24 : 40) + (footer ? 0 : insets.bottom) }]}>

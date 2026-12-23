@@ -95,6 +95,7 @@ export const TOOLS: Record<string, { title: string; line: string }> = {
   aid: { title: 'Primeros auxilios', line: 'Qué hacer ya, paso a paso y en voz alta' },
   cuts: { title: '¿Se te fue la luz?', line: 'Luz, agua e internet, según tus vecinos' },
   lights: { title: 'Encendé tu pueblo', line: 'El mapa de quienes ya publicaron' },
+  furniture: { title: 'Hacé tu mueble', line: 'Banca, mesa o estante a tu medida: cortes, compra y armado' },
   works: { title: '¿Cuánto material llevo?', line: 'Tu cuarto en 3D, con bloques, cemento y pintura' },
   measures: { title: 'Mis medidas', line: 'Manzanas, quintales y libras, sin errores' },
   moon: { title: 'La luna', line: 'Cómo va a estar cada noche, y cuándo siembra la gente' },

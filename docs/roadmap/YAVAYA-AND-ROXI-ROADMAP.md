@@ -252,7 +252,7 @@ Verdicts: ✅ use, 🟡 later / with conditions, ❌ not for us. "Video" means a
 ### Making things
 | Product | What it is | Verdict |
 |---|---|---|
-| **3D Builds** (Claude, video) | A sketch becomes furniture in 3D: taken apart, tried for weight and tipping, with a cut list and steps | ✅ The idea for Hogar: "Hacé tu mueble", with the boards sold here. Strength needs sources that were read. |
+| **3D Builds** (Claude, video) | A sketch becomes furniture in 3D: taken apart, tried for weight and tipping, with a cut list and steps | ✅ The idea, built 23 Dec in Hogar as **"Hacé tu mueble"**: with the boards sold here, by the vara. Sources: docs/hogar/FURNITURE.md. |
 
 ### Testing and building
 | Product | What it is | Verdict |

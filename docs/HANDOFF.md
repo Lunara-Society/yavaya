@@ -106,6 +106,12 @@ seller's browser keeps it for 7 days while they make an account. The money goes 
 the app one tap on the money changes it. Nothing reads Facebook or writes to anyone for us: Meta forbids it. For a seller who says yes but
 has no phone, it opens "Padrino". On the website, every "Entrar" and "Crear cuenta" now comes back to the page it was tapped on.
 
+**"Hacé tu mueble" (23 Dec).** Hogar, `src/furniture/`: a bench, a table or a shelf in 3D that grows to the measures that are dialled, comes
+apart, bends under the weight that is put on it, says which boards to buy by the vara and how to cut them, and is put together step by
+step, out loud. `build.ts` places every board (a test proves that no two are in the same place), `lumber.ts` packs the cuts into the boards
+that are sold, `strength.ts` reckons with the weakest wood. **Sources and rules: `docs/hogar/FURNITURE.md`; nothing about strength or
+safety changes without one.** The scene is `engine/furnitureScene.ts`. `Room` has a new `stays`: its drawing stays in sight as one scrolls.
+
 **Defaults Claude chose; the owner may change any of them:**
 - Company to the hospital: limits and texts in `platform/src/config/company.ts`. Companions are members, never "nurses".
 - A power cut is shown for 12 hours and needs 3 neighbours. A deal's code lasts 15 minutes.

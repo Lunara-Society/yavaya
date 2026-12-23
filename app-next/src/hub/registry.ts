@@ -53,6 +53,7 @@ export const TOOLS: Record<string, Tool> = {
   cuts: { icon: 'bolt', screen: () => require('../atlas/Cuts').CutsScreen },
   bridge: { icon: 'bridge', screen: () => require('../atlas/Bridge').Bridge },
   gift: { icon: 'gift', screen: () => require('../atlas/Gift').GiftScreen },
+  furniture: { icon: 'square', screen: () => require('../furniture/Furniture').Furniture },
   works: { icon: 'bricks', screen: () => require('../work/Works').Works },
   measures: { icon: 'scale', screen: () => require('../work/Measures').Measures },
   moon: { icon: 'moon', screen: () => require('../work/Moon').Moon },
