@@ -85,6 +85,8 @@ describe('a member\'s own AI', () => {
     expect((await begin(CLAUDE, { code_challenge_method: 'plain' })).asked).toMatchObject({ error: 'invalid_request' });
     expect((await begin(CLAUDE, { response_type: 'token' })).asked).toMatchObject({ error: 'unsupported_response_type' });
     expect((await begin(CLAUDE, { resource: 'https://evil.example/mcp' })).asked).toMatchObject({ error: 'invalid_target' });
+    // As a telephone's keyboard writes it: the same connector.
+    expect((await begin(CLAUDE, { resource: resource().replace('/mcp', '/mCp') })).asked).toMatchObject({ host: 'claude' });
     await expect(registerClient(db(), { redirect_uris: [CLAUDE, 'https://evil.example/'], client_name: 'Claude' })).rejects.toMatchObject({ error: 'invalid_redirect_uri' });
     await expect(registerClient(db(), null)).rejects.toMatchObject({ error: 'invalid_client_metadata' });
     const back = new URL(answerAddress({ redirectUri: CLAUDE, state: 'a b' }, { error: 'access_denied' }));

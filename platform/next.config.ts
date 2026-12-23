@@ -155,6 +155,11 @@ const nextConfig: NextConfig = {
       { source: '/app/films/:film', destination: 'https://github.com/Lunara-Society/yavaya/releases/download/app-films/:film', permanent: false },
     ];
   },
+  async rewrites() {
+    // A phone's keyboard writes "/mCp" when somebody types the connector's address, and an
+    // assistant then keeps it for good. Next compares a source without looking at capitals.
+    return [{ source: '/mcp', destination: '/mcp' }];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

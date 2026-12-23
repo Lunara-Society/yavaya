@@ -59,6 +59,9 @@ OAuth 2.1 as the Model Context Protocol asks (`oauth.ts`):
 The cookie covers the whole site and not only `/oauth`: after a sign-in the
 next page is drawn in the answer to the form of `/login`.
 
+The address works with any capitals: telephones write `/mCp`, and ChatGPT
+does not let anybody correct an address that it saved (seen on 23 December 2026).
+
 Other assistants use a key from `/conecta`, sent as
 `Authorization: Bearer yvk_…`.
 

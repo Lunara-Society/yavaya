@@ -59,7 +59,8 @@ const wanted = (scope: string | null): ConnectScope[] => {
   const known = CONNECT_SCOPES.filter((one) => named.includes(one));
   return known.length ? known : [...CONNECT_SCOPES];
 };
-const isOurs = (target: string | null) => target === null || target === resource();
+/** Whatever its capitals: telephones write "/mCp". It is the same connector. */
+const isOurs = (target: string | null) => target === null || target.toLowerCase() === resource().toLowerCase();
 
 /**
  * `null`: it cannot be trusted enough even to be answered, and the member is

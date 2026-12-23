@@ -16,7 +16,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const origin = request.headers.get('origin');
   if (origin && origin !== siteUrl() && !ORIGINS.includes(origin)) return new NextResponse(null, { status: 403 });
   const caller = await callerOf(db(), request.headers);
-  if (!caller) return NextResponse.json({ error: 'unauthorized' }, { status: 401, headers: { ...NO_STORE, 'WWW-Authenticate': challenge(request.headers.has('authorization')) } });
+  if (!caller) return NextResponse.json({ error: 'unauthorized' }, { status: 401, headers: { ...NO_STORE, 'WWW-Authenticate': challenge(request.headers.has('authorization'), new URL(request.url).pathname) } });
   const text = await readBody(request);
   if (text === null) return new NextResponse(null, { status: 413 });
   let message: unknown;

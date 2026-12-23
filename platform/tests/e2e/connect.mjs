@@ -65,7 +65,7 @@ await wide('the page for a stranger');
 
 for (const mode of [{ pin: '2026-07-28' }, 'legacy']) {
   const provider = assistant();
-  const open = () => new StreamableHTTPClientTransport(new URL(`${BASE}/mcp`), { authProvider: provider });
+  const open = () => new StreamableHTTPClientTransport(new URL(`${BASE}/${process.env.MCP_AS ?? 'mcp'}`), { authProvider: provider });
   const make = () => new Client({ name: 'e2e', version: '1' }, { versionNegotiation: { mode } });
   const first = open();
   await assert.rejects(make().connect(first), (error) => /nauthorized/.test(`${error.name} ${error.message}`));
@@ -127,8 +127,8 @@ assert.equal((await ask('search_jobs', {}, 'yvk_not-a-key-of-anybody-at-all')).s
 assert.equal((await fetch(`${BASE}/api/v1`)).status, 200);
 // A key opens the connector and not the site: the app's own door does not take it.
 assert.equal((await fetch(`${BASE}/api/mobile/v1/mercadito/mine`, { headers: { authorization: `Bearer ${key}` } })).status, 401);
-assert.equal((await fetch(`${BASE}/mcp`)).status, 405);
-assert.equal((await fetch(`${BASE}/mcp`, { method: 'POST', headers: { origin: 'https://evil.example', authorization: `Bearer ${key}` }, body: '{}' })).status, 403);
+assert.equal((await fetch(`${BASE}/${process.env.MCP_AS ?? 'mcp'}`)).status, 405);
+assert.equal((await fetch(`${BASE}/${process.env.MCP_AS ?? 'mcp'}`, { method: 'POST', headers: { origin: 'https://evil.example', authorization: `Bearer ${key}` }, body: '{}' })).status, 403);
 await page.reload();
 assert.equal(await page.getByText(key).count(), 0);
 await page.getByRole('button', { name: 'Borrar: Mi asistente' }).click();

@@ -1,6 +1,6 @@
 import 'server-only';
 import { CONNECT_RULES } from '@/config/business-rules';
-import { CONNECT_SCOPES } from '@/config/connect';
+import { CONNECT_SCOPES, MCP_PATH } from '@/config/connect';
 import { db } from '@/server/db/client';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { siteUrl } from '@/server/seo';
@@ -16,8 +16,8 @@ export async function readBody(request: Request): Promise<string | null> {
   return text.length > CONNECT_RULES.bodyMaxBytes ? null : text;
 }
 
-/** Tells an assistant where to begin: from here it finds the rest by itself. */
-export const challenge = (known: boolean) => `Bearer resource_metadata="${siteUrl()}/.well-known/oauth-protected-resource/mcp", scope="${CONNECT_SCOPES.join(' ')}"${known ? ', error="invalid_token"' : ''}`;
+/** Tells an assistant where to begin: from here it finds the rest by itself. The connector's address is said back with the capitals that it came with, for a careful assistant compares them. */
+export const challenge = (known: boolean, path: string) => `Bearer resource_metadata="${siteUrl()}/.well-known/oauth-protected-resource${path.toLowerCase() === MCP_PATH ? path : MCP_PATH}", scope="${CONNECT_SCOPES.join(' ')}"${known ? ', error="invalid_token"' : ''}`;
 
 /** One question of a member's, counted. */
 export async function ask(caller: Caller, name: string, args: unknown): Promise<Record<string, unknown>> {
