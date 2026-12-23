@@ -9,7 +9,10 @@ from goods import box, placed, turned, wood
 from stuff import Matter, lamp, mesh_of, place
 
 # The window behind us: its middle, how wide and how high, and how far from the wall it is.
-WINDOW = {'x': 0.0, 'y': 1.75, 'wide': 1.35, 'high': 1.55, 'far': 4.2}
+WINDOW = {'x': 0.0, 'y': 1.75, 'wide': 1.45, 'high': 1.60, 'far': 5.0}
+
+# What comes from the open sky, in watts: through the door on the right, and from the yard on the left.
+FILL, BACK = 34, 20
 
 
 def tiled():
@@ -68,13 +71,13 @@ class Room:
         self.sky = world.node_tree.nodes['Background']
         floor, wall, beam, dark = tiled(), lime(), wood('beam', (0.20, 0.105, 0.050), (0.085, 0.042, 0.020), (1, 1, 9)), Matter('dark')
         dark.give(Base_Color=(0.10, 0.075, 0.05), Roughness=0.9)
-        mesh_of('floor', np.array([(-6, 0, 0), (6, 0, 0), (6, -9, 0), (-6, -9, 0)], float), np.array([(0, 3, 2, 1)]), [floor.it], flat=True)
+        mesh_of('floor', np.array([(-6, 0, 0), (6, 0, 0), (6, -9.5, 0), (-6, -9.5, 0)], float), np.array([(0, 3, 2, 1)]), [floor.it], flat=True)
         mesh_of('wall', np.array([(-6, 0, 0), (6, 0, 0), (6, 0, 4), (-6, 0, 4)], float), np.array([(0, 1, 2, 3)]), [wall.it], flat=True)
         box((0, 0.055, 0.010), (12, 0.11, 0.022), dark, 0.004)
         # The roof: beams and boards, high up, only for what it does to the light.
         for k in range(13):
-            box((-4.8 + 0.8 * k, 3.25, 2.2), (0.12, 0.16, 4.6), beam, 0.01)
-        mesh_of('boards', np.array([(-6, 0, 3.36), (6, 0, 3.36), (6, -4.4, 3.36), (-6, -4.4, 3.36)], float), np.array([(0, 1, 2, 3)]), [dark.it], flat=True)
+            box((-4.8 + 0.8 * k, 3.25, 2.6), (0.12, 0.16, 5.4), beam, 0.01)
+        mesh_of('boards', np.array([(-6, 0, 3.36), (6, 0, 3.36), (6, -5.2, 3.36), (-6, -5.2, 3.36)], float), np.array([(0, 1, 2, 3)]), [dark.it], flat=True)
         # The wall behind us, with the hole of the window: the sun only comes in through it.
         x, y, w, h, far = (WINDOW[key] for key in ('x', 'y', 'wide', 'high', 'far'))
         a, b, c, d = x - w / 2, x + w / 2, y - h / 2, y + h / 2
@@ -91,8 +94,8 @@ class Room:
         self.ray = bpy.data.objects.new('sun', self.sun)
         self.ray.rotation_mode = 'QUATERNION'
         scene.collection.objects.link(self.ray)
-        self.fill = lamp('sky through the door', place((3.4, 2.3, 2.6)), place((-0.4, 0.9, 0)), (1.6, 2.2), 40, (0.80, 0.88, 1.0))
-        self.back = lamp('from the yard', place((-3.2, 1.9, 3.0)), place((0.3, 0.7, 0)), (1.4, 1.8), 16, (1.0, 0.90, 0.76))
+        self.fill = lamp('sky through the door', place((3.4, 2.3, 2.9)), place((-0.4, 0.9, 0)), (1.6, 2.2), FILL, (0.80, 0.88, 1.0))
+        self.back = lamp('from the yard', place((-3.2, 1.9, 3.2)), place((0.3, 0.7, 0)), (1.4, 1.8), BACK, (1.0, 0.86, 0.68))
         self.day(0.62)
 
     def day(self, part):
@@ -105,9 +108,9 @@ class Room:
         window = Vector((WINDOW['x'], -WINDOW['far'], WINDOW['y']))
         self.ray.rotation_quaternion = (aim - window).to_track_quat('-Z', 'Y')
         up = min(1.0, noon * 2.2)
-        self.sun.energy = 26 * up
+        self.sun.energy = 11 * up
         self.sun.color = (1.0, 0.60 + 0.30 * noon, 0.28 + 0.52 * noon)
         self.sky.inputs[0].default_value = (0.30 + 0.30 * noon, 0.36 + 0.30 * noon, 0.52 + 0.18 * noon, 1)
         self.sky.inputs[1].default_value = 0.05 + 0.20 * up
-        for light, most in ((self.fill, 40), (self.back, 16)):
+        for light, most in ((self.fill, FILL), (self.back, BACK)):
             light.data.energy = most * (0.10 + 0.90 * up)

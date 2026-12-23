@@ -5,31 +5,21 @@ import math
 
 import bpy
 import numpy as np
+from mathutils import Vector
 
+from church import Church
 from goods import placed, turned
+from stalls import APART, FIRST, WALL, on, stand
 from stuff import Matter, mesh_of, place
 from town import PAINT, Shape, dusk, ground, house, matters, moon
 
-ASIDE, FIRST, APART, TURN = 2.35, -4.2, 3.3, 34.0
-WALL = 4.5
 # How strong the bulb of a stall is, in watts of light.
 BULB = 40
+# How bright the glass of a bulb is when one looks at it.
+GLOW = 60.0
 CLOTHS = ((0.42, 0.055, 0.045), (0.035, 0.20, 0.21), (0.55, 0.30, 0.05), (0.05, 0.10, 0.30), (0.12, 0.24, 0.07))
 FRUITS = ((0.86, 0.33, 0.025), (0.66, 0.045, 0.022), (0.24, 0.40, 0.035), (0.80, 0.56, 0.045), (0.42, 0.055, 0.16), (0.055, 0.11, 0.035))
 FLAGS = ((0.72, 0.42, 0.06), (0.50, 0.06, 0.09), (0.035, 0.26, 0.28), (0.75, 0.68, 0.52), (0.10, 0.16, 0.42))
-
-
-def stand(i):
-    """Where the stall number `i` is: left, right, left… and how it is turned towards who comes."""
-    side = -1 if i % 2 == 0 else 1
-    return side * ASIDE, FIRST - (i // 2) * APART, -side * TURN
-
-
-def on(i, x, z):
-    """A place on a stall, in the street's own measures."""
-    sx, sz, turn = stand(i)
-    a = math.radians(turn)
-    return sx + x * math.cos(a) + z * math.sin(a), sz - x * math.sin(a) + z * math.cos(a)
 
 
 def woods():
@@ -112,10 +102,13 @@ SOLD = ('fruit', 'bread', 'pots', 'guitars', 'cloths', 'fruit', 'fruit', 'pots',
 
 
 class Market:
-    def __init__(self, pairs=8, goods=(), sold=SOLD):
-        dusk()
+    def __init__(self, pairs=8, goods=(), sold=SOLD, hung=None):
+        """`hung` is how far to one side the bulb of a stall hangs, where it would be in front of something."""
+        self.hung = hung or {}
+        self.sky(dusk())
         moon(0.8, 34, 160)
-        ground(90)
+        self.stones = Matter('street')
+        ground(90, self.stones)
         made = matters()
         chance = np.random.default_rng(21)
         kinds = [house(wide, tall, door, windows, 40 + 7 * i).mesh(f'house {i}', made) for i, (wide, tall, door, windows) in enumerate(((7.4, 4.1, -2.2, (0.3, 2.3)), (8.6, 4.4, 0.0, (-2.6, 2.6)), (6.6, 4.7, 1.7, (-1.3,)), (7.8, 4.3, -2.3, (0.4, 2.5))))]
@@ -135,14 +128,124 @@ class Market:
         self.frames = [frame(seed).mesh(f'frame {seed}', [self.wood.it]) for seed in range(3)]
         self.crates = [self.crate(seed) for seed in range(3)]
         self.fruit = self.fruits()
-        self.lamps = {}
+        self.lamps, self.shining = {}, []
         for i in range(pairs * 2):
             self.stall(i, chance, sold[i % len(sold)])
-        for name, i, x, y, z, turn, size in goods:
-            px, pz = on(i, x, z)
-            placed(name, px, pz, y, stand(i)[2] + turn, size)
+        self.goods = [self.good(name, i, *where) for name, i, *where in goods]
         self.flags(pairs)
-        self.church(-deep - 3.0)
+        self.church = Church(-deep - 3.0)
+        self.hour(0.0)
+
+    def sky(self, world):
+        """The hour: from dusk, as the market is in the app, to the middle of the morning, which is when it is good to meet somebody."""
+        tree = world.node_tree
+        back = tree.nodes['Background']
+        height = next(node for node in tree.nodes if node.bl_idname == 'ShaderNodeSeparateXYZ')
+        old = back.inputs[0].links[0].from_socket
+        day, both, self.time = (tree.nodes.new(f'ShaderNode{kind}') for kind in ('ValToRGB', 'Mix', 'Value'))
+        both.data_type = 'RGBA'
+        for stop, (at, color) in zip(day.color_ramp.elements, ((0.0, (0.62, 0.70, 0.78)), (1.0, (0.10, 0.26, 0.62)))):
+            stop.position, stop.color = at, (*color, 1)
+        middle = day.color_ramp.elements.new(0.30)
+        middle.color = (0.26, 0.46, 0.80, 1)
+        tree.links.new(height.outputs['Z'], day.inputs[0])
+        # A few clouds, long and thin: only by day.
+        where, squeezed, cloud, thick, white = (tree.nodes.new(f'ShaderNode{kind}') for kind in ('TexCoord', 'Mapping', 'TexNoise', 'ValToRGB', 'Mix'))
+        white.data_type = 'RGBA'
+        squeezed.inputs['Scale'].default_value = (1.0, 1.0, 3.4)
+        cloud.inputs['Scale'].default_value, cloud.inputs['Detail'].default_value, cloud.inputs['Roughness'].default_value = 2.6, 9.0, 0.60
+        thick.color_ramp.elements[0].position, thick.color_ramp.elements[1].position = 0.50, 0.72
+        thick.color_ramp.elements[0].color, thick.color_ramp.elements[1].color = (0, 0, 0, 1), (0.82, 0.82, 0.82, 1)
+        white.inputs[7].default_value = (0.92, 0.92, 0.94, 1)
+        for out, into in ((where.outputs['Generated'], squeezed.inputs[0]), (squeezed.outputs[0], cloud.inputs[0]), (cloud.outputs[0], thick.inputs[0]), (thick.outputs[0], white.inputs['Factor']), (day.outputs[0], white.inputs[6])):
+            tree.links.new(out, into)
+        for out, into in ((self.time.outputs[0], both.inputs['Factor']), (old, both.inputs[6]), (white.outputs[2], both.inputs[7]), (both.outputs[2], back.inputs[0])):
+            tree.links.new(out, into)
+        self.sun = bpy.data.lights.new('sun', 'SUN')
+        self.sun.color, self.sun.angle = (1.0, 0.90, 0.74), math.radians(0.8)
+        thing = bpy.data.objects.new('sun', self.sun)
+        # From behind whoever walks in, and from the left: it falls on the awnings and on the front of the church.
+        thing.rotation_mode = 'QUATERNION'
+        thing.rotation_quaternion = Vector((0.52, 0.62, -0.72)).to_track_quat('-Z', 'Y')
+        bpy.context.scene.collection.objects.link(thing)
+
+    def hour(self, part):
+        self.time.outputs[0].default_value = part
+        self.sun.energy = 4.2 * part ** 1.6
+        self.church.hour(part)
+        self.stones.dials['dry'].outputs[0].default_value = part
+        # By day the eye closes a little.
+        bpy.context.scene.view_settings.exposure = 0.7 - 0.45 * part
+
+    def paper(self, file, i, x, y, z, wide=0.216, turn=0.0):
+        """A sheet that was printed and tacked to the stall: it curls a little where nothing holds it."""
+        m = Matter('sheet')
+        picture = m.node('TexImage', image=bpy.data.images.load(file), extension='EXTEND')
+        m.link(m.node('TexCoord').outputs['UV'], picture.inputs['Vector'])
+        m.give(Base_Color=picture.outputs[0], Roughness=0.75)
+        tall, across, along = wide * 11 / 8.5, 16, 20
+        points, uv, faces = [], [], []
+        for row in range(along + 1):
+            v = row / along
+            for k in range(across + 1):
+                u = k / across
+                lift = 0.016 * (1 - v) ** 2 * (0.35 + abs(u - 0.5) * 1.3) + 0.0015 * math.sin(u * 9 + v * 4)
+                points.append(((u - 0.5) * wide, -lift, v * tall))
+                uv.append((u, v))
+        for row in range(along):
+            for k in range(across):
+                a = row * (across + 1) + k
+                faces.append((a, a + 1, a + across + 2, a + across + 1))
+        thing = mesh_of('sheet', np.array(points), np.array(faces), [m.it])
+        thing.data.uv_layers.new(name='at').data.foreach_set('uv', np.array([uv[n] for face in faces for n in face]).ravel())
+        px, pz = on(i, x, z)
+        thing.location, thing.rotation_euler = place((px, y, pz)), (0, 0, math.radians(stand(i)[2] + turn))
+        tack = Matter('tack')
+        tack.give(Base_Color=(0.55, 0.42, 0.20), Metallic=1.0, Roughness=0.3)
+        for side in (-1, 1):
+            head = turned([(0.0, 0.004), (0.003, 0.0036), (0.0045, 0.0015), (0.0045, 0.0)], tack, (0, 0, 0), 16)
+            head.parent = thing
+            head.location, head.rotation_euler = (side * (wide / 2 - 0.014), -0.001, tall - 0.012), (math.radians(90), 0, 0)
+        return thing
+
+    def book(self, file, i, x, z, turn=0.0):
+        """The notebook that everybody who sells on credit has, open where it was written last, with its pencil on it."""
+        cover, edge, wood_, tip, page = Matter('cover'), Matter('pages'), Matter('pencil'), Matter('graphite'), Matter('written')
+        old = cover.between(cover.noise(9, 8), 0.40, 0.72)
+        cover.give(Base_Color=cover.mixed(old, (0.055, 0.075, 0.13), (0.15, 0.17, 0.21)), Roughness=0.7)
+        edge.give(Base_Color=(0.62, 0.55, 0.42), Roughness=0.9)
+        wood_.give(Base_Color=(0.80, 0.46, 0.05), Roughness=0.35)
+        tip.give(Base_Color=(0.60, 0.42, 0.26), Roughness=0.8)
+        picture = page.node('TexImage', image=bpy.data.images.load(file), extension='EXTEND')
+        page.link(page.node('TexCoord').outputs['UV'], picture.inputs['Vector'])
+        page.give(Base_Color=picture.outputs[0], Roughness=0.86)
+        # Its pages come out of the spine, go up, and lie down towards the edges.
+        half, deep, across = 0.148, 0.208, 72
+        points, uv, faces, kinds = [], [], [], []
+        for k in range(across + 1):
+            u = k / across * 2 - 1
+            high = 0.0045 + 0.0125 * (4 * abs(u) * (1 - abs(u))) ** 0.62 * (1 - 0.30 * abs(u))
+            for z_, y in ((0.0, high), (-deep, high), (0.0, 0.0022), (-deep, 0.0022)):
+                points.append((u * half, z_, y))
+                uv.append(((u + 1) / 2, -z_ / deep))
+        for k in range(across):
+            a, b = 4 * k, 4 * k + 4
+            faces += [(a, b, b + 1, a + 1), (a + 2, b + 2, b, a), (b + 3, a + 3, a + 1, b + 1)]
+            kinds += [0, 1, 1]
+        for a in (0, 4 * across):
+            faces.append((a, a + 1, a + 3, a + 2))
+            kinds.append(1)
+        thing = mesh_of('notebook', np.array([(x_, -(z_ + deep / 2), y) for x_, z_, y in points]), np.array(faces), [page.it, edge.it], kinds=kinds)
+        thing.data.uv_layers.new(name='at').data.foreach_set('uv', np.array([uv[n] for face in faces for n in face]).ravel())
+        px, pz = on(i, x, z)
+        thing.location, thing.rotation_euler = place((px, 0.9005, pz)), (0, 0, math.radians(stand(i)[2] + turn))
+        s = Shape()
+        s.box(0, 0.0, deep / 2 + 0.003, 2 * half + 0.008, 0.0022, deep + 0.006, 0)
+        self.put(s.mesh('cover', [cover.it]), i, x, 0.90, z, turn)
+        pencil = turned([(0.0, 0.0), (0.0016, 0.004), (0.0036, 0.016), (0.0038, 0.150), (0.0034, 0.156), (0.0, 0.157)], wood_, (0, 0, 0), 6)
+        pencil.parent = thing
+        pencil.location, pencil.rotation_euler = (0.040, -0.072, 0.0205), (math.radians(88), 0, math.radians(-68))
+        return thing
 
     def put(self, mesh, i, x=0.0, y=0.0, z=0.0, turn=0.0, size=1.0):
         px, pz = on(i, x, z)
@@ -200,14 +303,19 @@ class Market:
     def fill(self, i, chance, what):
         if what == 'fruit':
             self.boxes(i, chance, (-0.80, -0.26, 0.28, 0.82), i)
+        if what == 'fruit, half':
+            self.boxes(i, chance, (-0.84, -0.30), i)
         if what == 'bread':
-            for x, z, size in ((-0.72, 0.30, 0.82), (-0.02, 0.22, 0.92), (0.70, 0.32, 0.80)):
+            for x, z, size in ((-0.76, 0.26, 0.80), (-0.18, 0.14, 0.86), (0.80, 0.18, 0.80)):
                 self.good('bread', i, x, 0.90, z, float(chance.uniform(0, 360)), size)
         if what == 'pots':
             for x, z, size in ((-0.86, 0.30, 0.62), (-0.36, 0.20, 0.78), (0.22, 0.32, 0.55), (0.76, 0.22, 0.70)):
                 self.good('pot', i, x, 0.90, z, float(chance.uniform(0, 360)), size)
             for x, size in ((-0.9, 0.9), (0.55, 1.05)):
                 self.good('pot', i, x, 0.0, 1.05, float(chance.uniform(0, 360)), size)
+        if what == 'pot, one':
+            for x, z, size, turn in ((-0.84, 0.22, 0.50, 120), (-0.03, -0.06, 0.70, 14), (0.80, 0.20, 0.55, 250)):
+                self.good('pot', i, x, 0.90, z, turn, size)
         if what == 'guitars':
             for x, turn in ((-0.62, 4), (0.02, -3), (0.64, 2)):
                 self.good('guitar', i, x, 1.02, -0.26, turn, 0.98)
@@ -226,23 +334,34 @@ class Market:
         self.fill(i, chance, what)
         if i % 3 == 0 and what != 'empty':
             self.good('hat', i, -1.12, 1.62, 0.72, 90, 1.0, -78)
-        # The bulb, its wire, and the light it gives.
-        glow = Matter(f'bulb {i}')
-        glow.give(Base_Color=(0, 0, 0), Emission_Color=(1.0, 0.62, 0.26), Emission_Strength=glow.dial('lit', 60.0))
-        bx, bz = on(i, 0.0, 0.30)
-        bulb = turned([(0.0, 0.0), (0.018, 0.004), (0.030, 0.022), (0.032, 0.040), (0.024, 0.062), (0.012, 0.080), (0.012, 0.095), (0.0, 0.096)], glow, (bx, 1.98, bz), 24)
-        bulb.visible_shadow = False
-        light = bpy.data.lights.new(f'lamp {i}', 'POINT')
-        light.energy, light.color, light.shadow_soft_size = BULB, (1.0, 0.61, 0.27), 0.05
-        lamp = bpy.data.objects.new(f'lamp {i}', light)
-        lamp.location = place((bx, 1.96, bz))
+        self.lamps[i] = self.bulb(f'{i}', i, self.hung.get(i, 0.0), 1.98, 0.30, BULB)
+
+    def bulb(self, name, i, x, y, z, power):
+        """A bulb that hangs in a stall, and the light it gives: its lamp, its glass, and how strong it is when it is on."""
+        glow = Matter(f'bulb {name}')
+        glow.give(Base_Color=(0, 0, 0), Emission_Color=(1.0, 0.62, 0.26), Emission_Strength=glow.dial('lit', GLOW))
+        bx, bz = on(i, x, z)
+        glass = turned([(0.0, 0.0), (0.018, 0.004), (0.030, 0.022), (0.032, 0.040), (0.024, 0.062), (0.012, 0.080), (0.012, 0.095), (0.0, 0.096)], glow, (bx, y, bz), 24)
+        glass.visible_shadow = False
+        light = bpy.data.lights.new(f'lamp {name}', 'POINT')
+        light.energy, light.color, light.shadow_soft_size = power, (1.0, 0.61, 0.27), 0.05
+        lamp = bpy.data.objects.new(f'lamp {name}', light)
+        lamp.location = place((bx, y - 0.02, bz))
         bpy.context.scene.collection.objects.link(lamp)
-        self.lamps[i] = (light, glow)
+        self.shining += [lamp, glass]
+        return light, glow, power
+
+    def spared(self, *slabs):
+        """No bulb shows itself in what is read."""
+        for thing in self.shining:
+            for slab in slabs:
+                slab.spared(thing)
 
     def lit(self, i, level):
-        light, glow = self.lamps[i]
-        light.energy = BULB * level
-        glow.dials['lit'].outputs[0].default_value = 60.0 * level
+        """How much a stall's bulb is on; `i` can be a bulb too."""
+        light, glow, power = self.lamps[i] if isinstance(i, int) else i
+        light.energy = power * level
+        glow.dials['lit'].outputs[0].default_value = GLOW * level
 
     def flags(self, pairs):
         made = []
@@ -277,40 +396,3 @@ class Market:
                 faces.append((start, start + 1, start + 2))
                 kinds.append((k // 4 + line) % len(made))
         mesh_of('flags', np.array(points), np.array(faces), made, kinds=kinds, flat=True)
-
-    def church(self, z):
-        """Two towers against what is left of the day, and a lamp over its door."""
-        s = Shape()
-        s.box(0, 0, z, 7.4, 4.6, 5.0, 0)
-        for side in (-1, 1):
-            s.box(side * 2.75, 0, z + 0.35, 2.0, 6.0, 2.0, 0)
-            s.box(side * 2.75, 6.0, z + 0.45, 2.2, 0.16, 2.2, 1)
-            for a in (-1, 1):
-                for b in (0, 1):
-                    s.box(side * 2.75 + a * 0.72, 6.16, z + 0.30 - b * 1.45, 0.34, 1.25, 0.34, 0)
-            s.box(side * 2.75, 7.40, z + 0.40, 2.1, 0.16, 2.1, 1)
-        s.box(0, 4.6, z + 0.12, 7.6, 0.16, 5.2, 1)
-        s.box(0, 2.9, z + 0.06, 3.5, 0.10, 0.06, 1)
-        lime, edge, dark = Matter('lime'), Matter('edge'), Matter('door')
-        lime.give(Base_Color=lime.mixed(lime.between(lime.noise(1.4, 8), 0.35, 0.72), (0.62, 0.53, 0.40), (0.34, 0.28, 0.21)), Roughness=0.9)
-        lime.bumps(lime.noise(7, 8), 0.3, 0.012)
-        edge.give(Base_Color=(0.70, 0.62, 0.48), Roughness=0.85)
-        dark.give(Base_Color=(0.09, 0.045, 0.022), Roughness=0.5)
-        thing = bpy.data.objects.new('church', s.mesh('church', [lime.it, edge.it]))
-        bpy.context.scene.collection.objects.link(thing)
-        for side in (-1, 1):
-            turned([(1.0, 0.0), (0.98, 0.25), (0.86, 0.60), (0.62, 0.90), (0.32, 1.08), (0.10, 1.16), (0.07, 1.40), (0.0, 1.42)], lime, (side * 2.75, 7.56, z - 0.62), 48)
-            c = Shape()
-            c.box(side * 2.75, 8.95, z - 0.60, 0.05, 0.62, 0.05, 0)
-            c.box(side * 2.75, 9.28, z - 0.60, 0.34, 0.05, 0.05, 0)
-            bpy.context.scene.collection.objects.link(bpy.data.objects.new('cross', c.mesh('cross', [dark.it])))
-        # Its door is open, and there is light in there.
-        warm = Matter('inside')
-        warm.give(Base_Color=(0, 0, 0), Emission_Color=(1.0, 0.50, 0.16), Emission_Strength=1.1)
-        arch = [(-0.78, 0.0), (0.78, 0.0), (0.78, 1.9)] + [(0.78 * math.cos(a), 1.9 + 0.78 * math.sin(a)) for a in np.linspace(0, math.pi, 20)] + [(-0.78, 1.9)]
-        mesh_of('door', np.array([(x, -(z + 0.02), y) for x, y in arch]), np.array([range(len(arch))]), [warm.it], flat=True)
-        light = bpy.data.lights.new('church', 'POINT')
-        light.energy, light.color, light.shadow_soft_size = 70, (1.0, 0.62, 0.30), 0.1
-        lamp = bpy.data.objects.new('church lamp', light)
-        lamp.location = place((0, 3.3, z + 1.3))
-        bpy.context.scene.collection.objects.link(lamp)

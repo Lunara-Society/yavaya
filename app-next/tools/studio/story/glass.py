@@ -5,9 +5,9 @@ import os
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
-from stuff import Matter, lamp, mesh_of, place
+from stuff import Matter, keyed, lamp, mesh_of, place, straight
 
 GOLD, GOLD_WORN, GOLD_DARK = (0.94, 0.66, 0.26), (0.66, 0.42, 0.14), (0.16, 0.085, 0.022)
 # A screen of the app is 412 by 892.
@@ -51,15 +51,15 @@ def flat(name, path, ahead, matter, uv=None):
 
 class Slab:
     """A phone: its glass, its gold edge, and a screen that shows one picture of a clip at a time."""
-    kept = {}
 
     def __init__(self, name, wide=1.0):
         self.name = name
         self.it = bpy.data.objects.new(name, None)
         bpy.context.scene.collection.objects.link(self.it)
         tall = TALL
-        gold = Slab.kept.setdefault('gold', polished_gold('edge', 0.13))
-        glass = Slab.kept.setdefault('back', self.back())
+        # All the phones of a world have the same gold and the same back; another world makes its own.
+        gold = bpy.data.materials.get('edge') or polished_gold('edge', 0.13).it
+        glass = bpy.data.materials.get('back') or self.back().it
         path, out = outline(1.0, tall, ROUND)
         half, soft = DEEP / 2, 0.0065
         ring = [(-EDGE, half), (-soft, half)] + [(-soft + soft * math.sin(a), half - soft + soft * math.cos(a)) for a in (0.4, 0.8, 1.2, 1.57)] + [(-soft + soft * math.cos(a), -half + soft - soft * math.sin(a)) for a in (0.0, 0.4, 0.8, 1.2)] + [(-soft, -half), (-EDGE, -half)]
@@ -67,7 +67,7 @@ class Slab:
         self.image = bpy.data.images.new(name + ' shows', 8, 8)
         self.matter = self.screen()
         uv = np.stack([(inside[:, 0] + 0.5 - EDGE) / (1 - 2 * EDGE), (inside[:, 1] + tall / 2 - EDGE) / (tall - 2 * EDGE)], 1)
-        self.parts = [swept(name + ' edge', path, out, ring, gold.it), flat(name + ' screen', inside, half - 0.0022, self.matter.it, uv), flat(name + ' back', inside[::-1], -half + 0.002, glass.it)]
+        self.parts = [swept(name + ' edge', path, out, ring, gold), flat(name + ' screen', inside, half - 0.0022, self.matter.it, uv), flat(name + ' back', inside[::-1], -half + 0.002, glass)]
         for part in self.parts:
             part.parent = self.it
         self.showing = None
@@ -95,6 +95,34 @@ class Slab:
 
     def light(self, level):
         self.matter.dials['light'].outputs[0].default_value = level
+
+    def spared(self, lamp_):
+        """A lamp that this screen does not mirror: what is read is not blinded by it."""
+        link = lamp_.light_linking
+        if not link.receiver_collection:
+            link.receiver_collection = bpy.data.collections.new(lamp_.name + ' spares')
+        link.receiver_collection.objects.link(self.parts[1])
+        link.receiver_collection.collection_objects[-1].light_linking.link_state = 'EXCLUDE'
+
+    def seen(self, level):
+        for part in self.parts:
+            part.hide_render = not level
+
+    def held(self, *moments):
+        """In the hand of whoever looks. Each moment is (view, how far, to the right, up, turned, leaning back): one picture before, now
+        and one after, so that it blurs as much as it moves against the camera, and not more."""
+        self.it.rotation_mode = 'QUATERNION'
+        last = None
+        for frame, (view, far, across, up, turn, lean) in enumerate(moments):
+            eye = place(view['from'])
+            look = (place(view['to']) - eye).to_track_quat('-Z', 'Y')
+            pose = look @ Quaternion((1, 0, 0), math.radians(-90)) @ Quaternion((0, 0, 1), math.radians(turn)) @ Quaternion((1, 0, 0), math.radians(-lean))
+            if last and last.dot(pose) < 0:
+                pose.negate()
+            last = pose
+            self.it.location, self.it.rotation_quaternion = eye + look @ Vector((across, up, -far)), pose
+            keyed(self.it, frame, 'location', 'rotation_quaternion')
+        straight(self.it)
 
     def stand(self, x, z, turn=0.0, lift=0.0, lean=0.0):
         """Its foot on the ground at x, z; turned to a side and leaning back, in degrees."""

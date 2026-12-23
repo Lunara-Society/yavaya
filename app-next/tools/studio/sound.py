@@ -190,7 +190,92 @@ def touch(**_):
     return glide(t, 118 + 90 * np.exp(-t * 60)) * np.exp(-t * 34) * 0.7 + band(hiss(0.22), 700, 3000) * np.exp(-t * 420) * 0.35, 0.0
 
 
-PLAYERS = {name: globals()[name] for name in ('drip', 'marimba', 'roll', 'blade', 'ember', 'metal', 'seat', 'crickets', 'night', 'swell', 'strings', 'tick', 'touch')}
+def plucked(pitch, seconds, soft):
+    """One string of gut that is pulled and let go: what it was at the start goes round and round in it, a little duller each time."""
+    long = max(2, int(round(RATE / pitch)))
+    start = np.convolve(rng.uniform(-1, 1, long + 8), np.ones(9) / 9 if soft else np.ones(3) / 3, 'valid')[:long]
+    start = np.pad(start, (0, long - len(start))) - start.mean()
+    # It is pulled near its end, not in the middle: the harmonics that have a knot there are missing.
+    start = start - np.roll(start, int(long * 0.17))
+    rounds = int(seconds * RATE / long) + 1
+    keep = 0.001 ** (1 / (pitch * min(seconds, 4.2 * (196 / pitch) ** 0.45)))
+    out, last = np.empty((rounds, long)), start
+    for i in range(rounds):
+        out[i] = last
+        last = keep * (0.52 * last + 0.48 * np.roll(last, 1))
+    return out.ravel()[:int(seconds * RATE)]
+
+
+def guitar(notes=(48, 55, 60, 64, 67), apart=0.028, seconds=2.6, soft=1, **_):
+    """A guitar with gut strings: a thumb that goes over them, or one note alone."""
+    seconds = float(seconds)
+    sound = np.zeros(int((seconds + 0.5) * RATE))
+    for i, note in enumerate(notes):
+        one = plucked(440 * 2 ** ((float(note) - 69) / 12), seconds, float(soft) > 0)
+        at = int(i * float(apart) * RATE)
+        sound[at:at + len(one)] += one[:len(sound) - at] * (0.80 + 0.06 * i)
+    # The box answers at the pitches it was built for.
+    body = sum(band(sound, middle * 0.82, middle * 1.22) * level for middle, level in ((102, 0.9), (205, 0.8), (410, 0.35)))
+    end = np.minimum((len(sound) / RATE - time(len(sound) / RATE)[:len(sound)]) / 0.3, 1)
+    return (sound * 0.55 + body * 0.75) * end * 0.9, 0.0
+
+
+def bell(note=60, seconds=5.0, **_):
+    """A bell of bronze in a tower: what is struck, and the notes that stay in it, the lowest the longest."""
+    t = time(float(seconds))
+    pitch = 440 * 2 ** ((float(note) - 69) / 12)
+    parts = ((0.5, 0.55, 0.42), (1.0, 0.75, 0.75), (1.183, 0.62, 0.95), (1.506, 0.34, 1.3), (2.0, 0.80, 1.5), (2.514, 0.26, 2.3), (2.662, 0.20, 2.6), (3.011, 0.30, 3.0), (4.166, 0.18, 4.4), (5.433, 0.10, 6.0))
+    # Two that are almost the same make it beat, as every cast bell does.
+    sound = sum(level * np.exp(-t * fall) * (np.sin(2 * np.pi * pitch * times * t) + 0.6 * np.sin(2 * np.pi * pitch * times * 1.0011 * t + 1)) for times, level, fall in parts)
+    clapper = band(hiss(float(seconds)), 700, 5200) * np.exp(-t * 70) * 0.5
+    end = np.minimum((float(seconds) - t) / 0.6, 1)
+    return (np.minimum(t / 0.002, 1) * sound * 0.30 + clapper) * end, 0.0
+
+
+def bird(seed=1, **_):
+    """One of those that sing on the wires when the sun comes up."""
+    own = np.random.default_rng(int(seed))
+    t = time(1.3)
+    sound, start = np.zeros_like(t), 0.02
+    for _ in range(int(own.integers(3, 6))):
+        long, low, high = own.uniform(0.055, 0.13), own.uniform(2700, 3600), own.uniform(3900, 5200)
+        part = np.clip((t - start) / long, 0, 1)
+        here = (t >= start) & (t < start + long)
+        way = low + (high - low) * (part if own.random() < 0.6 else 1 - part) + 170 * np.sin(2 * np.pi * 38 * t)
+        sound += here * np.sin(np.pi * part) ** 0.8 * np.sin(2 * np.pi * np.cumsum(np.where(here, way, 0)) / RATE)
+        start += long + own.uniform(0.03, 0.10)
+    return sound * 0.5, 0.0
+
+
+def shutter(**_):
+    """A photo is taken: it opens, and it closes."""
+    t = time(0.25)
+    sound = np.zeros_like(t)
+    for at, level in ((0.0, 0.8), (0.062, 1.0)):
+        own = np.maximum(t - at, 0)
+        sound += (t >= at) * level * (band(hiss(0.25), 1600, 7200) * np.exp(-own * 190) * 0.8 + ring(own, 310, 95) * 0.28)
+    return sound, 0.0
+
+
+def switch(**_):
+    """A bulb that somebody turns on: the switch, and the thread in it that warms."""
+    t = time(0.8)
+    click = band(hiss(0.8), 900, 5200) * np.exp(-t * 300) * 0.7 + ring(t, 520, 130) * 0.3
+    thread = (ring(t, 2790, 8) * 0.045 + ring(t, 4180, 11) * 0.03) * np.minimum(t / 0.01, 1)
+    return click + thread, 0.0
+
+
+def buzz(times=2, **_):
+    """A phone that has something to say, on a wooden table."""
+    t = time(0.32 * int(times) + 0.1)
+    here = ((t % 0.32) < 0.19) & (t < 0.32 * int(times))
+    motor = np.tanh(2.4 * np.sin(2 * np.pi * 172 * t)) * 0.5 + 0.3 * np.sin(2 * np.pi * 344 * t)
+    wood = band(hiss(len(t) / RATE), 300, 1900) * (np.sin(2 * np.pi * 172 * t) > 0.6) * 0.6
+    smooth = np.convolve(here.astype(float), np.ones(480) / 480, 'same')
+    return band(motor, 90, 1200) * smooth * 0.7 + wood[:len(t)] * smooth * 0.5, 0.0
+
+
+PLAYERS = {name: globals()[name] for name in ('drip', 'marimba', 'roll', 'blade', 'ember', 'metal', 'seat', 'crickets', 'night', 'swell', 'strings', 'tick', 'touch', 'guitar', 'bell', 'bird', 'shutter', 'switch', 'buzz')}
 
 
 # ---------------------------------------------------------------- the room and the desk

@@ -23,6 +23,8 @@ IVORY, GOLD_HIGH, GOLD_LOW = (246, 239, 224), (255, 228, 160), (214, 160, 72)
 # Of a picture 1080 wide.
 SMALL, LARGE, ROW, HIGH_ROW = 63, 118, 80, 128
 FAINT, SAID_S, IN_S, OUT_S, STAYS_S = 0.20, 0.14, 0.22, 0.20, 0.45
+# Between words, in spaces of the letter; and how the picture darkens behind them: from how bright on, at most how much, over how many points.
+SPACE, BRIGHT, DARKEST, SOFT = 1.28, 0.20, 0.50, (270, 190)
 # "*gotea*{3}": a word, gold if it is between stars, that takes as many of the said words as the number says. "_" is one that is not
 # written. Try it: https://regex101.com/?regex=%5E%28%23%3F%29%28%5C*%3F%29%28.%2B%3F%29%5C*%3F%28%3F%3A%5C%7B%28%5Cd%29%5C%7D%29%3F%24&testString=*yavaya.lat*%7B3%7D&flavor=python
 TOKEN = re.compile(r'^(#?)(\*?)(.+?)\*?(?:\{(\d)\})?$')
@@ -94,11 +96,12 @@ class Words:
             here = arrive((now - block['from']) / IN_S) * (1 - even((now - block['to'] + OUT_S) / OUT_S) ** 2)
             tall = [(HIGH_ROW if row[0][2] == 'large' else ROW) * self.size for row in block['rows']]
             y = block['y'] * high - sum(tall) / 2
+            self.shade(picture, y, sum(tall), max(self.wide(row) for row in block['rows']), here)
             for row, much in zip(block['rows'], tall):
                 font = self.fonts[row[0][2]]
-                space = font.getlength(' ') * 1.28
+                space = font.getlength(' ') * SPACE
                 lengths = [font.getlength(word) for word, *_ in row]
-                x = (wide - sum(lengths) - space * (len(row) - 1)) / 2
+                x = (wide - self.wide(row)) / 2
                 up, down = font.getmetrics()
                 for (word, gold, size, at), length in zip(row, lengths):
                     part = even((now - at) / SAID_S)
@@ -115,6 +118,25 @@ class Words:
                     self.put(picture, ink * level, shadow * level * 0.9, color, px, py)
                     x += length + space
                 y += much
+
+    def wide(self, row):
+        font = self.fonts[row[0][2]]
+        return sum(font.getlength(word) for word, *_ in row) + font.getlength(' ') * SPACE * (len(row) - 1)
+
+    def shade(self, picture, y, tall, long, here):
+        """Behind words that stand on something bright (striped cloth in the sun, a page) the picture is a little darker, without an edge."""
+        high, wide, _ = picture.shape
+        soft_x, soft_y = SOFT[0] * self.size, SOFT[1] * self.size
+        top, bottom, left, right = (int(v) for v in (max(0, y - soft_y), min(high, y + tall + soft_y), max(0, (wide - long) / 2 - soft_x), min(wide, (wide + long) / 2 + soft_x)))
+        light = float((picture[top:bottom:4, left:right:4] @ np.array((0.2126, 0.7152, 0.0722), 'f4')).mean())
+        much = here * min(DARKEST, max(0.0, (light - BRIGHT) * 1.7))
+        if much < 0.01:
+            return
+        # Full behind the middle of the words, and from there on less and less in every direction, like the shade of a cloud.
+        across = np.maximum(0, np.abs(np.arange(left, right) - wide / 2) - long * 0.30) / (soft_x + long * 0.20)
+        down = np.maximum(0, np.abs(np.arange(top, bottom) - y - tall / 2) - tall * 0.20) / (soft_y + tall * 0.30)
+        far = np.clip(np.hypot(down[:, None], across[None, :]), 0, 1)
+        picture[top:bottom, left:right] *= 1 - much * (1 - far * far * (3 - 2 * far)).astype('f4')[:, :, None]
 
     @staticmethod
     def put(picture, ink, shadow, color, x, y):

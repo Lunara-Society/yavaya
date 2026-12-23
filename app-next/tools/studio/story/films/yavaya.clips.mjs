@@ -44,7 +44,7 @@ export const clips = {
   english: { plan: { ...tool(ask, 'mercado', 'ask'), senses: true }, seconds: 4, warm: 3200, acts: types(0.2, 'quiero aprender inglés', 0.06) },
   // "¿Te cuesta escribir? Hablale. ¿Te cuesta leer?"
   spoken: { plan: voice, seconds: 7, warm: 2600, acts: [...press(0.3, button('Decirlo con tu voz')), ...talks(0.6, 3.2), ...LEAK.split(' ').map((_, i, all) => tell(1.0 + i * 0.34, 'heard', { text: all.slice(0, i + 1).join(' ') })), tell(3.5, 'ended', { text: LEAK, why: null })] },
-  read: { plan: { ...read, papers: [paper('escuela')] }, seconds: 8, warm: 1800, acts: press(0.3, button('Elegir una foto')) },
+  read: { plan: { ...read, papers: [paper('escuela')], view: paper('escuela').uri }, seconds: 8, warm: 1800, acts: press(0.3, button('Elegir una foto')) },
   letters: { plan: { ...letters, entry: letters.entry.replace("tool: 'letters', ...(", "tool: 'letters', with: 'nombre', ...(") }, seconds: 6, warm: 2600, before: async (tab, go) => {
     await button('Decir mi nombre')(tab).click(); await go(300);
     await tell(0, 'heard', { text: 'rosa' })[1](tab); await tell(0, 'ended', { text: 'rosa', why: null })[1](tab); await go(3000);

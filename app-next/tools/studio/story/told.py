@@ -69,6 +69,9 @@ class Voice:
 def path(keys, how=None):
     """A way through several points without a corner: `keys` are [(when, values)…]. It is still at both ends."""
     times = np.array([time for time, _ in keys], float)
+    back = [(round(a, 2), round(b, 2)) for a, b in zip(times, times[1:]) if b <= a]
+    if back:
+        raise ValueError(f'the way goes back in time: {back}')
     values = np.array([value for _, value in keys], float)
     many = len(keys)
     slopes = np.zeros_like(values)
@@ -126,9 +129,11 @@ class Reel:
 
 
 def playing(plays, now):
-    """What a phone shows: `plays` are [(since when, clip, how fast)…], in order. Its file, once `reel.picture` is asked for it."""
-    start, clip, *fast = next((play for play in reversed(plays) if play[0] <= now + 1e-6), plays[0])
-    return clip, (now - start) * (fast[0] if fast else 1.0)
+    """What a phone shows: `plays` are [(since when, clip, how fast, from which second of it)…], in order. Its file, once `reel.picture`
+    is asked for it. A clip can go on from a later second while nothing moves in it: nobody sees what was left out."""
+    start, clip, *more = next((play for play in reversed(plays) if play[0] <= now + 1e-6), plays[0])
+    fast, first = (*more, 1.0, 0.0)[:2] if len(more) != 1 else (more[0], 0.0)
+    return clip, first + (now - start) * fast
 
 
 @dataclass

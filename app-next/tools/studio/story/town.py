@@ -158,9 +158,10 @@ def matters():
     return [m.it for m in (wall, foot, wood, frame, pane, tile, dark, stone)]
 
 
-def ground(half=420):
-    """Streets of round stones, wet; the yards inside the blocks are dark."""
-    m = Matter('street')
+def ground(half=420, m=None):
+    """Streets of round stones, wet; the yards inside the blocks are dark. Its dial `dry` is how much the sun has dried them."""
+    m = m or Matter('street')
+    dry = m.dial('dry', 0.0)
     where = m.node('TexCoord').outputs['Object']
     cells = m.node('TexVoronoi', Scale=3.6, feature='DISTANCE_TO_EDGE')
     each = m.node('TexVoronoi', Scale=3.6)
@@ -170,7 +171,9 @@ def ground(half=420):
     m.link(each.outputs['Color'], tone.inputs[0])
     stone = m.mixed(tone.outputs[0], (0.040, 0.037, 0.036), (0.088, 0.080, 0.074))
     wet = m.between(m.noise(0.16, 5), 0.40, 0.62)
-    m.give(Base_Color=m.mixed(joint, (0.012, 0.010, 0.009), stone), Roughness=m.math('SUBTRACT', m.between(joint, 0.0, 1.0, 0.10, 0.34), m.math('MULTIPLY', wet, 0.20)), IOR=1.45)
+    pale = m.mixed(tone.outputs[0], (0.150, 0.128, 0.108), (0.300, 0.262, 0.220))
+    shine = m.math('SUBTRACT', m.between(joint, 0.0, 1.0, 0.10, 0.34), m.math('MULTIPLY', wet, 0.20))
+    m.give(Base_Color=m.mixed(dry, m.mixed(joint, (0.012, 0.010, 0.009), stone), m.mixed(joint, (0.075, 0.060, 0.048), pale)), Roughness=m.math('ADD', shine, m.math('MULTIPLY', dry, 0.52)), IOR=1.45)
     m.bumps(joint, 0.55, 0.03)
     return mesh_of('street', np.array([(-half, -half, 0), (half, -half, 0), (half, half, 0), (-half, half, 0)], float), np.array([(0, 1, 2, 3)]), [m.it], flat=True)
 

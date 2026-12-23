@@ -226,16 +226,44 @@ def guitar():
     return (0.42, 0.72, 2.7), (0.04, 0.50, 0), 25
 
 
+def concha(seed, crust, sugar, size=0.108):
+    """Sweet bread with its shell: a soft bun, and on it a crust of sugar that was cut like a scallop before it went into the oven."""
+    chance = np.random.default_rng(seed)
+    around_, down = 256, 120
+    a = np.linspace(0, 2 * math.pi, around_, endpoint=False)[None, :]
+    f = np.linspace(0.0, math.pi, down)[:, None]
+    lump = 1 + 0.030 * np.sin(2 * a + chance.uniform(0, 6)) + 0.018 * np.sin(3 * a + chance.uniform(0, 6)) + 0.010 * np.sin(7 * a + chance.uniform(0, 6))
+    x, y, z = np.sin(f) * np.cos(a) * lump, np.sin(f) * np.sin(a) * lump, np.cos(f) * np.ones_like(a)
+    # Cut from one point of its edge, like a shell; the sugar ends in crumbs before the bun does.
+    fan = np.arctan2(y, x + 1.06) / math.radians(15.5)
+    apart = np.abs(fan - np.round(fan))
+    cut = np.clip((apart - 0.045) / 0.075, 0, 1)
+    cut = cut * cut * (3 - 2 * cut)
+    rim = math.radians(74) + 0.055 * np.sin(5 * a + chance.uniform(0, 6)) + 0.040 * np.sin(13 * a + chance.uniform(0, 6)) + 0.03 * np.sin(29 * a + chance.uniform(0, 6))
+    kept = np.clip((rim - f) / 0.07, 0, 1) * cut
+    out_ = 1 + 0.085 * kept
+    points = np.stack([x * out_, y * out_, np.maximum(z * 0.60, -0.36) * np.where(z > 0, out_, 1.0)], -1).reshape(-1, 3) * size
+    faces = [(i * around_ + k, (i + 1) * around_ + k, (i + 1) * around_ + (k + 1) % around_, i * around_ + (k + 1) % around_) for i in range(down - 1) for k in range(around_)]
+    thing = mesh_of('concha', points, np.array(faces), [crust[sugar]])
+    thing.data.attributes.new('sugar', 'FLOAT', 'POINT').data.foreach_set('value', np.broadcast_to(kept, z.shape).ravel().astype('f4'))
+    return thing
+
+
 def bread():
-    straw, crust, sugar = Matter('straw'), Matter('crust'), Matter('sugar')
-    weave = straw.node('TexBrick', Scale=1.0, offset=0.5)
+    straw = Matter('straw')
     straw.give(Base_Color=straw.mixed(straw.between(straw.noise(20, 6), 0.3, 0.7), (0.62, 0.41, 0.19), (0.36, 0.20, 0.075)), Roughness=0.7)
-    top = crust.node('SeparateXYZ')
-    crust.link(crust.node('NewGeometry').outputs['Normal'], top.inputs[0])
-    crust.give(Base_Color=crust.mixed(crust.between(crust.math('ADD', top.outputs['Z'], crust.math('MULTIPLY', crust.noise(7, 6), 0.5)), 0.2, 1.15), (0.80, 0.50, 0.20), (0.42, 0.155, 0.035)), Roughness=0.36, Coat_Weight=0.25, Coat_Roughness=0.3)
-    crust.bumps(crust.noise(26, 7), 0.25, 0.006)
-    sugar.give(Base_Color=(0.93, 0.80, 0.55), Roughness=0.75)
-    sugar.bumps(sugar.noise(120, 3), 0.9, 0.006)
+    crusts = []
+    for name, color, dark in (('cream', (0.84, 0.70, 0.44), (0.66, 0.47, 0.24)), ('rose', (0.80, 0.34, 0.30), (0.60, 0.22, 0.17)), ('cocoa', (0.215, 0.090, 0.040), (0.120, 0.048, 0.022))):
+        m = Matter(f'crust {name}')
+        top = m.node('SeparateXYZ')
+        m.link(m.node('NewGeometry').outputs['Normal'], top.inputs[0])
+        baked = m.between(m.math('ADD', top.outputs['Z'], m.math('MULTIPLY', m.noise(9, 7), 0.55)), -0.25, 1.05)
+        bun = m.mixed(baked, (0.80, 0.50, 0.19), (0.46, 0.185, 0.045))
+        shell = m.mixed(m.between(m.noise(16, 8, rough=0.65), 0.40, 0.72), color, dark)
+        kept = m.node('Attribute', attribute_name='sugar').outputs['Fac']
+        m.give(Base_Color=m.mixed(kept, bun, shell), Roughness=m.math('ADD', 0.50, m.math('MULTIPLY', kept, 0.36)), Coat_Weight=0.06, Coat_Roughness=0.35)
+        m.bumps(m.math('ADD', m.noise(34, 8), m.math('MULTIPLY', kept, m.noise(150, 3))), 0.55, 0.0035)
+        crusts.append(m.it)
     for row in range(9):
         far, high = 0.30 + 0.013 * row, 0.02 + 0.024 * row
         many = 60
@@ -244,24 +272,13 @@ def bread():
     ring((0, 0.245, 0), 0.415, 0.034, straw, 'y')
     turned([(0.0, 0.01), (0.31, 0.012), (0.40, 0.23)], straw)
     chance = np.random.default_rng(4)
-    spots = [(0.0, 0.0, 0.33)] + [(0.24 * math.cos(a), 0.24 * math.sin(a), 0.27) for a in np.linspace(0.2, 2 * math.pi + 0.2, 6, endpoint=False)] + [(0.115 * math.cos(a), 0.115 * math.sin(a), 0.385) for a in np.linspace(0.5, 2 * math.pi + 0.5, 3, endpoint=False)]
-    for i, (x, z, y) in enumerate(spots):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=40, radius=0.105, location=place((x, y, z)))
-        roll = bpy.context.object
-        roll.scale, roll.rotation_euler = (1.0, 1.0, 0.62), (chance.uniform(-0.25, 0.25), chance.uniform(-0.25, 0.25), chance.uniform(0, 3))
-        bpy.ops.object.shade_smooth()
-        roll.data.materials.append(crust.it)
-        if i % 2 == 0:
-            turn = roll.matrix_world.copy()
-            bpy.context.view_layer.update()
-            for k in range(-2, 3):
-                line = []
-                for t in np.linspace(-1, 1, 13):
-                    px, pz = k * 0.030, t * math.sqrt(max(0, 0.092 ** 2 - (k * 0.030) ** 2))
-                    up = 0.62 * math.sqrt(max(0, 0.107 ** 2 - px * px - pz * pz))
-                    at = roll.matrix_world @ Vector((px, pz, up / 0.62))
-                    line.append((at.x, at.z, -at.y))
-                tube(line, 0.013, sugar)
+    layers = ((1, 0.0, 0.270, 0.0), (8, 0.250, 0.262, 0.30), (5, 0.155, 0.352, 0.20), (1, 0.02, 0.436, 0.05))
+    spots = [(far * math.cos(turn), far * math.sin(turn), high, lean) for many, far, high, lean in layers for turn in np.linspace(0.2 + many, 2 * math.pi + 0.2 + many, many, endpoint=False)]
+    for i, (x, z, y, lean) in enumerate(spots):
+        roll = concha(30 + i, crusts, (0, 2, 0, 1, 0, 2, 1, 0, 1, 0, 1, 2, 0, 1, 0)[i % 15])
+        away = math.atan2(z, x)
+        roll.location = place((x, y, z))
+        roll.rotation_euler = (lean * math.sin(away) + float(chance.uniform(-0.12, 0.12)), lean * math.cos(away) + float(chance.uniform(-0.12, 0.12)), float(chance.uniform(0, 6.28)))
     return (0.35, 1.30, 2.2), (0, 0.22, 0), 27
 
 
