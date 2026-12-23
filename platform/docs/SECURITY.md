@@ -451,6 +451,27 @@ audit log. The token is meant to exist for the length of an upload and be
 blanked afterwards. `/video/[file]` reads the same short list and nothing
 else.
 
+## A member's own AI
+
+`docs/CONNECT.md`. What keeps it safe:
+
+- **It only looks and prepares.** No tool writes. A listing is prepared as a
+  link that saves nothing. There is no permission to publish, pay or message,
+  so none can be given by mistake or taken by a trick.
+- **A key or a pass is not a session.** They open `/mcp` and `/api/v1` and
+  nothing else, and those two never read a cookie.
+- **Answers to a sign-in go to three places only** (`config/connect.ts`):
+  Claude's address, ChatGPT's, and the member's own computer. Anybody can
+  introduce themselves as "Claude", so the consent page names who gets the
+  answer and not who says to be asking.
+- **Kept as hashes.** Codes are good once and for two minutes, passes for an
+  hour. A code or a renewal used twice ends the whole connection.
+- **What members wrote is information.** The connector says so to the model,
+  and nobody's telephone or email is ever in an answer.
+- **Ends at once** when the member disconnects it, deletes the key or the
+  account, or is suspended. A changed password does not end it: it is ended on
+  its own page.
+
 ## Roxi
 
 Roxi (`docs/roxi/README.md`) is an AI agent hosted by ElevenLabs that talks to

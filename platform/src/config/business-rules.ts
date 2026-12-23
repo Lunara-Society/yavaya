@@ -233,6 +233,28 @@ export const SITE_LOOK_RULES = {
   mirador: false,
 } as const;
 
+/** A member's own AI (docs/CONNECT.md). Yavaya's own defaults of 23 December 2026, not the owner's (CONFIGURATION.md, "A member's own AI"). */
+export const CONNECT_RULES = {
+  /** Keys one member may have at the same time. */
+  keysMax: 10,
+  keyNameMax: 40,
+  /** Questions one member's assistants and programs may ask, all of them together: a long conversation, not a copy of the market. */
+  callsPerHour: 300,
+  /** Assistants that introduce themselves from one address. Claude and ChatGPT come from few addresses for everybody, so it is wide. */
+  registrationsPerHour: 600,
+  codeSeconds: 120,
+  accessMinutes: 60,
+  /** An assistant that is not used for this long has to be let in again. */
+  refreshDays: 60,
+  /** An answer can be lost on the way: the same renewal is taken again for this long, and after that it is a stolen one. */
+  refreshGraceSeconds: 60,
+  /** A sign-in that was begun and never finished. */
+  permissionMinutes: 15,
+  /** An assistant that introduced itself and that nobody let in is forgotten after this long. */
+  clientKeepDays: 7,
+  bodyMaxBytes: 64 * 1024,
+} as const;
+
 /** Yavaya Studio's own limits (docs/FILM-STUDIO.md). Muse's are in config/film-studio.ts: they are not ours to choose. */
 export const FILM_STUDIO_RULES = {
   /** Films in one submission. */

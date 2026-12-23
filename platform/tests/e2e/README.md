@@ -186,3 +186,16 @@ MEDIA_STORAGE_PROVIDER=s3 MEDIA_S3_ENDPOINT=http://127.0.0.1:9333 MEDIA_S3_BUCKE
   NODE_OPTIONS="--require ./tests/e2e/higgsfield-stand-in.cjs" npx next start
 node tests/e2e/film-studio.cjs /tmp/film-studio.json /tmp/roxi.png /tmp/shots
 ```
+
+## A member's own AI
+
+The official MCP client finds its way in by itself, the member signs in and says yes on a
+phone, the assistant searches and prepares a listing, and it is disconnected; then a key is
+made, used and deleted. Once as assistants speak today and once as they spoke before
+(`docs/CONNECT.md`). The client is installed in a folder of its own, not in this repository:
+
+```bash
+mkdir /tmp/client && (cd /tmp/client && npm init -y && npm i @modelcontextprotocol/client@2.6.0)
+npx tsx --conditions=react-server tests/e2e/connect-setup.ts > /tmp/connect.json
+node tests/e2e/connect.mjs /tmp/connect.json /tmp/client /tmp/shots
+```

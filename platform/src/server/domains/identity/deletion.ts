@@ -21,6 +21,8 @@ import {
   companyOffers,
   companyRequests,
   companyThanks,
+  connectGrants,
+  connectKeys,
   externalIdentities,
   filmAssets,
   filmJobs,
@@ -181,6 +183,9 @@ const PERSONAL: Owned[] = [
   { table: playRewards, owner: playRewards.userId },
   { table: playAchievements, owner: playAchievements.userId },
   { table: vaultOwned, owner: vaultOwned.userId },
+  // Their own programs and assistants stop at once: what those hold goes with these.
+  { table: connectKeys, owner: connectKeys.userId },
+  { table: connectGrants, owner: connectGrants.userId },
   { table: filmKeys, owner: filmKeys.ownerUserId },
   { table: filmJobs, owner: filmJobs.ownerUserId },
   { table: filmAssets, owner: filmAssets.ownerUserId },

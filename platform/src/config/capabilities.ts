@@ -312,6 +312,14 @@ export const CAPABILITIES: readonly Capability[] = [
     blockedBy: 'Media storage (MEDIA_STORAGE_PROVIDER=s3 and the MEDIA_S3_* keys) and ffmpeg in the image. Members see it once the owner turns on mirador.open.',
   },
   {
+    key: 'connect',
+    nameKey: 'capability.connect.name',
+    detailKey: 'capability.connect.detail',
+    /* Built (docs/CONNECT.md): keys, sign-in for assistants and the tools, all of it here. Nothing outside has to be set up. */
+    state: 'REAL',
+    group: 'platform',
+  },
+  {
     key: 'film_studio',
     nameKey: 'capability.film_studio.name',
     detailKey: 'capability.film_studio.detail',

@@ -1,4 +1,5 @@
 import type { Dictionary } from './es';
+import { connectEn } from './connect';
 import { filmStudioEn } from './film-studio';
 import { identityAssetsEn } from './identity-assets';
 
@@ -5917,5 +5918,6 @@ export const en: Dictionary = {
   'capability.safety_reports.detail': 'Posts, people, what Roxi says and companions are reported from the app; blocking someone counts across all of Yavaya.',
   'capability.app_evidence.tests': 'Checked end to end by automatic tests; not used by real people yet.',
   ...identityAssetsEn,
+  ...connectEn,
   ...filmStudioEn,
 };

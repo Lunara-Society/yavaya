@@ -32,6 +32,7 @@ import { expireUploads } from '@/server/domains/mirador/upload';
 import { expireOffers } from '@/server/domains/mirador/offers';
 import { sweepVoiceovers } from '@/server/domains/mirador/voice';
 import { dropOldQuotes, refresh as refreshFilms } from '@/server/domains/film-studio/service';
+import { connectUpkeep } from '@/server/domains/connect/oauth';
 import { discardStored } from '@/server/domains/media/service';
 import { flushJobReporting, reportJobError, reportJobFailure, startJobReporting } from '@/server/observability/jobs';
 
@@ -95,6 +96,12 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
   /** The app's own counts, its failures and old words about cuts (docs/APP-HEALTH.md). */
   'purge-app-health': async () => {
     return { summary: `deleted ${await purgeAppHealth(db())} old app record(s)` };
+  },
+
+  /** A member's own AI (docs/CONNECT.md): passes that ran out, connections that ended and assistants nobody let in. */
+  'purge-connect': async () => {
+    const gone = await connectUpkeep(db());
+    return { summary: `dropped ${gone.tokens} pass(es), ${gone.grants} ended connection(s) and ${gone.clients} assistant(s) nobody let in` };
   },
 
   /** Drops rate-limit counters whose window has closed. */
@@ -268,7 +275,7 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
    */
   tick: async () => {
     const now = new Date();
-    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-sessions', 'sunrise-watch', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'cleanup', 'film-studio', 'send-digests', 'ops-email'];
+    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-connect', 'purge-sessions', 'sunrise-watch', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'cleanup', 'film-studio', 'send-digests', 'ops-email'];
     if (now.getUTCHours() === 9 && now.getUTCMinutes() < 15) names.push('verify-audit-chain');
     const lines: string[] = [];
     let failed = false;

@@ -243,6 +243,7 @@ const SHORTCUTS: Array<{ href: string; labelKey: MessageKey; glyph: string }> = 
   { href: '/account/phone', labelKey: 'nav.phone', glyph: '✆' },
   { href: '/settings#notifications', labelKey: 'nav.notifications', glyph: '◔' },
   { href: '/settings#location', labelKey: 'nav.location', glyph: '◎' },
+  { href: '/conecta', labelKey: 'connect.title', glyph: '⌁' },
   { href: '/settings#security', labelKey: 'nav.security', glyph: '⛨' },
   { href: '/districts', labelKey: 'nav.districts', glyph: '◫' },
   { href: '/status', labelKey: 'nav.status', glyph: '◈' },

@@ -53,6 +53,7 @@ missed tick costs nothing and an overlapping one is harmless:
 | Expire demo content | `jobs.cjs expire-demo` | hourly |
 | Purge expired sessions | `jobs.cjs purge-sessions` | daily |
 | Purge expired rate limits | `jobs.cjs purge-rate-limits` | hourly |
+| Forget ended AI connections | `jobs.cjs purge-connect` | hourly |
 | Verify the audit chain | `jobs.cjs verify-audit-chain` | daily, alert on failure |
 | Deliver words prepared ahead | `jobs.cjs deliver-words` | every 15 min |
 | Daily light: tell members at their 8 a.m. | `jobs.cjs daily-light` | every 15 min |
@@ -295,6 +296,7 @@ releasing into live traffic.
 */15 * * * *  cd ~/yavaya && node dist/scripts/jobs.cjs graduate-monitored
 0    * * * *  cd ~/yavaya && node dist/scripts/jobs.cjs expire-demo
 0    * * * *  cd ~/yavaya && node dist/scripts/jobs.cjs purge-rate-limits
+0    * * * *  cd ~/yavaya && node dist/scripts/jobs.cjs purge-connect
 30   3 * * *  cd ~/yavaya && node dist/scripts/jobs.cjs purge-sessions
 0    4 * * *  cd ~/yavaya && node dist/scripts/jobs.cjs verify-audit-chain
 */5  * * * *  curl -fsS https://yavaya.lat/api/health >/dev/null

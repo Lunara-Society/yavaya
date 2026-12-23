@@ -920,6 +920,15 @@ export const siteEn: SiteContent = {
           ],
         },
         {
+          title: 'If you connect your AI',
+          text: 'You can let your Claude, your ChatGPT or another program search Yavaya for you. It comes in only if you say yes, and you disconnect it whenever you want in "Connect your AI".',
+          list: [
+            'We keep what you connected, since when, and when it was last used. We do not keep what it asked.',
+            'What your AI gets from Yavaya (what is public already and, if you allow it, your own listings) stays with the company of that AI too, under its rules.',
+            "It never gets your password, your email, your messages or anybody's telephone.",
+          ],
+        },
+        {
           title: 'If you take part in Community',
           text: 'What you post in the square is seen only by signed-in members, not by the public or by search engines.',
           list: [

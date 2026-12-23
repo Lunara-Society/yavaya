@@ -2078,3 +2078,11 @@ The owner approved these ideas; nobody has set their numbers. Each lives in
   the published app with its own certificate, whose fingerprint must be added
   there once Play shows it, or links will keep opening the browser.
 
+
+## A member's own AI — nothing to configure (built 23 December 2026)
+
+`docs/CONNECT.md`. The owner asked for it; the numbers in `CONNECT_RULES`
+(ten keys, 300 questions an hour per member, an hour per pass, sixty days
+without use) and what each tool shows are Yavaya's own defaults.
+Being listed in Claude's or ChatGPT's own directory is a separate step that
+the owner takes with each company.

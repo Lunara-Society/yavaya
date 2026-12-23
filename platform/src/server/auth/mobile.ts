@@ -41,6 +41,12 @@ export function isMobileRedirect(value: string | null | undefined): value is Mob
  */
 const PKCE = /^[A-Za-z0-9_-]{43,128}$/;
 /**
+ * A verifier may also have "." and "~" (RFC 7636, 4.1): the official MCP library writes them, our apps do not.
+ * Matches "a.b~" repeated eleven times; rejects "short" and anything with a space.
+ * Tester: https://regex101.com/?flavor=javascript&regex=%5E%5BA-Za-z0-9._~-%5D%7B43%2C128%7D%24
+ */
+const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
+/**
  * The state is the app's own nonce, base64url, 16 to 128 characters.
  * Matches "a1B2c3D4e5F6g7H8"; rejects "abc" and "a1B2c3D4/e5F6g7H8".
  * Tester: https://regex101.com/?flavor=javascript&regex=%5E%5BA-Za-z0-9_-%5D%7B16%2C128%7D%24&testString=a1B2c3D4e5F6g7H8%0Aabc%0Aa1B2c3D4%2Fe5F6g7H8
@@ -57,7 +63,7 @@ export function validState(value: string | null | undefined): value is string {
 
 /** S256: the challenge is base64url(sha256(verifier)). Only S256 is accepted; `plain` would defeat the point. */
 export function pkceMatches(verifier: string, challenge: string): boolean {
-  if (!validPkceValue(verifier) || !validPkceValue(challenge)) return false;
+  if (!VERIFIER.test(verifier) || !validPkceValue(challenge)) return false;
   return safeEqual(createHash('sha256').update(verifier).digest('base64url'), challenge);
 }
 

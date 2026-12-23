@@ -5,6 +5,7 @@
  * other locale; the `Dictionary` type makes a missing key a compile error, and
  * a test checks that interpolation placeholders match across locales.
  */
+import { connectEs } from './connect';
 import { filmStudioEs } from './film-studio';
 import { identityAssetsEs } from './identity-assets';
 
@@ -5694,6 +5695,7 @@ export const es = {
   'account.delete.done': 'Tu cuenta fue eliminada. Gracias por haber sido parte de Yavaya.',
   'account.delete.must_confirm': 'Marca la casilla para confirmar.',
   ...identityAssetsEs,
+  ...connectEs,
   ...filmStudioEs,
   // --- "Buenos días" (docs/SUNRISE.md) ---
   'sunrise.title': 'Buenos días',

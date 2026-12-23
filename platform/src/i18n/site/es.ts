@@ -933,6 +933,15 @@ export const siteEs = {
           ],
         },
         {
+          title: 'Si conectas tu IA',
+          text: 'Puedes dejar que tu Claude, tu ChatGPT u otro programa busque en Yavaya por ti. Solo entra si dices que sí, y lo desconectas cuando quieras en «Conecta tu IA».',
+          list: [
+            'Guardamos qué conectaste, desde cuándo y cuándo se usó por última vez. No guardamos lo que preguntó.',
+            'Lo que tu IA recibe de Yavaya (lo que ya es público y, si lo permites, tus propios anuncios) queda también con la empresa de esa IA, con sus reglas.',
+            'Nunca recibe tu contraseña, tu correo, tus mensajes ni el teléfono de nadie.',
+          ],
+        },
+        {
           title: 'Si participas en Comunidad',
           text: 'Lo que publicas en la plaza lo ven solo los miembros con sesión iniciada, no el público ni los buscadores.',
           list: [

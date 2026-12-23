@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { rateLimitCounters } from '@/server/db/schema';
-import { BARRIO_SIGNAL_RULES, DEAL_RULES, MEDIA_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, SUNRISE_RULES } from '@/config/business-rules';
+import { BARRIO_SIGNAL_RULES, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, SUNRISE_RULES } from '@/config/business-rules';
 
 /**
  * Server-side rate limiting.
@@ -103,6 +103,10 @@ export const RATE_LIMITS = {
   playShop: { bucket: 'play_shop', limit: 60, windowSeconds: 60 * 60 },
   /** Anonymous counts, per address-free key (a random id the page holds). */
   playSignal: { bucket: 'play_signal', limit: 600, windowSeconds: 60 * 60 },
+  /** A member's own AI (docs/CONNECT.md): what it asks, keys made, and assistants that introduce themselves. */
+  connectCall: { bucket: 'connect_call', limit: CONNECT_RULES.callsPerHour, windowSeconds: 60 * 60 },
+  connectKey: { bucket: 'connect_key', limit: 20, windowSeconds: 60 * 60 },
+  connectRegister: { bucket: 'connect_register', limit: CONNECT_RULES.registrationsPerHour, windowSeconds: 60 * 60 },
   safeSpaceThread: { bucket: 'safe_space_thread', limit: SAFE_SPACE_RULES.newThreadsPerDay, windowSeconds: 24 * 60 * 60 },
 } as const satisfies Record<string, RateLimitRule>;
 

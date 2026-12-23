@@ -57,6 +57,7 @@ describe('scheduled jobs', () => {
       'ops-email',
       'purge-activity',
       'purge-app-health',
+      'purge-connect',
       'purge-rate-limits',
       'purge-safe-space',
       'purge-sessions',
