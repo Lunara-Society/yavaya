@@ -19,7 +19,7 @@ export const STORE_MAX_AGE = 60 * 60 * 2;
 export const STORE_HEADER = 'x-yavaya-store';
 /** Where a closed shop leads. */
 export const STORE_CLOSED_PATH = '/fuera-de-la-app';
-const SHOPS = ['/tokens', '/pricing', '/account/tokens', '/roxi', '/play'];
+export const SHOPS = ['/tokens', '/pricing', '/account/tokens', '/roxi', '/play'];
 
 export const isShop = (pathname: string): boolean => SHOPS.some((shop) => pathname === shop || pathname.startsWith(`${shop}/`));
 

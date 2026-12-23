@@ -29,7 +29,7 @@ import { SiteMetrics } from '@/ui/components/site-metrics';
 import { cookies, headers } from 'next/headers';
 import { db } from '@/server/db/client';
 import { lookEnabled } from '@/server/domains/platform/looks';
-import { STORE_HEADER } from '@/config/app-store';
+import { SHOPS, STORE_HEADER } from '@/config/app-store';
 import { RIBBON_SEEN_COOKIE } from './ribbon';
 
 /**
@@ -44,6 +44,9 @@ export type ShellMember = {
   /** Holds roles.manage — today only the owner's account, since admin cannot be appointed. Gets the Panel shortcut. */
   owner?: boolean;
 } | null;
+
+/** Pages point at the shops in many places; from Google Play's app none of those links is drawn. Sent only then: everybody else is spared the bytes. */
+const NO_SHOP_LINKS = `.site :is(${SHOPS.flatMap((shop) => [`a[href="${shop}"]`, `a[href^="${shop}/"]`, `a[href^="${shop}#"]`, `a[href^="${shop}?"]`]).join(',')}){display:none!important}`;
 
 /**
  * The frame around every page: public pages and the member area alike, so
@@ -128,7 +131,8 @@ export async function SiteShell({
   return (
     // data-tone puts the header, footer and dock in the district's colour world too (worlds.css), not only the page between them.
     // data-focus turns on the districts' first screen (site.css, "District focus"), while that look is on.
-    <div className="site" data-district={district} data-tone={tone} data-focus={focus ? '' : undefined} data-store={shops ? undefined : ''}>
+    <div className="site" data-district={district} data-tone={tone} data-focus={focus ? '' : undefined}>
+      {shops ? null : <style dangerouslySetInnerHTML={{ __html: NO_SHOP_LINKS }} />}
       <Alive />
       {/* Visit counts and real speed, first-party and without identifiers. The owner's own browsing is left out. */}
       {member?.owner ? null : <SiteMetrics />}

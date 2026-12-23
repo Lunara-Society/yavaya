@@ -2955,6 +2955,3 @@ h3 { font-size: 1.18rem; }
 /* District focus (docs/DISTRICT-FOCUS.md): its styles load with the district pages, ui/site/district-focus.css. */
 
 
-
-/* From Google Play's app no page may point at a shop for digital things (config/app-store.ts): those addresses are closed, and their links are not drawn. */
-.site[data-store] :is(a[href='/tokens'], a[href^='/account/tokens'], a[href='/pricing'], a[href='/roxi'], a[href^='/roxi/'], a[href='/play'], a[href^='/play/']) { display: none !important; }
