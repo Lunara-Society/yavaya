@@ -10,6 +10,8 @@ import { bringPicture, type Picture } from './picture.ts';
  * the end of the street, so the street is as bright as the town is busy.
  */
 export type Spot = { x: number; y: number; size: number };
+/** Where the walker stands, and which way they look. */
+export type Walker = { x: number; z: number; turn: number; tilt: number };
 export type StreetScene = Scene3D & {
   /** The stalls from the beginning of the street on, and whether each is taken. */
   setStalls: (taken: readonly boolean[]) => void;
@@ -21,6 +23,9 @@ export type StreetScene = Scene3D & {
   release: (x: number, y: number) => void;
   /** Walks up to a stall and stands before it, or goes back to the middle of the street. */
   visit: (stall: number | null) => void;
+  where: () => Walker;
+  /** Goes on from there: a street that is drawn anew does not send anybody back to its beginning. */
+  from: (walker: Walker) => void;
   /** The pair of stalls the walker is passing. */
   row: () => number;
   /** Where a stall's sign goes on the view, 0 to 1, and how large it is seen; null while it is behind or too far. */
@@ -457,6 +462,8 @@ export function createStreetScene(gl: Gl, width: number, height: number): Street
     },
     release(x, y) { held = false; body.speed = Math.max(-5, Math.min(5, y * 7.5)); body.spin = Math.max(-1.6, Math.min(1.6, x * 1.1)); },
     visit(stall) { visiting = stall; held = false; body.speed = 0; body.spin = 0; },
+    where: () => ({ x: body.x, z: body.z, turn: body.turn, tilt: body.tilt }),
+    from(walker) { Object.assign(body, walker); },
     row: () => Math.max(0, Math.min(Math.ceil(count / 2) - 1, Math.round((-body.z - FIRST + 2.2) / APART))),
     sign(stall) {
       if (stall >= count) return null;

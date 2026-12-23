@@ -8,7 +8,7 @@ published without his yes.
 `sheet`: Google Play's version does not have them). No YavayaGo deliveries. The tools are in the app and the app is not in the store yet,
 so the ending says so; a second ending is recorded for the day it opens.
 
-**Ending now:** «La aplicación llega pronto a Google Play. Mientras tanto, entrá gratis en yavaya punto lat.»
+**Ending now:** «La aplicación llega pronto a Google Play. Mientras tanto, podés entrar gratis en yavaya punto lat.»
 **Ending once it is in the store:** «Bajala gratis en Google Play.»
 
 ## 1. Esto es Yavaya

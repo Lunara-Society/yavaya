@@ -162,7 +162,35 @@ def swell(seconds=2.0, note=36, **_):
     return sum(level * np.sin(2 * np.pi * pitch * times * t + i) for i, (times, level) in enumerate(((1, 0.8), (1.004, 0.5), (2, 0.28), (3.01, 0.10)))) * grows * 0.6, before
 
 
-PLAYERS = {name: globals()[name] for name in ('drip', 'marimba', 'roll', 'blade', 'ember', 'metal', 'seat', 'crickets', 'night', 'swell')}
+def strings(notes=(57, 64), seconds=6.0, bright=1500, **_):
+    """Many bows that hold the same chord and do not quite agree: it comes slowly, and goes as slowly."""
+    seconds = float(seconds)
+    t = time(seconds + 2.2)
+    sound = np.zeros_like(t)
+    for note in notes:
+        pitch = 440 * 2 ** ((float(note) - 69) / 12)
+        for apart in (-5.5, -1.5, 2.0, 6.0):
+            # Each bow has its own hand: a little out of tune, and that little is never still.
+            hand = 2 ** ((apart + 2.2 * np.sin(2 * np.pi * rng.uniform(0.12, 0.31) * t + rng.uniform(0, 6.28)) + 1.6 * np.sin(2 * np.pi * rng.uniform(4.6, 5.6) * t + rng.uniform(0, 6.28))) / 1200)
+            turn = 2 * np.pi * np.cumsum(pitch * hand) / RATE + rng.uniform(0, 6.28)
+            sound += sum(np.sin(k * turn) / k ** 1.35 for k in range(1, 9) if pitch * k < 7000) * (0.85 + 0.15 * np.sin(2 * np.pi * rng.uniform(0.07, 0.2) * t + rng.uniform(0, 6.28)))
+    grows = np.clip(t / min(1.6, seconds / 2), 0, 1) ** 1.4 * np.clip((seconds + 2.2 - t) / 2.6, 0, 1) ** 1.3
+    return band(sound, 90, float(bright), 0.8) * grows * 0.10, 0.0
+
+
+def tick(pitch=1.0, **_):
+    """A tooth of brass that lets another one go by."""
+    t = time(0.12)
+    return band(hiss(0.12), 1800 * pitch, 7000 * pitch) * np.exp(-t * 330) * 0.5 + ring(t, 2350 * pitch, 95) * 0.22 + ring(t, 640 * pitch, 120) * 0.16, 0.0
+
+
+def touch(**_):
+    """A finger on glass."""
+    t = time(0.22)
+    return glide(t, 118 + 90 * np.exp(-t * 60)) * np.exp(-t * 34) * 0.7 + band(hiss(0.22), 700, 3000) * np.exp(-t * 420) * 0.35, 0.0
+
+
+PLAYERS = {name: globals()[name] for name in ('drip', 'marimba', 'roll', 'blade', 'ember', 'metal', 'seat', 'crickets', 'night', 'swell', 'strings', 'tick', 'touch')}
 
 
 # ---------------------------------------------------------------- the room and the desk
@@ -216,11 +244,11 @@ def save(name, sound):
         out.writeframes((np.clip(sound.T, -1, 1) * 32767 + rng.uniform(-0.5, 0.5, sound.T.shape)).astype('<i2').tobytes())
 
 
-def main():
-    told = json.load(open(sys.argv[1]))
-    many = int(told['seconds'] * RATE)
+def played(cues, seconds):
+    """All of them together, each in its place in the room."""
+    many = int(seconds * RATE)
     dry, near, far = (np.zeros((2, many)) for _ in range(3))
-    for cue in told['cues']:
+    for cue in cues:
         sound, blow = PLAYERS[cue['play']](**{key: value for key, value in cue.items() if key not in ('at', 'play', 'loud', 'side', 'room', 'hall')})
         sound = sound * 10 ** (float(cue.get('loud', 0)) / 20)
         start = int(round((cue['at'] - blow) * RATE))
@@ -230,7 +258,13 @@ def main():
         turn = (float(cue.get('side', 0)) + 1) * np.pi / 4
         for bus, much in ((dry, 1.0), (near, float(cue.get('room', 0.5))), (far, float(cue.get('hall', 0.15)))):
             bus[:, start:start + len(sound)] += np.outer([np.cos(turn), np.sin(turn)], sound) * much
-    mixed = dry + answered(near, room(0.5, 5200, 1.0)) + answered(far, room(2.4, 3600, 0.3))
+    return dry + answered(near, room(0.5, 5200, 1.0)) + answered(far, room(2.4, 3600, 0.3))
+
+
+def main():
+    told = json.load(open(sys.argv[1]))
+    mixed = played(told['cues'], told['seconds'])
+    many = mixed.shape[1]
     mixed *= np.minimum(1, (many - np.arange(many)) / (0.25 * RATE))
     mixed *= 0.5 / np.abs(mixed).max()
     for _ in range(3):

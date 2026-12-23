@@ -33,7 +33,7 @@ for (const name of !only || only === 'all' ? Object.keys(clips) : only.split(','
   const { plan, seconds, warm = 1500, before, acts = [], scale: fine = 3 } = clips[name];
   const scale = sheet ? 0.6 : fine;
   const began = Date.now();
-  const { browser, tab } = await openPlan(plan, { scale, now: NOW });
+  const { browser, tab } = await openPlan(plan, { scale, now: NOW, film: true });
   await tab.waitForTimeout(400);
   const pass = async (ms) => { for (let i = 0; i < ms / 50; i += 1) await go(tab, 50); };
   await pass(warm);

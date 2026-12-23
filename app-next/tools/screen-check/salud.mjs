@@ -2,7 +2,8 @@
 const since = '2026-03-02T12:00:00Z';
 const lucia = { id: 'l', name: 'Lucía Morales', yayId: 'YAY-3005-2811', since, phoneVerified: true, gender: 'woman', kinds: ['appointment'], skills: ['listening', 'nights'], pay: 'free', priceText: null, about: 'Vivo a dos cuadras del hospital. Cuidé a mi abuela muchos años.', town: 'Managua', times: 4, thanks: 3 };
 const soon = new Date(Date.now() + 86_400_000);
-soon.setHours(7, 30, 0, 0);
+// Half past seven in Managua.
+soon.setUTCHours(13, 30, 0, 0);
 const base = { id: '1', forWhom: 'me', needs: ['company'], town: 'Managua', startsAt: soon.toISOString(), hours: 3, canPay: false, hereAt: null, endedAt: null, update: null, thanked: false, companion: null, offers: [], code: null, follow: null, person: null };
 const state = { ok: true, available: true, waiting: 2, me: null, open: [], mine: [{ ...base, role: 'asked', kind: 'appointment', status: 'matched', code: '4827', follow: 'https://yavaya.lat/salud/compania/x', companion: { ...lucia, phone: '50588887777' } }] };
 export const entry = `

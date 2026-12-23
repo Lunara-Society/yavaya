@@ -1,0 +1,111 @@
+name: Voice
+# Elena says the lines of a told film (app-next/tools/studio/story/voice), each several times, and the best take of each is kept.
+# Which films is written in voice/call.json; pushing a change to that file starts it. Each machine takes three lines. What comes out,
+# the chosen recordings and when each word is heard, is in the run's "voice" file. Nothing is published.
+on:
+  push:
+    branches: [claude/voice]
+    paths:
+      - 'app-next/tools/studio/story/voice/call.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: voice-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      groups: ${{ steps.call.outputs.groups }}
+      takes: ${{ steps.call.outputs.takes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: app-next/tools/studio/story/voice
+      - id: call
+        working-directory: app-next/tools/studio/story/voice
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json
+          call = json.load(open('call.json'))
+          lines = [f"{film}:{line['id']}" for film in call['films'] for line in json.load(open(f'lines/{film}.json'))]
+          if not all(part.replace('-', '').isalnum() for line in lines for part in line.split(':')):
+              raise SystemExit(f'plain names only: {lines}')
+          each = int(call.get('each', 3))
+          print('groups=' + json.dumps([','.join(lines[i:i + each]) for i in range(0, len(lines), each)]))
+          print('takes=' + str(int(call.get('takes', 4))))
+          EOF
+  say:
+    needs: call
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        group: ${{ fromJSON(needs.call.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: app-next/tools/studio/story/voice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Bring the voice
+        run: |
+          pip install --no-cache-dir -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir -q qwen-tts==0.1.1 faster-whisper==1.2.1 librosa soundfile
+      - name: Say each line, and keep the best take
+        working-directory: app-next/tools/studio/story/voice
+        env:
+          GROUP: ${{ matrix.group }}
+          TAKES: ${{ needs.call.outputs.takes }}
+        run: |
+          python - <<'EOF'
+          import json, os
+          wanted = [line.split(':') for line in os.environ['GROUP'].split(',')]
+          mine = [line for film, name in wanted for line in json.load(open(f'lines/{film}.json')) if line['id'] == name]
+          json.dump(mine, open('mine.json', 'w'), ensure_ascii=False)
+          EOF
+          python say.py mine.json takes "$TAKES"
+          python choose.py mine.json takes chosen
+          mv chosen/said.json "chosen/said-${GROUP//[^a-z0-9]/-}.json"
+      - id: name
+        env:
+          GROUP: ${{ matrix.group }}
+        run: echo "of=${GROUP//[^a-z0-9]/-}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: said-${{ steps.name.outputs.of }}
+          path: app-next/tools/studio/story/voice/chosen
+          retention-days: 3
+  join:
+    needs: say
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: said-*
+          path: voice
+          merge-multiple: true
+      - run: |
+          python3 - <<'EOF'
+          import glob, json, os
+          said = {}
+          for file in sorted(glob.glob('voice/said-*.json')):
+              said.update(json.load(open(file)))
+              os.remove(file)
+          json.dump(said, open('voice/said.json', 'w'), ensure_ascii=False, indent=1)
+          for line, one in sorted(said.items()):
+              print(line, one['seconds'], one.get('right'), one['text'])
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice
+          path: voice
+          retention-days: 30

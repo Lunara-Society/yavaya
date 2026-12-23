@@ -100,6 +100,8 @@ export const clips = {
   // "Contestala como hablás."
   light: { plan: { ...tool(ask, 'mercado', 'ask'), senses: true }, seconds: 4, warm: 3200, acts: types(0.2, 'se fue la luz') },
   bike: { plan: { ...tool(ask, 'mercado', 'ask'), senses: true }, seconds: 11, warm: 3200, acts: [...types(0.2, 'vendo mi bici a 1500'), ...press(6.0, button(/Vender: Bici/))] },
+  // From one thing to another: the needle crosses half of the compass, and then the page it points to opens with what was said.
+  swing: { plan: { ...tool(ask, 'mercado', 'ask'), senses: true }, seconds: 9, warm: 3200, before: async (tab, go) => { await tab.getByLabel('¿Qué necesitás?').last().fill('se fue la luz'); await go(3000); }, acts: [[0.3, (tab) => tab.getByLabel('¿Qué necesitás?').last().fill('vendo mi bici a 1500')], ...press(1.95, button(/Vender: Bici/))] },
   english: { plan: { ...tool(ask, 'mercado', 'ask'), senses: true }, seconds: 4, warm: 3200, acts: types(0.2, 'quiero aprender inglés', 0.06) },
   // "¿Te cuesta escribir? Hablale. ¿Te cuesta leer?"
   spoken: { plan: voice, seconds: 7, warm: 2600, acts: [...press(0.3, button('Decirlo con tu voz')), ...talks(0.6, 3.2), ...LEAK.split(' ').map((_, i, all) => tell(1.0 + i * 0.34, 'heard', { text: all.slice(0, i + 1).join(' ') })), tell(3.5, 'ended', { text: LEAK, why: null })] },

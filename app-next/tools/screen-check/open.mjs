@@ -4,7 +4,7 @@
 //
 // `plan` exports `entry` (TSX for the root component, default export) and may export `api` (path → answer), `disk`, `size`…
 import { createRequire } from 'node:module';
-import { existsSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -27,7 +27,10 @@ const swaps = {
 const swapped = { 'business/auth': 1, 'roxi/voice-context': 1, 'core/env': 1, '.mp4': 1, '.mp3': 1 };
 let opened = 0;
 
-export async function openPlan(plan, { scale, now } = {}) {
+/** For a film every scene is drawn as finely as it is seen, however long that takes here: it is never made coarser halfway. */
+const patient = (source) => source.replace(/perPoint: 2,/, 'perPoint: 3,').replace(/export const due = [^\n]+/, 'export const due = () => true;').replace(/export const tooMuch = [^\n]+/, 'export const tooMuch = () => false;');
+
+export async function openPlan(plan, { scale, now, film = false } = {}) {
   const size = plan.size ?? { width: 412, height: 892 };
   const bundle = await esbuild.build({
     stdin: { contents: `import { createRoot } from 'react-dom/client'; import { SafeAreaProvider } from 'react-native-safe-area-context'; import Root from 'plan-entry';
@@ -53,6 +56,7 @@ export async function openPlan(plan, { scale, now } = {}) {
           const found = ['', '.web.tsx', '.web.ts', '.tsx', '.ts', '/index.ts', '/index.tsx'].map((end) => path.resolve(args.resolveDir, args.path + end)).find((file) => existsSync(file) && statSync(file).isFile());
           return found && !Object.keys(swapped).some((end) => args.path.endsWith(end)) ? { path: found, namespace: 'file' } : undefined;
         });
+        if (film) build.onLoad({ filter: /engine\/pace\.ts$/, namespace: 'file' }, (args) => ({ contents: patient(readFileSync(args.path, 'utf8')), loader: 'ts', resolveDir: path.dirname(args.path) }));
         // The animation library reaches for react-native-web's own files, which live with the previewer's packages.
         build.onResolve({ filter: /^react-native-web\// }, (args) => ({ path: path.join(path.dirname(web), '..', args.path.slice('react-native-web/'.length).replace('dist/cjs/', 'dist/')) }));
         build.onResolve({ filter: /^expo(-|$)/ }, (args) => (swaps[args.path] ? { path: stub(swaps[args.path]) } : undefined));

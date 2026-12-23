@@ -3,7 +3,7 @@ import { Animated, Easing, Image, PanResponder, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { failed } from '../alerts/health';
 import { Stage3D } from '../engine/Stage3D';
-import { createStreetScene, type Spot, type StreetScene } from '../engine/streetScene';
+import { createStreetScene, type Spot, type StreetScene, type Walker } from '../engine/streetScene';
 import { useBack } from '../hub/back';
 import { press, tap, tick, useStill } from '../hub/feel';
 import { Follow } from '../hub/Follow';
@@ -54,11 +54,18 @@ export function Street({ onBack, open }: ToolProps) {
   const sellers = useMemo(() => sellersOf(readPage(data).items), [data]);
   const street = useMemo(() => streetOf(sellers), [sellers]);
   const photos = useRef(new Map<number, Hanging>());
-  // Told again whenever the street is drawn anew: who has a stall, and every photo that had already arrived.
-  const { scene, make } = useScene(createStreetScene, (stage) => { stage.setStalls(street.map(Boolean)); photos.current.forEach((photo, index) => stage.setPhoto(index, photo, photo.ratio)); }, [street]);
+  const [at, setAt] = useState<number | null>(null);
+  const walker = useRef<{ stage: StreetScene; stands: Walker } | null>(null);
+  // Told again whenever the street is drawn anew: who has a stall, every photo that had already arrived, and where one was.
+  const { scene, make } = useScene(createStreetScene, (stage) => {
+    stage.setStalls(street.map(Boolean));
+    photos.current.forEach((photo, index) => stage.setPhoto(index, photo, photo.ratio));
+    if (walker.current && walker.current.stage !== stage) stage.from(walker.current.stands);
+    if (at !== null) stage.visit(at);
+    walker.current = { stage, stands: stage.where() };
+  }, [street]);
   const put = useCallback((index: number, photo: Hanging | null) => { if (!photo) return; photos.current.set(index, photo); scene.current?.setPhoto(index, photo, photo.ratio); }, [scene]);
   const [row, setRow] = useState(0);
-  const [at, setAt] = useState<number | null>(null);
   const [walked, setWalked] = useState(false);
 
   // The nearest photos first: whoever has just arrived sees the first stalls light up.
@@ -72,7 +79,12 @@ export function Street({ onBack, open }: ToolProps) {
 
   useEffect(() => {
     let last = 0;
-    const watch = setInterval(() => { const now = scene.current?.row() ?? 0; if (now !== last) { last = now; tick(); setRow(now); } }, LOOK_MS);
+    const watch = setInterval(() => {
+      const stage = scene.current;
+      if (stage && stage === walker.current?.stage) walker.current.stands = stage.where();
+      const now = stage?.row() ?? 0;
+      if (now !== last) { last = now; tick(); setRow(now); }
+    }, LOOK_MS);
     return () => clearInterval(watch);
   }, [scene]);
 

@@ -223,6 +223,14 @@ class Town:
                 self.block(column, row, x, z, yard.it, walk.it)
         ground()
 
+    def show(self, file, warm=0.0):
+        """What is seen in our window, and how much of its lamp."""
+        if file != getattr(self, 'showing', None):
+            self.showing, old = file, self.picture.image
+            self.picture.image = bpy.data.images.load(file)
+            bpy.data.images.remove(old)
+        self.window.dials['warm'].outputs[0].default_value = warm
+
     def put(self, mesh, x, z, turn, key, lit, paint=None):
         thing = bpy.data.objects.new(f'house {key}', mesh)
         thing.location, thing.rotation_euler = (x, -z, 0.14), (0, 0, math.radians(turn))
@@ -323,7 +331,11 @@ def dusk():
         ramp.color_ramp.elements.new(0.5)
     for stop, (at, color) in zip(ramp.color_ramp.elements, stops):
         stop.position, stop.color = at, (*color, 1)
-    tree.nodes['Background'].inputs[1].default_value = 1.0
+    # It lights the roofs more than it shows: whoever stands there at that hour sees them well.
+    seen, much = tree.nodes.new('ShaderNodeLightPath'), tree.nodes.new('ShaderNodeMapRange')
+    much.inputs['To Min'].default_value, much.inputs['To Max'].default_value = 3.2, 1.0
+    tree.links.new(seen.outputs['Is Camera Ray'], much.inputs['Value'])
+    tree.links.new(much.outputs['Result'], tree.nodes['Background'].inputs[1])
     return world
 
 

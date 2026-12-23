@@ -2,6 +2,7 @@
 says what. A picture depends only on its number, so that many machines can share the work."""
 import json
 import math
+import os
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -111,15 +112,37 @@ def around(to, turn, tilt, far):
     return (to[0] + math.sin(side) * math.cos(up) * far, to[1] + math.sin(up) * far, to[2] + math.cos(side) * math.cos(up) * far)
 
 
+class Reel:
+    """The app's screens and the other films that are shown inside this one: folders of pictures, thirty for each second."""
+
+    def __init__(self, folder):
+        self.folder, self.many = folder, {}
+
+    def picture(self, clip, seconds):
+        """The file of a clip at a second of it. Before it starts it shows its first picture, and once it is over the last one."""
+        if clip not in self.many:
+            self.many[clip] = len(os.listdir(os.path.join(self.folder, clip)))
+        return os.path.join(self.folder, clip, f'{min(self.many[clip] - 1, max(0, int(seconds * FPS + 1e-3))) + 1:05d}.jpg')
+
+
+def playing(plays, now):
+    """What a phone shows: `plays` are [(since when, clip, how fast)…], in order. Its file, once `reel.picture` is asked for it."""
+    start, clip, *fast = next((play for play in reversed(plays) if play[0] <= now + 1e-6), plays[0])
+    return clip, (now - start) * (fast[0] if fast else 1.0)
+
+
 @dataclass
 class Shot:
     name: str
-    """Which world it is filmed in (world.py)."""
     world: str
+    """The world it is filmed in (world.py). A 'plate' is one of the reel's clips, laid on as it is."""
     start: float
-    view: Callable
-    """Puts everything where it is at a moment: act(world, now)."""
+    view: Callable = None
     act: Callable = lambda world, now: None
+    """Puts everything where it is at a moment."""
+    fade: float = 0.0
+    """How long it takes to cover the one before."""
+    clip: str = ''
 
 
 @dataclass
@@ -127,11 +150,23 @@ class Film:
     name: str
     seconds: float
     shots: list
-    """The clips of the app's screens it needs, and since when each one plays: a phone shows the last picture once it is over."""
     voice: Voice
-    titles: list = field(default_factory=list)
-    cues: list = field(default_factory=list)
+    worlds: dict
+    """How each world is built: a name and what builds it."""
+    captions: list = field(default_factory=list)
     signs: list = field(default_factory=list)
+    cues: list = field(default_factory=list)
 
-    def shot(self, now):
-        return max((shot for shot in self.shots if shot.start <= now + 1e-6), key=lambda shot: shot.start, default=self.shots[0])
+    def layers(self, now):
+        """The shots that are seen at a moment, from the lowest: (which, how much it covers)."""
+        seen = []
+        for i, shot in enumerate(self.shots):
+            after = self.shots[i + 1] if i + 1 < len(self.shots) else None
+            if shot.start <= now + 1e-6 and (after is None or now < after.start + after.fade - 1e-6):
+                part = 1.0 if shot.fade == 0 else even((now - shot.start) / shot.fade)
+                seen.append((i, part * part * (3 - 2 * part)))
+        return seen
+
+    def pictures(self):
+        """Everything the camera has to film: the number of the picture and the shot it belongs to."""
+        return [(n, i) for n in range(round(self.seconds * FPS)) for i, _ in self.layers(n / FPS) if self.shots[i].world != 'plate']

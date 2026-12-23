@@ -8,32 +8,10 @@ import numpy as np
 from mathutils import Vector
 
 from glass import Slab, night, obsidian, polished_gold, words
+from square import AHEAD, FIRST, ROWS, STEP, where
 from stuff import Matter, lamp, mesh_of, place
 
-# How many phones each row has, from the front to the back, and how far from one to the next.
-ROWS = ((3, 1.80), (4, 1.80), (4, 2.02), (5, 1.94))
-FIRST, STEP = -6.0, 5.0
-# The outer ones look a little towards the middle: degrees for each unit aside.
-TURN = 5.0
-# Where a row's street runs, in front of its phones.
-AHEAD = 1.12
 FAINT, LIT = 0.05, 0.75
-
-
-def spot(row, column):
-    many, wide = ROWS[row]
-    x = (column - (many - 1) / 2) * wide
-    return x, FIRST - row * STEP, -x * TURN
-
-
-def order():
-    """The way through the city: along the first row to the right, back along the second, and so on, as one walks it."""
-    return [(row, column) for row, (many, _) in enumerate(ROWS) for column in (range(many) if row % 2 == 0 else reversed(range(many)))]
-
-
-def where(i):
-    """Where the phone of the district number `i` stands: its middle, and how it is turned."""
-    return spot(*order()[i])
 
 
 def inlay(points, wide, matter, name='inlay'):
@@ -54,7 +32,7 @@ class City:
         """`names` are the districts, in the order they are met: (what the film calls it, what is written at its foot)."""
         Slab.kept.clear()
         night(high=(0.016, 0.022, 0.036))
-        obsidian()
+        ground = obsidian()
         letters_gold = polished_gold('letters', 0.20)
         letters_gold.give(Emission_Color=(1.0, 0.58, 0.18), Emission_Strength=letters_gold.dial('lit', 0.16))
         self.gold = letters_gold
@@ -77,8 +55,9 @@ class City:
             (lamp('rear', (0, 0, 0), (0, 0, 1), (5.0, 0.35), 130, (1.0, 0.82, 0.58)), (1.6, 3.9, -8.6), (0, 1.0, -3.8)),
             (lamp('cool', (0, 0, 0), (0, 0, 1), (0.4, 2.8), 40, (0.56, 0.76, 1.0)), (3.9, 1.7, -1.8), (0, 1.1, -4.0)),
         ]
-        # They light the gold, the ground and the edges, but they are not mirrored in the screens: those have a light of their own.
+        # They light the gold and the edges, but they are not mirrored in the ground nor in the screens, which have a light of their own.
         screens = bpy.data.collections.new('screens')
+        screens.objects.link(ground)
         for slab in self.slabs.values():
             screens.objects.link(slab.parts[1])
         for member in screens.collection_objects:
