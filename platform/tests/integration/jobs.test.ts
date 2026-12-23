@@ -43,11 +43,13 @@ describe('scheduled jobs', () => {
   it('exposes exactly the jobs the deployment guide schedules', () => {
     expect([...JOB_NAMES].sort()).toEqual([
       'adoption-follow-ups',
+      'cleanup',
       'daily-light',
       'deliver-words',
       'expire-demo',
       'expire-lost-found',
       'expire-work-posts',
+      'film-studio',
       'go-upkeep',
       'graduate-monitored',
       'lift-suspensions',

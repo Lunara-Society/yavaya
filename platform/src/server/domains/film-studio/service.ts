@@ -218,11 +218,12 @@ async function look(database: Database, film: Film, line: Line): Promise<void> {
 
 /** Asks about everything that is still being made. The page calls it while it is open, and the tick when it is not. */
 export async function refresh(database: Database, fetcher: Fetcher = fetch): Promise<{ looked: number; finished: number }> {
+  const moving = await database.select().from(filmJobs).where(inArray(filmJobs.state, MOVING)).orderBy(asc(filmJobs.createdAt));
+  // Nothing to follow: no secret is asked for, and the tick runs where there is none.
+  if (!moving.length) return { looked: 0, finished: 0 };
   const line = mediaStorage() ? await lineTo(database, fetcher) : null;
   if (!line) return { looked: 0, finished: 0 };
-  const moving = await database.select().from(filmJobs).where(inArray(filmJobs.state, MOVING)).orderBy(asc(filmJobs.createdAt));
   for (const film of moving) await look(database, film, line);
-  if (!moving.length) return { looked: 0, finished: 0 };
   const [left] = await database.select({ n: sql<number>`count(*)::int` }).from(filmJobs).where(and(inArray(filmJobs.id, moving.map((film) => film.id)), inArray(filmJobs.state, MOVING)));
   return { looked: moving.length, finished: moving.length - (left?.n ?? 0) };
 }

@@ -5,7 +5,19 @@ and the server. This page is the shared checklist. Mark items done here when the
 
 ## Now (23 December 2026)
 
-**The candidate: version code 6, version 1.0.0.** Being built from commit 60ab0a6 (run 51308398207); not verified yet, do not upload it before this line says so.
+**The candidate: version code 6, version 1.0.0.** Checked on 23 December; this is the file to upload.
+
+| | |
+|---|---|
+| Commit | `60ab0a69` (branch `claude/play-6`) |
+| Build | <https://github.com/Lunara-Society/yavaya/actions/runs/51308398207>, artifact `yavaya-google-play-bundle` (kept until 6 January 2027) |
+| File | `yavaya.aab`, 326,526,250 bytes, SHA-256 `13f44bd0ef5f6bbf9ce5b5c4d01af9124276a21fa2c9d97a6be72adad3cb0a7e` |
+| Upload certificate SHA-256 | `6B:BD:88:88:2B:C5:C3:53:68:E5:4B:2F:CC:3F:C6:31:BF:2D:7B:F8:07:DE:AA:33:BB:8A:8F:E6:D0:1A:85:98`, the one Google approved |
+| Foreground services | None of its own: no `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, no `AudioControlsService`, no screen sharing. The plain `FOREGROUND_SERVICE` comes with Android's own WorkManager and needs no form |
+| Automated | 437 app tests; the server's full suite is in CI |
+| Virtual phone (Android 14, `store-check` in the same run) | 89 screens opened, none closed itself. The machine's phone stopped once by itself on "Roxi presenta tu producto" and that screen opened the second time |
+| **Real phone** | **Not yet.** To try on one: Roxi's greeting and voice, a film with sound, mute, pause, going Home and coming back, locking and unlocking |
+
 
 It replaces build 3 (uploaded) and build 5 (never uploaded). Since build 3: no background playback and no screen sharing service, no medical tools, no way to buy anything digital.
 The answers for every form are in [PLAY-FORMS.md](PLAY-FORMS.md).

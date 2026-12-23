@@ -63,7 +63,7 @@ Yavaya sells no data and has no advertising network or advertising ID.
 ## 2. Health apps declaration
 
 Tick only **Stress Management, Relaxation, Mental Acuity** ("Un momento de calma"). The bundle has no first aid, blood pressure or sugar, medicines, or sheet for the doctor: the build
-stops if their words are inside. They are not on the website either. No update has ever been sent over the air to the store app (channel `production`), and the rule is that these tools come back only in a new version that Google reviews.
+stops if their instructions are inside. Two of their names are still in the menu's word list, attached to nothing, and "Primeros auxilios" is also a skill that a volunteer can tick. They are not on the website either. No update has ever been sent over the air to the store app (channel `production`), and the rule is that these tools come back only in a new version that Google reviews.
 "No vas solo" is neighbours keeping each other company, "Buenos días" tells one's people that one got up, and "Emergencias" is a list of phone numbers.
 
 ## 3. Content rating (IARC questionnaire)
