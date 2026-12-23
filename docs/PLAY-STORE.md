@@ -3,6 +3,21 @@
 Owner, 20 Dec 2026: the new app is now Yavaya. ChatGPT prepares the Play Store listing; Claude handles the build
 and the server. This page is the shared checklist. Mark items done here when they are done.
 
+## Now (23 December 2026)
+
+**The candidate: version code 6, version 1.0.0.** Being built from commit 60ab0a6 (run 51308398207); not verified yet, do not upload it before this line says so.
+
+It replaces build 3 (uploaded) and build 5 (never uploaded). Since build 3: no background playback and no screen sharing service, no medical tools, no way to buy anything digital.
+The answers for every form are in [PLAY-FORMS.md](PLAY-FORMS.md).
+
+| Who | What is left |
+|---|---|
+| Owner | Say yes to publish the website (the closed shops and the complete deletion have to be live **before** Google reviews) |
+| Owner | Make the reviewer's account and type it in Play Console (PLAY-FORMS.md, 7) |
+| Dot | Upload the .aab to Closed Alpha, fill in the forms from PLAY-FORMS.md, send for review |
+| Dot | Internal testing still has build 2: if Google complains about its permission, put this build there too |
+| Owner | 16 to 18 people with Android; at least 12 in the test for 14 days in a row. **The closed test has not begun** |
+
 ## Ready (Claude, 20 Dec)
 
 - **Store build configuration.** An EAS build with the `production` profile turns app-next into the store app:
@@ -47,7 +62,7 @@ and the server. This page is the shared checklist. Mark items done here when the
    https://yavaya.lat/account/delete (this is the link for the Data safety form). The privacy policy explains
    what is deleted and what is kept: https://yavaya.lat/privacy#borrar-cuenta. Details in
    platform/docs/CONFIGURATION.md, "Account deletion".
-3. **Selling digital things.** The app spends tokens (renewing a listing). Google requires Google Play Billing
+3. **Selling digital things: DONE (23 Dec)**, see `platform/docs/STORE-VISIT.md`. The app spends tokens (renewing a listing). Google requires Google Play Billing
    for buying digital items inside the app, so the app must not sell tokens or link to a token purchase page.
    Check every screen and every page the app opens in the browser before upload.
 4. **Closed test first.** The developer account is personal and new, so Google requires a closed test with at
@@ -84,7 +99,7 @@ Only the owner (or ChatGPT with him, in Play Console) can press these. Sources: 
    `upload_certificate.pem` (it comes with the build). Until Google accepts it, no file made with our key can be uploaded.
 2. **Internal test (optional, minutes, no review):** the owner alone, to see that the app from the store opens on his phone. Never put the
    12 testers here: who is in the internal test does not get the closed one until they leave it.
-3. **Forms** under "App content": privacy policy, ads (no), sign-in details, target audience, content rating, Data safety, Health apps.
+3. **Forms** under "App content": privacy policy, ads (yes: members' promoted ads), sign-in details, target audience, content rating, Data safety, Health apps.
 4. **Closed test:** "Test and release", "Testing", "Closed testing", "Manage track", "Testers": a list with the Gmail address of at least 12
    people (15 is wiser: one who leaves starts again), upload the file, send for review. The link for testers can take some hours.
 5. **14 days in a row** with at least 12 people in. Ask them to use it and to say what they do not like: Google asks later how they

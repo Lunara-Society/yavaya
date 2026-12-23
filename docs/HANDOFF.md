@@ -383,3 +383,9 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   screen"): a district's film, then real members' videos with one button each (Pedir, Pedir
   servicio, Lo quiero, Quiero ayudar, Me interesa; WhatsApp with the message written for members).
   The owner is giving ChatGPT the screen's look and placement.
+
+## 23 December 2026: what comes first
+- **Google Play** goes before everything else: `docs/PLAY-STORE.md` ("Now") and `docs/PLAY-FORMS.md` (every answer for the forms).
+- **Muse Video 2 in Yavaya Studio** (`platform/docs/FILM-STUDIO.md`): built, never used with a real key. The owner gives the key on `/admin/estudio`.
+- **The explainer videos are paused** (owner: "let's finish videos later"; the small test copy looked bad to him). Scripts, Elena's voice, worlds and
+  scenes are in `app-next/tools/studio/story/`. Next time show him a few seconds at full size first, never a small copy.
