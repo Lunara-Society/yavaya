@@ -54,3 +54,15 @@ test('forty dollars never go out as forty córdobas, nor pesos as dollars', () =
   assert.equal(moneyFor(undefined, 'HNL'), 'HNL');
   assert.equal(moneyFor(undefined, undefined), 'USD');
 });
+
+test('an ad written on one line gives its name, and keeps the rest', () => {
+  const named: Array<[string, string]> = [
+    ['Vendo bicicleta de montaña aro 26. Poco uso. C$ 3,200', 'Bicicleta de montaña aro 26'],
+    ['Mesa de pino, C$ 1,500 negociable', 'Mesa de pino'],
+    ['Se vende moto Honda 125 en US$ 900', 'Moto Honda 125'],
+    ['iPhone 12 - 128 GB - Q 2,500', 'iPhone 12'],
+    ['Televisor 42.5 pulgadas semi-nuevo', 'Televisor 42.5 pulgadas semi-nuevo'],
+  ];
+  named.forEach(([text, name]) => { const read = readPasted(text); assert.equal(read.title, name, text); assert.ok(read.description, text); });
+  assert.ok(readPasted(named[0]![0]).description!.includes('Poco uso'));
+});

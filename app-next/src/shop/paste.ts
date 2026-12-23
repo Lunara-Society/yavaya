@@ -89,6 +89,24 @@ const CARRIAGE_RETURN = /\r\n?/g;
  */
 const TRAILING_SEPARATOR = /[.,]$/;
 
+/**
+ * Where a name ends when somebody wrote everything on one line: at the end of a sentence, at a dash between spaces, or before a
+ * price. Matches the ". " in "Bici aro 26. Poco uso", the " - " in "Mesa - 6 sillas"; leaves "12.5" and "semi-nuevo" whole.
+ * Tester: https://regex101.com/?flavor=javascript&regex=%5B.%21%3B%7C%5D%5Cs%7C%5Cs%5B-%E2%80%93%E2%80%94%5D%5Cs%7C%5B.%21%3B%5D%24
+ */
+const NAME_ENDS = /[.!;|]\s|\s[-–—]\s|[.!;]$/;
+
+/** The name of the thing, out of a first line that may say much more. */
+function nameIn(line: string): string {
+  const price = PRICE_AFTER_MARK.exec(line);
+  const before = price && price.index >= TITLE_MIN ? line.slice(0, price.index) : line;
+  const end = before.search(NAME_ENDS);
+  const name = (end < 0 ? before : before.slice(0, end)).replace(LOOSE_END, '').trim();
+  return name.length >= TITLE_MIN ? name : line;
+}
+/** What is left hanging when a line is cut before its price: "Mesa de pino," or "Moto precio:". Matches ",", " en", " a", " precio:" at the end; leaves "Mesa de pino". Tester: https://regex101.com/?flavor=javascript&flags=i&regex=%28%3F%3A%5Cs%2B%28%3F%3Aen%7Ca%7Cpor%7Cprecio%29%29%3F%5B%5Cs%2C%3A%3B%28-%5D%2A%24 */
+const LOOSE_END = /(?:\s+(?:en|a|por|precio))?[\s,:;(-]*$/i;
+
 /** A first line that is only a price, with fewer letters than this left, is no title. */
 const TITLE_MIN = 4;
 
@@ -101,8 +119,10 @@ export function readPasted(text: string): PastedListing {
 
   const first = (lines[0] ?? '').replace(SELLING_OPENER, '').trim();
   const titleLine = priceOf(first) && first.replace(PRICE_AFTER_MARK, '').trim().length < TITLE_MIN ? '' : first;
-  if (titleLine) out.title = capitalise(titleLine).slice(0, TITLE_MAX).trim();
-  const rest = titleLine ? lines.slice(1).join('\n') : lines.join('\n');
+  const name = nameIn(titleLine);
+  if (titleLine) out.title = capitalise(name).slice(0, TITLE_MAX).trim();
+  // Nothing they said is lost: what the name left out stays in the description.
+  const rest = titleLine && name === titleLine ? lines.slice(1).join('\n') : lines.join('\n');
   if (rest.trim()) out.description = rest.trim().slice(0, DESCRIPTION_MAX);
   else if (out.title) out.description = clean.slice(0, DESCRIPTION_MAX);
 
