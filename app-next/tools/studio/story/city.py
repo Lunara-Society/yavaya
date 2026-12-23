@@ -30,7 +30,6 @@ def inlay(points, wide, matter, name='inlay'):
 class City:
     def __init__(self, names, font):
         """`names` are the districts, in the order they are met: (what the film calls it, what is written at its foot)."""
-        Slab.kept.clear()
         night(high=(0.016, 0.022, 0.036))
         ground = obsidian()
         letters_gold = polished_gold('letters', 0.20)

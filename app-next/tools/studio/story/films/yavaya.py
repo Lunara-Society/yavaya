@@ -40,6 +40,12 @@ CAPTIONS = {
 }
 
 
+def below_words(eye, x=0.0, fov=43, top=0.195, tall=892 / 412):
+    """Where to look, from `eye`, at a phone that stands at `x`, so that its upper edge stays just under what is written."""
+    _, high, far = eye
+    return x, high + far * math.tan(math.atan((tall - high) / far) - math.atan((1 - 2 * top) * math.tan(math.radians(fov / 2)))), 0
+
+
 def build_town(folder, scene):
     import bpy
     from glass import flat
@@ -96,7 +102,7 @@ def build_city(folder, scene):
         city.lamps[0][0].light_linking.receiver_collection.objects.link(slab.parts[1])
         for member in city.lamps[0][0].light_linking.receiver_collection.collection_objects:
             member.light_linking.link_state = 'EXCLUDE'
-    scene.view_settings.view_transform, scene.view_settings.look, scene.view_settings.exposure = 'Khronos PBR Neutral', 'None', 0
+    scene.view_settings.view_transform, scene.view_settings.look, scene.view_settings.exposure = 'Khronos PBR Neutral', 'None', 0.35
     return city
 
 
@@ -263,7 +269,7 @@ def film(folder):
         return (x + side * 1.12, high, z + far), (x + side * 0.05, 1.15, z)
     above, over = (0, 11.4, 9.4), (0, 1.35, -12.2)
     keys = [
-        (enters, (0, 1.84, 0.90), (0, 1.84, 0), 43), (five + 0.35, (0, 1.78, 1.15), (0, 1.78, 0), 43), (five + 2.7, (0.0, 1.22, 4.75), (0, 1.09, 0), 43), (word('1-05', 'por') + 0.1, (0, 1.30, 4.95), (0, 1.09, 0), 43),
+        (enters, (0, 1.99, 0.90), (0, 1.99, 0), 43), (five + 0.35, (0, 1.95, 1.15), (0, 1.95, 0), 43), (five + 2.7, (0.0, 1.22, 4.75), below_words((0.0, 1.22, 4.75)), 43), (word('1-05', 'por') + 0.1, (0, 1.30, 4.95), below_words((0, 1.30, 4.95)), 43),
         (word('1-05', 'ciudad'), (0, 4.6, 6.2), (0, 1.2, -5.5), 40), (word('1-05', 'distritos'), above, over, 31), (word('1-05', 'sirve'), (0, 11.0, 9.2), (0, 1.3, -12.0), 31),
         (said[0] - 1.1, (-0.5, 5.6, 2.8), (-1.2, 1.2, -6.5), 37),
     ]
@@ -280,13 +286,14 @@ def film(folder):
     eleven, twelve, thirteen, fourteen = at['1-11'], at['1-12'], at['1-13'], at['1-14']
     fue, vendo, quiero = word('1-11', 'se'), word('1-11', 'vendo'), word('1-11', 'quiero')
 
-    def before_phone(x, far=4.35, side=0.35, high=1.32, aim=1.12):
-        return (x * 0.98 + side, high, far), (x, aim, 0)
+    def before_phone(x, far=4.35, side=0.35, high=1.32):
+        eye = (x * 0.98 + side, high, far)
+        return eye, below_words(eye, x)
     keys += [
         (eleven + 0.2, (0.12, 1.60, 3.55), (0, 1.38, 0), 43), (fue - 0.15, *before_phone(-1.42, side=-0.30), 43), (vendo - 0.55, *before_phone(-1.42, 4.2, -0.18), 43), (vendo + 0.1, *before_phone(0, 4.3, 0.0), 43), (quiero - 0.4, *before_phone(0, 4.2, 0.05), 43),
         (quiero + 0.3, *before_phone(1.42, 4.3, 0.18), 43), (end('1-11') - 0.1, *before_phone(1.42, 4.15, 0.28), 43),
-        (word('1-12', 'brújula') + 0.15, (0.30, 1.72, 2.30), (0, 1.56, 0), 43, 0.012), (word('1-12', 'gira', end=True) + 0.1, (0.16, 1.68, 2.12), (0, 1.55, 0), 43, 0.012), (word('1-12', 'sirve') + 0.1, (-0.05, 1.24, 4.3), (0, 1.12, 0), 43),
-        (word('1-12', 'dijiste'), (-0.20, 1.34, 3.25), (0, 1.25, 0), 43, 0.006), (end('1-12') + 0.1, (-0.30, 1.33, 3.05), (0, 1.24, 0), 43, 0.006),
+        (word('1-12', 'brújula') + 0.15, *before_phone(0, 2.30, 0.30, 1.72), 43, 0.012), (word('1-12', 'gira', end=True) + 0.1, *before_phone(0, 2.12, 0.16, 1.68), 43, 0.012), (word('1-12', 'sirve') + 0.1, *before_phone(0, 4.3, -0.05, 1.24), 43),
+        (word('1-12', 'dijiste'), *before_phone(0, 3.25, -0.20, 1.34), 43, 0.006), (end('1-12') + 0.1, *before_phone(0, 3.05, -0.30, 1.33), 43, 0.006),
         (thirteen + 0.05, *before_phone(1.42, 4.2, 0.25), 43), (word('1-13', 'hablale', end=True) + 0.1, *before_phone(1.42, 3.95, 0.12), 43), (word('1-13', 'leer') + 0.15, *before_phone(-1.42, 4.1, -0.25), 43), (end('1-13') + 0.1, *before_phone(-1.42, 3.85, -0.10), 43),
         (fourteen + 0.9, (-0.2, 6.4, 7.2), (0, 1.1, -7.5), 38), (word('1-14', 'funcionan') + 0.4, (0.3, 11.2, 9.6), (0, 1.35, -12.0), 31.5), (end('1-14') + 1.2, (-0.5, 10.4, 7.6), (0, 1.3, -12.6), 31.5),
     ]
