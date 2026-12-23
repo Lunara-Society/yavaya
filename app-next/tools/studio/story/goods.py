@@ -1,4 +1,4 @@
-"""Pictures of things that are sold, for the stalls and the ads in the films: nobody's photos, made here.
+"""Things that are sold, for the stalls and the ads in the films, and their pictures: nobody's photos, made here.
   python goods.py <out-dir> [name,name…|all] [pixels] [rays]"""
 import math
 import os
@@ -8,11 +8,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..', 'blender'), HERE]
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from stuff import Camera, Matter, camera_settings, lamp, mesh_of, place
-
-out, only, size, rays = [*sys.argv[1:], *(None, 'all', 900, 64)[len(sys.argv[1:]):]]
 
 
 def paint(name, color, rough=0.45, metal=0.0, coat=0.0, grain=0.0, scale=30):
@@ -172,7 +170,7 @@ def hammock():
 def pot():
     m = Matter('clay')
     tall = m.node('SeparateXYZ')
-    m.link(m.node('NewGeometry').outputs['Position'], tall.inputs[0])
+    m.link(m.node('TexCoord').outputs['Object'], tall.inputs[0])
     waves = m.node('TexWave', wave_type='BANDS', bands_direction='Z', Scale=11.0, Distortion=0.0)
     m.link(m.node('TexCoord').outputs['Object'], waves.inputs['Vector'])
     band = m.math('MULTIPLY', m.between(tall.outputs['Z'], 0.30, 0.305), m.between(tall.outputs['Z'], 0.52, 0.525, 1.0, 0.0))
@@ -192,6 +190,7 @@ def pot():
 
 
 def guitar():
+    before = set(bpy.data.objects)
     top, side_, dark, steel, ivory = wood('spruce', (0.80, 0.53, 0.24), (0.66, 0.38, 0.14), (14, 1, 1)), wood('rose', (0.22, 0.075, 0.03), (0.08, 0.022, 0.01)), paint('ebony', (0.012, 0.009, 0.008), 0.35, coat=0.4), paint('steel', (0.75, 0.70, 0.60), 0.25, 1.0), paint('ivory', (0.85, 0.80, 0.68), 0.4)
     half = smooth_path([(0.0, 0.0), (0.12, 0.004), (0.185, 0.07), (0.182, 0.155), (0.125, 0.25), (0.118, 0.29), (0.140, 0.37), (0.110, 0.44), (0.04, 0.462), (0.0, 0.463)], 8)
     shape = half + [(-x, y) for x, y in reversed(half[1:-1])]
@@ -220,9 +219,10 @@ def guitar():
         y = 0.905 + 0.045 * (k % 3)
         tube([(side * 0.034, y, -0.010), (side * 0.050, y, -0.010)], 0.005, steel, smooth=False)
         box((side * 0.057, y, -0.010), (0.016, 0.020, 0.008), ivory, 0.003)
-    for thing in list(bpy.context.scene.collection.objects):
-        if thing.type in ('MESH', 'CURVE'):
-            thing.matrix_world = __import__('mathutils').Matrix.Rotation(math.radians(-9), 4, 'Y') @ __import__('mathutils').Matrix.Rotation(math.radians(-10), 4, 'X') @ thing.matrix_world
+    # It leans back on the wall, and a little to one side.
+    lean = Matrix.Rotation(math.radians(-9), 4, 'Y') @ Matrix.Rotation(math.radians(-10), 4, 'X')
+    for thing in set(bpy.data.objects) - before:
+        thing.matrix_world = lean @ thing.matrix_world
     return (0.42, 0.72, 2.7), (0.04, 0.50, 0), 25
 
 
@@ -265,8 +265,96 @@ def bread():
     return (0.35, 1.30, 2.2), (0, 0.22, 0), 27
 
 
-GOODS = {'bike': bike, 'hammock': hammock, 'pot': pot, 'guitar': guitar, 'bread': bread}
-for name in GOODS if only == 'all' else only.split(','):
+def hat():
+    """A hat of palm, as it is worn in the field: whoever sells here has left it a moment."""
+    m = Matter('palm')
+    ring_, rows = m.node('TexWave', wave_type='RINGS', rings_direction='Z', Scale=26.0, Distortion=0.4), m.node('TexCoord')
+    m.link(rows.outputs['Object'], ring_.inputs['Vector'])
+    m.give(Base_Color=m.mixed(m.between(ring_.outputs['Fac'], 0.2, 0.8), (0.46, 0.33, 0.16), (0.74, 0.60, 0.36)), Roughness=0.8)
+    m.bumps(ring_.outputs['Fac'], 0.6, 0.004)
+    band = paint('band', (0.030, 0.012, 0.010), 0.6)
+    crown = smooth_path([(0.0, 0.118), (0.045, 0.126), (0.078, 0.118), (0.090, 0.085), (0.096, 0.030), (0.104, 0.008), (0.150, 0.000), (0.195, 0.010), (0.200, 0.014)], 8)
+    thing = turned(crown, m)
+    for vertex in thing.data.vertices:
+        x, y, _ = vertex.co
+        far = math.hypot(x, y)
+        vertex.co.z += 0.030 * max(0.0, (far - 0.10) / 0.10) ** 1.5 * abs(math.cos(math.atan2(y, x))) ** 2 - 0.022 * max(0.0, 1 - far / 0.05) * abs(x) ** 0.2
+    thing.modifiers.new('thick', 'SOLIDIFY').thickness = 0.003
+    turned([(0.0975, 0.012), (0.0985, 0.036)], band)
+    return (0.5, 0.5, 1.3), (0, 0.05, 0), 25
+
+
+def stool():
+    """Three legs and a round seat."""
+    seat = wood('seat', (0.42, 0.24, 0.11), (0.20, 0.10, 0.04), (2, 2, 14))
+    turned([(0.0, 0.44), (0.15, 0.44), (0.165, 0.448), (0.168, 0.462), (0.160, 0.474), (0.0, 0.476)], seat)
+    for k in range(3):
+        a = math.radians(120 * k + 20)
+        tube([(0.10 * math.cos(a), 0.445, 0.10 * math.sin(a)), (0.17 * math.cos(a), 0.0, 0.17 * math.sin(a))], 0.030, seat, smooth=False)
+    return (0.7, 0.9, 1.8), (0, 0.25, 0), 25
+
+
+def cloths():
+    """Blankets and towels folded in two over a rail: as wide as an arm each."""
+    colors = (((0.62, 0.05, 0.035), (0.80, 0.66, 0.42)), ((0.030, 0.17, 0.25), (0.78, 0.42, 0.06)), ((0.10, 0.27, 0.10), (0.80, 0.72, 0.56)), ((0.44, 0.06, 0.20), (0.86, 0.52, 0.10)), ((0.80, 0.70, 0.52), (0.42, 0.045, 0.03)))
+    rail = paint('rail', (0.05, 0.035, 0.022), 0.5)
+    tube([(-0.98, 0, 0), (0.98, 0, 0)], 0.028, rail, smooth=False)
+    for n, (ground_, line) in enumerate(colors):
+        m = Matter(f'blanket {n}')
+        apart = m.node('SeparateXYZ')
+        m.link(m.node('TexCoord').outputs['UV'], apart.inputs[0])
+        rows = m.math('FRACT', m.math('MULTIPLY', apart.outputs['Y'], 7.0))
+        broad = m.math('MULTIPLY', m.between(rows, 0.10, 0.12), m.between(rows, 0.30, 0.32, 1.0, 0.0))
+        thin = m.math('MULTIPLY', m.between(rows, 0.40, 0.41), m.between(rows, 0.45, 0.46, 1.0, 0.0))
+        zigzag = m.math('ABSOLUTE', m.math('SUBTRACT', m.math('FRACT', m.math('MULTIPLY', apart.outputs['X'], 9.0)), 0.5))
+        tooth = m.math('MULTIPLY', m.between(m.math('ABSOLUTE', m.math('SUBTRACT', m.math('SUBTRACT', rows, 0.62), m.math('MULTIPLY', zigzag, 0.22))), 0.035, 0.045, 1.0, 0.0), 1.0)
+        both = m.math('MINIMUM', m.math('ADD', m.math('ADD', broad, thin), tooth), 1.0)
+        m.give(Base_Color=m.mixed(both, ground_, line), Roughness=0.92)
+        m.bumps(m.math('ADD', m.noise(260, 2), m.math('MULTIPLY', both, 0.6)), 0.5, 0.004)
+        across, along = 26, 40
+        long_, wide = 0.92 - 0.10 * (n % 3), 0.355
+        points, uv, faces = [], [], []
+        for row in range(along + 1):
+            t = row / along * 2 - 1
+            for k in range(across + 1):
+                u = k / across
+                fold = 0.012 * math.sin(u * 14 + n) * min(1, abs(t) * 2.5)
+                y = 0.018 - max(0.0, abs(t) - 0.03) * long_ * (1.0 if t < 0 else 0.82) - 0.008 * math.sin(u * 5 + n)
+                z = math.copysign(0.020 * min(1, abs(t) / 0.03), -t) + fold - (0.02 * abs(t) if t < 0 else -0.01)
+                points.append((-0.78 + 0.39 * n + (u - 0.5) * wide * (1 + 0.04 * abs(t)), -z, y))
+                uv.append((u, abs(t)))
+        for row in range(along):
+            for k in range(across):
+                a = row * (across + 1) + k
+                faces.append((a, a + 1, a + across + 2, a + across + 1))
+        thing = mesh_of('blanket', np.array(points), np.array(faces), [m.it])
+        thing.data.uv_layers.new(name='at').data.foreach_set('uv', np.array([uv[i] for face in faces for i in face]).ravel())
+        thing.modifiers.new('thick', 'SOLIDIFY').thickness = 0.005
+    return (0.4, 0.2, 3.2), (0, -0.4, 0), 30
+
+
+GOODS = {'bike': bike, 'hammock': hammock, 'pot': pot, 'guitar': guitar, 'bread': bread, 'hat': hat, 'stool': stool, 'cloths': cloths}
+
+
+def placed(name, x, z, y=0.0, turn=0.0, size=1.0, lean=0.0):
+    """One of them, standing in another scene: where, turned how much, how large, and leaning back how much. It is made once."""
+    kept = bpy.data.collections.get('good ' + name)
+    if not kept:
+        before = set(bpy.data.objects)
+        GOODS[name]()
+        kept = bpy.data.collections.new('good ' + name)
+        for thing in set(bpy.data.objects) - before:
+            for home in list(thing.users_collection):
+                home.objects.unlink(thing)
+            kept.objects.link(thing)
+    whole = bpy.data.objects.new(name, None)
+    whole.instance_type, whole.instance_collection = 'COLLECTION', kept
+    bpy.context.scene.collection.objects.link(whole)
+    whole.location, whole.rotation_euler, whole.scale = place((x, y, z)), (math.radians(-lean), 0, math.radians(turn)), (size,) * 3
+    return whole
+
+
+def picture_of(name, out, size, rays):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     eye, aim, fov = GOODS[name]()
     # A wall and a floor of lime plaster in one piece, and the light of a window.
@@ -289,3 +377,9 @@ for name in GOODS if only == 'all' else only.split(','):
     scene.render.filepath = os.path.join(out, name + '.jpg')
     bpy.ops.render.render(write_still=True)
     print('picture of', name, flush=True)
+
+
+if __name__ == '__main__':
+    folder, only, wide, many = [*sys.argv[1:], *(None, 'all', 900, 64)[len(sys.argv[1:]):]]
+    for one in GOODS if only == 'all' else only.split(','):
+        picture_of(one, folder, wide, many)
