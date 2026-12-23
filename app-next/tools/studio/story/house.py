@@ -12,6 +12,7 @@ from mathutils import Matrix, Vector
 import things
 from church import opening
 from glass import Slab
+from moto import moto
 from goods import box, paint, placed, tube, turned, wood
 from room import lime, tiled
 from stuff import Matter, keyed, lamp, mesh_of, place, straight
@@ -25,6 +26,11 @@ FROM, TO, TALL = -5.0, 30.0, 3.3
 BULB, GLOW = 34, 55.0
 # The hole of the window: how wide its half is, where it starts, where its sides end, and how thick the wall is.
 HALF, SILL, SIDES, THICK = 0.56, 0.86, 2.02, 0.42
+
+
+def broad(wide, longest):
+    """Whether a board that stands on its end shows us its edge, and has to be turned: `wide` is what it measures lying (right, up, front)."""
+    return longest == 2 or wide[1] < wide[2]
 
 
 class House:
@@ -50,7 +56,7 @@ class House:
         # Behind us the yard: posts that hold the roof, and the sky between them.
         for k in range(12):
             turned([(0.0, 0.0), (0.13, 0.0), (0.13, 0.30), (0.085, 0.36), (0.080, 2.9), (0.11, 3.0), (0.11, TALL), (0.0, TALL)], beam, (FROM + 1.4 + 3.1 * k, 0.0, 5.3), 24)
-        self.bulbs = {name: self.bulb(name, x) for name, x in AT.items()}
+        self.bulbs = {name: self.bulb(name, x, power=BULB * (0.62 if name == 'light' else 1.0)) for name, x in AT.items()}
         self.window(window, beam)
         self.furnish()
         self.hour(0.0)
@@ -88,13 +94,18 @@ class House:
         self.now = part
         # The sun: it comes up behind the hills in front of the window, and then it is in the corridor.
         high = -0.35 + 4.4 * max(0.0, part - 0.38)
-        self.disc.location = place((AT['window'] + 1.6 + 0.8 * part, 0.4 + 9.0 * max(0.0, part - 0.34) * 2.2, -58))
+        self.disc.location = place((AT['window'] + 5.0 + 1.6 * part, -3.0 + 62.0 * max(0.0, part - 0.30), -150))
         self.disc.hide_render = part < 0.30 or part > 0.90
+        # The air between here and the hills has the colour of the hour.
+        for air in self.airs:
+            air.dials['air'].outputs[0].default_value = 0.010 + 0.22 * dawn + 0.16 * noon
+            air.dials['blue'].outputs[0].default_value = noon
         self.ray.data.energy = 5.2 * max(0.0, part - 0.42) ** 0.8 * 1.6
         self.ray.data.color = (1.0, 0.58 + 0.34 * noon, 0.28 + 0.56 * noon)
         self.ray.rotation_quaternion = Vector((-0.30 - 0.20 * noon, -0.86, -0.18 - 0.75 * noon)).to_track_quat('-Z', 'Y')
         self.yard.data.energy = 10 + 210 * dawn * 0.35 + 340 * noon
         self.yard.data.color = (0.50 + 0.36 * dawn, 0.62 + 0.24 * dawn, 1.0)
+        self.warm.data.energy = 210 * noon
 
     def bulb(self, name, x, y=2.36, z=1.15, power=BULB):
         glow = Matter(f'bulb {name}')
@@ -107,16 +118,19 @@ class House:
         it = bpy.data.objects.new(f'lamp {name}', light)
         it.location = place((x, y - 0.03, z))
         bpy.context.scene.collection.objects.link(it)
-        return {'light': light, 'glow': glow, 'power': power, 'things': (it, glass)}
+        # What a bulb gives back from the floor and the roof, so that the front of a thing is seen too.
+        soft = lamp(f'around {name}', place((x + 0.5, 1.25, 3.6)), place((x, 0.7, 0.3)), (2.4, 1.7), 0, (1.0, 0.70, 0.42))
+        return {'light': light, 'glow': glow, 'power': power, 'soft': soft, 'things': (it, glass)}
 
     def lit(self, name, level):
         one = self.bulbs[name]
         one['light'].energy = one['power'] * level
+        one['soft'].data.energy = 0.42 * one['power'] * level
         one['glow'].dials['lit'].outputs[0].default_value = GLOW * level
 
     def spared(self, *slabs):
         for one in self.bulbs.values():
-            for thing in one['things']:
+            for thing in (*one['things'], one['soft']):
                 for slab in slabs:
                     slab.spared(thing)
 
@@ -135,10 +149,17 @@ class House:
             px = x - HALF + (k + 0.5) * 2 * HALF / 5
             top = SIDES + math.sqrt(max(0.0, HALF ** 2 - (px - x) ** 2)) + 0.01
             turned([(0.0, 0.0), (0.011, 0.0), (0.011, 0.34), (0.021, 0.40), (0.010, 0.46), (0.022, 0.60), (0.010, 0.74), (0.021, 0.80), (0.011, 0.86), (0.011, top - SILL), (0.0, top - SILL)], beam, (px, SILL, -THICK + 0.10), 16)
+        # The land outside, down to where the hills begin.
+        land = Matter('land outside')
+        land.give(Base_Color=(0.016, 0.026, 0.016), Roughness=0.97)
+        mesh_of('land outside', np.array([(x - 90, 1.2, -3.0), (x + 90, 1.2, -3.0), (x + 90, 140, -3.0), (x - 90, 140, -3.0)], float), np.array([(0, 1, 2, 3)]), [land.it], flat=True)
+        self.airs = []
         # Far away: a volcano and the hills before it.
         for name, middle, away, wide, high, color, seed in (('volcano', x - 9.0, -120, 74, 26.0, (0.030, 0.040, 0.055), 3), ('hills', x + 6, -84, 90, 7.5, (0.020, 0.030, 0.034), 5), ('near hills', x - 4, -60, 60, 3.4, (0.012, 0.018, 0.018), 9)):
             m = Matter(name)
-            m.give(Base_Color=color, Roughness=0.95)
+            thick = {'volcano': 1.0, 'hills': 0.55, 'near hills': 0.16}[name]
+            m.give(Base_Color=color, Roughness=0.95, Emission_Color=m.mixed(m.dial('blue', 0.0), (0.80 * thick, 0.40 * thick, 0.30 * thick), (0.40 * thick, 0.56 * thick, 0.80 * thick)), Emission_Strength=m.dial('air', 0.01))
+            self.airs.append(m)
             chance = np.random.default_rng(seed)
             across = np.linspace(-1, 1, 120)
             shape = np.exp(-np.abs(across * 2.6) ** 1.25) if name == 'volcano' else 0.55 + 0.45 * np.interp(across, np.linspace(-1, 1, 9), chance.uniform(0.2, 1.0, 9))
@@ -147,14 +168,16 @@ class House:
             mesh_of(name, np.array(points), np.array([(k, k + 1, 121 + k, 120 + k) for k in range(119)]), [m.it], flat=True)
         # The sun itself, and what it sends through the window.
         m = Matter('sun')
-        m.give(Base_Color=(0, 0, 0), Emission_Color=(1.0, 0.58, 0.20), Emission_Strength=26.0)
-        self.disc = turned([(0.0, -1.7), (0.85, -1.47), (1.47, -0.85), (1.7, 0.0), (1.47, 0.85), (0.85, 1.47), (0.0, 1.7)], m, (0, 0, 0), 40)
+        m.give(Base_Color=(0, 0, 0), Emission_Color=(1.0, 0.40, 0.08), Emission_Strength=7.0)
+        self.disc = turned([(4.4 * math.cos(a), 4.4 * math.sin(a)) for a in np.linspace(-math.pi / 2, math.pi / 2, 25)], m, (0, 0, 0), 64)
         light = bpy.data.lights.new('ray', 'SUN')
         light.angle = math.radians(0.7)
         self.ray = bpy.data.objects.new('ray', light)
         self.ray.rotation_mode = 'QUATERNION'
         bpy.context.scene.collection.objects.link(self.ray)
         self.yard = lamp('the yard', place((12.0, 2.7, 7.0)), place((12.0, 0.9, 0.0)), (30.0, 2.6), 10, (0.5, 0.62, 1.0))
+        # In the morning the sun comes in low from one side, over the table.
+        self.warm = lamp('the morning', place((AT['table'] + 3.6, 2.2, 3.4)), place((AT['table'], 0.7, 0.6)), (0.8, 0.8), 0, (1.0, 0.72, 0.42))
         # The houses of the others, down there: a few windows, for when somebody lights his.
         self.others = []
         chance = np.random.default_rng(14)
@@ -181,6 +204,11 @@ class House:
         things.stands(whole, AT['light'] + 0.24, 0.17, 0.876, 12)
         self.bill = things.sheet('bill', things.written('bill', os.path.join(HERE, 'films', 'goods', 'bill.jpg')), 0.216, 0.280)
         self.bill.location, self.bill.rotation_euler = place((AT['light'] + 0.13, 1.42, 0.004)), (0, 0, 0)
+        whole, self.moto = things.gathered('moto', moto)
+        things.stands(whole, AT['moto'], 0.62, 0.0, -14)
+        whole, _ = things.gathered('coffee', things.cup)
+        things.stands(whole, AT['table'] - 0.05, 1.05, 0.75, -30)
+        self.breakfast = [*whole.children_recursive, placed('bread', AT['table'] - 0.27, 0.86, 0.75, 10, 0.62)]
         # The table by the wall, with what arrives in a house without being asked: a message and a letter.
         top = wood('side table', (0.36, 0.18, 0.075), (0.16, 0.07, 0.028), (9, 1, 1))
         x = AT['papers']
@@ -197,9 +225,9 @@ class House:
             page = things.sheet(name, things.written(name, os.path.join(HERE, '..', '..', 'reading', f'{name}.jpg')), 0.216, 0.280, 0.004)
             page.rotation_euler, page.location = (math.radians(-90), 0, math.radians(-9)), place((x + 0.20, 0.7512, 0.385))
             self.letters[name] = page
-        for side, turn in ((-1, 78), (1, -78)):
+        for side, turn in ((-1, 62), (1, -62)):
             whole, _ = things.gathered('chair', things.chair)
-            things.stands(whole, AT['chairs'] + side * 0.62, 0.80, 0.0, turn)
+            things.stands(whole, AT['chairs'] + side * 0.50, 0.70, 0.0, turn)
         # A slate on a stool with a back, where somebody learns.
         rosa = json.load(open(os.path.join(HERE, 'films', 'goods', 'rosa.json')))
         whole, self.slate = things.gathered('slate', lambda: things.slate(rosa['ways'], rosa['thick']))
@@ -214,6 +242,11 @@ class House:
         self.hers = placed('hat', AT['bench'] - 0.34, 0.33, 0.455, 20)
         self.his = placed('hat', AT['bench'] + 0.30, 0.34, 0.455, -35, 0.94)
 
+    def served(self, seen):
+        """Coffee and bread on the table that they made; before there is a table, there is nothing on it."""
+        for thing in self.breakfast:
+            thing.hide_render = not seen
+
     def assembled(self, parts):
         """How far each part of the table has come: `parts` says it, for the time before, now and after, from 0 (against the wall) to 1."""
         x0 = AT['table']
@@ -225,7 +258,7 @@ class House:
             # Waiting: it stands on one end, leaning back on the wall.
             stand_ = {0: Matrix.Rotation(math.radians(90), 4, 'Y'), 1: Matrix.Identity(4), 2: Matrix.Rotation(math.radians(90), 4, 'X')}[longest].to_quaternion()
             lean = math.radians(8.0)
-            waits_turn = Matrix.Rotation(-lean, 4, 'X').to_quaternion() @ Matrix.Rotation(math.radians(90 if longest == 2 else 0), 4, 'Z').to_quaternion() @ stand_
+            waits_turn = Matrix.Rotation(-lean, 4, 'X').to_quaternion() @ Matrix.Rotation(math.radians(90 if longest != 1 and broad(wide, longest) else 0), 4, 'Z').to_quaternion() @ stand_
             waits_at = place((x0 + lean_x, half * math.cos(lean) + 0.012, 0.055 + half * math.sin(lean) + 0.028 * (k % 2)))
             home_at, home_turn = place((x0 + middle[0], middle[1], middle[2] + 0.95)), Matrix.Identity(4).to_quaternion()
             for frame, when in enumerate(parts):

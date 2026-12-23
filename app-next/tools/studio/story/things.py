@@ -182,7 +182,7 @@ def table():
 def leaning(k):
     """Where the part number `k` waits, against the wall, before it is a table: its middle, and how it is turned (around z, then leaning)."""
     wide = table_parts()[k][1]
-    x = (-0.80, -0.70, -0.60, -0.50, -0.34, -0.20, 0.52, 0.60, -0.02, 0.14, 0.30, 0.46)[k]
+    x = (-0.86, -0.77, -0.68, -0.59, -0.46, -0.34, 0.66, 0.78, -0.17, 0.00, 0.17, 0.34)[k]
     return x, wide
 
 
@@ -313,7 +313,7 @@ def slate(ways, thick):
     for middle, size in (((0, tall + 0.014, 0), (wide + 0.064, 0.034, 0.026)), ((0, -0.014, 0), (wide + 0.064, 0.034, 0.026)), ((-wide / 2 - 0.015, tall / 2, 0), (0.034, tall, 0.026)), ((wide / 2 + 0.015, tall / 2, 0), (0.034, tall, 0.026))):
         box(middle, size, frame, 0.005)
     gold = Matter('written gold')
-    gold.give(Base_Color=(0.94, 0.64, 0.22), Metallic=1.0, Roughness=0.24, Emission_Color=(1.0, 0.52, 0.12), Emission_Strength=0.35)
+    gold.give(Base_Color=(0.94, 0.64, 0.22), Metallic=1.0, Roughness=0.24, Emission_Color=(1.0, 0.42, 0.06), Emission_Strength=0.13)
     strokes = []
     for way in ways:
         points = [((x - 0.5) * wide, tall - y * wide, 0.0065) for x, y in way]
