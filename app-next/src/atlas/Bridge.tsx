@@ -91,13 +91,18 @@ export function Bridge({ onBack, open }: ToolProps) {
   );
 }
 
-const Clock = ({ name, minutes, bright = false }: { name: string; minutes: number; bright?: boolean }) => (
-  <View style={styles.clock} accessible accessibilityLabel={`${name}: ${hourWords(timeOf(minutes))}`}>
-    <Text style={[words.label, styles.center]} numberOfLines={2}>{name}</Text>
-    <Text style={[styles.hour, !bright && { color: ink.soft }]}>{hourWords(timeOf(minutes)).split(' ')[0]}</Text>
-    <Text style={words.label}>{hourWords(timeOf(minutes)).split(' ').slice(1).join(' ')}</Text>
-  </View>
-);
+/** An hour as large as it matters, and under it which half of the day. What joins them is a space that does not break. */
+function Clock({ name, minutes, bright = false }: { name: string; minutes: number; bright?: boolean }) {
+  const said = hourWords(timeOf(minutes));
+  const [hour, ...half] = said.split('\u00a0');
+  return (
+    <View style={styles.clock} accessible accessibilityLabel={`${name}: ${said}`}>
+      <Text style={[words.label, styles.center]} numberOfLines={2}>{name}</Text>
+      <Text style={[styles.hour, !bright && { color: ink.soft }]}>{hour}</Text>
+      <Text style={words.label}>{half.join('\u00a0')}</Text>
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   stage: { marginHorizontal: -18 },

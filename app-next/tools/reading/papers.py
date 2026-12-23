@@ -1,7 +1,7 @@
 """Draws the papers used to try "Leeme este papel": photographed a little askew, as people do. With each picture goes where
 its words really are, which the previewer uses and the phone's own reading is compared with.
 
-    python3 papers.py <folder with the Liberation fonts>
+    python3 papers.py <folder with the Liberation fonts> [name,name…]
 """
 import json, sys
 from pathlib import Path
@@ -31,7 +31,16 @@ PAPERS = {
         [('Arrive 15 minutes early. No food or drinks are', 38, False), ('allowed inside the building.', 38, False)],
         [('Sincerely,', 38, False), ('The office', 38, False)],
     ]},
+    'escuela': {'language': 'es', 'askew': [(105, 140), (1405, 100), (1430, 1890), (85, 1900)], 'blocks': [
+        [('ESCUELA DEL BARRIO', 54, True), ('Carta de ejemplo', 34, False)],
+        [('Estimada familia:', 40, False)],
+        [('Reunión de padres', 48, True), ('Los esperamos el viernes 15 de enero,', 40, False), ('a las 4:00 de la tarde, en el aula', 40, False), ('de tercer grado.', 40, False)],
+        [('Traer la libreta de notas y dos fotos', 40, False), ('tamaño carné.', 40, False)],
+        [('Si no puede venir, avísenos con', 40, False), ('un día de tiempo.', 40, False)],
+        [('Gracias. La maestra de tercero', 40, False)],
+    ]},
 }
+ONLY = sys.argv[2].split(',') if len(sys.argv) > 2 else list(PAPERS)
 
 def matrix(src, dst):
     """The eight numbers that take the four corners of src to those of dst."""
@@ -45,7 +54,7 @@ def move(m, x, y):
     w = m[6] * x + m[7] * y + 1
     return (m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w
 
-for name, paper in PAPERS.items():
+for name, paper in ((name, PAPERS[name]) for name in ONLY):
     sheet = Image.new('RGB', SHEET, (246, 243, 235))
     pen = ImageDraw.Draw(sheet)
     corners = [(0, 0), (SHEET[0], 0), SHEET, (0, SHEET[1])]

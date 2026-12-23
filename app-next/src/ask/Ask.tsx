@@ -31,6 +31,8 @@ const SHARE = 0.34;
 /** From this score on there is no doubt (words/ask.ts). */
 const CERTAIN = 4;
 const SHORTEST = 3;
+/** Nobody is told "I did not understand" in the middle of a sentence: only after this long without another letter. */
+const PAUSE_MS = 900;
 
 export function Ask({ district, with: start, onBack }: ToolProps) {
   const { width, height } = useWindowDimensions();
@@ -46,6 +48,8 @@ export function Ask({ district, with: start, onBack }: ToolProps) {
   const [aloud] = useState(takeTurn);
   useEffect(() => { if (aloud) void listen(); }, [aloud, listen]);
   const said = text.trim();
+  const [paused, setPaused] = useState(said);
+  useEffect(() => { const timer = setTimeout(() => setPaused(said), PAUSE_MS); return () => clearTimeout(timer); }, [said]);
   const hits = useMemo(() => understand(said, district), [district, said]);
   const found = useMemo(() => answer(said, { now: new Date(), place, town: name, code: town?.code }), [name, place, said, town]);
   const example = W.examples[turn % W.examples.length]!;
@@ -62,8 +66,9 @@ export function Ask({ district, with: start, onBack }: ToolProps) {
     driver.show({ kind: 'tool', district, tool: 'ask', ...(said ? { with: said } : {}) }, true);
     driver.show(screen);
   };
-  const lost = said.length >= SHORTEST && hits.length === 0 && !found;
-  const first = hits[0]?.screen ?? found?.more?.screen ?? (lost ? searchFor(said) : undefined);
+  const unknown = said.length >= SHORTEST && hits.length === 0 && !found;
+  const lost = unknown && paused === said && !listening;
+  const first = hits[0]?.screen ?? found?.more?.screen ?? (unknown ? searchFor(said) : undefined);
   const more = found?.more?.screen;
   const points = !said ? example.district : hits[0] ? districtOf(hits[0]) : more && 'district' in more ? more.district : null;
   return (

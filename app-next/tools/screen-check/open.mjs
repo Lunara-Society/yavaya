@@ -70,7 +70,7 @@ export async function openPlan(plan, { scale, now } = {}) {
   writeFileSync(page, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>html,body,#root{height:100%;margin:0;background:#000}*:focus{outline:none}body{overflow:hidden}#root{display:flex}</style><div id="root"></div><script>window.DISK=${JSON.stringify(plan.disk ?? {})};window.PLAN=${JSON.stringify({ signedIn: plan.signedIn ?? true, senses: plan.senses ?? false, speaks: plan.speaks ?? false, flat: plan.flat ?? false, papers: plan.papers, spanish: plan.spanish })};${bundle.outputFiles[0].text.replaceAll('</script', '<\\/script')}</script>`);
 
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-web-security'] });
-  const tab = await browser.newPage({ viewport: size, deviceScaleFactor: scale ?? plan.scale ?? 2, hasTouch: true, locale: 'es-NI', timezoneId: 'America/Managua', reducedMotion: plan.still ? 'reduce' : 'no-preference' });
+  const tab = await browser.newPage({ viewport: size, deviceScaleFactor: scale ?? plan.scale ?? 2, hasTouch: true, locale: 'es-NI', timezoneId: plan.zone ?? 'America/Managua', reducedMotion: plan.still ? 'reduce' : 'no-preference' });
   tab.on('console', (message) => { if (['error', 'warning'].includes(message.type())) console.log('page:', message.text().slice(0, 400)); });
   tab.on('pageerror', (error) => console.log('error:', String(error.stack ?? error).slice(0, 900)));
   await tab.route('https://server.invalid/**', async (route) => {

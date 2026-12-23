@@ -125,7 +125,7 @@ export const CUES: Record<string, readonly string[]> = {
   cv: ['5 hoja vida', '5 curriculum*', '5 curriculo*', '5 cv', '5 busco trabajo', '5 buscar trabajo', '5 necesito trabajo', '5 quiero trabajar', '5 empleo*', '4 trabajo de', '5 chamba*', '4 brete', '3 trabajo*', '3 trabajar', '4 vacante*'],
   interview: ['7 entrevista', '7 entrevist*', '6 practicar entrevista', '6 que digo entrevista', '5 preguntas trabajo', '9 prueba embarazo trabajo', '9 prueba embarazo empleo', '9 prueba embarazo contrat*', '4 nervios* trabajo'],
   letters: ['8 aprender leer', '8 aprender escribir', '8 aprendo leer', '8 aprendo escribir', '8 ensenar* leer', '8 ensenar* escribir', '7 no se escribir', '7 no sabe escribir', '5 no se leer', '5 no sabe leer', '7 escribir nombre', '7 escribir mi nombre', '7 firmar', '6 mi firma', '7 alfabetiz*', '7 abecedario', '6 silabas', '6 vocales', '6 las letras'],
-  english: ['6 hablar ingles', '6 hablo ingles', '6 practicar ingles', '6 pronunci*', '6 call center', '6 ingles trabajo', '5 decir ingles', '5 conversar ingles'],
+  english: ['9 aprender ingles', '6 hablar ingles', '6 hablo ingles', '6 practicar ingles', '6 pronunci*', '6 call center', '6 ingles trabajo', '5 decir ingles', '5 conversar ingles'],
   cards: ['4 estudiar', '4 aprender', '4 ingles', '4 tarjetas', '4 examen*', '4 memorizar', '3 tarea', '3 repasar', '4 practicar'],
   bridge: ['4 llamar mama', '4 llamar papa', '4 llamar hij*', '5 que hora', '5 diferencia hora*', '4 llamar familia', '4 cuando llamar', '4 llamar casa', '3 extranjero'],
   gift: ['5 regalo*', '5 regalar*', '4 mandar mama', '4 enviar mama', '4 sorpresa', '4 cumpleanos', '3 flores', '4 mandar algo'],
