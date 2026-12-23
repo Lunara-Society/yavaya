@@ -2086,3 +2086,11 @@ The owner approved these ideas; nobody has set their numbers. Each lives in
 without use) and what each tool shows are Yavaya's own defaults.
 Being listed in Claude's or ChatGPT's own directory is a separate step that
 the owner takes with each company.
+
+## Yavaya Studio for members — closed (built 23 December 2026)
+
+`docs/STUDIO-PLANS.md`. The owner asked for plans with credits, "following
+Higgsfield's pricing", and left the numbers to us. The prices, the credits,
+the lengths, the scenes, `adsAtOnce` and the twenty prices an hour are
+Yavaya's own proposal until he says yes. Opening it is one line
+(`FILM_SALES.open`), after the six things that page lists.

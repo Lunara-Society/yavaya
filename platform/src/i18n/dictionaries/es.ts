@@ -6,6 +6,7 @@
  * a test checks that interpolation placeholders match across locales.
  */
 import { connectEs } from './connect';
+import { filmAdsEs } from './film-ads';
 import { filmStudioEs } from './film-studio';
 import { identityAssetsEs } from './identity-assets';
 
@@ -5696,6 +5697,7 @@ export const es = {
   'account.delete.must_confirm': 'Marca la casilla para confirmar.',
   ...identityAssetsEs,
   ...connectEs,
+  ...filmAdsEs,
   ...filmStudioEs,
   // --- "Buenos días" (docs/SUNRISE.md) ---
   'sunrise.title': 'Buenos días',

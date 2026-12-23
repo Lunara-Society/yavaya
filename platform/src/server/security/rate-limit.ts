@@ -107,6 +107,8 @@ export const RATE_LIMITS = {
   connectCall: { bucket: 'connect_call', limit: CONNECT_RULES.callsPerHour, windowSeconds: 60 * 60 },
   connectKey: { bucket: 'connect_key', limit: 20, windowSeconds: 60 * 60 },
   connectRegister: { bucket: 'connect_register', limit: CONNECT_RULES.registrationsPerHour, windowSeconds: 60 * 60 },
+  /** Prices asked for an ad: each one lends the photos to the provider. */
+  filmAd: { bucket: 'film_ad', limit: 20, windowSeconds: 60 * 60 },
   safeSpaceThread: { bucket: 'safe_space_thread', limit: SAFE_SPACE_RULES.newThreadsPerDay, windowSeconds: 24 * 60 * 60 },
 } as const satisfies Record<string, RateLimitRule>;
 

@@ -1,0 +1,14 @@
+/* Yavaya Studio for members (docs/STUDIO-PLANS.md). The rest is estudio.css, the founder's page. */
+.ad-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.ad-one { position: relative; display: grid; gap: 6px; padding: 8px; border: 2px solid var(--line-strong); border-radius: 14px; cursor: pointer; min-width: 0; }
+.ad-one img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.ad-one span { overflow-wrap: anywhere; }
+.ad-one input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.ad-one:has(input:checked) { border-color: var(--accent); }
+.ad-one:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.ad-plans { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.ad-plan { display: grid; gap: 8px; align-content: start; padding: 18px; border: 1px solid var(--line-strong); border-radius: 16px; }
+.ad-plan[data-yours] { border-color: var(--accent); }
+.ad-plan strong { font-size: 1.3rem; }
+.ad-check { display: flex; gap: 12px; align-items: center; min-height: 44px; }
+.ad-rules { list-style: decimal; margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }

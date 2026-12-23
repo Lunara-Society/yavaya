@@ -31,7 +31,7 @@ export default async function FilmStudioPage() {
     <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
       <div className="wrap fs">
         <p>
-          <Link href="/admin">← {t('nav.panel')}</Link>
+          <Link href="/admin">← {t('nav.panel')}</Link> · <Link href="/estudio">{t('ads.title')}</Link>
         </p>
         <h1>{t('film.title')}</h1>
         <p className="muted">{t('film.lead')}</p>

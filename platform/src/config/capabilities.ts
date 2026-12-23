@@ -333,6 +333,15 @@ export const CAPABILITIES: readonly Capability[] = [
     blockedBy: 'A Higgsfield key with a prepaid balance (given on /admin/estudio, or HIGGSFIELD_API_KEY), media storage, and one real film made with them.',
   },
   {
+    key: 'film_ads',
+    nameKey: 'capability.film_ads.name',
+    detailKey: 'capability.film_ads.detail',
+    /* Built (docs/STUDIO-PLANS.md) and closed (FILM_SALES in config/film-plans.ts): only the founder sees it. */
+    state: 'REQUIRES_CONFIGURATION',
+    group: 'integration',
+    blockedBy: "The owner's yes to the prices, one real film made with his key, Higgsfield's written consent to sell films made with its API, and Stripe live.",
+  },
+  {
     key: 'mirador_offers',
     nameKey: 'capability.mirador_offers.name',
     detailKey: 'capability.mirador_offers.detail',

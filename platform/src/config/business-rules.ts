@@ -270,6 +270,8 @@ export const FILM_STUDIO_RULES = {
   staleMinutes: 10,
   saveAttempts: 8,
   historyPageSize: 60,
+  /** Ads one member may have in the making at the same time: the provider's queue is one for everybody. */
+  adsAtOnce: 2,
 } as const;
 
 /**

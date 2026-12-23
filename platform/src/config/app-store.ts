@@ -4,7 +4,7 @@
  * Google takes no app that leads people to buy something digital outside its
  * own billing (https://support.google.com/googleplay/android-developer/answer/9858738).
  * The app sells nothing, but it opens pages of this site, and the site sells
- * tokens, Roxi's plans and credits, and the game's gems. So that app marks
+ * tokens, Roxi's plans and credits, the game's gems and the studio's credits. So that app marks
  * every page it opens, and for whoever comes that way those shops do not
  * exist: no button, no page, no checkout. Physical things are not concerned.
  *
@@ -19,7 +19,7 @@ export const STORE_MAX_AGE = 60 * 60 * 2;
 export const STORE_HEADER = 'x-yavaya-store';
 /** Where a closed shop leads. */
 export const STORE_CLOSED_PATH = '/fuera-de-la-app';
-export const SHOPS = ['/tokens', '/pricing', '/account/tokens', '/roxi', '/play'];
+export const SHOPS = ['/tokens', '/pricing', '/account/tokens', '/roxi', '/play', '/estudio'];
 
 export const isShop = (pathname: string): boolean => SHOPS.some((shop) => pathname === shop || pathname.startsWith(`${shop}/`));
 

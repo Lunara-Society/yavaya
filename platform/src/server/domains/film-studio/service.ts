@@ -11,6 +11,7 @@ import type { AuthContext } from '@/server/domains/access/authorize';
 import { recordAudit } from '@/server/domains/audit/service';
 import { mediaStorage } from '@/server/domains/media/storage';
 import { requireFounder } from './access';
+import { giveBack } from './credits';
 import { cancel, estimate, HiggsfieldError, lend, spent, statusOf, submit, type Fetcher, type Line } from './higgsfield';
 import { keyState, lineTo } from './key';
 import { chosen, keepStream, store, type Asset } from './library';
@@ -26,7 +27,7 @@ import { chosen, keepStream, store, type Asset } from './library';
  */
 export type Film = typeof filmJobs.$inferSelect;
 const WAITING = ['queued', 'in_progress'];
-const MOVING = ['submitting', ...WAITING, 'saving'];
+export const MOVING = ['submitting', ...WAITING, 'saving'];
 const DOWNLOAD_WITHIN_MS = 10 * 60_000;
 /** Prices are compared in hundredths of a cent, for 0.1 + 0.2 is not 0.3. */
 const cents = (usd: number) => Math.round(usd * 10_000);
@@ -58,7 +59,7 @@ export function checkInputs(mode: MuseMode, source: Asset | null, references: As
   if (videos.reduce((sum, one) => sum + (one.durationMs ?? 0), 0) > MUSE.inputVideo.mostSecondsTogether * 1000) throw errors.validation('film.error.videos_together');
 }
 
-type Lent = { asset: Asset; url: string };
+type Lent = { asset: Pick<Asset, 'kind'>; url: string };
 
 /** The provider's own words for a film. Lists that are empty are left out, as they ask. */
 export function payloadFor(request: Pick<FilmRequest, 'mode' | 'seconds' | 'aspect'>, prompt: string, source: string | null, references: Lent[]): Record<string, unknown> {
@@ -70,7 +71,7 @@ export function payloadFor(request: Pick<FilmRequest, 'mode' | 'seconds' | 'aspe
 const REASONS: Readonly<Record<number, string>> = { 0: 'film.error.no_answer', 401: 'film.error.key', 403: 'film.error.balance', 404: 'film.error.not_open', 423: 'film.error.not_open', 429: 'film.error.busy', 451: 'film.error.not_open', 503: 'film.error.not_open' };
 const reasonFor = (error: HiggsfieldError) => REASONS[error.status] ?? (error.status >= 500 ? 'film.error.no_answer' : 'film.error.refused');
 /** What went wrong at the provider, as the founder can read it. */
-function told(error: unknown): never {
+export function told(error: unknown): never {
   if (error instanceof HiggsfieldError) throw errors.validation(reasonFor(error), { status: error.status, detail: error.detail, correlationId: error.correlationId });
   throw error;
 }
@@ -78,7 +79,7 @@ function told(error: unknown): never {
 export type Quote = { batchId: string; films: number; eachUsd: number; totalUsd: number; until: string };
 
 /** The way to the provider, or a plain answer that it is not set up. */
-async function ready(database: Database, fetcher: Fetcher): Promise<Line> {
+export async function ready(database: Database, fetcher: Fetcher): Promise<Line> {
   const line = await lineTo(database, fetcher);
   if (!line) throw errors.validation('film.error.no_key');
   return line;
@@ -146,7 +147,7 @@ export async function confirm(database: Database, who: AuthContext | null, input
 const change = (database: Database, id: string, values: Partial<typeof filmJobs.$inferInsert>) => database.update(filmJobs).set(values).where(eq(filmJobs.id, id));
 
 /** Sends one film that was paid for with a yes. Unanswered, it is sent again later with the same key, which can never make two. */
-async function send(database: Database, film: Film, line: Line): Promise<void> {
+export async function send(database: Database, film: Film, line: Line): Promise<void> {
   try {
     const { requestId, correlationId } = await submit(MUSE_MODES[film.mode as MuseMode].path, film.payload, film.id, line);
     await change(database, film.id, { state: 'queued', requestId, correlationId, attempts: 0, checkedAt: new Date() });
@@ -219,11 +220,13 @@ async function look(database: Database, film: Film, line: Line): Promise<void> {
 /** Asks about everything that is still being made. The page calls it while it is open, and the tick when it is not. */
 export async function refresh(database: Database, fetcher: Fetcher = fetch): Promise<{ looked: number; finished: number }> {
   const moving = await database.select().from(filmJobs).where(inArray(filmJobs.state, MOVING)).orderBy(asc(filmJobs.createdAt));
-  // Nothing to follow: no secret is asked for, and the tick runs where there is none.
+  // Nothing to follow: no secret is asked for, and the tick runs where there is none. What a film that failed cost is given back either way.
+  if (!moving.length) await giveBack(database);
   if (!moving.length) return { looked: 0, finished: 0 };
   const line = mediaStorage() ? await lineTo(database, fetcher) : null;
   if (!line) return { looked: 0, finished: 0 };
   for (const film of moving) await look(database, film, line);
+  await giveBack(database);
   const [left] = await database.select({ n: sql<number>`count(*)::int` }).from(filmJobs).where(and(inArray(filmJobs.id, moving.map((film) => film.id)), inArray(filmJobs.state, MOVING)));
   return { looked: moving.length, finished: moving.length - (left?.n ?? 0) };
 }

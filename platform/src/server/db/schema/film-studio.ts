@@ -1,4 +1,5 @@
-import { boolean, index, integer, jsonb, numeric, pgTable, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { bigserial, boolean, check, index, integer, jsonb, numeric, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import { users } from './identity';
 
 /**
@@ -53,6 +54,10 @@ export const filmJobs = pgTable(
     state: text('state').notNull().default('quoted'),
     /** What the provider said that it costs, before it was asked for. */
     priceUsd: numeric('price_usd', { precision: 10, scale: 4 }).notNull(),
+    /** What a member pays for it. Empty: the founder's, who pays the provider. */
+    credits: integer('credits'),
+    /** The listing that it advertises, if it is an ad. Not a foreign key: the film outlives the listing. */
+    listingId: uuid('listing_id'),
     requestId: text('request_id'),
     /** What the provider's support asks for. */
     correlationId: text('correlation_id'),
@@ -78,4 +83,54 @@ export const filmKeys = pgTable('film_keys', {
     .references(() => users.id, { onDelete: 'cascade' }),
   keySealed: text('key_sealed').notNull(),
   savedAt: timestamp('saved_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Credits for films (docs/STUDIO-PLANS.md): what each member holds, a copy of the ledger below. Neither purse goes below zero. */
+export const filmCreditAccounts = pgTable('film_credit_accounts', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  planCredits: integer('plan_credits').notNull().default(0),
+  boughtCredits: integer('bought_credits').notNull().default(0),
+  boughtUntil: timestamp('bought_until', { withTimezone: true }),
+  /** Which paid month the plan's credits are of. */
+  periodKey: text('period_key').notNull().default(''),
+  /** When they said that they are of age and took the studio's rules. */
+  agreedAt: timestamp('agreed_at', { withTimezone: true }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => [check('film_credits_not_below_zero', sql`${table.planCredits} >= 0 and ${table.boughtCredits} >= 0`)]);
+
+/** Every movement. The same thing never moves credits twice. */
+export const filmCreditLedger = pgTable(
+  'film_credit_ledger',
+  {
+    id: bigserial('id', { mode: 'bigint' }).primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    planDelta: integer('plan_delta').notNull(),
+    boughtDelta: integer('bought_delta').notNull(),
+    /** month, over, bought, lapsed, film or back. */
+    reason: text('reason').notNull(),
+    reference: text('reference').notNull(),
+    planAfter: integer('plan_after').notNull(),
+    boughtAfter: integer('bought_after').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('film_credit_ledger_once').on(table.userId, table.reason, table.reference)],
+);
+
+/** The monthly plan a member pays for. */
+export const filmPlans = pgTable('film_plans', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  /** starter, plus or ultra. */
+  plan: text('plan').notNull(),
+  /** active, canceling (it lasts to its end) or ended. */
+  status: text('status').notNull(),
+  providerSubscriptionId: text('provider_subscription_id').notNull(),
+  periodStart: timestamp('period_start', { withTimezone: true }).notNull(),
+  periodEnd: timestamp('period_end', { withTimezone: true }).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

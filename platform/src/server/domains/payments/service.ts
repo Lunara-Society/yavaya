@@ -6,6 +6,8 @@ import { errors } from '@/server/errors';
 import { recordAudit } from '@/server/domains/audit/service';
 import { creditPurchasedTokens } from '@/server/domains/tokens/service';
 import { grantPurchasedCredits, setPlan } from '@/server/domains/roxi/credits';
+import { planOf } from '@/config/film-plans';
+import { addBought, setFilmPlan } from '@/server/domains/film-studio/credits';
 import { creditGems } from '@/server/domains/play/progress';
 import type { PaymentProvider } from './provider';
 import { StripeProvider } from './providers/stripe';
@@ -63,7 +65,9 @@ export type PaymentDomain =
   | 'impact_donation'
   | 'roxi_plan'
   | 'roxi_credits'
-  | 'play_gems';
+  | 'play_gems'
+  | 'film_plan'
+  | 'film_credits';
 
 export type StartCheckoutInput = {
   domain: PaymentDomain;
@@ -238,6 +242,26 @@ registerFulfiller('play_gems', async (tx, transaction) => {
   const gems = Number(transaction.intent.gems);
   if (!transaction.userId || !Number.isInteger(gems) || gems <= 0) throw errors.internal(`gem purchase ${transaction.id} has no valid intent`);
   await creditGems(tx as Transaction, transaction.userId, gems, transaction.reference);
+});
+
+/**
+ * Yavaya Studio (server/domains/film-studio/credits.ts): a plan begins for a
+ * month from the payment, under the subscription that the provider reports;
+ * credits land once per payment.
+ */
+registerFulfiller('film_plan', async (tx, transaction, detail) => {
+  const plan = planOf(transaction.intent.plan);
+  if (!transaction.userId || !plan || typeof detail.subscription !== 'string') throw errors.internal(`film plan payment ${transaction.id} has no valid intent`);
+  const periodStart = new Date();
+  const periodEnd = new Date(periodStart);
+  periodEnd.setUTCMonth(periodEnd.getUTCMonth() + 1);
+  await setFilmPlan(tx, { userId: transaction.userId, plan: plan.key, subscriptionId: detail.subscription, periodStart, periodEnd });
+});
+
+registerFulfiller('film_credits', async (tx, transaction) => {
+  const credits = Number(transaction.intent.credits);
+  if (!transaction.userId || !Number.isInteger(credits) || credits <= 0) throw errors.internal(`film credit purchase ${transaction.id} has no valid intent`);
+  await addBought(tx, { userId: transaction.userId, credits, reference: transaction.reference });
 });
 
 /**

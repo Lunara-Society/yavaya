@@ -19,9 +19,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ prov
   const { provider } = await params;
   const base = serverEnv().APP_URL.replace(/\/$/, '');
   const query = new URL(request.url).searchParams;
-  // Roxi's plans and credits come back to their own page, Yavaya Play's gems to the game; tokens to theirs.
+  // Roxi's plans and credits come back to their own page, Yavaya Play's gems to the game, the studio's to the studio; tokens to theirs.
   const next = query.get('next');
-  const page = next === 'roxi' ? '/roxi' : next === 'play' ? '/play' : '/account/tokens';
+  const page = next === 'roxi' ? '/roxi' : next === 'play' ? '/play' : next === 'studio' ? '/estudio' : '/account/tokens';
   const back = (state: string) => NextResponse.redirect(`${base}${page}?${page === '/play' ? 'gemas' : 'purchase'}=${state}`, 303);
   if (provider !== 'stripe') return new NextResponse(null, { status: 404 });
   const id = query.get('session_id') ?? '';

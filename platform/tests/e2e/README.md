@@ -199,3 +199,14 @@ mkdir /tmp/client && (cd /tmp/client && npm init -y && npm i @modelcontextprotoc
 npx tsx --conditions=react-server tests/e2e/connect-setup.ts > /tmp/connect.json
 node tests/e2e/connect.mjs /tmp/connect.json /tmp/client /tmp/shots
 ```
+
+## Yavaya Studio for members
+
+While it is closed (`docs/STUDIO-PLANS.md`): for another administrator the page does not
+exist; the founder turns a listing into a film, and nothing can be bought. The site runs as
+for "Yavaya Studio" above, with `HIGGSFIELD_API_KEY=stand-in-id:stand-in-secret`:
+
+```bash
+npx tsx --conditions=react-server tests/e2e/film-ads-setup.ts > /tmp/film-ads.json
+node tests/e2e/film-ads.cjs /tmp/film-ads.json /tmp/shots
+```

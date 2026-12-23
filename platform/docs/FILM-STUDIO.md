@@ -1,5 +1,7 @@
 # Yavaya Studio
 
+This is the founder's own page. What members will pay for is `STUDIO-PLANS.md`.
+
 `/admin/estudio`: films made with Meta's **Muse Video 2** through
 **Higgsfield's official API**, for the founder's account only. Asked for by
 the owner on 23 December 2026.
