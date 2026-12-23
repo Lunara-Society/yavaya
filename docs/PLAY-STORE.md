@@ -24,7 +24,7 @@ The answers for every form are in [PLAY-FORMS.md](PLAY-FORMS.md).
 
 | Who | What is left |
 |---|---|
-| Owner | Say yes to publish the website (the closed shops and the complete deletion have to be live **before** Google reviews) |
+| Done | The website is live with the closed shops and the complete deletion (23 December, 13:32 UTC, commit 8779e4f, checked on yavaya.lat) |
 | Owner | Make the reviewer's account and type it in Play Console (PLAY-FORMS.md, 7) |
 | Dot | Upload the .aab to Closed Alpha, fill in the forms from PLAY-FORMS.md, send for review |
 | Dot | Internal testing still has build 2: if Google complains about its permission, put this build there too |
