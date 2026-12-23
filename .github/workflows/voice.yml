@@ -1,6 +1,7 @@
 name: Voice
 # Elena says the lines of a told film (app-next/tools/studio/story/voice), each several times, and the best take of each is kept.
-# Which films is written in voice/call.json; pushing a change to that file starts it. Each machine takes three lines. What comes out,
+# Which films is written in voice/call.json, or only some of their lines ("lines": ["puesto:2-04"]); pushing a change to that file starts
+# it. Each machine takes three lines, or as many as "each" says: a long one can take a machine most of an hour. What comes out,
 # the chosen recordings and when each word is heard, is in the run's "voice" file. Nothing is published.
 on:
   push:
@@ -31,7 +32,7 @@ jobs:
           python3 - >> "$GITHUB_OUTPUT" <<'EOF'
           import json
           call = json.load(open('call.json'))
-          lines = [f"{film}:{line['id']}" for film in call['films'] for line in json.load(open(f'lines/{film}.json'))]
+          lines = call.get('lines') or [f"{film}:{line['id']}" for film in call['films'] for line in json.load(open(f'lines/{film}.json'))]
           if not all(part.replace('-', '').isalnum() for line in lines for part in line.split(':')):
               raise SystemExit(f'plain names only: {lines}')
           each = int(call.get('each', 3))
@@ -41,7 +42,7 @@ jobs:
   say:
     needs: call
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       max-parallel: 18
