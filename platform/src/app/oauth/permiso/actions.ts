@@ -13,7 +13,7 @@ export async function decideAction(form: FormData): Promise<void> {
   if (!session) redirect(await signInPath());
   const asked = await readAsked();
   if (!asked || form.get('asked') !== asked.challenge) redirect('/oauth/permiso');
-  const answer = form.get('answer') === 'yes' ? { code: await allow(db(), session.user.userId, asked) } : { error: 'access_denied' };
+  const answer = form.get('answer') === 'yes' ? { code: await allow(db(), session.user.userId, asked, form.get('studio') === 'yes') } : { error: 'access_denied' };
   await dropAsked();
   redirect(answerAddress(asked, answer));
 }

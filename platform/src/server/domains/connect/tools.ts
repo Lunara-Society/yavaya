@@ -2,25 +2,27 @@ import 'server-only';
 import { z } from 'zod';
 import { BOARD_DISTRICT_KEYS, BOARD_KINDS, type BoardDistrict } from '@/config/boards';
 import { MERCADITO_RULES } from '@/config/business-rules';
-import type { ConnectScope } from '@/config/connect';
+import { FOUNDER_SCOPE } from '@/config/connect';
 import { WORK_FIELDS } from '@/config/work';
 import { money } from '@/app/api/mobile/v1/money';
-import type { Database } from '@/server/db/client';
 import { listAnimals } from '@/server/domains/animals/service';
 import { listBoardPosts } from '@/server/domains/boards/service';
 import { searchPlaces } from '@/server/domains/geography/places';
 import { LISTING_CATEGORIES, LISTING_CONDITIONS, PUBLIC_STATUSES } from '@/server/domains/mercadito/rules';
 import { browseListings, getListing, priceCheck, sellerListings, type ListingCard } from '@/server/domains/mercadito/service';
 import { listPosts } from '@/server/domains/work/service';
-import { siteUrl } from '@/server/seo';
 import type { Caller } from './caller';
+import { define, link, ToolRefusal, type Context, type Tool } from './define';
+import { STUDIO_TOOLS } from './studio';
+
+export { ToolRefusal };
 
 /**
  * What a member's AI can use here, once, for its two doors: the connector
  * (mcp.ts) and the plain API (/api/v1). Each one calls the same function as
  * the page that shows the same thing, with the same rules about who sees what.
  *
- * None of them changes anything. `prepare_listing` writes a link and saves
+ * None of these changes anything. The founder's own assistants have five more (studio.ts). `prepare_listing` writes a link and saves
  * nothing: the person opens it, adds the photos and publishes. And nobody's
  * telephone is ever in an answer: people are written to from their page, by a
  * person who is signed in.
@@ -28,23 +30,9 @@ import type { Caller } from './caller';
  * The words here are read by a model and not by a member, so they are in
  * English and not in the dictionaries.
  */
-type Context = { database: Database; caller: Caller };
-type Tool = { name: string; title: string; description: string; scope: ConnectScope; input: z.ZodObject; run: (args: never, context: Context) => Promise<Record<string, unknown>> };
-
-/** Said to the model, in place of an answer. */
-export class ToolRefusal extends Error {
-  /** `status`: what the plain API answers with. */
-  constructor(message: string, readonly status = 400) {
-    super(message);
-  }
-}
-
-const define = <S extends z.ZodObject>(tool: Omit<Tool, 'input' | 'run'> & { input: S; run: (args: z.infer<S>, context: Context) => Promise<Record<string, unknown>> }): Tool => tool as unknown as Tool;
-
 const page = z.number().int().min(1).max(50).optional().describe('Page of results, from 1.');
 const place = z.string().trim().min(2).max(80).optional().describe('A town, department or country in Central America or Mexico, as "León" or "Nicaragua". Everything inside it is included. Leave it out to look everywhere.');
 const query = z.string().trim().min(1).max(80);
-const link = (path: string) => `${siteUrl()}${path}`;
 
 async function found({ database, caller }: Context, name: string | undefined): Promise<{ code?: string; said: string | null }> {
   if (!name) return { said: null };
@@ -205,7 +193,9 @@ export const TOOLS: readonly Tool[] = [
   }),
 ];
 
-export const toolNamed = (name: unknown): Tool | undefined => TOOLS.find((tool) => tool.name === name);
+/** What there is for somebody. The studio's are the founder's, and for everybody else they do not exist. */
+export const toolsFor = (caller: Caller | null): readonly Tool[] => (caller?.scopes.includes(FOUNDER_SCOPE) ? [...TOOLS, ...STUDIO_TOOLS] : TOOLS);
+export const toolNamed = (name: unknown, caller: Caller | null): Tool | undefined => toolsFor(caller).find((tool) => tool.name === name);
 
 /** What a tool takes, as JSON Schema. */
 export const schemaOf = (tool: Tool) => {

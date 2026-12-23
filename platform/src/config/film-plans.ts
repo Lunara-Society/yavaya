@@ -1,3 +1,5 @@
+import type { AdEngine } from './film-studio';
+
 /**
  * Yavaya Studio for members (docs/STUDIO-PLANS.md): a video ad made from one's
  * own listing, paid with credits. The owner asked for it on 23 December 2026
@@ -16,15 +18,38 @@
  */
 export const FILM_SALES = { open: false } as const;
 
-/** One second of film. A tenth of a second would be one credit: small enough to add up, large enough to read. */
-export const CREDITS_PER_SECOND = 10;
+/** What one credit may cost us, in dollars. Every price below is built on it. */
+export const USD_PER_CREDIT = 0.008;
+
 /**
- * The most that one second may cost us, in dollars: Muse Video 2 at 720p from
- * 1 January 2027 (0.04 until then). A film that would cost more is not made on
- * credits, and nobody is charged: that is how a price that goes up at the
- * provider never becomes a loss here.
+ * What an ad can be made with: a quality (which model) and a size. The owner's
+ * rule of 23 December 2026: "credits usage shall depend on quality, length,
+ * resolution". `usdPerSecond` is the provider's regular price for a film made
+ * from photos, read that day on each model's own page; a sale is not counted
+ * on. An ad that would cost more is not made on credits, and nobody is
+ * charged: that is how a price that goes up there never becomes a loss here.
+ *
+ * Wan 3.0 Prime is not here: Higgsfield says that it is the same quality, only
+ * faster, and a member would pay more for nothing that they can see.
  */
-export const MOST_USD_PER_SECOND = 0.08;
+export type AdMake = { quality: 'saver' | 'muse' | 'high'; engine: AdEngine; resolution: '480p' | '720p' | '1080p'; usdPerSecond: number };
+export const AD_MAKES = {
+  'saver-480p': { quality: 'saver', engine: 'wan-3.0', resolution: '480p', usdPerSecond: 0.0375 },
+  'saver-720p': { quality: 'saver', engine: 'wan-3.0', resolution: '720p', usdPerSecond: 0.075 },
+  'saver-1080p': { quality: 'saver', engine: 'wan-3.0', resolution: '1080p', usdPerSecond: 0.15 },
+  'muse-720p': { quality: 'muse', engine: 'muse-video-2', resolution: '720p', usdPerSecond: 0.08 },
+  'high-720p': { quality: 'high', engine: 'kling-4.0', resolution: '720p', usdPerSecond: 0.1257 },
+  'high-1080p': { quality: 'high', engine: 'kling-4.0', resolution: '1080p', usdPerSecond: 0.1879 },
+} as const satisfies Record<string, AdMake>;
+export type AdMakeKey = keyof typeof AD_MAKES;
+export const AD_MAKE_KEYS = Object.keys(AD_MAKES) as AdMakeKey[];
+/** The one that is chosen until somebody chooses, and that "enough for so many videos" is counted with. */
+export const USUAL_MAKE: AdMakeKey = 'muse-720p';
+export const makeKey = (value: unknown): AdMakeKey | undefined => AD_MAKE_KEYS.find((key) => key === value);
+
+/** Whole credits, rounded up. The inner rounding is for 0.08 / 0.008, which is not quite 10 to a computer. */
+export const creditsPerSecond = (make: AdMakeKey): number => Math.ceil(Number((AD_MAKES[make].usdPerSecond / USD_PER_CREDIT).toFixed(6)));
+export const creditsFor = (seconds: number, make: AdMakeKey): number => seconds * creditsPerSecond(make);
 
 export type FilmPlanKey = 'starter' | 'plus' | 'ultra';
 export type FilmPlan = { key: FilmPlanKey; priceMinor: number; monthlyCredits: number };
@@ -50,7 +75,6 @@ export const rankOf = (key: FilmPlanKey): number => FILM_PLANS.findIndex((plan) 
 /** How long an ad may be. Fifteen seconds is what short videos hold a stranger for. */
 export const AD_SECONDS = [6, 10, 15] as const;
 export type AdSeconds = (typeof AD_SECONDS)[number];
-export const creditsFor = (seconds: number): number => seconds * CREDITS_PER_SECOND;
 
 /**
  * The scenes we write, so that the member does not have to. In English, for

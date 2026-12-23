@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { randomUUID } from 'node:crypto';
-import { AD_SECONDS, AD_STYLE_KEYS, creditsFor, FILM_PACKS, FILM_PLANS, FILM_SALES, PACK_MONTHS } from '@/config/film-plans';
+import { AD_MAKE_KEYS, AD_MAKES, AD_SECONDS, AD_STYLE_KEYS, creditsFor, creditsPerSecond, FILM_PACKS, FILM_PLANS, FILM_SALES, PACK_MONTHS, USUAL_MAKE } from '@/config/film-plans';
 import type { MessageKey } from '@/i18n';
 import { db } from '@/server/db/client';
 import { ads, offered } from '@/server/domains/film-studio/ads';
@@ -41,7 +41,7 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
   const n = (value: number) => value.toLocaleString(locale);
   // A bare "$" is another money in half of the region.
   const price = (minor: number) => `US$${(minor / 100).toFixed(minor % 100 ? 2 : 0)}`;
-  const filmsIn = (credits: number) => Math.floor(credits / creditsFor(LONGEST));
+  const filmsIn = (credits: number) => Math.floor(credits / creditsFor(LONGEST, USUAL_MAKE));
   const moving = films.some((film) => MOVING.includes(film.state));
   const sold = salesReady();
   const said = query.error && KEY.test(query.error) ? t(query.error as MessageKey, { cost: query.cost ?? '', have: query.have ?? '', most: query.most ?? '' }) : null;
@@ -141,7 +141,17 @@ export default async function StudioPage({ searchParams }: { searchParams: Promi
                 {AD_SECONDS.map((seconds) => (
                   <label key={seconds}>
                     <input type="radio" name="seconds" value={seconds} defaultChecked={seconds === LONGEST} /> {t('ads.seconds', { n: seconds })}
-                    {who.founder ? '' : ` · ${t('ads.cost', { n: n(creditsFor(seconds)) })}`}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>{t('ads.make')}</legend>
+              <div className="fs-choices">
+                {AD_MAKE_KEYS.map((key) => (
+                  <label key={key}>
+                    <input type="radio" name="make" value={key} defaultChecked={key === USUAL_MAKE} /> {t(`ads.quality.${AD_MAKES[key].quality}` as MessageKey)}, {AD_MAKES[key].resolution}
+                    {who.founder ? '' : ` · ${t('ads.cost_second', { n: n(creditsPerSecond(key)) })}`}
                   </label>
                 ))}
               </div>

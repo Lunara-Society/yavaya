@@ -45,7 +45,7 @@ export async function agreeAction(form: FormData): Promise<void> {
 
 export async function priceAction(form: FormData): Promise<void> {
   const who = await atTheStudio();
-  await act(async () => `${PAGE}?ask=${await quoteAd(db(), who, adRequest({ listingId: idIn(form, 'listing'), style: form.get('style'), seconds: form.get('seconds') }))}`);
+  await act(async () => `${PAGE}?ask=${await quoteAd(db(), who, adRequest({ listingId: idIn(form, 'listing'), style: form.get('style'), seconds: form.get('seconds'), make: form.get('make') }))}`);
 }
 
 export async function orderAction(form: FormData): Promise<void> {

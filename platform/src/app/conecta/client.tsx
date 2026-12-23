@@ -25,7 +25,7 @@ export function Copyable({ text, label, copy, copied }: { text: string; label: s
   );
 }
 
-type Words = { name: string; hint: string; mine: string; create: string; once: string; copy: string; copied: string };
+type Words = { name: string; hint: string; mine: string; studio?: string; create: string; once: string; copy: string; copied: string };
 
 export function NewKey({ words, nameMax }: { words: Words; nameMax: number }) {
   const [state, action, busy] = useActionState<KeyState, FormData>(createKeyAction, {});
@@ -45,6 +45,11 @@ export function NewKey({ words, nameMax }: { words: Words; nameMax: number }) {
         <label className="cn-check">
           <input type="checkbox" name="mine" value="yes" /> {words.mine}
         </label>
+        {words.studio ? (
+          <label className="cn-check">
+            <input type="checkbox" name="studio" value="yes" /> {words.studio}
+          </label>
+        ) : null}
         <div>
           <button type="submit" className="btn" disabled={busy}>
             {words.create}

@@ -12,7 +12,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ too
   const caller = await callerOf(db(), request.headers);
   if (!caller) return say(401, { error: 'unauthorized', message: 'Send your key as "Authorization: Bearer yvk_…".' });
   const { tool } = await params;
-  if (!toolNamed(tool)) return say(404, { error: 'not_found', message: 'There is no such tool. GET /api/v1 lists them.' });
+  if (!toolNamed(tool, caller)) return say(404, { error: 'not_found', message: 'There is no such tool. GET /api/v1 lists them.' });
   const text = await readBody(request);
   if (text === null) return say(413, { error: 'too_large' });
   let args: unknown;

@@ -19,15 +19,35 @@ shape and the rule that the thing is shown as it is are ours
   Higgsfield charges, and he sees the price first.
 - **The team**: our own 3D studio is free for them, as for him. It is run from
   the code (`app-next/tools/studio`), not from a page. Muse is not free for them.
-- **Everybody else**: a monthly plan with credits.
+- **Everybody else**: a monthly plan with credits. "Credits usage shall depend
+  on quality, length, resolution."
+
+"Free for me, no matter what": Yavaya never asks him for a plan or a credit, on
+the page or from his own Claude, ChatGPT and programs (`CONNECT.md`). What
+Higgsfield charges his balance is not ours to waive.
 
 ## Prices
 
 The three monthly prices are Higgsfield's (Starter, Plus and Ultra, read on
 higgsfield.ai/pricing that day; theirs are per month when a year is paid, ours
-are month by month). The credits are ours: ten for each second.
+are month by month). The credits are ours.
 
-| | A month | Credits | Ads of 15 s | Most they can cost us | Left after card fees |
+What an ad uses is its seconds times this (`AD_MAKES`), and it is said before
+the member says yes:
+
+| Quality | 480p | 720p | 1080p |
+| --- | --- | --- | --- |
+| Budget (Wan 3.0) | 5 | 10 | 19 |
+| Muse Video 2 | | 10 | |
+| High (Kling 4.0) | | 16 | 24 |
+
+Each is Higgsfield's regular price for that model and size (23 December 2026),
+at $0.008 a credit, rounded up. A sale of theirs is not counted on. Muse makes
+720p only. Wan 3.0 Prime is left out: it is the same quality, only faster.
+"High" is by price and by what the model can do; **nobody here has compared
+real films yet.**
+
+| | A month | Credits | Ads of 15 s with Muse | Most they can cost us | Left after card fees |
 | --- | --- | --- | --- | --- | --- |
 | Starter | $19 | 1,500 | 10 | $12.00 | about $5.70 |
 | Plus | $30 | 2,550 | 17 | $20.40 | about $7.80 |
@@ -35,8 +55,7 @@ are month by month). The credits are ours: ten for each second.
 | 600 more | $9 once | 600 | 4 | $4.80 | about $3.40 |
 | 1,500 more | $20 once | 1,500 | 10 | $12.00 | about $6.70 |
 
-"Most" is Muse Video 2 at $0.08 a second, its price from 1 January 2027 (half
-until then). A test fails if a price stops covering it. If the provider raises
+"Most" is every credit used, in whatever quality. A test fails if a price stops covering it. If the provider raises
 its price, films on credits stop and nobody is charged, until the credits or
 the price are changed here.
 

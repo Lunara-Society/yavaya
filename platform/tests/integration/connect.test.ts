@@ -168,7 +168,7 @@ describe('a member\'s own AI', () => {
 
     const now = (method: string, params: Record<string, unknown> = {}, headers: Record<string, string> = {}) =>
       answerMcp({ jsonrpc: '2.0', id: 'a', method, params: { ...params, _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } } }, new Headers({ 'mcp-protocol-version': '2026-07-28', 'mcp-method': method, ...headers }), run);
-    expect((await now('server/discover')).body).toMatchObject({ result: { resultType: 'complete', supportedVersions: expect.arrayContaining(['2026-07-28', '2025-11-25']), cacheScope: 'public' } });
+    expect((await now('server/discover')).body).toMatchObject({ result: { resultType: 'complete', supportedVersions: expect.arrayContaining(['2026-07-28', '2025-11-25']), cacheScope: 'private' } });
     expect((await now('tools/list')).body).toMatchObject({ result: { tools: expect.any(Array), ttlMs: expect.any(Number) } });
     expect((await now('tools/call', { name: 'search_jobs' }, { 'mcp-name': 'search_jobs' })).body).toMatchObject({ result: { resultType: 'complete', structuredContent: { ran: 'search_jobs' } } });
     expect((await now('tools/call', { name: 'search_jobs' }, { 'mcp-name': `=?base64?${Buffer.from('search_jobs').toString('base64')}?=` })).status).toBe(200);

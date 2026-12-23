@@ -4,7 +4,9 @@ import { redirect } from 'next/navigation';
 import { CONNECT_PAGE } from '@/config/connect';
 import { currentSession } from '@/server/auth/context';
 import { loginHref } from '@/server/auth/return-path';
+import { db } from '@/server/db/client';
 import { readAsked } from '@/server/domains/connect/pending';
+import { isFounder } from '@/server/domains/film-studio/access';
 import { Checks } from '@/ui/site/blocks';
 import { siteContext } from '@/ui/site/context';
 import { SiteShell } from '@/ui/site/site-shell';
@@ -24,6 +26,7 @@ export default async function PermissionPage({ searchParams }: { searchParams: P
   const session = asked ? await currentSession() : null;
   if (asked && !session) redirect(loginHref('/oauth/permiso'));
   const ready = session?.user.status === 'active';
+  const founder = ready && (await isFounder(db(), { userId: session!.user.userId, status: 'active' }));
   return (
     <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
       <section className="section">
@@ -45,6 +48,11 @@ export default async function PermissionPage({ searchParams }: { searchParams: P
                 )}
                 <form action={decideAction} className="cn-answer">
                   <input type="hidden" name="asked" value={asked.challenge} />
+                  {founder ? (
+                    <label className="cn-check">
+                      <input type="checkbox" name="studio" value="yes" defaultChecked /> {t('connect.studio.allow')}
+                    </label>
+                  ) : null}
                   {ready ? (
                     <button type="submit" name="answer" value="yes" className="btn btn-gold">
                       {t('connect.ask.allow')}

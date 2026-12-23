@@ -21,7 +21,7 @@ export const challenge = (known: boolean) => `Bearer resource_metadata="${siteUr
 
 /** One question of a member's, counted. */
 export async function ask(caller: Caller, name: string, args: unknown): Promise<Record<string, unknown>> {
-  const tool = toolNamed(name);
+  const tool = toolNamed(name, caller);
   if (!tool) throw new ToolRefusal('Unknown tool');
   const limit = await consumeRateLimit(db(), RATE_LIMITS.connectCall, caller.userId);
   if (!limit.allowed) throw new ToolRefusal(`Too many questions this hour. Try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minutes.`, 429);

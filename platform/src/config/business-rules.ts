@@ -240,6 +240,8 @@ export const CONNECT_RULES = {
   keyNameMax: 40,
   /** Questions one member's assistants and programs may ask, all of them together: a long conversation, not a copy of the market. */
   callsPerHour: 300,
+  /** Films that the founder's assistants may order in a day. Not a price: a lock, for the day that a key is stolen. */
+  filmsPerDay: 20,
   /** Assistants that introduce themselves from one address. Claude and ChatGPT come from few addresses for everybody, so it is wide. */
   registrationsPerHour: 600,
   codeSeconds: 120,

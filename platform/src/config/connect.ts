@@ -4,7 +4,13 @@
  * on Yavaya, exactly as with Roxi: there is no permission for them to give.
  */
 export const CONNECT_SCOPES = ['search', 'mine'] as const;
-export type ConnectScope = (typeof CONNECT_SCOPES)[number];
+/**
+ * Yavaya Studio, for the founder's own assistants (domains/connect/studio.ts).
+ * It is not among the ones above: those are announced to every assistant, and
+ * this one is given by the founder himself, on our own pages.
+ */
+export const FOUNDER_SCOPE = 'studio';
+export type ConnectScope = (typeof CONNECT_SCOPES)[number] | typeof FOUNDER_SCOPE;
 
 export const MCP_PATH = '/mcp';
 export const API_PATH = '/api/v1';

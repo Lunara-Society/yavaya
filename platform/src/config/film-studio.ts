@@ -46,6 +46,23 @@ export const MUSE_MODES: Readonly<Record<MuseMode, { path: string; takes: Takes;
 };
 export const MUSE_MODE_KEYS = Object.keys(MUSE_MODES) as MuseMode[];
 
+/**
+ * The other two that members' ads can be made with (config/film-plans.ts):
+ * Muse makes 720p only, and the owner wants quality and size to be chosen.
+ * Both take the photos under the same names as Muse.
+ */
+const AD_PATHS = {
+  'wan-3.0': 'alibaba/wan-3.0/reference-to-video',
+  'kling-4.0': 'kling-video/v4.0/reference-to-video',
+} as const;
+export type AdEngine = 'muse-video-2' | keyof typeof AD_PATHS;
+/** The provider's address for a film. An engine that is not known stops here: one is never used in place of another. */
+export function pathOf(film: { engine: string; mode: string }): string {
+  const path = film.engine === 'muse-video-2' ? MUSE_MODES[film.mode as MuseMode]?.path : (AD_PATHS as Readonly<Record<string, string>>)[film.engine];
+  if (!path) throw new Error(`No such film engine: ${film.engine}`);
+  return path;
+}
+
 /** What Higgsfield takes as input (docs/concepts/file-uploads), and how long each file may be here. */
 export const ASSET_TYPES: Readonly<Record<string, { kind: AssetKind; extension: string }>> = {
   'image/jpeg': { kind: 'image', extension: 'jpg' },

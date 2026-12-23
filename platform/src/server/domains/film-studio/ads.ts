@@ -2,8 +2,8 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { FILM_STUDIO_RULES } from '@/config/business-rules';
-import { AD_PHOTOS_MAX, AD_SECONDS, AD_STYLE_KEYS, adPrompt, creditsFor, FILM_SALES, MOST_USD_PER_SECOND, type AdSeconds, type AdStyle } from '@/config/film-plans';
-import { MUSE_MODES } from '@/config/film-studio';
+import { AD_MAKES, AD_PHOTOS_MAX, AD_SECONDS, AD_STYLE_KEYS, adPrompt, creditsFor, FILM_SALES, makeKey, type AdMakeKey, type AdSeconds, type AdStyle } from '@/config/film-plans';
+import { pathOf } from '@/config/film-studio';
 import type { Database, Executor } from '@/server/db/client';
 import { filmJobs, media } from '@/server/db/schema';
 import { DomainError, errors, isDomainError } from '@/server/errors';
@@ -44,12 +44,16 @@ async function forMember<T>(founder: boolean, act: () => Promise<T>): Promise<T>
   }
 }
 
-export type AdRequest = { listingId: string; style: AdStyle; seconds: AdSeconds };
-export function adRequest(raw: { listingId: unknown; style: unknown; seconds: unknown }): AdRequest {
+/** A little over, for sums of fractions of a cent are not exact. */
+const dearer = (usd: number, seconds: number, usdPerSecond: number) => usd > seconds * usdPerSecond + 0.000_1;
+
+export type AdRequest = { listingId: string; style: AdStyle; seconds: AdSeconds; make: AdMakeKey };
+export function adRequest(raw: { listingId: unknown; style: unknown; seconds: unknown; make: unknown }): AdRequest {
   const style = AD_STYLE_KEYS.find((key) => key === raw.style);
   const seconds = AD_SECONDS.find((one) => one === Number(raw.seconds));
-  if (!style || !seconds || typeof raw.listingId !== 'string' || !raw.listingId) throw errors.validation('ads.error.choose');
-  return { listingId: raw.listingId, style, seconds };
+  const make = makeKey(raw.make);
+  if (!style || !seconds || !make || typeof raw.listingId !== 'string' || !raw.listingId) throw errors.validation('ads.error.choose');
+  return { listingId: raw.listingId, style, seconds, make };
 }
 
 /** What it would cost. Nothing is made: the photos are lent to the provider, which deletes them on its own. */
@@ -73,13 +77,14 @@ export async function quoteAd(database: Database, who: Maker, request: AdRequest
       lent.push({ asset: { kind: 'image' as const }, url: await lend(body, photo.type, line) });
     }
     const prompt = adPrompt(request.style, listing.title);
+    const { engine, resolution, usdPerSecond } = AD_MAKES[request.make];
     const film = { mode: 'image' as const, seconds: request.seconds, aspect: '9:16' as const };
-    const payload = payloadFor(film, prompt, null, lent);
-    const usd = await estimate(MUSE_MODES.image.path, payload, line).catch(told);
+    const payload = { ...payloadFor(film, prompt, null, lent), resolution };
+    const usd = await estimate(pathOf({ engine, mode: film.mode }), payload, line).catch(told);
     // On credits, a film is made only for what the credits were priced for (config/film-plans.ts).
-    if (!who.founder && usd > request.seconds * MOST_USD_PER_SECOND + 0.000_1) throw errors.conflict('film.error.price_changed');
+    if (!who.founder && dearer(usd, request.seconds, usdPerSecond)) throw errors.conflict('film.error.price_changed');
     const batchId = randomUUID();
-    await database.insert(filmJobs).values({ ownerUserId: who.userId, engine: 'muse-video-2', ...film, prompt, inputs: ids.map((id) => ({ id, kind: 'image', title: listing.title })), payload, batchId, priceUsd: usd.toFixed(4), credits: who.founder ? null : creditsFor(request.seconds), listingId: listing.id });
+    await database.insert(filmJobs).values({ ownerUserId: who.userId, engine, ...film, prompt, inputs: ids.map((id) => ({ id, kind: 'image', title: listing.title })), payload, batchId, priceUsd: usd.toFixed(4), credits: who.founder ? null : creditsFor(request.seconds, request.make), listingId: listing.id });
     return batchId;
   });
 }
@@ -92,6 +97,9 @@ export async function offered(executor: Executor, who: Maker, batchId: string): 
   return film && film.createdAt.getTime() > Date.now() - FILM_STUDIO_RULES.quoteMinutes * 60_000 ? film : null;
 }
 
+/** The quality and size that a price was given for. */
+const madeWith = (film: Film) => Object.values(AD_MAKES).find((make) => make.engine === film.engine && make.resolution === (film.payload as { resolution?: string }).resolution);
+
 /** They said yes. A member pays with credits, whole and before anything is asked for; the founder, at the provider. */
 export async function orderAd(database: Database, who: Maker, batchId: string, fetcher: Fetcher = fetch): Promise<void> {
   const film = await offered(database, who, batchId);
@@ -102,11 +110,12 @@ export async function orderAd(database: Database, who: Maker, batchId: string, f
   }
   await forMember(false, async () => {
     const line = await ready(database, fetcher);
-    const now = await estimate(MUSE_MODES.image.path, film.payload, line).catch(told);
-    if (now > film.seconds * MOST_USD_PER_SECOND + 0.000_1) throw errors.conflict('film.error.price_changed');
+    const now = await estimate(pathOf(film), film.payload, line).catch(told);
+    const make = madeWith(film);
+    if (!make || film.credits === null || dearer(now, film.seconds, make.usdPerSecond)) throw errors.conflict('film.error.price_changed');
     const claimed = await database.transaction(async (tx) => {
       // The purse is held first: two presses at once wait for each other here, and the second finds nothing to send.
-      await payForFilm(tx, { userId: who.userId, filmId: film.id, seconds: film.seconds });
+      await payForFilm(tx, { userId: who.userId, filmId: film.id, cost: film.credits! });
       const [making] = await tx.select({ n: sql<number>`count(*)::int` }).from(filmJobs).where(and(eq(filmJobs.ownerUserId, who.userId), inArray(filmJobs.state, MOVING)));
       if ((making?.n ?? 0) >= FILM_STUDIO_RULES.adsAtOnce) throw errors.conflict('ads.error.at_once', { most: FILM_STUDIO_RULES.adsAtOnce });
       const [row] = await tx.update(filmJobs).set({ state: 'submitting', submittedAt: new Date(), checkedAt: new Date() }).where(quoted(batchId, who.userId)).returning();

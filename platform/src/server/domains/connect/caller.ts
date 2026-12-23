@@ -1,9 +1,10 @@
 import 'server-only';
 import { and, eq, gt, isNull, lt, or } from 'drizzle-orm';
-import type { ConnectScope } from '@/config/connect';
+import { FOUNDER_SCOPE, type ConnectScope } from '@/config/connect';
 import { bearerToken } from '@/server/auth/bearer';
 import type { Executor } from '@/server/db/client';
 import { connectGrants, connectKeys, connectTokens, users } from '@/server/db/schema';
+import { isFounder } from '@/server/domains/film-studio/access';
 import { sha256 } from '@/server/security/crypto';
 import { KEY_START } from './keys';
 import { ACCESS_START } from './oauth';
@@ -13,6 +14,12 @@ export type Caller = { userId: string; locale: string; scopes: ConnectScope[] };
 
 /** "Used today" is enough for its owner: not every question has to be written down. */
 const SEEN_EVERY_MS = 60_000;
+
+/** What was allowed, less the studio when it is not the founder: who stops being one loses it at once, whatever the key says. */
+async function allowed(executor: Executor, userId: string, scopes: string[]): Promise<ConnectScope[]> {
+  const given = scopes as ConnectScope[];
+  return given.includes(FOUNDER_SCOPE) && !(await isFounder(executor, { userId, status: 'active' })) ? given.filter((one) => one !== FOUNDER_SCOPE) : given;
+}
 
 /**
  * Who a request comes from, by the key or the pass in its header. Nothing else
@@ -29,7 +36,7 @@ export async function callerOf(executor: Executor, headers: Headers, now = new D
     const [row] = await executor.select({ ...who, id: connectKeys.id, scopes: connectKeys.scopes }).from(connectKeys).innerJoin(users, eq(users.id, connectKeys.userId)).where(and(eq(connectKeys.keyHash, hash), isNull(connectKeys.revokedAt))).limit(1);
     if (row?.status !== 'active') return null;
     await executor.update(connectKeys).set({ lastUsedAt: now }).where(and(eq(connectKeys.id, row.id), or(isNull(connectKeys.lastUsedAt), lt(connectKeys.lastUsedAt, old))));
-    return { userId: row.userId, locale: row.locale, scopes: row.scopes as ConnectScope[] };
+    return { userId: row.userId, locale: row.locale, scopes: await allowed(executor, row.userId, row.scopes) };
   }
   if (!token.startsWith(ACCESS_START)) return null;
   const [row] = await executor
@@ -41,5 +48,5 @@ export async function callerOf(executor: Executor, headers: Headers, now = new D
     .limit(1);
   if (row?.status !== 'active') return null;
   await executor.update(connectGrants).set({ lastUsedAt: now }).where(and(eq(connectGrants.id, row.id), or(isNull(connectGrants.lastUsedAt), lt(connectGrants.lastUsedAt, old))));
-  return { userId: row.userId, locale: row.locale, scopes: row.scopes as ConnectScope[] };
+  return { userId: row.userId, locale: row.locale, scopes: await allowed(executor, row.userId, row.scopes) };
 }

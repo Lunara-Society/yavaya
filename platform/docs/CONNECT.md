@@ -16,7 +16,7 @@ listings, read one, compare prices, search work, notices and animals to adopt,
 find a place, see one's own listings, and prepare a listing. Each calls the
 same function as the page that shows the same thing.
 
-**It never publishes, pays or writes to anybody.** `prepare_listing` answers
+**For members, it never publishes, pays or writes to anybody.** `prepare_listing` answers
 with a `/mercadito/listo#…` link: nothing is saved, and the person adds the
 photos and publishes. This is Roxi's rule ("she prepares, the member
 confirms") for everybody's assistant. A tool that changes something would need
@@ -25,6 +25,24 @@ the owner's decision first.
 Not offered, on purpose: Community, Espacio Violeta, requests for services
 (members wrote them for members), telephones, and Yavaya Studio's films
 (Higgsfield's terms forbid handing its models on through an API).
+
+## The founder's studio
+
+One exception, and the owner's decision of 23 December 2026: "free for me and
+my Chatgpt and Claude accounts. MCP, API or both". `studio.ts` has five tools
+for him alone: `studio_library`, `studio_price`, `studio_price_ad`,
+`studio_make` and `studio_films`.
+
+- The permission `studio` is never announced to an assistant. He gives it with
+  a box on `/oauth/permiso` or when he makes a key on `/conecta`; nobody else
+  sees the box. A connection made without it is ended and made again.
+- `callerOf` takes it away from anybody who is not the founder at that moment,
+  and every service asks again. For the rest the tools do not exist.
+- No plan and no credits. Higgsfield charges him for each film, so
+  `studio_make` needs the exact price that `studio_price` gave, and is marked
+  as something to ask about, so that Claude and ChatGPT ask him first.
+- `CONNECT_RULES.filmsPerDay` (20) is a lock and not a price: a stolen key
+  cannot empty his balance. His own page has no such limit.
 
 ## How an assistant comes in
 
@@ -52,7 +70,7 @@ speaks `2026-07-28` (each question carries its version) and the three before
 
 ## Tested
 
-`tests/integration/connect.test.ts`, and `tests/e2e/connect.mjs` with the
+`tests/integration/connect.test.ts` and `connect-studio.test.ts`, and `tests/e2e/connect.mjs` with the
 official client. **Not tested yet:** the real Claude and ChatGPT, which can
 only reach the live site. ChatGPT lets people add a server like this one on
 some plans only, and in a browser, not in its phone app.

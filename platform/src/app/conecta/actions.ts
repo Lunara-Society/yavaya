@@ -24,7 +24,7 @@ async function memberId(): Promise<string> {
 export async function createKeyAction(_previous: KeyState, form: FormData): Promise<KeyState> {
   const userId = await memberId();
   try {
-    const key = await createKey(db(), { userId, name: String(form.get('name') ?? ''), mine: form.get('mine') === 'yes' });
+    const key = await createKey(db(), { userId, name: String(form.get('name') ?? ''), mine: form.get('mine') === 'yes', studio: form.get('studio') === 'yes' });
     revalidatePath(CONNECT_PAGE);
     return { key };
   } catch (error) {

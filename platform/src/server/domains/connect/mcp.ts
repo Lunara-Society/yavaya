@@ -1,6 +1,8 @@
 import 'server-only';
+import { FOUNDER_SCOPE } from '@/config/connect';
 import { siteUrl } from '@/server/seo';
-import { schemaOf, TOOLS, toolNamed, ToolRefusal } from './tools';
+import type { Tool } from './define';
+import { schemaOf, TOOLS, ToolRefusal } from './tools';
 
 /**
  * The Model Context Protocol, by hand: one question, one answer, nothing kept
@@ -32,17 +34,21 @@ function plainHeader(value: string | null): string | null {
   return inside === undefined || inside === null ? value : Buffer.from(inside, 'base64').toString('utf8');
 }
 
-const list = () =>
-  TOOLS.map((tool) => ({
+const list = (tools: readonly Tool[]) =>
+  tools.map((tool) => ({
     name: tool.name,
     title: tool.title,
     description: tool.description,
     inputSchema: schemaOf(tool),
-    annotations: { title: tool.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: tool.title, readOnlyHint: !tool.spends, destructiveHint: Boolean(tool.spends), idempotentHint: !tool.spends, openWorldHint: tool.scope === FOUNDER_SCOPE },
   }));
 
-/** `run` is given the tool's name and arguments, and says what it answered. */
-export async function answerMcp(message: unknown, headers: Headers, run: (name: string, args: unknown) => Promise<Record<string, unknown>>): Promise<McpAnswer> {
+/** Added for the founder, whose assistants can do one thing more. */
+const STUDIO_INSTRUCTIONS = ' There is one exception: this person is the founder, and you can make films in their Yavaya Studio with the studio_ tools. Each film costs them real money at Higgsfield: say the price, wait for their yes, and only then call studio_make.';
+
+/** `run` is given the tool's name and arguments, and says what it answered. `tools`: the ones this caller has. */
+export async function answerMcp(message: unknown, headers: Headers, run: (name: string, args: unknown) => Promise<Record<string, unknown>>, tools: readonly Tool[] = TOOLS): Promise<McpAnswer> {
+  const instructions = tools.length > TOOLS.length ? INSTRUCTIONS + STUDIO_INSTRUCTIONS : INSTRUCTIONS;
   const { id, method, params } = (isObject(message) ? message : {}) as Message;
   const known = typeof id === 'string' || typeof id === 'number';
   const fail = (status: number, code: number, text: string, data?: Record<string, unknown>): McpAnswer => ({ status, body: { jsonrpc: '2.0', ...(known ? { id } : {}), error: { code, message: text, ...(data ? { data } : {}) } } });
@@ -62,20 +68,21 @@ export async function answerMcp(message: unknown, headers: Headers, run: (name: 
     const wrong = header !== MODERN || said !== MODERN || headers.get('mcp-method') !== method || (method === 'tools/call' && plainHeader(headers.get('mcp-name')) !== given.name);
     if (wrong) return fail(HTTP.bad, CODE.header, 'MCP-Protocol-Version, Mcp-Method and Mcp-Name have to be there and to say the same as the body');
   }
+  // What there is depends on who asks, so nobody in between may keep it for another person.
   const answer = (result: Record<string, unknown>, keep = false): McpAnswer => ({
     status: HTTP.ok,
-    body: { jsonrpc: '2.0', id, result: modern ? { resultType: 'complete', ...result, ...(keep ? { ttlMs: HOUR_MS, cacheScope: 'public' } : {}), _meta: { [`${META}serverInfo`]: SERVER } } : result },
+    body: { jsonrpc: '2.0', id, result: modern ? { resultType: 'complete', ...result, ...(keep ? { ttlMs: HOUR_MS, cacheScope: 'private' } : {}), _meta: { [`${META}serverInfo`]: SERVER } } : result },
   });
 
-  if (method === 'server/discover' && modern) return answer({ supportedVersions: VERSIONS, capabilities: { tools: {} }, instructions: INSTRUCTIONS }, true);
+  if (method === 'server/discover' && modern) return answer({ supportedVersions: VERSIONS, capabilities: { tools: {} }, instructions }, true);
   if (method === 'initialize' && !modern) {
     const theirs = given.protocolVersion;
-    return answer({ protocolVersion: typeof theirs === 'string' && LEGACY.includes(theirs) ? theirs : LEGACY[0], capabilities: { tools: {} }, serverInfo: { ...SERVER, websiteUrl: siteUrl() }, instructions: INSTRUCTIONS });
+    return answer({ protocolVersion: typeof theirs === 'string' && LEGACY.includes(theirs) ? theirs : LEGACY[0], capabilities: { tools: {} }, serverInfo: { ...SERVER, websiteUrl: siteUrl() }, instructions });
   }
   if (method === 'ping' && !modern) return answer({});
-  if (method === 'tools/list') return answer({ tools: list() }, true);
+  if (method === 'tools/list') return answer({ tools: list(tools) }, true);
   if (method === 'tools/call') {
-    if (!toolNamed(given.name)) return fail(HTTP.ok, CODE.params, `Unknown tool: ${String(given.name).slice(0, 80)}`);
+    if (!tools.some((tool) => tool.name === given.name)) return fail(HTTP.ok, CODE.params, `Unknown tool: ${String(given.name).slice(0, 80)}`);
     try {
       const result = await run(given.name as string, given.arguments);
       return answer({ content: [{ type: 'text', text: JSON.stringify(result) }], structuredContent: result, isError: false });

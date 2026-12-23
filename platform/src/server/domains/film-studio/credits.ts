@@ -1,6 +1,6 @@
 import 'server-only';
 import { and, eq, isNotNull, notExists, inArray, sql } from 'drizzle-orm';
-import { creditsFor, PACK_MONTHS, planOf, rankOf, type FilmPlanKey } from '@/config/film-plans';
+import { PACK_MONTHS, planOf, rankOf, type FilmPlanKey } from '@/config/film-plans';
 import type { Executor } from '@/server/db/client';
 import { cleanupTasks, filmCreditAccounts, filmCreditLedger, filmJobs, filmPlans } from '@/server/db/schema';
 import { errors } from '@/server/errors';
@@ -77,9 +77,9 @@ export async function agree(executor: Executor, userId: string): Promise<void> {
 }
 
 /** Pays for one film, whole, or refuses. Inside the transaction that lets the film go. */
-export async function payForFilm(tx: Executor, params: { userId: string; filmId: string; seconds: number; now?: Date }): Promise<void> {
+export async function payForFilm(tx: Executor, params: { userId: string; filmId: string; cost: number; now?: Date }): Promise<void> {
   const { account } = await settled(tx, params.userId, params.now ?? new Date());
-  const cost = creditsFor(params.seconds);
+  const { cost } = params;
   const plan = Math.min(cost, account.planCredits);
   if (cost - plan > account.boughtCredits) throw errors.validation('ads.error.credits', { cost, have: account.planCredits + account.boughtCredits });
   if (!(await move(tx, account, { plan: -plan, bought: plan - cost, reason: 'film', reference: params.filmId }))) throw errors.conflict('film.error.begun');

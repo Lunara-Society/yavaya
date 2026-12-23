@@ -2,12 +2,13 @@ import 'server-only';
 import { and, desc, eq, exists, isNotNull, isNull, lt, not, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { CONNECT_RULES } from '@/config/business-rules';
-import { CONNECT_SCOPES, hostOf, MCP_PATH, sameAddress, type AssistantHost, type ConnectScope } from '@/config/connect';
+import { CONNECT_SCOPES, FOUNDER_SCOPE, hostOf, MCP_PATH, sameAddress, type AssistantHost, type ConnectScope } from '@/config/connect';
 import { pkceMatches, validPkceValue } from '@/server/auth/mobile';
 import type { Database, Executor } from '@/server/db/client';
 import { connectClients, connectGrants, connectTokens, users } from '@/server/db/schema';
 import { errors } from '@/server/errors';
 import { recordAudit } from '@/server/domains/audit/service';
+import { isFounder } from '@/server/domains/film-studio/access';
 import { generateToken, sha256 } from '@/server/security/crypto';
 import { siteUrl } from '@/server/seo';
 
@@ -89,15 +90,16 @@ export function answerAddress(asked: { redirectUri: string; state: string }, ans
   return url.toString();
 }
 
-/** The member said yes. */
-export async function allow(database: Database, userId: string, asked: Asked): Promise<string> {
+/** The member said yes. `studio`: and the founder, to his own studio, which no assistant can ask for. */
+export async function allow(database: Database, userId: string, asked: Asked, studio = false): Promise<string> {
   const code = generateToken();
+  const scopes: ConnectScope[] = studio && (await isFounder(database, { userId, status: 'active' })) ? [...asked.scopes, FOUNDER_SCOPE] : asked.scopes;
   await database.transaction(async (tx) => {
     const [member] = await tx.select({ status: users.status }).from(users).where(eq(users.id, userId)).limit(1);
     if (member?.status !== 'active') throw errors.validation('connect.error.confirm_first');
-    const [grant] = await tx.insert(connectGrants).values({ userId, clientId: asked.clientId, host: asked.host, scopes: asked.scopes }).returning({ id: connectGrants.id });
+    const [grant] = await tx.insert(connectGrants).values({ userId, clientId: asked.clientId, host: asked.host, scopes }).returning({ id: connectGrants.id });
     await tx.insert(connectTokens).values({ hash: sha256(code), grantId: grant!.id, kind: 'code', redirectUri: asked.redirectUri, challenge: asked.challenge, expiresAt: new Date(Date.now() + CONNECT_RULES.codeSeconds * MS) });
-    await recordAudit(tx, { actorType: 'user', actorUserId: userId, action: 'connect.assistant_allowed', subjectType: 'connect_grant', subjectId: grant!.id, metadata: { host: asked.host, scopes: asked.scopes } });
+    await recordAudit(tx, { actorType: 'user', actorUserId: userId, action: 'connect.assistant_allowed', subjectType: 'connect_grant', subjectId: grant!.id, metadata: { host: asked.host, scopes } });
   });
   return code;
 }
@@ -158,11 +160,11 @@ export async function revokeToken(executor: Executor, token: string): Promise<vo
   await executor.update(connectGrants).set({ revokedAt: new Date() }).where(and(isNull(connectGrants.revokedAt), exists(executor.select({ one: sql`1` }).from(connectTokens).where(and(eq(connectTokens.hash, sha256(token)), eq(connectTokens.grantId, connectGrants.id))))));
 }
 
-export type GrantView = { id: string; host: AssistantHost; mine: boolean; createdAt: Date; lastUsedAt: Date | null };
+export type GrantView = { id: string; host: AssistantHost; mine: boolean; studio: boolean; createdAt: Date; lastUsedAt: Date | null };
 
 export async function listGrants(executor: Executor, userId: string): Promise<GrantView[]> {
   const rows = await executor.select().from(connectGrants).where(and(eq(connectGrants.userId, userId), isNull(connectGrants.revokedAt), isNotNull(connectGrants.connectedAt))).orderBy(desc(connectGrants.createdAt));
-  return rows.map(({ id, host, scopes, createdAt, lastUsedAt }) => ({ id, host: host as AssistantHost, mine: scopes.includes('mine'), createdAt, lastUsedAt }));
+  return rows.map(({ id, host, scopes, createdAt, lastUsedAt }) => ({ id, host: host as AssistantHost, mine: scopes.includes('mine'), studio: scopes.includes(FOUNDER_SCOPE), createdAt, lastUsedAt }));
 }
 
 export async function endGrant(database: Database, params: { userId: string; id: string }): Promise<void> {

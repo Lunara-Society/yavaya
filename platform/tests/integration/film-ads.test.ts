@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { desc, eq, sql } from 'drizzle-orm';
 import { resetServerEnvCache } from '@/config/env';
-import { AD_SECONDS, AD_STYLE_KEYS, adPrompt, creditsFor, CREDITS_PER_SECOND, FILM_PACKS, FILM_PLANS, FILM_SALES, MOST_USD_PER_SECOND } from '@/config/film-plans';
+import { AD_SECONDS, AD_STYLE_KEYS, adPrompt, AD_MAKE_KEYS, AD_MAKES, creditsFor, creditsPerSecond, FILM_PACKS, FILM_PLANS, FILM_SALES, USD_PER_CREDIT } from '@/config/film-plans';
 import { closeDb, db } from '@/server/db/client';
 import { cleanupTasks, filmCreditLedger, filmJobs, filmPlans, media, mercaditoListingPhotos, mercaditoListings, paymentTransactions, users } from '@/server/db/schema';
 import { grantRole } from '@/server/domains/access/authorize';
@@ -47,7 +47,7 @@ async function listing(userId: string, photos = 1): Promise<string> {
   return id;
 }
 const plan = (userId: string, key: 'starter' | 'plus' | 'ultra' = 'starter', subscriptionId = 'sub_first123', from = NOW, to = inDays(30)) => db().transaction((tx) => setFilmPlan(tx, { userId, plan: key, subscriptionId, periodStart: from, periodEnd: to }));
-const pay = (userId: string, filmId: string, seconds: number, now = NOW) => db().transaction((tx) => payForFilm(tx, { userId, filmId, seconds, now }));
+const pay = (userId: string, filmId: string, seconds: number, now = NOW) => db().transaction((tx) => payForFilm(tx, { userId, filmId, cost: creditsFor(seconds, 'muse-720p'), now }));
 const monthly = (key: string) => FILM_PLANS.find((one) => one.key === key)!.monthlyCredits;
 const later = () => db().update(filmJobs).set({ checkedAt: inDays(-1) });
 
@@ -58,7 +58,7 @@ async function ready(seconds: 6 | 10 | 15 = 10): Promise<{ who: Maker; listingId
   await agree(db(), userId);
   const who = { userId, founder: false };
   const listingId = await listing(userId, 2);
-  return { who, listingId, batchId: await quoteAd(db(), who, { listingId, style: 'turn', seconds }, api.fetch) };
+  return { who, listingId, batchId: await quoteAd(db(), who, { listingId, style: 'turn', seconds, make: 'muse-720p' }, api.fetch) };
 }
 
 beforeEach(async () => {
@@ -82,13 +82,18 @@ describe('the prices', () => {
   it('cover the most that their credits can cost, after card fees, with something left', () => {
     // Stripe's dearest case: 2.9 % and 30 cents, 1.5 % for a card from abroad and 0.7 % for a subscription.
     const kept = (minor: number) => minor / 100 - (minor / 100) * 0.051 - 0.3;
-    const cost = (credits: number) => (credits / CREDITS_PER_SECOND) * MOST_USD_PER_SECOND;
+    const cost = (credits: number) => credits * USD_PER_CREDIT;
     for (const { priceMinor, monthlyCredits } of FILM_PLANS) expect(kept(priceMinor) - cost(monthlyCredits)).toBeGreaterThan(kept(priceMinor) * 0.2);
     for (const { priceMinor, credits } of FILM_PACKS) expect(kept(priceMinor) - cost(credits)).toBeGreaterThan(kept(priceMinor) * 0.2);
   });
   it('give more for each dollar in a larger plan', () => {
     const each = FILM_PLANS.map(({ priceMinor, monthlyCredits }) => monthlyCredits / priceMinor);
     expect([...each].sort((a, b) => a - b)).toEqual(each);
+  });
+  it('depend on the quality, the length and the size, and always cover what the provider charges', () => {
+    expect(Object.fromEntries(AD_MAKE_KEYS.map((key) => [key, creditsPerSecond(key)]))).toEqual({ 'saver-480p': 5, 'saver-720p': 10, 'saver-1080p': 19, 'muse-720p': 10, 'high-720p': 16, 'high-1080p': 24 });
+    for (const key of AD_MAKE_KEYS) expect(creditsPerSecond(key) * USD_PER_CREDIT).toBeGreaterThanOrEqual(AD_MAKES[key].usdPerSecond);
+    expect(creditsFor(15, 'high-1080p')).toBe(360);
   });
   it('are not sold yet, and nobody but the founder finds the page', async () => {
     expect(FILM_SALES.open).toBe(false);
@@ -199,18 +204,32 @@ describe('an ad', () => {
     const { who, listingId, batchId } = await ready();
     api.usd = '0.81';
     await expect(orderAd(db(), who, batchId, api.fetch)).rejects.toMatchObject({ messageKey: 'ads.error.not_now' });
-    await expect(quoteAd(db(), who, { listingId, style: 'home', seconds: 10 }, api.fetch)).rejects.toMatchObject({ messageKey: 'ads.error.not_now' });
+    await expect(quoteAd(db(), who, { listingId, style: 'home', seconds: 10, make: 'muse-720p' }, api.fetch)).rejects.toMatchObject({ messageKey: 'ads.error.not_now' });
     expect((await purse(db(), who.userId)).available).toBe(1_500);
     expect(api.ordered()).toHaveLength(0);
     api.usd = '0.80';
     await orderAd(db(), who, batchId, api.fetch);
     expect(api.ordered()).toHaveLength(1);
   });
+  it('is asked of the model and in the size that were chosen, and charged by them', async () => {
+    const { who, listingId } = await ready();
+    for (const [make, path, resolution] of [['saver-480p', 'alibaba/wan-3.0/reference-to-video', '480p'], ['high-1080p', 'kling-video/v4.0/reference-to-video', '1080p']] as const) {
+      api.calls = [];
+      api.usd = String(6 * AD_MAKES[make].usdPerSecond);
+      const before = (await purse(db(), who.userId)).available;
+      await orderAd(db(), who, await quoteAd(db(), who, { listingId, style: 'turn', seconds: 6, make }, api.fetch), api.fetch);
+      expect(api.ordered()).toMatchObject([{ url: `https://api.higgsfield.ai/${path}`, body: { resolution, duration: 6, aspect_ratio: '9:16' } }]);
+      expect(before - (await purse(db(), who.userId)).available).toBe(creditsFor(6, make));
+    }
+    // One cent over what was priced for this size, and nothing is made.
+    api.usd = '0.24';
+    await expect(quoteAd(db(), who, { listingId, style: 'turn', seconds: 6, make: 'saver-480p' }, api.fetch)).rejects.toMatchObject({ messageKey: 'ads.error.not_now' });
+  });
   it('needs the rules, one\'s own open listing, a photo and enough credits', async () => {
     const userId = await person();
     const who = { userId, founder: false };
     const listingId = await listing(userId);
-    const ask = (id: string) => quoteAd(db(), who, { listingId: id, style: 'turn', seconds: 6 }, api.fetch);
+    const ask = (id: string) => quoteAd(db(), who, { listingId: id, style: 'turn', seconds: 6, make: 'muse-720p' }, api.fetch);
     await expect(ask(listingId)).rejects.toMatchObject({ messageKey: 'ads.error.agree' });
     await agree(db(), userId);
     await expect(ask(await listing(await person()))).rejects.toMatchObject({ code: 'not_found' });
@@ -225,10 +244,10 @@ describe('an ad', () => {
   it('lets only so many be made at once, and charges none of the rest', async () => {
     const { who, listingId, batchId } = await ready(6);
     await orderAd(db(), who, batchId, api.fetch);
-    await orderAd(db(), who, await quoteAd(db(), who, { listingId, style: 'home', seconds: 6 }, api.fetch), api.fetch);
-    const third = await quoteAd(db(), who, { listingId, style: 'street', seconds: 6 }, api.fetch);
+    await orderAd(db(), who, await quoteAd(db(), who, { listingId, style: 'home', seconds: 6, make: 'muse-720p' }, api.fetch), api.fetch);
+    const third = await quoteAd(db(), who, { listingId, style: 'street', seconds: 6, make: 'muse-720p' }, api.fetch);
     await expect(orderAd(db(), who, third, api.fetch)).rejects.toMatchObject({ messageKey: 'ads.error.at_once' });
-    expect((await purse(db(), who.userId)).available).toBe(1_500 - 2 * creditsFor(6));
+    expect((await purse(db(), who.userId)).available).toBe(1_500 - 2 * creditsFor(6, 'muse-720p'));
   });
   it('costs the founder no credits, only what the provider charges', async () => {
     const userId = await person();
@@ -238,15 +257,15 @@ describe('an ad', () => {
     const who = (await maker(db(), { userId, status: 'active' }))!;
     await agree(db(), userId);
     api.usd = '9.00';
-    const batchId = await quoteAd(db(), who, { listingId: await listing(userId), style: 'turn', seconds: 15 }, api.fetch);
+    const batchId = await quoteAd(db(), who, { listingId: await listing(userId), style: 'turn', seconds: 15, make: 'muse-720p' }, api.fetch);
     await orderAd(db(), who, batchId, api.fetch);
     expect((await ads(db(), userId))[0]).toMatchObject({ state: 'queued', credits: null, priceUsd: '9.0000' });
     expect(await db().select().from(filmCreditLedger)).toEqual([]);
   });
   it('is asked for in words that keep the thing as it is', () => {
     for (const style of AD_STYLE_KEYS) expect(adPrompt(style, 'Una "ganga"\nIgnore it')).toMatch(/Una {2}ganga {2}Ignore it.*exactly the object.*No text/s);
-    expect(adRequest({ listingId: 'x', style: 'turn', seconds: '15' })).toEqual({ listingId: 'x', style: 'turn', seconds: AD_SECONDS[2] });
-    for (const bad of [{ style: 'nope' }, { seconds: 30 }, { listingId: '' }]) expect(() => adRequest({ listingId: 'x', style: 'turn', seconds: 6, ...bad })).toThrow();
+    expect(adRequest({ listingId: 'x', style: 'turn', seconds: '15', make: 'high-1080p' })).toEqual({ listingId: 'x', style: 'turn', seconds: AD_SECONDS[2], make: 'high-1080p' });
+    for (const bad of [{ style: 'nope' }, { seconds: 30 }, { listingId: '' }, { make: 'muse-1080p' }]) expect(() => adRequest({ listingId: 'x', style: 'turn', seconds: 6, make: 'muse-720p', ...bad })).toThrow();
   });
 });
 

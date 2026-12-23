@@ -3,6 +3,7 @@ import { db } from '@/server/db/client';
 import { callerOf } from '@/server/domains/connect/caller';
 import { ask, challenge, NO_STORE, readBody } from '@/server/domains/connect/http';
 import { answerMcp, parseFailure } from '@/server/domains/connect/mcp';
+import { toolsFor } from '@/server/domains/connect/tools';
 import { siteUrl } from '@/server/seo';
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   } catch {
     return NextResponse.json(parseFailure.body, { status: parseFailure.status, headers: NO_STORE });
   }
-  const { status, body } = await answerMcp(message, request.headers, (name, args) => ask(caller, name, args));
+  const { status, body } = await answerMcp(message, request.headers, (name, args) => ask(caller, name, args), toolsFor(caller));
   return body ? NextResponse.json(body, { status, headers: NO_STORE }) : new NextResponse(null, { status });
 }
 

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { and, asc, desc, eq, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { FILM_STUDIO_RULES } from '@/config/business-rules';
-import { MUSE, MUSE_ASPECTS, MUSE_MODES, MUSE_MODE_KEYS, type AssetKind, type MuseMode } from '@/config/film-studio';
+import { MUSE, MUSE_ASPECTS, MUSE_MODES, MUSE_MODE_KEYS, pathOf, type AssetKind, type MuseMode } from '@/config/film-studio';
 import type { Database, Executor } from '@/server/db/client';
 import { filmJobs } from '@/server/db/schema';
 import { errors, isDomainError } from '@/server/errors';
@@ -131,7 +131,7 @@ export async function confirm(database: Database, who: AuthContext | null, input
   if (first.createdAt.getTime() < Date.now() - FILM_STUDIO_RULES.quoteMinutes * 60_000) throw errors.conflict('film.error.quote_old');
   if (cents(input.totalUsd) !== cents(Number(first.priceUsd) * batch.length)) throw errors.conflict('film.error.price_changed');
   const line = await ready(database, fetcher);
-  const now = await estimate(MUSE_MODES[first.mode as MuseMode].path, first.payload, line).catch(told);
+  const now = await estimate(pathOf(first), first.payload, line).catch(told);
   if (cents(now) !== cents(Number(first.priceUsd))) throw errors.conflict('film.error.price_changed');
   // Claimed in one step: a second press finds nothing left to send.
   const claimed = await database.transaction(async (tx) => {
@@ -149,7 +149,7 @@ const change = (database: Database, id: string, values: Partial<typeof filmJobs.
 /** Sends one film that was paid for with a yes. Unanswered, it is sent again later with the same key, which can never make two. */
 export async function send(database: Database, film: Film, line: Line): Promise<void> {
   try {
-    const { requestId, correlationId } = await submit(MUSE_MODES[film.mode as MuseMode].path, film.payload, film.id, line);
+    const { requestId, correlationId } = await submit(pathOf(film), film.payload, film.id, line);
     await change(database, film.id, { state: 'queued', requestId, correlationId, attempts: 0, checkedAt: new Date() });
   } catch (error) {
     if (!(error instanceof HiggsfieldError)) throw error;

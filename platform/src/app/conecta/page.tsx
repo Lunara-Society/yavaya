@@ -7,6 +7,7 @@ import { loginHref } from '@/server/auth/return-path';
 import { db } from '@/server/db/client';
 import { listKeys } from '@/server/domains/connect/keys';
 import { listGrants } from '@/server/domains/connect/oauth';
+import { isFounder } from '@/server/domains/film-studio/access';
 import { siteUrl } from '@/server/seo';
 import { Checks, PageHero } from '@/ui/site/blocks';
 import { siteContext } from '@/ui/site/context';
@@ -24,9 +25,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Where a member connects their own AI (docs/CONNECT.md), sees what is connected and ends it. */
 export default async function ConnectPage() {
   const { c, t, locale, language, theme, member, userId } = await siteContext();
-  const [keys, grants] = userId ? await Promise.all([listKeys(db(), userId), listGrants(db(), userId)]) : [[], []];
+  const [keys, grants, founder] = userId ? await Promise.all([listKeys(db(), userId), listGrants(db(), userId), isFounder(db(), { userId, status: 'active' })]) : [[], [], false];
   const day = (date: Date) => new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(date);
-  const facts = (one: { createdAt: Date; lastUsedAt: Date | null; mine: boolean }) => [t('connect.since', { date: day(one.createdAt) }), one.lastUsedAt ? t('connect.used', { date: day(one.lastUsedAt) }) : t('connect.unused'), ...(one.mine ? [t('connect.sees_mine')] : [])];
+  const facts = (one: { createdAt: Date; lastUsedAt: Date | null; mine: boolean; studio: boolean }) => [t('connect.since', { date: day(one.createdAt) }), one.lastUsedAt ? t('connect.used', { date: day(one.lastUsedAt) }) : t('connect.unused'), ...(one.mine ? [t('connect.sees_mine')] : []), ...(one.studio ? [t('connect.studio.has')] : [])];
   const row = (id: string, name: string, about: string[], action: (form: FormData) => Promise<void>, end: string) => (
     <li key={id}>
       <span>
@@ -60,7 +61,7 @@ export default async function ConnectPage() {
         <div className="wrap">
           <div className="prose">
             <h2>{t('connect.can.title')}</h2>
-            <Checks items={[t('connect.can.search'), t('connect.can.price'), t('connect.can.mine'), t('connect.can.prepare')]} />
+            <Checks items={[t('connect.can.search'), t('connect.can.price'), t('connect.can.mine'), t('connect.can.prepare'), ...(founder ? [t('connect.studio.can')] : [])]} />
             <h2>{t('connect.cannot.title')}</h2>
             <p>{t('connect.cannot')}</p>
             {userId ? null : (
@@ -80,7 +81,7 @@ export default async function ConnectPage() {
                 <h2 id="claves">{t('connect.keys.title')}</h2>
                 <p>{t('connect.keys.lead')}</p>
                 {keys.length ? <ul className="cn-list">{keys.map((one) => row(one.id, one.name, [t('connect.keys.ending', { ending: one.ending }), ...facts(one)], revokeKeyAction, t('connect.keys.delete')))}</ul> : null}
-                <NewKey nameMax={CONNECT_RULES.keyNameMax} words={{ name: t('connect.keys.name'), hint: t('connect.keys.name_hint'), mine: t('connect.keys.mine'), create: t('connect.keys.create'), once: t('connect.keys.once'), copy: t('connect.copy'), copied: t('connect.copied') }} />
+                <NewKey nameMax={CONNECT_RULES.keyNameMax} words={{ name: t('connect.keys.name'), hint: t('connect.keys.name_hint'), mine: t('connect.keys.mine'), studio: founder ? t('connect.studio.allow') : undefined, create: t('connect.keys.create'), once: t('connect.keys.once'), copy: t('connect.copy'), copied: t('connect.copied') }} />
                 <h2>{t('connect.keys.how')}</h2>
                 <p>{t('connect.keys.how_text', { url: `${siteUrl()}${API_PATH}` })}</p>
                 <pre className="cn-code" tabIndex={0}>{`curl ${siteUrl()}${API_PATH}/search_listings \\\n  -H "Authorization: Bearer yvk_…" \\\n  -d '{"query":"bicicleta","place":"Managua"}'`}</pre>

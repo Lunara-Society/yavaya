@@ -109,6 +109,7 @@ export const RATE_LIMITS = {
   connectRegister: { bucket: 'connect_register', limit: CONNECT_RULES.registrationsPerHour, windowSeconds: 60 * 60 },
   /** Prices asked for an ad: each one lends the photos to the provider. */
   filmAd: { bucket: 'film_ad', limit: 20, windowSeconds: 60 * 60 },
+  filmByAssistant: { bucket: 'film_by_assistant', limit: CONNECT_RULES.filmsPerDay, windowSeconds: 24 * 60 * 60 },
   safeSpaceThread: { bucket: 'safe_space_thread', limit: SAFE_SPACE_RULES.newThreadsPerDay, windowSeconds: 24 * 60 * 60 },
 } as const satisfies Record<string, RateLimitRule>;
 

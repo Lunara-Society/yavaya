@@ -29,5 +29,5 @@ export class StandIn {
     return Response.json({ status: 'queued', request_id: this.known.get(once) }, { headers: { 'x-correlation-id': 'corr-1' } });
   }) as typeof fetch;
   to = (part: string) => this.calls.filter(({ url }) => url.includes(part));
-  ordered = () => this.calls.filter(({ method, url }) => method === 'POST' && url.startsWith(`${HOST}meta/`));
+  ordered = () => this.calls.filter(({ method, headers }) => method === 'POST' && headers.has('idempotency-key'));
 }
