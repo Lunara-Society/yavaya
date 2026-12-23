@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { isShop, STORE_CLOSED_PATH, STORE_COOKIE, STORE_HEADER, STORE_MAX_AGE, STORE_PARAM, storeVisit } from '@/config/app-store';
 import { RIBBON_SEEN_COOKIE, RIBBON_SEEN_MAX_AGE } from '@/ui/site/ribbon';
 
 /**
@@ -226,7 +227,17 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
   else requestHeaders.delete('x-lang');
   requestHeaders.set('content-security-policy', csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  // Somebody from Google Play's app finds no shop for digital things here (config/app-store.ts).
+  const typed = request.headers.get('sec-fetch-dest') === 'document' && request.headers.get('sec-fetch-site') === 'none';
+  const visit = storeVisit({ param: request.nextUrl.searchParams.get(STORE_PARAM), cookie: request.cookies.get(STORE_COOKIE)?.value, typed });
+  const inStore = visit === 'arrives' || visit === 'stays';
+  if (inStore) requestHeaders.set(STORE_HEADER, '1');
+  else requestHeaders.delete(STORE_HEADER);
+
+  const init = { request: { headers: requestHeaders } };
+  const response = inStore && isShop(request.nextUrl.pathname) ? NextResponse.rewrite(new URL(STORE_CLOSED_PATH, request.url), init) : NextResponse.next(init);
+  if (visit === 'arrives') response.cookies.set(STORE_COOKIE, '1', { maxAge: STORE_MAX_AGE, path: '/', sameSite: 'lax', httpOnly: true, secure: isSecureRequest(request) });
+  if (visit === 'leaves') response.cookies.delete(STORE_COOKIE);
   response.headers.set('content-security-policy', csp);
   // Ask the browser for its effective connection type, so a page can spare a 2G visitor heavy extras (site-shell.tsx).
   response.headers.set('accept-ch', 'ECT');

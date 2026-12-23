@@ -147,6 +147,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const query = new URLSearchParams({ redirect_uri: redirect, state, code_challenge: await challengeOf(verifier), code_challenge_method: 'S256' });
     if (via === 'google') query.set('via', 'google');
     if (fresh) query.set('fresh', '1');
+    // Google Play's app says that it is the one that comes (platform/docs/STORE-VISIT.md).
+    if (process.env.EXPO_PUBLIC_STORE === 'google') query.set('tienda', 'google');
     const result = await WebBrowser.openAuthSessionAsync(`${SERVER_URL}/api/mobile/v1/auth/start?${query.toString()}`, redirect, { showInRecents: false });
     if (result.type !== 'success') return { ok: false, reason: 'cancelled' };
     const back = new URL(result.url);

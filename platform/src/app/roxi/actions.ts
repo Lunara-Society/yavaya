@@ -7,6 +7,7 @@ import { currentSession } from '@/server/auth/context';
 import { serverEnv } from '@/config/env';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { isDomainError } from '@/server/errors';
+import { refuseSaleInStoreApp } from '@/server/store-visit';
 import { createTranslator } from '@/i18n';
 import { adminTryPlan, cancelPlan, resumePlan, startCreditPurchase, startPlanCheckout } from '@/server/domains/roxi/billing';
 import { addApiConnection, addMcpConnection, refreshMcpTools, removeConnection } from '@/server/domains/roxi/connectors/service';
@@ -51,6 +52,7 @@ export async function subscribeAction(formData: FormData): Promise<void> {
   if (!limit.allowed) redirect('/roxi?error=payments.error.rate_limited');
   let destination: string;
   try {
+    await refuseSaleInStoreApp();
     const t = createTranslator(session.user.locale === 'en' ? 'en' : 'es');
     ({ redirectUrl: destination } = await startPlanCheckout(db(), {
       userId: session.user.userId,
@@ -74,6 +76,7 @@ export async function buyCreditsAction(formData: FormData): Promise<void> {
   if (!limit.allowed) redirect('/roxi?error=payments.error.rate_limited');
   let destination: string;
   try {
+    await refuseSaleInStoreApp();
     const t = createTranslator(session.user.locale === 'en' ? 'en' : 'es');
     ({ redirectUrl: destination } = await startCreditPurchase(db(), {
       userId: session.user.userId,

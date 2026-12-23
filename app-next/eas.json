@@ -18,7 +18,8 @@
       },
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_MEDICAL": "none"
+        "EXPO_PUBLIC_MEDICAL": "none",
+        "EXPO_PUBLIC_STORE": "google"
       }
     }
   },

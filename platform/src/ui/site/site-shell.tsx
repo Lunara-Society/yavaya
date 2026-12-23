@@ -29,6 +29,7 @@ import { SiteMetrics } from '@/ui/components/site-metrics';
 import { cookies, headers } from 'next/headers';
 import { db } from '@/server/db/client';
 import { lookEnabled } from '@/server/domains/platform/looks';
+import { STORE_HEADER } from '@/config/app-store';
 import { RIBBON_SEEN_COOKIE } from './ribbon';
 
 /**
@@ -106,7 +107,10 @@ export async function SiteShell({
   // Signed out with a session cookie still present: the server closed it.
   const ways = await waysIn();
   const ended = !member && Boolean(await readSessionCookie());
-  const primary: PageId[] = ['districts', 'trust', 'reputation', 'tokens', 'status'];
+  // From Google Play's app there is no way to the tokens' shop (config/app-store.ts).
+  const shops = sent.get(STORE_HEADER) !== '1';
+  const open = (ids: PageId[]) => (shops ? ids : ids.filter((id) => id !== 'tokens' && id !== 'pricing'));
+  const primary = open(['districts', 'trust', 'reputation', 'tokens', 'status']);
   // The design's three links, each to the page it names: Explorar is the districts.
   const homeNav: Array<{ id: PageId; label: string }> = [
     { id: 'districts', label: t('home.nav.explore') },
@@ -117,14 +121,14 @@ export async function SiteShell({
   const boardLinks = BOARD_DISTRICT_KEYS.map((key) => ({ href: `/${BOARD_DISTRICTS[key].slug}`, label: t(`district.${key}.name` as MessageKey) }));
   const groups: Array<[string, PageId[]]> = [
     [c.ui.menu.districts, ['districts', ...DISTRICT_IDS]],
-    [c.ui.menu.platform, ['trust', 'reputation', 'tokens', 'pricing', 'transparency']],
+    [c.ui.menu.platform, open(['trust', 'reputation', 'tokens', 'pricing', 'transparency'])],
     [c.ui.menu.yavaya, ['about', 'guide', 'roadmap', 'status', 'help', 'privacy', 'terms']],
   ];
 
   return (
     // data-tone puts the header, footer and dock in the district's colour world too (worlds.css), not only the page between them.
     // data-focus turns on the districts' first screen (site.css, "District focus"), while that look is on.
-    <div className="site" data-district={district} data-tone={tone} data-focus={focus ? '' : undefined}>
+    <div className="site" data-district={district} data-tone={tone} data-focus={focus ? '' : undefined} data-store={shops ? undefined : ''}>
       <Alive />
       {/* Visit counts and real speed, first-party and without identifiers. The owner's own browsing is left out. */}
       {member?.owner ? null : <SiteMetrics />}
@@ -190,10 +194,10 @@ export async function SiteShell({
                   </Link>
                 ) : null}
                 {/* The fastest way to tokens: the balance, always in sight, one tap from the packages. */}
-                <Link className="chip tk-chip" href="/account/tokens#paquetes" aria-label={t('tokens.chip_label', { count: member.tokens ?? 0 })}>
+                {shops ? <Link className="chip tk-chip" href="/account/tokens#paquetes" aria-label={t('tokens.chip_label', { count: member.tokens ?? 0 })}>
                   <TokenCoin className="tk-coin" />
                   <span className="tk-chip-n">{member.tokens ?? 0}</span>
-                </Link>
+                </Link> : null}
                 <Link
                   className="chip bell"
                   href="/notifications"
@@ -343,12 +347,17 @@ export async function SiteShell({
           <span>{c.nav.districts}</span>
         </Link>
         {/* Tokens sit in the middle of the bar, raised, where a thumb lands first. */}
-        <Link className="dock-tokens" href={member ? '/account/tokens#paquetes' : PAGE_PATHS.tokens} aria-current={cur('tokens')}>
+        {shops ? <Link className="dock-tokens" href={member ? '/account/tokens#paquetes' : PAGE_PATHS.tokens} aria-current={cur('tokens')}>
           <span className="dock-orb">
             <TokenCoin className="tk-coin" />
           </span>
           <span>{c.nav.tokens}</span>
-        </Link>
+        </Link> : (
+          <Link href="/mercadito">
+            <Icon name="mercadito" />
+            <span>{c.nav.mercadito}</span>
+          </Link>
+        )}
         {member?.owner ? (
           <Link href="/admin">
             <Icon name="grid" />

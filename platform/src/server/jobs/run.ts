@@ -22,6 +22,7 @@ import { goUpkeep } from '@/server/domains/go/service';
 import { tripsUpkeep } from '@/server/domains/go/trips';
 import { purgeSiteStats } from '@/server/domains/stats/service';
 import { purgeAppHealth } from '@/server/domains/ops/app-health';
+import { runCleanup } from '@/server/domains/ops/cleanup';
 import { meterOpenConversations, plansUpkeep } from '@/server/domains/roxi/billing';
 import { deliverDueReminders } from '@/server/domains/roxi/items';
 import { runWatches, sendDailyOpportunities } from '@/server/domains/roxi/world';
@@ -30,6 +31,7 @@ import { sweepProcessing } from '@/server/domains/mirador/process';
 import { expireUploads } from '@/server/domains/mirador/upload';
 import { expireOffers } from '@/server/domains/mirador/offers';
 import { sweepVoiceovers } from '@/server/domains/mirador/voice';
+import { dropOldQuotes, refresh as refreshFilms } from '@/server/domains/film-studio/service';
 import { discardStored } from '@/server/domains/media/service';
 import { flushJobReporting, reportJobError, reportJobFailure, startJobReporting } from '@/server/observability/jobs';
 
@@ -209,6 +211,13 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
     };
   },
 
+  /** Files and plans of deleted accounts that could not be removed at once (ops/cleanup.ts). */
+  'cleanup': async () => {
+    const result = await runCleanup(db());
+    if (result.done + result.waiting === 0) return { summary: 'no cleanup left' };
+    return { summary: `finished ${result.done} deletion(s) outside the database, ${result.waiting} to be tried again, ${result.late} of them late`, failed: result.late > 0 };
+  },
+
   /**
    * Mirador (docs/mirador/README.md): videos whose processing was cut short
    * (a restart, a crash) are processed again, those out of tries are failed
@@ -221,6 +230,14 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
     const voices = await sweepVoiceovers(db());
     if (swept.processed + swept.failed + expired + offers + voices.done + voices.refunded === 0) return { summary: 'no Mirador upkeep needed' };
     return { summary: `processed ${swept.processed} video(s), failed ${swept.failed}, cleared ${expired} unfinished upload(s), closed ${offers} offer(s) past their time; ${voices.done} narration(s) made, ${voices.refunded} refunded` };
+  },
+
+  /** Yavaya Studio: films that were ordered are followed and kept here, also when its page is closed (docs/FILM-STUDIO.md). */
+  'film-studio': async () => {
+    const seen = await refreshFilms(db());
+    const dropped = await dropOldQuotes(db());
+    if (seen.looked + dropped === 0) return { summary: 'no films being made' };
+    return { summary: `asked about ${seen.looked} film(s), ${seen.finished} finished; dropped ${dropped} price(s) nobody accepted` };
   },
 
   /** Days 1 to 6 of the starter tokens, for members verified in the last 7 days. */
@@ -251,7 +268,7 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
    */
   tick: async () => {
     const now = new Date();
-    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-sessions', 'sunrise-watch', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'send-digests', 'ops-email'];
+    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-sessions', 'sunrise-watch', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'cleanup', 'film-studio', 'send-digests', 'ops-email'];
     if (now.getUTCHours() === 9 && now.getUTCMinutes() < 15) names.push('verify-audit-chain');
     const lines: string[] = [];
     let failed = false;

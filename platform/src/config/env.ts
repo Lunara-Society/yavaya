@@ -208,6 +208,14 @@ const serverSchema = z.object({
   ELEVENLABS_API_KEY: z.preprocess((value) => (value === '' ? undefined : value), z.string().min(20).optional()),
 
   /**
+   * Yavaya Studio's paid engine (docs/FILM-STUDIO.md). The key is one string,
+   * `KEY_ID:KEY_SECRET`, as open.higgsfield.ai shows it once. Optional: the
+   * founder can give it on /admin/estudio instead, where it is kept sealed.
+   * Checked where it is used: a bad value closes the studio, not the site.
+   */
+  HIGGSFIELD_API_KEY: z.string().optional(),
+
+  /**
    * Optional. Where server errors are reported (Sentry). Read directly by
    * src/server/observability/sentry.ts, which must work even when this schema
    * fails; listed here so it is documented with everything else. A value that

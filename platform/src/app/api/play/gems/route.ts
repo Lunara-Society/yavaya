@@ -6,6 +6,7 @@ import { currentSession } from '@/server/auth/context';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { startGemPurchase } from '@/server/domains/play/gems';
 import { DomainError } from '@/server/errors';
+import { refuseSaleInStoreApp } from '@/server/store-visit';
 import { sameOrigin } from '@/app/api/go/upload';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,7 @@ export async function POST(request: Request) {
   const limit = await consumeRateLimit(db(), RATE_LIMITS.playShop, `gems:${userId}`);
   if (!limit.allowed) return NextResponse.json({ error: 'rate_limited' }, { status: 429 });
   try {
+    await refuseSaleInStoreApp();
     const { redirectUrl } = await startGemPurchase(db(), { userId, packKey: body.pack, attemptId: randomUUID(), appUrl: serverEnv().APP_URL, description: 'Yavaya Play · gemas' });
     return NextResponse.json({ redirectUrl });
   } catch (error) {

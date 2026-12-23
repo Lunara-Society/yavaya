@@ -2040,6 +2040,13 @@ button at the bottom of Mis anuncios. Privacy policy: section "Borrar tu cuenta"
   feed); photos and video files (deleted from storage after the transaction commits); profile, presets,
   external sign-ins, two-step factors, notifications, saved searches, alerts, the fiado book, trusted contacts
   and all of Roxi's data. Providers, stores and drivers are suspended so nobody can book them.
+- **Added 23 Dec 2026:** also what they told each district about themselves (work profile and applications, adoption answers, rescuer,
+  provider, employer, driver and organisation papers, Espacio Violeta, the business notebook, recovery codes, Mirador and Play), and the
+  words of what they published. Words that somebody reported stay for the reviewer. An order or trip under way keeps its address and
+  phone until a day after it ends. Which column goes and which stays, with its reason, is in `PERSONAL` and `KEPT`; a test asks the
+  database for every column that points at a member and fails when one is in neither.
+- **Files and paid plans** are outside the database: they are written in `cleanup_tasks` with the deletion, done at once, and tried again
+  by the tick (`cleanup` job) until they succeed. After five tries the operations email says so.
 - **Kept, linked only to the YAY number** (never reused): token accounts and ledger, payments, reputation,
   reports, moderation and enforcement records, audit events. Reviews written by others stay, without the name.
 - **Still open:** how long the kept records are retained, and the legal data controller (privacy policy,

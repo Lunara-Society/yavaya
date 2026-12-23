@@ -6,6 +6,7 @@ import { currentSession } from '@/server/auth/context';
 import { serverEnv } from '@/config/env';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { isDomainError } from '@/server/errors';
+import { refuseSaleInStoreApp } from '@/server/store-visit';
 import { startTokenPurchase } from '@/server/domains/payments/token-purchase';
 import { createTranslator } from '@/i18n';
 
@@ -24,6 +25,7 @@ export async function buyTokensAction(formData: FormData): Promise<void> {
 
   let destination: string;
   try {
+    await refuseSaleInStoreApp();
     const t = createTranslator(session.user.locale === 'en' ? 'en' : 'es');
     const { redirectUrl } = await startTokenPurchase(db(), {
       userId: session.user.userId,

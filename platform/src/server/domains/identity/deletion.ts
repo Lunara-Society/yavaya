@@ -1,50 +1,93 @@
 import 'server-only';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm';
+import { getTableName, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { Executor } from '@/server/db/client';
 import {
+  aidOrganisations,
+  animalsApplications,
+  animalsCertificates,
   animalsListings,
   animalsLostFound,
+  animalsRescuers,
+  barrioSignals,
   boardAlerts,
   boardPosts,
+  cleanupTasks,
   communityPosts,
   communityReplies,
+  communitySupports,
+  companyCompanions,
+  companyOffers,
+  companyRequests,
+  companyThanks,
   externalIdentities,
+  filmAssets,
+  filmJobs,
+  filmKeys,
   goDrivers,
+  goOrders,
   goStores,
+  goTrips,
   identityPresets,
   media,
   mercaditoListings,
   mercaditoSavedSearches,
+  miradorBlocks,
+  miradorComments,
+  miradorFollows,
+  miradorLikes,
+  miradorOfferRequests,
+  miradorOffers,
+  miradorPreferences,
+  miradorSaves,
   miradorVideos,
+  miradorViews,
+  miradorVoiceJobs,
   notificationPreferences,
   notifications,
   passwordResets,
+  playAchievements,
+  playItems,
+  playProfiles,
+  playProgress,
+  playRewards,
+  playRuns,
+  roxiBusinessEntries,
   roxiConnections,
   roxiConversations,
   roxiDrafts,
   roxiFiadoPeople,
   roxiItems,
+  roxiSubscriptions,
   roxiTrustedContacts,
-  companyCompanions,
-  companyOffers,
-  companyRequests,
-  companyThanks,
-  userBlocks,
-  sunriseInvites,
-  sunriseWatchers,
-  sunrises,
+  roxiWelcomePlays,
+  safeSpaceMembers,
+  sanctuaryCandles,
+  sanctuaryChurches,
   sanctuaryDevotionals,
+  sanctuaryFollows,
   servicesProviderProfiles,
   servicesRequests,
+  servicesResponses,
   sessions,
+  sunriseInvites,
+  sunrises,
+  sunriseWatchers,
   twoStepFactors,
+  twoStepRecoveryCodes,
+  userBlocks,
   userDevices,
   userProfiles,
+  userRoles,
   users,
+  vaultOwned,
   verificationChallenges,
   whatsappContacts,
+  workApplications,
+  workEmployers,
   workPosts,
+  workProfiles,
 } from '@/server/db/schema';
 import { errors } from '@/server/errors';
 import { recordAudit } from '@/server/domains/audit/service';
@@ -56,7 +99,8 @@ import { generateToken, hashPassword } from '@/server/security/crypto';
  *
  * What goes, and what stays, is the owner's decision of 20 Dec 2026 (CONFIGURATION.md,
  * "Account deletion"):
- * - Gone at once: the name, email, phone and password; every session, so all devices are signed
+ * - Gone at once: the name, email, phone and password; what they told each district about
+ *   themselves (work, adoptions, rescue, services, deliveries, Espacio Violeta); every session, so all devices are signed
  *   out; their listings, posts, requests and videos, taken out of every feed; their photos and
  *   video files, deleted from storage; their private notes and Roxi's data (fiado book, trusted
  *   contacts, drafts, conversations, connections), profile and notifications.
@@ -99,7 +143,91 @@ const PERSONAL: Owned[] = [
   { table: userBlocks, owner: userBlocks.blockerUserId },
   { table: roxiDrafts, owner: roxiDrafts.userId },
   { table: whatsappContacts, owner: whatsappContacts.userId },
+  { table: twoStepRecoveryCodes, owner: twoStepRecoveryCodes.userId },
+  // What they told the districts about themselves: the work profile and what they wrote to employers, their answers to
+  // adopt, their papers as a rescuer, provider, employer, driver or organisation (with their WhatsApp).
+  { table: workApplications, owner: workApplications.candidateUserId },
+  { table: workProfiles, owner: workProfiles.userId },
+  { table: workEmployers, owner: workEmployers.userId },
+  { table: animalsApplications, owner: animalsApplications.applicantUserId },
+  { table: animalsCertificates, owner: animalsCertificates.userId },
+  { table: animalsRescuers, owner: animalsRescuers.userId },
+  { table: aidOrganisations, owner: aidOrganisations.userId },
+  { table: servicesResponses, owner: servicesResponses.providerUserId },
+  { table: servicesProviderProfiles, owner: servicesProviderProfiles.userId },
+  { table: goDrivers, owner: goDrivers.userId },
+  { table: barrioSignals, owner: barrioSignals.userId },
+  { table: communitySupports, owner: communitySupports.userId },
+  { table: sanctuaryCandles, owner: sanctuaryCandles.userId },
+  { table: sanctuaryFollows, owner: sanctuaryFollows.userId },
+  // Espacio Violeta: their name there and, with it, every message they wrote.
+  { table: safeSpaceMembers, owner: safeSpaceMembers.userId },
+  { table: roxiBusinessEntries, owner: roxiBusinessEntries.userId },
+  { table: roxiWelcomePlays, owner: roxiWelcomePlays.userId },
+  { table: miradorLikes, owner: miradorLikes.userId },
+  { table: miradorSaves, owner: miradorSaves.userId },
+  { table: miradorViews, owner: miradorViews.userId },
+  { table: miradorPreferences, owner: miradorPreferences.userId },
+  { table: miradorFollows, owner: miradorFollows.followerUserId },
+  { table: miradorFollows, owner: miradorFollows.creatorUserId },
+  { table: miradorBlocks, owner: miradorBlocks.blockerUserId },
+  { table: miradorOfferRequests, owner: miradorOfferRequests.requesterUserId },
+  { table: miradorOffers, owner: miradorOffers.creatorUserId },
+  { table: miradorVoiceJobs, owner: miradorVoiceJobs.userId },
+  { table: playProfiles, owner: playProfiles.userId },
+  { table: playProgress, owner: playProgress.userId },
+  { table: playItems, owner: playItems.userId },
+  { table: playRuns, owner: playRuns.userId },
+  { table: playRewards, owner: playRewards.userId },
+  { table: playAchievements, owner: playAchievements.userId },
+  { table: vaultOwned, owner: vaultOwned.userId },
+  { table: filmKeys, owner: filmKeys.ownerUserId },
+  { table: filmJobs, owner: filmJobs.ownerUserId },
+  { table: filmAssets, owner: filmAssets.ownerUserId },
 ];
+
+/**
+ * What stays on purpose, attached to nothing but the YAY number. A test asks the database for every column that points at a member:
+ * one that is neither removed above nor named here, with its reason, fails (tests/integration/account-deletion.test.ts).
+ */
+export const KEPT: Readonly<Record<string, string>> = {
+  'token_accounts.user_id': 'money', 'token_ledger.actor_user_id': 'money', 'payment_transactions.user_id': 'money', 'reward_grants.user_id': 'money', 'starter_grants.user_id': 'money', 'referrals.inviter_user_id': 'money', 'referrals.invitee_user_id': 'money',
+  'roxi_credit_accounts.user_id': 'money', 'roxi_credit_ledger.user_id': 'money', 'roxi_subscriptions.user_id': 'money: the plan is stopped (cleanup)',
+  'reputation_events.user_id': 'reputation', 'reputation_scores.user_id': 'reputation', 'mercadito_deals.seller_user_id': 'the other side of a deal', 'mercadito_deals.buyer_user_id': 'the other side of a deal',
+  'services_reviews.provider_user_id': 'a review belongs to who wrote it', 'services_reviews.reviewer_user_id': 'a review stays, without a name', 'company_thanks.to_user_id': 'who gave the thanks',
+  'account_signals.user_id': 'fraud', 'duplicate_candidates.user_id': 'fraud', 'duplicate_candidates.matched_user_id': 'fraud', 'risk_assessments.user_id': 'fraud', 'enforcement_records.user_id': 'safety', 'sanction_appeals.user_id': 'safety', 'reports.reporter_user_id': 'safety', 'safe_space_reports.reported_user_id': 'safety',
+  'audit_events.actor_user_id': 'audit', 'user_roles.user_id': 'audit: every role is withdrawn', 'yay_id_registry.user_id': 'the number is never used again',
+  'user_blocks.blocked_user_id': 'who blocked them', 'mirador_blocks.blocked_user_id': 'who blocked them', 'sunrise_watchers.owner_user_id': 'closed with their sun', 'company_requests.companion_user_id': 'opened again for who waits',
+  'go_orders.customer_user_id': 'the order, without address or phone', 'go_orders.driver_user_id': 'the order', 'go_trips.customer_user_id': 'the trip, without places or phone', 'go_trips.driver_user_id': 'the trip', 'go_trip_offers.driver_user_id': 'the trip', 'go_stores.owner_user_id': 'suspended, without phone or address: orders point at it',
+  'animals_listings.adopted_by': 'the animal', 'sunrises.spoke_user_id': "somebody else's sun", 'tickets.assigned_to': 'staff', 'whatsapp_messages.sent_by': 'staff', 'moderation_actions.actor_user_id': 'staff',
+  'media.owner_user_id': 'an empty row: the file is deleted', 'mirador_videos.creator_user_id': 'removed', 'mercadito_listings.seller_user_id': 'removed', 'board_posts.author_user_id': 'removed', 'community_posts.author_user_id': 'removed', 'community_replies.author_user_id': 'removed', 'services_requests.requester_user_id': 'removed', 'work_posts.employer_user_id': 'removed', 'animals_listings.rescuer_user_id': 'removed', 'animals_lost_found.author_user_id': 'removed', 'sanctuary_devotionals.author_user_id': 'removed', 'mirador_comments.author_user_id': 'removed', 'sanctuary_churches.owner_user_id': 'suspended: other people follow the church',
+};
+export const PERSONAL_COLUMNS = PERSONAL.map(({ table, owner }) => `${getTableName(table)}.${owner.name}`);
+
+/** A telephone that nobody has, where the table insists on one. */
+const NO_PHONE = '+10000000';
+const GONE = '—';
+/**
+ * The words of what was public. They go too, unless somebody reported it: then they stay for who has to look at the report. A scammer
+ * must not be able to wipe the proof by leaving.
+ */
+const WORDS: Array<{ table: PgTable; owner: PgColumn; id: PgColumn; set: SQL }> = [
+  { table: mercaditoListings, owner: mercaditoListings.sellerUserId, id: mercaditoListings.id, set: sql`title = ${GONE}, description = ${GONE}, behalf_name = null, behalf_phone_sealed = null` },
+  { table: boardPosts, owner: boardPosts.authorUserId, id: boardPosts.id, set: sql`title = ${GONE}, body = ${GONE}, price_text = null` },
+  { table: communityPosts, owner: communityPosts.authorUserId, id: communityPosts.id, set: sql`title = ${GONE}, body = ${GONE}` },
+  { table: communityReplies, owner: communityReplies.authorUserId, id: communityReplies.id, set: sql`body = ${GONE}` },
+  { table: servicesRequests, owner: servicesRequests.requesterUserId, id: servicesRequests.id, set: sql`title = ${GONE}, body = ${GONE}` },
+  { table: workPosts, owner: workPosts.employerUserId, id: workPosts.id, set: sql`title = ${GONE}, description = ${GONE}, requirements = null, company_name = null, whatsapp_e164 = ${NO_PHONE}` },
+  { table: animalsListings, owner: animalsListings.rescuerUserId, id: animalsListings.id, set: sql`description = ${GONE}, health_notes = null, temperament = null` },
+  { table: animalsLostFound, owner: animalsLostFound.authorUserId, id: animalsLostFound.id, set: sql`description = ${GONE}, name = null, whatsapp_e164 = ${NO_PHONE}` },
+  { table: sanctuaryDevotionals, owner: sanctuaryDevotionals.authorUserId, id: sanctuaryDevotionals.id, set: sql`title = ${GONE}, body = ${GONE}` },
+  { table: miradorComments, owner: miradorComments.authorUserId, id: miradorComments.id, set: sql`body = ${GONE}` },
+  { table: miradorVideos, owner: miradorVideos.creatorUserId, id: miradorVideos.id, set: sql`caption = ''` },
+];
+
+async function removeWords(tx: Executor, userId: string): Promise<void> {
+  for (const { table, owner, id, set } of WORDS) await tx.execute(sql`update ${table} set ${set} where ${owner} = ${userId} and not exists (select 1 from reports r where r.subject_id = ${id}::text)`);
+}
 
 const REMOVED = 'removed';
 
@@ -119,10 +247,16 @@ async function removePublicContent(tx: Executor, userId: string, now: Date): Pro
   await tx.update(companyRequests).set({ status: 'open', companionUserId: null, matchedAt: null }).where(and(eq(companyRequests.companionUserId, userId), eq(companyRequests.status, 'matched')));
   // Whoever could see their sun is told that they no longer can: silence must not pass for good news.
   await closeSunrisesOf(tx, userId);
-  // A provider, store or driver who left cannot be booked or sent orders.
-  await tx.update(servicesProviderProfiles).set({ status: 'suspended', updatedAt: now }).where(eq(servicesProviderProfiles.userId, userId));
-  await tx.update(goStores).set({ status: 'suspended', updatedAt: now }).where(eq(goStores.ownerUserId, userId));
-  await tx.update(goDrivers).set({ status: 'suspended', updatedAt: now }).where(eq(goDrivers.userId, userId));
+  await tx.update(miradorComments).set({ status: REMOVED }).where(eq(miradorComments.authorUserId, userId));
+  // A store that closed for good takes no orders; those that it had point at it. A church belongs to more people than who wrote it here.
+  await tx.update(goStores).set({ status: 'suspended', about: GONE, address: GONE, whatsappE164: NO_PHONE, updatedAt: now }).where(eq(goStores.ownerUserId, userId));
+  await tx.update(sanctuaryChurches).set({ status: 'suspended', whatsappE164: null, updatedAt: now }).where(eq(sanctuaryChurches.ownerUserId, userId));
+  // Where they live and their phone. An order or trip that is under way still needs them: the upkeep erases those a day after it ends.
+  const ended = { orders: and(eq(goOrders.customerUserId, userId), isNotNull(goOrders.closedAt)), trips: and(eq(goTrips.customerUserId, userId), isNotNull(goTrips.closedAt)) };
+  await tx.update(goOrders).set({ dropoffLatitude: null, dropoffLongitude: null, dropoffDirections: null, customerWhatsappE164: null, recipientName: null, note: null }).where(ended.orders);
+  await tx.update(goTrips).set({ pickupLatitude: null, pickupLongitude: null, pickupDirections: null, dropoffLatitude: null, dropoffLongitude: null, dropoffDirections: null, customerWhatsappE164: null }).where(ended.trips);
+  await tx.update(userRoles).set({ revokedAt: now }).where(and(eq(userRoles.userId, userId), isNull(userRoles.revokedAt)));
+  await removeWords(tx, userId);
 
   const videos = await tx
     .update(miradorVideos)
@@ -131,15 +265,18 @@ async function removePublicContent(tx: Executor, userId: string, now: Date): Pro
     .returning({ original: miradorVideos.originalKey, playback: miradorVideos.playbackKey, low: miradorVideos.lowKey, poster: miradorVideos.posterKey });
   const photos = await tx
     .update(media)
-    .set({ status: REMOVED, removedAt: now })
+    .set({ status: REMOVED, removedAt: now, sourceSha256: '' })
     .where(and(eq(media.ownerUserId, userId), eq(media.status, 'active')))
     .returning({ key: media.storageKey });
-  return [...videos.flatMap((video) => [video.original, video.playback, video.low, video.poster]), ...photos.map((photo) => photo.key)].filter((key): key is string => Boolean(key));
+  const films = await tx.select({ key: filmJobs.storageKey }).from(filmJobs).where(eq(filmJobs.ownerUserId, userId));
+  const references = await tx.select({ key: filmAssets.storageKey }).from(filmAssets).where(eq(filmAssets.ownerUserId, userId));
+  return [...[...films, ...references].map(({ key }) => key), ...videos.flatMap((video) => [video.original, video.playback, video.low, video.poster]), ...photos.map((photo) => photo.key)].filter((key): key is string => Boolean(key));
 }
 
 /**
- * Deletes the member's account. Returns the storage keys of their photos and videos, which the
- * caller deletes once the transaction has committed (a rollback must never lose the files).
+ * Deletes the member's account. What lives outside this database (their files, a plan that would go
+ * on charging) is written down in the same transaction, and `runCleanup` does it once that has
+ * committed: a rollback never loses a file, and one that cannot be deleted now is tried again.
  */
 export async function deleteOwnAccount(tx: Executor, params: { userId: string; now?: Date }): Promise<string[]> {
   const now = params.now ?? new Date();
@@ -152,6 +289,11 @@ export async function deleteOwnAccount(tx: Executor, params: { userId: string; n
     await previous;
     await tx.delete(table).where(eq(owner, user.id));
   }, Promise.resolve());
+
+  const [plan] = await tx.select({ id: roxiSubscriptions.providerSubscriptionId, replaced: roxiSubscriptions.replacedSubscriptionId }).from(roxiSubscriptions).where(eq(roxiSubscriptions.userId, user.id));
+  const plans = [plan?.id, plan?.replaced].filter((id): id is string => Boolean(id));
+  const outside = [...storageKeys.map((ref) => ({ kind: 'file' as const, ref })), ...plans.map((ref) => ({ kind: 'subscription' as const, ref }))];
+  if (outside.length) await tx.insert(cleanupTasks).values(outside);
 
   // The address stays unique and unusable, so the email can open a new account later.
   const tombstone = `deleted-${user.id}@deleted.invalid`;

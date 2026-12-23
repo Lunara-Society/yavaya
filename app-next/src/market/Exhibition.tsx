@@ -4,7 +4,6 @@ import {useEventListener} from 'expo';
 import {useVideoPlayer,VideoView} from 'expo-video';
 import {useAudioPlayer} from 'expo-audio';
 import * as SecureStore from 'expo-secure-store';
-import * as WebBrowser from 'expo-web-browser';
 import {apiRequest,sessionToken} from '../../../mobile/src/business/api';
 import {SERVER_URL} from '../../../mobile/src/core/env';
 import type {ShopItem} from '../shop/paging';
@@ -15,6 +14,7 @@ import {photoFor,toggleCompare} from './showroomLogic';
 import {watchKey,fresh,previousPrice,type Watch} from './alma';
 import {readResults} from './AlmaSearch';
 import {invitation,listingCard,granadaCode,managuaCode,type Exhibit} from './roomLogic';
+import { openPage } from '../links/page';
 
 const trace:number[][]=require('./lift.json');
 const take=require('../../assets/districts/umbral/entrega.mp4');
@@ -186,7 +186,7 @@ export function Exhibition({account,request:r,active,motion,sound,toggleSound,ex
     finish();
     if(isCity){
       report(false);
-      void WebBrowser.openBrowserAsync(SERVER_URL+'/hogar?place='+(model==='managua'?managuaCode:granadaCode)+'&q=casa').catch(()=>report(true));
+      void openPage('/hogar?place='+(model==='managua'?managuaCode:granadaCode)+'&q=casa').catch(()=>report(true));
     }else if(model)visit(undefined,'moto');
     else if(hero)visit(hero);
     else exit();

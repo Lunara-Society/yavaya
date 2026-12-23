@@ -170,3 +170,19 @@ npx tsx --conditions=react-server tests/e2e/roxi-flagship-setup.ts > /tmp/board.
 node tests/e2e/roxi-board.cjs /tmp/board.json
 ```
 
+## Yavaya Studio
+
+Another administrator finds nothing; the founder gives the key, uploads a picture, sees the
+price, says yes, and the film is kept. Nothing leaves this machine
+(`docs/FILM-STUDIO.md`):
+
+```bash
+npx tsx --conditions=react-server tests/e2e/film-studio-setup.ts > /tmp/film-studio.json
+node tests/e2e/media-stand-in.cjs 9333 &
+export FILM=/tmp/film.mp4   # any small MP4
+MEDIA_STORAGE_PROVIDER=s3 MEDIA_S3_ENDPOINT=http://127.0.0.1:9333 MEDIA_S3_BUCKET=e2e \
+  MEDIA_S3_ACCESS_KEY_ID=e2e MEDIA_S3_SECRET_ACCESS_KEY=e2e MEDIA_S3_FORCE_PATH_STYLE=true \
+  ROXI_KEY=<32 or more characters> PRIMARY_ADMIN_EMAIL=<the founder's email> \
+  NODE_OPTIONS="--require ./tests/e2e/higgsfield-stand-in.cjs" npx next start
+node tests/e2e/film-studio.cjs /tmp/film-studio.json /tmp/roxi.png /tmp/shots
+```

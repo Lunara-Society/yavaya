@@ -5,6 +5,7 @@
  * other locale; the `Dictionary` type makes a missing key a compile error, and
  * a test checks that interpolation placeholders match across locales.
  */
+import { filmStudioEs } from './film-studio';
 import { identityAssetsEs } from './identity-assets';
 
 export const es = {
@@ -27,6 +28,10 @@ export const es = {
   'nav.sign_in': 'Entrar',
   'nav.member_area': 'Área de miembro',
   'nav.panel': 'Panel',
+  'store_visit.title': 'Esta página no está en la app',
+  'store_visit.body': 'Lo demás sigue igual: comprar y vender entre vecinos, los distritos y tu cuenta.',
+  'store_visit.back': 'Ir a Mercadito',
+  'store_visit.closed': 'Esto no está disponible en la app.',
   'nav.tokens': 'Mis tokens',
   'nav.notifications': 'Avisos',
   'nav.location': 'Ubicación y privacidad',
@@ -5678,9 +5683,9 @@ export const es = {
   'account.delete.title': 'Eliminar tu cuenta',
   'account.delete.lead': 'Puedes eliminar tu cuenta de Yavaya cuando quieras, desde la app o desde esta página. No se puede deshacer.',
   'account.delete.gone': 'Se borra al instante',
-  'account.delete.gone.list': 'Tu nombre, correo, teléfono y contraseña. Tus publicaciones, pedidos, ofertas, avisos y videos salen de todos los distritos. Tus fotos y videos se borran. Tu libreta del fiado, tus contactos de confianza, los borradores y datos de Roxi, tu perfil y tus avisos. Se cierran todas tus sesiones.',
+  'account.delete.gone.list': 'Tu nombre, correo, teléfono y contraseña. Tus publicaciones, pedidos, ofertas, avisos y videos salen de todos los distritos. Tus fotos y videos se borran. Tu libreta del fiado, tus contactos de confianza, los borradores y datos de Roxi, tu perfil, tus avisos, y lo que contaste de ti en cada distrito. Se cierran todas tus sesiones.',
   'account.delete.kept': 'Lo que se conserva, sin tu nombre',
-  'account.delete.kept.list': 'El historial de tokens y pagos, la reputación, los reportes y los registros de seguridad y auditoría. Quedan unidos solo a tu número YAY, que nunca se vuelve a usar, para prevenir fraudes y cumplir la ley.',
+  'account.delete.kept.list': 'El historial de tokens y pagos, la reputación, los reportes (con el texto de lo que alguien reportó) y los registros de seguridad y auditoría. Quedan unidos solo a tu número YAY, que nunca se vuelve a usar, para prevenir fraudes y cumplir la ley.',
   'account.delete.more': 'Más detalles en nuestra política de privacidad.',
   'account.delete.confirm': 'Entiendo que mi cuenta se elimina para siempre.',
   'account.delete.submit': 'Eliminar mi cuenta',
@@ -5689,6 +5694,7 @@ export const es = {
   'account.delete.done': 'Tu cuenta fue eliminada. Gracias por haber sido parte de Yavaya.',
   'account.delete.must_confirm': 'Marca la casilla para confirmar.',
   ...identityAssetsEs,
+  ...filmStudioEs,
   // --- "Buenos días" (docs/SUNRISE.md) ---
   'sunrise.title': 'Buenos días',
   'sunrise.lead': 'Quien vive solo levanta su sol cada mañana, y su gente ve que amaneció. Si una mañana no sale, les avisamos para que llamen.',

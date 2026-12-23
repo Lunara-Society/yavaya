@@ -3,7 +3,7 @@ import { db } from '@/server/db/client';
 import { getTranslator } from '@/i18n/server';
 import { errors } from '@/server/errors';
 import { deleteOwnAccount } from '@/server/domains/identity/deletion';
-import { discardStored } from '@/server/domains/media/service';
+import { runCleanup } from '@/server/domains/ops/cleanup';
 import { NO_STORE, bearerMember, failure, unauthenticated } from '../../fiado/respond';
 
 export const dynamic = 'force-dynamic';
@@ -20,8 +20,9 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { confirm?: unknown } | null;
   try {
     if (body?.confirm !== true) throw errors.validation('account.delete.must_confirm');
-    const keys = await db().transaction((tx) => deleteOwnAccount(tx, { userId }));
-    await discardStored(keys.map((storageKey) => ({ storageKey }))).catch(() => undefined);
+    await db().transaction((tx) => deleteOwnAccount(tx, { userId }));
+    // Their files, now that it is certain. What fails is tried again by the tick (ops/cleanup.ts).
+    await runCleanup(db()).catch(() => undefined);
     return NextResponse.json({ ok: true }, { headers: NO_STORE });
   } catch (error) {
     return failure(t, error);

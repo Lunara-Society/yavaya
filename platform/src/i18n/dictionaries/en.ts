@@ -1,4 +1,5 @@
 import type { Dictionary } from './es';
+import { filmStudioEn } from './film-studio';
 import { identityAssetsEn } from './identity-assets';
 
 /** English dictionary. Must stay key-complete with `es`; the type enforces it. */
@@ -18,6 +19,10 @@ export const en: Dictionary = {
   'nav.status': 'Status',
   'nav.sign_in': 'Sign in',
   'nav.member_area': 'Member area',
+  'store_visit.title': 'This page is not in the app',
+  'store_visit.body': 'Everything else is the same: buying and selling between neighbours, the districts and your account.',
+  'store_visit.back': 'Go to Mercadito',
+  'store_visit.closed': 'This is not available in the app.',
   'nav.panel': 'Panel',
   'nav.tokens': 'My tokens',
   'nav.notifications': 'Alerts',
@@ -5650,9 +5655,9 @@ export const en: Dictionary = {
   "account.delete.title": "Delete your account",
   "account.delete.lead": "You can delete your Yavaya account whenever you want, from the app or from this page. It cannot be undone.",
   "account.delete.gone": "Deleted at once",
-  "account.delete.gone.list": "Your name, email, phone and password. Your listings, requests, offers, posts and videos leave every district. Your photos and videos are deleted. Your fiado book, your trusted contacts, Roxi’s drafts and data, your profile and your notifications. Every session is signed out.",
+  "account.delete.gone.list": "Your name, email, phone and password. Your listings, requests, offers, posts and videos leave every district. Your photos and videos are deleted. Your fiado book, your trusted contacts, Roxi’s drafts and data, your profile, your notifications, and what you told each district about yourself. Every session is signed out.",
   "account.delete.kept": "What is kept, without your name",
-  "account.delete.kept.list": "Token and payment history, reputation, reports, and safety and audit records. They stay linked only to your YAY number, which is never used again, to prevent fraud and comply with the law.",
+  "account.delete.kept.list": "Token and payment history, reputation, reports (with the text of what somebody reported), and safety and audit records. They stay linked only to your YAY number, which is never used again, to prevent fraud and comply with the law.",
   "account.delete.more": "More details in our privacy policy.",
   "account.delete.confirm": "I understand my account is deleted for good.",
   "account.delete.submit": "Delete my account",
@@ -5912,4 +5917,5 @@ export const en: Dictionary = {
   'capability.safety_reports.detail': 'Posts, people, what Roxi says and companions are reported from the app; blocking someone counts across all of Yavaya.',
   'capability.app_evidence.tests': 'Checked end to end by automatic tests; not used by real people yet.',
   ...identityAssetsEn,
+  ...filmStudioEn,
 };

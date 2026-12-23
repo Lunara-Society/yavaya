@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
 import { useAuth } from '../../../mobile/src/business/auth';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { done } from '../hub/feel';
 import { Note, Quiet, Room, Switch, Waiting, styles as kit } from '../hub/kit';
 import { ink, words } from '../hub/material';
@@ -13,6 +11,7 @@ import { driver } from '../roxi/driver';
 import { ALERTS as W } from '../words/shared';
 import { count } from './health';
 import { newsAreOn, setNews, type News } from './news';
+import { openPage } from '../links/page';
 
 /** "Avisos": what is new for the member, each leading to its screen, and whether the phone says it by itself. */
 const MINUTE = 60_000;
@@ -45,7 +44,7 @@ export function Alerts({ onBack }: ToolProps) {
     const reply = await ask<{ path: string | null }>('/alerts', { id: item.id });
     const path = (reply.ok ? reply.data.path : null) ?? item.path;
     if (!path) return reload();
-    if (!driver.go(path)) await WebBrowser.openBrowserAsync(`${SERVER_URL}${path}`);
+    if (!driver.go(path)) await openPage(path);
     reload();
   };
   const readAll = async () => { await ask('/alerts', { all: true }); reload(); };

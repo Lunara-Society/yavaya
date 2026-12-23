@@ -1,6 +1,5 @@
 import * as WebBrowser from 'expo-web-browser';
 import { Text, View } from 'react-native';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { driver } from '../roxi/driver';
 import { ROXI_WHATSAPP } from '../roxi/whatsapp';
@@ -10,10 +9,11 @@ import { words } from './material';
 import { hasMedical } from './medical';
 import { ask, useServer } from './server';
 import { SignedIn } from './SignIn';
+import { openPage } from '../links/page';
 
 /** "Seguridad y privacidad": who is blocked, what is kept and where, that Roxi is an AI, and the way out of all of it. */
 type Blocks = { blocks: Array<{ yayId: string; name: string }> };
-const page = (path: string) => () => { void WebBrowser.openBrowserAsync(`${SERVER_URL}${path}`); };
+const page = (path: string) => () => { void openPage(path); };
 
 export function Safety({ onBack }: { onBack: () => void }) {
   return (

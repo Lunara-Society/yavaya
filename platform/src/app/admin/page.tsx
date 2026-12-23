@@ -6,6 +6,7 @@ import type { MessageKey } from '@/i18n';
 import { siteContext } from '@/ui/site/context';
 import { SiteShell } from '@/ui/site/site-shell';
 import { hasPermission } from '@/server/domains/access/authorize';
+import { isFounder } from '@/server/domains/film-studio/access';
 import { canSeeOps, queuesFor } from '@/server/domains/ops/queues';
 import { OPS_RULES } from '@/config/business-rules';
 import { jobHealth } from '@/server/domains/ops/alerts';
@@ -40,6 +41,7 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
   const looks = canChangeLooks ? await allLooks(db()) : null;
   const health = admin ? await jobHealth(db()) : null;
   const session = await currentSession();
+  const founder = await isFounder(db(), session ? { userId: session.user.userId, status: session.user.status } : null);
   // The owner's overview: roles.manage only; ownerOverview checks it again.
   const [overview, week, twoStepOn] = await Promise.all([
     canManage && session ? ownerOverview(db(), { userId, status: session.user.status }) : Promise.resolve(null),
@@ -132,6 +134,11 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
               <Link className="btn btn-line" href="/admin/mirador">
                 {t('mirador.mod.link')}
               </Link>
+              {founder ? (
+                <Link className="btn btn-line" href="/admin/estudio">
+                  {t('film.title')}
+                </Link>
+              ) : null}
             </p>
           </section>
         ) : null}

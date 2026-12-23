@@ -1,6 +1,5 @@
 import { File } from 'expo-file-system';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useAuth } from '../../../mobile/src/business/auth';
@@ -16,6 +15,7 @@ import { driver } from '../roxi/driver';
 import { PUBLISH as W } from '../words/film';
 import { captionOf, megabytes, type FilmData, type Thing } from './filmFacts';
 import { sendVideo, untilLive } from './send';
+import { openPage } from '../links/page';
 
 /**
  * The last step for any video, filmed just now or made with Roxi: what it sells, what it says, and one press.
@@ -141,7 +141,7 @@ function Out({ id, live, sold, says, again }: { id: string; live: boolean; sold:
       <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={[words.title, styles.center]}>{W.live}</Text>
       <Text style={[words.soft, styles.center]}>{sold ? W.liveHint : W.liveAlone}</Text>
       <Gold label={W.share} icon="share" onPress={() => void Share.share({ message: [says, url].filter(Boolean).join('\n') })} />
-      <Quiet label={W.see} icon="film" onPress={() => void WebBrowser.openBrowserAsync(url)} />
+      <Quiet label={W.see} icon="film" onPress={() => void openPage(url)} />
       {again ? <Quiet label={W.another} icon="camera" onPress={again} /> : null}
     </>
   );

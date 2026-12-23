@@ -435,6 +435,27 @@
       "when": 1797953206401,
       "tag": "0061_sunrise",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798018214304,
+      "tag": "0062_film_studio",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798019731951,
+      "tag": "0063_film_studio_key",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1798021001787,
+      "tag": "0064_account_cleanup",
+      "breakpoints": true
     }
   ]
 }

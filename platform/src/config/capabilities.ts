@@ -312,6 +312,19 @@ export const CAPABILITIES: readonly Capability[] = [
     blockedBy: 'Media storage (MEDIA_STORAGE_PROVIDER=s3 and the MEDIA_S3_* keys) and ffmpeg in the image. Members see it once the owner turns on mirador.open.',
   },
   {
+    key: 'film_studio',
+    nameKey: 'capability.film_studio.name',
+    detailKey: 'capability.film_studio.detail',
+    /*
+     * Built (docs/FILM-STUDIO.md) against Higgsfield's documented API, and
+     * tested against a stand-in for it. REAL only once a film ordered with
+     * the owner's key has come back and been kept.
+     */
+    state: 'REQUIRES_CONFIGURATION',
+    group: 'integration',
+    blockedBy: 'A Higgsfield key with a prepaid balance (given on /admin/estudio, or HIGGSFIELD_API_KEY), media storage, and one real film made with them.',
+  },
+  {
     key: 'mirador_offers',
     nameKey: 'capability.mirador_offers.name',
     detailKey: 'capability.mirador_offers.detail',

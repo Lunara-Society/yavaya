@@ -51,3 +51,21 @@ export const appFailures = pgTable(
   },
   (table) => [uniqueIndex('app_failures_key').on(table.fingerprint), index('app_failures_last_idx').on(table.lastAt)],
 );
+
+/**
+ * What still has to be done outside this database after an account was deleted: a file in the storage, a plan at the payment provider.
+ * Written with the deletion itself and taken away once it is done, so nothing is forgotten when the other side does not answer.
+ */
+export const cleanupTasks = pgTable(
+  'cleanup_tasks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** file, subscription. */
+    kind: text('kind').notNull(),
+    ref: text('ref').notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    nextAt: timestamp('next_at', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('cleanup_tasks_next_idx').on(table.nextAt)],
+);

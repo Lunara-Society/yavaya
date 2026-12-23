@@ -233,6 +233,23 @@ export const SITE_LOOK_RULES = {
   mirador: false,
 } as const;
 
+/** Yavaya Studio's own limits (docs/FILM-STUDIO.md). Muse's are in config/film-studio.ts: they are not ours to choose. */
+export const FILM_STUDIO_RULES = {
+  /** Films in one submission. */
+  batchMax: 10,
+  /** A price is good for this long; after that it is asked for again. */
+  quoteMinutes: 10,
+  /** One file for the library. */
+  assetMaxBytes: 200 * 1024 * 1024,
+  partBytes: 8 * 1024 * 1024,
+  /** The provider is not asked about the same film more often than this. */
+  checkSeconds: 4,
+  /** A copy or a submission that has not finished after this long was cut short, and is tried again. */
+  staleMinutes: 10,
+  saveAttempts: 8,
+  historyPageSize: 60,
+} as const;
+
 /**
  * Mirador (docs/mirador/README.md). Yavaya's own defaults of 20 November 2026,
  * not the owner's (CONFIGURATION.md, "Mirador"): short videos, sized so a
@@ -1565,4 +1582,13 @@ export const PLAY_RULES = {
     'top:galaxia': 90,
     'top:cuadros': 90,
   } as Record<string, number>,
+} as const;
+
+/** What a deleted account leaves to do elsewhere: its files, a plan at the payment provider (server/domains/ops/cleanup.ts). */
+export const CLEANUP_RULES = {
+  batch: 200,
+  firstWaitMinutes: 15,
+  longestWaitMinutes: 24 * 60,
+  /** After this many tries in vain a person is told. */
+  lateAfter: 5,
 } as const;
