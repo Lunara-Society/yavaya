@@ -103,6 +103,21 @@ ticking and forgetting, and, as an administrator trying Max, connecting a real
 public MCP server (mcp.deepwiki.com), refusing a private address, listing and
 calling its tools, and removing it. Needs internet access for the MCP part.
 
+## What Roxi remembers — `roxi-memory.cjs`
+
+Against a local server started with `ROXI_KEY`, with a new member each run
+(the first check is that nobody has answered yet):
+
+```bash
+npx tsx --conditions=react-server tests/e2e/roxi-plans-setup.ts > /tmp/roxi-plans.json
+SETUP=/tmp/roxi-plans.json BASE=http://localhost:3000 SHOTS=/tmp/shots node tests/e2e/roxi-memory.cjs
+```
+
+Checks the permission (both switches off, the second only with the first),
+saving, correcting and making private, that a PIN or a card is refused, that
+closed private things leave no word in the page nor behind Back, that they
+shut by themselves after ten minutes, and forgetting everything.
+
 ## The First Light, the worlds and the switches — `first-light.cjs`
 
 The home page as the First Light (phone and seven widths, indexed, sound off
