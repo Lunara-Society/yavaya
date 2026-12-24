@@ -389,3 +389,14 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **Muse Video 2 in Yavaya Studio** (`platform/docs/FILM-STUDIO.md`): built, never used with a real key. The owner gives the key on `/admin/estudio`.
 - **The explainer videos are paused** (owner: "let's finish videos later"; the small test copy looked bad to him). Scripts, Elena's voice, worlds and
   scenes are in `app-next/tools/studio/story/`. Next time show him a few seconds at full size first, never a small copy.
+
+## 24 December 2026: Roxi's memory, step 1
+- The owner asked for a memory as good as ChatGPT's and chose "ask once, then remember on her own". Four steps; the plan
+  with the costs is a private page of his. **Step 1 is built** (`platform/docs/roxi/MEMORY.md`): the permission
+  (`/roxi/memory/permiso`), a bigger "Mis cosas con Roxi", private things behind a PIN, and a forget-everything that also
+  deletes the conversations at ElevenLabs.
+- **When it is published and ElevenLabs is paid**, update both live agents from `platform/docs/roxi/prompt.md` and `tools.json`
+  (`remember` has `asked`, `topic` and `private`; `open_page` has two new pages). Until then she asks every time.
+- Steps 2 to 4 wait for his yes: learning from conversations (needs a small paid AI account), knowing you from the first
+  "hola", speaking first.
+- Before many people use it: a lawyer reads the permission text, and Dot updates Google's data form (`PLAY-FORMS.md`).

@@ -563,6 +563,19 @@ Members can connect Gmail/Calendar, MCP servers and APIs
   reminders and moments are sealed with `ROXI_KEY`. This is encryption at
   rest, not end to end. Reminder notifications never carry the reminder's
   text.
+- **What she may remember** (`docs/roxi/MEMORY.md`). Two permissions, both off
+  until the member turns them on; the server refuses an unasked save without
+  the right one. Each answer is audited with the version of the text, never
+  with what was remembered. Secrets, document numbers and violence at home are
+  refused by the server whoever asks (`never-keep.ts`).
+- **Private things** are left out of every list by default, and leave the
+  server only for the sign-in that entered the PIN, for ten minutes. The PIN
+  is a scrypt hash, five tries in fifteen minutes. It protects against
+  somebody holding the member's unlocked phone, not against the database:
+  that is what the sealing is for. Closing loads a new document, so nothing
+  stays in the page or behind the Back button.
+- **Forget everything** also asks ElevenLabs to delete the conversations it
+  still holds (`roxi-upkeep`), and keeps asking until it confirms.
 - **Credits** are counted from ElevenLabs' own cost report for conversations
   Yavaya itself opened (signed links). A conversation id reported by a browser
   is counted only if ElevenLabs says it was opened with that member's YAY ID.

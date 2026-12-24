@@ -419,7 +419,7 @@
       "properties": {
         "page": {
           "type": "string",
-          "description": "The page. home = /, districts = /districts, mercadito = /mercadito, mercadito_publish = /mercadito/publish, my_listings = /mercadito/mine, yavayago = /yavayago, yavayago_trips = /yavayago/viajes, yavayago_map = /yavayago/mapa (the live map: stores, deliveries under way, and the member's own delivery), services = /services, services_new = /services/new, work = /work, community = /community, community_new = /community/new, sanctuary = /sanctuary, prayer_wall = /sanctuary/prayer, animals = /animals, animals_learn = /animals/learn, lost_and_found = /animals/lost, services_mine = /services/mine, services_provider = /services/provider, work_new = /work/posts/new, work_mine = /work/mine, work_profile = /work/profile, work_employer = /work/employer, yavayago_orders = /yavayago/orders, yavayago_store = /yavayago/store, yavayago_driver = /yavayago/driver, animals_mine = /animals/mine, animals_rescuer = /animals/rescuer, sanctuary_register = /sanctuary/register, sanctuary_manage = /sanctuary/manage, violeta = /violeta, account = /account, tokens = /account/tokens, tokens_info = /tokens, invite = /account/invite, phone = /account/phone, notifications = /notifications, settings = /settings, notification_settings = /settings#notifications, security = /settings#security, two_step = /settings/dos-pasos, help = /help, guide = /guia, trust = /trust, reputation = /reputation, pricing = /pricing, status = /status, roadmap = /roadmap, transparency = /transparency, about = /about, privacy = /privacy, terms = /terms",
+          "description": "The page. home = /, districts = /districts, mercadito = /mercadito, mercadito_publish = /mercadito/publish, my_listings = /mercadito/mine, yavayago = /yavayago, yavayago_trips = /yavayago/viajes, yavayago_map = /yavayago/mapa (the live map: stores, deliveries under way, and the member's own delivery), services = /services, services_new = /services/new, work = /work, community = /community, community_new = /community/new, sanctuary = /sanctuary, prayer_wall = /sanctuary/prayer, animals = /animals, animals_learn = /animals/learn, lost_and_found = /animals/lost, services_mine = /services/mine, services_provider = /services/provider, work_new = /work/posts/new, work_mine = /work/mine, work_profile = /work/profile, work_employer = /work/employer, yavayago_orders = /yavayago/orders, yavayago_store = /yavayago/store, yavayago_driver = /yavayago/driver, animals_mine = /animals/mine, animals_rescuer = /animals/rescuer, sanctuary_register = /sanctuary/register, sanctuary_manage = /sanctuary/manage, violeta = /violeta, account = /account, tokens = /account/tokens, tokens_info = /tokens, invite = /account/invite, phone = /account/phone, notifications = /notifications, memory = /roxi/memory (everything you keep for them), memory_permission = /roxi/memory/permiso (what you may remember), settings = /settings, notification_settings = /settings#notifications, security = /settings#security, two_step = /settings/dos-pasos, help = /help, guide = /guia, trust = /trust, reputation = /reputation, pricing = /pricing, status = /status, roadmap = /roadmap, transparency = /transparency, about = /about, privacy = /privacy, terms = /terms",
           "enum": [
             "home",
             "districts",
@@ -459,6 +459,8 @@
             "invite",
             "phone",
             "notifications",
+            "memory",
+            "memory_permission",
             "settings",
             "notification_settings",
             "security",
@@ -504,7 +506,7 @@
   {
     "type": "client",
     "name": "my_memory",
-    "description": "Reads what the member asked Roxi to keep: active goals (with target and progress), today's tasks, reminders in the next two weeks, and things to remember about them (each with an id), plus how many good moments they saved. Use it when the member asks about their goals, plan for the day or reminders, or before suggesting something a goal could use. Returns not_available if this is switched off. Never reveal it to anyone but the member.",
+    "description": "Reads what the member asked Roxi to keep: active goals (with target and progress), today's tasks, reminders in the next two weeks, and things to remember about them (each with an id), plus how many good moments they saved. Use it when the member asks about their goals, plan for the day or reminders, or before suggesting something a goal could use. may_save_without_asking says what you may save without asking first. Private things (health, money, faith, or whatever they marked) come apart, in private; private_locked means they put a PIN on them and only says how many there are. Returns not_available if this is switched off. Never reveal it to anyone but the member.",
     "expects_response": true,
     "response_timeout_secs": 20,
     "parameters": {
@@ -516,7 +518,7 @@
   {
     "type": "client",
     "name": "remember",
-    "description": "Saves ONE thing for the member — only after they said yes to saving it (ask first: '¿Quieres que lo guarde?'). kind: goal (something they are working towards; optional target amount and progress), task (something to do today; day defaults to their today), reminder (needs due: local date-time like 2026-11-14T08:00; optional repeat weekly/monthly/yearly, Pro or Max; optional action: what you could help with when it comes), moment (a good thing they did, private), fact (a personal detail they asked you to remember, like a birthday — never passwords, PINs or card numbers), watch ('avísame cuando…': query words, optional place, optional max_price with currency; Roxi sends one notice per NEW Mercadito listing that matches — never invent that one exists), mission (Pro or Max: a bigger aim broken into steps, one per line or separated by |), capsule (Pro or Max: a message to their future self; needs due at least one day ahead; its words stay hidden until then), milestone (something that happened in their life they want on Mi camino; day defaults to today). The panel shows the member what was saved and where to see or delete it. Plan limits apply: an error with a limit or needs_pro means the plan does not allow it — say so plainly and mention /roxi only if they ask how to get more.",
+    "description": "Saves ONE thing for the member. Either they said yes to saving this very thing (asked true), or my_memory said you may save this kind without asking (asked false). An ask_first error means nothing was saved: ask them, then call again with asked true. kind: goal (something they are working towards; optional target amount and progress), task (something to do today; day defaults to their today), reminder (needs due: local date-time like 2026-11-14T08:00; optional repeat weekly/monthly/yearly, Pro or Max; optional action: what you could help with when it comes), moment (a good thing they did, private), fact (something about them that will help later, like a birthday or their work, with its topic). An error starting with never_ means Yavaya does not keep that for anyone (passwords, PINs, card or document numbers, violence at home): say kindly why and do not try again in other words, watch ('avísame cuando…': query words, optional place, optional max_price with currency; Roxi sends one notice per NEW Mercadito listing that matches — never invent that one exists), mission (Pro or Max: a bigger aim broken into steps, one per line or separated by |), capsule (Pro or Max: a message to their future self; needs due at least one day ahead; its words stay hidden until then), milestone (something that happened in their life they want on Mi camino; day defaults to today). The panel shows the member what was saved and where to see or delete it. Plan limits apply: an error with a limit or needs_pro means the plan does not allow it — say so plainly and mention /roxi only if they ask how to get more.",
     "expects_response": true,
     "response_timeout_secs": 20,
     "parameters": {
@@ -602,11 +604,34 @@
         "steps": {
           "type": "string",
           "description": "Mission only: the steps, one per line or separated by |."
+        },
+        "asked": {
+          "type": "boolean",
+          "description": "true only if the member said yes to saving this very thing. false when you save it on your own because may_save_without_asking allows it."
+        },
+        "topic": {
+          "type": "string",
+          "enum": [
+            "me",
+            "family",
+            "work",
+            "likes",
+            "plans",
+            "health",
+            "money",
+            "faith"
+          ],
+          "description": "Fact only: what it is about. health, money and faith are kept with their private things."
+        },
+        "private": {
+          "type": "boolean",
+          "description": "Optional. true when they ask to keep it private."
         }
       },
       "required": [
         "kind",
-        "title"
+        "title",
+        "asked"
       ]
     }
   },

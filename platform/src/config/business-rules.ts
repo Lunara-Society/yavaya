@@ -1395,6 +1395,27 @@ export const ROXI_RULES = {
 } as const;
 
 /**
+ * What Roxi remembers (docs/roxi/MEMORY.md; the owner's request of 24
+ * December 2026: ask once, then remember on her own). The numbers were not
+ * set by the owner; they are flagged in CONFIGURATION.md.
+ */
+export const ROXI_MEMORY_RULES = {
+  /** The version of the permission text. Change it whenever what is promised changes: a yes is to the words that were on screen. */
+  wording: '2026-12-24',
+  /** Things to remember about one member. */
+  facts: 500,
+  /** Digits of the PIN on private things. */
+  pin: { min: 4, max: 6 },
+  /** Wrong PINs before a wait: ten thousand codes, five tries each quarter of an hour. */
+  pinTries: 5,
+  pinTryWindowMinutes: 15,
+  /** Minutes private things stay open after the PIN. */
+  openMinutes: 10,
+  /** A forgotten PIN can be removed only this soon after signing in: whoever holds an open phone is not enough. */
+  forgotPinMinutes: 10,
+} as const;
+
+/**
  * Roxi's three plans (the owner's request, 5 November 2026: "Free, what we
  * have now; Pro and Max — you figure out price and skills; both paid plans
  * have credit limits; extra credits can be bought"). The prices, allowances

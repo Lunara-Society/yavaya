@@ -1374,9 +1374,18 @@ skill-to-plan map are business numbers chosen on the owner's instruction of
 
 Not decided by the specification, chosen as technical defaults: 150 credits to
 open a conversation, 2 credits per connector call, purchased credits valid
-12 months, 30 tasks a day, 1,000 moments and 100 remembered facts per member,
+12 months, 30 tasks a day, 1,000 moments and 500 remembered facts per member,
 and a one-month first period for a plan whose exact Stripe period is read at
 the first renewal.
+
+What a member lets Roxi remember (`docs/roxi/MEMORY.md`,
+`ROXI_MEMORY_RULES`) needs no setting beyond `ROXI_KEY`. The owner decided on
+24 December 2026 that she asks once and then remembers on her own. Chosen as
+technical defaults, and open to change: a PIN of 4 to 6 digits, 5 tries in 15
+minutes, private things open for 10 minutes on the phone where the PIN was
+entered, and a forgotten PIN removable for 10 minutes after signing in again.
+**Changing what the permission says means changing `wording`**: everybody is
+then asked again, because a yes to another text is not a yes to this one.
 
 ### Listing drafts Roxi keeps (docs/roxi/FLAGSHIP.md)
 

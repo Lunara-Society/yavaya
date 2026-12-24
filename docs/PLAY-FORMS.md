@@ -23,12 +23,12 @@ Yavaya sells no data and has no advertising network or advertising ID.
 | Personal info: user IDs | Yes | YAY number | Required for an account | Account management, app functionality | Kept as a bare number, never used again |
 | Personal info: phone | Yes | WhatsApp for the contact button; phones of trusted contacts and of people in the credit notebook, typed by hand | Optional | App functionality | Account deletion |
 | Personal info: address | Yes | A meeting place; the delivery point on the YavayaGo web page | Optional | App functionality | Delivery points: a day after the order. The rest: account deletion |
-| Personal info: political or religious beliefs | Yes | Churches followed, candles and prayers in Santuario | Optional | App functionality | Account deletion |
-| Personal info: other | Yes | What somebody writes about themselves in a district (work, services, rescue) | Optional | App functionality | Account deletion |
-| Financial info: other | Yes | Credit notebook (fiado) and what was sold and spent | Optional | App functionality | Account deletion |
+| Personal info: political or religious beliefs | Yes | Churches followed, candles and prayers in Santuario; what somebody lets Roxi remember about their faith | Optional | App functionality | Account deletion |
+| Personal info: other | Yes | What somebody writes about themselves in a district (work, services, rescue) or lets Roxi remember | Optional | App functionality | Account deletion |
+| Financial info: other | Yes | Credit notebook (fiado) and what was sold and spent; what somebody lets Roxi remember about their money | Optional | App functionality | Account deletion |
 | Financial info: purchase history | Yes | Movements of Yavaya tokens. **Nothing is bought in the app** | Optional | App functionality, fraud prevention | Kept without a name (financial record) |
 | Financial info: payment info | **No** | Cards are never seen: no payment happens in the app | | | |
-| Health info | Yes | "No vas solo": that somebody wants company for an appointment, an operation or a hospital stay, and what they write | Optional | App functionality | Account deletion. Encrypted in the database |
+| Health info | Yes | "No vas solo": that somebody wants company for an appointment, an operation or a hospital stay, and what they write; what somebody lets Roxi remember about their health | Optional | App functionality | Account deletion, or when they delete it. Encrypted in the database |
 | Fitness info | **No** | | | | |
 | Messages: other in-app messages | Yes | The text of a conversation with Roxi; messages of Espacio Violeta (web page) | Optional | App functionality; quality and abuse (Roxi) | Roxi: 30 days at ElevenLabs. Violeta: 30 days (room), 90 days (private) |
 | Messages: emails, SMS | **No** | The app does not read them | | | |

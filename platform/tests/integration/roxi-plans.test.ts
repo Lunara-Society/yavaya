@@ -7,7 +7,8 @@ import { register } from '@/server/domains/identity/service';
 import { ROXI_CREDIT_RULES, ROXI_PLANS, planAllows } from '@/config/business-rules';
 import { canStart, creditView, creditsForCost, currentPlan, grantPurchasedCredits, isHouseAccount, periodKey, setPlan, spendCredits } from '@/server/domains/roxi/credits';
 import { grantRole } from '@/server/domains/access/authorize';
-import { addItem, cleanBody, deleteAllItems, deliverDueReminders, listItems, memoryForRoxi, nextDue, updateItem } from '@/server/domains/roxi/items';
+import { addItem, cleanBody, deliverDueReminders, listItems, memoryForRoxi, nextDue, updateItem } from '@/server/domains/roxi/items';
+import { forgetEverything } from '@/server/domains/roxi/memory';
 import { confirmationToken, confirmationValid } from '@/server/domains/roxi/connectors/service';
 import { checkUrl, isPublicAddress, UnsafeAddressError } from '@/server/domains/roxi/connectors/safe-http';
 import { resetTransactionalData } from '../helpers/database';
@@ -145,7 +146,7 @@ describe('What Roxi keeps', () => {
     const other = await member();
     const fact = await addItem(db(), owner, { kind: 'fact', body: cleanBody({ title: 'Mi mamá cumple el 17' }) });
     await expect(updateItem(db(), other, fact.id, { done: true })).rejects.toMatchObject({ code: 'not_found' });
-    expect(await deleteAllItems(db(), other)).toBe(0);
+    expect((await forgetEverything(db(), other, crypto.randomUUID())).items).toBe(0);
     expect(await listItems(db(), owner)).toHaveLength(1);
   });
 

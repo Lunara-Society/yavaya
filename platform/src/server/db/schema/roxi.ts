@@ -1,4 +1,4 @@
-import { bigserial, index, integer, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, bigserial, index, integer, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { users } from './identity';
 
 /**
@@ -81,6 +81,10 @@ export const roxiConversations = pgTable(
     durationSeconds: integer('duration_seconds'),
     startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
     meteredAt: timestamp('metered_at', { withTimezone: true }),
+    /** The member asked Roxi to forget everything: the written conversation is to be deleted at ElevenLabs too. */
+    eraseRequestedAt: timestamp('erase_requested_at', { withTimezone: true }),
+    /** ElevenLabs confirmed it is gone (or had already deleted it). */
+    erasedAt: timestamp('erased_at', { withTimezone: true }),
   },
   (table) => [index('roxi_conversations_open_idx').on(table.status, table.startedAt), index('roxi_conversations_user_idx').on(table.userId, table.startedAt)],
 );
@@ -125,6 +129,13 @@ export const roxiItems = pgTable(
     kind: text('kind').notNull(),
     /** Sealed JSON: { title, detail?, … }. */
     bodySealed: text('body_sealed').notNull(),
+    /**
+     * Health, money, faith, or anything the member marked. In clear because
+     * every list has to leave it out without opening it; what it says stays
+     * sealed. Private things show only on /roxi/memory, behind the member's
+     * PIN when there is one.
+     */
+    private: boolean('private').notNull().default(false),
     dueAt: timestamp('due_at', { withTimezone: true }),
     /** 'none' | 'weekly' | 'monthly' | 'yearly'. */
     repeat: text('repeat').notNull().default('none'),
@@ -137,6 +148,33 @@ export const roxiItems = pgTable(
   },
   (table) => [index('roxi_items_user_idx').on(table.userId, table.kind), index('roxi_items_due_idx').on(table.dueAt)],
 );
+
+/**
+ * What the member allowed Roxi to remember (docs/roxi/MEMORY.md), and the PIN
+ * on their private things. No row: nobody has been asked, and Roxi asks each
+ * time. Two permissions, because health, money and faith need their own
+ * express yes; each keeps when it was given and which wording was on screen.
+ */
+export const roxiMemorySettings = pgTable('roxi_memory_settings', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  /** Keep what the member tells her without asking each time. */
+  general: boolean('general').notNull().default(false),
+  generalAt: timestamp('general_at', { withTimezone: true }),
+  /** The same for health, money and faith. Never on without the general one. */
+  sensitive: boolean('sensitive').notNull().default(false),
+  sensitiveAt: timestamp('sensitive_at', { withTimezone: true }),
+  /** The version of the text the member answered (ROXI_MEMORY_RULES.wording). */
+  wording: text('wording').notNull(),
+  /** scrypt, like a password. Null: no PIN. */
+  pinHash: text('pin_hash'),
+  /** The one sign-in that opened the private things, and until when. */
+  openSessionId: uuid('open_session_id'),
+  openUntil: timestamp('open_until', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
 
 /**
  * The people in a member's "libreta del fiado" (docs/roxi/ROADMAP.md, item 3):

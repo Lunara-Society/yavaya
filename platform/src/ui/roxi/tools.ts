@@ -150,6 +150,8 @@ export const ROXI_PAGES: Record<string, string> = {
   invite: '/account/invite',
   phone: '/account/phone',
   notifications: '/notifications',
+  memory: '/roxi/memory',
+  memory_permission: '/roxi/memory/permiso',
   settings: '/settings',
   notification_settings: '/settings#notifications',
   security: '/settings#security',
@@ -457,6 +459,10 @@ export function roxiTools(ctx: ToolContext): Record<string, (parameters: Record<
         target: typeof parameters.target === 'number' ? parameters.target : Number(text(parameters.target, 14)) || undefined,
         progress: typeof parameters.progress === 'number' ? parameters.progress : undefined,
         action_hint: text(parameters.action, 200),
+        topic: text(parameters.topic, 12) || undefined,
+        private: parameters.private === true || undefined,
+        // Left out by an agent from before the permission existed; the server knows what that means.
+        asked: typeof parameters.asked === 'boolean' ? parameters.asked : undefined,
         repeat: oneOf(['none', 'weekly', 'monthly', 'yearly'], parameters.repeat) || 'none',
         // Sent as Roxi wrote it. A time without a zone is the member's Yavaya time, and the
         // server decides what that means (server/time/zoned.ts) — never this browser's clock.

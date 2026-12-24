@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { rateLimitCounters } from '@/server/db/schema';
-import { BARRIO_SIGNAL_RULES, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, SUNRISE_RULES } from '@/config/business-rules';
+import { BARRIO_SIGNAL_RULES, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, ROXI_MEMORY_RULES, SUNRISE_RULES } from '@/config/business-rules';
 
 /**
  * Server-side rate limiting.
@@ -49,6 +49,8 @@ export const RATE_LIMITS = {
    * the form to flood a stranger's phone, or to pump premium-rate numbers.
    */
   phoneTarget: { bucket: 'phone_target', limit: 5, windowSeconds: 24 * 60 * 60 },
+  /** Guesses at the PIN on what Roxi keeps in private (docs/roxi/MEMORY.md). */
+  roxiMemoryPin: { bucket: 'roxi_memory_pin', limit: ROXI_MEMORY_RULES.pinTries, windowSeconds: ROXI_MEMORY_RULES.pinTryWindowMinutes * 60 },
   report: { bucket: 'report', limit: 20, windowSeconds: 60 * 60 },
   /** "No vas solo": guesses at the four-digit code of one visit. Ten thousand codes, five tries an hour. */
   companyCode: { bucket: 'company_code', limit: 5, windowSeconds: 60 * 60 },

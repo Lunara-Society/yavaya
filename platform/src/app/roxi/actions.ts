@@ -11,7 +11,8 @@ import { refuseSaleInStoreApp } from '@/server/store-visit';
 import { createTranslator } from '@/i18n';
 import { adminTryPlan, cancelPlan, resumePlan, startCreditPurchase, startPlanCheckout } from '@/server/domains/roxi/billing';
 import { addApiConnection, addMcpConnection, refreshMcpTools, removeConnection } from '@/server/domains/roxi/connectors/service';
-import { addItem, cleanBody, deleteAllItems, deleteItem, ITEM_KINDS, REPEATS, updateItem, type ItemKind, type Repeat } from '@/server/domains/roxi/items';
+import { addItem, cleanBody, deleteItem, ITEM_KINDS, REPEATS, updateItem, type ItemKind, type Repeat } from '@/server/domains/roxi/items';
+import { forgetEverything, memoryState, openWithPin, removePin, savePermission, setPin } from '@/server/domains/roxi/memory';
 import { ENTRY_KINDS, recordEntry, voidEntry, type EntryKind } from '@/server/domains/roxi/business';
 import { searchPlaces } from '@/server/domains/geography/places';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
@@ -182,6 +183,83 @@ export async function refreshConnectionAction(formData: FormData): Promise<void>
 
 // --- What Roxi keeps ----------------------------------------------------------------
 
+/** Whether this sign-in has the member's private things open. */
+const opened = async (session: Awaited<ReturnType<typeof signedIn>>) => ({ privateOpen: (await memoryState(db(), session.user.userId, session.sessionId)).lock.open });
+
+/** The answer to "¿Quieres que te recuerde?", both parts at once. */
+export async function savePermissionAction(formData: FormData): Promise<void> {
+  const session = await signedIn('/roxi/memory/permiso');
+  const general = formData.get('general') === 'yes';
+  try {
+    await db().transaction((tx) => savePermission(tx, session.user.userId, { general, sensitive: formData.get('sensitive') === 'yes' }));
+  } catch (error) {
+    failed('/roxi/memory/permiso', error);
+  }
+  revalidatePath('/roxi/memory');
+  redirect(`/roxi/memory?done=${general ? 'permission_yes' : 'permission_no'}`);
+}
+
+/** Puts right something Roxi keeps: its words, and for a fact what it is about. */
+export async function correctItemAction(formData: FormData): Promise<void> {
+  const session = await signedIn('/roxi/memory');
+  const id = String(formData.get('id') ?? '');
+  let isPrivate: boolean;
+  try {
+    ({ private: isPrivate } = await updateItem(db(), session.user.userId, id, { body: { title: formData.get('title'), topic: formData.get('topic') ?? undefined } }, await opened(session)));
+  } catch (error) {
+    failed('/roxi/memory', error);
+  }
+  revalidatePath('/roxi/memory');
+  redirect(`/roxi/memory?done=corrected#${isPrivate ? 'privado' : `item-${UUID.test(id) ? id : ''}`}`);
+}
+
+/** Moves one thing behind the lock, or out of it. */
+export async function privateItemAction(formData: FormData): Promise<void> {
+  const session = await signedIn('/roxi/memory');
+  const hide = formData.get('private') === 'yes';
+  try {
+    await updateItem(db(), session.user.userId, String(formData.get('id') ?? ''), { private: hide }, await opened(session));
+  } catch (error) {
+    failed('/roxi/memory', error);
+  }
+  revalidatePath('/roxi/memory');
+  redirect(`/roxi/memory?done=${hide ? 'hidden' : 'shown'}#privado`);
+}
+
+export async function setPinAction(formData: FormData): Promise<void> {
+  const session = await signedIn('/roxi/memory');
+  const pin = String(formData.get('pin') ?? '');
+  if (pin !== String(formData.get('again') ?? '')) redirect('/roxi/memory?error=roxi.memory.error.pin_differs#privado');
+  try {
+    await db().transaction((tx) => setPin(tx, session.user.userId, session.sessionId, pin));
+  } catch (error) {
+    failed('/roxi/memory', error);
+  }
+  redirect('/roxi/memory?done=pin_set#privado');
+}
+
+export async function openPrivateAction(formData: FormData): Promise<void> {
+  const session = await signedIn('/roxi/memory');
+  const limit = await consumeRateLimit(db(), RATE_LIMITS.roxiMemoryPin, `user:${session.user.userId}`);
+  if (!limit.allowed) redirect('/roxi/memory?error=roxi.memory.error.pin_wait#privado');
+  try {
+    await openWithPin(db(), session.user.userId, session.sessionId, String(formData.get('pin') ?? ''));
+  } catch (error) {
+    failed('/roxi/memory', error);
+  }
+  redirect('/roxi/memory#privado');
+}
+
+export async function removePinAction(): Promise<void> {
+  const session = await signedIn('/roxi/memory');
+  try {
+    await db().transaction((tx) => removePin(tx, session.user.userId, session));
+  } catch (error) {
+    failed('/roxi/memory', error);
+  }
+  redirect('/roxi/memory?done=pin_removed#privado');
+}
+
 export async function addItemAction(formData: FormData): Promise<void> {
   const session = await signedIn('/roxi/memory');
   const kind = String(formData.get('kind') ?? '') as ItemKind;
@@ -195,22 +273,23 @@ export async function addItemAction(formData: FormData): Promise<void> {
   try {
     await addItem(db(), session.user.userId, {
       kind,
-      body: cleanBody({ title: formData.get('title'), detail: formData.get('detail'), target: Number.isFinite(target) && target > 0 ? target : undefined, progress: kind === 'goal' ? 0 : undefined }),
+      body: cleanBody({ title: formData.get('title'), detail: formData.get('detail'), target: Number.isFinite(target) && target > 0 ? target : undefined, progress: kind === 'goal' ? 0 : undefined, topic: formData.get('topic'), by: 'member' }),
       dueAt,
       repeat: (REPEATS as readonly string[]).includes(repeat) ? (repeat as Repeat) : 'none',
       day: String(formData.get('day') ?? '') || null,
+      private: formData.get('private') === 'yes',
     });
   } catch (error) {
     failed('/roxi/memory', error);
   }
   revalidatePath('/roxi/memory');
-  redirect(`/roxi/memory?done=added#${kind}`);
+  redirect(`/roxi/memory?done=added#${formData.get('private') === 'yes' ? 'privado' : kind}`);
 }
 
 export async function toggleItemAction(formData: FormData): Promise<void> {
   const session = await signedIn('/roxi/memory');
   try {
-    await updateItem(db(), session.user.userId, String(formData.get('id') ?? ''), { done: formData.get('done') === 'yes' });
+    await updateItem(db(), session.user.userId, String(formData.get('id') ?? ''), { done: formData.get('done') === 'yes' }, await opened(session));
   } catch (error) {
     failed('/roxi/memory', error);
   }
@@ -222,7 +301,7 @@ export async function progressItemAction(formData: FormData): Promise<void> {
   const session = await signedIn('/roxi/memory');
   const progress = Number(String(formData.get('progress') ?? '').replace(',', '.'));
   try {
-    await updateItem(db(), session.user.userId, String(formData.get('id') ?? ''), { body: { progress: Number.isFinite(progress) && progress >= 0 ? progress : undefined } });
+    await updateItem(db(), session.user.userId, String(formData.get('id') ?? ''), { body: { progress: Number.isFinite(progress) && progress >= 0 ? progress : undefined } }, await opened(session));
   } catch (error) {
     failed('/roxi/memory', error);
   }
@@ -232,7 +311,7 @@ export async function progressItemAction(formData: FormData): Promise<void> {
 export async function deleteItemAction(formData: FormData): Promise<void> {
   const session = await signedIn('/roxi/memory');
   try {
-    await deleteItem(db(), session.user.userId, String(formData.get('id') ?? ''));
+    await deleteItem(db(), session.user.userId, String(formData.get('id') ?? ''), await opened(session));
   } catch (error) {
     failed('/roxi/memory', error);
   }
@@ -242,8 +321,13 @@ export async function deleteItemAction(formData: FormData): Promise<void> {
 
 export async function forgetAllAction(formData: FormData): Promise<void> {
   const session = await signedIn('/roxi/memory');
-  if (formData.get('confirm') !== 'yes') redirect('/roxi/memory?error=roxi.memory.error.confirm');
-  await deleteAllItems(db(), session.user.userId);
+  if (formData.get('confirm') !== 'yes') redirect('/roxi/memory?error=roxi.memory.error.confirm#olvidar');
+  try {
+    await db().transaction((tx) => forgetEverything(tx, session.user.userId, session.sessionId));
+  } catch (error) {
+    failed('/roxi/memory', error);
+  }
+  revalidatePath('/roxi/memory');
   redirect('/roxi/memory?done=forgotten');
 }
 

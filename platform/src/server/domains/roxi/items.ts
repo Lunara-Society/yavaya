@@ -4,11 +4,12 @@ import { and, asc, eq, inArray, isNull, lte, sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { roxiItems } from '@/server/db/schema';
 import { serverEnv } from '@/config/env';
-import { ROXI_PLANS } from '@/config/business-rules';
+import { ROXI_MEMORY_RULES, ROXI_PLANS } from '@/config/business-rules';
 import { DomainError, errors } from '@/server/errors';
 import { seal, unsealAny, usableKey } from '@/server/security/sealed-text';
 import { notify } from '@/server/domains/notifications/service';
 import { currentPlan } from './credits';
+import { neverKept, SENSITIVE_TOPICS, topicOf, TOPICS, type Topic } from './never-keep';
 
 /**
  * What a member asks Roxi to keep: goals (skill 1), the day's tasks (3),
@@ -16,8 +17,10 @@ import { currentPlan } from './credits';
  *
  * The member's own words are sealed at rest with ROXI_KEY; only what
  * scheduling needs is in clear. Every item is visible, editable and
- * deletable on /roxi/memory, and Roxi saves one only after asking — the
- * agent is told so, and the panel shows each save as it happens.
+ * deletable on /roxi/memory. Roxi saves one after asking, or without asking
+ * when the member gave her that permission (memory.ts); the panel shows each
+ * save as it happens. Some things are never kept at all (never-keep.ts), and
+ * private ones are left out of every list that does not ask for them.
  *
  * A reminder's notification never carries its text (notifications are not
  * sealed): it says "you have a reminder" and opens the page.
@@ -34,7 +37,7 @@ export const REPEATS = ['none', 'weekly', 'monthly', 'yearly'] as const;
 export type Repeat = (typeof REPEATS)[number];
 
 /** Upper bounds that are about storage, not plans: a day's checklist, a journal, a list of facts. */
-const CAPS = { task: 30, moment: 1_000, fact: 100, milestone: 500 } as const;
+const CAPS = { task: 30, moment: 1_000, fact: ROXI_MEMORY_RULES.facts, milestone: 500 } as const;
 const MAX_STEPS = 20;
 const PURPOSE = 'roxi.items';
 
@@ -60,10 +63,14 @@ export type ItemBody = {
   placeName?: string;
   /** A milestone: where it came from — the member's own words, never inferred. */
   source?: 'member';
+  /** A fact: what it is about. */
+  topic?: Topic;
+  /** Who wrote it down: Roxi, from what the member told her, or the member on the page. Absent on what was kept before this was noted. */
+  by?: 'roxi' | 'member';
 };
 
 /** `sealedUntil`: a time capsule that has not opened yet. Its words are not shown, to Roxi or on the page. */
-export type ItemView = ItemBody & { id: string; kind: ItemKind; dueAt: Date | null; repeat: Repeat; day: string | null; done: boolean; createdAt: Date; sealedUntil: Date | null };
+export type ItemView = ItemBody & { id: string; kind: ItemKind; dueAt: Date | null; repeat: Repeat; day: string | null; done: boolean; createdAt: Date; sealedUntil: Date | null; private: boolean };
 
 function keys(): { current: string | null; previous: string | null } {
   const env = serverEnv();
@@ -125,6 +132,8 @@ export function cleanBody(input: Partial<Record<keyof ItemBody, unknown>>): Item
   const placeName = clean(input.placeName, 120);
   if (placeName) body.placeName = placeName;
   if (input.source === 'member') body.source = 'member';
+  if ((TOPICS as readonly unknown[]).includes(input.topic)) body.topic = input.topic as Topic;
+  if (input.by === 'roxi' || input.by === 'member') body.by = input.by;
   return body;
 }
 
@@ -140,17 +149,35 @@ function toView(row: typeof roxiItems.$inferSelect, now = new Date()): ItemView 
     day: row.day,
     done: row.doneAt !== null,
     createdAt: row.createdAt,
+    private: row.private,
   };
 }
 
-export async function listItems(executor: Executor, userId: string, kind?: ItemKind): Promise<ItemView[]> {
+/**
+ * What Roxi keeps for this member. Private things are left out unless the
+ * caller asks for them, so a new page that lists items cannot show one by
+ * forgetting to check; who asks must have checked the lock (memory.ts).
+ */
+export async function listItems(executor: Executor, userId: string, kind?: ItemKind, options: { withPrivate?: boolean } = {}): Promise<ItemView[]> {
   const rows = await executor
     .select()
     .from(roxiItems)
-    .where(kind ? and(eq(roxiItems.userId, userId), eq(roxiItems.kind, kind)) : eq(roxiItems.userId, userId))
+    .where(and(eq(roxiItems.userId, userId), kind ? eq(roxiItems.kind, kind) : undefined, options.withPrivate ? undefined : eq(roxiItems.private, false)))
     .orderBy(asc(roxiItems.doneAt), asc(roxiItems.dueAt), asc(roxiItems.createdAt))
-    .limit(1_200);
+    .limit(2_500);
   return rows.map((row) => toView(row));
+}
+
+/** How many private things there are: a number may be shown when what they say may not. */
+export async function privateCount(executor: Executor, userId: string): Promise<number> {
+  const [row] = await executor.select({ n: sql<number>`count(*)::int` }).from(roxiItems).where(and(eq(roxiItems.userId, userId), eq(roxiItems.private, true)));
+  return Number(row?.n ?? 0);
+}
+
+/** Refuses what is never kept, with the reason that helps the member. */
+function refuseNeverKept(body: ItemBody): void {
+  const why = neverKept([body.title, body.detail, body.action, ...(body.steps ?? []).map((step) => step.text)].filter(Boolean).join('\n'));
+  if (why) throw errors.validation(`roxi.memory.error.never_${why}`);
 }
 
 async function activeCount(executor: Executor, userId: string, kind: ItemKind, day?: string): Promise<number> {
@@ -163,11 +190,14 @@ async function activeCount(executor: Executor, userId: string, kind: ItemKind, d
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-export type NewItem = { kind: ItemKind; body: ItemBody; dueAt?: Date | null; repeat?: Repeat; day?: string | null };
+export type NewItem = { kind: ItemKind; body: ItemBody; dueAt?: Date | null; repeat?: Repeat; day?: string | null; private?: boolean };
 
 /** Saves one item, within what the member's plan allows. */
 export async function addItem(executor: Executor, userId: string, item: NewItem): Promise<ItemView> {
   if (!(ITEM_KINDS as readonly string[]).includes(item.kind)) throw errors.validation('roxi.memory.error.kind');
+  refuseNeverKept(item.body);
+  const topic = item.kind === 'fact' ? topicOf(`${item.body.title}. ${item.body.detail ?? ''}`, item.body.topic) : undefined;
+  const sensitive = topic !== undefined && SENSITIVE_TOPICS.includes(topic);
   const plan = ROXI_PLANS[(await currentPlan(executor, userId)).plan];
   const repeat = item.repeat ?? 'none';
   if (item.kind === 'goal' && (await activeCount(executor, userId, 'goal')) >= plan.goals) throw errors.conflict(plan.goals === 1 ? 'roxi.memory.error.goals_one' : 'roxi.memory.error.goals', { limit: plan.goals });
@@ -202,7 +232,8 @@ export async function addItem(executor: Executor, userId: string, item: NewItem)
     .values({
       userId,
       kind: item.kind,
-      bodySealed: sealBody(item.body),
+      bodySealed: sealBody(topic ? { ...item.body, topic } : item.body),
+      private: sensitive || item.private === true,
       dueAt: item.kind === 'reminder' || item.kind === 'capsule' ? item.dueAt! : null,
       repeat: item.kind === 'reminder' ? repeat : 'none',
       day: item.kind === 'task' || item.kind === 'milestone' ? item.day! : null,
@@ -224,9 +255,11 @@ export async function updateItem(
   executor: Executor,
   userId: string,
   id: string,
-  change: { body?: Partial<Record<keyof ItemBody, unknown>>; done?: boolean; dueAt?: Date | null; step?: { index: number; done: boolean }; snoozeHours?: number },
+  change: { body?: Partial<Record<keyof ItemBody, unknown>>; done?: boolean; dueAt?: Date | null; step?: { index: number; done: boolean }; snoozeHours?: number; private?: boolean },
+  options: { privateOpen?: boolean } = {},
 ): Promise<ItemView> {
   const row = await owned(executor, userId, id);
+  if (row.private && !options.privateOpen) throw errors.conflict('roxi.memory.error.locked');
   // A sealed capsule cannot be read or rewritten before it opens; it can only be deleted.
   if (row.kind === 'capsule' && row.doneAt === null && row.dueAt && row.dueAt > new Date() && (change.body || change.step)) throw errors.conflict('roxi.memory.error.capsule_sealed');
   const given = change.body ? Object.fromEntries(Object.entries(change.body).filter(([, value]) => value !== undefined)) : null;
@@ -241,9 +274,15 @@ export async function updateItem(
     const hours = Math.min(Math.max(Math.round(change.snoozeHours), 1), 24 * 14);
     change = { ...change, dueAt: new Date(Math.max(Date.now(), row.dueAt?.getTime() ?? 0) + hours * 3_600_000), done: false };
   }
+  if (body && change.body) refuseNeverKept(body);
+  // A corrected fact is read again: "vendo pan" turned into "soy diabética" becomes private by itself.
+  const topic = row.kind === 'fact' && body ? topicOf(`${body.title}. ${body.detail ?? ''}`, body.topic) : undefined;
+  if (body && topic) body = { ...body, topic };
+  const nowPrivate = topic && SENSITIVE_TOPICS.includes(topic) ? true : change.private;
   const [next] = await executor
     .update(roxiItems)
     .set({
+      ...(nowPrivate === undefined ? {} : { private: nowPrivate }),
       ...(body ? { bodySealed: sealBody(body) } : {}),
       ...(change.done === undefined ? {} : { doneAt: change.done ? new Date() : null }),
       ...(change.dueAt && row.kind === 'reminder' ? { dueAt: change.dueAt, notifiedAt: null } : {}),
@@ -255,15 +294,10 @@ export async function updateItem(
   return toView(next!);
 }
 
-export async function deleteItem(executor: Executor, userId: string, id: string): Promise<void> {
+export async function deleteItem(executor: Executor, userId: string, id: string, options: { privateOpen?: boolean } = {}): Promise<void> {
   const row = await owned(executor, userId, id);
+  if (row.private && !options.privateOpen) throw errors.conflict('roxi.memory.error.locked');
   await executor.delete(roxiItems).where(eq(roxiItems.id, row.id));
-}
-
-/** Forget everything Roxi kept for this member (the button on /roxi/memory). */
-export async function deleteAllItems(executor: Executor, userId: string): Promise<number> {
-  const removed = await executor.delete(roxiItems).where(eq(roxiItems.userId, userId)).returning({ id: roxiItems.id });
-  return removed.length;
 }
 
 /** The next time a repeating reminder comes round. */
@@ -315,8 +349,9 @@ export async function deliverDueReminders(executor: Executor, now = new Date()):
  * reminders and remembered facts, when she asks (the `my_memory` tool) —
  * compact, for a model to read.
  */
-export async function memoryForRoxi(executor: Executor, userId: string, today: string, timeZone: string): Promise<Record<string, unknown>> {
-  const items = await listItems(executor, userId);
+export async function memoryForRoxi(executor: Executor, userId: string, today: string, timeZone: string, options: { privateOpen?: boolean } = {}): Promise<Record<string, unknown>> {
+  const all = await listItems(executor, userId, undefined, { withPrivate: options.privateOpen });
+  const items = all.filter((item) => !item.private);
   const soon = Date.now() + 14 * 86_400_000;
   return {
     goals: items.filter((item) => item.kind === 'goal' && !item.done).map(({ id, title, detail, target, progress }) => ({ id, title, detail, target, progress })),
@@ -326,7 +361,9 @@ export async function memoryForRoxi(executor: Executor, userId: string, today: s
       // On the member's wall clock, with the zone named: a bare UTC instant is how Roxi read
       // 14:00Z back as "2 p.m." and promised a fix that changed nothing.
       .map(({ id, title, dueAt, repeat, action }) => ({ id, title, due_local: instantToWallTime(dueAt!, timeZone), repeat, action })),
-    remembered: items.filter((item) => item.kind === 'fact').map(({ id, title }) => ({ id, title })),
+    remembered: items.filter((item) => item.kind === 'fact').map(({ id, title, topic }) => ({ id, title, topic })),
+    // Apart, so that she never reads one out by going down the list (docs/roxi/MEMORY.md).
+    ...(options.privateOpen ? { private: all.filter((item) => item.private).map(({ id, kind, title, topic }) => ({ id, kind, title, topic })) } : { private_locked: await privateCount(executor, userId) }),
     moments: items.filter((item) => item.kind === 'moment').length,
     missions: items
       .filter((item) => item.kind === 'mission' && !item.done)

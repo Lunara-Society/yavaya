@@ -6,13 +6,17 @@ import { db } from '@/server/db/client';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
 import { signInPath } from '@/server/auth/sign-in-path';
-import { ROXI_PLANS } from '@/config/business-rules';
+import { ROXI_MEMORY_RULES, ROXI_PLANS } from '@/config/business-rules';
+import { currentSession } from '@/server/auth/context';
+import { justSignedIn, memoryState } from '@/server/domains/roxi/memory';
 import { currentPlan } from '@/server/domains/roxi/credits';
-import { itemsAvailable, listItems, type ItemView } from '@/server/domains/roxi/items';
+import { itemsAvailable, listItems, privateCount, type ItemView } from '@/server/domains/roxi/items';
 import { LocalTimeFields } from '@/ui/roxi/local-time';
 import { addCapsuleAction, addItemAction, addMilestoneAction, addMissionAction, addWatchAction, deleteItemAction, forgetAllAction, progressItemAction, snoozeAction, stepAction, toggleItemAction } from '../actions';
 import { lifePath, memberClock } from '@/server/domains/roxi/world';
 import { inMemberZone, memberDay } from '@/ui/roxi/member-time';
+import { AboutMe, PermissionCard, PrivateThings } from './about';
+import './memory.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
@@ -23,8 +27,10 @@ export const dynamic = 'force-dynamic';
 /**
  * Everything Roxi keeps for the member, in one place: goals, the day's
  * tasks, reminders, good moments and things she remembers. All of it can be
- * changed or deleted here, one by one or all at once. Roxi saves something
- * only after asking; this page is where the member sees that she did.
+ * corrected or deleted here, one by one or all at once. Roxi saves something
+ * after asking, or on her own if the member allowed it (/roxi/memory/permiso);
+ * this page is where the member sees that she did. Private things come last
+ * and apart, behind the member's PIN when there is one.
  */
 export default async function RoxiMemoryPage({ searchParams }: { searchParams: Promise<{ done?: string; error?: string; limit?: string }> }) {
   const { t, locale, language, theme, member, userId } = await shellContext();
@@ -34,7 +40,24 @@ export default async function RoxiMemoryPage({ searchParams }: { searchParams: P
   const plan = (await currentPlan(db(), userId)).plan;
   const limits = ROXI_PLANS[plan];
   const { currency: homeCurrency, timeZone } = await memberClock(db(), userId);
-  const items = available ? await listItems(db(), userId) : [];
+  const session = await currentSession();
+  const { permission, lock } = await memoryState(db(), userId, session?.sessionId ?? null);
+  const everything = available ? await listItems(db(), userId, undefined, { withPrivate: lock.open }) : [];
+  const items = everything.filter((item) => !item.private);
+  const privateItems = everything.filter((item) => item.private);
+  const hidden = available ? await privateCount(db(), userId) : 0;
+  const day = (date: Date) => inMemberZone(date, locale, timeZone, { day: 'numeric', month: 'long', year: 'numeric' });
+  const DONE: Record<string, MessageKey> = {
+    forgotten: 'roxi.memory.forgotten',
+    permission_yes: 'roxi.memory.done.permission_yes',
+    permission_no: 'roxi.memory.done.permission_no',
+    corrected: 'roxi.memory.done.corrected',
+    hidden: 'roxi.memory.done.hidden',
+    shown: 'roxi.memory.done.shown',
+    pin_set: 'roxi.memory.done.pin_set',
+    pin_removed: 'roxi.memory.done.pin_removed',
+  };
+  const doneKey = query.done && Object.hasOwn(DONE, query.done) ? DONE[query.done]! : null;
   const of = (kind: ItemView['kind']) => items.filter((item) => item.kind === kind);
   const goals = of('goal');
   // A reminder that has come and gone retires after two days, as tasks do: Friday's
@@ -72,20 +95,49 @@ export default async function RoxiMemoryPage({ searchParams }: { searchParams: P
 
   return (
     <AppShell t={t} language={language} theme={theme} member={member}>
-      <section className="rx-hero">
-        <p className="rx-eyebrow">
-          <a href="/roxi">{t('roxi.plans.title')}</a>
-        </p>
-        <h1 className="rx-title">{t('roxi.memory.title')}</h1>
-        <p className="rx-lead">{t('roxi.memory.lead')}</p>
+      <section className="rx-hero mm-hero">
+        <div>
+          <p className="rx-eyebrow">
+            <a href="/roxi">{t('roxi.plans.title')}</a>
+          </p>
+          <h1 className="rx-title">{t('roxi.memory.title')}</h1>
+          <p className="rx-lead">{t('roxi.memory.lead')}</p>
+        </div>
+        <picture>
+          {/* On a phone the column is narrow: her face and collar, so that YAVAYA on the jacket is never cut in half. */}
+          <source media="(max-width: 819px)" srcSet="/roxi/roxi-face-434.webp" />
+          <img src="/roxi/roxi-portrait-720.webp" alt="" width={720} height={800} />
+        </picture>
       </section>
 
       {!available ? <p className="rx-banner is-warn">{t('roxi.memory.unavailable')}</p> : null}
-      {query.done === 'forgotten' ? <p className="rx-banner" role="status">{t('roxi.memory.forgotten')}</p> : null}
+      {doneKey ? <p className="rx-banner is-good" role="status">{t(doneKey, { minutes: ROXI_MEMORY_RULES.openMinutes })}</p> : null}
       {errorKey ? <p className="rx-banner is-warn" role="alert">{t(errorKey, { limit: Number(query.limit) || 0 })}</p> : null}
 
       {available ? (
         <>
+          <PermissionCard t={t} permission={permission} />
+          <nav className="mm-nav" aria-label={t('roxi.memory.nav')}>
+            {(
+              [
+                ['fact', 'roxi.memory.facts'],
+                ['privado', 'roxi.memory.private'],
+                ['goal', 'roxi.memory.goals'],
+                ['task', 'roxi.memory.today'],
+                ['reminder', 'roxi.memory.reminders'],
+                ['moment', 'roxi.memory.moments'],
+                ['watch', 'roxi.memory.watches'],
+                ['mission', 'roxi.memory.missions'],
+                ['capsule', 'roxi.memory.capsules'],
+                ['camino', 'roxi.memory.path'],
+                ['olvidar', 'roxi.memory.forget_title'],
+              ] satisfies Array<[string, MessageKey]>
+            ).map(([id, key]) => (
+              <a key={id} href={`#${id}`}>{t(key)}</a>
+            ))}
+          </nav>
+          <AboutMe t={t} facts={facts} date={day} />
+          <PrivateThings t={t} lock={lock} count={hidden} items={privateItems} date={day} time={(date) => inMemberZone(date, locale, timeZone, { hour: 'numeric', minute: '2-digit' })} justSignedIn={session ? justSignedIn(session) : false} />
           <section className="rx-section" id="goal">
             <h2>{t('roxi.memory.goals')}</h2>
             <p className="rx-small">{limits.goals === 1 ? t('roxi.memory.goals_lead_one') : t('roxi.memory.goals_lead', { n: limits.goals })}</p>
@@ -236,30 +288,6 @@ export default async function RoxiMemoryPage({ searchParams }: { searchParams: P
               <label>
                 <span>{t('roxi.memory.moment_title')}</span>
                 <input name="title" required maxLength={160} placeholder={t('roxi.memory.moment_hint')} />
-              </label>
-              <button type="submit" className="rx-line">{t('roxi.memory.add')}</button>
-            </form>
-          </section>
-
-          <section className="rx-section" id="fact">
-            <h2>{t('roxi.memory.facts')}</h2>
-            <p className="rx-small">{t('roxi.memory.facts_lead')}</p>
-            <ul className="rx-items">
-              {facts.map((fact) => (
-                <li key={fact.id} id={`item-${fact.id}`}>
-                  <span className="rx-dot" aria-hidden="true">•</span>
-                  <div className="rx-item-body">
-                    <p className="rx-item-title">{fact.title}</p>
-                  </div>
-                  {remove(fact)}
-                </li>
-              ))}
-            </ul>
-            <form action={addItemAction} className="rx-form rx-add">
-              <input type="hidden" name="kind" value="fact" />
-              <label>
-                <span>{t('roxi.memory.fact_title')}</span>
-                <input name="title" required maxLength={160} placeholder={t('roxi.memory.fact_hint')} />
               </label>
               <button type="submit" className="rx-line">{t('roxi.memory.add')}</button>
             </form>
@@ -438,7 +466,7 @@ export default async function RoxiMemoryPage({ searchParams }: { searchParams: P
             </form>
           </section>
 
-          <section className="rx-section">
+          <section className="rx-section" id="olvidar">
             <h2>{t('roxi.memory.forget_title')}</h2>
             <form action={forgetAllAction} className="rx-cancel">
               <p className="rx-small">{t('roxi.memory.forget_lead')}</p>

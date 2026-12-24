@@ -25,6 +25,7 @@ import { purgeAppHealth } from '@/server/domains/ops/app-health';
 import { runCleanup } from '@/server/domains/ops/cleanup';
 import { meterOpenConversations, plansUpkeep } from '@/server/domains/roxi/billing';
 import { deliverDueReminders } from '@/server/domains/roxi/items';
+import { eraseConversations } from '@/server/domains/roxi/memory';
 import { runWatches, sendDailyOpportunities } from '@/server/domains/roxi/world';
 import { expireListingDrafts } from '@/server/domains/roxi/drafts';
 import { sweepProcessing } from '@/server/domains/mirador/process';
@@ -206,6 +207,8 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
   /** Roxi: each finished conversation's real cost counted as credits; renewals and endings of paid plans read from Stripe. */
   'roxi-upkeep': async () => {
     const meter = await meterOpenConversations(db());
+    // After metering: a conversation's cost is read from the same record this deletes.
+    const forgotten = await eraseConversations(db());
     const plans = await plansUpkeep(db());
     const reminders = await deliverDueReminders(db());
     const watches = await runWatches(db());
@@ -213,9 +216,9 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
     // Listing drafts past their time, photos and all: rows in the transaction, objects once it commits.
     const drafts = await db().transaction((tx) => expireListingDrafts(tx));
     if (drafts.dropped.length) await discardStored(drafts.dropped.map((storageKey) => ({ storageKey })));
-    if (meter.metered + meter.unmetered + plans.renewed + plans.ended + plans.replaced + reminders.sent + watches.sent + daily.sent + drafts.expired === 0) return { summary: 'no Roxi upkeep needed' };
+    if (meter.metered + meter.unmetered + plans.renewed + plans.ended + plans.replaced + reminders.sent + watches.sent + daily.sent + drafts.expired + forgotten.erased + forgotten.waiting === 0) return { summary: 'no Roxi upkeep needed' };
     return {
-      summary: `metered ${meter.metered} conversation(s) (${meter.waiting} waiting, ${meter.unmetered} never reported); ${plans.renewed} plan(s) renewed, ${plans.ended} ended, ${plans.replaced} replaced subscription(s) cancelled; ${reminders.sent} reminder(s) and capsule(s) sent; ${watches.sent} watch match(es) from ${watches.checked} watch(es); ${daily.sent} daily opportunit(ies) for ${daily.members} member(s); ${drafts.expired} listing draft(s) expired`,
+      summary: `metered ${meter.metered} conversation(s) (${meter.waiting} waiting, ${meter.unmetered} never reported); ${plans.renewed} plan(s) renewed, ${plans.ended} ended, ${plans.replaced} replaced subscription(s) cancelled; ${reminders.sent} reminder(s) and capsule(s) sent; ${watches.sent} watch match(es) from ${watches.checked} watch(es); ${daily.sent} daily opportunit(ies) for ${daily.members} member(s); ${drafts.expired} listing draft(s) expired; ${forgotten.erased} conversation(s) erased at ElevenLabs, ${forgotten.waiting} still to erase`,
     };
   },
 
