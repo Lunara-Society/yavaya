@@ -1,0 +1,57 @@
+name: Voice Studio campaign short render
+on:
+  push:
+    branches: [studio/voice-2027-campaign]
+    paths:
+      - 'app-next/tools/studio/story/voice/lines/studio-2027-short.json'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: studio-voice-2027-campaign-short
+  cancel-in-progress: true
+jobs:
+  short:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        chunk: [06a, 06b, 07a, 08a, 08b, 09a, 09b, 09c]
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: app-next/tools/studio/story/voice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install approved free voice
+        run: |
+          pip install --no-cache-dir -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir -q qwen-tts==0.1.1 librosa soundfile
+      - name: Generate short Elena phrase
+        working-directory: app-next/tools/studio/story/voice
+        env:
+          CHUNK: ${{ matrix.chunk }}
+          OMP_NUM_THREADS: '4'
+          MKL_NUM_THREADS: '4'
+        run: |
+          python - <<'PY'
+          import os, json, torch, soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+          text=json.load(open('lines/studio-2027-short.json'))[os.environ['CHUNK']]
+          torch.set_num_threads(4)
+          model=Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base',device_map='cpu',dtype=torch.bfloat16)
+          ref='Imaginá un lugar donde cabe toda Centroamérica. Donde vendés lo que ya no usás, aprendés a arreglar la llave que gotea, y alguien se acuerda de vos cada mañana. Ese lugar se llama Yavaya. Y hoy te lo voy a mostrar.'
+          prompt=model.create_voice_clone_prompt(ref_audio='elena.flac',ref_text=ref)
+          torch.manual_seed(1107+sum(map(ord,os.environ['CHUNK'])))
+          audio,rate=model.generate_voice_clone(text=text,language='Spanish',voice_clone_prompt=prompt,max_new_tokens=max(80,len(text.split())*11+35))
+          sf.write('chunk.wav',audio[0],rate)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elena-campaign-short-${{ matrix.chunk }}
+          path: app-next/tools/studio/story/voice/chunk.wav
+          retention-days: 3
