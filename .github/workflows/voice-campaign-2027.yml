@@ -1,0 +1,49 @@
+name: Voice Studio campaign 2027
+on:
+  push:
+    branches: [studio/voice-2027-campaign]
+    paths:
+      - 'app-next/tools/studio/story/voice/lines/studio-2027.json'
+permissions:
+  contents: read
+concurrency:
+  group: studio-voice-2027-campaign
+  cancel-in-progress: false
+jobs:
+  voice:
+    strategy:
+      fail-fast: false
+      max-parallel: 13
+      matrix:
+        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: app-next/tools/studio/story/voice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install approved free voice model
+        run: |
+          pip install --no-cache-dir -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir -q qwen-tts==0.1.1 librosa soundfile
+      - name: Render the original Elena reference
+        working-directory: app-next/tools/studio/story/voice
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          python - <<'PY'
+          import os,json
+          lines=json.load(open('lines/studio-2027.json'))
+          i=int(os.environ['GROUP'])*2
+          json.dump(lines[i:i+2],open('mine.json','w'),ensure_ascii=False)
+          PY
+          OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 python say.py mine.json takes 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elena-campaign-${{ matrix.group }}
+          path: app-next/tools/studio/story/voice/takes/*.wav
+          retention-days: 3
