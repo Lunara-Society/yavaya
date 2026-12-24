@@ -25,6 +25,8 @@ export const guidesEn: GuidesContent = {
     sources: 'Where this comes from',
     sums: 'Calculators',
     sumsLead: 'The sums people ask for most, with your country’s law.',
+    theLaw: 'What the law says',
+    growing: 'That is the first year: after it, there are more.',
     lawDays: (n, working) => `The law gives you ${n} ${working ? 'working ' : ''}days a year.`,
     notConfirmed: 'We could not confirm the price in an official source. Ask before you go.',
   },

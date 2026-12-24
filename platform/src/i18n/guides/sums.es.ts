@@ -42,6 +42,7 @@ export const sumWordsEs: SumWords = {
     from_2027: 'Desde 2027 también es obligatoria en la empresa privada, para salarios hasta $1,500.',
     minimum: 'Es lo mínimo: tu contrato puede dar más.',
     cap_months: 'Con un tope de 25 meses; en empresas pequeñas es menos.',
+    if_you_stay: 'Si sigues en ese trabajo hasta entonces.',
     working_days: 'Son días hábiles: con los descansos puede salir un poco más.',
   },
   bars: { get: 'Te dan', back: 'Devuelves', cost: 'Te cuesta', price: 'Lo vendes a', have: 'Ya tienes', goal: 'Tu meta', first: 'El primero', second: 'El segundo' },

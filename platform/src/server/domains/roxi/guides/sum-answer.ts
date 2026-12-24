@@ -99,7 +99,9 @@ export function answerSum(kind: SumKind, given: Given, locale: Locale, now = new
         lines = leavingPay({ ...job, end, ending, vacationLeft: number(given.vacation, 400) ?? 0 });
       }
       if (lines.length === 0) return null;
-      return { kind, headline: range(lines, currency, locale), details: [], lines: payLines(lines, currency, locale), estimate: words.ui.estimate, office: LABOUR_OFFICES[given.country] };
+      const said = payLines(lines, currency, locale);
+      // Payments of different months are not added up: the closest one is the answer.
+      return { kind, headline: kind === 'year_end_pay' ? `${said[0]!.label}: ${said[0]!.amount}` : range(lines, currency, locale), details: [], lines: said, estimate: words.ui.estimate, office: LABOUR_OFFICES[given.country] };
     }
     case 'saving': {
       const [target, have, each] = [number(given.target), number(given.have) ?? 0, number(given.each)];

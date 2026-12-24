@@ -39,6 +39,7 @@ export const sumWordsEn: SumWords = {
     from_2027: 'From 2027 private companies have to pay it too, for wages up to $1,500.',
     minimum: 'This is the minimum: your contract can give more.',
     cap_months: 'With a cap of 25 months; it is lower in small companies.',
+    if_you_stay: 'If you stay in that job until then.',
     working_days: 'These are working days: with the rest days it may come out a little higher.',
   },
   bars: { get: 'You get', back: 'You give back', cost: 'It costs you', price: 'You sell it for', have: 'You have', goal: 'Your goal', first: 'The first', second: 'The second' },

@@ -18,7 +18,7 @@ export type Ending = (typeof ENDINGS)[number];
 export type PayKey = 'aguinaldo' | 'aguinaldo_part' | 'bono14' | 'fourteenth' | 'decimo' | 'quincena25' | 'severance' | 'notice' | 'seniority' | 'resignation' | 'vacation' | 'vacation_extra';
 /** One amount, the law it comes from, and when it is paid. `high` when the law is read in two ways. */
 export type PayLine = { key: PayKey; amount: number; high?: number; law: string; due?: string; notes?: PayNote[] };
-export type PayNote = 'late_day' | 'two_halves' | 'three_parts' | 'floor_month' | 'cap_minimum_wage' | 'notice_if_not_given' | 'article_43' | 'written_notice' | 'ordinary_only' | 'two_readings' | 'indefinite_only' | 'from_2027' | 'minimum' | 'cap_months' | 'working_days';
+export type PayNote = 'late_day' | 'two_halves' | 'three_parts' | 'floor_month' | 'cap_minimum_wage' | 'notice_if_not_given' | 'article_43' | 'written_notice' | 'ordinary_only' | 'two_readings' | 'indefinite_only' | 'from_2027' | 'minimum' | 'cap_months' | 'working_days' | 'if_you_stay';
 
 const DAY = 86_400_000;
 const at = (year: number, month: number, day: number): number => Date.UTC(year, month - 1, day);
@@ -38,51 +38,73 @@ const given = (job: Job): Given => ({ ...job, start: at(job.start.getUTCFullYear
 const salvadorDays = (years: number): number => (years < 3 ? 15 : years < 10 ? 19 : 21);
 const yearsUntil = (start: number, day: number): number => worked(start, day) / 365.25;
 
-/** What is paid to somebody who goes on working, in the year of `today`. */
-export function yearEndPay(job: Job, today: Date): PayLine[] {
-  const { country, monthly, start } = given(job);
-  const year = today.getUTCFullYear();
-  const part = (from: number, to: number): number => monthly * share(start, from, to);
-  const lines: Array<PayLine | null> = [];
-  switch (country) {
-    case 'ni':
-      lines.push({ key: 'aguinaldo', amount: part(at(year - 1, 12, 1), at(year, 11, 30)), law: 'Código del Trabajo, arts. 93 a 97', due: iso(at(year, 12, 10)), notes: ['late_day'] });
-      break;
-    case 'gt':
-      lines.push(
-        { key: 'aguinaldo', amount: part(at(year - 1, 12, 1), at(year, 11, 30)), law: 'Decreto 76-78, art. 1', due: iso(at(year, 12, 15)), notes: ['two_halves'] },
-        { key: 'bono14', amount: part(at(year - 1, 7, 1), at(year, 6, 30)), law: 'Decreto 42-92, arts. 1 a 3', due: iso(at(year, 7, 15)) },
-      );
-      break;
-    case 'sv': {
-      // The date that decides who has a full year is 12 December since Decreto 669 of 2026.
-      const mark = at(year, 12, 12);
-      const years = yearsUntil(start, mark);
-      lines.push({ key: 'aguinaldo', amount: (monthly / 30) * salvadorDays(years) * Math.min(1, worked(start, mark) / 365), law: 'Código de Trabajo, arts. 197 a 202, reformados por el Decreto 669 de 2026', due: iso(at(year, 12, 20)), notes: ['minimum'] });
-      const january = today.getTime() <= at(year, 1, 25) ? year : year + 1;
-      lines.push(monthly <= SALVADOR_25.upTo ? { key: 'quincena25', amount: (monthly / 2) * Math.min(1, worked(start, at(january, 1, 25)) / 365), law: 'Ley Especial Quincena Veinticinco', due: iso(at(january, 1, 25)), notes: ['from_2027'] } : null);
-      break;
-    }
-    case 'hn':
-      lines.push(
-        { key: 'aguinaldo', amount: part(at(year, 1, 1), at(year, 12, 31)), law: 'Decreto 112-82, décimo tercer mes', due: iso(at(year, 12, 31)) },
-        { key: 'fourteenth', amount: part(at(year - 1, 7, 1), at(year, 6, 30)), law: 'Decreto 135-94 y Acuerdo 02-95', due: iso(at(year, 6, 30)) },
-      );
-      break;
-    case 'cr':
-      lines.push({ key: 'aguinaldo', amount: part(at(year - 1, 12, 1), at(year, 11, 30)), law: 'Ley 2412', due: iso(at(year, 12, 20)) });
-      break;
-    case 'pa': {
-      const [from, to] = partida(today.getTime());
-      lines.push({ key: 'decimo', amount: (monthly / 3) * (worked(Math.max(start, from), to) / worked(from, to)), law: 'Decreto de Gabinete 221 de 1971', due: iso(to), notes: ['three_parts'] });
-      break;
-    }
-    case 'mx':
-      lines.push({ key: 'aguinaldo', amount: (monthly / 30) * 15 * share(start, at(year, 1, 1), at(year, 12, 31)), law: 'Ley Federal del Trabajo, art. 87', due: iso(at(year, 12, 19)), notes: ['minimum'] });
-  }
-  return lines.filter((line): line is PayLine => line !== null && line.amount > 0);
+/** People ask about a payment until it is long gone: for this many days after its last day, it is still the one they mean. */
+const STILL_ASKED = 60;
+/** The year of the payment somebody means today: the last one while it is recent, and then the next. */
+function yearMeant(today: number, month: number, day: number): number {
+  const year = yearOf(today);
+  return [year - 1, year, year + 1].find((candidate) => at(candidate, month, day) + STILL_ASKED * DAY >= today)!;
 }
 
+/** What is paid to somebody who goes on working, around `now`. The one that is closest comes first. */
+export function yearEndPay(job: Job, now: Date): PayLine[] {
+  const { country, monthly, start } = given(job);
+  const today = at(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
+  const lines: PayLine[] = [];
+  /** `from` and `to`: the year that counts. When it has not ended, the amount supposes that they stay until then. */
+  const add = (key: PayKey, amount: number, to: number, due: number, law: string, notes: PayNote[] = []) => {
+    if (amount > 0) lines.push({ key, amount, law, due: iso(due), notes: to > today ? [...notes, 'if_you_stay'] : notes });
+  };
+  /** The aguinaldo of the countries that count from 1 December to 30 November. */
+  const december = (dueDay: number, law: string, notes?: PayNote[]) => {
+    const year = yearMeant(today, 12, dueDay);
+    const to = at(year, 11, 30);
+    add('aguinaldo', monthly * share(start, at(year - 1, 12, 1), to), to, at(year, 12, dueDay), law, notes);
+  };
+  /** The one of the middle of the year, counted from 1 July to 30 June. */
+  const middle = (key: PayKey, month: number, day: number, law: string) => {
+    const year = yearMeant(today, month, day);
+    const to = at(year, 6, 30);
+    add(key, monthly * share(start, at(year - 1, 7, 1), to), to, at(year, month, day), law);
+  };
+  switch (country) {
+    case 'ni': december(10, 'Código del Trabajo, arts. 93 a 97', ['late_day']); break;
+    case 'gt':
+      december(15, 'Decreto 76-78, art. 1', ['two_halves']);
+      middle('bono14', 7, 15, 'Decreto 42-92, arts. 1 a 3');
+      break;
+    case 'sv': {
+      // The day that decides who has a full year is 12 December since Decreto 669 of 2026.
+      const year = yearMeant(today, 12, 20);
+      const mark = at(year, 12, 12);
+      add('aguinaldo', (monthly / 30) * salvadorDays(yearsUntil(start, mark)) * Math.min(1, worked(start, mark) / 365), mark, at(year, 12, 20), 'Código de Trabajo, arts. 197 a 202, reformados por el Decreto 669 de 2026', ['minimum']);
+      const january = at(yearMeant(today, 1, 25), 1, 25);
+      if (monthly <= SALVADOR_25.upTo) add('quincena25', (monthly / 2) * Math.min(1, worked(start, january) / 365), january, january, 'Ley Especial Quincena Veinticinco', ['from_2027']);
+      break;
+    }
+    case 'hn': {
+      const year = yearMeant(today, 12, 31);
+      add('aguinaldo', monthly * share(start, at(year, 1, 1), at(year, 12, 31)), at(year, 12, 31), at(year, 12, 31), 'Decreto 112-82, décimo tercer mes');
+      middle('fourteenth', 6, 30, 'Decreto 135-94 y Acuerdo 02-95');
+      break;
+    }
+    case 'cr': december(20, 'Ley 2412'); break;
+    case 'pa': {
+      const [from, to] = partida(today - DECIMO_STILL_ASKED * DAY);
+      add('decimo', (monthly / 3) * (worked(Math.max(start, from), to) / worked(from, to)), to, to, 'Decreto de Gabinete 221 de 1971', ['three_parts']);
+      break;
+    }
+    case 'mx': {
+      const year = yearMeant(today, 12, 19);
+      add('aguinaldo', (monthly / 30) * 15 * share(start, at(year, 1, 1), at(year, 12, 31)), at(year, 12, 31), at(year, 12, 19), 'Ley Federal del Trabajo, art. 87', ['minimum']);
+    }
+  }
+  const away = (line: PayLine) => Math.abs(new Date(`${line.due}T00:00:00Z`).getTime() - today);
+  return lines.sort((a, b) => away(a) - away(b));
+}
+
+/** Panama pays three times a year, so each part is asked about for less time. */
+const DECIMO_STILL_ASKED = 20;
 /** Only salaries up to this get El Salvador's extra fortnight. */
 const SALVADOR_25 = { upTo: 1500 } as const;
 

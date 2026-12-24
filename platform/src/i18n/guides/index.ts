@@ -11,7 +11,7 @@ type Listed = { title: string; steps: readonly string[] };
 
 export type GuidesContent = SumWords & {
   ui: SumWords['ui'] &
-    Record<'title' | 'heading' | 'lead' | 'placeholder' | 'search' | 'found' | 'maybe' | 'none' | 'all' | 'steps' | 'say' | 'openPage' | 'back' | 'related' | 'sources' | 'sums' | 'sumsLead' | 'notConfirmed', string> & {
+    Record<'title' | 'heading' | 'lead' | 'placeholder' | 'search' | 'found' | 'maybe' | 'none' | 'all' | 'steps' | 'say' | 'openPage' | 'back' | 'related' | 'sources' | 'sums' | 'sumsLead' | 'notConfirmed' | 'theLaw' | 'growing', string> & {
       count: (n: number) => string;
       checked: (date: string) => string;
       lawDays: (n: number, working: boolean) => string;

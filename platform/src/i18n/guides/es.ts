@@ -30,6 +30,8 @@ export const guidesEs: GuidesContent = {
     sources: 'De dónde sale',
     sums: 'Calculadoras',
     sumsLead: 'Las cuentas que más se preguntan, con la ley de tu país.',
+    theLaw: 'Lo que dice la ley',
+    growing: 'Es el primer año: después son más.',
     lawDays: (n, working) => `La ley te da ${n} días ${working ? 'hábiles ' : ''}al año.`,
     notConfirmed: 'No pudimos confirmar el precio en una fuente oficial. Pregunta antes de ir.',
   },

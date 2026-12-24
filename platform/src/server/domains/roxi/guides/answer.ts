@@ -36,11 +36,12 @@ export function factsOf(id: GuideId, country: string | undefined, locale: Locale
   if (facts === 'pay') {
     if (!isPayCountry(country)) return [];
     const office = LABOUR_OFFICES[country];
-    const days = id === 'vacation' ? vacationDays(country, 1) : null;
-    return [{
-      title: words.ui.office, lines: [...(days ? [`${words.ui.lawDays(days.days, days.working)} ${days.law}.`] : []), ...(office.phone ? [] : [office.name, words.ui.noPhone])],
-      phones: office.phone ? [{ label: office.name, number: office.phone }] : undefined, web: office.web, note: checked, sources: office.web ? [office.web] : [],
-    }];
+    const helps: FactBlock = { title: words.ui.office, lines: office.phone ? [] : [office.name, words.ui.noPhone], phones: office.phone ? [{ label: office.name, number: office.phone }] : undefined, web: office.web, note: checked, sources: office.web ? [office.web] : [] };
+    if (id !== 'vacation') return [helps];
+    const first = vacationDays(country, 1);
+    // Some laws give more with the years: said, because "12" alone would be wrong for whoever has been there for ten.
+    const grows = vacationDays(country, 10).days > first.days;
+    return [{ title: words.ui.theLaw, lines: [`${words.ui.lawDays(first.days, first.working)}${grows ? ` ${words.ui.growing}` : ''}`, `${first.law}.`], sources: [] }, helps];
   }
   if (facts === 'consumer') {
     const line = isPayCountry(country) ? CONSUMER_LINES[country] : undefined;

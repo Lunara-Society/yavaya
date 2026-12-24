@@ -91,6 +91,18 @@ describe('what the law gives', () => {
     expect(of(yearEndPay(job('sv', 1_600, '2020-01-01'), TODAY), 'quincena25')).toBeUndefined();
   });
 
+  it('shows the payment that people mean today, first, and never adds July to December', () => {
+    const honduras = yearEndPay(job('hn', 12_000, '2020-01-01'), TODAY);
+    expect(honduras.map(({ key, due }) => [key, due])).toEqual([['aguinaldo', '2026-12-31'], ['fourteenth', '2027-06-30']]);
+    expect(yearEndPay(job('gt', 4_000, '2020-01-01'), d('2026-07-20'))[0]).toMatchObject({ key: 'bono14', due: '2026-07-15' });
+    // Still last December's in January, and the next one in the middle of the year.
+    expect(of(yearEndPay(job('ni', 9_000, '2020-01-01'), d('2027-01-15')), 'aguinaldo')).toMatchObject({ due: '2026-12-10', notes: ['late_day'] });
+    expect(of(yearEndPay(job('ni', 9_000, '2020-01-01'), d('2027-05-15')), 'aguinaldo')).toMatchObject({ due: '2027-12-10', notes: ['late_day', 'if_you_stay'] });
+    expect(yearEndPay(job('sv', 600, '2020-01-01'), d('2027-01-20'))[0]!.key).toBe('quincena25');
+    expect(of(yearEndPay(job('pa', 900, '2020-01-01'), TODAY), 'decimo')!.due).toBe('2026-12-15');
+    expect(answerSum('year_end_pay', { country: 'gt', monthly: '4000', start: '2020-01-01' }, 'es', TODAY)!.headline).toBe('Aguinaldo: Q\u00a04,000');
+  });
+
   it('pays Panama in thirds and Mexico fifteen days', () => {
     expect(of(yearEndPay(job('pa', 900, '2020-01-01'), d('2026-12-10')), 'decimo')).toMatchObject({ due: '2026-12-15' });
     expect(of(yearEndPay(job('pa', 900, '2020-01-01'), d('2026-12-10')), 'decimo')!.amount).toBeCloseTo(300, 0);
