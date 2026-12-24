@@ -56,7 +56,8 @@ async function photograph(page, url) {
   const only = process.argv.slice(2).find((one) => !one.startsWith('--')) ?? '';
   [OUT, APPROVED].forEach((one) => mkdirSync(one, { recursive: true }));
   // Without 3D each page shows the still pictures that it has for a simple telephone; with it, what is seen depends on how fast it started.
-  const browser = await chromium.launch({ args: ['--disable-3d-apis'] });
+  // Letters are measured as they were drawn and not fitted to the screen's points, which each computer does its own way: lines broke elsewhere.
+  const browser = await chromium.launch({ args: ['--disable-3d-apis', '--font-render-hinting=none', '--disable-font-subpixel-positioning', '--disable-lcd-text'] });
   const wrong = [];
   for (const [size, [width, height]] of Object.entries(WIDTHS)) {
     const context = await browser.newContext({ viewport: { width, height }, locale: 'es-NI', timezoneId: 'America/Managua', reducedMotion: 'reduce', isMobile: size === 'telefono', hasTouch: size !== 'computadora' });
