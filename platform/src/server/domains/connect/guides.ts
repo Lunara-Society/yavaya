@@ -5,6 +5,8 @@ import { findGuides, guideForRoxi, guideIndex } from '@/server/domains/roxi/guid
 import { GUIDE_IDS, HINT, type GuideId } from '@/server/domains/roxi/guides/library';
 import { answerSum } from '@/server/domains/roxi/guides/sum-answer';
 import { SUMS } from '@/server/domains/roxi/guides/sum-kinds';
+import { CURRENCIES, EVERY, FIELD_KEYS, FIELDS, INTEREST, LETTER_KINDS } from '@/server/domains/roxi/letters/kinds';
+import { prepareLetter } from '@/server/domains/roxi/letters/prepare';
 import { define, link, ToolRefusal, type Tool } from './define';
 
 /** The countries whose papers, laws or telephones were read (roxi/guides/facts.ts, pay.ts). */
@@ -12,6 +14,11 @@ const COUNTRIES = ['ni', 'gt', 'sv', 'hn', 'cr', 'pa', 'mx', 'bz', 'us', 'es'] a
 const amount = z.union([z.string().max(24), z.number()]).optional();
 const spoken = (locale: string) => (isLocale(locale) ? locale : 'es');
 const text = (value: string | number | undefined) => (value === undefined ? undefined : String(value));
+
+const CHOSEN = ['items', 'currency', 'every', 'interest'];
+const PLAIN_FIELDS = FIELD_KEYS.filter((key) => !CHOSEN.includes(key));
+/** What each paper needs, for a model to know what to ask for. */
+const PAPERS_ASK = `Papers and what each needs: ${LETTER_KINDS.map((kind) => `${kind}: ${FIELDS[kind].ask.join(', ')}`).join('; ')}.`;
 
 /** Roxi's shelf and her calculators, for the member's own assistant. Nothing here is about a person, and nothing is kept. */
 export const GUIDE_TOOLS: readonly Tool[] = [
@@ -46,5 +53,18 @@ export const GUIDE_TOOLS: readonly Tool[] = [
       if (!sum) throw new ToolRefusal('Something is missing or does not add up for that sum. Ask the person for it.');
       return { ...sum };
     },
+  }),
+  define({
+    name: 'prepare_paper',
+    title: 'Write a receipt, an agreement, a quote or a letter',
+    description: `Writes one of fourteen everyday papers of Central America, in Spanish or English, and gives its text and a link to the paper already filled in, where the person reads it, signs it with a finger and saves it as a PDF. ${PAPERS_ASK} Dates are YYYY-MM-DD. Never ask for the number of an identity document: it is written by hand. Nothing is sent to anybody, and nothing is kept.`,
+    scope: 'search',
+    input: z.object({
+      kind: z.enum(LETTER_KINDS),
+      items: z.array(z.object({ what: z.string().max(160), many: amount, each: amount })).max(20).optional().describe('For a quote: what is charged for, how many, and the price of each.'),
+      currency: z.enum(CURRENCIES).optional(), every: z.enum(EVERY).optional(), interest: z.enum(INTEREST).optional(),
+      ...Object.fromEntries(PLAIN_FIELDS.map((key) => [key, z.union([z.string().max(900), z.number()]).optional()])),
+    }),
+    run: async ({ kind, ...given }, { caller }) => ({ ...prepareLetter(kind, given, spoken(caller.locale), link('')) }),
   }),
 ];

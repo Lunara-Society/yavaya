@@ -2,15 +2,19 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslator } from '@/i18n/server';
 import { guidesContent } from '@/i18n/guides';
+import { letterWords } from '@/i18n/letters';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
 import { Calculator } from '@/ui/roxi/calculator';
+import { Remind, Steps } from '@/ui/roxi/guide-place';
 import { db } from '@/server/db/client';
 import { memberPlace } from '@/server/domains/roxi/world';
 import { factsOf } from '@/server/domains/roxi/guides/answer';
 import { CONSUMER_LINES, EMERGENCY, PAPER_COUNTRIES } from '@/server/domains/roxi/guides/facts';
 import { guide, guidesOf, isGuide, type Guide } from '@/server/domains/roxi/guides/library';
 import { PAY_COUNTRIES } from '@/server/domains/roxi/guides/pay';
+import { letterPath } from '@/server/domains/roxi/letters/kinds';
+import { addItemAction } from '../../actions';
 import { Facts, GroupMark, GuideLink } from '../parts';
 import '../guias.css';
 
@@ -44,6 +48,7 @@ export default async function GuidePage({ params, searchParams }: Params) {
   const words = guidesContent(locale);
   const { ui } = words;
   const entry = guide(id);
+  const { letter } = entry;
   const { title, line, say, steps } = words.guides[id];
   const countries = countriesOf(entry);
   const { pais } = await searchParams;
@@ -83,14 +88,16 @@ export default async function GuidePage({ params, searchParams }: Params) {
       {about}
 
       <div className="gd-body">
-        <section className="gd-steps">
+        <section className="gd-steps" id="pasos">
           <h2>{ui.steps}</h2>
-          <ol>{steps.map((step) => <li key={step}>{step}</li>)}</ol>
+          <Steps id={id} steps={steps} words={{ keepsPlace: ui.keepsPlace, finished: ui.finished, again: ui.again, progress: steps.map((_, i) => ui.progress(i, steps.length)) }} />
           {entry.open ? <p><a className="rx-cta" href={entry.open}>{ui.openPage}</a></p> : null}
+          <Remind title={title} page={`https://yavaya.lat/roxi/guias/${id}`} member={userId !== null} action={addItemAction} words={{ remind: ui.remind, when: ui.remindWhen, roxi: ui.remindRoxi, calendar: ui.remindCalendar }} />
         </section>
         <section className="gd-say">
           <h2>{ui.say}</h2>
           <blockquote>{say}</blockquote>
+          {letter ? <a className="gd-letter" href={letterPath(letter)}><span>{ui.writes}</span> <b>{letterWords(locale).kinds[letter].title}</b></a> : null}
         </section>
       </div>
 

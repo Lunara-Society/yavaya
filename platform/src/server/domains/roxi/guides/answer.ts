@@ -82,6 +82,7 @@ export function guideForRoxi(id: GuideId, country: string | undefined, locale: L
     ...(entry.never ? { never: entry.never } : {}),
     ...(entry.keep ? { offer_to_remember: entry.keep } : {}),
     ...(entry.sum ? { sum: entry.sum } : {}),
+    ...(entry.letter ? { paper: entry.letter } : {}),
     ...(facts.length ? { facts } : entry.facts ? { facts_need_country: true } : {}),
     ...(entry.open ? { page: entry.open } : {}),
     read_it_at: `/roxi/guias/${id}`,

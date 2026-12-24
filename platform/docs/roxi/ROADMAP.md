@@ -19,11 +19,13 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
 | WhatsApp: voice answers to voice notes, she sees anyone's photos | REAL on the server (2d419c7), not heard live |
 | **Fair price**: `priceCheck` (mercadito/service.ts), `roxiPriceCheck`, `GET /api/roxi/price?q=&place=&category=`, tests | BUILT 18 Dec. Agent tool `price_check` is in `tools.json` since 24 Dec, as a webhook: attach it to both agents |
 | **66 guides, nine calculators, the first seconds** (GUIDES.md) | Pages REAL; her three new tools BUILT, to attach when ElevenLabs is paid |
+| **Fourteen papers, signed with a finger** (LETTERS.md): receipt, payment agreement, quote, resignation and ten more | Pages REAL (24 Dec); her tool `prepare_paper` BUILT, to attach when ElevenLabs is paid |
+| **She remembers where you stopped in a guide**, and reminds you | REAL (24 Dec) |
 | Abrir distrito (app) | REAL |
 
 ## To build, in order
 
-1. **Agent wiring day (after payment).** Attach `open_guide`, `work_out` and `price_check`
+1. **Agent wiring day (after payment).** Attach `open_guide`, `work_out`, `prepare_paper` and `price_check`
    (`tools.json`, webhooks: nothing to add in the apps) to both agents, with the new prompts (GUIDES.md). Add her WhatsApp
    instructions for non-sale photos and for answers that will be spoken. Run the agent tests,
    then test live: app Foto, Preguntar a Roxi, WhatsApp voice and photos.

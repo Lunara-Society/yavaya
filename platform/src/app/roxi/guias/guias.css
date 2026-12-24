@@ -50,10 +50,40 @@
 .gd-head .rx-eyebrow a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
 .gd-body { display: grid; gap: 26px; margin-top: 30px; }
 @media (min-width: 820px) { .gd-body { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; } }
-.gd-steps ol { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: step; }
-.gd-steps li { position: relative; counter-increment: step; padding: 14px 0 14px 52px; border-bottom: 1px solid var(--line); font-size: 1.05rem; line-height: 1.5; color: var(--text); }
-.gd-steps li::before { content: counter(step); position: absolute; left: 0; top: 9px; width: 36px; font: 600 1.9rem/1 var(--serif); color: #d9b443; font-variant-numeric: lining-nums; }
-:root[data-theme="light"] .gd-steps li::before { color: #7d610b; }
+.gp-say { margin: 6px 0 0 !important; font-size: 0.95rem; color: var(--text-2); }
+.gp-steps { margin: 12px 0 0; padding: 0; list-style: none; }
+.gp-steps li { border-bottom: 1px solid var(--line); }
+.gp-steps label { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; padding: 14px 0; font-size: 1.05rem; line-height: 1.5; color: var(--text); cursor: pointer; }
+.gp-steps input { position: absolute; left: 0; top: 10px; width: 40px; height: 40px; margin: 0; opacity: 0; cursor: pointer; }
+.gp-steps i { position: relative; display: grid; place-items: center; width: 36px; height: 36px; margin-top: -4px; border-radius: 10px; border: 1.5px solid var(--text-3); color: #1a1205; font-style: normal; transition: background-color 0.2s, border-color 0.2s; }
+.gp-steps i > * { grid-area: 1 / 1; }
+.gp-steps b { font: 600 1.25rem/1 var(--serif); font-variant-numeric: lining-nums; color: #d9b443; }
+:root[data-theme="light"] .gp-steps b { color: #7d610b; }
+.gp-steps path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.28s ease-out; }
+.gp-steps input:checked + i { background: #d9b443; border-color: #d9b443; }
+.gp-steps input:checked + i path { stroke-dashoffset: 0; }
+.gp-steps input:checked + i b { visibility: hidden; }
+.gp-steps input:checked ~ span { color: var(--text-2); }
+.gp-steps input:focus-visible + i { outline: 2px solid var(--text); outline-offset: 3px; }
+.gp-again { min-height: 44px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--text-2); font: 700 0.92rem/1.2 var(--sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .gp-steps i, .gp-steps path { transition: none; } }
+.gp-left i { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--line-strong); overflow: hidden; }
+.gp-left u { display: block; height: 100%; background: #d9b443; transform-origin: 0 50%; }
+.gp-remind { margin-top: 14px; }
+.gp-remind summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
+.gp-remind summary::-webkit-details-marker { display: none; }
+.gp-remind form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 6px; }
+.gp-remind .gc-field { flex: 1 1 180px; margin: 0; }
+.gp-remind .rx-cta { min-height: 50px; }
+.gp-remind .rx-cta:disabled { opacity: 0.55; }
+.gd-letter { display: grid; gap: 4px; margin-top: 26px; padding: 18px 20px 20px; border-radius: 4px; background: #fbf8f0; color: #16130d; text-decoration: none; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 18px 30px -16px rgba(0, 0, 0, 0.7); }
+.gd-letter span { font-size: 0.92rem; color: #5d564a; }
+.gd-letter b { font: 600 1.45rem/1.15 var(--serif); text-decoration: underline; text-decoration-color: #b8912a; text-underline-offset: 5px; }
+.gd-letter:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+.gg-writes { margin-top: 36px; }
+.gg-writes h2 { margin: 0; font: 600 1.45rem/1.2 var(--serif); color: var(--text); }
+.gg-writes > p { margin: 4px 0 0; color: var(--text-2); }
+.gg-writes small { font-weight: 600; color: var(--text-3); }
 .gd-steps p { margin: 20px 0 0; }
 .gd-say blockquote { margin: 12px 0 0; padding: 2px 0 2px 18px; border-left: 3px solid #d9b443; font: 500 1.25rem/1.45 var(--serif); color: var(--text); text-wrap: pretty; }
 .gd-facts { margin-top: 36px; padding-top: 4px; scroll-margin-top: 88px; }

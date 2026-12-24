@@ -1,0 +1,52 @@
+/* Roxi's letters and receipts: loaded by /roxi/cartas and its pages only. */
+.lt-table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 16px; margin: 30px 0 0; padding: 0; list-style: none; }
+@media (min-width: 700px) { .lt-table { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 28px; } }
+@media (min-width: 1040px) { .lt-table { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.lt-table a { display: grid; gap: 5px; align-content: start; height: 100%; color: var(--text); text-decoration: none; }
+.lt-table b { margin-top: 10px; font: 600 1.18rem/1.2 var(--serif); text-wrap: balance; }
+.lt-table span { font-size: 0.92rem; line-height: 1.4; color: var(--text-2); }
+.lt-small { display: block; overflow: hidden; aspect-ratio: 17 / 15; border-radius: 4px; background: #fff; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), 0 14px 26px -12px rgba(0, 0, 0, 0.65); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.lt-small canvas, .lt-paper canvas { display: block; width: 100%; height: auto; }
+.lt-table a:hover .lt-small { transform: translateY(-6px); }
+.lt-table a:hover b { text-decoration: underline; text-decoration-color: #d9b443; text-underline-offset: 4px; }
+.lt-table a:focus-visible { outline: 2px solid var(--text); outline-offset: 6px; border-radius: 6px; }
+
+.lt { display: grid; gap: 34px; margin-top: 28px; }
+@media (min-width: 900px) { .lt { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: start; } .lt-side { position: sticky; top: 92px; } }
+.lt-ask { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; align-content: start; margin: 0; }
+.lt-ask .is-text, .lt-ask .is-long, .lt-items, .lt-keep, .lt-ask .gc-private { grid-column: 1 / -1; }
+.lt-ask .gc-field.is-every { grid-column: auto; }
+.lt-field textarea { width: 100%; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--text-3); background: transparent; color: var(--text); font: 500 1.05rem/1.45 var(--sans); resize: vertical; }
+.lt-field ::placeholder, .lt-item ::placeholder { color: var(--text-3); font-weight: 400; }
+.lt-field textarea:focus-visible, .lt-item input:focus-visible { outline: 2px solid #d9b443; outline-offset: 2px; border-color: #d9b443; }
+.lt-items { margin: 0; padding: 0; border: 0; }
+.lt-items legend { padding: 0; font: 600 1.2rem/1.3 var(--serif); color: var(--text); }
+.lt-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px 12px; padding: 14px 0 16px; border-bottom: 1px solid var(--line-strong); }
+.lt-item .is-wide, .lt-item .lt-quiet { grid-column: 1 / -1; }
+.lt-item .lt-quiet { justify-self: start; }
+.lt-item label { display: grid; gap: 6px; font-weight: 700; font-size: 0.92rem; color: var(--text); }
+.lt-item input { width: 100%; min-width: 0; min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--text-3); background: transparent; color: var(--text); font: 600 1.05rem/1.2 var(--sans); }
+.lt-keep { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 48px; line-height: 1.4; color: var(--text); cursor: pointer; }
+.lt-keep input { width: 24px; height: 24px; margin: 0; accent-color: #b8912a; }
+
+.lt-side { scroll-margin-top: 88px; }
+.lt-paper { display: grid; gap: 14px; }
+.lt-paper canvas { border-radius: 3px; background: #fff; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), 0 26px 44px -20px rgba(0, 0, 0, 0.75); }
+.lt-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.lt-row .rx-cta { min-height: 52px; padding-inline: 30px; }
+.lt-line { min-height: 52px; padding: 0 22px; border-radius: 999px; border: 1.5px solid #d9b443; background: transparent; color: var(--text); font: 700 1rem/1.2 var(--sans); cursor: pointer; }
+.lt-quiet { min-height: 48px; padding: 0 10px; border: 0; background: none; color: var(--text); font: 700 0.95rem/1.2 var(--sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.lt-line:disabled, .lt-row .rx-cta:disabled { opacity: 0.55; cursor: default; }
+.lt-line:focus-visible, .lt-quiet:focus-visible, .lt-keep input:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.lt-note { margin: 12px 0 0; font-size: 0.9rem; line-height: 1.5; color: var(--text-2); }
+
+.lt-sign { width: min(680px, calc(100vw - 24px)); max-width: none; margin: auto; padding: 18px; border: 0; border-radius: 22px; background: var(--surface-raised); color: var(--text); }
+.lt-sign::backdrop { background: rgba(3, 10, 13, 0.78); }
+.lt-sign p { margin: 0 0 12px; }
+.lt-sign p span { color: var(--text-2); }
+.lt-pad { position: relative; border-radius: 12px; background: #fff; overflow: hidden; }
+.lt-pad canvas { display: block; width: 100%; height: min(46vh, 280px); touch-action: none; cursor: crosshair; }
+.lt-pad::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 24%; height: 1.5px; background: #b9b09d; pointer-events: none; }
+.lt-pad span { position: absolute; inset: 0; display: grid; place-items: center; color: #6b6354; font: 500 1.15rem/1.3 var(--serif); pointer-events: none; }
+.lt-sign .lt-row { justify-content: space-between; }
+@media (prefers-reduced-motion: reduce) { .lt-small { transition: none; } }

@@ -430,3 +430,10 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - The owner said yes to one idea of Craft Anything (a tool in a video he sent; not installed, we need nothing else of it):
   compare each version with its approved picture. **Built** (`platform/tests/look/README.md`), on every push: twelve pages,
   three widths. If a push fails there and the change is wanted: `bash tests/look/run.sh --approve`, look, commit.
+
+## 24 December 2026: Roxi writes the paper, and remembers where you stopped
+- The owner: "Continue improving Roxi's skills and capabilities". **Built** (`platform/docs/roxi/LETTERS.md`): `/roxi/cartas`, fourteen
+  papers that fill themselves in, signed with a finger and sent as a PDF. Nothing written leaves the telephone.
+- The guides remember which steps are done, show "Sigue donde te quedaste", and remind on a day (`platform/docs/roxi/GUIDES.md`).
+- Her tool for it is `prepare_paper`: one more webhook to attach to both live agents when ElevenLabs is paid, with the new prompts.
+- Next: try the signature and "Mandar" on a real telephone; the same papers inside the app.

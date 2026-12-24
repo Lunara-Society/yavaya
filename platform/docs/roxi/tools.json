@@ -419,7 +419,7 @@
       "properties": {
         "page": {
           "type": "string",
-          "description": "The page. home = /, districts = /districts, mercadito = /mercadito, mercadito_publish = /mercadito/publish, my_listings = /mercadito/mine, yavayago = /yavayago, yavayago_trips = /yavayago/viajes, yavayago_map = /yavayago/mapa (the live map: stores, deliveries under way, and the member's own delivery), services = /services, services_new = /services/new, work = /work, community = /community, community_new = /community/new, sanctuary = /sanctuary, prayer_wall = /sanctuary/prayer, animals = /animals, animals_learn = /animals/learn, lost_and_found = /animals/lost, services_mine = /services/mine, services_provider = /services/provider, work_new = /work/posts/new, work_mine = /work/mine, work_profile = /work/profile, work_employer = /work/employer, yavayago_orders = /yavayago/orders, yavayago_store = /yavayago/store, yavayago_driver = /yavayago/driver, animals_mine = /animals/mine, animals_rescuer = /animals/rescuer, sanctuary_register = /sanctuary/register, sanctuary_manage = /sanctuary/manage, hogar = /hogar, movilidad = /movilidad, salud = /salud, aprender = /aprender, negocios = /negocios, campo = /campo, barrio = /barrio, diaspora = /diaspora, violeta = /violeta, account = /account, tokens = /account/tokens, tokens_info = /tokens, invite = /account/invite, phone = /account/phone, notifications = /notifications, memory = /roxi/memory (everything you keep for them), today = /roxi/hoy (their day, their community and their goals), my_business = /roxi/negocio (their ledger), guides = /roxi/guias (your guides and calculators, as pages), memory_permission = /roxi/memory/permiso (what you may remember), settings = /settings, notification_settings = /settings#notifications, security = /settings#security, two_step = /settings/dos-pasos, help = /help, guide = /guia, trust = /trust, reputation = /reputation, pricing = /pricing, status = /status, roadmap = /roadmap, transparency = /transparency, about = /about, privacy = /privacy, terms = /terms",
+          "description": "The page. home = /, districts = /districts, mercadito = /mercadito, mercadito_publish = /mercadito/publish, my_listings = /mercadito/mine, yavayago = /yavayago, yavayago_trips = /yavayago/viajes, yavayago_map = /yavayago/mapa (the live map: stores, deliveries under way, and the member's own delivery), services = /services, services_new = /services/new, work = /work, community = /community, community_new = /community/new, sanctuary = /sanctuary, prayer_wall = /sanctuary/prayer, animals = /animals, animals_learn = /animals/learn, lost_and_found = /animals/lost, services_mine = /services/mine, services_provider = /services/provider, work_new = /work/posts/new, work_mine = /work/mine, work_profile = /work/profile, work_employer = /work/employer, yavayago_orders = /yavayago/orders, yavayago_store = /yavayago/store, yavayago_driver = /yavayago/driver, animals_mine = /animals/mine, animals_rescuer = /animals/rescuer, sanctuary_register = /sanctuary/register, sanctuary_manage = /sanctuary/manage, hogar = /hogar, movilidad = /movilidad, salud = /salud, aprender = /aprender, negocios = /negocios, campo = /campo, barrio = /barrio, diaspora = /diaspora, violeta = /violeta, account = /account, tokens = /account/tokens, tokens_info = /tokens, invite = /account/invite, phone = /account/phone, notifications = /notifications, memory = /roxi/memory (everything you keep for them), today = /roxi/hoy (their day, their community and their goals), my_business = /roxi/negocio (their ledger), guides = /roxi/guias (your guides and calculators, as pages), letters = /roxi/cartas (the papers you write: receipts, agreements, quotes, letters), memory_permission = /roxi/memory/permiso (what you may remember), settings = /settings, notification_settings = /settings#notifications, security = /settings#security, two_step = /settings/dos-pasos, help = /help, guide = /guia, trust = /trust, reputation = /reputation, pricing = /pricing, status = /status, roadmap = /roadmap, transparency = /transparency, about = /about, privacy = /privacy, terms = /terms",
           "enum": [
             "home",
             "districts",
@@ -471,6 +471,7 @@
             "today",
             "my_business",
             "guides",
+            "letters",
             "memory_permission",
             "settings",
             "notification_settings",
@@ -1128,6 +1129,225 @@
           "to": {
             "type": "string",
             "description": "The date, YYYY-MM-DD."
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "prepare_paper",
+    "description": "Writes a paper for them, in seconds: a receipt, a payment agreement with its dates, a quote with its total, a resignation, a letter for work, a complaint and so on. Ask for what it needs one thing at a time, then call it. It gives back the text, what is still missing (still_missing, with the question to ask), and a link to the paper already filled in, where they read it, sign it with a finger and save it as a PDF. Read them the important line (amount, date, name) before giving the link. It sends nothing to anybody. Never ask for the number of an identity document: they write it by hand.",
+    "response_timeout_secs": 10,
+    "api_schema": {
+      "url": "https://yavaya.lat/api/roxi/letters",
+      "method": "POST",
+      "request_body_schema": {
+        "type": "object",
+        "description": "The paper and what goes on it.",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Which paper. receipt: money received. debt_deal: a debt paid in parts. quote: what they charge for a job. resignation. job_letter: asking for work. recommendation. work_proof: somebody works with them. pay_claim: what their work owes them. leave_home: moving out of a rented place. repair_home: asking the owner for a repair. complaint: to a company. authorise: somebody collects or does something for them. school: the child will miss days. invitation.",
+            "enum": [
+              "receipt",
+              "debt_deal",
+              "quote",
+              "resignation",
+              "job_letter",
+              "recommendation",
+              "work_proof",
+              "pay_claim",
+              "leave_home",
+              "repair_home",
+              "complaint",
+              "authorise",
+              "school",
+              "invitation"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "description": "The language of the paper.",
+            "enum": [
+              "es",
+              "en"
+            ]
+          },
+          "me": {
+            "type": "string",
+            "description": "Full name of the person you are writing for: who receives the money, who owes, who resigns, who invites. A business name for a quote."
+          },
+          "other": {
+            "type": "string",
+            "description": "The other person: who pays, who is owed, the client, the worker, who is recommended or authorised, the owner of the house."
+          },
+          "company": {
+            "type": "string",
+            "description": "The company it is for or from."
+          },
+          "role": {
+            "type": "string",
+            "description": "The position."
+          },
+          "place": {
+            "type": "string",
+            "description": "Their town."
+          },
+          "phone": {
+            "type": "string",
+            "description": "Their telephone, only if they want it on the paper."
+          },
+          "date": {
+            "type": "string",
+            "description": "Date of the paper, YYYY-MM-DD: today unless they say another."
+          },
+          "money": {
+            "type": "string",
+            "description": "The amount, only digits. For debt_deal, the whole debt."
+          },
+          "what": {
+            "type": "string",
+            "description": "receipt: what the money is for. pay_claim: what is owed. authorise: what they may do. complaint: what happened. repair_home: what is broken."
+          },
+          "items": {
+            "type": "string",
+            "description": "Only for quote: a JSON list written as text, [{\"what\":\"Puerta de cedro\",\"many\":\"2\",\"each\":\"3500\"}]."
+          },
+          "valid": {
+            "type": "string",
+            "description": "quote: the last day the prices hold, YYYY-MM-DD."
+          },
+          "note": {
+            "type": "string",
+            "description": "quote or invitation: anything else, in one or two sentences."
+          },
+          "last": {
+            "type": "string",
+            "description": "resignation or leave_home: the last day, YYYY-MM-DD."
+          },
+          "can": {
+            "type": "string",
+            "description": "job_letter: what they know how to do, in their words."
+          },
+          "known": {
+            "type": "string",
+            "description": "recommendation: since when they know each other, as \"desde hace 5 años\"."
+          },
+          "good": {
+            "type": "string",
+            "description": "recommendation: what that person does well, in a sentence or two."
+          },
+          "start": {
+            "type": "string",
+            "description": "work_proof: works there since, YYYY-MM-DD."
+          },
+          "times": {
+            "type": "string",
+            "description": "debt_deal: how many payments."
+          },
+          "first": {
+            "type": "string",
+            "description": "debt_deal: day of the first payment, YYYY-MM-DD."
+          },
+          "since": {
+            "type": "string",
+            "description": "repair_home: since when, as \"desde hace dos semanas\"."
+          },
+          "until": {
+            "type": "string",
+            "description": "The day by which they ask for it, or the last day an authorisation holds, YYYY-MM-DD."
+          },
+          "address": {
+            "type": "string",
+            "description": "leave_home or repair_home: which house or room, as \"la casa del barrio El Calvario\"."
+          },
+          "bought": {
+            "type": "string",
+            "description": "complaint: what they bought."
+          },
+          "boughtOn": {
+            "type": "string",
+            "description": "complaint: the day, YYYY-MM-DD."
+          },
+          "want": {
+            "type": "string",
+            "description": "complaint: what they ask for, as \"que me devuelvan el dinero\"."
+          },
+          "child": {
+            "type": "string",
+            "description": "school: the child's name."
+          },
+          "grade": {
+            "type": "string",
+            "description": "school: the grade."
+          },
+          "school": {
+            "type": "string",
+            "description": "school: the school."
+          },
+          "to": {
+            "type": "string",
+            "description": "school: the last day away, YYYY-MM-DD."
+          },
+          "reason": {
+            "type": "string",
+            "description": "school: the reason, in general words. Never an illness."
+          },
+          "occasion": {
+            "type": "string",
+            "description": "invitation: what is celebrated, as \"los quince años de Daniela\"."
+          },
+          "time": {
+            "type": "string",
+            "description": "invitation: the hour, as 15:00."
+          },
+          "where": {
+            "type": "string",
+            "description": "authorise or invitation: the place."
+          },
+          "as": {
+            "type": "string",
+            "description": "recommendation: how they know each other, as \"trabajó conmigo en la panadería\"."
+          },
+          "from": {
+            "type": "string",
+            "description": "school: the first day away. invitation: the day. YYYY-MM-DD."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The money of their country, unless they say another.",
+            "enum": [
+              "NIO",
+              "GTQ",
+              "HNL",
+              "CRC",
+              "USD",
+              "PAB",
+              "MXN",
+              "BZD",
+              "EUR"
+            ]
+          },
+          "every": {
+            "type": "string",
+            "description": "debt_deal: how often a payment falls.",
+            "enum": [
+              "week",
+              "fortnight",
+              "month"
+            ]
+          },
+          "interest": {
+            "type": "string",
+            "description": "debt_deal: none, or already included in the total. Ask, never assume.",
+            "enum": [
+              "none",
+              "included"
+            ]
           }
         }
       }

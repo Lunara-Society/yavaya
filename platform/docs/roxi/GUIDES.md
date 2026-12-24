@@ -16,6 +16,8 @@ Everything is also a page, `/roxi/guias`, which works today, without her voice a
 | Pages | `src/app/roxi/guias/` | REAL |
 | Roxi's tools `open_guide`, `work_out`, `price_check` | `docs/roxi/tools.json` → `/api/roxi/{guides,sums,price}` | BUILT: attach to both live agents |
 | The same for a member's Claude or ChatGPT | `connect/guides.ts` | REAL once published |
+| **She remembers where they stopped**: steps that are ticked, "Sigue donde te quedaste", a day to be reminded | `src/ui/roxi/guide-place.tsx` | REAL. The ticks are kept on the telephone and never sent; the reminder is Roxi's for a member, and Google Calendar's for anybody else |
+| The papers she writes ([LETTERS.md](LETTERS.md)) | `/roxi/cartas` | REAL as pages; waits on ElevenLabs for her voice |
 | The first seconds: one real thing instead of a menu | `opening.ts`, inside `platform_status` | BUILT: works with the new prompt |
 
 ## How it works
@@ -67,7 +69,7 @@ app on Google Play declares no health tools, and Roxi is the same in both.
 ## When ElevenLabs is paid
 
 1. `prompt.md` and `whatsapp-prompt.md` to the two live agents.
-2. The three webhook tools of `tools.json` to both, and the new list of pages of `open_page` to the
+2. The four webhook tools of `tools.json` to both (`open_guide`, `work_out`, `prepare_paper`, `price_check`), and the new list of pages of `open_page` to the
    website's agent.
 3. Agent tests first: "hola" gets one question and no list; "me despidieron" opens `leaving_job`, asks
    one thing at a time and uses `work_out`; "¿cuánto cuesta el pasaporte?" says the price and the day

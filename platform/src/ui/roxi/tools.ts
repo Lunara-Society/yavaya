@@ -162,6 +162,7 @@ export const ROXI_PAGES: Record<string, string> = {
   today: '/roxi/hoy',
   my_business: '/roxi/negocio',
   guides: '/roxi/guias',
+  letters: '/roxi/cartas',
   memory_permission: '/roxi/memory/permiso',
   settings: '/settings',
   notification_settings: '/settings#notifications',

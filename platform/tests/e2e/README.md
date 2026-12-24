@@ -248,3 +248,14 @@ key: it only makes the door show its button, and nothing is asked of Stripe.
 npx tsx --conditions=react-server tests/e2e/studio-3d-setup.ts > /tmp/studio-3d.json
 node tests/e2e/studio-3d.cjs /tmp/studio-3d.json /tmp/shots
 ```
+
+## Roxi's papers and the steps she remembers (`roxi-letters.cjs`)
+
+Signed out, on a phone: fills in the fourteen papers, signs one with a finger
+and saves its PDF, checks that nothing written is sent and that only a name, a
+place and a telephone are kept (and only if asked), then ticks the steps of a
+guide and finds them again.
+
+```bash
+SHOTS=/tmp/shots node tests/e2e/roxi-letters.cjs
+```

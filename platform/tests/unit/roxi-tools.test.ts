@@ -11,6 +11,7 @@ import { BOARD_RULES, WORK_RULES } from '@/config/business-rules';
 import { BOARD_DISTRICTS, BOARD_KINDS as SERVER_BOARD_KINDS } from '@/config/boards';
 import { takeDraft } from '@/ui/roxi/drafts';
 import { GUIDE_IDS } from '@/server/domains/roxi/guides/library';
+import { CURRENCIES, FIELD_KEYS, LETTER_KINDS } from '@/server/domains/roxi/letters/kinds';
 import { SUMS } from '@/server/domains/roxi/guides/sum-kinds';
 import { BOARD_KINDS, BOARD_LIMITS, BOARD_SUBDISTRICTS, EMPLOYMENT_TYPES, LISTING_CATEGORIES, MAX_PROFILE_FIELDS, NEIGHBOUR_KINDS, ROXI_PAGES, SERVICE_CATEGORIES, SPECIES, WORK_FIELDS, roxiTools } from '@/ui/roxi/tools';
 
@@ -62,7 +63,12 @@ describe('Roxi tools', () => {
     expect(asked('open_guide').query_params_schema!.properties.guide!.enum).toEqual([...GUIDE_IDS]);
     expect(asked('work_out').request_body_schema!.properties.kind!.enum).toEqual([...SUMS]);
     expect(asked('price_check').query_params_schema!.properties.category!.enum).toEqual([...SERVER_LISTING_CATEGORIES]);
-    // What somebody earns is never put in an address.
+    const paper = asked('prepare_paper').request_body_schema!.properties;
+    expect(paper.kind!.enum).toEqual([...LETTER_KINDS]);
+    expect(paper.currency!.enum).toEqual([...CURRENCIES]);
+    expect(Object.keys(paper).filter((key) => key !== 'kind' && key !== 'language').sort()).toEqual([...FIELD_KEYS].sort());
+    // What somebody earns, owes or signs is never put in an address.
+    expect(asked('prepare_paper').method).toBe('POST');
     expect(asked('work_out').method).toBe('POST');
   });
 

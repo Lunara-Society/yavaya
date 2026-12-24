@@ -222,4 +222,14 @@ describe('a member\'s own AI', () => {
     await connectUpkeep(db(), inDays(CONNECT_RULES.refreshDays + 1));
     expect([await db().select().from(connectGrants), await db().select().from(connectClients)]).toEqual([[], []]);
   });
+
+  it("writes a paper for a member's own assistant and publishes nothing", async () => {
+    const tool = TOOLS.find(({ name }) => name === 'prepare_paper')!;
+    const args = tool.input.parse({ kind: 'quote', me: 'Taller Moreno', other: 'Rosa', currency: 'NIO', items: [{ what: 'Puerta', many: 2, each: 3500 }] });
+    const answer = await tool.run(args as never, { database: db(), caller: { locale: 'es' } as Caller });
+    expect(answer).toMatchObject({ paper: 'Cotización', still_missing: [{ field: 'valid' }, { field: 'place' }, { field: 'date' }] });
+    expect(answer.text).toContain('C$7,000.00');
+    expect(answer.link).toMatch(/\/roxi\/cartas\/cotizacion#/);
+    expect(tool.input.safeParse({ kind: 'cheque' }).success).toBe(false);
+  });
 });

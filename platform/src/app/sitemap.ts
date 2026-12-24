@@ -7,6 +7,7 @@ import { DISTRICTS } from '@/config/districts';
 import { BOARD_DISTRICT_KEYS } from '@/config/boards';
 import { lookEnabled } from '@/server/domains/platform/looks';
 import { GUIDE_IDS } from '@/server/domains/roxi/guides/library';
+import { LETTER_KINDS, letterPath } from '@/server/domains/roxi/letters/kinds';
 
 /**
  * Every public page Google should know about: the site's own pages, every
@@ -58,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (mirador) pages.push({ url: `${base}/mirador`, changeFrequency: 'daily', priority: 0.8, alternates: withEnglish(`${base}/mirador`) });
   // Roxi's guides answer what people search for ("cuánto me toca de aguinaldo"), so each has its own address.
   pages.push(...GUIDE_IDS.map((id) => ({ url: `${base}/roxi/guias/${id}`, changeFrequency: 'weekly' as const, priority: 0.6, alternates: withEnglish(`${base}/roxi/guias/${id}`) })));
+  pages.push(...['/roxi/cartas', ...LETTER_KINDS.map(letterPath)].map((path) => ({ url: `${base}${path}`, changeFrequency: 'monthly' as const, priority: 0.6, alternates: withEnglish(`${base}${path}`) })));
   // Not the prayer wall: it is for members only and marked noindex, so listing it only contradicted itself.
   pages.push(
     ...['/mercadito/about', '/services/about', '/work/about', '/yavayago/about', '/yavayago/viajes', '/community/about', '/animals/about', '/animals/learn', '/animals/lost'].map((path) => ({

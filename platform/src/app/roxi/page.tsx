@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { guidesContent } from '@/i18n/guides';
+import { letterWords } from '@/i18n/letters';
 import type { MessageKey } from '@/i18n';
 import { db } from '@/server/db/client';
 import { AppShell } from '@/ui/components/app-shell';
@@ -74,7 +75,7 @@ export default async function RoxiPlansPage({ searchParams }: { searchParams: Pr
         <p className="rx-eyebrow">{t('roxi.plans.eyebrow')}</p>
         <h1 className="rx-title">{t('roxi.plans.title')}</h1>
         <p className="rx-lead">{t('roxi.plans.lead')}</p>
-        <p className="rx-links"><a href="/roxi/guias">{guidesContent(locale).ui.title} →</a></p>
+        <p className="rx-links"><a href="/roxi/guias">{guidesContent(locale).ui.title} →</a> <a href="/roxi/cartas">{letterWords(locale).ui.title} →</a></p>
         {credits ? (
           <div className="rx-mine" aria-live="polite">
             <p>

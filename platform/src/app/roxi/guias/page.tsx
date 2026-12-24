@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { guidesContent } from '@/i18n/guides';
+import { letterWords } from '@/i18n/letters';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
+import { Resume } from '@/ui/roxi/guide-place';
 import { findGuides, GUIDE_GROUPS, GUIDE_IDS, guidesOf, HEARD, HINT, type GuideId } from '@/server/domains/roxi/guides/library';
+import { LETTER_KINDS, letterPath, type LetterKind } from '@/server/domains/roxi/letters/kinds';
 import { SUMS, type SumKind } from '@/server/domains/roxi/guides/sum-kinds';
 import { GroupMark, GuideLink } from './parts';
 import './guias.css';
@@ -16,6 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic';
 
 const CLOSE = 0.6;
+/** The papers asked for most; the rest are one press away. */
+const FIRST_LETTERS: readonly LetterKind[] = ['receipt', 'debt_deal', 'quote', 'resignation', 'authorise'];
 /** Where each calculator lives. "How many days left" needs no guide: it is one of Roxi's only. */
 const HOME_OF: Partial<Record<SumKind, GuideId>> = { year_end_pay: 'year_end_pay', leaving_job: 'leaving_job', saving: 'savings_goal', loan: 'loan_cost', price: 'pricing', split: 'split_bill', cheaper: 'unit_price', power: 'power_bill' };
 
@@ -28,6 +33,8 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
   const { t, locale, language, theme, member } = await shellContext();
   const words = guidesContent(locale);
   const { ui } = words;
+  const letters = letterWords(locale);
+  const titles = Object.fromEntries(GUIDE_IDS.map((id) => [id, words.guides[id].title]));
   const { q } = await searchParams;
   const said = typeof q === 'string' ? q.trim().slice(0, 300) : '';
   const found = said ? findGuides(said, 3, HINT) : [];
@@ -61,6 +68,8 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
         </section>
       ) : null}
 
+      <Resume title={ui.resume} titles={titles} progress={ui.progress('{done}', '{of}')} />
+
       <section className="gg-sums">
         <h2>{ui.sums}</h2>
         <p>{ui.sumsLead}</p>
@@ -74,6 +83,15 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="gg-writes">
+        <h2>{ui.writes}</h2>
+        <p>{ui.writesLead}</p>
+        <div className="gg-nav">
+          {FIRST_LETTERS.map((kind) => <a key={kind} href={letterPath(kind)}>{letters.kinds[kind].title}</a>)}
+          <a href="/roxi/cartas">{ui.writesAll} <small>({LETTER_KINDS.length})</small></a>
+        </div>
       </section>
 
       <h2 className="gg-all">{ui.all} <small>{ui.count(GUIDE_IDS.length)}</small></h2>

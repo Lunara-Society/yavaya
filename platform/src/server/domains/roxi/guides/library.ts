@@ -1,5 +1,6 @@
 import type { Paper } from './facts';
 import type { SumKind } from './sum-kinds';
+import type { LetterKind } from '../letters/kinds';
 import { knowing, listen, readCues, scoreOf, type Cue } from './listen';
 
 /**
@@ -29,6 +30,8 @@ type Written = {
   /** Worth offering to keep, by the rules of memory. */
   keep?: string;
   sum?: SumKind;
+  /** The paper that Roxi writes for it (letters/kinds.ts). */
+  letter?: LetterKind;
   facts?: Paper | 'pay' | 'border' | 'child_travel' | 'consumer' | 'storm' | 'scam' | 'emergency';
   /** The page of Yavaya where it goes on. */
   open?: `/${string}`;
@@ -46,7 +49,7 @@ const guides = {
     keep: 'A reminder for the last day to be paid.',
   },
   leaving_job: {
-    group: 'money', sum: 'leaving_job', facts: 'pay',
+    group: 'money', letter: 'resignation', sum: 'leaving_job', facts: 'pay',
     also: 'sacar sacaron quieren botar botaron echar echaron cinco anos trabajando nada dar darme arreglo prestacion preaviso terminar contrato patron empresa jefe dejar',
     said: ['6 liquidacion*', '6 indemniza*', '6 cesantia', '6 finiquito', '5 despid*', '5 despedi*', '5 corrieron', '5 echaron trabajo', '4 renunci*', '4 prestaciones', '6 severance', '5 fired', '4 laid off', '5 me botaron trabajo'],
     ask: 'Country, monthly salary, first and last day, whether they were sent away or resigned, and vacation days not taken.',
@@ -85,7 +88,7 @@ const guides = {
     never: 'Never tell them to take a loan or which lender to use.',
   },
   owed_to_me: {
-    group: 'money', open: '/roxi/negocio',
+    group: 'money', letter: 'debt_deal', open: '/roxi/negocio',
     also: 'debe deben cobro pagar paga pagarme desde vecina vecino cliente cuenta plata prestado preste quedo',
     said: ['5 me debe*', '5 cobr* pelear', '5 cobrar', '4 fiad*', '4 no paga', '4 no me pag* cliente', '5 owes me', '4 cuentas pendientes'],
     ask: 'Who, how much, since when, and how close they are to that person.',
@@ -94,7 +97,7 @@ const guides = {
     never: 'No threats, no shaming in public, nothing to the person’s family or boss.',
   },
   debts_plan: {
-    group: 'money',
+    group: 'money', letter: 'debt_deal',
     also: 'tarjeta tarjetas banco pagar cuotas atrasado atrasada mora cobradores ahogado ahogada salir',
     said: ['5 debo', '5 deud*', '5 deber', '5 endeudad*', '4 tarjeta credito', '4 deber tarjeta', '5 debt*', '3 pagar primero'],
     ask: 'Each debt: to whom, how much is left, the payment and which one charges most.',
@@ -134,7 +137,7 @@ const guides = {
   },
   // Selling -----------------------------------------------------------------
   sell: {
-    group: 'selling', open: '/mercadito/publish',
+    group: 'selling', letter: 'receipt', open: '/mercadito/publish',
     also: 'venderla venderlo vendiendo foto fotos poner anuncio subir publicar refri moto ropa mueble usado usada salir deshacerme',
     said: ['5 vender', '4 vendo', '5 buen anuncio', '4 anuncio', '4 publicar', '5 sell', '4 poner venta', '3 buenas fotos'],
     ask: 'What it is and what is wrong with it, if anything. Ask for one photo if they have it.',
@@ -149,7 +152,7 @@ const guides = {
     never: 'Never invent a range.',
   },
   pricing: {
-    group: 'selling', sum: 'price',
+    group: 'selling', letter: 'quote', sum: 'price',
     also: 'cobrar cobro hago horneo coso pasteles comida corte trabajo precio materiales hora ingredientes gano ganancia ganar costura unas manicure lavar',
     said: ['6 como doy', '6 como los doy', '6 como las doy', '5 cuanto cobro', '5 cuanto cobrar', '4 costo*', '4 ganancia*', '5 que precio pongo', '5 how much charge'],
     ask: 'What the materials cost, how long it takes, how many come out, and what an hour of their work is worth to them.',
@@ -192,7 +195,7 @@ const guides = {
     make: 'Give five names that are short, easy to say and to spell, each with four words on why. Suggest checking that nobody nearby uses the one they like.',
   },
   price_list: {
-    group: 'selling',
+    group: 'selling', letter: 'quote',
     also: 'lista precios productos platos vendo mandar whatsapp comida menu catalogo',
     said: ['5 menu comedor', '5 lista precios', '5 menu negocio', '4 carta restaurante', '5 menu restaurante', '5 price list', '3 menu'],
     ask: 'Each dish or product with its price, and which one leaves them most.',
@@ -215,7 +218,7 @@ const guides = {
   },
   // Work --------------------------------------------------------------------
   find_work: {
-    group: 'work', open: '/work',
+    group: 'work', letter: 'job_letter', open: '/work',
     also: 'trabajo empleo quede desempleado desempleada vacante vacantes contratan contraten camello pega jale necesito buscar quincena',
     said: ['6 busco trabajo', '5 necesito trabajo', '5 buscar trabajo', '5 busco empleo', '5 empleo*', '5 find job', '5 looking work', '4 chamba', '4 brete', '5 sin trabajo'],
     ask: 'What they know how to do, where, and when they can start.',
@@ -224,7 +227,7 @@ const guides = {
     never: 'Never promise a job.',
   },
   cv: {
-    group: 'work', open: '/work/profile',
+    group: 'work', letter: 'job_letter', open: '/work/profile',
     also: 'hoja vida experiencia perfil trabajo documento empresa piden hacer',
     said: ['6 curriculum*', '6 hoja vida', '5 cv', '5 resume'],
     ask: 'Name to use, town, what they have done (also at home or without a contract), what they studied, and the job they want.',
@@ -240,7 +243,7 @@ const guides = {
     keep: 'The day and hour, as a reminder with what to bring.',
   },
   work_rights: {
-    group: 'work', facts: 'pay',
+    group: 'work', letter: 'pay_claim', facts: 'pay',
     also: 'jefe patron paga pagan pago pagar domingos feriados noches horas jornada explotan seguro contrato derecho derechos ley despues descuentan descuento boss pay salary maltrato',
     said: ['6 horas extra*', '6 no pagan', '6 no han pagado', '6 no an pagado', '6 deben salario', '6 deben quincena', '5 mis derechos', '5 derecho* trabajo', '5 abuso trabajo', '5 not paid', '4 contrato trabajo', '5 patron*'],
     ask: 'Country, what is owed or what happened, and whether they still work there.',
@@ -255,7 +258,7 @@ const guides = {
     make: 'Say it clearly: a real job never charges to apply, to train or for papers. No money, no photo of the identity card. Tell them how to check: call the company at the number on its own page. If somebody offers travel and takes the passport, that is dangerous: the police.',
   },
   resignation_letter: {
-    group: 'work',
+    group: 'work', letter: 'resignation',
     also: 'renunciar renuncia dejar trabajo carta escrito escribir aviso entregar jefe',
     said: ['7 carta renuncia', '7 resignation', '5 renunciar carta'],
     ask: 'Name, employer, position, last day, and country for the notice.',
@@ -311,7 +314,7 @@ const guides = {
     never: 'Never explain how to cross without papers or with a coyote. If somebody holds their passport or asks for money on the way, that is danger: the police.',
   },
   consumer_complaint: {
-    group: 'papers', facts: 'consumer',
+    group: 'papers', letter: 'complaint', facts: 'consumer',
     also: 'compre comprado tienda enciende funciona malo mala danado danada responden cambio cambiar devolver garantia factura recibo cobraron queja producto defecto llego roto rota',
     said: ['6 salio mal*', '5 garantia*', '6 no cambian', '5 devol* dinero', '5 reclam*', '5 denunci* cobro', '5 cobro de mas', '5 cobraron de mas', '5 refund', '5 warranty', '6 no me la cambian', '4 consumidor'],
     ask: 'Country, what they bought, when, how much, and whether they have the receipt.',
@@ -328,7 +331,7 @@ const guides = {
     never: 'Never guess a word you cannot read. Tell them to cover card, account and identity numbers.',
   },
   write_letter: {
-    group: 'papers',
+    group: 'papers', letter: 'authorise',
     also: 'carta escuela permiso solicitud director alcaldia formal pedir ocupo necesito constancia hijo',
     said: ['5 carta', '6 carta recomendacion', '6 carta permiso', '6 solicitud', '5 constancia', '6 write letter', '5 escrib* carta'],
     ask: 'Who it is for, what they need, and the names and dates.',
@@ -353,7 +356,7 @@ const guides = {
     keep: 'The list as today’s tasks, and what the family likes.',
   },
   home_repair: {
-    group: 'home', open: '/services',
+    group: 'home', letter: 'repair_home', open: '/services',
     also: 'tapo tapado inodoro lavamanos bomba agua techo gotera enciende funciona dano danado pared puerta chapa cerradura llave tubo cocina luz corto arreglar roto rota refri lavadora',
     said: ['5 gote*', '5 fuga*', '4 tubo', '4 arregl*', '4 repar*', '5 plomer*', '5 electricista*', '5 fontaner*', '4 se dano', '4 descompuso', '5 inodoro', '5 leak*', '4 se arruino', '5 tuberia'],
     ask: 'What it is, since when, and whether there is water near electricity.',
@@ -369,7 +372,7 @@ const guides = {
     keep: 'The list as a mission.',
   },
   renting: {
-    group: 'home', open: '/hogar',
+    group: 'home', letter: 'leave_home', open: '/hogar',
     also: 'apartamento cuarto casa buscando busco dueno deposito contrato mes arrendar vivir inquilino',
     said: ['6 alquil*', '6 alquiler', '6 rentar', '5 renta', '6 rent*'],
     ask: 'What they look for, the price, and whether they have seen it.',
@@ -394,7 +397,7 @@ const guides = {
     never: 'No advice about illness or medicine.',
   },
   event_budget: {
-    group: 'family',
+    group: 'family', letter: 'invitation',
     also: 'cumpleanos fiesta celebrar invitados pastel pinata semanas boda bautizo quince graduacion hacerle hijo hija local gastar',
     said: ['6 quince* hija', '6 quinceanera', '6 los quince', '5 cumpleanos fiesta', '6 fiesta', '5 bautizo', '5 boda', '5 primera comunion', '6 party', '5 graduacion', '5 wedding'],
     ask: 'What is celebrated, how many people, how much there is, and the one thing that matters most.',

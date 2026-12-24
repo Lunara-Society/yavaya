@@ -9,6 +9,7 @@ import { isGuide } from '@/server/domains/roxi/guides/library';
 vi.mock('@/server/auth/context', async (original) => ({ ...(await original<object>()), currentSession: vi.fn(async () => null) }));
 const { GET: openGuide } = await import('@/app/api/roxi/guides/route');
 const { POST: workOut } = await import('@/app/api/roxi/sums/route');
+const { POST: preparePaper } = await import('@/app/api/roxi/letters/route');
 const { GET: priceCheck } = await import('@/app/api/roxi/price/route');
 
 const NOON = new Date('2026-03-10T18:00:00Z');
@@ -94,6 +95,21 @@ describe('what Roxi asks our server', () => {
     expect((await sum({ kind: 'horoscope' })).status).toBe(400);
     expect((await sum('not json')).status).toBe(400);
     expect((await sum([1, 2])).status).toBe(400);
+  });
+  it('writes a paper, says what to ask next, and keeps nothing', async () => {
+    const paper = async (body: unknown) => {
+      const answer = await preparePaper(new Request('https://yavaya.lat/api/roxi/letters', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) }));
+      return { status: answer.status, cache: answer.headers.get('cache-control'), body: await answer.json() };
+    };
+    const { status, cache, body } = await paper({ kind: 'debt_deal', language: 'es', me: 'Ana', other: 'Luis', money: 10000, currency: 'NIO', times: 3, first: '2027-01-31' });
+    expect([status, cache, body.ok]).toEqual([200, 'no-store', true]);
+    expect(body.text).toContain('28 de febrero de 2027');
+    expect(body.still_missing.map(({ field }: { field: string }) => field)).toEqual(['place', 'date']);
+    // What they said is after the #, which no browser sends.
+    expect(new URL(body.link).pathname).toBe('/roxi/cartas/acuerdo-de-pago');
+    expect(new URL(body.link).search).toBe('');
+    expect((await paper({ kind: 'horoscope' })).status).toBe(400);
+    expect((await paper('not json')).status).toBe(400);
   });
   it('gives prices to her own service without a session, and counts it', async () => {
     const answer = await priceCheck(new Request('https://yavaya.lat/api/roxi/price?q=bicicleta&language=es', { headers: { 'x-forwarded-for': '203.0.113.9' } }));
