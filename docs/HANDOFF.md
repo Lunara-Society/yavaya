@@ -422,4 +422,11 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   `/estudio/3d`, eight sets, filmed and written as an MP4 on the member's own telephone. No credits, no outside engine, and
   nothing of theirs reaches us. Muse stays his alone.
 - The team gets in free; everybody else pays US$5 a month through Stripe, which is live. Google Play's app never shows it.
+- **Live** (3a552fc, pushed 17:55 UTC, seen live at 18:05): checked on yavaya.lat, page, sample film, terms and status. Nobody has paid yet: the
+  first real payment is still to be seen.
 - Next: try it on real telephones (how long a video takes is only known without a graphics card), then its place in the app.
+
+## 24 December 2026: does it still look as approved?
+- The owner said yes to one idea of Craft Anything (a tool in a video he sent; not installed, we need nothing else of it):
+  compare each version with its approved picture. **Built** (`platform/tests/look/README.md`), on every push: twelve pages,
+  three widths. If a push fails there and the change is wanted: `bash tests/look/run.sh --approve`, look, commit.

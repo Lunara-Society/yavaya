@@ -83,3 +83,23 @@ jobs:
           SIGNAL_PEPPER: ci-check-pepper-value-that-is-long-enough-000000
           NODE_ENV: production
           APP_ENV: production
+
+      # Twelve pages at three widths against their approved pictures: platform/tests/look/README.md.
+      # The browser is the one that the approved pictures were taken with.
+      - name: Does it still look as approved?
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix /tmp/look playwright@1.63.0
+          npx --prefix /tmp/look playwright install --with-deps --only-shell chromium
+          NODE_PATH=/tmp/look/node_modules bash tests/look/run.sh
+        env:
+          LOOK_POSTGRES: postgres://yavaya:yavaya@127.0.0.1:5432
+          PGPASSWORD: yavaya
+
+      - name: Keep what looks different
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: look
+          path: platform/tests/look/out
+          if-no-files-found: ignore
+          retention-days: 7
