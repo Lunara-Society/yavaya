@@ -406,6 +406,11 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - His words: "Even if Roxi can't speak now … doesn't mean we can't significantly improve Roxi's skills and capabilities".
   Built: 66 guides for everyday life, nine calculators, prices, offices and telephones of six countries, each with its
   source, and the first seconds of a conversation (`platform/docs/roxi/GUIDES.md`). Pages at `/roxi/guias`, for everybody.
-- **They wait for his yes to be published.** Her voice gets them when ElevenLabs is paid: new prompts, three webhook
+- **Live since 24 Dec 2026, 15:19 UTC** (`6caef18`, with his yes), checked on the real site.
+- On slow connections a page sometimes logs React #418 (`args[]=HTML`) and React repairs it. It happens on old pages too
+  (6 of 24 loads on `/help`, `/trust`, `/roxi`, `/work`; 4 of 24 on the guides). It fits open reports about React's own
+  hydration (react/react 37321 and 37551, vercel/next.js 96371), with the same HTML on both sides. Look again when Next
+  is upgraded; don't hunt for it in our pages.
+- Her voice gets them when ElevenLabs is paid: new prompts, three webhook
   tools (`open_guide`, `work_out`, `price_check`), tests, then live. The steps are at the end of GUIDES.md.
 - Every price and law has the day it was read. Read them again every January and before December.
