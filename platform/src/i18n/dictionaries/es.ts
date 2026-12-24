@@ -3531,6 +3531,8 @@ export const es = {
   'home.search.label': 'Buscar en Mercadito',
   'home.search.placeholder': 'Buscar en Mercadito…',
   'home.search.submit': 'Buscar',
+  'social.whatsapp_channel.follow': 'Seguí a Yavaya en WhatsApp',
+  'social.whatsapp_channel.subtitle': 'Canal oficial: novedades, oportunidades y consejos para tu negocio.',
   'home.districts.eyebrow': 'Los distritos',
   'home.districts.title': 'Todo lo que necesitas.',
   'home.districts.sub': 'Quince distritos. Una sola comunidad.',

@@ -4,6 +4,7 @@ import type { MessageKey, Translator } from '@/i18n';
 import type { SiteContent } from '@/i18n/site';
 import { PAGE_PATHS, districtState, type DistrictId } from '@/ui/site/blocks';
 import { Icon } from '@/ui/site/icons';
+import { WhatsAppChannelLink } from '@/ui/site/whatsapp-channel-link';
 import { LocationBar } from '@/ui/site/location-bar';
 import type { locationBarProps } from '@/ui/site/location-props';
 import { BoardHomeCards, DistrictMark, Glyph, heroDoors } from '@/ui/site/home';
@@ -159,6 +160,7 @@ export function FirstLightBody({ c, t, signedIn, location, preview = false, guar
               <Arrow />
             </button>
           </form>
+          <WhatsAppChannelLink t={t} />
           {signedIn ? <FrontDoor variant="hero" title={t('roxi.door.title')} doors={heroDoors(t)} /> : null}
           <div className="fl-hero-foot">
             <RoxiPresence labels={roxiLabels} signedIn={signedIn} enterHref={preview ? `/login?next=${FL_PATH}` : '/login?next=/'} />

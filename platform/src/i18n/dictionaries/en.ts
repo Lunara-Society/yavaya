@@ -3505,6 +3505,8 @@ export const en: Dictionary = {
   'home.search.label': 'Search Mercadito',
   'home.search.placeholder': 'Search Mercadito…',
   'home.search.submit': 'Search',
+  'social.whatsapp_channel.follow': 'Follow Yavaya on WhatsApp',
+  'social.whatsapp_channel.subtitle': 'Official channel: news, opportunities and tips for your business.',
   'home.districts.eyebrow': 'The districts',
   'home.districts.title': 'Everything you need.',
   'home.districts.sub': 'Fifteen districts. One community.',
