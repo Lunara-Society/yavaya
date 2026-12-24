@@ -8,7 +8,7 @@ import { isFounder } from '@/server/domains/film-studio/access';
 /**
  * Who may use our own 3D studio (docs/STUDIO-3D.md). The owner's words: "Our
  * own 3D is free for me and other members of the team"; everybody else has a
- * pass of two dollars a month. Muse and the other outside engines are another
+ * pass of five dollars a month. Muse and the other outside engines are another
  * door (film-studio/access.ts), which this one does not open.
  */
 export type Pass = { canceling: boolean; periodEnd: Date; subscriptionId: string };

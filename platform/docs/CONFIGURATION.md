@@ -2104,7 +2104,7 @@ the lengths, the scenes, `adsAtOnce` and the twenty prices an hour are
 Yavaya's own proposal until he says yes. Opening it is one line
 (`FILM_SALES.open`), after the six things that page lists.
 
-## Our own 3D studio — US$2 a month (24 December 2026)
+## Our own 3D studio — US$5 a month (24 December 2026)
 
 `docs/STUDIO-3D.md`. The price and who it is for are the owner's words. Ours,
 until he says otherwise: that the team gets in free means whoever holds a role

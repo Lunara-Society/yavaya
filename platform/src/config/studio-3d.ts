@@ -2,7 +2,8 @@
  * Yavaya's own 3D studio, for everybody (docs/STUDIO-3D.md). The owner's words,
  * 24 December 2026: "Open our 3D Studio for everyone. Do not open Muse 2 for
  * anyone. Just our own 3D rendering so people can create something, ads etc.
- * $2 per month to access it".
+ * $2 per month to access it". The same day, before it opened: "instead of $2
+ * we will do $5".
  *
  * Nothing of it is made outside: the member's own telephone draws and writes
  * the film, so it costs us nothing and their photos never leave it.
@@ -10,7 +11,8 @@
 export const STUDIO_3D = {
   /** While it is false nobody can begin to pay. Who already paid keeps it. */
   open: true,
-  priceMinor: 200,
+  /** Said in words too (terms, page, status): tests/unit/studio-3d.test.ts holds them together. */
+  priceMinor: 500,
   currency: 'USD',
 } as const;
 

@@ -877,7 +877,7 @@ export const siteEn: SiteContent = {
           title: '9. What is free and what is not',
           text: 'Signing up, creating an account, viewing listings, reading content and receiving donations are always free. Anything paid is announced with its price before it is charged. Publishing in Mercadito is free up to 5 open listings at once. In Work, each employer posts up to 2 open offers at once free, and applying is always free. What you can pay for today is optional: token packages, used to feature listings, offers and stores and to post beyond those limits; Yavaya Play gems; Roxi’s plans, when they are on sale; and the 3D Studio pass. About the 3D Studio:',
           list: [
-            'It costs **US$2 a month**, is paid by card on Stripe’s page and **renews every month** until you stop it.',
+            'It costs **US$5 a month**, is paid by card on Stripe’s page and **renews every month** until you stop it.',
             'You can stop it **whenever you like** from the studio’s own page, and you keep it until the end of the month you paid for.',
             'Your photos, your voice and your videos **stay on your phone**: Yavaya does not receive them.',
             'What you make is yours. Use only photos, names and brands that are yours or that you were allowed to use, and advertise nothing false or forbidden by these rules.',

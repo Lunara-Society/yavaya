@@ -3,6 +3,8 @@
 Our own 3D studio, for everybody. The owner's words, 24 December 2026: "Open
 our 3D Studio for everyone. Do not open Muse 2 for anyone. Just our own 3D
 rendering so people can create something, ads etc. $2 per month. To access it".
+The same day, before it opened, he changed the price: "instead of $2 we will do
+$5".
 
 `/estudio/3d`. A member chooses a set, puts their photos and their words, and
 gets a video (or a picture) ready to post.
@@ -34,7 +36,7 @@ and video never reach us**. The page says so, and it has to stay true.
 `src/server/domains/studio-3d/pass.ts`:
 
 - **The founder and the team** (whoever holds a role other than member): free.
-- **Everybody else**: US$2 a month (`src/config/studio-3d.ts`), by card on
+- **Everybody else**: US$5 a month (`src/config/studio-3d.ts`), by card on
   Stripe's page. It renews by itself; stopping keeps it to the end of what was
   paid. Renewals are learned by the `film-studio` job. A deleted account stops
   its pass at Stripe.
@@ -46,11 +48,11 @@ and video never reach us**. The page says so, and it has to stay true.
 (`film-studio/access.ts`, `/estudio` and `/admin/estudio`), still the
 founder's alone; whoever opens `/estudio` without being him is brought here.
 
-What Stripe keeps of each US$2 is 37 to 42 cents (its prices of December 2026:
+What Stripe keeps of each US$5 is 48 to 61 cents (its prices of December 2026:
 2.9 % + 30 cents, 0.7 % for renewals, and for a card from another country
-1.5 % more, with 1 % if the currency is changed), so US$1.58 to US$1.63 is
-left. The fixed 30 cents weigh a lot on so small a price: one payment for a
-whole year would leave more. That is the owner's to decide.
+1.5 % more, with 1 % if the currency is changed), so US$4.39 to US$4.52 is
+left. One payment for a whole year would leave more, because 30 cents of each
+charge are fixed. That is the owner's to decide.
 
 ## What it needs
 

@@ -890,7 +890,7 @@ export const siteEs = {
           title: '9. Lo que es gratis y lo que no',
           text: 'Registrarse, crear una cuenta, ver publicaciones, leer contenido y recibir donaciones son siempre gratis. Cualquier cosa de pago se anuncia con su precio antes de cobrarse. Publicar en Mercadito es gratis hasta 5 publicaciones activas a la vez. En Trabajo, cada empleador publica gratis hasta 2 ofertas abiertas a la vez, y postular es siempre gratis. Lo que hoy se puede pagar es opcional: los paquetes de tokens, que sirven para destacar publicaciones, ofertas y negocios y para publicar por encima de esos límites; las gemas de Yavaya Play; los planes de Roxi, cuando están a la venta; y la entrada al Estudio 3D. Sobre el Estudio 3D:',
           list: [
-            'Cuesta **US$2 al mes**, se paga con tarjeta en la página de Stripe y **se renueva cada mes** hasta que lo detienes.',
+            'Cuesta **US$5 al mes**, se paga con tarjeta en la página de Stripe y **se renueva cada mes** hasta que lo detienes.',
             'Lo detienes **cuando quieras** desde la misma página del estudio, y te queda hasta el final del mes que pagaste.',
             'Tus fotos, tu voz y tus videos **se quedan en tu teléfono**: Yavaya no los recibe.',
             'Lo que haces es tuyo. Usa solo fotos, nombres y marcas tuyos o que te dejaron usar, y no anuncies nada falso ni prohibido por estas reglas.',

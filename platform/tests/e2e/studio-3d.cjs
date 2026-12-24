@@ -103,7 +103,7 @@ const PHOTO = path.join(__dirname, '../../public/art/market-960.webp');
   await make('Hacer una foto', 'photo');
   if (process.env.FILM) await make('Hacer el video', 'film');
 
-  await page.getByText('US$2 al mes. Se renueva el', { exact: false }).waitFor();
+  await page.getByText('US$5 al mes. Se renueva el', { exact: false }).waitFor();
   assert.deepEqual(sent.filter((one) => !one.includes('/api/')), [], 'nothing of the member is sent');
   assert.deepEqual(wrong, [], 'no errors in the page');
   await browser.close();

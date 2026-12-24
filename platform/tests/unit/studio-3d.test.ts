@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LENGTHS, SET_KEYS, SET_OF, SHAPES, TINT_KEYS } from '@/config/studio-3d';
+import { LENGTHS, SET_KEYS, SET_OF, SHAPES, STUDIO_3D, TINT_KEYS } from '@/config/studio-3d';
 import { isShop } from '@/config/app-store';
 import { studioWords } from '@/i18n/studio-3d';
 import { lines, solidLine, writable, type Faces } from '@/ui/estudio3d/letters';
@@ -22,6 +22,23 @@ describe('the studio of our own (docs/STUDIO-3D.md)', () => {
     SET_KEYS.forEach((key) => expect(existsSync(publicFile(`${key}.webp`)), key).toBe(true));
     ['muestra.mp4', 'muestra.webp'].forEach((name) => expect(existsSync(publicFile(name)), name).toBe(true));
     expect(SET_KEYS.every((key) => SET_OF[key].says.includes('name'))).toBe(true);
+  });
+
+  it('says everywhere the price that the card is charged', () => {
+    // A price as we write it. Match: US$5, US$4.99. Never match: US$ 5, C$350.
+    // Tester: https://regex101.com/?flavor=javascript&regex=US%5C%24%5Cd%2B(%3F%3A%5C.%5Cd%7B2%7D)%3F&flags=g&testString=US%245%0AUS%244.99%0AUS%24%205%0AC%24350
+    const priced = /US\$\d+(?:\.\d{2})?/g;
+    const price = `US$${STUDIO_3D.priceMinor / 100}`;
+    for (const file of ['studio-3d/es', 'studio-3d/en']) {
+      const said = readFileSync(path.join(process.cwd(), `src/i18n/${file}.ts`), 'utf8').match(priced) ?? [];
+      expect(said.length, file).toBeGreaterThanOrEqual(3);
+      expect([...new Set(said)], file).toEqual([price]);
+    }
+    // In files that speak of more things, only the sentences about the studio.
+    const terms = { 'site/es': `**${price} al mes**`, 'site/en': `**${price} a month**` };
+    Object.entries(terms).forEach(([file, words]) => expect(readFileSync(path.join(process.cwd(), `src/i18n/${file}.ts`), 'utf8'), file).toContain(words));
+    const status = readFileSync(path.join(process.cwd(), 'src/i18n/dictionaries/film-ads.ts'), 'utf8').split('\n').filter((line) => line.includes("'capability.studio_3d.detail'"));
+    expect(status.map((line) => line.match(priced))).toEqual([[price], [price]]);
   });
 
   it('is a shop, so the app that Google Play gives out never sells it', () => {

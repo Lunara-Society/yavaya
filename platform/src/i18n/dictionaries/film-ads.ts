@@ -1,7 +1,7 @@
 /** Yavaya Studio for members (docs/STUDIO-PLANS.md). Spread into both dictionaries (es.ts, en.ts). */
 export const filmAdsEs = {
   'capability.studio_3d.name': 'Estudio 3D',
-  'capability.studio_3d.detail': 'Videos y fotos en 3D con las escenas de Yavaya, hechos en el teléfono de cada miembro. Entrada de US$2 al mes, pagada con tarjeta en la página de Stripe.',
+  'capability.studio_3d.detail': 'Videos y fotos en 3D con las escenas de Yavaya, hechos en el teléfono de cada miembro. Entrada de US$5 al mes, pagada con tarjeta en la página de Stripe.',
   'studio3d.error.closed': 'La entrada al estudio no está a la venta en este momento.',
   'studio3d.error.already': 'Ya tienes tu entrada al estudio.',
   'studio3d.error.no_pass': 'No hay ninguna entrada que cambiar.',
@@ -91,7 +91,7 @@ export const filmAdsEs = {
 
 export const filmAdsEn: Record<keyof typeof filmAdsEs, string> = {
   'capability.studio_3d.name': '3D Studio',
-  'capability.studio_3d.detail': "3D videos and photos with Yavaya's own scenes, made on each member's phone. A pass of US$2 a month, paid by card on Stripe's page.",
+  'capability.studio_3d.detail': "3D videos and photos with Yavaya's own scenes, made on each member's phone. A pass of US$5 a month, paid by card on Stripe's page.",
   'studio3d.error.closed': 'The studio pass is not on sale right now.',
   'studio3d.error.already': 'You already have your studio pass.',
   'studio3d.error.no_pass': 'There is no pass to change.',

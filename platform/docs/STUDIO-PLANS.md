@@ -5,7 +5,7 @@ tag … they need to buy a plan with credits". `/estudio`. **Built, tested
 against a stand-in, and closed**: `FILM_SALES.open` in
 `src/config/film-plans.ts` is false, so only the founder finds the page.
 Whoever else opens it is taken to `/estudio/3d`, our own 3D studio, which is
-open to everybody for US$2 a month and films nothing outside (`STUDIO-3D.md`).
+open to everybody for US$5 a month and films nothing outside (`STUDIO-3D.md`).
 
 ## What is sold
 

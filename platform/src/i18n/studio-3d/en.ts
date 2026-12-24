@@ -6,9 +6,9 @@ export const studioEn: StudioWords = {
   door: {
     heading: 'Your business in 3D, made on your phone',
     lead: 'Choose a scene, add your photos and your words, and get a video ready for WhatsApp, Facebook, Instagram or TikTok.',
-    price: 'US$2',
+    price: 'US$5',
     month: 'a month',
-    take: 'Get in for US$2 a month',
+    take: 'Get in for US$5 a month',
     enter: 'Log in to get in',
     soon: 'Card payments are not available right now.',
     store: 'You can pay on the website, in your browser.',
@@ -27,7 +27,7 @@ export const studioEn: StudioWords = {
     cancelled: 'Nothing was charged.',
     failed: 'The payment did not go through and nothing was charged. You can try again.',
   },
-  pass: { title: 'Your pass', house: 'You are on the team: the studio is free for you.', until: 'US$2 a month. It renews on {date}.', ends: 'It will not renew. You can use it until {date}.', stop: 'Stop paying', resume: 'Keep my pass' },
+  pass: { title: 'Your pass', house: 'You are on the team: the studio is free for you.', until: 'US$5 a month. It renews on {date}.', ends: 'It will not renew. You can use it until {date}.', stop: 'Stop paying', resume: 'Keep my pass' },
   checkout: 'Yavaya 3D Studio, one month',
   sets: {
     valla: { name: 'Billboard', line: 'Your photo on a billboard at dusk' },

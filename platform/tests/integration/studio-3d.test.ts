@@ -14,7 +14,7 @@ import { passUpkeep, renewPass, startPass } from '@/server/domains/studio-3d/bil
 import { heldPass, setPass, studioAccess } from '@/server/domains/studio-3d/pass';
 import { resetTransactionalData } from '../helpers/database';
 
-/** Our own 3D studio (docs/STUDIO-3D.md): two dollars a month opens it, and opens nothing else. */
+/** Our own 3D studio (docs/STUDIO-3D.md): five dollars a month opens it, and opens nothing else. */
 const NOW = new Date();
 const inDays = (days: number) => new Date(NOW.getTime() + days * 86_400_000);
 const context = { networkHash: null, addressHash: 'studio-3d', deviceFingerprint: null, userAgent: 'vitest' };
@@ -84,14 +84,14 @@ describe('who gets in', () => {
 });
 
 describe('paying', () => {
-  it('asks for two dollars a month, and lets in only when the provider says that it was paid', async () => {
+  it('asks for five dollars a month, and lets in only when the provider says that it was paid', async () => {
     env({ STRIPE_SECRET_KEY: 'sk_live_notreal0000000000000000' });
     const calls = stripe();
     const userId = await person();
     expect(await buy(userId)).toBe('https://checkout.stripe.com/c/pay/cs_live_studio3d0001');
     const asked = decodeURIComponent(calls[0]!.body);
-    expect(STUDIO_3D).toMatchObject({ priceMinor: 200, currency: 'USD' });
-    expect(asked).toContain('[unit_amount]=200');
+    expect(STUDIO_3D).toMatchObject({ priceMinor: 500, currency: 'USD' });
+    expect(asked).toContain('[unit_amount]=500');
     expect(asked).toContain('[currency]=usd');
     expect(asked).toContain('[recurring][interval]=month');
     expect(await heldPass(db(), userId)).toBeNull();
