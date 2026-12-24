@@ -6,7 +6,7 @@ import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { roxiAvailability, signedConversationUrl } from '@/server/domains/roxi/service';
 import { meteringOn, recordConversationStart, signedConversation } from '@/server/domains/roxi/billing';
 import { canStart, creditView } from '@/server/domains/roxi/credits';
-import { roxiPlatformStatus } from '@/server/domains/roxi/status';
+import { roxiStatusFor } from '@/server/domains/roxi/opening';
 import { json } from '../shared';
 
 export const dynamic = 'force-dynamic';
@@ -26,10 +26,10 @@ export async function POST(request: Request) {
   if (!availability.available) return json({ ok: false }, 404);
   const session = await currentSession();
   if (!session) return json({ ok: false }, 401);
-  const { t } = await getTranslator();
+  const { t, locale } = await getTranslator();
   const limit = await consumeRateLimit(db(), RATE_LIMITS.roxiConversation, `user:${session.user.userId}`);
   if (!limit.allowed) return json({ ok: false, message: t('roxi.error.daily_limit') }, 429);
-  const status = roxiPlatformStatus(t);
+  const status = await roxiStatusFor(db(), session.user.userId, t, locale);
   // With metering on (an ElevenLabs key is set), a conversation opens only
   // with credits left, and its id is recorded so its real cost can be read
   // back and counted once it has ended (src/server/domains/roxi/billing.ts).

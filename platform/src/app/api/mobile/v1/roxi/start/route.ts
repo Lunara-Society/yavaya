@@ -5,7 +5,7 @@ import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { roxiAvailability } from '@/server/domains/roxi/service';
 import { conversationToken, meteringOn, recordConversationStart } from '@/server/domains/roxi/billing';
 import { canStart, creditView } from '@/server/domains/roxi/credits';
-import { roxiPlatformStatus } from '@/server/domains/roxi/status';
+import { roxiStatusFor } from '@/server/domains/roxi/opening';
 import { json } from '@/app/api/roxi/shared';
 import { HTTP } from '../../http';
 
@@ -23,10 +23,10 @@ export async function POST() {
   if (!availability.available) return json({ ok: false }, HTTP.notFound);
   const session = await currentSession();
   if (!session) return json({ ok: false }, HTTP.unauthorized);
-  const { t } = await getTranslator();
+  const { t, locale } = await getTranslator();
   const limit = await consumeRateLimit(db(), RATE_LIMITS.roxiConversation, `user:${session.user.userId}`);
   if (!limit.allowed) return json({ ok: false, message: t('roxi.error.daily_limit') }, HTTP.tooMany);
-  const status = roxiPlatformStatus(t);
+  const status = await roxiStatusFor(db(), session.user.userId, t, locale);
 
   if (meteringOn()) {
     const credits = await creditView(db(), session.user.userId);

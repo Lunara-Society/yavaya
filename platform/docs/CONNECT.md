@@ -11,6 +11,9 @@ assistants to Yavaya, with a key or from Claude and ChatGPT.
 
 ## What it does
 
+Since 24 December 2026 it also has Roxi's guides and sums, `open_guide` and `work_out` (`guides.ts`,
+[roxi/GUIDES.md](roxi/GUIDES.md)): nothing in them is about a person.
+
 Two doors, one list of tools (`src/server/domains/connect/tools.ts`): search
 listings, read one, compare prices, search work, notices and animals to adopt,
 find a place, see one's own listings, and prepare a listing. Each calls the

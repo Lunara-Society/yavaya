@@ -17,13 +17,14 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
 |---|---|
 | Foto in Roxi's call (app) · photos to "Vender algo" · Preguntar a Roxi · WhatsApp link (BIG-THREE.md) | BUILT, app build 7758097 |
 | WhatsApp: voice answers to voice notes, she sees anyone's photos | REAL on the server (2d419c7), not heard live |
-| **Fair price**: `priceCheck` (mercadito/service.ts), `roxiPriceCheck`, `GET /api/roxi/price?q=&place=&category=`, tests | BUILT 18 Dec. Agent tool `price_check` to add (site, app, WhatsApp lookup) |
+| **Fair price**: `priceCheck` (mercadito/service.ts), `roxiPriceCheck`, `GET /api/roxi/price?q=&place=&category=`, tests | BUILT 18 Dec. Agent tool `price_check` is in `tools.json` since 24 Dec, as a webhook: attach it to both agents |
+| **66 guides, nine calculators, the first seconds** (GUIDES.md) | Pages REAL; her three new tools BUILT, to attach when ElevenLabs is paid |
 | Abrir distrito (app) | REAL |
 
 ## To build, in order
 
-1. **Agent wiring day (19 Dec, after payment).** Add `price_check` to both agents and to
-   `mobile/src/roxi/tools.ts`, `src/ui/roxi/tools.ts` and `whatsapp/lookup.ts`. Add her WhatsApp
+1. **Agent wiring day (after payment).** Attach `open_guide`, `work_out` and `price_check`
+   (`tools.json`, webhooks: nothing to add in the apps) to both agents, with the new prompts (GUIDES.md). Add her WhatsApp
    instructions for non-sale photos and for answers that will be spoken. Run the agent tests,
    then test live: app Foto, Preguntar a Roxi, WhatsApp voice and photos.
 2. **Mis anuncios (app).** The seller's listings with reserve, sold, renew and remove, from

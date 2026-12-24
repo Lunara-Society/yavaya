@@ -10,6 +10,8 @@ import { EMPLOYMENT_TYPES as SERVER_EMPLOYMENT_TYPES, WORK_FIELDS as SERVER_WORK
 import { BOARD_RULES, WORK_RULES } from '@/config/business-rules';
 import { BOARD_DISTRICTS, BOARD_KINDS as SERVER_BOARD_KINDS } from '@/config/boards';
 import { takeDraft } from '@/ui/roxi/drafts';
+import { GUIDE_IDS } from '@/server/domains/roxi/guides/library';
+import { SUMS } from '@/server/domains/roxi/guides/sum-kinds';
 import { BOARD_KINDS, BOARD_LIMITS, BOARD_SUBDISTRICTS, EMPLOYMENT_TYPES, LISTING_CATEGORIES, MAX_PROFILE_FIELDS, NEIGHBOUR_KINDS, ROXI_PAGES, SERVICE_CATEGORIES, SPECIES, WORK_FIELDS, roxiTools } from '@/ui/roxi/tools';
 
 /**
@@ -19,9 +21,13 @@ import { BOARD_KINDS, BOARD_LIMITS, BOARD_SUBDISTRICTS, EMPLOYMENT_TYPES, LISTIN
  * category or page cannot reach one and not the others.
  */
 
+type Properties = Record<string, { enum?: string[] }>;
 type ToolDefinition = {
+  /** `client`: a function in the member's browser. `webhook`: ElevenLabs asks our server itself, so it works everywhere she does. */
+  type: 'client' | 'webhook';
   name: string;
-  parameters: { properties: Record<string, { enum?: string[] }> };
+  parameters: { properties: Properties };
+  api_schema?: { url: string; method: string; query_params_schema?: { properties: Properties }; request_body_schema?: { properties: Properties; required: string[] } };
 };
 
 const root = join(__dirname, '..', '..');
@@ -43,7 +49,21 @@ describe('Roxi tools', () => {
         stepAside: () => undefined,
       }),
     ).sort();
-    expect(browser).toEqual(definitions.map((tool) => tool.name).sort());
+    expect(browser).toEqual(definitions.filter((tool) => tool.type === 'client').map((tool) => tool.name).sort());
+  });
+
+  it('asks our own server for guides, sums and prices, with every guide and every sum there is', () => {
+    const asked = (name: string) => definitions.find((tool) => tool.name === name && tool.type === 'webhook')!.api_schema!;
+    for (const { api_schema } of definitions.filter((tool) => tool.type === 'webhook')) {
+      const { origin, pathname } = new URL(api_schema!.url);
+      expect(origin).toBe('https://yavaya.lat');
+      expect(existsSync(join(root, 'src', 'app', ...pathname.slice(1).split('/'), 'route.ts')), pathname).toBe(true);
+    }
+    expect(asked('open_guide').query_params_schema!.properties.guide!.enum).toEqual([...GUIDE_IDS]);
+    expect(asked('work_out').request_body_schema!.properties.kind!.enum).toEqual([...SUMS]);
+    expect(asked('price_check').query_params_schema!.properties.category!.enum).toEqual([...SERVER_LISTING_CATEGORIES]);
+    // What somebody earns is never put in an address.
+    expect(asked('work_out').method).toBe('POST');
   });
 
   it('uses the server value lists', () => {

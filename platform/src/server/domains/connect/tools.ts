@@ -13,6 +13,7 @@ import { browseListings, getListing, priceCheck, sellerListings, type ListingCar
 import { listPosts } from '@/server/domains/work/service';
 import type { Caller } from './caller';
 import { define, link, ToolRefusal, type Context, type Tool } from './define';
+import { GUIDE_TOOLS } from './guides';
 import { STUDIO_TOOLS } from './studio';
 
 export { ToolRefusal };
@@ -191,6 +192,7 @@ export const TOOLS: readonly Tool[] = [
       return { url: link(`/mercadito/listo#${said}`), published: false, next: 'The person opens the link, adds photos and town, and publishes it.' };
     },
   }),
+  ...GUIDE_TOOLS,
 ];
 
 /** What there is for somebody. The studio's are the founder's, and for everybody else they do not exist. */

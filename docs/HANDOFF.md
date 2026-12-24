@@ -400,3 +400,12 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - Steps 2 to 4 wait for his yes: learning from conversations (needs a small paid AI account), knowing you from the first
   "hola", speaking first.
 - Before many people use it: a lawyer reads the permission text, and Dot updates Google's data form (`PLAY-FORMS.md`).
+
+## 24 December 2026: Roxi's guides ("100 times better" while she is away)
+- The memory pages (step 1) were published with his yes and are live since 14:26 UTC.
+- His words: "Even if Roxi can't speak now … doesn't mean we can't significantly improve Roxi's skills and capabilities".
+  Built: 66 guides for everyday life, nine calculators, prices, offices and telephones of six countries, each with its
+  source, and the first seconds of a conversation (`platform/docs/roxi/GUIDES.md`). Pages at `/roxi/guias`, for everybody.
+- **They wait for his yes to be published.** Her voice gets them when ElevenLabs is paid: new prompts, three webhook
+  tools (`open_guide`, `work_out`, `price_check`), tests, then live. The steps are at the end of GUIDES.md.
+- Every price and law has the day it was read. Read them again every January and before December.

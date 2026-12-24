@@ -419,7 +419,7 @@
       "properties": {
         "page": {
           "type": "string",
-          "description": "The page. home = /, districts = /districts, mercadito = /mercadito, mercadito_publish = /mercadito/publish, my_listings = /mercadito/mine, yavayago = /yavayago, yavayago_trips = /yavayago/viajes, yavayago_map = /yavayago/mapa (the live map: stores, deliveries under way, and the member's own delivery), services = /services, services_new = /services/new, work = /work, community = /community, community_new = /community/new, sanctuary = /sanctuary, prayer_wall = /sanctuary/prayer, animals = /animals, animals_learn = /animals/learn, lost_and_found = /animals/lost, services_mine = /services/mine, services_provider = /services/provider, work_new = /work/posts/new, work_mine = /work/mine, work_profile = /work/profile, work_employer = /work/employer, yavayago_orders = /yavayago/orders, yavayago_store = /yavayago/store, yavayago_driver = /yavayago/driver, animals_mine = /animals/mine, animals_rescuer = /animals/rescuer, sanctuary_register = /sanctuary/register, sanctuary_manage = /sanctuary/manage, violeta = /violeta, account = /account, tokens = /account/tokens, tokens_info = /tokens, invite = /account/invite, phone = /account/phone, notifications = /notifications, memory = /roxi/memory (everything you keep for them), memory_permission = /roxi/memory/permiso (what you may remember), settings = /settings, notification_settings = /settings#notifications, security = /settings#security, two_step = /settings/dos-pasos, help = /help, guide = /guia, trust = /trust, reputation = /reputation, pricing = /pricing, status = /status, roadmap = /roadmap, transparency = /transparency, about = /about, privacy = /privacy, terms = /terms",
+          "description": "The page. home = /, districts = /districts, mercadito = /mercadito, mercadito_publish = /mercadito/publish, my_listings = /mercadito/mine, yavayago = /yavayago, yavayago_trips = /yavayago/viajes, yavayago_map = /yavayago/mapa (the live map: stores, deliveries under way, and the member's own delivery), services = /services, services_new = /services/new, work = /work, community = /community, community_new = /community/new, sanctuary = /sanctuary, prayer_wall = /sanctuary/prayer, animals = /animals, animals_learn = /animals/learn, lost_and_found = /animals/lost, services_mine = /services/mine, services_provider = /services/provider, work_new = /work/posts/new, work_mine = /work/mine, work_profile = /work/profile, work_employer = /work/employer, yavayago_orders = /yavayago/orders, yavayago_store = /yavayago/store, yavayago_driver = /yavayago/driver, animals_mine = /animals/mine, animals_rescuer = /animals/rescuer, sanctuary_register = /sanctuary/register, sanctuary_manage = /sanctuary/manage, hogar = /hogar, movilidad = /movilidad, salud = /salud, aprender = /aprender, negocios = /negocios, campo = /campo, barrio = /barrio, diaspora = /diaspora, violeta = /violeta, account = /account, tokens = /account/tokens, tokens_info = /tokens, invite = /account/invite, phone = /account/phone, notifications = /notifications, memory = /roxi/memory (everything you keep for them), today = /roxi/hoy (their day, their community and their goals), my_business = /roxi/negocio (their ledger), guides = /roxi/guias (your guides and calculators, as pages), memory_permission = /roxi/memory/permiso (what you may remember), settings = /settings, notification_settings = /settings#notifications, security = /settings#security, two_step = /settings/dos-pasos, help = /help, guide = /guia, trust = /trust, reputation = /reputation, pricing = /pricing, status = /status, roadmap = /roadmap, transparency = /transparency, about = /about, privacy = /privacy, terms = /terms",
           "enum": [
             "home",
             "districts",
@@ -452,6 +452,14 @@
             "animals_rescuer",
             "sanctuary_register",
             "sanctuary_manage",
+            "hogar",
+            "movilidad",
+            "salud",
+            "aprender",
+            "negocios",
+            "campo",
+            "barrio",
+            "diaspora",
             "violeta",
             "account",
             "tokens",
@@ -460,6 +468,9 @@
             "phone",
             "notifications",
             "memory",
+            "today",
+            "my_business",
+            "guides",
             "memory_permission",
             "settings",
             "notification_settings",
@@ -825,6 +836,348 @@
         "tool",
         "args_json"
       ]
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "open_guide",
+    "description": "Opens one of your guides: what to do step by step, what to find out first, what is yours to do, and, with a country, prices of papers, laws, offices and telephone numbers read in a named source. Open the guide that fits BEFORE you answer about everyday life: money, selling, work, papers, borders, home, family, learning, messages and letters, scams, storms, emergencies. You choose it by what the person means, not by their words. It is fast and free. Guides: year_end_pay: My aguinaldo; leaving_job: I was fired or I resigned; vacation: My vacation; savings_goal: Save for something; monthly_budget: Make the month last; loan_cost: Is that loan worth it?; owed_to_me: Somebody owes me money; debts_plan: Get out of debt; split_bill: Split a bill; unit_price: Which one is cheaper?; power_bill: My electricity bill is high; remittances: Send or receive money; sell: Sell something; fair_price: What is this worth?; pricing: What should I charge?; negotiate: They want a lower price; reply_buyer: Answer a buyer; meet_safely: Hand it over safely; more_customers: More customers; business_name: A name for my business; price_list: My price list; unhappy_customer: An unhappy customer; start_business: Start a business; find_work: I am looking for work; cv: My CV; interview: My interview; work_rights: They do not pay me fairly; job_scam: Is that job offer real?; resignation_letter: Resignation letter; papers_id: My cédula, DPI, DUI or DNI; papers_birth: Birth certificate; papers_passport: My passport; papers_record: Police record; child_travel: A child who travels; border: Travel to another country; consumer_complaint: They sold me something bad; explain_letter: I do not understand this paper; write_letter: Write a letter; cook: Cook with what there is; weekly_menu: The week’s menu; home_repair: Something broke at home; moving: Move house; renting: Rent without surprises; lost_pet: My pet is lost; family_circle: Care for somebody together; event_budget: A party with what there is; gift: What gift do I give?; bedtime_story: A bedtime story; kids_activity: The children are bored; hard_talk: Say something difficult; homework: Help with homework; exam: I have an exam; english: Practise English; learn_skill: Learn a trade; phone_help: Help with my phone; write_message: Write a message; translate: Translate; poem: A poem or a speech; scam_check: Is it a scam?; storm: Storm or flood; emergency: Emergency numbers; company: I just want to talk; neighbours: I need a hand; give_away: Give away what I do not use; organize_day: Organise my day; decide: Help me decide.",
+    "response_timeout_secs": 10,
+    "api_schema": {
+      "url": "https://yavaya.lat/api/roxi/guides",
+      "method": "GET",
+      "query_params_schema": {
+        "properties": {
+          "guide": {
+            "type": "string",
+            "description": "The guide that fits what the person means.",
+            "enum": [
+              "year_end_pay",
+              "leaving_job",
+              "vacation",
+              "savings_goal",
+              "monthly_budget",
+              "loan_cost",
+              "owed_to_me",
+              "debts_plan",
+              "split_bill",
+              "unit_price",
+              "power_bill",
+              "remittances",
+              "sell",
+              "fair_price",
+              "pricing",
+              "negotiate",
+              "reply_buyer",
+              "meet_safely",
+              "more_customers",
+              "business_name",
+              "price_list",
+              "unhappy_customer",
+              "start_business",
+              "find_work",
+              "cv",
+              "interview",
+              "work_rights",
+              "job_scam",
+              "resignation_letter",
+              "papers_id",
+              "papers_birth",
+              "papers_passport",
+              "papers_record",
+              "child_travel",
+              "border",
+              "consumer_complaint",
+              "explain_letter",
+              "write_letter",
+              "cook",
+              "weekly_menu",
+              "home_repair",
+              "moving",
+              "renting",
+              "lost_pet",
+              "family_circle",
+              "event_budget",
+              "gift",
+              "bedtime_story",
+              "kids_activity",
+              "hard_talk",
+              "homework",
+              "exam",
+              "english",
+              "learn_skill",
+              "phone_help",
+              "write_message",
+              "translate",
+              "poem",
+              "scam_check",
+              "storm",
+              "emergency",
+              "company",
+              "neighbours",
+              "give_away",
+              "organize_day",
+              "decide"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "description": "The country they live in or ask about, from their place. Leave it out if you do not know and ask them.",
+            "enum": [
+              "ni",
+              "gt",
+              "sv",
+              "hn",
+              "cr",
+              "pa",
+              "mx",
+              "bz",
+              "us",
+              "es"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "description": "The language you are speaking with them.",
+            "enum": [
+              "es",
+              "en"
+            ]
+          }
+        },
+        "required": [
+          "guide"
+        ]
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "work_out",
+    "description": "Your calculator. Never do these sums in your head: people act on them. year_end_pay (aguinaldo, Bono 14, décimo) needs country, monthly, start. leaving_job (severance and the rest) needs country, monthly, start, end, ending, and vacation if they know it. saving needs target, have, every, and by or each. loan needs get, pay, times, every. price needs materials, and hours, hourly, other, units, gain. split needs total, people, tip. cheaper needs price1, amount1, price2, amount2 in the same unit. power needs watts, hours, rate. days needs to. The answer is already in words: say the headline first, then one or two details. If ok is false, ask for what is missing.",
+    "response_timeout_secs": 10,
+    "api_schema": {
+      "url": "https://yavaya.lat/api/roxi/sums",
+      "method": "POST",
+      "request_body_schema": {
+        "type": "object",
+        "description": "The sum and what it needs.",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Which sum.",
+            "enum": [
+              "year_end_pay",
+              "leaving_job",
+              "saving",
+              "loan",
+              "price",
+              "split",
+              "cheaper",
+              "power",
+              "days"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "description": "The language you are speaking with them.",
+            "enum": [
+              "es",
+              "en"
+            ]
+          },
+          "country": {
+            "type": "string",
+            "description": "Where they work.",
+            "enum": [
+              "ni",
+              "gt",
+              "sv",
+              "hn",
+              "cr",
+              "pa",
+              "mx"
+            ]
+          },
+          "monthly": {
+            "type": "string",
+            "description": "What they earn in a month, only digits."
+          },
+          "start": {
+            "type": "string",
+            "description": "First day at work, YYYY-MM-DD. If they only know the month, use its first day and say so."
+          },
+          "end": {
+            "type": "string",
+            "description": "Last day at work, YYYY-MM-DD."
+          },
+          "ending": {
+            "type": "string",
+            "description": "fired without a fair reason, resigned, or fault when they were sent away for a proven fault.",
+            "enum": [
+              "fired",
+              "resigned",
+              "fault"
+            ]
+          },
+          "vacation": {
+            "type": "string",
+            "description": "Vacation days they did not take."
+          },
+          "target": {
+            "type": "string",
+            "description": "What it costs."
+          },
+          "have": {
+            "type": "string",
+            "description": "What they already have, or 0."
+          },
+          "by": {
+            "type": "string",
+            "description": "The day they want it, YYYY-MM-DD."
+          },
+          "each": {
+            "type": "string",
+            "description": "How much they can put aside each time, when they gave no date."
+          },
+          "every": {
+            "type": "string",
+            "description": "How often they save or pay.",
+            "enum": [
+              "day",
+              "week",
+              "fortnight",
+              "month"
+            ]
+          },
+          "get": {
+            "type": "string",
+            "description": "What they receive in their hand."
+          },
+          "pay": {
+            "type": "string",
+            "description": "Each payment."
+          },
+          "times": {
+            "type": "string",
+            "description": "How many payments."
+          },
+          "materials": {
+            "type": "string",
+            "description": "What the materials cost."
+          },
+          "hours": {
+            "type": "string",
+            "description": "Hours of work, or hours a day for power."
+          },
+          "hourly": {
+            "type": "string",
+            "description": "What an hour of their work is worth."
+          },
+          "other": {
+            "type": "string",
+            "description": "Gas, bags, bus fares."
+          },
+          "units": {
+            "type": "string",
+            "description": "How many come out."
+          },
+          "gain": {
+            "type": "string",
+            "description": "Profit in per cent."
+          },
+          "total": {
+            "type": "string",
+            "description": "The bill."
+          },
+          "people": {
+            "type": "string",
+            "description": "How many people."
+          },
+          "tip": {
+            "type": "string",
+            "description": "Tip in per cent, or 0."
+          },
+          "price1": {
+            "type": "string",
+            "description": "Price of the first."
+          },
+          "amount1": {
+            "type": "string",
+            "description": "How much is in the first."
+          },
+          "price2": {
+            "type": "string",
+            "description": "Price of the second."
+          },
+          "amount2": {
+            "type": "string",
+            "description": "How much is in the second."
+          },
+          "watts": {
+            "type": "string",
+            "description": "Watts of the appliance."
+          },
+          "rate": {
+            "type": "string",
+            "description": "What one kWh costs on their bill."
+          },
+          "to": {
+            "type": "string",
+            "description": "The date, YYYY-MM-DD."
+          }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "price_check",
+    "description": "What similar things ask for on Mercadito now: the usual range, the middle price and how many listings it comes from. Use it when somebody asks what something is worth, what to ask for it, or whether a price is fair. If there are too few, it says so and gives no price: say that, and do not invent one.",
+    "response_timeout_secs": 10,
+    "api_schema": {
+      "url": "https://yavaya.lat/api/roxi/price",
+      "method": "GET",
+      "query_params_schema": {
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "What it is, in one or two Spanish words: bicicleta, refrigeradora."
+          },
+          "place": {
+            "type": "string",
+            "description": "Their town, department or country."
+          },
+          "category": {
+            "type": "string",
+            "description": "Only if you are sure.",
+            "enum": [
+              "vehicles",
+              "real_estate",
+              "electronics",
+              "services",
+              "fashion",
+              "home",
+              "sports",
+              "classifieds"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "description": "The language you are speaking with them.",
+            "enum": [
+              "es",
+              "en"
+            ]
+          }
+        },
+        "required": [
+          "q"
+        ]
+      }
     }
   }
 ]

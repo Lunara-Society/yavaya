@@ -103,6 +103,16 @@ ticking and forgetting, and, as an administrator trying Max, connecting a real
 public MCP server (mcp.deepwiki.com), refusing a private address, listing and
 calling its tools, and removing it. Needs internet access for the MCP part.
 
+## Roxi's guides and calculators — `roxi-guides.cjs`
+
+Signed out, on a phone, in dark and light: the shelf and its search, the sums as somebody writes, that
+their wage never leaves the browser, prices by country, and room for a thumb.
+
+```bash
+npx next start &
+SHOTS=/tmp/shots node tests/e2e/roxi-guides.cjs
+```
+
 ## What Roxi remembers — `roxi-memory.cjs`
 
 Against a local server started with `ROXI_KEY`, with a new member each run

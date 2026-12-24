@@ -36,6 +36,7 @@ export const PAGE_PATHS: Record<PageId, string> = {
   roadmap: '/roadmap',
   about: '/about',
   guide: '/guia',
+  guides: '/roxi/guias',
   help: '/help',
   privacy: '/privacy',
   terms: '/terms',
