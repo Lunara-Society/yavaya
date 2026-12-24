@@ -5,6 +5,7 @@ import type { SiteContent } from '@/i18n/site';
 import { BalconyScene, HomeCardScene, SanctuaryEmblem, ValleyScene, BoardCardScene } from './art';
 import { PAGE_PATHS, districtState, type DistrictId } from './blocks';
 import { Icon } from './icons';
+import { WhatsAppChannelLink } from './whatsapp-channel-link';
 import { LocationBar } from './location-bar';
 import { FrontDoor } from '@/ui/roxi/front-door';
 import { DepthGate } from '@/ui/depth/gate';
@@ -215,6 +216,7 @@ export function HomeBody({ c, t, signedIn, location, depth, play, pulse }: HomeP
               <Arrow />
             </button>
           </form>
+          <WhatsAppChannelLink t={t} />
           {/* Yavaya Play's door, the owner's request: easy to find, right under the search, only while the game is open. */}
           {/* A plain link, not <Link>: /play needs its own document. Its security policy alone allows the WebAssembly and blob: textures Genesis needs, and a client-side visit would keep this page's stricter one (Sentry YAVAYA-WEB-J, 21 November 2026). */}
           {play ? (
