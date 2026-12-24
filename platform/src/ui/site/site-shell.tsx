@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SOCIAL } from '@/config/social';
+import { WhatsAppChannelLink } from './whatsapp-channel-link';
 import type { ReactNode } from 'react';
 import type { Translator } from '@/i18n';
 import type { SiteContent } from '@/i18n/site';
@@ -290,6 +291,7 @@ export async function SiteShell({
                   {c.ui.footer.contact} · {c.ui.footer.whatsappLabel}
                 </a>
               </p>
+              <WhatsAppChannelLink t={t} compact />
               <p>
                 <a href={SOCIAL.instagram.url} target="_blank" rel="noopener">
                   {c.ui.footer.instagram} · @{SOCIAL.instagram.handle}

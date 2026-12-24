@@ -1,0 +1,61 @@
+.link.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 48px;
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 10px 16px;
+  border: 1px solid #539e80;
+  border-radius: 14px;
+  color: #fff;
+  background: #075e54;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  text-align: left;
+  text-decoration: none;
+}
+.link.link:hover {
+  padding: 10px 16px;
+  color: #fff;
+  border-color: #86e0a8;
+  background: #064e46;
+}
+.link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #075e54;
+}
+.icon, .arrow {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.text {
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.text strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.text small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.8rem;
+  color: #e4f5ef;
+}
+.arrow {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+}
+.compact.compact {
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+@media (max-width: 380px) {
+  .link.link, .link.link:hover { padding: 10px 12px; gap: 9px; }
+}
