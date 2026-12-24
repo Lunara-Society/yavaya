@@ -141,7 +141,7 @@ Google's options (<https://support.google.com/googleplay/android-developer/answe
 
 ### The steps (Dot or the owner, in Play Console)
 
-Only after the website of 24 December is published: until then the invitation page still opens from the app.
+The website of 24 December is live (21:17 UTC, commit 1082db0, checked on yavaya.lat with the store app's mark), so this can be done now.
 
 1. Yavaya → **Monitor and improve → Policy and programs → App content** → *Actioned* → **Financial features** → *Manage*.
 2. Write down which boxes are ticked now (a screenshot is enough). Untick all of them, tick **My app doesn't provide any financial features**, *Next*, *Save*.

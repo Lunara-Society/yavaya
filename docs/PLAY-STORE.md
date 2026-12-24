@@ -27,7 +27,7 @@ The answers for every form are in [PLAY-FORMS.md](PLAY-FORMS.md).
 | Done | The website is live with the closed shops and the complete deletion (23 December, 13:32 UTC, commit 8779e4f, checked on yavaya.lat) |
 | Owner | Make the reviewer's account and type it in Play Console (PLAY-FORMS.md, 7) |
 | Dot | Upload the .aab to Closed Alpha, fill in the forms from PLAY-FORMS.md, send for review |
-| **Owner, then Dot** | **Google asks for an organization account (24 Dec): correct the *Financial features* form, after the website of that day is live. Every step and the answer to Google support: PLAY-FORMS.md, 8** |
+| **Owner, then Dot** | **Google asks for an organization account (24 Dec): correct the *Financial features* form. The website it needed is live since 21:17 UTC. Every step and the answer to Google support: PLAY-FORMS.md, 8** |
 | Dot | Internal testing still has build 2: if Google complains about its permission, put this build there too |
 | Owner | 16 to 18 people with Android; at least 12 in the test for 14 days in a row. **The closed test has not begun** |
 
