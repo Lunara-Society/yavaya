@@ -171,7 +171,8 @@ export function Studio({ words: said, listings }: { words: Pick<StudioWords, 'se
     const { signal } = stopper.current;
     const began = performance.now();
     setMaking({ kind, done: 0, all: 1, began });
-    top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    // At once: a telephone that is busy filming never finishes a smooth scroll.
+    top.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
     const tell = (done: number, all: number) => setMaking({ kind, done, all, began });
     try {
       const made = kind === 'film' ? await shop.current.film({ tune, voice }, finish, signal, tell) : await shop.current.photograph(t, signal, tell);
@@ -195,7 +196,7 @@ export function Studio({ words: said, listings }: { words: Pick<StudioWords, 'se
   const left = making && making.done >= 4 ? (spent / making.done) * (making.all - making.done) : null;
   const { width, height } = SHAPES[shape];
   const text = (key: keyof Words, label: string, hint: string) => (
-    <label className="e3-text" data-wide={key === 'line' || undefined}>
+    <label className="e3-text" data-wide={key === 'line' || key === 'contact' || undefined}>
       <span>{label}</span>
       <input type="text" value={texts[key]} placeholder={hint} maxLength={TEXT_MAX[key]} onChange={(event) => write(key, event.target.value)} autoComplete="off" />
     </label>
@@ -336,7 +337,7 @@ export function Studio({ words: said, listings }: { words: Pick<StudioWords, 'se
 
         <section>
           <h2>{ui.sound}</h2>
-          <div className="e3-pick" role="radiogroup" aria-label={ui.music}>
+          <div className="e3-pick" data-pairs role="radiogroup" aria-label={ui.music}>
             {TUNE_KEYS.map((key) => (
               <label key={key}>
                 <input type="radio" name="tune" checked={tune === key} onChange={() => setTune(key)} />

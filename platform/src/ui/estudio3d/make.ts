@@ -68,6 +68,8 @@ export async function photograph({ lens, canvas, captions, width, height, at, ex
   for (let i = 0; i < exposures; i += 1) {
     if (signal.aborted) throw new DOMException('stopped', 'AbortError');
     lens.expose(at, i);
+    // The photo is seen coming up, as in a tray of developer, and not as a black square until the end.
+    if (i % 4 === 0) lens.develop(1);
     await lens.drawn();
     onPicture(i + 1, exposures);
   }

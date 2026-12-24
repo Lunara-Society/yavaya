@@ -8,7 +8,7 @@
  *
  * FILM=1 also makes a whole video. Without a graphics card that takes a quarter of an hour.
  */
-const { readFileSync, writeFileSync } = require('node:fs');
+const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { chromium, devices } = require('playwright');
@@ -89,14 +89,14 @@ const PHOTO = path.join(__dirname, '../../public/art/market-960.webp');
     await shot(page, `3-making-${kind}`, false);
     const saved = page.getByRole('link', { name: 'Guardar' });
     await saved.waitFor({ timeout: 40 * 60_000 });
-    const bytes = await saved.evaluate(async (link) => {
-      // Read as the page can: from what it has just made.
-      const shown = document.querySelector('.e3-result');
-      const answer = await new Promise((done, fail) => { const ask = new XMLHttpRequest(); ask.open('GET', link.href); ask.responseType = 'arraybuffer'; ask.onload = () => done(ask.response); ask.onerror = fail; ask.send(); }).catch(() => null);
-      return answer ? Array.from(new Uint8Array(answer)) : shown ? [] : null;
-    });
-    assert.ok(bytes, 'something was made');
-    if (bytes.length) writeFileSync(`${shots}/made.${kind === 'film' ? 'mp4' : 'jpg'}`, Buffer.from(bytes));
+    // Saved the way a member saves it, so what is checked is the file that reaches the telephone.
+    const [file] = await Promise.all([page.waitForEvent('download'), saved.click()]);
+    const kept = `${shots}/made.${kind === 'film' ? 'mp4' : 'jpg'}`;
+    await file.saveAs(kept);
+    const bytes = readFileSync(kept);
+    assert.ok(bytes.length > 100_000, 'the file is a real one');
+    if (kind === 'film') assert.equal(bytes.toString('latin1', 4, 8), 'ftyp', 'it is an MP4');
+    else assert.equal(bytes.readUInt16BE(0), 0xffd8, 'it is a JPEG');
     await shot(page, `4-made-${kind}`, false);
     await page.getByRole('button', { name: 'Hacer otro' }).click();
   };

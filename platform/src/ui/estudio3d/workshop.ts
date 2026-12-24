@@ -118,11 +118,12 @@ export async function openWorkshop(canvas: HTMLCanvasElement, hooks: Hooks) {
     cancelAnimationFrame(frame);
     busy = true;
     type Lock = { release(): Promise<void> };
-    const lock = await (navigator as Navigator & { wakeLock?: { request(kind: 'screen'): Promise<Lock> } }).wakeLock?.request('screen').catch(() => null);
+    // Asked for and not waited for: some browsers never answer, and the film is made all the same.
+    const lock = (navigator as Navigator & { wakeLock?: { request(kind: 'screen'): Promise<Lock> } }).wakeLock?.request('screen').catch(() => null);
     try {
       return await work();
     } finally {
-      await lock?.release().catch(() => undefined);
+      void lock?.then((held) => held?.release()).catch(() => undefined);
       busy = false;
       if (!gone && choice) {
         lens.resize(...(size() as [number, number]));
