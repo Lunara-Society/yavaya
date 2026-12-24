@@ -191,6 +191,10 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
     `frame-src https://accounts.google.com/gsi/`,
     `img-src 'self' blob: data:`,
     `font-src 'self'`,
+    // The 3D studio plays back the video that it has just made on the member's own telephone. On every page and not
+    // only on its own: whoever gets there from the menu keeps the policy of the page where they came in. A blob: can
+    // only be made by a script that is already running here.
+    `media-src 'self' blob:`,
     // Nothing third-party is contacted from the browser except Google's
     // sign-in prompt and Roxi's conversation with ElevenLabs (one API host:
     // the WebSocket and photo uploads). Widening this is a deliberate

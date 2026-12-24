@@ -36,4 +36,5 @@ export * from './aid';
 export * from './company';
 export * from './sunrise';
 export * from './film-studio';
+export * from './studio-3d';
 export * from './connect';

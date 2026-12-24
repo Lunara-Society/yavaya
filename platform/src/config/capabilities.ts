@@ -342,6 +342,15 @@ export const CAPABILITIES: readonly Capability[] = [
     blockedBy: "The owner's yes to the prices, one real film made with his key, Higgsfield's written consent to sell films made with its API, and Stripe live.",
   },
   {
+    key: 'studio_3d',
+    nameKey: 'capability.studio_3d.name',
+    detailKey: 'capability.studio_3d.detail',
+    /* Measured (capability.ts): the studio itself runs on the member's telephone; its pass needs the payment provider. */
+    state: 'REQUIRES_CONFIGURATION',
+    group: 'integration',
+    blockedBy: 'No payment provider is configured (STRIPE_SECRET_KEY), so nobody can take the monthly pass.',
+  },
+  {
     key: 'mirador_offers',
     nameKey: 'capability.mirador_offers.name',
     detailKey: 'capability.mirador_offers.detail',

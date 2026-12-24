@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- a plain Node script run outside the build */
 /**
  * A video ad on a phone (docs/STUDIO-PLANS.md), while the studio is closed:
- * for another administrator the page does not exist; the founder takes the
+ * another administrator is taken to our own studio; the founder takes the
  * rules, chooses a listing, a scene and a length, sees the price, says yes,
  * and gets the film; and nothing can be bought. Against higgsfield-stand-in.cjs
  * and media-stand-in.cjs: nothing is paid. See README.md.
@@ -28,7 +28,9 @@ const BASE = process.env.BASE ?? 'http://localhost:3000';
     return page;
   };
   const other = await signIn(setup.other);
-  assert.equal((await other.goto(`${BASE}/estudio`)).status(), 404);
+  // Whoever is not the founder is taken to our own studio (docs/STUDIO-3D.md), not to this one.
+  await other.goto(`${BASE}/estudio`);
+  assert.equal(new URL(other.url()).pathname, '/estudio/3d');
   const page = await signIn(setup.founder);
   const wrong = [];
   page.on('console', (message) => message.type() === 'error' && wrong.push(message.text()));

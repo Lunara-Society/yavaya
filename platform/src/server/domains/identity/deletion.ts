@@ -64,6 +64,7 @@ import {
   roxiItems,
   roxiMemorySettings,
   roxiSubscriptions,
+  studioPasses,
   roxiTrustedContacts,
   roxiWelcomePlays,
   safeSpaceMembers,
@@ -201,7 +202,7 @@ const PERSONAL: Owned[] = [
 export const KEPT: Readonly<Record<string, string>> = {
   'token_accounts.user_id': 'money', 'token_ledger.actor_user_id': 'money', 'payment_transactions.user_id': 'money', 'reward_grants.user_id': 'money', 'starter_grants.user_id': 'money', 'referrals.inviter_user_id': 'money', 'referrals.invitee_user_id': 'money',
   'roxi_credit_accounts.user_id': 'money', 'roxi_credit_ledger.user_id': 'money', 'roxi_subscriptions.user_id': 'money: the plan is stopped (cleanup)',
-  'film_credit_accounts.user_id': 'money', 'film_credit_ledger.user_id': 'money', 'film_plans.user_id': 'money: the plan is stopped (cleanup)',
+  'film_credit_accounts.user_id': 'money', 'film_credit_ledger.user_id': 'money', 'film_plans.user_id': 'money: the plan is stopped (cleanup)', 'studio_passes.user_id': 'money: the pass is stopped (cleanup)',
   'reputation_events.user_id': 'reputation', 'reputation_scores.user_id': 'reputation', 'mercadito_deals.seller_user_id': 'the other side of a deal', 'mercadito_deals.buyer_user_id': 'the other side of a deal',
   'services_reviews.provider_user_id': 'a review belongs to who wrote it', 'services_reviews.reviewer_user_id': 'a review stays, without a name', 'company_thanks.to_user_id': 'who gave the thanks',
   'account_signals.user_id': 'fraud', 'duplicate_candidates.user_id': 'fraud', 'duplicate_candidates.matched_user_id': 'fraud', 'risk_assessments.user_id': 'fraud', 'enforcement_records.user_id': 'safety', 'sanction_appeals.user_id': 'safety', 'reports.reporter_user_id': 'safety', 'safe_space_reports.reported_user_id': 'safety',
@@ -301,7 +302,8 @@ export async function deleteOwnAccount(tx: Executor, params: { userId: string; n
 
   const [plan] = await tx.select({ id: roxiSubscriptions.providerSubscriptionId, replaced: roxiSubscriptions.replacedSubscriptionId }).from(roxiSubscriptions).where(eq(roxiSubscriptions.userId, user.id));
   const [studio] = await tx.select({ id: filmPlans.providerSubscriptionId }).from(filmPlans).where(and(eq(filmPlans.userId, user.id), ne(filmPlans.status, 'ended')));
-  const plans = [plan?.id, plan?.replaced, studio?.id].filter((id): id is string => Boolean(id));
+  const [pass] = await tx.select({ id: studioPasses.providerSubscriptionId }).from(studioPasses).where(and(eq(studioPasses.userId, user.id), ne(studioPasses.status, 'ended')));
+  const plans = [plan?.id, plan?.replaced, studio?.id, pass?.id].filter((id): id is string => Boolean(id));
   const outside = [...storageKeys.map((ref) => ({ kind: 'file' as const, ref })), ...plans.map((ref) => ({ kind: 'subscription' as const, ref }))];
   if (outside.length) await tx.insert(cleanupTasks).values(outside);
 

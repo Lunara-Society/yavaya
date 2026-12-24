@@ -414,3 +414,12 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - Her voice gets them when ElevenLabs is paid: new prompts, three webhook
   tools (`open_guide`, `work_out`, `price_check`), tests, then live. The steps are at the end of GUIDES.md.
 - Every price and law has the day it was read. Read them again every January and before December.
+
+## 24 December 2026: our own 3D studio, for everybody
+- The owner: "Open our 3D Studio for everyone. Do not open Muse 2 for anyone. Just our own 3D rendering so people can create
+  something, ads etc. $2 per month. To access it".
+- There was no page to open: the studio was a program run from the code. **Built** (`platform/docs/STUDIO-3D.md`):
+  `/estudio/3d`, eight sets, filmed and written as an MP4 on the member's own telephone. No credits, no outside engine, and
+  nothing of theirs reaches us. Muse stays his alone.
+- The team gets in free; everybody else pays US$2 a month through Stripe, which is live. Google Play's app never shows it.
+- Next: try it on real telephones (how long a video takes is only known without a graphics card), then its place in the app.

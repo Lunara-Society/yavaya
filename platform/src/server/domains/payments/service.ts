@@ -8,6 +8,7 @@ import { creditPurchasedTokens } from '@/server/domains/tokens/service';
 import { grantPurchasedCredits, setPlan } from '@/server/domains/roxi/credits';
 import { planOf } from '@/config/film-plans';
 import { addBought, setFilmPlan } from '@/server/domains/film-studio/credits';
+import { setPass } from '@/server/domains/studio-3d/pass';
 import { creditGems } from '@/server/domains/play/progress';
 import type { PaymentProvider } from './provider';
 import { StripeProvider } from './providers/stripe';
@@ -67,7 +68,8 @@ export type PaymentDomain =
   | 'roxi_credits'
   | 'play_gems'
   | 'film_plan'
-  | 'film_credits';
+  | 'film_credits'
+  | 'studio_pass';
 
 export type StartCheckoutInput = {
   domain: PaymentDomain;
@@ -256,6 +258,15 @@ registerFulfiller('film_plan', async (tx, transaction, detail) => {
   const periodEnd = new Date(periodStart);
   periodEnd.setUTCMonth(periodEnd.getUTCMonth() + 1);
   await setFilmPlan(tx, { userId: transaction.userId, plan: plan.key, subscriptionId: detail.subscription, periodStart, periodEnd });
+});
+
+/** The pass to our own 3D studio (server/domains/studio-3d/pass.ts): a month from the payment, under the subscription that the provider reports. */
+registerFulfiller('studio_pass', async (tx, transaction, detail) => {
+  if (!transaction.userId || typeof detail.subscription !== 'string') throw errors.internal(`studio pass payment ${transaction.id} has no valid intent`);
+  const periodStart = new Date();
+  const periodEnd = new Date(periodStart);
+  periodEnd.setUTCMonth(periodEnd.getUTCMonth() + 1);
+  await setPass(tx, { userId: transaction.userId, subscriptionId: detail.subscription, periodStart, periodEnd });
 });
 
 registerFulfiller('film_credits', async (tx, transaction) => {

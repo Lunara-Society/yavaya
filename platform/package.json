@@ -30,6 +30,7 @@
     "@sentry/node": "11.19.0",
     "drizzle-orm": "^0.45.4",
     "maplibre-gl": "^6.11.2",
+    "mediabunny": "1.66.8",
     "next": "^15.5.29",
     "nodemailer": "^10.1.7",
     "postgres": "^3.4.7",

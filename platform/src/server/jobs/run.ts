@@ -33,6 +33,7 @@ import { expireUploads } from '@/server/domains/mirador/upload';
 import { expireOffers } from '@/server/domains/mirador/offers';
 import { sweepVoiceovers } from '@/server/domains/mirador/voice';
 import { filmPlansUpkeep } from '@/server/domains/film-studio/billing';
+import { passUpkeep } from '@/server/domains/studio-3d/billing';
 import { dropOldQuotes, refresh as refreshFilms } from '@/server/domains/film-studio/service';
 import { connectUpkeep } from '@/server/domains/connect/oauth';
 import { discardStored } from '@/server/domains/media/service';
@@ -247,7 +248,8 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
   'film-studio': async () => {
     const seen = await refreshFilms(db());
     const dropped = await dropOldQuotes(db());
-    const plans = await filmPlansUpkeep(db());
+    const [films, passes] = [await filmPlansUpkeep(db()), await passUpkeep(db())];
+    const plans = { renewed: films.renewed + passes.renewed, ended: films.ended + passes.ended };
     if (seen.looked + dropped + plans.renewed + plans.ended === 0) return { summary: 'no films being made' };
     return { summary: `plans: ${plans.renewed} renewed, ${plans.ended} ended; asked about ${seen.looked} film(s), ${seen.finished} finished; dropped ${dropped} price(s) nobody accepted` };
   },

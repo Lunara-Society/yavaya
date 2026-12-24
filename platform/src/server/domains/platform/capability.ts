@@ -1,7 +1,8 @@
 import 'server-only';
 import { serverEnv } from '@/config/env';
 import { CAPABILITIES, type Capability, type CapabilityState } from '@/config/capabilities';
-import { listProviderAvailability } from '@/server/domains/payments/service';
+import { listProviderAvailability, stripeProvider } from '@/server/domains/payments/service';
+import { passesReady } from '@/server/domains/studio-3d/billing';
 import { emailAvailability } from '@/server/domains/notifications/email/service';
 import { mediaStorageAvailability } from '@/server/domains/media/storage';
 import { safeSpaceAvailable } from '@/server/domains/safe-space/service';
@@ -249,6 +250,10 @@ function measured(capability: Capability): Capability {
   if (capability.key === 'mirador_voice') {
     // The same test as the studio's button (mirador/voice.ts, voiceAvailable).
     return mediaStorageAvailability().available && Boolean(serverEnv().ELEVENLABS_API_KEY) ? { ...capability, state: 'REAL', blockedBy: undefined } : capability;
+  }
+  if (capability.key === 'studio_3d') {
+    // With test keys only an administrator can take the pass: not open to members, so not REAL.
+    return passesReady() && !stripeProvider()?.testMode() ? { ...capability, state: 'REAL', blockedBy: undefined } : capability;
   }
   if (capability.key === 'two_step') {
     return twoStepAvailable() ? { ...capability, state: 'REAL', blockedBy: undefined } : capability;

@@ -4,6 +4,8 @@ Asked for by the owner on 23 December 2026: "put Yavaya Studio with a price
 tag … they need to buy a plan with credits". `/estudio`. **Built, tested
 against a stand-in, and closed**: `FILM_SALES.open` in
 `src/config/film-plans.ts` is false, so only the founder finds the page.
+Whoever else opens it is taken to `/estudio/3d`, our own 3D studio, which is
+open to everybody for US$2 a month and films nothing outside (`STUDIO-3D.md`).
 
 ## What is sold
 
@@ -17,8 +19,8 @@ shape and the rule that the thing is shown as it is are ours
 
 - **The founder**: no plan and no credits. A Muse film costs him what
   Higgsfield charges, and he sees the price first.
-- **The team**: our own 3D studio is free for them, as for him. It is run from
-  the code (`app-next/tools/studio`), not from a page. Muse is not free for them.
+- **The team**: our own 3D studio is free for them, as for him. Since 24
+  December 2026 it is a page (`STUDIO-3D.md`). Muse is not free for them.
 - **Everybody else**: a monthly plan with credits. "Credits usage shall depend
   on quality, length, resolution."
 

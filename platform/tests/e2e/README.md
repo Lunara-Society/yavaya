@@ -235,3 +235,16 @@ for "Yavaya Studio" above, with `HIGGSFIELD_API_KEY=stand-in-id:stand-in-secret`
 npx tsx --conditions=react-server tests/e2e/film-ads-setup.ts > /tmp/film-ads.json
 node tests/e2e/film-ads.cjs /tmp/film-ads.json /tmp/shots
 ```
+
+## Our own 3D studio (`studio-3d.cjs`)
+
+The door for a stranger and for a member without a pass, and the studio itself
+for a member who has one: every set, a photo, words, and a picture made on the
+page. `FILM=1` makes a whole video as well (a quarter of an hour without a
+graphics card). `STRIPE_SECRET_KEY` can be anything that starts like a live
+key: it only makes the door show its button, and nothing is asked of Stripe.
+
+```bash
+npx tsx --conditions=react-server tests/e2e/studio-3d-setup.ts > /tmp/studio-3d.json
+node tests/e2e/studio-3d.cjs /tmp/studio-3d.json /tmp/shots
+```

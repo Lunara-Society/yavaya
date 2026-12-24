@@ -186,7 +186,7 @@ export const paymentDomainEnum = pgEnum('payment_domain', [
   'roxi_credits',
   'play_gems',
   'film_plan',
-  'film_credits',
+  'film_credits', 'studio_pass',
 ]);
 
 export const paymentStatusEnum = pgEnum('payment_status', [
