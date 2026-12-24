@@ -29,6 +29,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `nav.admin_services`: Revisión de Servicios
 - `nav.admin_animals`: Revisión de Animales
 - `nav.admin_work`: Revisión de Trabajo
+- `nav.admin_whatsapp`: WhatsApp de Yavaya
 - `nav.admin_violeta`: Reportes del Espacio Violeta
 - `nav.violeta`: Espacio Violeta
 - `nav.work_employer`: Empleador verificado
@@ -39,6 +40,13 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `nav.moderation_sanctuary`: Revisión · Santuario
 - `nav.phone`: Teléfono
 - `nav.moderation`: Moderación
+- `nav.moderation_boards`: Moderación · Distritos nuevos
+
+## store_visit
+- `store_visit.title`: Esta página no está en la app
+- `store_visit.body`: Lo demás sigue igual: comprar y vender entre vecinos, los distritos y tu cuenta.
+- `store_visit.back`: Ir a Mercadito
+- `store_visit.closed`: Esto no está disponible en la app.
 
 ## controls
 - `controls.title`: Ajustes
@@ -69,6 +77,22 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `district.status.planned`: Planificado
 - `district.status.planned_note`: Este distrito todavía no está construido.
 - `district.phase`: Fase {phase}
+- `district.hogar.name`: Hogar
+- `district.hogar.tagline`: Casa, cuarto, mudanza y todo para tu hogar.
+- `district.movilidad.name`: Movilidad
+- `district.movilidad.tagline`: Cómo llegar: viajes, rutas, fletes y vehículos.
+- `district.salud.name`: Salud y Bienestar
+- `district.salud.tagline`: Clínicas, farmacias, cuidado y bienestar cerca de ti.
+- `district.aprender.name`: Aprender
+- `district.aprender.tagline`: Cursos, oficios y clases para avanzar.
+- `district.negocios.name`: Negocios
+- `district.negocios.tagline`: Proveedores, mayoreo y todo para hacer crecer tu negocio.
+- `district.campo.name`: Campo
+- `district.campo.tagline`: Del productor al comprador: cosechas, insumos y trabajo del campo.
+- `district.barrio.name`: Barrio
+- `district.barrio.tagline`: Lo que pasa en tu barrio: avisos, cortes, ferias, eventos y vecinos que se ayudan.
+- `district.diaspora.name`: Diáspora
+- `district.diaspora.tagline`: Desde lejos, cerca de tu familia: arreglos, mandados, cuidado y trámites en casa.
 
 ## trust
 - `trust.shield`: Escudo de Confianza
@@ -89,6 +113,8 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `trust.status.unverified`: Sin verificar
 - `trust.caution.new_account`: Cuenta reciente: toma precauciones normales.
 - `trust.caution.restricted`: Esta cuenta está restringida mientras se revisa.
+- `trust.founder`: Fundador de Yavaya
+- `trust.founder_number`: Fundador nº {number}
 
 ## auth
 - `auth.bar.label`: Entrar o crear tu cuenta
@@ -253,6 +279,11 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `settings.notify.roxi_detail`: Los recordatorios que le pediste a Roxi.
 - `settings.notify.daily`: La luz de cada día
 - `settings.notify.daily_detail`: Un aviso cada mañana a las 8 cuando hay una nueva oración, refrán, frase o bendición.
+- `settings.notify.districts`: Hogar, Movilidad, Salud, Aprender, Negocios y Campo
+- `settings.notify.mirador`: Mirador
+- `settings.notify.mirador_detail`: Nuevos seguidores, comentarios en tus videos y respuestas a los tuyos.
+- `settings.notify.sunrise`: Buenos días
+- `settings.notify.sunrise_detail`: Si el sol de alguien tuyo no sale una mañana. Apagado, no te avisamos aunque falte.
 
 ## two_step
 - `two_step.error.fresh_sign_in`: Por seguridad, vuelve a entrar antes de activar la verificación en dos pasos: este dispositivo mantiene tu sesión iniciada y entraste hace más de {minutes} minutos.
@@ -306,6 +337,19 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `account.activity_empty`: Todavía no hay actividad real que mostrar. Yavaya nunca inventa eventos para llenar este espacio.
 - `account.role.admin`: Administrador · acceso completo a la plataforma
 - `account.role.moderator`: Moderador · puedes revisar reportes y retirar publicaciones
+- `account.delete.title`: Eliminar tu cuenta
+- `account.delete.lead`: Puedes eliminar tu cuenta de Yavaya cuando quieras, desde la app o desde esta página. No se puede deshacer.
+- `account.delete.gone`: Se borra al instante
+- `account.delete.gone.list`: Tu nombre, correo, teléfono y contraseña. Tus publicaciones, pedidos, ofertas, avisos y videos salen de todos los distritos. Tus fotos y videos se borran. Tu libreta del fiado, tus contactos de confianza, los borradores y datos de Roxi, tu perfil, tus avisos, y lo que contaste de ti en cada distrito. Se cierran todas tus sesiones.
+- `account.delete.kept`: Lo que se conserva, sin tu nombre
+- `account.delete.kept.list`: El historial de tokens y pagos, la reputación, los reportes (con el texto de lo que alguien reportó) y los registros de seguridad y auditoría. Quedan unidos solo a tu número YAY, que nunca se vuelve a usar, para prevenir fraudes y cumplir la ley.
+- `account.delete.more`: Más detalles en nuestra política de privacidad.
+- `account.delete.confirm`: Entiendo que mi cuenta se elimina para siempre.
+- `account.delete.submit`: Eliminar mi cuenta
+- `account.delete.signin`: Inicia sesión para eliminar tu cuenta
+- `account.delete.help`: ¿No puedes entrar? Escríbenos por WhatsApp al +505 5836 5522 y la eliminamos por ti.
+- `account.delete.done`: Tu cuenta fue eliminada. Gracias por haber sido parte de Yavaya.
+- `account.delete.must_confirm`: Marca la casilla para confirmar.
 
 ## tokens
 - `tokens.name`: Tokens Yavaya
@@ -605,6 +649,18 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `mercadito.report.category.spam`: Spam
 - `mercadito.report.category.harassment`: Acoso
 - `mercadito.report.category.other`: Otro
+- `mercadito.ready.title`: Tu anuncio ya está listo
+- `mercadito.ready.lead`: Alguien lo vio en otro lado y te lo preparó aquí. Todavía no se publica: eso lo decides tú.
+- `mercadito.ready.opening`: Abriendo tu anuncio
+- `mercadito.ready.empty`: Este enlace llegó incompleto. Pide que te lo manden otra vez, o publica tu anuncio desde cero.
+- `mercadito.ready.scratch`: Publicar desde cero
+- `mercadito.ready.no_price`: El precio lo pones tú
+- `mercadito.ready.publish`: Es mío: ponerle fotos y publicarlo
+- `mercadito.ready.own`: Sale a tu nombre y con tu WhatsApp. Puedes cambiar lo que quieras antes.
+- `mercadito.ready.photos`: Solo le faltan tus fotos y tu pueblo.
+- `mercadito.ready.free`: Hasta {max} publicaciones abiertas a la vez son gratis, y Yavaya no cobra comisión.
+- `mercadito.ready.no`: ¿No quieres? Cierra esta página y listo. No guardamos nada de tu anuncio.
+- `mercadito.ready.notice`: Esto viene del anuncio que te prepararon. Revísalo, ponle tus fotos y publícalo.
 - `mercadito.publish.title`: Publicar en Mercadito
 - `mercadito.publish.edit_title`: Editar publicación
 - `mercadito.form.submit_free`: Publicar gratis
@@ -721,6 +777,11 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `mercadito.mod.priority.normal`: Prioridad normal
 - `mercadito.mod.priority.high`: Prioridad alta
 - `mercadito.mod.priority.urgent`: Urgente
+- `mercadito.behalf`: Lo vende {name}. Su vecino en Yavaya lo publicó con su permiso.
+- `mercadito.error.behalf_consent`: Confirma que tu vecino te dio permiso.
+- `mercadito.error.behalf_phone`: El teléfono de tu vecino no está completo.
+- `mercadito.error.behalf_limit`: Ya tienes {max} anuncios abiertos de vecinos.
+- `mercadito.error.behalf_unavailable`: Publicar por un vecino todavía no está encendido.
 
 ## moderation
 - `moderation.error.closed`: Este caso ya fue resuelto.
@@ -1531,6 +1592,13 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `community.mod.decision.remove_post`: Retirar publicación
 - `community.mod.decision.remove_replies`: Retirar solo la respuesta
 - `community.mod.decision.warn`: Retirar y advertir ({delta})
+- `community.candle.light`: Estoy orando por ti
+- `community.candle.lit`: Orando por ti
+- `community.candle.note`: Las peticiones se moderan igual que en Comunidad. Encender una vela acompaña sin decir quién eres.
+- `community.candle.count_one`: 1 vela encendida
+- `community.candle.count_many`: {count} velas encendidas
+- `community.candle.for_you_one`: Una persona está orando por ti
+- `community.candle.for_you_many`: {count} personas están orando por ti
 - `community.post.replies_one`: 1 respuesta
 - `community.post.supporters_one`: 1 te acompaña
 
@@ -1630,6 +1698,16 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `notify.go.driver_rejected`: Tu solicitud de repartidor no fue aprobada
 - `notify.go.driver_suspended`: Tu cuenta de repartidor fue suspendida
 - `notify.daily.light`: Ya está aquí la luz de hoy
+- `notify.board.alert_match`: Hay una publicación nueva que coincide con uno de tus avisos
+- `notify.company.request`: Alguien en {place} busca compañía
+- `notify.company.offer`: {name} puede acompañarte
+- `notify.company.chosen`: {name} te eligió para que le acompañes
+- `notify.company.here`: Ya están juntos
+- `notify.company.done`: El acompañamiento terminó. ¿Le das las gracias?
+- `notify.company.cancelled`: Ya no hace falta que vayas: se canceló
+- `notify.company.reopened`: La persona no puede ir. Volvimos a buscar compañía
+- `notify.company.thanks`: {name} te dio las gracias
+- `notify.deal.done`: {name} confirmó el trato por «{title}»
 
 ## sanctuary
 - `sanctuary.prayer.title`: Muro de oración
@@ -1811,6 +1889,54 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `sanctuary.review.suspend_church`: Suspender la iglesia
 - `sanctuary.review.reported_word`: Palabra reportada: {title}
 - `sanctuary.review.done`: Hecho.
+- `sanctuary.candle.cta_title`: Enciende una vela por alguien
+- `sanctuary.candle.cta_text`: Por tu mamá, por un amigo enfermo, por alguien que extrañas. Se la envías y la ve arder, con la oración de hoy.
+- `sanctuary.candle.cta_button`: Encender una vela
+- `sanctuary.candle.page_title`: Una vela por alguien
+- `sanctuary.candle.today`: La oración de hoy
+- `sanctuary.candle.prayer_of_day`: La oración de ese día
+- `sanctuary.candle.stage`: Una vela sobre un plato dorado, en la penumbra de una capilla
+- `sanctuary.candle.for_label`: ¿Por quién la enciendes? (opcional)
+- `sanctuary.candle.for_placeholder`: Mamá, Don Julio, mi hermana…
+- `sanctuary.candle.intention_label`: Tu intención (opcional)
+- `sanctuary.candle.intention_placeholder`: Por su salud, por su viaje, porque la extraño…
+- `sanctuary.candle.anonymous`: No mostrar mi nombre
+- `sanctuary.candle.light`: Encender la vela
+- `sanctuary.candle.lighting`: Encendiendo…
+- `sanctuary.candle.lit_title`: Tu vela está encendida
+- `sanctuary.candle.lit_text`: Arde {days} días. Envíasela: tu teléfono te deja elegir la app y a quién.
+- `sanctuary.candle.for_line`: Por {name}
+- `sanctuary.candle.send`: Enviársela
+- `sanctuary.candle.send_video`: Enviar el video
+- `sanctuary.candle.copy`: Copiar el enlace
+- `sanctuary.candle.copied`: Enlace copiado
+- `sanctuary.candle.whatsapp`: Enviar por WhatsApp
+- `sanctuary.candle.view`: Ver su página
+- `sanctuary.candle.another`: Encender otra
+- `sanctuary.candle.share_title`: Una vela por ti
+- `sanctuary.candle.share_text`: Encendí una vela por ti, con la oración de hoy 🕯️
+- `sanctuary.candle.share_text_named`: {name}, encendí una vela por ti, con la oración de hoy 🕯️
+- `sanctuary.candle.sign_in`: Entra para encender una vela
+- `sanctuary.candle.count_one`: 1 vela encendida en las últimas 24 horas
+- `sanctuary.candle.count_many`: {count} velas encendidas en las últimas 24 horas
+- `sanctuary.candle.received_from`: {name} encendió esta vela por ti
+- `sanctuary.candle.received_anon`: Alguien encendió esta vela por ti
+- `sanctuary.candle.burns_until`: Arde hasta el {date}
+- `sanctuary.candle.burned`: Esta vela ardió del {from} al {until}. La oración sigue.
+- `sanctuary.candle.light_yours`: Enciende una vela por alguien
+- `sanctuary.candle.ask_prayer`: Pide oración
+- `sanctuary.candle.report`: Reportar lo escrito
+- `sanctuary.candle.report_confirm`: ¿Reportar lo escrito en esta vela? Se oculta ahora y lo revisa una persona.
+- `sanctuary.candle.reported`: Gracias. Lo escrito ya no se muestra y lo vamos a revisar.
+- `sanctuary.candle.hidden`: Lo escrito en esta vela se ocultó mientras se revisa. La vela sigue encendida.
+- `sanctuary.candle.meta_title`: Una vela encendida por ti
+- `sanctuary.candle.meta_title_named`: Una vela encendida por {name}
+- `sanctuary.candle.og_line`: Una vela encendida por ti
+- `sanctuary.candle.error.link`: Sin enlaces, por favor: solo un nombre y una intención.
+- `sanctuary.candle.error.account`: Tu cuenta tiene que estar activa para encender una vela.
+- `sanctuary.candle.error.too_many`: Hoy ya encendiste muchas velas. Mañana puedes encender más.
+- `sanctuary.candle.error.own`: Esta vela la encendiste tú.
+- `sanctuary.candle.error.generic`: No se pudo. Intenta de nuevo.
 
 ## services
 - `services.category.home_repairs`: Hogar y reparaciones
@@ -2322,6 +2448,12 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `animals.lost.error.photo_count`: Agrega de {min} a {max} fotos.
 - `animals.lost.error.too_many`: Ya tienes {limit} publicaciones abiertas.
 - `animals.lost.error.closed`: Esta publicación ya está cerrada.
+- `animals.poster.lost_title`: SE BUSCA
+- `animals.poster.found_title`: ENCONTRADO
+- `animals.poster.lost_call`: ¿Lo viste? Avisa por Yavaya:
+- `animals.poster.found_call`: ¿Es tuyo? Escribe por Yavaya:
+- `animals.poster.share`: Compartir cartel
+- `animals.poster.share_text`: {title}, en {place}. Si lo ves, avisa aquí: {url}
 
 ## violeta
 - `violeta.name`: Espacio Violeta
@@ -2496,94 +2628,579 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `violeta.practice.after`: Al escribirle fuera, verá tu número. Yavaya no participa en ese acuerdo ni en el pago.
 - `violeta.error.not_professional`: Esta opción es solo para profesionales.
 
-## stats
-- `stats.back`: ← Panel
-- `stats.title`: Visitas y velocidad
-- `stats.lead`: Cuántas personas llegan a Yavaya, de dónde vienen, cuántas abren una cuenta y qué tan rápido carga cada página en sus teléfonos. Sin cookies ni datos de nadie: solo conteos por día.
-- `stats.period_label`: Periodo
-- `stats.period_days`: {days} días
-- `stats.counting_since`: Las visitas se cuentan desde el {date}. Antes de esa fecha no hay datos de visitas; las cuentas sí se cuentan en todo el periodo.
-- `stats.counting_none`: Todavía no se ha contado ninguna visita. El conteo empieza con la primera persona que abra una página.
-- `stats.kpi.visits`: Visitas
-- `stats.kpi.views`: Páginas vistas
-- `stats.kpi.per_visit`: Páginas por visita
-- `stats.kpi.phones`: Desde teléfonos
-- `stats.daily.title`: Visitas por día
-- `stats.daily.tip`: {day}: {visits} visitas, {views} páginas vistas
-- `stats.empty`: Todavía no hay datos en este periodo.
-- `stats.as_table`: Ver como tabla
-- `stats.col.day`: Día
-- `stats.col.visits`: Visitas
-- `stats.col.views`: Páginas vistas
-- `stats.col.entries`: Visitas que empezaron aquí
-- `stats.col.page`: Página
-- `stats.col.slow_share`: Lentas
-- `stats.col.average`: Promedio
-- `stats.col.samples`: Mediciones
-- `stats.funnel.title`: De la visita a la primera publicación
-- `stats.funnel.note`: Las visitas vienen del conteo de páginas; las cuentas, de las cuentas reales creadas en el periodo (sin contenido de demostración). Una persona puede hacer varias visitas.
-- `stats.funnel.visits`: Visitas
-- `stats.funnel.accounts`: Cuentas nuevas
-- `stats.funnel.verified`: Con correo verificado
-- `stats.funnel.acted`: Hicieron algo (publicar, pedir, postular, ordenar)
-- `stats.funnel.of_previous`: {share} del paso anterior
-- `stats.roxi.title`: Roxi por iniciativa propia
-- `stats.roxi.note`: Saludos y llamadas simuladas que Roxi hizo dentro de lo que cada miembro permitió en sus ajustes, y lo que pasó después. Se cuentan por día, sin saber de quién.
-- `stats.roxi.col_event`: Qué pasó
-- `stats.roxi.col_count`: Veces
-- `stats.roxi.event.checkin_shown`: Saludos mostrados
-- `stats.roxi.event.checkin_opened`: Saludos que abrieron a Roxi
-- `stats.roxi.event.checkin_dismissed`: Saludos cerrados o que se fueron solos
-- `stats.roxi.event.checkin_silenced`: Pidieron no volver a ver saludos
-- `stats.roxi.event.call_rang`: Llamadas simuladas
-- `stats.roxi.event.call_answered`: Llamadas contestadas
-- `stats.roxi.event.call_declined`: Llamadas rechazadas o desactivadas
-- `stats.roxi.event.call_missed`: Llamadas sin contestar
-- `stats.roxi.event.prompted_task`: Borradores preparados o resultados abiertos después de un saludo o una llamada
-- `stats.roxi.event.welcome_played`: Mensajes de bienvenida escuchados
-- `stats.speed.title`: Velocidad para las personas reales
-- `stats.speed.lead`: Medida por los navegadores de quienes visitan Yavaya, no en un laboratorio. Las bandas son las de la guía Web Vitals que usa todo el mundo.
-- `stats.speed.good`: Buena
-- `stats.speed.mid`: Mejorable
-- `stats.speed.bad`: Lenta
-- `stats.speed.slow_pages`: Páginas donde lo principal tarda más
-- `stats.speed.no_samples`: Sin mediciones todavía.
-- `stats.speed.aria`: Buena {good}, mejorable {mid}, lenta {bad}
-- `stats.speed.average`: promedio {value}
-- `stats.speed.samples`: {count} mediciones
-- `stats.speed.on_phones`: En teléfonos: {good} buena, promedio {value}
-- `stats.metric.LCP`: Lo principal aparece
-- `stats.metric.LCP.what`: Cuándo se ve la imagen o el texto más grande. Buena: {good} o menos.
-- `stats.metric.INP`: Respuesta al tocar
-- `stats.metric.INP.what`: Cuánto tarda la página en reaccionar a un toque o un clic. Buena: {good} o menos.
-- `stats.metric.CLS`: Estabilidad
-- `stats.metric.CLS.what`: Cuánto se mueve el contenido mientras carga. Buena: {good} o menos.
-- `stats.metric.FCP`: Primera señal
-- `stats.metric.FCP.what`: Cuándo aparece algo en la pantalla. Buena: {good} o menos.
-- `stats.metric.TTFB`: Respuesta del servidor
-- `stats.metric.TTFB.what`: Cuánto tarda en llegar el primer dato de la página. Buena: {good} o menos.
-- `stats.sources.title`: De dónde llegan
-- `stats.source.direct`: Directo (sin referencia)
-- `stats.source.google`: Google
-- `stats.source.facebook`: Facebook
-- `stats.source.instagram`: Instagram
-- `stats.source.whatsapp`: WhatsApp
-- `stats.source.tiktok`: TikTok
-- `stats.source.youtube`: YouTube
-- `stats.source.x`: X
-- `stats.source.bing`: Bing
-- `stats.source.duckduckgo`: DuckDuckGo
-- `stats.source.yahoo`: Yahoo
-- `stats.source.linkedin`: LinkedIn
-- `stats.source.chatgpt`: ChatGPT
-- `stats.devices.title`: En qué pantalla
-- `stats.device.phone`: Teléfono
-- `stats.device.tablet`: Tableta
-- `stats.device.desktop`: Computadora
-- `stats.pages.title`: Páginas más vistas
-- `stats.privacy_note`: Qué se cuenta: la página (con los números de cada publicación quitados), el tipo de pantalla, el sitio desde el que llegó la visita y la velocidad que midió el navegador. No se guarda ninguna dirección IP, cookie ni identificador, y no se cuenta el Espacio Violeta ni este panel. Quien activa «No rastrear» en su navegador no se cuenta.
+## whatsapp
+- `whatsapp.roxi.title`: Roxi en WhatsApp
+- `whatsapp.roxi.on`: Roxi responde los mensajes nuevos como asistente de Yavaya, solo sobre Yavaya y dentro de las 24 horas. Se aparta cuando alguien del equipo escribe.
+- `whatsapp.roxi.off`: Roxi no responde: los mensajes los contesta el equipo.
+- `whatsapp.roxi.not_ready`: Para que Roxi pueda responder falta configurar: {missing}.
+- `whatsapp.roxi.turn_on`: Activar a Roxi
+- `whatsapp.roxi.turn_off`: Apagar a Roxi
+- `whatsapp.roxi.turned_on`: Roxi ya responde en WhatsApp.
+- `whatsapp.roxi.turned_off`: Roxi dejó de responder en WhatsApp.
+- `whatsapp.roxi.by_roxi`: Roxi
+- `whatsapp.roxi.needs_team`: Para el equipo
+- `whatsapp.roxi.handed_over`: Roxi pasó esta conversación al equipo y no responderá aquí hasta que la dejes volver.
+- `whatsapp.roxi.paused_until`: Roxi está en pausa en esta conversación hasta {time}.
+- `whatsapp.roxi.active_here`: Roxi puede responder en esta conversación.
+- `whatsapp.roxi.pause`: Pausar a Roxi aquí
+- `whatsapp.roxi.resume`: Dejar que Roxi responda
+- `whatsapp.error.roxi_not_ready`: Roxi todavía no puede responder: falta configuración.
+- `whatsapp.inbox.title`: WhatsApp de Yavaya
+- `whatsapp.inbox.lead`: Lo que la gente escribe al WhatsApp de Yavaya, y lo que el equipo responde desde aquí o desde el teléfono. Solo lo ve quien tiene este permiso.
+- `whatsapp.inbox.not_configured`: La bandeja todavía no recibe mensajes. Falta configurar: {missing}.
+- `whatsapp.inbox.sent`: Respuesta enviada.
+- `whatsapp.inbox.deleted`: Conversación borrada.
+- `whatsapp.inbox.all`: Todas las conversaciones
+- `whatsapp.inbox.open_in_whatsapp`: Abrir en WhatsApp
+- `whatsapp.inbox.from_inbox`: desde la bandeja
+- `whatsapp.inbox.from_phone`: desde el teléfono
+- `whatsapp.inbox.reply`: Responder
+- `whatsapp.inbox.send`: Enviar
+- `whatsapp.inbox.window`: Puedes responder aquí hasta {time}.
+- `whatsapp.inbox.window_closed`: Pasaron más de {hours} horas desde su último mensaje: WhatsApp no permite escribirle libremente. Respóndele desde la app del teléfono cuando vuelva a escribir.
+- `whatsapp.inbox.reply_from_phone`: Responde desde la app WhatsApp Business del teléfono; la respuesta aparecerá aquí. Responder desde la bandeja se activa con la clave de envío de Meta.
+- `whatsapp.inbox.delete`: Borrar conversación
+- `whatsapp.inbox.delete_note`: Se borra de Yavaya; en el teléfono sigue.
+- `whatsapp.inbox.empty`: Todavía no hay mensajes.
+- `whatsapp.inbox.unread`: {n} sin leer
+- `whatsapp.kind.text`: (mensaje)
+- `whatsapp.kind.image`: (foto)
+- `whatsapp.kind.audio`: (nota de voz)
+- `whatsapp.kind.video`: (video)
+- `whatsapp.kind.document`: (documento)
+- `whatsapp.kind.sticker`: (sticker)
+- `whatsapp.kind.location`: (ubicación)
+- `whatsapp.kind.contacts`: (contacto)
+- `whatsapp.kind.reaction`: (reacción)
+- `whatsapp.kind.button`: (botón)
+- `whatsapp.kind.interactive`: (respuesta)
+- `whatsapp.kind.other`: (mensaje no compatible)
+- `whatsapp.status.sent`: enviado
+- `whatsapp.status.delivered`: entregado
+- `whatsapp.status.read`: leído
+- `whatsapp.status.failed`: no se entregó
+- `whatsapp.error.reply_unavailable`: Responder desde la bandeja todavía no está activado. Responde desde el teléfono.
+- `whatsapp.error.empty`: Escribe la respuesta.
+- `whatsapp.error.window_closed`: Pasaron más de 24 horas desde su último mensaje: WhatsApp no permite escribirle libremente.
+- `whatsapp.error.send_failed`: WhatsApp no aceptó el mensaje. No se envió.
+
+## members
+- `members.new.title`: Nuevos esta semana
+- `members.new.empty`: Nadie se ha registrado en los últimos siete días.
+
+## dictate
+- `dictate.lang`: es
+- `dictate.start`: Dictar con tu voz
+- `dictate.stop`: Listo, dejar de escuchar
+- `dictate.hint`: Habla y lo escribimos aquí; revísalo antes de publicar. Tu navegador puede enviar el audio a su proveedor para entenderlo.
+- `dictate.failed`: No pudimos escucharte. Revisa que el navegador tenga permiso para el micrófono, o escribe.
+
+## nearby
+- `nearby.title`: Cerca de mí
+- `nearby.lead`: Todo lo publicado cerca, en todos los distritos: alquileres, trabajos, ferias, ayuda y más, lo más cercano primero.
+- `nearby.use_location`: Usar mi ubicación
+- `nearby.locating`: Buscando tu ubicación…
+- `nearby.denied`: No pudimos usar tu ubicación. Elige tu ciudad o pueblo arriba en el sitio y vuelve aquí.
+- `nearby.unsupported`: Este navegador no comparte la ubicación. Elige tu ciudad o pueblo arriba en el sitio.
+- `nearby.privacy`: Tu ubicación solo se usa para esta búsqueda, redondeada a un kilómetro: Yavaya no la guarda.
+- `nearby.from_place`: Cerca de {place}
+- `nearby.from_point`: Cerca de tu ubicación
+- `nearby.no_point`: Comparte tu ubicación o elige tu ciudad o pueblo para ver qué hay cerca.
+- `nearby.radius`: Distancia
+- `nearby.radius_km`: {km} km
+- `nearby.distance`: a unos {km} km
+- `nearby.here`: en tu zona
+- `nearby.empty`: Todavía no hay publicaciones a {km} km. Prueba una distancia mayor o sé la primera persona en publicar.
+- `nearby.how`: La distancia es al centro del pueblo donde se publicó, no a una dirección exacta.
+- `nearby.publish`: Publicar en un distrito
+- `nearby.home_link`: Cerca de mí
+
+## home
+- `home.play.title`: Yavaya Play
+- `home.play.new`: Nuevo
+- `home.play.line`: Crea tu personaje, corre y supera las Pruebas de Maestría. Gratis.
+- `home.pulse.today_one`: 1 nuevo hoy
+- `home.pulse.today_many`: {count} nuevos hoy
+- `home.pulse.week_one`: 1 nuevo esta semana
+- `home.pulse.week_many`: {count} nuevos esta semana
+- `home.pulse.near`: cerca de ti
+- `home.pulse.first`: Abre aquí: sé el primero
+- `home.tagline_1`: Centroamérica
+- `home.tagline_2`: en un solo lugar
+- `home.nav.explore`: Explorar
+- `home.nav.about`: Sobre Yavaya
+- `home.hero.line_1`: Un lugar
+- `home.hero.line_2`: para todo
+- `home.hero.line_3`: lo que
+- `home.hero.line_gold`: nos une.
+- `home.hero.lead`: Compra, vende, encuentra servicios, trabajo, descubre oportunidades y conecta con tu comunidad.
+- `home.search.label`: Buscar en Mercadito
+- `home.search.placeholder`: Buscar en Mercadito…
+- `home.search.submit`: Buscar
+- `home.districts.eyebrow`: Los distritos
+- `home.districts.title`: Todo lo que necesitas.
+- `home.districts.sub`: Quince distritos. Una sola comunidad.
+- `home.districts.all`: Explorar todos
+- `home.card.mercadito`: Compra y vende en tu comunidad.
+- `home.card.services`: Encuentra ayuda cuando la necesitas.
+- `home.card.work`: Oportunidades reales sin cobros.
+- `home.card.yavayago`: Pide y entrega localmente.
+- `home.card.community`: Aquí nos apoyamos.
+- `home.card.sanctuary`: Fe, palabras y esperanza.
+- `home.card.animals`: Adopta, ayuda y reporta.
+- `home.closing.eyebrow`: Más que una plataforma
+- `home.closing.title_1`: Gente real.
+- `home.closing.title_2`: Apoyo real.
+- `home.closing.title_3`: Un mejor mañana.
+- `home.closing.text_1`: Un espacio transparente, con reglas claras, para nuestra comunidad.
+- `home.closing.text_2`: Oportunidades, ayuda y conexiones que hacen la vida mejor en toda Centroamérica.
+- `home.closing.one`: Una cuenta para todo
+- `home.closing.reputation`: Reputación que importa
+- `home.closing.community`: Comunidad que apoya
+- `home.closing.moderation`: Moderación transparente
+- `home.closing.join`: Únete hoy
+- `home.card.hogar`: Casa, cuarto y mudanza.
+- `home.card.movilidad`: Viajes, rutas y fletes.
+- `home.card.salud`: Clínicas, farmacias y cuidado.
+- `home.card.aprender`: Cursos, oficios y clases.
+- `home.card.negocios`: Proveedores y mayoreo.
+- `home.card.campo`: Cosechas, insumos y trabajo.
+- `home.card.barrio`: Avisos, ferias y vecinos.
+- `home.card.diaspora`: Ayuda en casa, desde lejos.
+
+## play
+- `play.title`: Yavaya Play
+- `play.tagline`: Yavaya Rush: corre, salta y llega a la meta por la Calle del Mercado.
+- `play.loading`: Preparando el juego…
+- `play.unsupported`: Este teléfono o navegador no puede mostrar el juego. El resto de Yavaya funciona igual.
+- `play.preview`: Vista previa
+- `play.time`: Tiempo
+- `play.best`: Mejor
+- `play.coins`: Monedas
+- `play.start`: Pon el pulgar sobre la flecha del círculo para correr. Toca Saltar para saltar.
+- `play.finished`: ¡Llegaste!
+- `play.record`: Nuevo récord
+- `play.again`: Jugar otra vez
+- `play.jump`: Saltar
+- `play.menu.trials`: Pruebas
+- `play.menu.rush`: Rush
+- `play.trials.title`: Pruebas de Maestría
+- `play.trials.lead`: Cinco pruebas, de Bronce a Guardián. Fáciles de entender, difíciles de dominar.
+- `play.trials.locked`: Supera la anterior para abrirla
+- `play.trials.best`: Mejor: {time}
+- `play.trials.untried`: Sin intentar
+- `play.trials.mastery`: Prueba completa, sin checkpoints
+- `play.trials.mastery_note`: Cada caída te devuelve al inicio. Solo así se gana la medalla Guardián.
+- `play.trials.local_note`: Tu progreso en las pruebas se guarda en este teléfono.
+- `play.trials.moves`: Esquivar: corriendo te deslizas, quieto ruedas, en el aire esquivas una vez por salto. Corre recto para tomar impulso.
+- `play.trials.exit`: Salir
+- `play.trials.restart`: Reiniciar
+- `play.trials.fails`: Caídas {count}
+- `play.trials.finished`: ¡Prueba superada!
+- `play.trials.next`: Siguiente prueba
+- `play.trials.again`: Otra vez
+- `play.trials.list`: Pruebas
+- `play.trials.record`: Nuevo récord
+- `play.trials.medal`: Medalla: {medal}
+- `play.trials.plates`: Placas {lit} de {total}
+- `play.trials.phase`: Fase {n} de 3
+- `play.trials.tier.bronce`: Bronce
+- `play.trials.tier.plata`: Plata
+- `play.trials.tier.oro`: Oro
+- `play.trials.tier.obsidiana`: Obsidiana
+- `play.trials.tier.guardian`: Guardián
+- `play.trials.name.bronce`: Las Gradas del Volcán
+- `play.trials.name.plata`: El Paso Quebrado
+- `play.trials.name.oro`: El Templo de Obsidiana
+- `play.trials.name.obsidiana`: La Torre Rota
+- `play.trials.name.guardian`: El Centinela de Obsidiana
+- `play.trials.sub.bronce`: Saltos medidos y buen ritmo.
+- `play.trials.sub.plata`: Deslizarse, rodar e impulso.
+- `play.trials.sub.oro`: Compuertas, fuego y un atajo para valientes.
+- `play.trials.sub.obsidiana`: Todo junto, hacia arriba.
+- `play.trials.sub.guardian`: Un guardián que se vence solo moviéndose bien.
+- `play.medal.completado`: Completada
+- `play.medal.bronce`: Bronce
+- `play.medal.plata`: Plata
+- `play.medal.oro`: Oro
+- `play.medal.obsidiana`: Obsidiana
+- `play.medal.guardian`: Guardián
+- `play.trials.fail.fall`: Caíste
+- `play.trials.fail.pendulum`: Te alcanzó el péndulo
+- `play.trials.fail.beam`: Te barrió el brazo de piedra
+- `play.trials.fail.bar`: Chocaste con la barra
+- `play.trials.fail.fire`: Te alcanzó el fuego
+- `play.trials.fail.gate`: Te atrapó la compuerta
+- `play.trials.hint.jump`: Mide cada salto: la distancia depende de tu velocidad.
+- `play.trials.hint.moving`: Espera a que la plataforma venga hacia ti.
+- `play.trials.hint.pendulum`: Observa el péndulo. Cruza cuando se aleje.
+- `play.trials.hint.slide`: Corre y toca Esquivar: te deslizas bajo la barra.
+- `play.trials.hint.sprint`: Corre recto para tomar impulso: el salto llega más lejos.
+- `play.trials.hint.roll`: Detente y toca Esquivar: ruedas a través del fuego.
+- `play.trials.hint.slide_jump`: Deslízate y salta al final: el salto conserva la velocidad.
+- `play.trials.hint.gates`: Las compuertas brillan antes de cerrarse. Sigue su ritmo.
+- `play.trials.hint.vents`: El fuego brilla antes de salir, fila por fila.
+- `play.trials.hint.crumble`: Estas piedras se rompen al pisarlas. No te detengas.
+- `play.trials.hint.choice`: A la izquierda, el camino largo. A la derecha, el atajo: impulso, salto y esquiva en el aire.
+- `play.trials.hint.beam`: Salta el brazo de piedra cuando pase.
+- `play.trials.hint.climb`: La torre sube. Calcula cada saliente.
+- `play.trials.hint.air_dodge`: Salta al final y esquiva tarde en el aire para llegar más lejos.
+- `play.trials.hint.guardian_1`: Enciende las tres placas. Salta el brazo bajo.
+- `play.trials.hint.guardian_2`: Un segundo brazo, alto: deslízate por debajo.
+- `play.trials.hint.guardian_3`: Los brazos aceleran y las esquinas arden.
+- `play.trials.hint.exit`: El Centinela cede. Sube a la salida.
+- `play.look.hairColor.oro`: Oro
+- `play.look.hairColor.violeta`: Violeta
+- `play.look.top.guayabera_oro`: Guayabera dorada
+- `play.look.top.sudadera_volcan`: Sudadera volcán
+- `play.look.top.chaqueta_obsidiana`: Chaqueta de obsidiana
+- `play.look.shoes.tenis_dorados`: Tenis dorados
+- `play.look.accessory.sombrero_fundador`: Sombrero de Fundador
+- `play.look.accessory.sombrero_guardian`: Sombrero del Guardián
+- `play.look.accessory.gorra_ruta`: Gorra de la Ruta
+- `play.look.part.beard`: Barba
+- `play.look.part.paint`: Pintura
+- `play.look.part.print`: Estampado
+- `play.look.part.glasses`: Lentes
+- `play.look.face.mirada`: Mirada
+- `play.look.face.pecas`: Pecas
+- `play.look.face.serena`: Serena
+- `play.look.face.guino`: Guiño
+- `play.look.face.sonrisa`: Sonrisa
+- `play.look.face.radiante`: Radiante
+- `play.look.face.delineado`: Delineado
+- `play.look.face.ojos_claros`: Ojos claros
+- `play.look.face.firme`: Firme
+- `play.look.face.sereno`: Sereno
+- `play.look.face.perilla`: Con perilla
+- `play.look.face.franco`: Franco
+- `play.look.face.tranquilo`: Tranquilo
+- `play.look.beard.ninguna`: Sin barba
+- `play.look.beard.sombra`: Sombra
+- `play.look.beard.completa`: Completa
+- `play.look.beard.candado`: Candado
+- `play.look.beard.bigote_perilla`: Bigote y perilla
+- `play.look.beard.blanca`: Blanca
+- `play.look.beard.rubia`: Rubia
+- `play.look.beard.charro`: Bigote charro
+- `play.look.beard.pelirroja`: Pelirroja
+- `play.look.paint.ninguna`: Sin pintura
+- `play.look.paint.tribal`: Tribal
+- `play.look.paint.olas`: Olas
+- `play.look.paint.estrellas`: Estrellas
+- `play.look.paint.tigre`: Tigre
+- `play.look.paint.copo`: Copo de nieve
+- `play.look.paint.llamas_doradas`: Llamas doradas
+- `play.look.paint.neon`: Neón
+- `play.look.paint.rayos`: Rayos
+- `play.look.paint.leopardo`: Leopardo
+- `play.look.paint.cerezo`: Cerezo
+- `play.look.paint.gato`: Gato
+- `play.look.paint.fuego`: Fuego
+- `play.look.glasses.ninguno`: Sin lentes
+- `play.look.glasses.clasicos`: Clásicos
+- `play.look.glasses.aviador`: Aviador
+- `play.look.glasses.redondos`: Redondos
+- `play.look.glasses.transparentes`: Transparentes
+- `play.look.glasses.carey`: Carey
+- `play.look.glasses.steampunk`: Steampunk
+- `play.look.glasses.sol_y_luna`: Sol y luna
+- `play.look.glasses.visor`: Visor
+- `play.look.glasses.arcoiris`: Arcoíris
+- `play.look.glasses.persiana`: Persiana
+- `play.look.glasses.neon`: Neón
+- `play.look.glasses.corazon`: Corazón
+- `play.look.print.ninguno`: Sin estampado
+- `play.look.print.lobo`: Lobo
+- `play.look.print.atardecer`: Atardecer
+- `play.look.print.mariposa`: Mariposa
+- `play.look.print.ola`: Ola
+- `play.look.print.lobo_dorado`: Lobo dorado
+- `play.look.print.arbol`: Árbol
+- `play.look.top.camuflaje`: Camuflaje
+- `play.look.top.tie_dye`: Tie-dye
+- `play.look.top.galaxia`: Galaxia
+- `play.look.top.cuadros`: Cuadros
+- `play.achievement.proeza_bronce`: Proeza: Bronce
+- `play.achievement.proeza_bronce.line`: Las Gradas del Volcán sin caer, sin checkpoints, en el tiempo de referencia o menos.
+- `play.achievement.proeza_plata`: Proeza: Plata
+- `play.achievement.proeza_plata.line`: El Paso Quebrado sin caer, sin checkpoints, en el tiempo de referencia o menos.
+- `play.achievement.proeza_oro`: Proeza: Oro
+- `play.achievement.proeza_oro.line`: El Templo de Obsidiana sin caer, sin checkpoints, en el tiempo de referencia o menos.
+- `play.achievement.proeza_obsidiana`: Proeza: Obsidiana
+- `play.achievement.proeza_obsidiana.line`: La Torre Rota sin caer, sin checkpoints, en el tiempo de referencia o menos.
+- `play.achievement.proeza_guardian`: Proeza: Guardián
+- `play.achievement.proeza_guardian.line`: El Centinela de Obsidiana sin caer, sin checkpoints, en el tiempo de referencia o menos.
+- `play.achievement.proeza_barrio`: Proeza: Barrio
+- `play.achievement.proeza_barrio.line`: La Ruta del Barrio sin caer, sin checkpoints, en el tiempo de referencia o menos.
+- `play.achievement.proeza_diaspora`: Proeza: Diáspora
+- `play.achievement.proeza_diaspora.line`: La Ruta Diáspora sin caer, sin checkpoints, en el tiempo de referencia o menos.
+- `play.achievement.proeza_ruta`: Proeza: Ruta del Día
+- `play.achievement.proeza_ruta.line`: Una Ruta del Día sin caer, sin checkpoints, en su tiempo de referencia o menos.
+- `play.achievement.proeza_total`: Maestro de las Pruebas
+- `play.achievement.proeza_total.line`: Las cinco proezas de las Pruebas de Maestría.
+- `play.unlock.gems`: Exclusivo: {price} gemas
+- `play.gems.title`: Gemas
+- `play.gems.lead`: Las gemas compran los looks más exclusivos. Solo apariencia: nada que ayude a ganar.
+- `play.gems.balance`: {gems} gemas
+- `play.gems.pack`: {gems} gemas · {price}
+- `play.gems.buy_pack`: Comprar
+- `play.gems.buy`: Comprar · {price} gemas
+- `play.gems.need`: Te faltan {gems} gemas
+- `play.gems.signin`: Inicia sesión para comprar gemas.
+- `play.gems.unavailable`: La compra de gemas no está disponible ahora.
+- `play.gems.paid`: ¡Gracias! Tus gemas ya están en tu cuenta.
+- `play.gems.pending`: Tu pago se está confirmando. Las gemas llegarán en un momento.
+- `play.gems.cancelled`: Compra cancelada. No se cobró nada.
+- `play.gems.going`: Abriendo el pago seguro…
+- `play.look.top.legado_obsidiana`: Legado Obsidiana
+- `play.look.top.reino_sombrio`: Reino de Sombra
+- `play.plaza.vault_line`: Colecciones exclusivas y ediciones numeradas. Más modos de juego muy pronto.
+- `play.plaza.vault_open`: Entrar
+- `play.vault.kicker`: Yavaya Play
+- `play.vault.title`: La Bóveda
+- `play.vault.headline`: Toda leyenda tiene un comienzo. Sé parte de la historia de Yavaya.
+- `play.vault.soon_title`: Más modos de juego muy pronto
+- `play.vault.soon_line`: Hoy se pueden vestir las piezas marcadas «Disponible ya». Las demás son coleccionables: se guardan en tu inventario y se activan solas, sin volver a pagar, cuando llegue el modo de juego donde se usan. No hay fecha garantizada.
+- `play.vault.status.available`: Disponible ya
+- `play.vault.status.collectible`: Solo coleccionable
+- `play.vault.status.future`: Modo de juego futuro
+- `play.vault.edition`: Edición de {size} · quedan {left}
+- `play.vault.what.available`: Se viste hoy: ponla en el estudio de tu personaje.
+- `play.vault.what.collectible`: Coleccionable: queda en tu inventario y se podrá usar en {mode} cuando esté listo.
+- `play.vault.what.future`: Se usará en {mode}, un modo de juego que aún no existe.
+- `play.vault.mode.companeros`: Compañeros
+- `play.vault.mode.carreras`: Carreras y monturas
+- `play.vault.mode.vuelo`: Vuelo
+- `play.vault.mode.arena`: La Arena
+- `play.vault.mode.perfil`: Tu perfil
+- `play.vault.mode.plaza`: La Plaza
+- `play.vault.mode.efectos`: Efectos y celebraciones
+- `play.vault.yours`: Es tuya.
+- `play.vault.yours_numbered`: Es tuya: edición Nº {n} de {size}.
+- `play.vault.wear`: Vestir
+- `play.vault.disclosure_title`: EDICIÓN LIMITADA EXCLUSIVA
+- `play.vault.disclosure`: Este coleccionable se puede comprar hoy y se añadirá de forma permanente a tu inventario de Yavaya Play. Su función en el juego todavía no está disponible. Puedes coleccionarlo ahora y usarlo cuando se publique un modo de juego compatible. No se garantiza ninguna fecha de lanzamiento. Asegura tu edición hoy. Disfrútala cuando su mundo esté disponible.
+- `play.vault.terms`: Condiciones: mientras una pieza no pueda usarse, puedes devolverla desde tu inventario cuando quieras y recuperas todas las gemas que pagaste. Cuando se active, ya no se devuelve. No da ninguna ventaja en el juego.
+- `play.vault.acknowledge`: Entiendo que todavía no se puede usar y que no hay fecha garantizada.
+- `play.vault.not_on_sale`: No está a la venta ahora.
+- `play.vault.collectibles_closed`: Las piezas que aún no se pueden usar no están a la venta todavía.
+- `play.vault.sold_out`: Edición agotada.
+- `play.vault.error.failed`: No se pudo completar. No se cobró nada.
+- `play.vault.error.not_found`: Esta pieza ya no existe.
+- `play.vault.error.not_sold`: No está a la venta ahora.
+- `play.vault.error.owned`: Ya es tuya.
+- `play.vault.error.owned_some`: Ya tienes piezas de esta colección: compra las que te faltan por separado.
+- `play.vault.error.sold_out`: Edición agotada.
+- `play.vault.error.closed`: Las piezas que aún no se pueden usar no están a la venta todavía.
+- `play.vault.error.unacknowledged`: Confirma que leíste el aviso antes de comprar.
+- `play.vault.error.gems`: No tienes gemas suficientes.
+- `play.vault.error.not_returnable`: Esta pieza ya se puede usar y no se devuelve.
+- `play.vault.error.rate_limited`: Demasiados intentos. Espera un momento.
+- `play.vault.error.signed_out`: Inicia sesión para comprar.
+- `play.vault.error.input`: No se pudo completar. No se cobró nada.
+- `play.vault.error.origin`: No se pudo completar. No se cobró nada.
+- `play.vault.progress`: {have} de {total}
+- `play.vault.bundle`: Colección completa · {count} piezas · {price} gemas
+- `play.vault.bundle_line`: {count} piezas que sueltas valen {worth} gemas, juntas {price}.
+- `play.vault.season`: Temporada
+- `play.vault.return`: Devolver · {gems} gemas
+- `play.vault.return_confirm`: ¿Devolver {name}? Recuperas {gems} gemas y su número vuelve a estar a la venta.
+- `play.vault.empty`: Todavía no tienes piezas de la Bóveda.
+- `play.vault.tab_collections`: Colecciones
+- `play.vault.tab_inventory`: Mi inventario
+- `play.shop.exclusive`: Exclusivos
+- `play.shop.feats`: Se ganan con proezas
+- `play.unlock.shop`: En la tienda: {price} monedas
+- `play.unlock.founder`: Para los primeros miembros de Yavaya
+- `play.unlock.achievement`: Se gana con el logro «{name}»
+- `play.unlock.locked_save`: Aún no es tuyo. {how}
+- `play.unlock.signin`: Inicia sesión para ganarlo.
+- `play.achievement.primera_prueba`: Primera prueba
+- `play.achievement.primera_prueba.line`: Supera cualquier Prueba de Maestría.
+- `play.achievement.cinco_pruebas`: Las cinco
+- `play.achievement.cinco_pruebas.line`: Supera las cinco pruebas.
+- `play.achievement.sin_caidas`: Sin una caída
+- `play.achievement.sin_caidas.line`: Termina un recorrido sin caer ni una vez.
+- `play.achievement.obsidiana_todas`: Obsidiana en todo
+- `play.achievement.obsidiana_todas.line`: Medalla Obsidiana o mejor en las cinco pruebas.
+- `play.achievement.guardian`: Guardián
+- `play.achievement.guardian.line`: Gana una medalla Guardián: sin checkpoints y casi al tiempo de referencia.
+- `play.achievement.ruta_primera`: En ruta
+- `play.achievement.ruta_primera.line`: Completa una Ruta del Día.
+- `play.achievement.ruta_7`: Siete rutas
+- `play.achievement.ruta_7.line`: Completa la Ruta del Día en siete días distintos.
+- `play.achievement.distritos`: De barrio en barrio
+- `play.achievement.distritos.line`: Completa las rutas de Barrio y Diáspora.
+- `play.plaza.level`: Nivel {level}
+- `play.plaza.xp`: {xp} de {next} XP
+- `play.plaza.coins`: {coins} monedas
+- `play.plaza.guest`: Juegas como invitado. Inicia sesión para guardar tu progreso, ganar monedas y entrar en las tablas.
+- `play.plaza.signin`: Iniciar sesión
+- `play.plaza.daily`: La Ruta del Día
+- `play.plaza.daily_line`: Una ruta nueva cada día, la misma para todos. Hecha de los tramos más duros de las pruebas.
+- `play.plaza.daily_best`: Tu mejor hoy: {time}
+- `play.plaza.play`: Jugar
+- `play.plaza.board`: Tabla
+- `play.plaza.trials`: Pruebas de Maestría
+- `play.plaza.trials_line`: Cinco pruebas, de Bronce a Guardián.
+- `play.plaza.districts`: Rutas de distrito
+- `play.plaza.rush_line`: La Calle del Mercado.
+- `play.plaza.shop`: Tienda
+- `play.plaza.achievements`: Logros
+- `play.plaza.challenge`: Reto de {name}
+- `play.plaza.challenge_line`: {time} en {course}. ¿Lo superas?
+- `play.plaza.challenge_go`: Aceptar el reto
+- `play.plaza.challenge_gone`: Este reto ya no está disponible.
+- `play.plaza.best`: Mejor: {time}
+- `play.course.daily_chip`: Ruta del Día · {date}
+- `play.course.name.barrio`: Ruta del Barrio
+- `play.course.name.diaspora`: Ruta Diáspora
+- `play.course.line.barrio`: Tejados, carritos, letreros y cortinas metálicas.
+- `play.course.line.diaspora`: Un aeropuerto: bandas, controles y saltos largos.
+- `play.course.name.daily`: Ruta del Día
+- `play.run.finished_course`: ¡Ruta completada!
+- `play.run.checking`: Comprobando tu carrera…
+- `play.run.verified`: Verificada · +{xp} XP · +{coins} monedas
+- `play.run.verified_plain`: Verificada. Ya tenías estas recompensas.
+- `play.run.unverified`: No pudimos verificar esta carrera. Tu tiempo queda en este teléfono.
+- `play.run.offline`: Sin conexión: tu tiempo queda en este teléfono.
+- `play.run.guest`: Inicia sesión para guardar tu progreso, ganar monedas y aparecer en la tabla.
+- `play.run.achievement`: Logro: {name}
+- `play.run.unlocked`: Desbloqueado: {name}
+- `play.run.level_up`: ¡Nivel {level}!
+- `play.run.rank`: Puesto {rank} en el mundo
+- `play.run.share`: Retar por WhatsApp
+- `play.run.menu`: Menú
+- `play.run.ghost_you`: Fantasma: tu mejor, {time}
+- `play.run.ghost_vs`: Reto de {name}: {time}
+- `play.run.beat`: ¡Superaste el reto de {name}!
+- `play.run.not_beat`: A {gap} s del reto de {name}.
+- `play.share.message`: ¡Te reto en Yavaya Play! Hice {time} en {course}. ¿Lo superas? {url}
+- `play.share.failed`: No se pudo crear el reto.
+- `play.board.title`: Tabla
+- `play.board.world`: Mundo
+- `play.board.country`: Tu país
+- `play.board.city`: Tu ciudad
+- `play.board.empty`: Aún nadie. ¡Sé el primero!
+- `play.board.no_place`: Elige tu ciudad en tu perfil, con una precisión que la muestre, para ver esta tabla.
+- `play.board.signin`: Inicia sesión para ver tu país y tu ciudad.
+- `play.board.you`: Tú
+- `play.board.loading`: Cargando…
+- `play.board.failed`: No se pudo cargar la tabla.
+- `play.board.note`: Solo cuentan carreras que el servidor jugó otra vez y vio terminar.
+- `play.close`: Volver
+- `play.shop.lead`: Se paga con monedas que ganas jugando. Nunca con dinero.
+- `play.shop.buy`: Comprar · {price}
+- `play.shop.owned`: Es tuyo
+- `play.shop.need`: Te faltan {coins} monedas
+- `play.shop.bought`: ¡Es tuyo! Póntelo en Personaje.
+- `play.shop.failed`: No se pudo comprar.
+- `play.shop.get_gems`: Conseguir gemas
+- `play.shop.short`: Faltan {price}
+- `play.shop.try_hint`: Toca algo para probártelo · desliza para girar
+- `play.shop.cat.all`: Todo
+- `play.shop.cat.ropa`: Ropa
+- `play.shop.cat.pelo`: Pelo
+- `play.shop.cat.logros`: Logros
+- `play.shop.pick`: Toca un look para probártelo gratis.
+- `play.shop.mine`: Mi look
+- `play.shop.worn`: Lo llevas puesto
+- `play.shop.wear`: Ponérmelo
+- `play.shop.signin_short`: Inicia sesión
+- `play.shop.won`: Se gana jugando
+- `play.shop.bought_try`: ¡Es tuyo! Toca «Ponérmelo» para llevarlo.
+- `play.shop.worn_note`: Listo: ya lo llevas puesto.
+- `play.shop.signin`: Inicia sesión para ganar monedas y comprar.
+- `play.shop.earned`: Se ganan, no se compran
+- `play.achievements.done`: Conseguido
+- `play.trials.account_note`: Tu progreso se guarda en tu cuenta, verificado por el servidor.
+- `play.trials.fail.barrio.pendulum`: Te golpeó el letrero
+- `play.trials.fail.barrio.bar`: Chocaste con la viga
+- `play.trials.fail.barrio.beam`: Te barrió el aspa
+- `play.trials.fail.barrio.gate`: Te atrapó la cortina metálica
+- `play.trials.fail.diaspora.pendulum`: Te golpeó la maleta
+- `play.trials.fail.diaspora.bar`: Chocaste con la barrera
+- `play.trials.fail.diaspora.beam`: Te barrió el brazo de equipaje
+- `play.trials.fail.diaspora.gate`: Te atrapó el control de seguridad
+- `play.dodge.slide`: Deslizar
+- `play.dodge.roll`: Rodar
+- `play.dodge.air`: Esquivar
+- `play.studio.open`: Personaje
+- `play.studio.title_new`: Crea tu personaje
+- `play.studio.title`: Tu personaje
+- `play.studio.random`: Sorpréndeme
+- `play.studio.wave`: Saludar
+- `play.studio.dance`: Bailar
+- `play.studio.save`: Guardar
+- `play.studio.start`: ¡Listo, a jugar!
+- `play.studio.back`: Volver
+- `play.studio.saving`: Guardando…
+- `play.studio.saved_account`: Guardado en tu cuenta.
+- `play.studio.saved_device`: Guardado en este teléfono. Inicia sesión para guardarlo en tu cuenta.
+- `play.studio.save_failed`: No se pudo guardar. Revisa tu conexión e inténtalo otra vez.
+- `play.studio.turn`: Desliza para girarlo
+- `play.look.part.body`: Cuerpo
+- `play.look.part.skin`: Piel
+- `play.look.part.face`: Cara
+- `play.look.part.hair`: Peinado
+- `play.look.part.hairColor`: Color de pelo
+- `play.look.part.top`: Arriba
+- `play.look.part.bottom`: Abajo
+- `play.look.part.shoes`: Zapatos
+- `play.look.part.accessory`: Accesorio
+- `play.look.body.esbelto`: Esbelto
+- `play.look.body.fuerte`: Fuerte
+- `play.look.skin.arena`: Arena
+- `play.look.skin.miel`: Miel
+- `play.look.skin.canela`: Canela
+- `play.look.skin.cacao`: Cacao
+- `play.look.skin.cafe`: Café
+- `play.look.skin.ebano`: Ébano
+- `play.look.face.alegre`: Alegría
+- `play.look.face.tranquila`: Calma
+- `play.look.face.decidido`: Determinación
+- `play.look.face.picara`: Picardía
+- `play.look.hair.corto`: Corto
+- `play.look.hair.rizos`: Rizos
+- `play.look.hair.coleta`: Coleta
+- `play.look.hair.largo`: Largo
+- `play.look.hair.mono`: Trenza
+- `play.look.hair.clasico`: Corto clásico
+- `play.look.hair.melena`: Melena
+- `play.look.hairColor.negro`: Negro
+- `play.look.hairColor.castano`: Castaño
+- `play.look.hairColor.avellana`: Avellana
+- `play.look.hairColor.cobre`: Cobre
+- `play.look.hairColor.rubio`: Rubio
+- `play.look.hairColor.cano`: Plata
+- `play.look.hairColor.turquesa`: Turquesa
+- `play.look.hairColor.rosa`: Rosa
+- `play.look.top.camiseta`: Camiseta
+- `play.look.top.guayabera`: Guayabera
+- `play.look.top.chaqueta`: Chaqueta
+- `play.look.top.sudadera`: Sudadera
+- `play.look.top.camisa`: Camisa
+- `play.look.top.tirantes`: Sin mangas
+- `play.look.bottom.jeans`: Jeans
+- `play.look.bottom.short`: Short
+- `play.look.bottom.jogger`: Jogger
+- `play.look.bottom.lino`: Pantalón de lino
+- `play.look.shoes.tenis`: Tenis
+- `play.look.shoes.botas`: Botas
+- `play.look.shoes.sandalias`: Sandalias
+- `play.look.shoes.tenis_rojos`: Tenis rojos
+- `play.look.accessory.ninguno`: Nada
+- `play.look.accessory.gorra`: Gorra
+- `play.look.accessory.lentes`: Lentes de sol
+- `play.look.accessory.sombrero`: Sombrero de palma
+- `play.look.accessory.mochila`: Mochila
 
 ## roxi
+- `roxi.photo.lost_label`: Avisar con una foto
+- `roxi.photo.lost_caption`: Quiero avisar de un animal perdido o encontrado. Esta es su foto.
+- `roxi.photo.board_label`: Publicar con una foto
+- `roxi.photo.board_caption`: Quiero publicar esto en {district}. Esta es la foto.
 - `roxi.ui.open`: Habla con Roxi
 - `roxi.ui.name`: Roxi
 - `roxi.ui.role`: Tu asistente de Yavaya
@@ -2605,6 +3222,9 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.ui.minimize`: Minimizar
 - `roxi.ui.restore`: Volver a Roxi
 - `roxi.ui.close`: Cerrar
+- `roxi.ui.status.unheard`: No me llega tu voz
+- `roxi.ui.voice_unheard`: Tu voz no me está llegando desde este navegador: el micrófono está permitido, pero no envía sonido. Toca otra vez el botón del micrófono para intentarlo; si sigue igual, escríbeme aquí abajo, o prueba en Firefox, donde sí funciona.
+- `roxi.ui.tap_to_hear`: Toca para oír a Roxi
 - `roxi.ui.status.connecting`: Conectando…
 - `roxi.ui.status.listening`: Te escucho
 - `roxi.ui.status.speaking`: Roxi está hablando
@@ -2613,6 +3233,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.ui.status.paused`: Lista para seguir: escríbeme o háblame
 - `roxi.ui.activity.searching`: Roxi está buscando…
 - `roxi.ui.activity.preparing`: Roxi está preparando tu publicación…
+- `roxi.ui.activity.saving`: Roxi está guardando…
 - `roxi.ui.activity.filling`: Roxi está llenando el formulario…
 - `roxi.ui.activity.checking`: Roxi está revisando tu cuenta…
 - `roxi.ui.activity.opening`: Roxi está abriendo la página…
@@ -2669,6 +3290,37 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.ui.photo_small`: La foto es muy pequeña y se pueden perder detalles. La envío igual.
 - `roxi.ui.photo_duplicate`: Esa misma foto ya está en la conversación.
 - `roxi.ui.settings`: Ajustes de Roxi
+- `roxi.ui.review.title`: Tu anuncio, antes de publicarlo
+- `roxi.ui.review.photos`: Fotos
+- `roxi.ui.review.remove_photo`: Quitar esta foto
+- `roxi.ui.review.title_label`: Título
+- `roxi.ui.review.price`: Precio
+- `roxi.ui.review.place`: Lugar
+- `roxi.ui.review.place_missing`: Lo eliges en el formulario
+- `roxi.ui.review.description`: Descripción
+- `roxi.ui.review.open`: Revisar y publicar
+- `roxi.ui.review.saving`: Guardando…
+- `roxi.ui.review.discard`: Descartar
+- `roxi.ui.review.discarded`: Descartaste este borrador.
+- `roxi.ui.review.gone`: Este borrador ya no está: se publicó, se descartó o pasó su plazo.
+- `roxi.ui.review.error`: No se pudo guardar el cambio. Inténtalo otra vez.
+- `roxi.ui.review.fine`: Roxi no publica nada: lo publicas tú desde el formulario.
+- `roxi.ui.review.until`: Se guarda hasta el {date}, también en tus otros dispositivos.
+- `roxi.ui.review.in_form`: Lo estás revisando en el formulario. Cuando esté a tu gusto, toca Publicar allí.
+- `roxi.ui.receipt.title`: Publicado
+- `roxi.ui.receipt.free`: Gratis. Anuncios abiertos gratis que te quedan: {left}.
+- `roxi.ui.receipt.cost`: Se cobró de tu saldo de tokens: {cost}.
+- `roxi.ui.receipt.see`: Ver anuncio
+- `roxi.ui.receipt.edit`: Editar
+- `roxi.ui.receipt.remove`: Para retirarlo, abre el anuncio y toca «Retirar publicación».
+- `roxi.ui.receipt.mine`: Mis anuncios
+- `roxi.ui.receipt.error`: Se publicó, pero no pude cargar el recibo.
+- `roxi.draft.form_notice`: Roxi preparó este anuncio contigo. Revísalo, cambia lo que quieras y publícalo tú.
+- `roxi.draft.gone_notice`: El borrador que preparó Roxi ya no está: se publicó, se descartó o pasó su plazo. Puedes empezar uno nuevo aquí.
+- `roxi.draft.error.gone`: Este borrador ya no está: se descartó o pasó su plazo. Vuelve a preparar el anuncio.
+- `roxi.whatsapp.published`: Listo: tu anuncio «{title}» ({price}) ya está publicado en Mercadito. {cost} Míralo aquí: {url}
+- `roxi.whatsapp.published_free`: Fue gratis; anuncios abiertos gratis que te quedan: {left}.
+- `roxi.whatsapp.published_cost`: Se descontó de tu saldo de tokens: {cost}.
 - `roxi.settings.title`: Cómo quieres que esté Roxi
 - `roxi.settings.mode`: Presencia
 - `roxi.settings.mode.quiet`: Silenciosa
@@ -2788,6 +3440,13 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.business.error.currency`: La moneda tiene que ser un código de tres letras, como NIO o USD.
 - `roxi.business.error.day`: La fecha no es válida.
 - `roxi.business.error.limit`: Ya anotaste {limit} cosas este día.
+- `roxi.business.error.duplicate`: Esa anotación ya existe.
+- `roxi.fiado.error.name`: Escribe el nombre de la persona.
+- `roxi.fiado.error.phone`: Ese número no parece un teléfono. Escríbelo con el código del país si es de otro país, como +505 8888 7777.
+- `roxi.fiado.error.limit`: Tu libreta ya tiene {limit} personas.
+- `roxi.fiado.error.place`: Para anotar, primero elige en tu perfil dónde vives: así sé en qué moneda anotar.
+- `roxi.safety.error.name`: Escribe el nombre de tu contacto de confianza.
+- `roxi.safety.error.phone`: Escribe su número de WhatsApp. Si es de otro país, con el código del país, como +505 8888 7777.
 - `roxi.memory.snooze`: Mañana
 - `roxi.memory.watches`: Avísame si aparece
 - `roxi.memory.watches_lead`: Roxi revisa Mercadito o Trabajo y te avisa una vez por cada cosa nueva que coincida. Hasta {n} con tu plan.
@@ -2924,6 +3583,8 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.plans.eyebrow`: Roxi
 - `roxi.plans.lead`: Roxi siempre es gratis para lo esencial. Pro y Max le dan más tiempo, más memoria y la conectan con las herramientas que ya usas.
 - `roxi.plans.your_plan`: Tu plan:
+- `roxi.plans.house_tag`: Cuenta de Yavaya
+- `roxi.plans.house`: Esta es la cuenta de Yavaya: Roxi Max sin pago y sin límite de créditos. Ninguna otra cuenta lo tiene.
 - `roxi.plans.admin_trial`: prueba de administración
 - `roxi.plans.credits_left`: Te quedan {n} créditos
 - `roxi.plans.used`: Usaste {used} de {total} créditos
@@ -3036,6 +3697,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.connect.title`: Herramientas conectadas
 - `roxi.connect.lead`: Conecta a Roxi con lo que ya usas: tu correo, tu calendario, tus servidores MCP y tus APIs. Roxi solo las usa contigo, y te pregunta antes de enviar o cambiar algo.
 - `roxi.connect.count`: {n} de {limit} conectadas con tu plan {plan}.
+- `roxi.connect.count_none`: Tu plan {plan} no incluye herramientas conectadas.
 - `roxi.connect.connected`: Conectado. Ya puedes pedirle a Roxi que lo use.
 - `roxi.connect.removed`: Herramienta quitada. Roxi ya no puede usarla.
 - `roxi.connect.refreshed`: Lista de herramientas actualizada.
@@ -3100,11 +3762,96 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.connect.error.address_to`: La dirección de correo no es válida.
 - `roxi.connect.error.when`: La fecha y hora no son válidas.
 - `roxi.memory.title`: Mis cosas con Roxi
-- `roxi.memory.lead`: Lo que le pediste a Roxi que recuerde. Roxi pregunta antes de guardar algo, y aquí puedes cambiarlo o borrarlo todo.
+- `roxi.memory.lead`: Todo lo que Roxi guarda para ti está aquí. Corrígelo o bórralo cuando quieras.
+- `roxi.memory.nav`: Ir a
+- `roxi.memory.permission.short`: ¿Quieres que Roxi te recuerde?
+- `roxi.memory.permission.short_lead`: Así no tienes que repetirle las cosas. Se elige una vez y se cambia cuando quieras.
+- `roxi.memory.permission.choose`: Elegir
+- `roxi.memory.permission.change`: Cambiar
+- `roxi.memory.permission.on`: Roxi recuerda lo que le cuentas
+- `roxi.memory.permission.off`: Roxi te pregunta antes de guardar algo
+- `roxi.memory.permission.sensitive_on`: También salud, dinero y fe
+- `roxi.memory.permission.sensitive_off`: Salud, dinero y fe: te pregunta cada vez
+- `roxi.memory.permission.title`: ¿Quieres que te recuerde?
+- `roxi.memory.permission.lead`: Si me dejas, guardo lo que me cuentas para no preguntarte dos veces lo mismo. Tú decides, y puedes ver y borrar todo.
+- `roxi.memory.permission.general`: Recordar lo que te cuento
+- `roxi.memory.permission.general_note`: Tu familia, tu trabajo, tus gustos y tus planes.
+- `roxi.memory.permission.sensitive`: También mi salud, mi dinero y mi fe
+- `roxi.memory.permission.sensitive_note`: Queda aparte, en privado. Roxi lo usa solo cuando te ayuda.
+- `roxi.memory.permission.save`: Guardar mi elección
+- `roxi.memory.permission.not_now`: Ahora no
+- `roxi.memory.permission.without`: Si no activas nada, Roxi te ayuda igual y te pregunta cada vez.
+- `roxi.memory.permission.never_title`: Lo que nunca guarda
+- `roxi.memory.permission.never`: Contraseñas, PIN, tarjetas, números de documento, lo que pasa en Espacio Violeta ni situaciones de violencia.
+- `roxi.memory.permission.how_title`: Qué pasa con lo que guarda
+- `roxi.memory.permission.how_who`: Lo guarda Yavaya, cifrado, solo para que Roxi te ayude. No se muestra a otras personas ni se vende.
+- `roxi.memory.permission.how_long`: Se queda hasta que lo borres o borres tu cuenta.
+- `roxi.memory.permission.how_provider`: La conversación pasa por ElevenLabs, la empresa que le da la voz, y se queda allí 30 días. Si pides olvidar todo, también la borramos allí.
+- `roxi.memory.permission.how_change`: Puedes cambiar de opinión aquí mismo. Lo que ya guardó se queda hasta que lo borres.
+- `roxi.memory.done.permission_yes`: Gracias. Desde ahora Roxi recuerda lo que le cuentas, y lo verás aquí.
+- `roxi.memory.done.permission_no`: Entendido. Roxi te preguntará antes de guardar algo.
+- `roxi.memory.done.corrected`: Corregido.
+- `roxi.memory.done.hidden`: Ahora está en privado.
+- `roxi.memory.done.shown`: Ya no está en privado.
+- `roxi.memory.done.pin_set`: Tu PIN está puesto. Lo privado se cierra solo en {minutes} minutos.
+- `roxi.memory.done.pin_removed`: Quitamos el PIN. Lo privado queda abierto para quien entre con tu cuenta.
+- `roxi.memory.topic.me`: Sobre mí
+- `roxi.memory.topic.family`: Mi familia
+- `roxi.memory.topic.work`: Mi trabajo
+- `roxi.memory.topic.likes`: Mis gustos
+- `roxi.memory.topic.plans`: Mis planes
+- `roxi.memory.topic.health`: Mi salud
+- `roxi.memory.topic.money`: Mi dinero
+- `roxi.memory.topic.faith`: Mi fe
+- `roxi.memory.topic.other`: Otras cosas
+- `roxi.memory.topic_label`: De qué trata
+- `roxi.memory.topic_private`: {topic} (en privado)
+- `roxi.memory.facts_empty`: Todavía no hay nada. Cuéntale algo a Roxi o escríbelo aquí.
+- `roxi.memory.by_roxi`: Roxi lo guardó el {date}
+- `roxi.memory.by_member`: Lo escribiste el {date}
+- `roxi.memory.by_unknown`: Guardado el {date}
+- `roxi.memory.correct`: Corregir
+- `roxi.memory.correct_label`: Escríbelo como es
+- `roxi.memory.hide`: Hacer privado
+- `roxi.memory.show`: Quitar de privado
+- `roxi.memory.private`: En privado
+- `roxi.memory.private_lead`: Tu salud, tu dinero, tu fe y lo que tú marques. No aparece en ninguna otra página y Roxi no lo menciona al saludarte.
+- `roxi.memory.private_empty`: No tienes nada en privado.
+- `roxi.memory.private_one`: Hay 1 cosa guardada en privado.
+- `roxi.memory.private_many`: Hay {n} cosas guardadas en privado.
+- `roxi.memory.private_open_until`: Abierto hasta las {time}.
+- `roxi.memory.private_close`: Cerrar ahora
+- `roxi.memory.private_add`: Algo privado que Roxi debe recordar
+- `roxi.memory.private_hint`: Soy alérgica a la penicilina
+- `roxi.memory.pin_offer`: Ponle un PIN
+- `roxi.memory.pin_offer_lead`: Si alguien más usa tu teléfono, no podrá ver esto ni preguntárselo a Roxi.
+- `roxi.memory.pin_new`: PIN de {min} a {max} números
+- `roxi.memory.pin_again`: Otra vez
+- `roxi.memory.pin_set`: Poner PIN
+- `roxi.memory.pin_change`: Cambiar o quitar el PIN
+- `roxi.memory.pin_remove`: Quitar el PIN
+- `roxi.memory.pin_enter`: Tu PIN
+- `roxi.memory.pin_open`: Abrir
+- `roxi.memory.pin_forgot`: ¿Olvidaste tu PIN?
+- `roxi.memory.pin_forgot_lead`: Cierra tu sesión, vuelve a entrar y regresa aquí antes de {minutes} minutos. Entonces podrás quitarlo.
+- `roxi.memory.pin_forgot_now`: Acabas de entrar con tu cuenta, así que puedes quitarlo ahora.
+- `roxi.memory.error.locked`: Primero abre lo privado con tu PIN.
+- `roxi.memory.error.pin_shape`: El PIN lleva solo números, de 4 a 6.
+- `roxi.memory.error.pin_easy`: Ese PIN es muy fácil de adivinar. Prueba otro.
+- `roxi.memory.error.pin_differs`: Los dos PIN no son iguales.
+- `roxi.memory.error.pin_wrong`: Ese no es tu PIN.
+- `roxi.memory.error.pin_wait`: Demasiados intentos. Espera 15 minutos y prueba otra vez.
+- `roxi.memory.error.sign_in_again`: Para quitar el PIN sin escribirlo, cierra tu sesión, vuelve a entrar y regresa antes de {limit} minutos.
+- `roxi.memory.error.never_secret`: Para cuidarte, Roxi no guarda contraseñas, PIN ni números de tarjeta.
+- `roxi.memory.error.never_document`: Para cuidarte, Roxi no guarda números de cédula, pasaporte ni otros documentos.
+- `roxi.memory.error.never_danger`: Para cuidarte, esto no se guarda aquí: alguien más podría usar este teléfono. Si estás en peligro, llama a emergencias de tu país.
+- `roxi.notify.pin_removed`: Se quitó el PIN de tus cosas privadas
+- `roxi.notify.pin_removed_body`: Si no fuiste tú, cambia tu contraseña y ponle un PIN nuevo.
 - `roxi.memory.unavailable`: Esto todavía no está disponible: falta la clave que guarda tus cosas cifradas.
-- `roxi.memory.forgotten`: Listo: Roxi olvidó todo lo que guardaba para ti.
+- `roxi.memory.forgotten`: Listo: Roxi olvidó todo lo que guardaba para ti. Las conversaciones escritas que tuviste con ella se borran en los próximos minutos.
 - `roxi.memory.goals`: Mis metas
 - `roxi.memory.goals_lead`: Hasta {n} metas a la vez con tu plan. Marca una como lograda para hacer espacio.
+- `roxi.memory.goals_lead_one`: Una meta a la vez con tu plan. Márcala como lograda para hacer espacio.
 - `roxi.memory.progress`: Llevas {done} de {target}
 - `roxi.memory.progress_label`: Lo que llevas
 - `roxi.memory.goal_title`: Nueva meta
@@ -3130,7 +3877,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.memory.moment_title`: Un momento que quieres guardar
 - `roxi.memory.moment_hint`: Ayudé a una señora con sus bolsas
 - `roxi.memory.facts`: Lo que Roxi recuerda de ti
-- `roxi.memory.facts_lead`: Detalles que le pediste recordar, como un cumpleaños. Roxi los usa para ayudarte mejor.
+- `roxi.memory.facts_lead`: Lo que le contaste y lo que escribas aquí. Roxi lo usa para ayudarte sin que tengas que repetirlo.
 - `roxi.memory.fact_title`: Algo que Roxi debe recordar
 - `roxi.memory.fact_hint`: Mi mamá cumple años el 17 de marzo
 - `roxi.memory.add`: Añadir
@@ -3139,7 +3886,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.memory.mark_done`: Marcar como hecho
 - `roxi.memory.undo`: Marcar como pendiente
 - `roxi.memory.forget_title`: Olvidar todo
-- `roxi.memory.forget_lead`: Borra todas tus metas, tareas, recordatorios, momentos y lo que Roxi recuerda de ti. No se puede deshacer.
+- `roxi.memory.forget_lead`: Borra tus metas, tareas, recordatorios, momentos, todo lo que Roxi recuerda de ti, tus permisos y tu PIN. También las conversaciones escritas que tuviste con ella en Yavaya. Tus cuentas de Mi negocio se quedan. No se puede deshacer.
 - `roxi.memory.forget_confirm`: Sí, quiero que Roxi olvide todo
 - `roxi.memory.forget`: Olvidar todo
 - `roxi.memory.error.unavailable`: Esto todavía no está disponible.
@@ -3148,12 +3895,698 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.memory.error.when`: Elige cuándo quieres el recordatorio.
 - `roxi.memory.error.day`: Falta el día de la tarea.
 - `roxi.memory.error.goals`: Tu plan permite {limit} metas a la vez. Marca una como lograda o bórrala.
+- `roxi.memory.error.goals_one`: Tu plan permite una meta a la vez. Márcala como lograda o bórrala.
 - `roxi.memory.error.reminders`: Tu plan permite {limit} recordatorios. Borra alguno para añadir otro.
 - `roxi.memory.error.repeat`: Los recordatorios que se repiten son de Pro y Max.
 - `roxi.memory.error.tasks`: Ya tienes {limit} tareas ese día.
 - `roxi.memory.error.moments`: Ya guardaste {limit} momentos. Borra alguno para añadir otro.
 - `roxi.memory.error.facts`: Roxi ya recuerda {limit} cosas. Borra alguna para añadir otra.
 - `roxi.memory.error.confirm`: Marca la casilla para confirmar.
+
+## roundup
+- `roundup.title`: Lo nuevo en Yavaya
+- `roundup.period`: Semana del {from} al {to}
+- `roundup.quiet`: Esta semana no hubo novedades publicadas. Todo lo que aparece aquí es real, así que una semana tranquila se dice tal cual.
+- `roundup.total_one`: 1 cosa nueva esta semana:
+- `roundup.total_many`: {count} cosas nuevas esta semana:
+- `roundup.district`: • {name}: {count}
+- `roundup.newest`: Lo más reciente:
+- `roundup.item`: • {title} · {place}
+- `roundup.item_priced`: • {title} · {detail} · {place}
+- `roundup.invite`: ¿Tienes algo que vender, ofrecer o pedir? Publícalo en {url}
+
+## mirador
+- `mirador.screen.action.order`: Pedir
+- `mirador.screen.action.service`: Pedir servicio
+- `mirador.screen.action.want`: Lo quiero
+- `mirador.screen.action.help`: Quiero ayudar
+- `mirador.screen.action.interest`: Me interesa
+- `mirador.screen.sign_in`: Entra para escribirle por WhatsApp
+- `mirador.screen.say.order`: Hola {name}, vi tu video en Yavaya y quiero pedir «{title}». ¿Está disponible?
+- `mirador.screen.say.want`: Hola {name}, vi tu video en Yavaya y me interesa «{title}». ¿Sigue disponible?
+- `mirador.screen.say.help`: Hola {name}, vi tu video en Yavaya y quiero ayudar con «{title}». ¿Cómo puedo ayudar?
+- `mirador.nav`: Mirador
+- `mirador.feed.brand`: Mirador
+- `mirador.mod.link`: Moderación de Mirador
+- `mirador.mod.title`: Mirador: videos reportados
+- `mirador.mod.lead`: Los más reportados primero. Un video se oculta solo cuando lo reportan suficientes personas distintas; aquí decides si se queda quitado o vuelve. Los reportes y sus tickets están en la cola de moderación.
+- `mirador.mod.empty`: No hay videos reportados.
+- `mirador.mod.reports`: {count} reportes
+- `mirador.mod.note`: Nota interna (opcional)
+- `mirador.mod.remove`: Quitar el video
+- `mirador.mod.restore`: Volver a mostrarlo
+- `mirador.meta.title`: Mirador
+- `mirador.meta.description`: Videos cortos de tu gente, tus negocios y tu barrio. Lo que ves, lo puedes pedir, comprar o contactar sin salir de Yavaya.
+- `mirador.tab.para_ti`: Para ti
+- `mirador.tab.cerca`: Cerca
+- `mirador.tab.siguiendo`: Siguiendo
+- `mirador.tab.negocios`: Negocios
+- `mirador.tab.mercadito`: Mercadito
+- `mirador.tab.tendencias`: Tendencias
+- `mirador.feed.like`: Me gusta
+- `mirador.feed.unlike`: Quitar me gusta
+- `mirador.feed.comments`: Comentarios
+- `mirador.feed.save`: Guardar
+- `mirador.feed.unsave`: Quitar de guardados
+- `mirador.feed.share`: Compartir
+- `mirador.feed.more`: Más opciones
+- `mirador.feed.follow`: Seguir
+- `mirador.feed.following`: Siguiendo
+- `mirador.feed.sound_on`: Activar sonido
+- `mirador.feed.sound_off`: Silenciar
+- `mirador.feed.play`: Reproducir
+- `mirador.feed.pause`: Pausar
+- `mirador.feed.ai`: Hecho con IA
+- `mirador.feed.why_title`: ¿Por qué veo esto?
+- `mirador.feed.why_none`: Es uno de los videos más nuevos de Mirador. Para ti ordena por lo que cada video ganó por vista —me gusta, guardados, compartidos y quien lo vio completo—, lo más fresco primero.
+- `mirador.feed.report`: Reportar
+- `mirador.feed.block`: Bloquear a
+- `mirador.feed.blocked`: Bloqueado. Ya no verás sus videos ni comentarios.
+- `mirador.feed.close`: Cerrar
+- `mirador.feed.send`: Enviar
+- `mirador.feed.reply`: Responder
+- `mirador.feed.comment_placeholder`: Escribe un comentario
+- `mirador.feed.no_comments`: Todavía no hay comentarios. Sé quien abra la conversación.
+- `mirador.feed.remove`: Quitar
+- `mirador.feed.sign_in`: Entra para comentar
+- `mirador.feed.copied`: Enlace copiado
+- `mirador.feed.copy_link`: Copiar enlace
+- `mirador.feed.whatsapp`: Enviar por WhatsApp
+- `mirador.feed.report_title`: Reportar este video
+- `mirador.feed.report_sent`: Gracias. Tu reporte llegó al equipo de moderación.
+- `mirador.feed.report_note`: Cuéntanos qué pasa (opcional)
+- `mirador.feed.loading`: Cargando…
+- `mirador.feed.error`: No se pudo. Intenta de nuevo.
+- `mirador.feed.empty_title`: Aquí todavía no hay videos
+- `mirador.feed.empty_text`: Mirador está empezando. Sube el primero: tu negocio, tu barrio, algo que vendes o algo que quieras contar.
+- `mirador.feed.upload`: Subir un video
+- `mirador.feed.back`: Volver a Yavaya
+- `mirador.feed.needs_place`: Elige tu lugar para ver lo que pasa cerca
+- `mirador.feed.choose_place`: Elegir mi lugar
+- `mirador.feed.views`: vistas
+- `mirador.feed.end`: Ya viste todo por ahora.
+- `mirador.feed.data_saver`: Ahorro de datos
+- `mirador.why.following`: Sigues a quien lo publicó.
+- `mirador.why.near`: Es de cerca de ti.
+- `mirador.why.interest`: Trata de un tema que elegiste.
+- `mirador.why.new`: Se publicó hoy.
+- `mirador.action.view_listing`: Ver anuncio
+- `mirador.action.order`: Pedir
+- `mirador.action.view_services`: Ver servicios
+- `mirador.action.view_post`: Ver publicación
+- `mirador.report.scam`: Estafa o engaño
+- `mirador.report.harassment`: Acoso u odio
+- `mirador.report.inappropriate`: Contenido inapropiado o peligroso
+- `mirador.report.impersonation`: Se hace pasar por otra persona
+- `mirador.report.copyright`: Usa mi video, música o marca sin permiso
+- `mirador.report.other`: Otra razón
+- `mirador.link.mercadito_listing`: Anuncio de Mercadito
+- `mirador.link.go_store`: Mi tienda en YavayaGo
+- `mirador.link.service_provider`: Mis servicios
+- `mirador.link.board_post`: Publicación
+- `mirador.upload.title`: Subir a Mirador
+- `mirador.upload.choose`: Elige o graba un video
+- `mirador.upload.choose_hint`: Hasta {seconds} segundos y {mb} MB. Vertical se ve mejor.
+- `mirador.upload.caption`: ¿De qué se trata?
+- `mirador.upload.caption_hint`: Usa # para los temas: #comida #león
+- `mirador.upload.place`: ¿Dónde fue? (opcional)
+- `mirador.upload.link`: Conectar con (opcional)
+- `mirador.upload.link_none`: Nada, solo el video
+- `mirador.upload.publish_when_ready`: Publicarlo en cuanto esté listo
+- `mirador.upload.publish`: Publicar
+- `mirador.upload.save_draft`: Guardar sin publicar
+- `mirador.upload.cancel`: Cancelar
+- `mirador.upload.uploading`: Subiendo
+- `mirador.upload.uploaded`: Video subido. Termina de escribir y publica.
+- `mirador.upload.processing`: Preparando tu video… Te avisamos aquí cuando esté listo; puedes seguir usando Yavaya.
+- `mirador.upload.ready`: ¡Listo! Tu video está en Mirador.
+- `mirador.upload.failed`: No pudimos usar este video
+- `mirador.upload.retry`: Intentar de nuevo
+- `mirador.upload.too_long`: Este video dura más de {seconds} segundos. Recórtalo y súbelo de nuevo.
+- `mirador.upload.too_large`: Este archivo pesa más de {mb} MB.
+- `mirador.upload.not_video`: Esto no parece un video.
+- `mirador.upload.error`: Se cortó la subida. Revisa tu conexión e intenta de nuevo.
+- `mirador.upload.view`: Ver mi video
+- `mirador.upload.studio`: Ir a mi estudio
+- `mirador.upload.another`: Subir otro
+- `mirador.upload.rights`: Sube solo lo que es tuyo o tienes permiso de usar. Yavaya quita del video el lugar y el teléfono con que se grabó.
+- `mirador.upload.hashtags_found`: Temas
+- `mirador.error.unavailable`: Subir videos todavía no está disponible aquí.
+- `mirador.error.not_video`: Esto no parece un video que podamos usar. Prueba con uno grabado con tu teléfono.
+- `mirador.error.too_large`: El archivo pesa más de {mb} MB.
+- `mirador.error.too_long`: El video dura más de {seconds} segundos. Recórtalo y súbelo de nuevo.
+- `mirador.error.too_short`: El video dura menos de {min} segundos.
+- `mirador.error.part`: Una parte del video no llegó completa. Intenta de nuevo.
+- `mirador.error.upload_done`: Esta subida ya terminó o se canceló.
+- `mirador.error.upload_limit`: Llegaste al límite de videos de hoy. Mañana puedes subir más.
+- `mirador.error.processing`: No pudimos preparar este video. Intenta subirlo de nuevo.
+- `mirador.error.link`: Solo puedes conectar tus propios anuncios, tiendas o publicaciones que sigan activos.
+- `mirador.error.place`: Elige el lugar de la lista.
+- `mirador.error.slow_down`: Vas muy rápido. Espera un momento.
+- `mirador.error.comment_empty`: Escribe algo antes de enviar.
+- `mirador.error.comment_parent`: Ese comentario ya no está.
+- `mirador.error.follow_self`: No puedes seguirte a ti.
+- `mirador.error.block_self`: No puedes bloquearte a ti.
+- `mirador.error.report_own`: No puedes reportar tu propio video.
+- `mirador.error.removed_by_creator`: Quien lo publicó lo quitó; no se puede volver a mostrar.
+- `mirador.status.uploading`: Subiendo
+- `mirador.status.processing`: Preparando
+- `mirador.status.ready`: Listo
+- `mirador.status.failed`: No se pudo usar
+- `mirador.status.removed`: Quitado
+- `mirador.studio.title`: Mi estudio de Mirador
+- `mirador.studio.my_page`: Ver mi página
+- `mirador.studio.videos`: Videos publicados
+- `mirador.studio.views`: Vistas
+- `mirador.studio.likes`: Me gusta
+- `mirador.studio.comments`: Comentarios
+- `mirador.studio.shares`: Compartidos
+- `mirador.studio.saves`: Guardados
+- `mirador.studio.link_opens`: Clics a tu anuncio o tienda
+- `mirador.studio.followers`: Seguidores
+- `mirador.studio.following`: Siguiendo
+- `mirador.studio.followers_week`: {count} personas nuevas te siguen esta semana.
+- `mirador.studio.my_videos`: Mis videos
+- `mirador.studio.none`: Todavía no subiste videos.
+- `mirador.studio.public`: Público
+- `mirador.studio.private`: Solo tú
+- `mirador.studio.no_caption`: Sin descripción
+- `mirador.studio.row_numbers`: {views} vistas · {done} completas · {likes} me gusta · {comments} comentarios · {shares} compartidos · {opens} clics
+- `mirador.studio.publish`: Publicar
+- `mirador.studio.unpublish`: Dejar solo para mí
+- `mirador.studio.remove`: Quitar
+- `mirador.studio.confirm_remove`: ¿Quitar este video? Se borra de Mirador y no se puede deshacer.
+- `mirador.studio.view`: Ver
+- `mirador.studio.removed_moderator`: Quitado por moderación
+- `mirador.studio.removed_reports`: Oculto mientras se revisan reportes
+- `mirador.studio.removed_creator`: Quitado por ti
+- `mirador.studio.saved`: Guardados
+- `mirador.studio.saved_none`: Lo que guardes aparece aquí.
+- `mirador.studio.for_you`: Tu Para ti
+- `mirador.studio.for_you_text`: Para ti ordena los videos por lo que ganaron por vista, lo fresco primero, con un empujón a lo cercano, a quien sigues y a los temas que elijas aquí. Sin trucos: puedes empezarlo de cero cuando quieras.
+- `mirador.studio.interests`: Temas que te interesan
+- `mirador.studio.interests_hint`: Escríbelos con #, separados por espacios: #comida #fútbol #motos
+- `mirador.studio.save`: Guardar temas
+- `mirador.studio.reset`: Empezar Para ti de cero
+- `mirador.studio.saved_ok`: Listo, guardado.
+- `mirador.studio.reset_done`: Para ti empezó de cero: lo que viste y te gustó antes ya no lo ordena.
+- `mirador.studio.blocked`: Personas bloqueadas
+- `mirador.studio.blocked_none`: No bloqueaste a nadie.
+- `mirador.studio.unblock`: Desbloquear
+- `mirador.creator.empty`: Todavía no publicó videos.
+- `mirador.notify.follow`: {name} empezó a seguirte en Mirador
+- `mirador.notify.comment`: {name} comentó tu video
+- `mirador.notify.reply`: {name} respondió tu comentario
+- `mirador.tab.regalos`: Regalos
+- `mirador.feed.want`: Lo quiero
+- `mirador.feed.want_title`: Pedirlo
+- `mirador.feed.want_quantity`: ¿Cuántos?
+- `mirador.feed.want_note`: Un mensaje (opcional): a qué hora puedes pasar, por ejemplo
+- `mirador.feed.want_send`: Enviar pedido
+- `mirador.feed.want_sent`: Listo: {name} ya tiene tu pedido. Te avisamos cuando responda.
+- `mirador.feed.want_pending`: Pedido enviado
+- `mirador.feed.want_accepted`: Apartado para ti
+- `mirador.feed.want_whatsapp`: Escribirle por WhatsApp
+- `mirador.feed.want_whatsapp_message`: Hola, vi tu video en Yavaya. Me interesa «{title}» ({count}). {url}
+- `mirador.feed.want_less`: Uno menos
+- `mirador.feed.want_more`: Uno más
+- `mirador.feed.offer_left`: Quedan {count}
+- `mirador.feed.offer_sold_out`: Ya no queda
+- `mirador.feed.offer_closed`: Oferta cerrada
+- `mirador.feed.offer_until`: hasta {time}
+- `mirador.feed.offer_free`: Gratis
+- `mirador.feed.offer_contribution`: Lo que quieras dar
+- `mirador.feed.offer_donation`: Para comedores
+- `mirador.feed.offer_food_notice`: Comida hecha en casa por un vecino, no por un negocio inspeccionado. Revisa lo que lleva, pregunta lo que necesites y míralo bien al recogerlo.
+- `mirador.feed.offer_pay_note`: Se paga en persona al recoger, directo a quien lo ofrece. Yavaya no cobra ni guarda ese dinero.
+- `mirador.feed.offer_ingredients`: Lleva
+- `mirador.feed.captions`: Subtítulos
+- `mirador.upload.photos_ready`: Tus fotos se convertirán en un video corto. Escribe de qué se trata y publica.
+- `mirador.upload.photos_hint`: O hasta {max} fotos: las convertimos en video, gratis.
+- `mirador.offer.heading`: ¿Lo ofreces?
+- `mirador.offer.none`: No, solo el video
+- `mirador.offer.kind_sale`: Lo vendo
+- `mirador.offer.kind_free`: Lo regalo
+- `mirador.offer.kind_contribution`: Lo que quieran dar
+- `mirador.offer.kind_donation`: Para comedores
+- `mirador.offer.kind_donation_hint`: Solo lo pueden pedir iglesias, comedores, bancos de alimentos y albergues que Yavaya aprobó, para darlo a quien no tiene qué comer.
+- `mirador.offer.what`: ¿Qué ofreces?
+- `mirador.offer.price`: Precio
+- `mirador.offer.price_hint`: En la moneda de tu país. Se paga en persona al recoger.
+- `mirador.offer.unit`: Por
+- `mirador.offer.unit_hint`: docena, plato, libra…
+- `mirador.offer.quantity`: ¿Cuántos hay?
+- `mirador.offer.category`: ¿Qué es?
+- `mirador.offer.ingredients`: ¿Qué lleva?
+- `mirador.offer.ingredients_hint`: Todo lo que lleva, por quien tiene alergias: maní, leche, huevo, trigo, mariscos…
+- `mirador.offer.rules`: Confirmo que lo hice hoy, con higiene, que lo guardo bien frío o bien caliente y que puse todo lo que lleva.
+- `mirador.offer.rules_list`: Para comida: hecha hoy, bien guardada, nada vencido y con todos sus ingredientes. Se ofrece por {hours} horas como mucho.
+- `mirador.offer.pickup`: ¿Dónde y cuándo se recoge?
+- `mirador.offer.pickup_hint`: Solo lo ve quien aceptes. Por ejemplo: frente a la pulpería, de 5 a 7 de la tarde.
+- `mirador.offer.until`: Disponible por
+- `mirador.offer.place_needed`: El lugar del video es la zona donde se recoge, para que quien lo vea sepa si le queda cerca. El punto exacto solo lo ve quien aceptes.
+- `mirador.offer.free_note`: Quien lo quiera te lo pide con «Lo quiero», y tú eliges a quién se lo das.
+- `mirador.offer.category.food`: Comida
+- `mirador.offer.category.baked`: Pan, postres y repostería
+- `mirador.offer.category.crafts`: Hecho a mano
+- `mirador.offer.category.clothes`: Ropa y zapatos
+- `mirador.offer.category.plants`: Plantas y semillas
+- `mirador.offer.category.other`: Otra cosa
+- `mirador.offer.hours.3`: 3 horas
+- `mirador.offer.hours.6`: 6 horas
+- `mirador.offer.hours.12`: 12 horas
+- `mirador.offer.hours.24`: 1 día
+- `mirador.offer.hours.72`: 3 días
+- `mirador.offer.hours.168`: 1 semana
+- `mirador.offer.error.kind`: Elige qué tipo de oferta es.
+- `mirador.offer.error.title`: Escribe qué ofreces.
+- `mirador.offer.error.quantity`: La cantidad va de 1 a {max}.
+- `mirador.offer.error.price`: Escribe el precio, por ejemplo 80 o 12.50.
+- `mirador.offer.error.place`: Para ofrecer algo, el video necesita su lugar: es la zona donde se recoge.
+- `mirador.offer.error.ingredients`: Para comida, escribe qué lleva.
+- `mirador.offer.error.food_rules`: Para comida, confirma cómo la hiciste y guardaste.
+- `mirador.offer.error.hours`: La comida se ofrece por {max} horas como mucho.
+- `mirador.offer.error.too_many`: Ya tienes {max} ofertas abiertas. Cierra una para abrir otra.
+- `mirador.offer.error.quantity_promised`: Ya apartaste {count} a otras personas; no puedes poner menos.
+- `mirador.offer.error.own`: Es tu propia oferta.
+- `mirador.offer.error.closed`: Esta oferta ya cerró.
+- `mirador.offer.error.kitchens_only`: Esto es para comedores: solo lo pueden pedir iglesias, comedores, bancos de alimentos y albergues aprobados.
+- `mirador.offer.error.not_enough`: Solo quedan {count}.
+- `mirador.offer.error.already_accepted`: Ya te apartaron lo que pediste. Si quieres cambiarlo, cancela ese pedido en tu estudio.
+- `mirador.offer.error.decided`: Ese pedido ya tiene respuesta.
+- `mirador.error.not_photo`: Esta foto no se pudo abrir. Prueba con otra.
+- `mirador.error.photo_count`: Elige de 1 a {max} fotos.
+- `mirador.voice.open`: Ponerle la voz de Roxi · desde {count} tokens
+- `mirador.voice.script`: Lo que va a decir Roxi
+- `mirador.voice.script_hint`: Hasta {max} letras caben en este video de {seconds} segundos
+- `mirador.voice.counter`: {count}/{max}
+- `mirador.voice.starter`: Empezar con mi descripción
+- `mirador.voice.starter_sale`: {title}, a {deal}. Pídelo aquí mismo con «Lo quiero».
+- `mirador.voice.starter_free`: {title}: {deal}. Pídelo aquí mismo con «Lo quiero».
+- `mirador.voice.language`: Idioma de la voz
+- `mirador.voice.lang_es`: Español
+- `mirador.voice.lang_en`: Inglés
+- `mirador.voice.volume`: Sonido del video debajo de la voz
+- `mirador.voice.volume_value`: {percent} %
+- `mirador.voice.price`: Cuesta {count} tokens. Tienes {balance}.
+- `mirador.voice.confirm`: Ponerle voz por {count} tokens
+- `mirador.voice.not_enough`: No te alcanzan los tokens.
+- `mirador.voice.buy`: Conseguir tokens
+- `mirador.voice.note`: Se cobra al confirmar. Si no se puede hacer, te devolvemos los tokens.
+- `mirador.voice.started`: Roxi le está poniendo voz a tu video. Tarda unos segundos; te avisamos cuando esté.
+- `mirador.voice.running`: Roxi le está poniendo voz a este video…
+- `mirador.voice.done`: Con la voz de Roxi · {count} tokens
+- `mirador.voice.refunded`: No se pudo ponerle voz. Te devolvimos {count} tokens.
+- `mirador.voice.error.unavailable`: Ponerle voz todavía no está disponible.
+- `mirador.voice.error.short`: Escribe un poco más: al menos una frase.
+- `mirador.voice.error.too_long`: En un video de {seconds} segundos caben {max} letras.
+- `mirador.voice.error.running`: Ya se le está poniendo voz a este video.
+- `mirador.voice.error.already`: Este video ya tiene su voz.
+- `mirador.studio.offer_add`: Ofrecer lo que sale en el video
+- `mirador.studio.offer_change`: Cambiar la oferta
+- `mirador.studio.offer_close`: Cerrar la oferta
+- `mirador.studio.offer_confirm_close`: ¿Cerrar esta oferta? Lo que ya apartaste sigue apartado.
+- `mirador.studio.offer_save`: Guardar la oferta
+- `mirador.studio.offer_summary`: Ofreces {title} · {deal} · quedan {count} · hasta {time}
+- `mirador.studio.requests`: Pedidos
+- `mirador.studio.requests_lead`: Lo que te pidieron con «Lo quiero» y lo que pediste tú. Se paga y se recoge en persona.
+- `mirador.studio.incoming`: Te pidieron
+- `mirador.studio.incoming_none`: Todavía nadie te ha pedido nada.
+- `mirador.studio.incoming_line`: {name} quiere {count} de «{title}»
+- `mirador.studio.outgoing`: Pediste
+- `mirador.studio.outgoing_none`: Todavía no has pedido nada.
+- `mirador.studio.outgoing_line`: {count} de «{title}», de {name}
+- `mirador.studio.request_pending`: Esperando
+- `mirador.studio.request_accepted`: Apartado
+- `mirador.studio.request_declined`: No se pudo
+- `mirador.studio.request_left`: quedan {count}
+- `mirador.studio.request_accept`: Apartárselo
+- `mirador.studio.request_decline`: No puedo
+- `mirador.studio.request_cancel`: Cancelar el pedido
+- `mirador.studio.request_confirm_cancel`: ¿Cancelar este pedido? Se le avisa a quien lo ofrece.
+- `mirador.studio.pickup`: Dónde y cuándo:
+- `mirador.studio.pickup_ask`: No lo escribió; pregúntale por WhatsApp o en su video.
+- `mirador.notify.offer_request`: {name} quiere {count} de «{title}»
+- `mirador.notify.offer_accepted`: Te apartaron «{title}». Mira dónde y cuándo recogerlo.
+- `mirador.notify.offer_declined`: Esta vez no se pudo «{title}»
+- `mirador.notify.offer_cancelled`: Cancelaron un pedido de «{title}»
+- `mirador.notify.voice_ready`: Tu video ya tiene la voz de Roxi
+- `mirador.notify.voice_failed`: No se pudo ponerle voz a tu video. Te devolvimos {count} tokens.
+- `mirador.mod.voice_title`: Voz de Roxi en videos
+- `mirador.mod.voice_done`: Hechas
+- `mirador.mod.voice_refunded`: Devueltas
+- `mirador.mod.voice_running`: En curso
+- `mirador.mod.voice_tokens`: Tokens cobrados
+- `mirador.mod.voice_cost`: Costo en ElevenLabs
+- `mirador.mod.voice_note`: El costo se calcula con la tarifa pública de ElevenLabs por carácter (business-rules, voiceCostMicrosPerChar), no con su factura. Las devueltas no cuentan ni en tokens ni en costo.
+- `mirador.tab.ayudar`: Ayudar
+- `mirador.offer.kind_animals`: Para animales
+- `mirador.offer.kind_animals_hint`: Comida, cuidado o una mano para animales necesitados. Solo lo pueden pedir rescatistas aprobados en Animales.
+- `mirador.offer.kind_need`: Pido ayuda
+- `mirador.offer.kind_need_hint`: Di qué necesita tu comedor, albergue o rescate, y cuántos. Los vecinos se ofrecen con «Yo ayudo» y tú eliges. Yavaya no recoge dinero: se ayuda con cosas y con tiempo.
+- `mirador.offer.organisation_link`: ¿Diriges un comedor, banco de alimentos o albergue? Regístralo.
+- `mirador.offer.what_need`: ¿Qué necesitan?
+- `mirador.offer.quantity_need`: ¿Cuántos necesitan?
+- `mirador.offer.pickup_need`: ¿Dónde y cuándo se entrega?
+- `mirador.offer.pickup_need_hint`: Solo lo ve quien aceptes. Por ejemplo: en el comedor, de lunes a viernes de 8 a 12.
+- `mirador.offer.animal_food`: ¿Qué es exactamente?
+- `mirador.offer.animal_food_hint`: Marca y tipo, si la bolsa está cerrada y para qué animal: perro, gato, cachorro…
+- `mirador.offer.category.animal_food`: Comida para animales
+- `mirador.offer.category.animal_care`: Cuidado animal: medicinas, cobijas, camas
+- `mirador.offer.category.help`: Manos que ayudan: transporte, voluntariado, hogar temporal
+- `mirador.offer.error.helpers_only`: Solo iglesias, organizaciones y rescatistas que Yavaya aprobó pueden pedir ayuda aquí.
+- `mirador.offer.error.rescuers_only`: Esto es para animales necesitados: solo lo pueden pedir rescatistas aprobados en Animales.
+- `mirador.offer.error.animal_food`: Para comida de animales, di qué es exactamente.
+- `mirador.feed.offer_animals`: Para animales necesitados
+- `mirador.feed.offer_need`: Piden ayuda
+- `mirador.feed.offer_needed`: Faltan {count}
+- `mirador.feed.offer_verified`: {name} · verificado por Yavaya
+- `mirador.feed.offer_complete`: Ya tienen lo que pedían
+- `mirador.feed.help`: Yo ayudo
+- `mirador.feed.help_title`: Ayudar
+- `mirador.feed.help_quantity`: ¿Con cuántos ayudas?
+- `mirador.feed.help_send`: Ofrecer mi ayuda
+- `mirador.feed.help_sent`: Gracias: {name} sabe que quieres ayudar. Te avisamos dónde y cuándo llevarlo.
+- `mirador.feed.help_pending`: Ofreciste ayuda
+- `mirador.feed.help_accepted`: Te esperan
+- `mirador.feed.help_note`: Yavaya no recoge dinero: se ayuda con cosas y con tiempo, en persona.
+- `mirador.studio.helper`: Yavaya te verificó como {name}: puedes pedir ayuda y pedir lo que se ofrece para comedores o para animales.
+- `mirador.studio.helper_none`: ¿Diriges un comedor, banco de alimentos o albergue?
+- `mirador.studio.helper_link`: Regístralo para que Yavaya lo verifique
+- `mirador.studio.request_accept_help`: Aceptar la ayuda
+- `mirador.studio.incoming_line_help`: {name} ofrece {count} para «{title}»
+- `mirador.studio.outgoing_line_help`: Ofreciste {count} para «{title}», de {name}
+- `mirador.studio.request_accepted_help`: Aceptada
+- `mirador.studio.request_declined_help`: No hizo falta
+- `mirador.studio.dropoff`: Dónde y cuándo llevarlo:
+- `mirador.notify.help_offered`: {name} quiere ayudar con {count} para «{title}»
+- `mirador.notify.help_accepted`: Aceptaron tu ayuda para «{title}». Mira dónde y cuándo llevarla.
+- `mirador.notify.help_declined`: Esta vez no hizo falta tu ayuda para «{title}». ¡Gracias igual!
+
+## board
+- `board.cuts.title`: Cortes de agua, luz e internet
+- `board.cuts.near`: cerca de ti
+- `board.cuts.lead`: Lo que reportaron los vecinos en las últimas {hours} horas. Yavaya no lo verifica.
+- `board.cuts.none`: Nadie ha reportado un corte en las últimas {hours} horas.
+- `board.cuts.report`: Reportar un corte
+- `board.cuts.all`: Ver todos los avisos de cortes
+- `board.lead.hogar`: Alquila, vende o busca dónde vivir, y encuentra quien te mude o te amueble la casa. Publicar es gratis.
+- `board.notice.hogar`: Nunca pagues un depósito ni un adelanto sin haber visto el lugar y a la persona. Yavaya no guarda dinero ni garantiza ningún trato.
+- `board.sub.hogar.rentals`: Casas y apartamentos en alquiler
+- `board.sub.hogar.rooms`: Cuartos y vivienda compartida
+- `board.sub.hogar.for_sale`: Casas en venta
+- `board.sub.hogar.land`: Terrenos y lotes
+- `board.sub.hogar.moving`: Mudanzas y fletes
+- `board.sub.hogar.furniture`: Muebles
+- `board.sub.hogar.household`: Electrodomésticos y cosas del hogar
+- `board.lead.movilidad`: Comparte un viaje, anuncia una ruta, ofrece un flete o encuentra taller y repuestos. Publicar es gratis.
+- `board.notice.movilidad`: Antes de viajar con alguien, mira su reputación y comparte tu ruta con una persona de confianza. Para un viaje con conductor revisado por Yavaya, usa YavayaGo.
+- `board.sub.movilidad.shared_rides`: Viajes compartidos
+- `board.sub.movilidad.routes`: Rutas y transporte diario
+- `board.sub.movilidad.freight`: Fletes y carga
+- `board.sub.movilidad.vehicle_rental`: Alquiler de vehículos
+- `board.sub.movilidad.vehicles`: Vehículos y motos
+- `board.sub.movilidad.parts`: Repuestos y llantas
+- `board.sub.movilidad.workshops`: Talleres y mecánica
+- `board.lead.salud`: Encuentra y anuncia clínicas, farmacias, consultas, cuidado en casa y bienestar. Publicar es gratis.
+- `board.notice.salud`: En una emergencia, llama primero a los servicios de emergencia de tu país. Yavaya no revisa títulos ni licencias en este distrito y nada de lo publicado aquí es un consejo médico: pide siempre ver la licencia del profesional.
+- `board.sub.salud.clinics`: Clínicas y centros de salud
+- `board.sub.salud.pharmacies`: Farmacias
+- `board.sub.salud.consultations`: Consultas y especialistas
+- `board.sub.salud.home_care`: Cuidado en casa y enfermería
+- `board.sub.salud.mental_health`: Salud mental
+- `board.sub.salud.wellness`: Bienestar, nutrición y ejercicio
+- `board.sub.salud.blood_donation`: Donación de sangre
+- `board.sub.salud.medical_equipment`: Equipo médico y ortopédico
+- `board.lead.aprender`: Ofrece o busca cursos, clases, oficios y becas. Publicar es gratis.
+- `board.notice.aprender`: Desconfía de quien cobra por una beca o promete un empleo seguro al terminar un curso. Pregunta quién certifica lo que se enseña.
+- `board.sub.aprender.courses`: Cursos y talleres
+- `board.sub.aprender.trades`: Oficios y capacitación técnica
+- `board.sub.aprender.tutoring`: Clases particulares y tutorías
+- `board.sub.aprender.languages`: Idiomas
+- `board.sub.aprender.digital_skills`: Computación y habilidades digitales
+- `board.sub.aprender.scholarships`: Becas y oportunidades
+- `board.sub.aprender.materials`: Libros y materiales
+- `board.lead.negocios`: Encuentra proveedores, compra al por mayor, consigue equipo o un local, y ofrece tus servicios a otros negocios. Publicar es gratis.
+- `board.notice.negocios`: Verifica a tu proveedor antes de pagar: pide factura, visita el lugar y empieza con un pedido pequeño. Yavaya no guarda dinero ni garantiza ningún trato.
+- `board.sub.negocios.suppliers`: Proveedores
+- `board.sub.negocios.wholesale`: Venta al por mayor
+- `board.sub.negocios.equipment`: Equipo y maquinaria
+- `board.sub.negocios.premises`: Locales y bodegas
+- `board.sub.negocios.business_services`: Servicios para negocios
+- `board.sub.negocios.partners`: Socios e inversión
+- `board.sub.negocios.franchises`: Franquicias y distribución
+- `board.lead.campo`: Vende tu cosecha, encuentra comprador, consigue insumos, maquinaria, tierra o jornales. Publicar es gratis.
+- `board.notice.campo`: Acuerda el precio, la cantidad y quién paga el transporte antes de mover la carga. Yavaya no guarda dinero ni garantiza ningún trato.
+- `board.sub.campo.harvest`: Cosechas y productos
+- `board.sub.campo.buyers`: Compradores y acopio
+- `board.sub.campo.livestock`: Ganado y animales de granja
+- `board.sub.campo.supplies`: Semillas, abonos e insumos
+- `board.sub.campo.machinery`: Maquinaria y herramientas
+- `board.sub.campo.land_lease`: Tierras en alquiler o venta
+- `board.sub.campo.farm_work`: Jornales y trabajo del campo
+- `board.sub.campo.farm_transport`: Transporte de carga agrícola
+- `board.kind.offer`: Ofrezco
+- `board.kind.request`: Busco
+- `board.kind.all`: Todo
+- `board.all`: Todo el distrito
+- `board.subdistricts`: Subdistritos
+- `board.search`: Buscar
+- `board.search_placeholder`: ¿Qué buscas?
+- `board.publish`: Publicar gratis
+- `board.empty`: Todavía no hay publicaciones aquí. La primera puede ser la tuya.
+- `board.empty_filtered`: No hay publicaciones con estos filtros.
+- `board.mine`: Mis publicaciones
+- `board.mine_empty`: Aún no has publicado en este distrito.
+- `board.doors`: También en Yavaya
+- `board.door.trips`: Viajes y mandados de YavayaGo
+- `board.door.ledger`: Las cuentas de tu negocio con Roxi
+- `board.form.title`: Nueva publicación
+- `board.form.free`: Publicar aquí es gratis.
+- `board.form.kind`: ¿Ofreces o buscas?
+- `board.form.subdistrict`: Subdistrito
+- `board.form.headline`: Título
+- `board.form.body`: Descripción
+- `board.form.body_hint`: Di qué es, en qué estado está y lo que alguien necesita saber antes de escribirte. No pongas tu dirección exacta.
+- `board.form.price`: Precio (opcional)
+- `board.form.price_hint`: Con tus palabras: «C$ 3,500 al mes», «a convenir».
+- `board.form.location`: Lugar
+- `board.form.submit`: Publicar
+- `board.form.whatsapp_hint`: Quien entre a Yavaya podrá escribirte al WhatsApp que tengas en tu perfil.
+- `board.post.back`: Volver
+- `board.post.by`: Publicado por
+- `board.post.contact`: Contactar
+- `board.post.whatsapp`: Escribir por WhatsApp
+- `board.post.profile`: Ver su perfil y reputación
+- `board.post.no_whatsapp`: Esta persona no ha puesto un WhatsApp en su perfil. Puedes ver su perfil.
+- `board.post.sign_in_contact`: Entra o crea tu cuenta gratis para contactar a quien publicó.
+- `board.post.sign_in`: Entrar para contactar
+- `board.post.until`: Abierta hasta el {date}
+- `board.post.close`: Cerrar esta publicación
+- `board.post.yours`: Esta publicación es tuya.
+- `board.post.add_whatsapp`: Pon tu WhatsApp en tu perfil para que puedan escribirte.
+- `board.status.open`: Abierta
+- `board.status.closed`: Cerrada
+- `board.status.removed`: Retirada por moderación
+- `board.status.expired`: Vencida
+- `board.report.done`: Recibimos tu reporte. Número de caso: {code}.
+- `board.error.district`: Ese distrito no existe.
+- `board.error.kind`: Elige si ofreces o buscas.
+- `board.error.subdistrict`: Elige un subdistrito.
+- `board.error.title`: El título debe tener entre {min} y {max} caracteres.
+- `board.error.body`: La descripción debe tener entre {min} y {max} caracteres.
+- `board.error.price`: El precio debe tener como máximo {max} caracteres.
+- `board.error.location`: Elige un lugar de la lista.
+- `board.error.verify_email`: Verifica tu correo para poder publicar.
+- `board.error.account_restricted`: Tu cuenta no puede publicar en este momento.
+- `board.error.too_many_open`: Ya tienes {max} publicaciones abiertas en este distrito. Cierra una para publicar otra.
+- `board.error.closed`: Esta publicación ya está cerrada.
+- `board.error.report_own`: No puedes reportar tu propia publicación.
+- `board.error.rate_limited`: Publicaste muchas veces en poco tiempo. Intenta más tarde.
+- `board.mod.title`: Reportes de los distritos nuevos
+- `board.mod.lead`: Publicaciones reportadas en Hogar, Movilidad, Salud y Bienestar, Aprender, Negocios y Campo.
+- `board.mod.empty`: No hay casos abiertos.
+- `board.mod.reports`: {count} reporte(s)
+- `board.mod.note`: Nota interna (opcional)
+- `board.mod.dismiss`: Dejar la publicación
+- `board.mod.remove`: Retirar la publicación
+- `board.form.photos`: Fotos (opcional)
+- `board.form.photos_hint`: Hasta {max} fotos. No muestres tu dirección ni documentos.
+- `board.error.photo_count`: Puedes subir hasta {max} fotos.
+- `board.error.upload`: No pudimos guardar las fotos. Inténtalo de nuevo.
+- `board.alert.save`: Avísame cuando haya algo nuevo
+- `board.alert.save_hint`: Guardamos esta búsqueda y te avisamos en Yavaya cuando alguien publique algo que coincida.
+- `board.alert.title`: Mis avisos
+- `board.alert.empty`: No tienes avisos en este distrito. Busca algo y toca «Avísame».
+- `board.alert.saved`: Listo: te avisaremos cuando haya algo nuevo.
+- `board.alert.everything`: Todo lo nuevo del distrito
+- `board.alert.anywhere`: Cualquier lugar
+- `board.alert.new`: {count} nuevas
+- `board.alert.open`: Ver
+- `board.alert.delete`: Quitar
+- `board.error.too_many_alerts`: Ya tienes {max} avisos en este distrito. Quita uno para guardar otro.
+- `board.lead.barrio`: Avisa de un corte de agua o de luz, anuncia una feria o un evento, encuentra lo perdido, regala lo que ya no usas o pide una mano a tus vecinos. Publicar es gratis.
+- `board.notice.barrio`: No publiques nombres, fotos ni direcciones de personas, ni acusaciones: ante un delito, llama a la policía. Yavaya no verifica los avisos.
+- `board.sub.barrio.notices`: Avisos del barrio
+- `board.sub.barrio.utilities`: Cortes de agua, luz e internet
+- `board.sub.barrio.events`: Eventos y actividades
+- `board.sub.barrio.fairs`: Ferias y mercados
+- `board.sub.barrio.lost_found`: Perdido y encontrado
+- `board.sub.barrio.giveaways`: Se regala
+- `board.sub.barrio.neighbour_help`: Vecinos que ayudan
+- `board.sub.barrio.groups`: Grupos y reuniones
+- `board.lead.diaspora`: ¿Vives fuera? Busca quién arregle la casa de tu familia, haga los mandados, acompañe a una cita médica o cuide a tus mayores. ¿Vives aquí? Ofrece tu ayuda. Publicar es gratis.
+- `board.notice.diaspora`: Habla primero por WhatsApp, pide fotos del trabajo terminado y que tu familia confirme antes de pagar. No envíes dinero por adelantado a quien no conoces. Yavaya no guarda dinero ni garantiza ningún trato.
+- `board.sub.diaspora.home_repairs`: Arreglos en casa de la familia
+- `board.sub.diaspora.errands`: Mandados y compras
+- `board.sub.diaspora.elder_care`: Cuidado de mayores
+- `board.sub.diaspora.medical_visits`: Acompañamiento a citas médicas
+- `board.sub.diaspora.deliveries`: Envíos a la familia
+- `board.sub.diaspora.paperwork`: Trámites y gestiones
+- `board.sub.diaspora.celebrations`: Fiestas y celebraciones
+- `board.sub.diaspora.property_care`: Cuidado de casas y terrenos
+- `board.more.title`: Más distritos
+- `board.more.lead`: Ocho distritos más, cada uno con sus subdistritos. Publica gratis lo que ofreces o lo que buscas.
+
+## first
+- `first.example`: Ejemplo
+- `first.example_note`: Así se verá. Es un ejemplo, no una publicación real.
+- `first.mercadito.title`: Pon el primer puesto de Mercadito
+- `first.mercadito.text`: Todavía no hay publicaciones. Publica la primera: con una foto, un precio y tu ciudad basta, y es gratis.
+- `first.mercadito.example_title`: Bicicleta de montaña, talla M
+- `first.mercadito.example_1`: Usada, como nueva · el precio a la vista
+- `first.mercadito.example_2`: Fotos sin la ubicación de quien vende
+- `first.mercadito.example_3`: Quien vende muestra su reputación
+- `first.sanctuary.title`: Que la primera iglesia abra aquí
+- `first.sanctuary.text`: Todavía no hay iglesias aprobadas ni palabra del día. Si guías una congregación, regístrala gratis: una persona de Yavaya la revisa, y después sus horarios y su palabra aparecen aquí.
+- `first.sanctuary.example_title`: Iglesia de ejemplo
+- `first.sanctuary.example_1`: Culto: domingo 9:00 y 18:00
+- `first.sanctuary.example_2`: Su palabra del día, firmada por la iglesia
+- `first.sanctuary.example_3`: Revisada por una persona de Yavaya
+- `first.animals.title`: Que el primer animal encuentre hogar aquí
+- `first.animals.text`: Todavía no hay animales en adopción. Los publican rescatistas que Yavaya verificó: si rescatas animales, solicita serlo.
+- `first.animals.example_title`: Luna · perrita de 2 años
+- `first.animals.example_1`: Vacunada y esterilizada
+- `first.animals.example_2`: Publicada por una rescatista verificada
+- `first.animals.example_3`: Adopción sin precio, con una solicitud
+- `first.work.title`: Publica la primera oferta de trabajo
+- `first.work.text`: Todavía no hay ofertas abiertas. Cada oferta dice cuánto paga, y postular es siempre gratis.
+- `first.work.example_title`: Asistente de tienda · medio tiempo
+- `first.work.example_1`: El pago, a la vista en la oferta
+- `first.work.example_2`: Empleador revisado por Yavaya
+- `first.work.example_3`: Postular es gratis
+- `first.board.title`: Sé el primero en {district}
+- `first.board.text`: Todavía no hay publicaciones aquí. Publicar es gratis: lo que ofreces o lo que buscas, en tu ciudad.
+- `first.board.example_by`: Publicado por un miembro de Yavaya
+- `first.board.example.hogar`: Cuarto en renta, con baño propio
+- `first.board.example.movilidad`: Viaje compartido el sábado, salida a las 6:00
+- `first.board.example.salud`: Enfermería a domicilio, turnos de noche
+- `first.board.example.aprender`: Clases de inglés para principiantes
+- `first.board.example.negocios`: Empaques al por mayor para pequeños negocios
+- `first.board.example.campo`: Cosecha de frijol rojo, por quintal
+- `first.board.example.barrio`: Corte de agua mañana de 8:00 a 12:00
+- `first.board.example.diaspora`: Acompañar a mi mamá al hospital el jueves
+
+## stats
+- `stats.back`: ← Panel
+- `stats.title`: Visitas y velocidad
+- `stats.lead`: Cuántas personas llegan a Yavaya, de dónde vienen, cuántas abren una cuenta y qué tan rápido carga cada página en sus teléfonos. Sin cookies ni datos de nadie: solo conteos por día.
+- `stats.period_label`: Periodo
+- `stats.period_days`: {days} días
+- `stats.counting_since`: Las visitas se cuentan desde el {date}. Antes de esa fecha no hay datos de visitas; las cuentas sí se cuentan en todo el periodo.
+- `stats.counting_none`: Todavía no se ha contado ninguna visita. El conteo empieza con la primera persona que abra una página.
+- `stats.kpi.visits`: Visitas
+- `stats.kpi.views`: Páginas vistas
+- `stats.kpi.per_visit`: Páginas por visita
+- `stats.kpi.phones`: Desde teléfonos
+- `stats.daily.title`: Visitas por día
+- `stats.daily.tip`: {day}: {visits} visitas, {views} páginas vistas
+- `stats.empty`: Todavía no hay datos en este periodo.
+- `stats.as_table`: Ver como tabla
+- `stats.col.day`: Día
+- `stats.col.visits`: Visitas
+- `stats.col.views`: Páginas vistas
+- `stats.col.entries`: Visitas que empezaron aquí
+- `stats.col.page`: Página
+- `stats.col.slow_share`: Lentas
+- `stats.col.average`: Promedio
+- `stats.col.samples`: Mediciones
+- `stats.funnel.title`: De la visita a la primera publicación
+- `stats.funnel.note`: Las visitas vienen del conteo de páginas; las cuentas, de las cuentas reales creadas en el periodo (sin contenido de demostración). Una persona puede hacer varias visitas.
+- `stats.funnel.visits`: Visitas
+- `stats.funnel.accounts`: Cuentas nuevas
+- `stats.funnel.verified`: Con correo verificado
+- `stats.funnel.acted`: Hicieron algo (publicar, pedir, postular, ordenar)
+- `stats.funnel.of_previous`: {share} del paso anterior
+- `stats.play.title`: Yavaya Play: qué hacen los jugadores
+- `stats.play.note`: Cuántos empezaron cada recorrido, cuántos lo terminaron y dónde cayeron (por tramo: 1 es antes del primer checkpoint). Se cuenta por día, sin saber de quién: ni cuenta, ni dispositivo, ni dirección.
+- `stats.play.col_course`: Recorrido
+- `stats.play.col_start`: Empezados
+- `stats.play.col_finish`: Terminados
+- `stats.play.col_falls`: Caídas por tramo
+- `stats.roxi.title`: Roxi por iniciativa propia
+- `stats.roxi.note`: Saludos y llamadas simuladas que Roxi hizo dentro de lo que cada miembro permitió en sus ajustes, y lo que pasó después. Se cuentan por día, sin saber de quién.
+- `stats.roxi.col_event`: Qué pasó
+- `stats.roxi.col_count`: Veces
+- `stats.roxi.event.checkin_shown`: Saludos mostrados
+- `stats.roxi.event.checkin_opened`: Saludos que abrieron a Roxi
+- `stats.roxi.event.checkin_dismissed`: Saludos cerrados o que se fueron solos
+- `stats.roxi.event.checkin_silenced`: Pidieron no volver a ver saludos
+- `stats.roxi.event.call_rang`: Llamadas simuladas
+- `stats.roxi.event.call_answered`: Llamadas contestadas
+- `stats.roxi.event.call_declined`: Llamadas rechazadas o desactivadas
+- `stats.roxi.event.call_missed`: Llamadas sin contestar
+- `stats.roxi.event.prompted_task`: Borradores preparados o resultados abiertos después de un saludo o una llamada
+- `stats.roxi.event.welcome_played`: Mensajes de bienvenida escuchados
+- `stats.roxi.event.listing_photos`: Fotos enviadas a Roxi para vender algo
+- `stats.roxi.event.listing_drafted`: Borradores de anuncio que Roxi guardó
+- `stats.roxi.event.listing_opened`: Formularios abiertos desde un borrador
+- `stats.roxi.event.listing_published`: Anuncios publicados desde un borrador
+- `stats.roxi_funnel.title`: Roxi: de fotos a anuncio publicado
+- `stats.roxi_funnel.note`: Cada paso del anuncio que Roxi prepara contigo, para ver dónde se queda la gente. Se cuentan por día, sin saber de quién. Solo cuenta quien tiene los borradores de Roxi (Admin → Diseño del sitio).
+- `stats.roxi_funnel.col_step`: Paso
+- `stats.roxi_funnel.col_share`: Del primer paso
+- `stats.speed.title`: Velocidad para las personas reales
+- `stats.speed.lead`: Medida por los navegadores de quienes visitan Yavaya, no en un laboratorio. Las bandas son las de la guía Web Vitals que usa todo el mundo.
+- `stats.speed.good`: Buena
+- `stats.speed.mid`: Mejorable
+- `stats.speed.bad`: Lenta
+- `stats.speed.slow_pages`: Páginas donde lo principal tarda más
+- `stats.speed.no_samples`: Sin mediciones todavía.
+- `stats.speed.aria`: Buena {good}, mejorable {mid}, lenta {bad}
+- `stats.speed.average`: promedio {value}
+- `stats.speed.samples`: {count} mediciones
+- `stats.speed.on_phones`: En teléfonos: {good} buena, promedio {value}
+- `stats.metric.LCP`: Lo principal aparece
+- `stats.metric.LCP.what`: Cuándo se ve la imagen o el texto más grande. Buena: {good} o menos.
+- `stats.metric.INP`: Respuesta al tocar
+- `stats.metric.INP.what`: Cuánto tarda la página en reaccionar a un toque o un clic. Buena: {good} o menos.
+- `stats.metric.CLS`: Estabilidad
+- `stats.metric.CLS.what`: Cuánto se mueve el contenido mientras carga. Buena: {good} o menos.
+- `stats.metric.FCP`: Primera señal
+- `stats.metric.FCP.what`: Cuándo aparece algo en la pantalla. Buena: {good} o menos.
+- `stats.metric.TTFB`: Respuesta del servidor
+- `stats.metric.TTFB.what`: Cuánto tarda en llegar el primer dato de la página. Buena: {good} o menos.
+- `stats.sources.title`: De dónde llegan
+- `stats.source.direct`: Directo (sin referencia)
+- `stats.source.google`: Google
+- `stats.source.facebook`: Facebook
+- `stats.source.instagram`: Instagram
+- `stats.source.whatsapp`: WhatsApp
+- `stats.source.tiktok`: TikTok
+- `stats.source.youtube`: YouTube
+- `stats.source.x`: X
+- `stats.source.bing`: Bing
+- `stats.source.duckduckgo`: DuckDuckGo
+- `stats.source.yahoo`: Yahoo
+- `stats.source.linkedin`: LinkedIn
+- `stats.source.chatgpt`: ChatGPT
+- `stats.devices.title`: En qué pantalla
+- `stats.device.phone`: Teléfono
+- `stats.device.tablet`: Tableta
+- `stats.device.desktop`: Computadora
+- `stats.pages.title`: Páginas más vistas
+- `stats.privacy_note`: Qué se cuenta: la página (con los números de cada publicación quitados), el tipo de pantalla, el sitio desde el que llegó la visita y la velocidad que midió el navegador. No se guarda ninguna dirección IP, cookie ni identificador, y no se cuenta el Espacio Violeta ni este panel. Quien activa «No rastrear» en su navegador no se cuenta.
 
 ## sanctions
 - `sanctions.title`: Miembros
@@ -3286,52 +4719,20 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `guide.watch_title_trust`: Así funcionan la confianza y los tokens
 - `guide.violeta_privacy`: Si alguien puede escucharte, usa audífonos o activa los subtítulos.
 
-## home
-- `home.tagline_1`: Centroamérica
-- `home.tagline_2`: en un solo lugar
-- `home.nav.explore`: Explorar
-- `home.nav.about`: Sobre Yavaya
-- `home.hero.line_1`: Un lugar
-- `home.hero.line_2`: para todo
-- `home.hero.line_3`: lo que
-- `home.hero.line_gold`: nos une.
-- `home.hero.lead`: Compra, vende, encuentra servicios, trabajo, descubre oportunidades y conecta con tu comunidad.
-- `home.search.label`: Buscar en Mercadito
-- `home.search.placeholder`: Buscar en Mercadito…
-- `home.search.submit`: Buscar
-- `home.districts.eyebrow`: Los siete distritos
-- `home.districts.title`: Todo lo que necesitas.
-- `home.districts.sub`: Siete distritos. Una sola comunidad.
-- `home.districts.all`: Explorar todos
-- `home.card.mercadito`: Compra y vende en tu comunidad.
-- `home.card.services`: Encuentra ayuda cuando la necesitas.
-- `home.card.work`: Oportunidades reales sin cobros.
-- `home.card.yavayago`: Pide y entrega localmente.
-- `home.card.community`: Aquí nos apoyamos.
-- `home.card.sanctuary`: Fe, palabras y esperanza.
-- `home.card.animals`: Adopta, ayuda y reporta.
-- `home.closing.eyebrow`: Más que una plataforma
-- `home.closing.title_1`: Gente real.
-- `home.closing.title_2`: Apoyo real.
-- `home.closing.title_3`: Un mejor mañana.
-- `home.closing.text_1`: Un espacio transparente, con reglas claras, para nuestra comunidad.
-- `home.closing.text_2`: Oportunidades, ayuda y conexiones que hacen la vida mejor en toda Centroamérica.
-- `home.closing.one`: Una cuenta para todo
-- `home.closing.reputation`: Reputación que importa
-- `home.closing.community`: Comunidad que apoya
-- `home.closing.moderation`: Moderación transparente
-- `home.closing.join`: Únete hoy
+## social
+- `social.whatsapp_channel.follow`: Seguí a Yavaya en WhatsApp
+- `social.whatsapp_channel.subtitle`: Canal oficial: novedades, oportunidades y consejos para tu negocio.
 
 ## firstlight
 - `firstlight.meta.title`: Yavaya — La Primera Luz (vista previa)
-- `firstlight.meta.description`: La nueva portada de Yavaya, en vista previa: el Guardián de la Primera Luz, los siete distritos y Roxi.
+- `firstlight.meta.description`: La nueva portada de Yavaya, en vista previa: el Guardián de la Primera Luz, los quince distritos y Roxi.
 - `firstlight.hero.eyebrow`: La Primera Luz
 - `firstlight.preview.label`: Vista previa
 - `firstlight.preview.current`: Ver la portada actual
 - `firstlight.sound.name`: Sonido
 - `firstlight.sound.on`: Sonido activado
 - `firstlight.sound.off`: Activar sonido
-- `firstlight.doors.sub`: Siete distritos, siete puertas. Una sola comunidad.
+- `firstlight.doors.sub`: Quince distritos. Una sola comunidad.
 - `firstlight.roxi.name`: Roxi
 - `firstlight.roxi.talk`: Hablar con Roxi
 - `firstlight.roxi.visitor`: La asistente de Yavaya. Entra y te ayuda a encontrar lo que necesitas.
@@ -3786,7 +5187,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `go.form.map`: Marca la puerta en el mapa
 - `go.form.whatsapp`: WhatsApp
 - `go.form.hours`: Horario
-- `go.form.hours_hint`: Lunes a sábado, 7 am a 8 pm
+- `go.form.hours_hint`: Por ejemplo: lunes a sábado, 7 am a 8 pm
 - `go.form.delivery_fee`: Costo de envío
 - `go.form.minimum`: Pedido mínimo
 - `go.form.prep`: Minutos de preparación
@@ -3963,6 +5364,103 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `phone.error.mismatch`: Ese código no es correcto.
 - `phone.error.failed`: No pudimos comprobar el código en este momento. Inténtalo de nuevo.
 - `phone.error.format`: Escribe los 6 dígitos del código.
+- `phone.whatsapp.title`: Verificar por WhatsApp
+- `phone.whatsapp.lead`: Se abre WhatsApp con un mensaje ya escrito para Yavaya. Envíalo tal cual desde tu número y queda verificado: no hace falta escribir ningún código. El código sirve 10 minutos.
+- `phone.whatsapp.button`: Verificar mi número por WhatsApp
+- `phone.whatsapp.again`: Verificar otro número por WhatsApp
+- `phone.whatsapp.message`: Quiero verificar mi número en Yavaya. Mi código es {code}
+- `phone.whatsapp.linked`: Listo: este número quedó verificado en tu cuenta de Yavaya. Si no fuiste tú, escríbenos aquí mismo.
+
+## card
+- `card.title`: Tarjeta de {name}
+- `card.back`: Ver el perfil completo
+- `card.open`: Tarjeta para compartir
+- `card.scan`: Escanea para ver mi perfil y mi reputación en Yavaya
+- `card.share`: Compartir por WhatsApp
+- `card.share_text`: Mira el perfil y la reputación de {name} en Yavaya: {url}
+- `card.share_text_own`: Soy {name}. Mira mi perfil y mi reputación en Yavaya antes de tratar conmigo: {url}
+- `card.print`: Imprimir
+- `card.owner_hint`: Esta es tu tarjeta. Compártela por WhatsApp o imprímela para tu puesto, tu taller o tus facturas: quien escanee el código verá tu perfil y tu reputación. Solo muestra lo que cualquiera puede ver.
+
+## negocio
+- `negocio.title`: Mi negocio
+- `negocio.lead`: Tu tienda, tus cuentas de hoy, lo que publicaste y tu tarjeta, en un solo lugar.
+- `negocio.store.title`: Mi tienda y su enlace
+- `negocio.store.none`: Aún no tienes tienda. Abre una gratis: tus productos con precio y pedidos con pago en efectivo, sin comisión.
+- `negocio.store.open`: Abrir mi tienda
+- `negocio.store.manage`: Administrar tienda y pedidos
+- `negocio.store.see`: Ver como cliente
+- `negocio.store.waiting`: El enlace para compartir aparece aquí cuando una persona de Yavaya apruebe tu tienda.
+- `negocio.store.share_lead`: Este es el enlace de tu catálogo. Compártelo por WhatsApp o imprime el código para tu local.
+- `negocio.store.status.pending`: En revisión
+- `negocio.store.status.approved`: Aprobada
+- `negocio.store.status.rejected`: No aprobada
+- `negocio.store.status.suspended`: Suspendida
+- `negocio.ledger.title`: Mis cuentas de hoy
+- `negocio.ledger.none`: Hoy no has anotado nada. Dile a Roxi lo que vendiste o gastaste y ella lo anota.
+- `negocio.ledger.unavailable`: Las cuentas no están disponibles en este momento.
+- `negocio.ledger.open`: Abrir mis cuentas
+- `negocio.posts.title`: Lo que tengo publicado
+- `negocio.posts.open`: {count} abiertas
+- `negocio.posts.publish`: Publicar en Negocios
+- `negocio.card.title`: Mi tarjeta
+- `negocio.card.lead`: Tu Escudo de Confianza con un código QR, para que tus clientes vean tu reputación antes de comprarte.
+
+## aid
+- `aid.title`: Comedores, bancos de alimentos y albergues
+- `aid.lead`: Si diriges uno, regístralo. Una persona de Yavaya lo revisa; aprobado, puede pedir la comida que se ofrece «para comedores» y pedir ayuda a los vecinos en Mirador.
+- `aid.already`: Yavaya ya te verificó como {name}.
+- `aid.saved`: Recibido. Te avisamos cuando lo revisemos.
+- `aid.status.pending`: En revisión
+- `aid.status.approved`: Aprobado
+- `aid.status.rejected`: No aprobado
+- `aid.status.suspended`: Suspendido
+- `aid.kind`: ¿Qué es?
+- `aid.kind.food_bank`: Banco de alimentos
+- `aid.kind.soup_kitchen`: Comedor
+- `aid.kind.shelter`: Albergue o refugio
+- `aid.kind.other`: Otra organización que alimenta o acoge personas
+- `aid.name`: Nombre
+- `aid.about`: ¿A quién atienden y cómo?
+- `aid.about_hint`: Cuántas personas, qué días, desde cuándo. De {min} a {max} letras.
+- `aid.registration`: Número de registro o personería jurídica (opcional)
+- `aid.registration_hint`: Solo lo ve quien revisa.
+- `aid.place`: ¿Dónde está?
+- `aid.whatsapp`: WhatsApp de contacto
+- `aid.whatsapp_hint`: Para que quien revisa pueda confirmar. No se publica.
+- `aid.review_note`: Una persona de Yavaya lo revisa. Si cambias el nombre, la descripción o el lugar, vuelve a revisión.
+- `aid.save`: Guardar cambios
+- `aid.submit`: Enviar a revisión
+- `aid.error.kind`: Elige qué es.
+- `aid.error.name`: Escribe el nombre.
+- `aid.error.about`: Cuéntanos a quién atienden, de {min} a {max} letras.
+- `aid.error.registration`: Ese número es demasiado largo.
+- `aid.error.location`: Elige el lugar de la lista.
+- `aid.error.whatsapp`: Escribe el WhatsApp con el código del país, por ejemplo +505 8888 8888.
+- `aid.error.account`: Tu cuenta tiene que estar activa.
+- `aid.error.suspended`: Esta organización está suspendida. Escríbenos si crees que es un error.
+- `aid.error.not_approved`: Solo se puede suspender una organización aprobada.
+- `aid.error.not_pending`: Esta organización ya fue revisada.
+- `aid.error.review_note`: Escribe por qué, para que lo sepan.
+- `aid.notify.approved`: Yavaya aprobó {name}. Ya puedes pedir ayuda en Mirador.
+- `aid.notify.rejected`: {name} no fue aprobada. Mira por qué en la página.
+- `aid.notify.suspended`: {name} fue suspendida.
+- `aid.review.title`: Comedores, bancos de alimentos y albergues
+- `aid.review.guidance`: Revisa que exista y que de verdad alimente o acoja personas: escribe al WhatsApp y busca el número de registro si lo dieron. Aprobada, puede pedir la comida «para comedores» y pedir ayuda.
+- `aid.review.pending`: Por revisar
+- `aid.review.approved`: Aprobadas
+- `aid.review.none`: No hay ninguna por revisar.
+- `aid.review.none_approved`: Todavía no hay ninguna aprobada.
+- `aid.review.registration`: Registro: {number}
+- `aid.review.member`: Lo pide {name} ({yayId})
+- `aid.review.approve`: Aprobar
+- `aid.review.reject`: No aprobar
+- `aid.review.suspend`: Suspender
+
+## mobile
+- `mobile.auth.title`: Volviendo a Yavaya
+- `mobile.auth.expired`: Este inicio de sesión ya no es válido. Vuelve a la app y tócalo otra vez.
+- `mobile.auth.back`: Ir a Yavaya
 
 ## identity
 - `identity.asset.surface-liquid-gold-midnight`: Oro líquido de medianoche
@@ -4385,3 +5883,492 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `identity.asset.pro-gradient-sand.desc`: Tonos arena claros, cálidos y tranquilos.
 - `identity.asset.pro-gradient-plum`: Degradado ciruela
 - `identity.asset.pro-gradient-plum.desc`: Un degradado sereno de ciruela y violeta.
+
+## connect
+- `connect.title`: Conecta tu IA
+- `connect.lead`: Tu Claude o tu ChatGPT pueden buscar en Yavaya por ti y dejarte listo un anuncio. Tú decides y tú publicas.
+- `connect.can.title`: Qué puede hacer
+- `connect.can.search`: Buscar cosas en venta, trabajo, avisos de cada distrito y animales en adopción.
+- `connect.can.price`: Decirte a cuánto se venden cosas parecidas, cuando hay suficientes para saberlo.
+- `connect.can.mine`: Ver tus propios anuncios, si se lo permites.
+- `connect.can.prepare`: Preparar un anuncio y darte un enlace. No sale nada hasta que tú lo abres, pones las fotos y publicas.
+- `connect.cannot.title`: Qué no puede hacer nunca
+- `connect.cannot`: Publicar, pagar, usar tus tokens, escribirle a alguien o ver el teléfono de nadie. Tampoco ve tu contraseña, tu correo ni tus mensajes.
+- `connect.address`: Dirección para tu IA
+- `connect.copy`: Copiar
+- `connect.copied`: Copiado
+- `connect.claude.title`: En Claude
+- `connect.claude.1`: Abre claude.ai, ve a Personalizar y entra en Conectores.
+- `connect.claude.2`: Toca Agregar y luego Agregar conector personalizado.
+- `connect.claude.3`: Pega la dirección de arriba y sigue. Entra con tu cuenta de Yavaya y di que sí.
+- `connect.claude.note`: También funciona en la cuenta gratis de Claude, que deja agregar un conector propio.
+- `connect.chatgpt.title`: En ChatGPT
+- `connect.chatgpt.1`: Abre chatgpt.com/plugins en el navegador, no en la app del teléfono.
+- `connect.chatgpt.2`: Toca el signo más y elige Add custom MCP server. Ponle Yavaya y pega la dirección de arriba.
+- `connect.chatgpt.3`: Elige OAuth, acepta el aviso y toca Create as a plugin. Entra con tu cuenta de Yavaya y di que sí.
+- `connect.chatgpt.note`: OpenAI no lo ofrece en todos los planes. Si no ves esa opción, tu plan todavía no la tiene.
+- `connect.signin`: Entrar para conectar
+- `connect.mine.title`: Lo que tienes conectado
+- `connect.mine.none`: Todavía nada.
+- `connect.host.claude`: Claude
+- `connect.host.chatgpt`: ChatGPT
+- `connect.host.computer`: Un programa en una computadora
+- `connect.since`: Desde el {date}
+- `connect.used`: Usado el {date}
+- `connect.unused`: Sin usar todavía
+- `connect.sees_mine`: Ve tus anuncios
+- `connect.end`: Desconectar
+- `connect.keys.title`: Claves para tus programas
+- `connect.keys.lead`: Para quien programa, o para otra IA que pida una clave. Trata cada clave como una contraseña: quien la tenga puede buscar en tu nombre.
+- `connect.keys.name`: Nombre, para reconocerla
+- `connect.keys.name_hint`: Ejemplo: mi asistente
+- `connect.keys.mine`: También puede ver mis anuncios
+- `connect.keys.create`: Crear clave
+- `connect.keys.once`: Cópiala ahora. No la volveremos a mostrar.
+- `connect.keys.ending`: Termina en {ending}
+- `connect.keys.delete`: Borrar
+- `connect.keys.how`: Cómo se usa
+- `connect.keys.how_text`: Manda la clave en el encabezado Authorization: Bearer. La lista de lo que se puede pedir está en {url}.
+- `connect.limit`: Hasta {calls} preguntas por hora entre todo lo que conectes.
+- `connect.ask.title`: {host} quiere entrar a Yavaya en tu nombre
+- `connect.ask.computer`: Lo pide un programa que está en esta computadora. Di que sí solo si acabas de abrirlo tú.
+- `connect.ask.as`: Entraste como {name}.
+- `connect.ask.allow`: Sí, permitir
+- `connect.ask.deny`: No
+- `connect.ask.after`: Puedes desconectarlo cuando quieras en "Conecta tu IA".
+- `connect.ask.gone`: Este permiso ya no está
+- `connect.ask.gone_text`: Pasó mucho tiempo, o lo que lo pidió no es de confianza. Empieza otra vez desde tu IA.
+- `connect.studio.can`: Solo para ti: hacer videos en tu Estudio Yavaya, sin plan ni créditos. Te dice antes cuánto cobra Higgsfield y espera tu sí.
+- `connect.studio.allow`: También puede hacer videos en mi Estudio Yavaya (los cobra Higgsfield, siempre con el precio antes)
+- `connect.studio.has`: Hace videos en tu estudio
+- `connect.error.name`: Ponle un nombre a la clave.
+- `connect.error.too_many`: Ya tienes {most} claves. Borra una para crear otra.
+- `connect.error.confirm_first`: Primero confirma tu correo. Después puedes conectar tu IA.
+- `connect.error.busy`: Creaste muchas claves seguidas. Prueba en una hora.
+
+## studio3d
+- `studio3d.error.closed`: La entrada al estudio no está a la venta en este momento.
+- `studio3d.error.already`: Ya tienes tu entrada al estudio.
+- `studio3d.error.no_pass`: No hay ninguna entrada que cambiar.
+
+## ads
+- `ads.title`: Tu anuncio en video
+- `ads.lead`: Elige algo que vendes y una escena. Yavaya hace un video corto con tus propias fotos, listo para WhatsApp, Facebook o TikTok.
+- `ads.closed`: Solo tú ves esta página. Todavía no se vende: falta que apruebes los precios, un primer video de verdad con tu clave y el permiso escrito de Higgsfield.
+- `ads.founder`: Para ti no hay plan ni créditos: pagas a Higgsfield lo que cuesta cada video, y ves el precio antes.
+- `ads.credits`: Tienes {n} créditos
+- `ads.credits.plan`: {n} de tu plan, hasta el {date}
+- `ads.credits.bought`: {n} comprados, hasta el {date}
+- `ads.credits.films`: Alcanzan para {n} videos de 15 segundos con Muse Video 2.
+- `ads.choose`: 1. ¿Qué vendes?
+- `ads.none`: No tienes ningún anuncio abierto con fotos. Publica uno primero.
+- `ads.publish`: Publicar un anuncio
+- `ads.scene`: 2. ¿Dónde se ve?
+- `ads.scene.turn`: Sobre una mesa, junto a la ventana
+- `ads.scene.home`: En una casa, por la tarde
+- `ads.scene.street`: En la calle, por la mañana
+- `ads.length`: 3. ¿Cuánto dura?
+- `ads.seconds`: {n} segundos
+- `ads.make`: 4. ¿Con qué calidad?
+- `ads.quality.saver`: Económica (Wan 3.0)
+- `ads.quality.muse`: Muse Video 2
+- `ads.quality.high`: Alta (Kling 4.0)
+- `ads.cost_second`: {n} créditos por segundo
+- `ads.price`: Ver el precio
+- `ads.price.wait`: Preparando tus fotos…
+- `ads.price.credits`: Este video usa {cost} créditos. Te quedarían {left}.
+- `ads.price.usd`: Este video cuesta {usd} en Higgsfield.
+- `ads.price.short`: Este video usa {cost} créditos y tienes {have}.
+- `ads.yes`: Sí, hacerlo
+- `ads.no`: No, volver
+- `ads.back`: Si no sale, los créditos vuelven solos.
+- `ads.films`: Tus videos
+- `ads.films.none`: Aquí van a estar.
+- `ads.films.time`: Tarda unos minutos. Puedes cerrar la página.
+- `ads.films.failed`: No salió. Tus créditos volvieron.
+- `ads.films.failed_founder`: No salió.
+- `ads.films.save`: Guardar el video
+- `ads.ai`: Es un video hecho con inteligencia artificial a partir de tus fotos. Dilo cuando lo compartas, y mira bien que se parezca a lo que vendes.
+- `ads.plans`: Planes
+- `ads.plans.lead`: Cada mes se llenan otra vez. Lo que no usaste no se suma. Cancelas cuando quieras.
+- `ads.plan.starter`: Inicio
+- `ads.plan.plus`: Plus
+- `ads.plan.ultra`: Ultra
+- `ads.plan.month`: {price} al mes
+- `ads.plan.gives`: {credits} créditos: {films} videos de 15 segundos con Muse Video 2
+- `ads.plan.yours`: Es tu plan
+- `ads.plan.ends`: Tu plan termina el {date} y no se cobra más.
+- `ads.plan.buy`: Elegir
+- `ads.plan.cancel`: Cancelar el plan
+- `ads.plan.resume`: Seguir con el plan
+- `ads.plan.checkout`: Estudio Yavaya {plan}: {credits} créditos al mes
+- `ads.plan.soon`: Todavía no se vende
+- `ads.packs`: Más créditos
+- `ads.packs.lead`: Para quien ya tiene un plan. Duran {months} meses.
+- `ads.pack.gives`: {credits} créditos por {price}
+- `ads.pack.checkout`: Estudio Yavaya: {credits} créditos
+- `ads.paid`: Pago recibido. Ya tienes tus créditos.
+- `ads.rules`: Reglas del estudio
+- `ads.rules.1`: Tienes 18 años o más.
+- `ads.rules.2`: Las fotos son tuyas y muestran de verdad lo que vendes.
+- `ads.rules.3`: Si en las fotos se ve o se reconoce a una persona, tienes su permiso para usarla en un video hecho con IA.
+- `ads.rules.4`: Nada sexual, violento, ilegal, engañoso ni que se haga pasar por otra persona o marca.
+- `ads.rules.5`: No usas los videos para entrenar otra inteligencia artificial, ni vendes a otros el uso del estudio.
+- `ads.rules.6`: Las fotos se envían a Higgsfield, la empresa que hace el video con el modelo de Meta, de Alibaba o de Kling que elijas. Puede rechazar un video, y no promete que salga igual a la realidad.
+- `ads.rules.7`: Si no se cumplen, Yavaya puede cerrar tu acceso al estudio.
+- `ads.rules.agree`: Tengo 18 años o más y acepto estas reglas
+- `ads.rules.go`: Continuar
+- `ads.error.agree`: Primero lee y acepta las reglas del estudio.
+- `ads.error.choose`: Elige un anuncio, una escena, cuánto dura y la calidad.
+- `ads.error.no_photos`: Ese anuncio no tiene fotos.
+- `ads.error.busy`: Pediste muchos precios seguidos. Prueba en una hora.
+- `ads.error.not_now`: Ahora no se pueden hacer videos. No se usó ningún crédito. Prueba más tarde.
+- `ads.error.credits`: Este video usa {cost} créditos y tienes {have}.
+- `ads.error.at_once`: Ya tienes {most} videos haciéndose. Espera a que terminen.
+- `ads.error.old`: Ese precio ya venció. Pídelo otra vez.
+- `ads.error.closed`: Los planes del estudio todavía no se venden.
+- `ads.error.plan`: Ese plan no existe.
+- `ads.error.already`: Ya tienes ese plan.
+- `ads.error.smaller`: Para pasar a un plan más pequeño, cancela el tuyo y elige el otro cuando termine.
+- `ads.error.plan_first`: Primero elige un plan.
+- `ads.error.no_plan`: No hay un plan que cambiar.
+
+## film
+- `film.title`: Estudio Yavaya
+- `film.lead`: Solo tú ves esta página. Nada se paga sin que veas el precio y digas que sí.
+- `film.engine`: Motor
+- `film.engine.muse-video-2`: Muse Video 2 (Meta)
+- `film.engine.muse-video-2.about`: El modelo real de Meta, por la API oficial de Higgsfield. De 4 a 30 segundos, en 720p, siempre con sonido. Se paga por segundo.
+- `film.engine.yavaya`: Estudio Yavaya 3D (el nuestro)
+- `film.engine.yavaya.about`: El de siempre, sin cambios: nuestras escenas 3D, filmadas con el código. No cuesta nada. Se pide a Claude en el chat, no desde esta página.
+- `film.connection`: Conexión
+- `film.connection.asking`: Preguntando a Higgsfield…
+- `film.connection.open`: Listo. Hoy cuesta {price} por segundo.
+- `film.connection.spent`: Gastado en 30 días: {usd}. Es la cuenta de Higgsfield y puede ir atrasada.
+- `film.connection.balance`: Ver y recargar el saldo
+- `film.connection.balance_why`: La API de Higgsfield no dice el saldo: se ve en su página.
+- `film.connection.again`: Preguntar otra vez
+- `film.key`: Clave de Higgsfield
+- `film.key.about`: Pégala aquí, nunca en un chat. Se guarda cifrada en el servidor y nadie la vuelve a ver, ni tú. Antes de guardarla se prueba con Higgsfield, sin pagar nada.
+- `film.key.where`: Dónde se crea la clave
+- `film.key.save`: Probar y guardar
+- `film.key.saving`: Probando la clave…
+- `film.key.saved`: Clave guardada el {date}.
+- `film.key.change`: Cambiar la clave
+- `film.key.remove`: Borrar la clave
+- `film.key.remove_sure`: Sí, borrarla
+- `film.key.keep`: Dejarla
+- `film.mode`: Qué quieres hacer
+- `film.mode.text`: De un texto
+- `film.mode.image`: De una imagen
+- `film.mode.references`: Con referencias
+- `film.mode.edit`: Editar un video
+- `film.mode.extend`: Continuar un video
+- `film.mode.text.about`: Describe la escena, lo que pasa y cómo se mueve la cámara.
+- `film.mode.image.about`: Elige una imagen: esa escena cobra vida. Puedes sumar más imágenes y audios.
+- `film.mode.references.about`: Hasta 20 imágenes, 5 videos y 5 audios. En el texto los nombras @Image1, @Video1 o @Audio1.
+- `film.mode.edit.about`: Elige el video y di qué cambia. Puedes sumar hasta 20 imágenes.
+- `film.mode.extend.about`: Elige el video y di qué pasa después. Recibes solo la parte nueva, con la misma forma.
+- `film.library`: Biblioteca
+- `film.library.roxi`: Roxi
+- `film.library.rest`: Lo demás
+- `film.library.roxi_empty`: Aún no hay imágenes de Roxi. Sube solo las aprobadas: su cara, su pelo y su ropa exactos.
+- `film.library.rest_empty`: Aún no hay nada más.
+- `film.library.roxi_all`: Usar todas las de Roxi
+- `film.library.add`: Subir archivo
+- `film.library.is_roxi`: Es de Roxi
+- `film.library.types`: Imágenes JPG, PNG o WebP; videos MP4 de 4 a 30 segundos; audios WAV. Hasta 200 MB.
+- `film.library.adding`: Subiendo {name}…
+- `film.library.mark`: Pasar a Roxi
+- `film.library.unmark`: Quitar de Roxi
+- `film.library.remove`: Sacar de la biblioteca
+- `film.library.as_source`: Trabajar con este
+- `film.prompt`: Qué se ve y qué se oye
+- `film.prompt.about`: Para pedir varios videos distintos, separa cada texto con una línea que diga ---
+- `film.copies`: Versiones de cada uno
+- `film.seconds`: Segundos
+- `film.aspect`: Forma
+- `film.aspect.source`: La del video
+- `film.quote`: Ver el precio
+- `film.quoting`: Preguntando el precio…
+- `film.price`: {films} × {each} = {total}
+- `film.price.about`: Precio de Higgsfield para tu cuenta. Lo que falla no se cobra.
+- `film.confirm`: Sí, hacer por {total}
+- `film.confirming`: Enviando…
+- `film.back`: Cambiar algo
+- `film.history`: Historial
+- `film.history.empty`: Aquí queda cada video que pidas.
+- `film.history.more`: Ver más antiguos
+- `film.download`: Descargar original
+- `film.reuse`: Usar en otro video
+- `film.repeat`: Repetir con cambios
+- `film.stop`: Cancelar
+- `film.state.submitting`: Enviando
+- `film.state.queued`: En la fila
+- `film.state.in_progress`: Haciéndose
+- `film.state.saving`: Guardando el original
+- `film.state.completed`: Listo
+- `film.state.failed`: Falló
+- `film.state.nsfw`: Rechazado por el filtro de contenido
+- `film.state.canceled`: Cancelado
+- `film.support`: Código para soporte de Higgsfield: {id}
+- `film.error.type`: Ese archivo no sirve. Tiene que ser JPG, PNG, WebP, MP4 o WAV de verdad.
+- `film.error.too_big`: El archivo pasa de 200 MB.
+- `film.error.video_length`: Cada video debe durar entre 4 y 30 segundos.
+- `film.error.videos_together`: Entre todos, los videos no pueden pasar de 30 segundos.
+- `film.error.too_many`: Son demasiadas referencias de ese tipo para esta opción (máximo {most}).
+- `film.error.needs_image`: Elige al menos una imagen.
+- `film.error.needs_any`: Elige al menos una referencia.
+- `film.error.source`: Elige el video con el que se va a trabajar.
+- `film.error.twice`: Elegiste el mismo archivo dos veces.
+- `film.error.prompt`: Escribe qué se ve.
+- `film.error.batch`: Son como máximo 10 videos a la vez.
+- `film.error.seconds`: De 4 a 30 segundos.
+- `film.error.request`: Algo de lo que pediste no está completo.
+- `film.error.storage`: Falta el almacén de archivos en el servidor.
+- `film.error.no_key`: Falta la clave de Higgsfield.
+- `film.error.key`: Higgsfield no acepta la clave.
+- `film.error.key_shape`: Eso no parece una clave completa. Son dos partes unidas por dos puntos (ID:SECRETO).
+- `film.error.key_box`: El servidor aún no puede guardar claves cifradas: falta ROXI_KEY.
+- `film.error.balance`: No hay saldo suficiente en Higgsfield, o la clave está apagada.
+- `film.error.not_open`: Muse Video 2 no está abierto ahora para tu cuenta o tu región.
+- `film.error.busy`: La fila de tu cuenta está llena. Prueba en un momento.
+- `film.error.refused`: Higgsfield no aceptó el pedido.
+- `film.error.no_answer`: Higgsfield no contestó. No se cobró nada.
+- `film.error.unclear`: Higgsfield nunca confirmó este pedido. Revisa en su página si se cobró.
+- `film.error.price_changed`: El precio cambió. Pídelo otra vez.
+- `film.error.quote_old`: Ese precio ya venció. Pídelo otra vez.
+- `film.error.not_saved`: El video está hecho, pero aún no se pudo guardar. Se intenta otra vez.
+- `film.error.lost`: Higgsfield ya no tiene este pedido.
+- `film.error.begun`: Ya empezó: no se puede cancelar.
+
+## sunrise
+- `sunrise.title`: Buenos días
+- `sunrise.lead`: Quien vive solo levanta su sol cada mañana, y su gente ve que amaneció. Si una mañana no sale, les avisamos para que llamen.
+- `sunrise.not_emergency`: No es un servicio de emergencia. Un aviso puede tardar hasta una hora, o no llegar si un teléfono está apagado o sin señal. Si crees que alguien está en peligro, llama a emergencias de su país.
+- `sunrise.how.title`: Cómo funciona
+- `sunrise.how.1`: Quien vive solo abre la app por la mañana y levanta el sol con el dedo. Nada más.
+- `sunrise.how.2`: Las personas que eligió ven que su ventana se encendió, y a qué hora.
+- `sunrise.how.3`: Si a la hora que puso no ha salido, les avisamos. Casi siempre es un olvido: por eso lo primero es llamar.
+- `sunrise.how.4`: Solo guardamos el último sol. No hay un historial de sus mañanas, ni dónde está, ni nada de su salud.
+- `sunrise.how.5`: Cada quien decide quién ve su sol, y quita a cualquiera cuando quiere.
+- `sunrise.sign_in`: Entrar para ver tu ventana
+- `sunrise.mine.title`: Tu sol
+- `sunrise.mine.none`: Si vives solo o pasas los días solo, empieza aquí: levanta tu primer sol y después elige quién lo ve.
+- `sunrise.mine.raise`: Levantar mi sol
+- `sunrise.mine.call`: Hoy quiero que me llamen
+- `sunrise.mine.up`: Tu sol salió a {time}
+- `sunrise.mine.nobody`: Todavía nadie lo ve. Invita a alguien de confianza.
+- `sunrise.mine.people`: Lo ven
+- `sunrise.mine.hug`: Te mandó un abrazo
+- `sunrise.mine.remove`: Quitar
+- `sunrise.mine.by`: Avisar si a esta hora no ha salido
+- `sunrise.mine.save`: Guardar la hora
+- `sunrise.mine.rest`: Descansar una semana
+- `sunrise.mine.resting`: Descansas hasta el {date}: hasta entonces no llega ningún aviso.
+- `sunrise.mine.wake`: Terminar el descanso
+- `sunrise.theirs.title`: El sol de los tuyos
+- `sunrise.theirs.none`: Cuando alguien te muestre su sol, su ventana aparece aquí.
+- `sunrise.theirs.zone`: Hora de donde vive: {time}
+- `sunrise.theirs.call`: Hoy le vendría bien una llamada tuya.
+- `sunrise.theirs.late_help`: Llama primero: puede ser un olvido o un teléfono sin carga. Si no contesta, llama a alguien que viva cerca. Los números cortos de emergencia solo funcionan dentro de su país.
+- `sunrise.theirs.hug`: Mandar un abrazo
+- `sunrise.theirs.hug_sent`: Le mandaste un abrazo.
+- `sunrise.theirs.spoke`: Ya hablé, está bien
+- `sunrise.theirs.email_on`: Avisarme también por correo
+- `sunrise.theirs.email_off`: Ya no avisarme por correo
+- `sunrise.theirs.leave`: Dejar de ver su sol
+- `sunrise.state.up`: Su sol salió a {time}
+- `sunrise.state.waiting`: Todavía no sale. Tiene hasta las {time}
+- `sunrise.state.late`: Hoy no ha salido. El último fue el {date}
+- `sunrise.state.spoke`: Hoy no salió, pero {who} ya habló con {name}
+- `sunrise.state.resting`: Descansa hasta el {date}. No llegan avisos
+- `sunrise.invite.title`: Invitar a alguien
+- `sunrise.invite.mine`: Que alguien vea mi sol
+- `sunrise.invite.yours`: Ver el sol de alguien
+- `sunrise.invite.ready`: Mándale este enlace, o díctale el código. Sirve para una sola persona, durante {days} días.
+- `sunrise.join.title_mine`: {name} quiere que veas su sol
+- `sunrise.join.lead_mine`: Cada mañana vas a ver a qué hora lo levantó. Si un día no sale, te avisamos para que llames.
+- `sunrise.join.title_yours`: {name} quiere saber que amaneciste bien
+- `sunrise.join.lead_yours`: Cada mañana levantas tu sol, y {name} ve a qué hora. Nada más: ni dónde estás ni qué haces. Puedes quitarlo cuando quieras.
+- `sunrise.join.by_email`: Escríbanme también por correo si un día no sale
+- `sunrise.join.yes_mine`: Sí, quiero verlo
+- `sunrise.join.yes_yours`: Sí, que lo vea
+- `sunrise.join.sign_in`: Entrar para aceptar
+- `sunrise.join.own`: Esta invitación es tuya: es para otra persona.
+- `sunrise.join.gone`: Esta invitación ya se usó o se venció. Pide otra.
+- `sunrise.email.open`: Ver su ventana
+- `sunrise.email.why`: Te escribimos porque pediste avisos por correo en Buenos días. Puedes apagarlos en esa misma página. No es un servicio de emergencia.
+- `sunrise.notify.missing`: El sol de {name} no ha salido hoy
+- `sunrise.notify.missing_body`: Lo esperaban antes de las {time}. Puede ser un olvido o un teléfono sin carga: conviene llamar.
+- `sunrise.notify.missing_last_body`: Van {days} días sin su sol. Conviene llamar. No volveremos a avisar hasta que salga otra vez.
+- `sunrise.notify.up`: El sol de {name} ya salió
+- `sunrise.notify.up_body`: Lo acaba de levantar.
+- `sunrise.notify.call`: {name} quisiera una llamada hoy
+- `sunrise.notify.call_body`: Levantó su sol, y pidió que le llamen.
+- `sunrise.notify.spoke`: {who} ya habló con {name}
+- `sunrise.notify.spoke_body`: Ya hay quien habló hoy: no hace falta preocuparse.
+- `sunrise.notify.rest`: {name} va a descansar {days} días
+- `sunrise.notify.rest_body`: Hasta entonces no te avisaremos: que no digamos nada no significa que esté bien.
+- `sunrise.notify.hug`: {name} te mandó un abrazo
+- `sunrise.notify.hug_body`: Está en tu ventana.
+- `sunrise.notify.joined`: {name} ya ve tu sol
+- `sunrise.notify.joined_body`: Va a saber a qué hora lo levantas. Puedes quitarlo cuando quieras.
+- `sunrise.notify.accepted`: {name} te muestra su sol
+- `sunrise.notify.accepted_body`: Desde ahora ves a qué hora lo levanta cada mañana.
+- `sunrise.notify.left`: {name} ya no ve tu sol
+- `sunrise.notify.left_body`: Si quieres que alguien más lo vea, invítalo desde Buenos días.
+- `sunrise.notify.ended`: Ya no ves el sol de {name}
+- `sunrise.notify.ended_body`: No te llegarán más avisos: desde ahora, que no digamos nada no significa que esté bien.
+- `sunrise.error.zone`: No pudimos leer la hora de tu teléfono. Revisa que esté bien puesta.
+- `sunrise.error.when`: La hora de tu teléfono no parece correcta. Revísala y prueba otra vez.
+- `sunrise.error.hour`: Elige una hora de la mañana.
+- `sunrise.error.rest`: Elige menos días de descanso.
+- `sunrise.error.incomplete`: Falta un dato. Revisa y prueba otra vez.
+- `sunrise.error.restricted`: Tu cuenta no puede usar esta parte por ahora.
+- `sunrise.error.code`: Ese código no sirve: puede que ya se haya usado. Pide otro.
+- `sunrise.error.own`: Este código es tuyo: dáselo a la otra persona.
+- `sunrise.error.too_many_people`: Ya hay {max} personas viendo ese sol. Hay que quitar a alguien antes.
+- `sunrise.error.too_many_suns`: Ya se ven {max} soles, que es el máximo.
+
+## app
+- `app.count.sunrise.up`: Levantaron su sol
+- `app.count.sunrise.shared`: Aceptaron una invitación de Buenos días
+- `app.mod.title`: La app: reportes y salud
+- `app.mod.lead`: Lo que las personas reportan desde el teléfono, y cómo va la app en los suyos. Los números no dicen quién: nadie puede saberlo.
+- `app.mod.empty`: No hay reportes esperando.
+- `app.mod.subject.roxi`: Algo que dijo Roxi
+- `app.mod.subject.company_request`: Un pedido de compañía
+- `app.mod.subject.companion`: Una persona que acompaña
+- `app.mod.decision.dismiss`: No hay nada que corregir
+- `app.mod.decision.act`: Actuar
+- `app.mod.act_note`: Actuar cierra el pedido, o quita a la persona de la lista de acompañantes y vuelve a buscar para quien la esperaba. Suspender la cuenta se decide aparte.
+- `app.mod.counts`: Últimos {days} días
+- `app.mod.failures`: Lo que falló
+- `app.mod.no_failures`: No hay fallos registrados.
+- `app.mod.times`: {n} veces · versión {version}
+- `app.count.open`: Abrieron la app
+- `app.count.hub.open`: Entraron a un distrito
+- `app.count.tool.open`: Abrieron una herramienta
+- `app.count.sell.start`: Empezaron a vender
+- `app.count.sell.done`: Publicaron un anuncio
+- `app.count.company.ask`: Empezaron a pedir compañía
+- `app.count.company.asked`: Pidieron compañía
+- `app.count.company.join`: Empezaron a inscribirse para acompañar
+- `app.count.company.joined`: Se inscribieron para acompañar
+- `app.count.body.done`: Hicieron la hoja para el doctor
+- `app.count.alerts.on`: Encendieron los avisos
+- `app.count.share.in`: Compartieron una foto a Yavaya
+- `app.count.sign_in`: Iniciaron sesión
+- `app.count.report.sent`: Enviaron un reporte
+- `app.count.deal.done`: Confirmaron un trato
+- `app.count.present.made`: Hicieron el video de Roxi con su producto
+- `app.count.film.start`: Empezaron a filmar algo para vender
+- `app.count.film.sent`: Publicaron un video en el Mirador desde la app
+
+## company
+- `company.title`: No vas solo
+- `company.lead`: Compañía para quien tiene que ir solo al hospital o a una cita: alguien del lugar que va, espera, escucha y ayuda a hablar con el personal.
+- `company.not_medical`: Quien acompaña es una persona de la comunidad, no personal médico. Yavaya no da atención de salud, no emplea a nadie y no cobra por esto. Si es una emergencia, llama a emergencias.
+- `company.how.title`: Cómo funciona
+- `company.how.1`: Dices en qué pueblo, qué día y a qué hora. La lista muestra solo eso: nunca el hospital, tu nombre ni el motivo.
+- `company.how.2`: Personas inscritas para acompañar se ofrecen, y tú eliges quién va. Ves desde cuándo está en Yavaya, si verificó su teléfono y a cuántas personas ha acompañado.
+- `company.how.3`: Solo la persona que eliges ve el lugar exacto y tu teléfono. Al encontrarse le dices un código de cuatro cifras: así sabes que es ella.
+- `company.how.4`: Tu familia puede seguir cómo va con un enlace que dice que estás con alguien, nunca por qué.
+- `company.how.5`: La primera vez es siempre en un lugar público. Las visitas a una casa se abren solo a quien ya acompañó antes a alguien.
+- `company.in_app`: Se pide y se ofrece desde la app de Yavaya, en el distrito Salud.
+- `company.waiting_one`: Una persona espera compañía ahora.
+- `company.waiting`: {count} personas esperan compañía ahora.
+- `company.waiting_none`: Ahora mismo nadie espera compañía.
+- `company.unavailable`: Esta parte todavía no está encendida en este servidor.
+- `company.mine.title`: Lo tuyo
+- `company.mine.sign_in`: Entrar para ver lo tuyo
+- `company.mine.empty`: Todavía no has pedido compañía ni has acompañado a nadie.
+- `company.mine.code`: Tu código para el encuentro: {code}
+- `company.mine.offers_one`: Una persona se ofreció. Elígela en la app.
+- `company.mine.offers`: {count} personas se ofrecieron. Elige en la app.
+- `company.mine.with`: Te acompaña {name}
+- `company.mine.for`: Acompañas a {name}
+- `company.mine.follow`: Enlace para tu familia
+- `company.kind.appointment`: Una cita
+- `company.kind.surgery`: Una operación o un procedimiento
+- `company.kind.hospital_stay`: Estar a su lado en el hospital
+- `company.kind.going_home`: La salida del hospital
+- `company.kind.errand`: Un trámite o la farmacia
+- `company.kind.talk`: Conversar un rato
+- `company.kind.home_visit`: Una visita en casa
+- `company.status.open`: Buscando compañía
+- `company.status.matched`: Ya hay quien vaya
+- `company.status.here`: Están juntos
+- `company.status.done`: Terminó
+- `company.status.cancelled`: Se canceló
+- `company.status.missed`: Pasó la hora sin que se encontraran
+- `company.update.waiting`: Están esperando su turno
+- `company.update.inside`: Ya entró a su cita
+- `company.update.resting`: Está descansando
+- `company.update.eating`: Están comiendo algo
+- `company.update.leaving`: Van saliendo
+- `company.update.fine`: Están juntos y todo va tranquilo
+- `company.follow.title`: No va solo
+- `company.follow.lead`: Este enlace te cuenta cómo va el acompañamiento. No dice el motivo ni el lugar exacto: eso es de la persona.
+- `company.follow.companion`: {name} le acompaña
+- `company.follow.companion_facts`: Ha acompañado {times} veces y le han dado las gracias {thanks}.
+- `company.follow.first_time`: Es la primera vez que acompaña a alguien por Yavaya.
+- `company.follow.nobody`: Todavía se busca a la persona que vaya.
+- `company.follow.since`: Juntos desde las {time}
+- `company.follow.ended`: Terminó a las {time}
+- `company.follow.said`: {when}
+- `company.follow.refresh`: La página se actualiza sola cada minuto.
+- `company.follow.gone`: Este enlace ya no está activo.
+- `company.follow.when`: {date}, unas {hours} h, en {town}
+- `company.error.unavailable`: Esta parte todavía no está encendida. Prueba más tarde.
+- `company.error.for_whom`: Di si es para ti o para otra persona.
+- `company.error.kind`: Elige para qué es la compañía.
+- `company.error.kinds`: Elige al menos una forma de acompañar.
+- `company.error.town`: Elige el pueblo o la ciudad.
+- `company.error.when`: Elige un día y una hora de ahora en adelante.
+- `company.error.hours`: Di cuántas horas, más o menos.
+- `company.error.pledge`: Hace falta aceptar todos los compromisos.
+- `company.error.incomplete`: Falta un dato. Revisa y prueba otra vez.
+- `company.error.pay`: Di si acompañas gratis, cobrando o como se acuerde.
+- `company.error.phone`: Escribe un número de teléfono completo.
+- `company.error.phone_in_text`: No pongas tu teléfono en el texto: se muestra solo a quien te elige.
+- `company.error.restricted`: Tu cuenta no puede usar esta parte por ahora.
+- `company.error.too_many`: Ya tienes {max} pedidos abiertos. Cierra uno antes de pedir otro.
+- `company.error.not_companion`: La lista la ve solo quien se inscribe para acompañar.
+- `company.error.private_first`: Las visitas en casa se abren después de acompañar a alguien en un lugar público.
+- `company.error.too_many_offers`: Ya te ofreciste en {max}. Espera a que te respondan.
+- `company.error.moved_on`: Esto ya cambió. Mira cómo está ahora.
+- `company.error.code`: Ese no es el código. Pídeselo otra vez.
+- `company.error.code_wait`: Demasiados intentos. Prueba dentro de una hora.
+- `company.error.update`: Elige una de las frases.
+
+## barrio
+- `barrio.error.signal`: No entendimos el aviso. Prueba otra vez.
+- `barrio.error.account`: Tu cuenta no puede avisar por ahora.
+- `barrio.error.town`: Elige tu pueblo o ciudad.
+- `barrio.error.wait`: Ya avisaste varias veces. Prueba dentro de un rato.
+
+## deal
+- `deal.error.closed`: Ese anuncio ya no está abierto.
+- `deal.error.wait`: Demasiados códigos seguidos. Prueba más tarde.
+- `deal.error.code`: Ese código venció o no sirve. Pídele uno nuevo a quien vende.
+- `deal.error.own`: Ese código es tuyo: lo escanea quien compra.
+- `deal.error.account`: Verifica tu cuenta para confirmar un trato.
+- `deal.error.again`: Este trato ya estaba contado.
+- `deal.error.said`: Ya dijiste cómo salió.
+- `deal.page.title`: Trato hecho
+- `deal.page.lead`: Confirma aquí solo si tienes delante a quien vende y ya recibiste lo que compraste. Yavaya no mueve dinero: cuenta que se encontraron.
+- `deal.page.confirm`: Confirmar el trato
+- `deal.page.done`: Listo. El trato con {name} quedó contado.
+- `deal.page.sign_in`: Inicia sesión para confirmar
+- `deal.count_one`: Un trato hecho en persona. Salieron bien, según la otra parte: {good}.
+- `deal.count`: {done} tratos hechos en persona. Salieron bien, según la otra parte: {good}.
+
+## town
+- `town.founder`: Entre los primeros en vender en {town}: n.º {number}
+
+## safety
+- `safety.error.report`: Elige el motivo del reporte.
+- `safety.error.wait`: Has enviado muchos reportes seguidos. Prueba más tarde.
+- `safety.error.block_self`: No puedes bloquearte a ti mismo.

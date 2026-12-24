@@ -190,6 +190,8 @@ Valores por defecto de las reglas de negocio, tal como están en el código. Ope
 ## MERCADITO_RULES
 ```json
 {
+  "priceCheckDays": 180,
+  "priceCheckMinListings": 5,
   "newSellerWindowDays": 7,
   "newSellerMaxListings": 3,
   "restrictedCategoriesForUnverified": [],
@@ -348,7 +350,11 @@ Valores por defecto de las reglas de negocio, tal como están en el código. Ope
   "devotionalDaysBack": 1,
   "feedSize": 12,
   "wordDeliveryLocalHour": 6,
-  "dailyLightLocalHour": 8
+  "dailyLightLocalHour": 8,
+  "candleBurnDays": 7,
+  "candleNameMaxLength": 40,
+  "candleIntentionMaxLength": 140,
+  "candlesPerDay": 20
 }
 ```
 

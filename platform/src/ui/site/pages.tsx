@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { GO_PLAN_RULES, packageSavingPercent, ROXI_CREDIT_PACKS, ROXI_PLANS, SITE_STATS_RULES, TOKEN_PACKAGES, TOKEN_RULES } from '@/config/business-rules';
+import { STUDIO_3D } from '@/config/studio-3d';
 import { TokenPack } from '@/ui/tokens/pack';
 import { fillTokenRow, type TokenFacts } from '@/ui/tokens/facts';
 import { DistrictScene } from './art';
@@ -702,6 +703,7 @@ const PRICE_FACTS: Record<string, string> = {
   roxi_pro: dollars(ROXI_PLANS.pro.priceMinor),
   roxi_max: dollars(ROXI_PLANS.max.priceMinor),
   roxi_pack: dollars(Math.min(...ROXI_CREDIT_PACKS.map((pack) => pack.priceMinor))),
+  studio_3d: dollars(STUDIO_3D.priceMinor),
   go_plan: dollars(GO_PLAN_RULES.planPriceUsdCents),
   go_free: String(GO_PLAN_RULES.freeOrdersPerMonth),
   go_founding: String(GO_PLAN_RULES.foundingMonths),
@@ -740,6 +742,9 @@ export function PricingBody({ c }: { c: SiteContent }) {
             </Link>
             <Link className="btn btn-line" href={PAGE_PATHS.tokens}>
               {c.nav.tokens}
+            </Link>
+            <Link className="btn btn-line" href={PAGE_PATHS.studio}>
+              {c.nav.studio}
             </Link>
           </div>
         </div>
