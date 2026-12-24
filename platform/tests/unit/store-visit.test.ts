@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
-import { isShop, STORE_COOKIE } from '@/config/app-store';
+import { isClosed, STORE_COOKIE } from '@/config/app-store';
 import { middleware } from '@/middleware';
 
 const visit = (path: string, { cookie = false, site = 'same-origin', headers = {} }: { cookie?: boolean; site?: string; headers?: Record<string, string> } = {}) =>
@@ -9,10 +9,10 @@ const closed = (response: Response) => (response.headers.get('x-middleware-rewri
 const told = (response: Response) => response.headers.get('x-middleware-request-x-yavaya-store');
 
 describe("who comes from Google Play's app", () => {
-  it('finds none of the shops for digital things, and everything else', () => {
-    for (const path of ['/tokens', '/pricing', '/account/tokens', '/account/tokens?purchase=cancelled', '/roxi', '/roxi/connections', '/play']) expect(closed(visit(path, { cookie: true })), path).toBe(true);
+  it('finds no shop for digital things and nothing financial, and everything else', () => {
+    for (const path of ['/tokens', '/pricing', '/account/tokens', '/account/tokens?purchase=cancelled', '/roxi', '/roxi/connections', '/roxi/guias/prestamo', '/roxi/cartas', '/play', '/estudio/3d', '/account/invite']) expect(closed(visit(path, { cookie: true })), path).toBe(true);
     for (const path of ['/', '/mercadito', '/mercadito/abc', '/account', '/salud', '/yavayago', '/players']) expect(closed(visit(path, { cookie: true })), path).toBe(false);
-    expect(isShop('/tokens-de-prueba')).toBe(false);
+    expect(isClosed('/tokens-de-prueba')).toBe(false);
   });
 
   it('is known by the mark that the app puts, and stays known on the next pages', () => {

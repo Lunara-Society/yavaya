@@ -10,6 +10,7 @@ import { shellContext } from '@/ui/shell-context';
 import { RegisterForm } from './register-form';
 import { db } from '@/server/db/client';
 import { referralRules } from '@/server/domains/referrals/service';
+import { fromStoreApp } from '@/server/store-visit';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
@@ -21,7 +22,8 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const query = await searchParams;
   // An invitation link carries the inviter's YAY ID; the server checks it.
   const invita = query.invita?.trim().slice(0, 20) || null;
-  const rules = invita ? await referralRules(db()) : null;
+  // Google Play's app offers no rewards, so there the gift is not announced (config/app-store.ts).
+  const rules = invita && !(await fromStoreApp()) ? await referralRules(db()) : null;
   // Where the visitor was going; they go on there once the address is confirmed.
   const next = safeNext(query.next);
   const googleQuery = new URLSearchParams({ ...(invita ? { invita } : {}), ...(next !== '/' ? { next } : {}) }).toString();

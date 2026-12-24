@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { isShop, STORE_CLOSED_PATH, STORE_COOKIE, STORE_HEADER, STORE_MAX_AGE, STORE_PARAM, storeVisit } from '@/config/app-store';
+import { isClosed, STORE_CLOSED_PATH, STORE_COOKIE, STORE_HEADER, STORE_MAX_AGE, STORE_PARAM, storeVisit } from '@/config/app-store';
 import { RIBBON_SEEN_COOKIE, RIBBON_SEEN_MAX_AGE } from '@/ui/site/ribbon';
 
 /**
@@ -239,7 +239,7 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
   else requestHeaders.delete(STORE_HEADER);
 
   const init = { request: { headers: requestHeaders } };
-  const response = inStore && isShop(request.nextUrl.pathname) ? NextResponse.rewrite(new URL(STORE_CLOSED_PATH, request.url), init) : NextResponse.next(init);
+  const response = inStore && isClosed(request.nextUrl.pathname) ? NextResponse.rewrite(new URL(STORE_CLOSED_PATH, request.url), init) : NextResponse.next(init);
   if (visit === 'arrives') response.cookies.set(STORE_COOKIE, '1', { maxAge: STORE_MAX_AGE, path: '/', sameSite: 'lax', httpOnly: true, secure: isSecureRequest(request) });
   if (visit === 'leaves') response.cookies.delete(STORE_COOKIE);
   response.headers.set('content-security-policy', csp);

@@ -242,6 +242,7 @@ export const en: Dictionary = {
   'settings.name.hint': 'Your YAY ID, reputation and history stay the same when your name changes. At least {cooldown} days pass between one change and the next, and your previous name shows on your profile for {shown} days.',
   'settings.name.done': 'Done: you now appear as {name}.',
   'settings.name.no_tokens': 'You don’t have enough tokens. Get them free by inviting friends, or buy them on Tokens.',
+  'settings.name.no_tokens_app': 'You don’t have enough tokens to change your name.',
   'settings.name.invalid': 'Write a name of 2 to 60 characters.',
   'settings.name.same': 'That is already your name.',
   'settings.name.failed': 'The name could not be changed. Please try again.',

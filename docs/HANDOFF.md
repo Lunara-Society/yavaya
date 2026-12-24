@@ -437,3 +437,10 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - The guides remember which steps are done, show "Sigue donde te quedaste", and remind on a day (`platform/docs/roxi/GUIDES.md`).
 - Her tool for it is `prepare_paper`: one more webhook to attach to both live agents when ElevenLabs is paid, with the new prompts.
 - Next: try the signature and "Mandar" on a real telephone; the same papers inside the app.
+
+## 24 December 2026: Google Play and the financial features
+- Google support wrote that the *Financial features* form may be what asks for an organization account. The owner: "Fix this". No company yet, so the personal account.
+- **The true answer is "no financial features"**, option by option in `docs/PLAY-FORMS.md`, 8, with the steps in Play Console and the answer to Google support (he or Dot sends it).
+- To make it true, the store app no longer reaches the reward for inviting friends or the section about raising money (`platform/docs/STORE-VISIT.md`). Publish this before the form is sent.
+- **Before Roxi's voice comes back:** in the store app she must not work out loans, send people to buy tokens or offer tokens for inviting. Her live agent does not know yet that she
+  is in the store app (`app-next/src/roxi/Voice.tsx` sends `current_page`); the server can tell her when it starts the conversation. Decide it with the new prompts.

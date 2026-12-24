@@ -9,6 +9,10 @@ Roxi's plans and credits, and the gems of Yavaya Play.
 - For such a visit `/tokens`, `/pricing`, `/account/tokens`, `/roxi…` and `/play…` show "Esta página no está en la app", their links are not
   drawn, and the four checkouts refuse (`server/store-visit.ts`). The page does not say where else to buy: that is not allowed either.
 - Tokens that somebody has can still be used in the app (renewing a listing). Physical goods, services and rides are not concerned.
-- A new shop for something digital goes into `SHOPS` (`config/app-store.ts`) and its checkout calls `refuseSaleInStoreApp()`.
+- **Nothing financial either.** The app declares to Google that it has no financial features (`docs/PLAY-FORMS.md`, 8). So for such a visit `/account/invite`
+  (tokens for bringing a friend: "rewards, points … and other incentives") is closed too, and `/community/about` leaves out the section about raising
+  money ("crowdfunding"), which does not exist yet.
+- A new shop for something digital goes into `SHOPS`, and anything on Google's list of financial features into `FINANCIAL` (`config/app-store.ts`). The shop's
+  checkout calls `refuseSaleInStoreApp()`.
 
 Tests: `tests/unit/store-visit.test.ts`, `tests/e2e/store-visit.cjs`.

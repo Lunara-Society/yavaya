@@ -2,7 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LENGTHS, SET_KEYS, SET_OF, SHAPES, STUDIO_3D, TINT_KEYS } from '@/config/studio-3d';
-import { isShop } from '@/config/app-store';
+import { isClosed } from '@/config/app-store';
 import { studioWords } from '@/i18n/studio-3d';
 import { lines, solidLine, writable, type Faces } from '@/ui/estudio3d/letters';
 import { between, drop, ease, far, span, stand } from '@/ui/estudio3d/motion';
@@ -42,7 +42,7 @@ describe('the studio of our own (docs/STUDIO-3D.md)', () => {
   });
 
   it('is a shop, so the app that Google Play gives out never sells it', () => {
-    expect(isShop('/estudio/3d')).toBe(true);
+    expect(isClosed('/estudio/3d')).toBe(true);
   });
 
   it('writes what people here write, and leaves out what it cannot', () => {

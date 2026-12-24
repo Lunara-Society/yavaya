@@ -258,6 +258,7 @@ export const es = {
   'settings.name.hint': 'Tu YAY ID, tu reputación y tu historial no cambian con el nombre. Entre un cambio y el siguiente pasan al menos {cooldown} días, y tu nombre anterior se ve en tu perfil durante {shown} días.',
   'settings.name.done': 'Listo: ahora apareces como {name}.',
   'settings.name.no_tokens': 'No tienes tokens suficientes. Consíguelos gratis invitando a tus amigos, o cómpralos en Tokens.',
+  'settings.name.no_tokens_app': 'No tienes tokens suficientes para cambiar tu nombre.',
   'settings.name.invalid': 'Escribe un nombre de 2 a 60 caracteres.',
   'settings.name.same': 'Ese ya es tu nombre.',
   'settings.name.failed': 'No se pudo cambiar el nombre. Inténtalo de nuevo.',

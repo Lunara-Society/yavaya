@@ -20,6 +20,7 @@ import { sendSecurityNotice, type SecurityNotice } from '@/server/domains/notifi
 import { isDomainError, toClientError } from '@/server/errors';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { signInPath } from '@/server/auth/sign-in-path';
+import { fromStoreApp } from '@/server/store-visit';
 import { SESSION_RULES } from '@/config/business-rules';
 
 export type SecurityState = { status: 'idle' } | { status: 'error'; message: string } | { status: 'done'; message: string } | { status: 'codes'; codes: string[] };
@@ -131,7 +132,7 @@ export async function changeNameAction(_previous: SecurityState, formData: FormD
     return { status: 'done', message: t('settings.name.done', { name: result.displayName }) };
   } catch (error) {
     if (!isDomainError(error)) throw error;
-    if (error.code === 'insufficient_tokens') return { status: 'error', message: t('settings.name.no_tokens') };
+    if (error.code === 'insufficient_tokens') return { status: 'error', message: t((await fromStoreApp()) ? 'settings.name.no_tokens_app' : 'settings.name.no_tokens') };
     if (error.messageKey === 'settings.name.too_soon' && typeof error.details.date === 'string') {
       const { locale } = await getTranslator();
       return { status: 'error', message: t('settings.name.too_soon', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(error.details.date)) }) };

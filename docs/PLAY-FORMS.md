@@ -113,3 +113,58 @@ Text for "Any other instructions":
 > Open the Salud district, then "Buenos días", and tap "Entrar con mi correo". Enter the email and password. The browser returns to the app signed in, and the same session works
 > everywhere (sell, Mis anuncios, Fiado, No vas solo). No code or second step is asked. Most of the app opens without an account. The app is in Spanish. Account deletion: Mercadito →
 > Mis anuncios → bottom of the page, "Eliminar mi cuenta" (please do not delete this review account).
+
+## 8. Financial features (24 December 2026)
+
+Google support (Play Console help, 24 December): this form is what may be asking for an organization account, and the way out for a personal account is
+to make it say exactly what the app does. **The answer: "My app doesn't provide any financial features". No other box.**
+
+Google's options (<https://support.google.com/googleplay/android-developer/answer/13849271>) against version 6 and the pages it opens. Google means
+"the management or investment of money and cryptocurrencies, including personalized advice" (<https://support.google.com/googleplay/android-developer/answer/9876821>).
+
+| Google's option | In Yavaya | Why it is not one |
+|---|---|---|
+| Personal loans, loan facilitator, payday, line of credit, wage advances, microfinance | No | Nobody is lent anything or sent to a lender. In the app "préstamo" appears only among the signs of a scam ("¿Será verdad?"). The website's sum of what a loan costs is on Roxi's pages, which do not open from this app |
+| Banking | No | No accounts, no balance of money, no connection to a bank |
+| Mobile payments, digital wallets, money transfer | No | The app has no payment code at all. Buyers and sellers pay each other outside it. "Trato" only writes down that a sale happened, so that each can rate the other |
+| Rewards, points and other incentives | No, **since the website change of 24 December** | Before it, the page "Invita a tus amigos y gana tokens" could be reached from the app. It is closed to it now (`platform/docs/STORE-VISIT.md`) |
+| Buy now, pay later | No | "Libreta del fiado" is a notebook: the shopkeeper types who owes how much. Yavaya lends, charges and collects nothing; the reminder is a WhatsApp message that the person reads and sends |
+| Crypto wallet or exchange, tokenized assets, stocks | No | "Tokens Yavaya" are credits for using Yavaya itself, such as lifting one's own ad. They are not on a blockchain, cannot be sent to anybody, sold or turned into money (yavaya.lat/terms, 6), and are not sold in the app |
+| Crowdfunding and chit funds | No | Raising money does not exist in Yavaya. The section that tells about it is not shown to this app |
+| Credit monitoring, financial advice, insurance, other | No | "¿A cuánto lo vendo?", the harvest notebook, the electricity bill and the trip are sums with the person's own numbers |
+
+- **The notebook, honestly:** it is the closest one. Google's text does not name notebooks. A Google Product Expert says that an app that only writes amounts down has no
+  financial features, and that "rewards" are one (<https://support.google.com/googleplay/android-developer/thread/229472521>). That is the community, not a ruling, so the
+  answer to Google support below names the notebook and asks. If they say that it counts, it comes out of the store version (version code 7); it is not declared away.
+- **When it changes:** paying inside the app, sending money or tokens to somebody, raising money, a loan calculator or advice about loans inside the app (Roxi's voice included), a
+  reward for inviting. Any of these first needs this form changed, and an organization account.
+
+### The steps (Dot or the owner, in Play Console)
+
+Only after the website of 24 December is published: until then the invitation page still opens from the app.
+
+1. Yavaya → **Monitor and improve → Policy and programs → App content** → *Actioned* → **Financial features** → *Manage*.
+2. Write down which boxes are ticked now (a screenshot is enough). Untick all of them, tick **My app doesn't provide any financial features**, *Next*, *Save*.
+3. On the same page, look at the others that can ask for an organization: **Health apps**: only *Stress Management, Relaxation, Mental Acuity* (section 2). **Government apps**: *No*.
+   VPN: there is nothing to declare, the app has no VPN.
+4. **Grow users → Store presence → Store settings**: the category must not be *Finance* or *Medical*. *Shopping* is true for Yavaya.
+5. **Test and release**: only **version code 6** in every track that is active, internal testing included. Versions 2 and 3, uploaded before, were never checked against these forms
+   (3 does not mark the pages it opens, so the shops and rewards of the website are open from it). Version 6 needs no new number: this form is not in the file.
+6. **Publishing overview → Send for review.**
+
+### The answer to Google support
+
+> Hello Albert, thank you, this is very helpful.
+>
+> We checked our app yavaya.lat (version code 6) against each option of the Financial features declaration. It is a community marketplace: neighbours publish ads and agree on payment between
+> themselves, outside the app. The app takes no payments, holds or transfers no money, and offers no loans, banking, investments, crypto, insurance, crowdfunding or rewards. We have corrected the
+> declaration to "My app doesn't provide any financial features", and we are sending it for review from our personal account.
+>
+> Two things we want to describe openly, so that you can tell us if you see them differently:
+> 1. "Libreta del fiado" is a private notebook where a shopkeeper types who owes them and how much. The app does not lend, charge or collect; it only stores what the person writes.
+> 2. "Tokens Yavaya" are in-app credits used to move one's own ad back to the top; new members get a few for free. They are not a cryptocurrency, cannot be transferred or exchanged for money, and are not sold in the app.
+>
+> If either one counts as a financial feature, please tell us which option applies and we will remove it from the build. The app has no medical, VPN or government functions.
+>
+> Thank you.
+

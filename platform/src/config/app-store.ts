@@ -17,11 +17,19 @@ export const STORE_COOKIE = 'yv_tienda';
 export const STORE_MAX_AGE = 60 * 60 * 2;
 /** What the middleware tells the pages. Whatever a browser sends under this name is dropped. */
 export const STORE_HEADER = 'x-yavaya-store';
-/** Where a closed shop leads. */
+/** Where a closed page leads. */
 export const STORE_CLOSED_PATH = '/fuera-de-la-app';
-export const SHOPS = ['/tokens', '/pricing', '/account/tokens', '/roxi', '/play', '/estudio'];
+const SHOPS = ['/tokens', '/pricing', '/account/tokens', '/roxi', '/play', '/estudio'];
+/**
+ * Not a shop, but not in that app either: inviting a friend is thanked in tokens, and Google counts "rewards, points … and other
+ * incentives" as a financial feature. The app declares that it has none (docs/PLAY-FORMS.md, 8;
+ * https://support.google.com/googleplay/android-developer/answer/13849271).
+ */
+const FINANCIAL = ['/account/invite'];
+/** Every page that does not exist for that app. */
+export const CLOSED = [...SHOPS, ...FINANCIAL];
 
-export const isShop = (pathname: string): boolean => SHOPS.some((shop) => pathname === shop || pathname.startsWith(`${shop}/`));
+export const isClosed = (pathname: string): boolean => CLOSED.some((page) => pathname === page || pathname.startsWith(`${page}/`));
 
 /**
  * `typed`: the page was opened by the person and not from another page. Without

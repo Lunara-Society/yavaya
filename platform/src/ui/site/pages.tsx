@@ -264,7 +264,7 @@ export function WorkBody({ c }: { c: SiteContent }) {
   );
 }
 
-export function CommunityBody({ c }: { c: SiteContent }) {
+export function CommunityBody({ c, causes }: { c: SiteContent; causes: boolean }) {
   const p = c.pages.community;
   return (
     <>
@@ -314,7 +314,7 @@ export function CommunityBody({ c }: { c: SiteContent }) {
           </div>
         </div>
       </section>
-      <CausesSection c={c} />
+      {causes ? <CausesSection c={c} /> : null}
       <DistrictNext c={c} id="community" />
     </>
   );

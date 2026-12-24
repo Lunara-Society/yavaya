@@ -27,6 +27,7 @@ The answers for every form are in [PLAY-FORMS.md](PLAY-FORMS.md).
 | Done | The website is live with the closed shops and the complete deletion (23 December, 13:32 UTC, commit 8779e4f, checked on yavaya.lat) |
 | Owner | Make the reviewer's account and type it in Play Console (PLAY-FORMS.md, 7) |
 | Dot | Upload the .aab to Closed Alpha, fill in the forms from PLAY-FORMS.md, send for review |
+| **Owner, then Dot** | **Google asks for an organization account (24 Dec): correct the *Financial features* form, after the website of that day is live. Every step and the answer to Google support: PLAY-FORMS.md, 8** |
 | Dot | Internal testing still has build 2: if Google complains about its permission, put this build there too |
 | Owner | 16 to 18 people with Android; at least 12 in the test for 14 days in a row. **The closed test has not begun** |
 
@@ -100,6 +101,10 @@ The answers for every form are in [PLAY-FORMS.md](PLAY-FORMS.md).
      (<https://support.google.com/googleplay/android-developer/answer/16260648>): it needs a registered organization, its D-U-N-S number
      (free, up to 30 days) and its website proved, then 72 hours before sending an app.
 
+6. **Financial features (24 Dec, from Google support).** Whatever was ticked in that form can ask for an organization account by itself. The true answer is *My app doesn't
+   provide any financial features*: every option of Google's was compared with version 6 in PLAY-FORMS.md, 8. One thing did not fit, the reward for inviting friends, which the
+   app could reach on the website, and it is closed to the app from that day. The notebook of the fiado is told to Google openly; if they count it, it leaves the store version.
+
 ## The road to the store, in order
 
 Only the owner (or ChatGPT with him, in Play Console) can press these. Sources: Google's pages
@@ -111,7 +116,7 @@ Only the owner (or ChatGPT with him, in Play Console) can press these. Sources: 
    `upload_certificate.pem` (it comes with the build). Until Google accepts it, no file made with our key can be uploaded.
 2. **Internal test (optional, minutes, no review):** the owner alone, to see that the app from the store opens on his phone. Never put the
    12 testers here: who is in the internal test does not get the closed one until they leave it.
-3. **Forms** under "App content": privacy policy, ads (yes: members' promoted ads), sign-in details, target audience, content rating, Data safety, Health apps.
+3. **Forms** under "App content": privacy policy, ads (yes: members' promoted ads), sign-in details, target audience, content rating, Data safety, Health apps, Financial features.
 4. **Closed test:** "Test and release", "Testing", "Closed testing", "Manage track", "Testers": a list with the Gmail address of at least 12
    people (15 is wiser: one who leaves starts again), upload the file, send for review. The link for testers can take some hours.
 5. **14 days in a row** with at least 12 people in. Ask them to use it and to say what they do not like: Google asks later how they
