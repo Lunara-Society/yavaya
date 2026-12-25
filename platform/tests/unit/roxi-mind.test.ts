@@ -17,6 +17,7 @@ describe('what the brain wrote, before anybody reads it', () => {
   it('hands over what the exact part does, and nothing else', () => {
     expect(check('HACER: recuérdame el dentista el martes a las 3', '')).toEqual({ does: 'recuérdame el dentista el martes a las 3' });
     expect(check('→ HACER: busco una cama en León', '')).toEqual({ does: 'busco una cama en León' });
+    expect(check('Escribir y explicar no van con HACER: eso lo haces tú.', '')).toBeNull();
     expect(lines('Lo que hay que hacer: una lista.')).toEqual(['Lo que hay que hacer: una lista.']);
   });
   it('never says a telephone or an address that nobody gave it', () => {

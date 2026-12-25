@@ -1,4 +1,4 @@
-import { boolean, bigserial, index, integer, jsonb, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, bigserial, index, integer, jsonb, numeric, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { users } from './identity';
 
 /**
@@ -320,4 +320,32 @@ export const roxiMindDays = pgTable('roxi_mind_days', {
   neurons: integer('neurons').notNull().default(0),
   answers: integer('answers').notNull().default(0),
   failures: integer('failures').notNull().default(0),
+});
+
+/** What basic things cost, by official sources (docs/roxi/PRICES.md): one row for each thing, place and month. Nothing here comes from members. */
+export const foodPrices = pgTable(
+  'food_prices',
+  {
+    country: text('country').notNull(),
+    food: text('food').notNull(),
+    kind: text('kind').notNull(),
+    /** 'country', or the city as the source writes it. */
+    place: text('place').notNull(),
+    month: text('month').notNull(),
+    unit: text('unit').notNull(),
+    /** In cents. */
+    amount: integer('amount').notNull(),
+    currency: text('currency').notNull(),
+    source: text('source').notNull(),
+    origin: text('origin').notNull(),
+    readAt: timestamp('read_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.country, table.food, table.kind, table.place, table.month] }), index('food_prices_country_month_idx').on(table.country, table.month)],
+);
+/** When each source was last asked, and how it went: so that one that does not answer is not asked again every fifteen minutes. */
+export const foodPriceSources = pgTable('food_price_sources', {
+  source: text('source').primaryKey(),
+  checkedAt: timestamp('checked_at', { withTimezone: true }).notNull(),
+  ok: boolean('ok').notNull(),
+  note: text('note').notNull(),
 });

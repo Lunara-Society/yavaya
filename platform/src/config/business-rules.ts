@@ -1698,3 +1698,25 @@ export const MIND_RULES = {
   turnChars: 600,
   photoMaxBytes: 700_000,
 } as const;
+
+/**
+ * Official prices of basic things (docs/roxi/PRICES.md). Not set by the owner; flagged in CONFIGURATION.md.
+ */
+export const FOOD_PRICE_RULES = {
+  /** The offices publish once a month: asking once a day is enough to have it the next morning. */
+  refreshHours: 20,
+  /** An official price older than this is not told as what something costs. */
+  forgetAfterDays: 125,
+  /** Kept to compare with the month before and the year before. */
+  keepMonths: 26,
+  /** Files of past months read the first time. */
+  monthsBack: 14,
+  /** Under this part of the price it did not go up nor down: it is the same. */
+  sameUnder: 0.02,
+  /** A price this many times higher or lower than the month before is a mistake of whoever typed it, until somebody looks. */
+  mistakeFrom: 4,
+  timeoutMs: 40_000,
+  fileMaxBytes: 4_000_000,
+  /** What a small file may become when it is opened. */
+  openedMaxBytes: 12_000_000,
+} as const;

@@ -32,6 +32,7 @@ import type { List } from './list';
 import { moneyOf } from './money';
 import { answerAd } from './reply-ad';
 import { answerBook, answerNote } from './reply-book';
+import { answerFood } from './reply-food';
 import { answerList } from './reply-list';
 import { answerScam } from './reply-scam';
 import { choices } from './sums-in-words';
@@ -259,6 +260,7 @@ export async function reply(executor: Executor, say: Say & { country?: string },
       const links = [guideLink('fair_price', locale)];
       return answer?.enough ? { ...nothing, lines: [words.price.range(answer.low, answer.high, answer.found), words.price.middle(answer.median)], links } : { ...nothing, lines: [words.price.few], links };
     }
+    case 'food': return answerFood(executor, say, who);
     case 'choose': return { ...nothing, lines: [...words.say.choose], chips: [...say.options.map((what) => titleOf(what, locale)), words.say.somethingElse], pick: true };
     case 'ask_remind': return { ...nothing, lines: [say.again ? words.asked.again : '', words.remind[say.what]].filter(Boolean) };
     case 'remind': {

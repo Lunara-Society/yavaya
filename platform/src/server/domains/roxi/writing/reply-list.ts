@@ -3,6 +3,9 @@ import { writingWords } from '@/i18n/writing';
 import { db } from '@/server/db/client';
 import type { Executor } from '@/server/db/client';
 import { formatLocalPrice, intlLocale } from '@/ui/mercadito/format';
+import { monthName, priceWords } from '@/i18n/prices';
+import { estimate } from '../../prices/estimate';
+import { monthOfMost, pricesOf } from '../../prices/service';
 import { isPayCountry, PAY_CURRENCY } from '../guides/pay';
 import { itemsAvailable } from '../items';
 import { keepList, memberList } from '../list';
@@ -18,6 +21,8 @@ import type { Say } from './talk';
 const PAGE = '/roxi/lista';
 const small = (what: string): string => what[0]!.toLocaleLowerCase('es') + what.slice(1);
 const USUAL_SHOWN = 3;
+/** "Unos C$186": an estimate with cents would look like a bill. */
+const roughly = (cents: number): number => (cents >= 1000 ? Math.round(cents / 100) * 100 : cents);
 
 export async function answerList(executor: Executor, say: Extract<Say, { do: 'list' }> & { country?: string }, { locale, place, member, list: theirs, now }: Who): Promise<Reply> {
   const { list: words } = writingWords(locale);
@@ -42,14 +47,19 @@ export async function answerList(executor: Executor, say: Extract<Say, { do: 'li
   const sum = total(list.things);
   const again = usual(list, USUAL_SHOWN);
   const empty = !list.things.length;
+  const official = say.country && !empty && ['show', 'add'].includes(order.how) ? (await pricesOf(executor, say.country, now)).prices.filter(({ kind, currency }) => kind === 'shop' && (!local || currency === local)) : [];
+  const about = estimate(list.things, official);
+  const costs = priceWords(locale).list;
   return {
     ...NOTHING,
     lines: [
       said[order.how], missed.length ? words.missed(all(missed)) : '',
       empty && order.how === 'show' ? words.empty : '',
       !empty && order.how !== 'add' ? words.count(left) : '', !empty && sum && ['price', 'got', 'show'].includes(order.how) ? words.sum(money(sum)) : '',
+      about ? [costs.about(formatLocalPrice(roughly(about.total), official[0]!.currency, locale), monthName(monthOfMost(official), locale, now)), about.counted < about.all ? costs.some(about.counted, about.all) : ''].filter(Boolean).join(' ') : '',
       order.how === 'add' ? words.more : '',
     ].filter(Boolean),
+    ...(about?.guessed ? { small: costs.one } : {}),
     list: { ...list, ...(version === undefined ? {} : { version }) },
     links: [open],
     chips: order.how === 'add' || empty ? again.map((what) => words.put(small(what))) : [],

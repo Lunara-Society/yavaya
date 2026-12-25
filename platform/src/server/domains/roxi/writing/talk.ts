@@ -17,6 +17,7 @@ import { missing, paidByDay, understand, type Slot } from './sums-in-words';
 import { listIn, type ListOrder } from './list';
 import { check, messageIn, speaksOfHarm, type Checked } from './scam';
 import { capital, DIGITS, firstOf, placeIn, words } from './text';
+import { foodAsked, type FoodQuestion } from '../../prices/foods';
 
 /**
  * A conversation with Roxi in writing: what to say next, given what was said. It decides and does nothing (reply.ts looks
@@ -37,6 +38,8 @@ export type Say =
   | { do: 'paper'; kind: LetterKind; given: Record<string, string> }
   | { do: 'search'; scope: SearchScope; query: string; place?: string }
   | { do: 'price'; query: string; place?: string }
+  /** What something basic costs, by the office of their country (domains/prices). */
+  | ({ do: 'food' } & FoodQuestion)
   | { do: 'choose'; options: readonly Intent[] }
   | { do: 'ask_remind'; what: 'title' | 'when'; again: boolean }
   | { do: 'remind'; title: string; day: string; hour: string; soon?: number; repeat: 'none' | Again; sure: boolean }
@@ -471,6 +474,13 @@ function next(before: State, text: string, about: About): State {
   // What they wrote before the buttons has the amounts and the dates. The name on a button ("Me despidieron o renuncié") says nothing of theirs.
   if (button) return begin(button, doubt?.options.includes(button) ? doubt.text : '', state, about);
   if (only(text, OTHER)) return { country: state.country, say: { do: 'words', key: 'other' } };
+  // "¿A cuánto está el arroz?" and, after it, "¿y los frijoles?" or "en El Salvador". While she writes an ad or waits for a number, it is about that.
+  if (!before.ad && !before.noted && !state.sum?.slot && !order) {
+    const where = placeIn(words(text));
+    const food = foodAsked(text, where) ?? (before.say.do === 'food' ? foodAsked(`precio ${text}`, where && { from: where.from + 1, end: where.end + 1 }) : null);
+    if (food) return { country: state.country, say: { do: 'food', ...food } };
+    if (said && before.say.do === 'food' && words(text).length <= A_FEW + 1) return { country: state.country, say: before.say };
+  }
 
   if (order !== 'stop' && order !== 'remind') {
     const answered = (before.ad && aboutTheAd(before, state, text, top, about)) || (before.noted && aboutTheNote(before, state, text, top, about));

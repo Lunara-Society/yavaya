@@ -38,6 +38,7 @@ import { passUpkeep } from '@/server/domains/studio-3d/billing';
 import { dropOldQuotes, refresh as refreshFilms } from '@/server/domains/film-studio/service';
 import { connectUpkeep } from '@/server/domains/connect/oauth';
 import { discardStored } from '@/server/domains/media/service';
+import { refreshFoodPrices } from '@/server/domains/prices/service';
 import { flushJobReporting, reportJobError, reportJobFailure, startJobReporting } from '@/server/observability/jobs';
 
 /**
@@ -278,6 +279,15 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
   },
 
   /**
+   * What basic things cost, from the offices of each country (docs/roxi/PRICES.md): asked once a day. One that does not
+   * answer today is no alarm: what is kept is still true, and it stops being told by itself when it is too old.
+   */
+  'food-prices': async () => {
+    const { read, failed, skipped } = await refreshFoodPrices(db());
+    return { summary: skipped ? 'no food prices to ask for yet' : `read ${read} food price(s)${failed.length ? `; ${failed.join('; ')}` : ''}` };
+  },
+
+  /**
    * Everything above on one schedule, for hosts that give a deployment a
    * single cron (Railway does). Meant for every 15 minutes. Each job runs
    * even if an earlier one failed; the tick fails if any did. The audit chain
@@ -285,7 +295,7 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
    */
   tick: async () => {
     const now = new Date();
-    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-connect', 'purge-sessions', 'sunrise-watch', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'cleanup', 'film-studio', 'send-digests', 'ops-email'];
+    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-connect', 'purge-sessions', 'sunrise-watch', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'cleanup', 'film-studio', 'send-digests', 'ops-email', 'food-prices'];
     if (now.getUTCHours() === 9 && now.getUTCMinutes() < 15) names.push('verify-audit-chain');
     const lines: string[] = [];
     let failed = false;

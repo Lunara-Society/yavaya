@@ -1,0 +1,88 @@
+/* What basic things cost: loaded by /a-cuanto-esta only. */
+.pz { --up: #e58a6a; --down: #7cc29a; --ink: #e9b44c; display: grid; gap: clamp(28px, 5vw, 48px); max-width: 70rem; margin: 0 auto; }
+:root[data-theme="light"] .pz { --up: #a83d1c; --down: #1d6b45; --ink: #8a5f07; }
+.pz h2 { margin: 0 0 6px; font: 600 clamp(1.4rem, 4.5vw, 1.8rem)/1.2 var(--serif); color: var(--text); text-wrap: balance; }
+.pz-hero { display: grid; gap: 28px; align-items: center; }
+.pz-words h1 { margin: 0; font: 600 clamp(2.6rem, 11vw, 4.6rem)/1 var(--serif); letter-spacing: -0.02em; color: var(--text); }
+.pz-words p, .pz-lead { margin: 14px 0 0; max-width: 34rem; font-size: 1.1rem; line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
+.pz-words nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.pz-words nav a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--text-3); color: var(--text); font: 600 1rem/1 var(--sans); text-decoration: none; }
+.pz-words nav a[aria-current] { border-color: transparent; background: #e9b44c; color: #1b1206; }
+
+/* The scale. */
+.pz-scale { position: relative; justify-self: center; width: min(100%, 330px); margin: 0; text-align: center; }
+.pz-scale svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pz-hook, .pz-bow { fill: none; stroke: var(--text-3); stroke-width: 6; stroke-linecap: round; }
+.pz-rim { fill: #b5532f; }
+.pz-face { fill: #f6efdf; }
+.pz-mark { stroke: #4b3a25; stroke-width: 2; }
+.pz-mark.is-long { stroke-width: 4; }
+.pz-needle { transform-origin: 150px 176px; transform: rotate(var(--to)); animation: pz-weigh 1.7s cubic-bezier(0.34, 1.42, 0.5, 1) 0.25s backwards; }
+.pz-needle path { fill: #1b1206; }
+.pz-pin { fill: #b5532f; stroke: #1b1206; stroke-width: 3; }
+@keyframes pz-weigh { from { transform: rotate(var(--from)); } }
+.pz-scale figcaption { display: grid; gap: 2px; margin-top: 10px; color: var(--text-2); }
+.pz-scale figcaption span { font-weight: 700; }
+.pz-scale figcaption b { font: 600 clamp(2.2rem, 9vw, 2.9rem)/1.05 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
+.pz-scale figcaption small { font-size: 1rem; }
+.pz-scale figcaption em { margin-top: 6px; font-style: normal; font-size: 1rem; }
+
+/* What moved most. */
+.pz-moved { display: grid; gap: 14px; }
+.pz-movers { padding: 20px; border-radius: 18px; background: var(--surface); }
+.pz-movers h2 { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; }
+.pz-movers ol { margin: 6px 0 0; padding: 0; list-style: none; }
+.pz-movers li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 14px; padding: 11px 0; border-top: 1px solid var(--line-strong); }
+.pz-movers li:first-child { border-top: 0; }
+.pz-movers li span { font-weight: 600; font-size: 1.08rem; color: var(--text); }
+.pz-movers li b { justify-self: end; font: 600 1.4rem/1.1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
+.pz-movers li small { grid-column: 2; justify-self: end; font-size: 0.95rem; color: var(--text-2); }
+.pz-arrow { flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.is-up .pz-arrow, .pz-way.is-up { color: var(--up); }
+.is-down .pz-arrow, .pz-way.is-down { color: var(--down); }
+
+/* The list: each thing opens to its months. */
+.pz-list { display: grid; margin: 10px 0 0; padding: 0; list-style: none; }
+.pz-list > li { border-bottom: 1px solid var(--line-strong); }
+.pz-tag summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; min-height: 72px; padding: 12px 0; list-style: none; cursor: pointer; }
+.pz-tag summary::-webkit-details-marker { display: none; }
+.pz-name { font: 600 1.14rem/1.25 var(--sans); color: var(--text); }
+.pz-name small, .pz-cost small { display: block; font: 500 0.95rem/1.3 var(--sans); color: var(--text-2); }
+.pz-cost { grid-row: span 2; text-align: right; }
+.pz-cost b { font: 600 1.55rem/1.1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
+.pz-way { display: inline-flex; align-items: center; gap: 5px; grid-column: 1; font: 600 0.98rem/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.pz-tag summary .pz-line { display: none; }
+.pz-line { position: relative; display: block; width: 96px; height: 30px; color: var(--ink); }
+.pz-line svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pz-path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pz-line i { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: currentColor; }
+.pz-line.is-big { width: 100%; height: 130px; margin-bottom: 48px; }
+.pz-line.is-big i { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 3px var(--bg); }
+.pz-line.is-big .pz-path { stroke-width: 2.5; }
+.pz-under { fill: currentColor; opacity: 0.13; }
+.pz-ends { position: absolute; inset: auto 0 -44px; display: flex; justify-content: space-between; gap: 16px; font: 500 0.95rem/1.3 var(--sans); color: var(--text-2); }
+.pz-ends b { display: block; font-weight: 600; color: var(--text); }
+.pz-ends span:last-child { text-align: right; }
+.pz-more { display: grid; gap: 12px; padding: 14px 0 22px; }
+.pz-more p { margin: 0; color: var(--text-2); font-size: 1.04rem; }
+.pz-more a, .pz-do a { justify-self: start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--text-3); color: var(--text); font: 700 1rem/1.2 var(--sans); text-decoration: none; }
+.pz-tag[open] .pz-path { animation: pz-draw 0.7s ease-out; stroke-dasharray: 1; }
+@keyframes pz-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.pz-do { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.pz-do a:first-child { border-color: transparent; background: #e9b44c; color: #1b1206; }
+.pz-from { padding-top: 24px; border-top: 1px solid var(--line-strong); }
+.pz-from h2 { font-size: 1.2rem; }
+.pz-from p { margin: 8px 0 0; max-width: 46rem; font-size: 0.98rem; line-height: 1.5; color: var(--text-2); }
+.pz-empty { margin: 0; font-size: 1.1rem; line-height: 1.5; color: var(--text-2); max-width: 36rem; }
+.pz :is(a, summary):focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 8px; }
+@media (min-width: 760px) {
+  .pz-hero { grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr); gap: 48px; }
+  .pz-moved { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .pz-tag summary { grid-template-columns: minmax(0, 1fr) 110px 150px 190px; min-height: 68px; }
+  .pz-tag summary .pz-line { display: block; }
+  .pz-way { grid-column: 3; grid-row: 1; justify-self: end; }
+  .pz-cost { grid-column: 4; grid-row: 1; }
+  .pz-more { grid-template-columns: minmax(0, 1fr) 280px; gap: 12px 40px; align-items: start; }
+  .pz-more .pz-line { grid-row: span 2; }
+}
+@media (prefers-reduced-motion: reduce) { .pz-needle, .pz-tag[open] .pz-path { animation: none; } }

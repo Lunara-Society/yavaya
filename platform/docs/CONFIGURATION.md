@@ -2119,3 +2119,13 @@ until he says otherwise: that the team gets in free means whoever holds a role
 other than member; that a pass which was charged and did not open, or was
 charged twice, is given back (the same as for tokens); the lengths, shapes and
 finishes. `STUDIO_3D.open` closes the till without closing it to who paid.
+
+## Roxi's brain and the official prices (built 25 December 2026)
+
+The owner set one condition for the brain: it may never cost money. So its two numbers that matter are not a taste:
+`MIND_RULES.stopAtNeurons` stays under what the provider gives free each day. Yavaya's own defaults, until he says otherwise: sixty
+questions a day for each person, the length of an answer, and what goes back with each question (`MIND_RULES`, docs/roxi/BRAIN.md).
+The key is given by the founder on `/admin/cerebro`. Until then the brain is off and Roxi answers as before.
+
+The official prices need no key and no account (docs/roxi/PRICES.md). Ours too: how old a price may be and still be told, under how much it
+"did not move", and the four times that make it a mistake (`FOOD_PRICE_RULES`). Honduras has no recent official prices that we can read.

@@ -44,6 +44,8 @@ export function check(raw: string, given: string, cut = false): Checked {
   if (!text) return null;
   const order = ORDER.exec(text)?.[1]?.trim();
   if (order) return { does: order.slice(0, LONGEST_ORDER) };
+  // It said its instructions back instead of following them.
+  if (text.includes(DO)) return null;
   // The dose of somebody's own recipe may be read back; one of hers, never.
   if (DOSE.test(text) && !DOSE.test(given)) return { health: true };
   const known = given.toLowerCase();
