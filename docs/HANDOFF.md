@@ -496,4 +496,6 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   "Roxi atiende tu puesto", 20 "Compremos juntos", 22 "Reservá tu turno", 23 "Roxi intérprete" (her brain translates already), 24 "Historias de la abuela", 25 "Roxi te felicita". 8 "El carné de tu
   bebé" needs a nurse to check it, and 9 "Se necesita sangre" needs the Red Cross.
 - **Never tried on real telephones:** none of the notices, nor the copy without signal.
-
+- **Live since 25 December 2026, 17:59 UTC** (`e18aac8`), with the owner's yes. Checked on yavaya.lat signed out: Roxi in writing, Roxi without signal, the prices (read by the job in its first
+  round; rice C$22.13 the pound, November) and the pages `/hoy`, `/llego`, `/a-cuanto-esta`. **Her brain waits for his key.** The checks of GitHub failed once before: the tests of the jobs asked
+  the real offices, which were slow that day; now they never leave the machine, and the reading has three minutes in all.
