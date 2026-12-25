@@ -23,6 +23,8 @@ export type WritingWords = {
   paper: { ready: (title: string) => string; how: string; amount: (amount: string) => string };
   search: Record<'button' | 'care' | 'lawyers' | 'account' | 'leave' | 'mine' | 'about' | 'noAnimals' | 'noneNext' | 'see' | 'noWork' | 'services' | 'openServices' | 'what', string> & { found: (n: number, place: string | null) => string; foundAll: (place: string | null) => string; none: (query: string, place: string | null) => string };
   price: { range: (low: string, high: string, n: number) => string; middle: (median: string) => string; few: string };
+  /** What they have on a day (reply-agenda.ts). */
+  agenda: Record<'today' | 'tomorrow' | 'all' | 'next' | 'how', string> & { none: Record<'today' | 'tomorrow' | 'all', string> };
   remind: Record<'title' | 'when' | 'sure' | 'once' | 'yes' | 'no' | 'account' | 'calendar', string> & { at: (day: string, time: string) => string; line: (title: string, when: string) => string; saved: (when: string) => string; repeat: Record<'none' | Again, string> };
   memory: Record<'ask' | 'what' | 'account' | 'here' | 'know' | 'found' | 'nothing' | 'reminders' | 'forget' | 'page' | 'join' | 'enter', string> & { saved: (text: string) => string; private: (n: number) => string };
   /** A message that they were sent, read for its signs (scam.ts). */

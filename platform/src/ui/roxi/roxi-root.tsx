@@ -37,9 +37,10 @@ type Session =
  * Pages where Roxi is not offered, and where an open conversation ends:
  * Espacio Violeta, whose whole point is that what is said there stays there,
  * and the sign-in and appeal flows, where someone is not yet (or no longer)
- * a member in good standing. And the page to write to her, where she already is.
+ * a member in good standing. And the page to write to her, where she already is,
+ * and the simple screen, which has a button for her as large as the others.
  */
-const QUIET = /^\/(violeta|login|register|verify|reset|apelacion|auth|play|roxi\/chat)(\/|$)/;
+const QUIET = /^\/(violeta|login|register|verify|reset|apelacion|auth|play|roxi\/chat|roxi\/facil)(\/|$)/;
 
 /**
  * Lives in the root layout, so a conversation survives moving between pages:

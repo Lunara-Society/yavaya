@@ -62,6 +62,10 @@ export const writingEs: WritingWords = {
     noWork: 'Ahora mismo no hay ofertas así publicadas en Yavaya.', services: 'Para eso está Servicios: cuentas qué pasa, y te escriben personas que lo hacen. Pedir es gratis.', openServices: 'Pedirlo en Servicios', what: '¿Qué estás buscando? Dímelo en una o dos palabras, por ejemplo «cama usada».',
   },
   price: { range: (low, high, n) => `En Yavaya, ${n} anuncios parecidos piden entre ${low} y ${high}.`, middle: (median) => `La mitad pide menos de ${median}. Si quieres venderlo rápido, ponlo un poco abajo de eso.`, few: 'Todavía no hay suficientes anuncios parecidos en Yavaya para decirte un precio serio, y no te lo voy a inventar.' },
+  agenda: {
+    today: 'Hoy tienes:', tomorrow: 'Mañana tienes:', all: 'Esto es lo que te voy a recordar:', next: 'Lo próximo es:', how: 'Puedes decirme, por ejemplo: «recuérdame llamar a mi hermana a las 5».',
+    none: { today: 'Hoy no tienes nada apuntado conmigo.', tomorrow: 'Mañana no tienes nada apuntado conmigo.', all: 'No tienes recordatorios conmigo.' },
+  },
   remind: {
     title: '¿Qué quieres que te recuerde?', when: '¿Cuándo te lo recuerdo? Por ejemplo «mañana a las 5» o «el 15 de enero».', sure: '¿Te lo recuerdo así?', line: (title, when) => `«${title}», ${when}`,
     at: (day, time) => `el ${day.replace(',', '')} a ${time.startsWith('1:') ? 'la' : 'las'} ${time}`,

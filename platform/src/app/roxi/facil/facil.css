@@ -1,0 +1,56 @@
+/* The simple screen: loaded by /roxi/facil alone. Nothing smaller than 20 px on the screen itself, and nothing to press lower than 96. */
+.fz { --deep: #0b2027; --cream: #f7efdc; --ink: #1d160d; --gold: #f0bd55; min-height: 100dvh; padding: max(18px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); background: var(--deep); color: var(--cream); font-family: var(--sans); }
+.fz > section { display: grid; gap: 14px; max-width: 34rem; margin: 0 auto; }
+.fz :is(h1, p) { margin: 0; }
+.fz h1 { font: 600 clamp(2.1rem, 9.4vw, 2.9rem)/1.06 var(--serif); letter-spacing: -0.012em; color: var(--cream); text-wrap: balance; overflow-wrap: anywhere; }
+.fz :is(a, button, input, label):focus-visible, .fz-photo:focus-within { outline: 4px solid var(--gold); outline-offset: 3px; }
+.fz button { font-family: inherit; cursor: pointer; }
+
+.fz-screen header { display: grid; gap: 12px; margin-bottom: 6px; }
+.fz-day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: 1.45rem; font-weight: 600; line-height: 1.25; }
+.fz-day span::first-letter { text-transform: uppercase; }
+.fz-day b { font: 700 1.9rem/1.1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--gold); white-space: nowrap; }
+.fz-ear { justify-self: start; display: inline-flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 22px 0 16px; border-radius: 16px; border: 2.5px solid var(--cream); background: none; color: var(--cream); font-size: 1.35rem; font-weight: 700; }
+.fz-ear[aria-pressed="true"] { background: var(--cream); color: var(--ink); }
+.fz-ear .fz-icon { width: 34px; height: 34px; }
+.fz-icon { flex: none; width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The buttons: one above the other, each of its own colour, with its drawing at the left. */
+.fz-tile { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; justify-items: center; gap: 16px; width: 100%; min-height: 108px; padding: 14px 18px 14px 14px; border: 0; border-radius: 22px; background: var(--cream); color: var(--ink); text-align: left; text-decoration: none; box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.16); transition: transform 0.12s ease-out; }
+.fz-tile:active { transform: scale(0.98); }
+.fz-said { justify-self: start; display: grid; gap: 3px; }
+.fz-said b { font-size: clamp(1.6rem, 7vw, 1.95rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.fz-said small { font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
+.fz-face { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 18px; object-fit: cover; background: #b5532f; color: #fff; font: 700 2.4rem/1 var(--serif); }
+.fz-tile:nth-of-type(even) span.fz-face { background: #25688a; }
+.fz-tile.is-roxi { background: #15414a; color: var(--cream); } .fz-tile.is-roxi .fz-face { background: none; }
+.fz-tile.is-well { background: #1c7347; color: #fff; } .fz-tile.is-today { background: var(--gold); } .fz-tile.is-red { background: #b3261e; color: #fff; }
+.fz-note { padding: 6px 4px; font-size: 1.25rem; line-height: 1.4; }
+.fz-back { min-height: 84px; border-radius: 22px; border: 3px solid var(--cream); background: none; color: var(--cream); font-size: 1.6rem; font-weight: 800; }
+.fz-screen footer { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px; padding-top: 14px; border-top: 1.5px solid rgb(247 239 220 / 0.3); font-size: 1.1rem; line-height: 1.4; }
+.fz :is(footer button, footer a, .fz-out a, button.is-quiet) { display: inline-flex; align-items: center; min-height: 48px; padding: 0; border: 0; background: none; color: var(--cream); font-size: 1.1rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.fz-install:empty { display: none; }
+
+/* Preparing it: for whoever helps, so it is of the usual size. */
+.fz-setup { font-size: 1.1rem; line-height: 1.45; }
+.fz > .fz-setup { gap: 22px; }
+.fz-setup > p { font-size: 1.2rem; text-wrap: pretty; }
+.fz-setup small { font-size: 1.02rem; color: #cfd6cf; }
+.fz-field { display: grid; gap: 7px; }
+.fz-setup :is(legend, .fz-field b) { padding: 0; font-size: 1.2rem; font-weight: 700; color: var(--cream); }
+.fz-setup input:not([type="file"]) { width: 100%; min-height: 56px; padding: 0 16px; border-radius: 13px; border: 2px solid #8fa39f; background: #fffaf0; color: var(--ink); font: 600 1.2rem/1 var(--sans); }
+.fz-setup fieldset { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.fz-setup legend { margin-bottom: 12px; }
+.fz-choose { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; } .fz-choose > span { width: 100%; font-weight: 700; }
+.fz-setup button { min-height: 52px; padding: 0 18px; border-radius: 13px; border: 2px solid #8fa39f; background: none; color: var(--cream); font-size: 1.08rem; font-weight: 700; }
+.fz-setup button[aria-pressed="true"], .fz-setup button.is-main { border-color: transparent; background: var(--gold); color: var(--ink); }
+.fz-person { display: grid; gap: 16px; padding: 18px; border-radius: 18px; background: #133740; }
+.fz-photo { position: relative; justify-self: start; display: inline-flex; align-items: center; gap: 14px; border-radius: 18px; font-weight: 700; cursor: pointer; }
+.fz-photo > span:last-of-type { text-decoration: underline; text-underline-offset: 4px; } .fz-photo span.fz-face { background: #2c5a63; }
+.fz-photo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fz-do { display: grid; gap: 12px; } .fz-do button { min-height: 62px; font-size: 1.2rem; }
+.fz-wrong { padding: 14px 18px; border-radius: 13px; background: #7e1f17; color: #fff; font-weight: 700; }
+.fz-known { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fz-known li { display: grid; padding: 14px 18px; border-radius: 16px; background: var(--cream); color: var(--ink); } .fz-known b { font-size: 1.4rem; } .fz-known span { font: 700 1.6rem/1.2 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+@media (min-width: 900px) { .fz { padding-top: 48px; } }
+@media (prefers-reduced-motion: reduce) { .fz-tile { transition: none; } }

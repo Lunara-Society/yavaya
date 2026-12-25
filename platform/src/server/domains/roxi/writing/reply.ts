@@ -20,6 +20,7 @@ import { memberClock } from '../world';
 import { called } from './called';
 import { moneyOf } from './money';
 import { answerAd } from './reply-ad';
+import { answerAgenda } from './reply-agenda';
 import { answerBook, answerNote } from './reply-book';
 import { answerFood } from './reply-food';
 import { answerDates } from './reply-dates';
@@ -114,6 +115,7 @@ export async function reply(executor: Executor, say: Say & { country?: string },
       return answer?.enough ? { ...nothing, lines: [words.price.range(answer.low, answer.high, answer.found), words.price.middle(answer.median)], links } : { ...nothing, lines: [words.price.few], links };
     }
     case 'food': return answerFood(executor, say, who);
+    case 'agenda': return answerAgenda(executor, say.day, who);
     case 'journey': case 'ask_journey': return answerJourney(executor, say, who);
     case 'expires': case 'ask_expires': case 'went': return answerDates(executor, say, who);
     case 'today': return answerToday(executor, say, who);

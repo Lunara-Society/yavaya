@@ -6087,6 +6087,9 @@ export const es = {
   'capability.neighbour_listings.detail': 'Un miembro publica por un vecino que no usa el teléfono, con su permiso y con el número del vecino guardado cifrado.',
   'capability.safety_reports.name': 'Reportar y bloquear en la app',
   'capability.safety_reports.detail': 'Publicaciones, personas, lo que dice Roxi y los acompañamientos se reportan desde la app; bloquear a alguien vale en todo Yavaya.',
+  'capability.aid.name': '¿Qué ayuda me toca?',
+  'capability.aid.detail': 'Lo que da el Gobierno en siete países: quién puede pedirlo, cuánto es, qué llevar y dónde. Con la página de donde sale y el día en que se leyó.',
+  'capability.aid.evidence': 'Leído a mano el 25 de diciembre de 2026 y probado con pruebas automáticas. Quien decide es cada oficina.',
   'capability.app_evidence.tests': 'Comprobado con pruebas automáticas de punta a punta; todavía sin uso real.',
 } as const;
 

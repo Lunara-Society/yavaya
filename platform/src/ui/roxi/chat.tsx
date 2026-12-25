@@ -140,7 +140,10 @@ export function Chat({ words, away, locale, home, hello, starters, examples, ale
   useEffect(() => whenVoices(locale, setVoices), [locale]);
   useEffect(() => hush, []);
   useEffect(() => { if (hearing) beat.current = performance.now(); }, [hearing]);
-  const leave = useCallback(() => { free.current = false; setStage(false); quiet(); drop(); }, [quiet, drop]);
+  /** From the simple screen (/roxi/facil): straight to talking, and leaving it goes back there. */
+  const simple = useRef(false);
+  useEffect(() => { if (window.location.hash === '#manos') { simple.current = true; free.current = true; setStage(true); } }, []);
+  const leave = useCallback(() => { free.current = false; setStage(false); quiet(); drop(); if (simple.current) window.location.assign('/roxi/facil'); }, [quiet, drop]);
   const speakUp = () => { hush(); setReading(null); wake(); byVoice.current = true; setDraft(''); start(); };
 
   useEffect(() => {

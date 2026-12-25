@@ -15,6 +15,7 @@ import { prepareLetter } from '../letters/prepare';
 import type { RoxiResultItem } from '../service';
 import { guideOf, paperOf, type Intent } from './intents';
 import type { List } from './list';
+import { answerAid } from './reply-aid';
 import { answerScam } from './reply-scam';
 import { choices } from './sums-in-words';
 import { AT_A_LOSS, type Place, type Say } from './talk';
@@ -144,6 +145,7 @@ export function known(say: Say & { country?: string }, who: Who): Reply | null {
         links: [...(paper ? [paperLink(paper, {}, locale)] : []), guideLink(say.guide, locale, say.country)],
       };
     }
+    case 'aid': return answerAid(say, locale, now);
     case 'ask_country': return { ...nothing, lines: [say.again ? words.asked.again : '', words.guide.askCountry].filter(Boolean), chips: countryChips(countriesOf(guide(say.id))) };
     case 'guide': {
       const entry = guide(say.id);

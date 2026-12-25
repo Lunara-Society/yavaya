@@ -492,10 +492,17 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **"¿A cuánto está?"** (`platform/docs/roxi/PRICES.md`), **"Avísame cuando llegues"** and **"¿Estás bien?"** after an earthquake (`platform/docs/NEAR.md`), **what runs out** and **"¿Cómo te
   fue?"** (`platform/docs/roxi/DATES.md`), **Roxi without signal** (`platform/docs/roxi/AWAY.md`), **"Hoy cerca de ti"** (`platform/docs/TODAY.md`).
 - Corrected on the way: she keeps what they tell her in another order while she works out a sum.
-- Of the 25, still to do: 7 "¿Qué ayuda me toca?", 11 more than one question, 12 "Volví a mi país", 13 "¿Qué bus me lleva?", 14 "Modo abuela", 15 "Nuestra casa", 16 the shield for everybody, 17
+- Of the 25, still to do (7 and 14 are in the fifth round, below): 11 more than one question, 12 "Volví a mi país", 13 "¿Qué bus me lleva?", 15 "Nuestra casa", 16 the shield for everybody, 17
   "Roxi atiende tu puesto", 20 "Compremos juntos", 22 "Reservá tu turno", 23 "Roxi intérprete" (her brain translates already), 24 "Historias de la abuela", 25 "Roxi te felicita". 8 "El carné de tu
   bebé" needs a nurse to check it, and 9 "Se necesita sangre" needs the Red Cross.
 - **Never tried on real telephones:** none of the notices, nor the copy without signal.
 - **Live since 25 December 2026, 17:59 UTC** (`e18aac8`), with the owner's yes. Checked on yavaya.lat signed out: Roxi in writing, Roxi without signal, the prices (read by the job in its first
   round; rice C$22.13 the pound, November) and the pages `/hoy`, `/llego`, `/a-cuanto-esta`. **Her brain waits for his key.** The checks of GitHub failed once before: the tests of the jobs asked
   the real offices, which were slow that day; now they never leave the machine, and the reading has three minutes in all.
+
+### Fifth round (begun 25 December): the rest of the 25
+- **7, "¿Qué ayuda me toca?"** (`platform/docs/roxi/AID.md`): what the government gives in seven countries, 33 kinds of help read by hand, on `/roxi/ayudas` and in the conversation, also without signal. She never says that
+  somebody will get it, and says so when she found nothing. **To read again every January**, Mexico first. On the work branch, not published.
+- **14, "Modo fácil"** (`platform/docs/roxi/EASY.md`): `/roxi/facil`, a screen of very large buttons (their people with a face, Roxi, "Estoy bien", what they have today, help), without the bars of the site and
+  without an account. Whoever helps prepares it and sends it by WhatsApp; the names and numbers never reach Yavaya, and the other telephone shows them before keeping them.
+- **"¿Qué tengo hoy?"**: she answers with the reminders of that day (`writing/agenda.ts`, `reply-agenda.ts`). Before, it opened the guide on how to put a day in order.

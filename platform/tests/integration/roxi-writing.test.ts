@@ -295,6 +295,22 @@ describe('selling, waiting and being received', () => {
     await addItem(db(), userId, { kind: 'reminder', body: { title: 'Pagar la luz' }, dueAt: new Date('2026-12-24T23:00:00Z') });
     expect((await helloFor(db(), userId, 'Luis Pérez', 'es', now))[1]!.replace(/\s/g, '')).toBe('Parahoytienes«Pagarlaluz»alas5:00p.m.');
   });
+  it('tells what they have today or tomorrow, counts what is private, and says what comes next on a free day', async () => {
+    const userId = await member();
+    expect((await write(['¿qué tengo hoy?'])).lines[0]).toBe('Hoy no tienes nada apuntado conmigo.');
+    const at = (hours: number) => new Date(Date.now() + hours * 3_600_000);
+    const title = (rows: { label: string }[] | undefined) => rows?.map(({ label }) => label);
+    await addItem(db(), userId, { kind: 'reminder', body: { title: 'Llamar a Rosa' }, dueAt: at(24 * 9) });
+    await addItem(db(), userId, { kind: 'reminder', body: { title: 'Cita del banco' }, dueAt: at(24 * 9 + 1), private: true });
+    const free = await write(['¿qué tengo hoy?']);
+    expect([free.lines, title(free.rows)]).toEqual([['Hoy no tienes nada apuntado conmigo.', 'Lo próximo es:'], ['Llamar a Rosa']]);
+    const all = await write(['mis recordatorios']);
+    expect(title(all.rows)).toEqual(['Llamar a Rosa']);
+    expect(all.small).toContain('Hay 1 más en lo privado');
+    expect(JSON.stringify(all)).not.toContain('banco');
+    await addItem(db(), userId, { kind: 'reminder', body: { title: 'Mañana sin falta' }, dueAt: at(24) });
+    expect(title((await write(['¿qué tengo mañana?'])).rows)).toEqual(['Mañana sin falta']);
+  });
   it('counts how it ended, and nothing of what was said', async () => {
     await write(['hola']);
     await write(['xq zzz wrt']);

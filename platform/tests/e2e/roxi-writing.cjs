@@ -93,6 +93,18 @@ const LAST = '.wr-turn.is-last';
   await page.locator('button.wr-clear').click();
   check((await page.locator('.wr-mine').count()) === 0 && !(await page.evaluate(() => sessionStorage.getItem('yavaya.roxi.chat')))?.includes('hijo'), 'and one press clears it all');
 
+  // What a government gives: from the conversation to its page, and pressing for whom it is goes straight to the answer.
+  await page.goto(`${BASE}/roxi/ayudas`);
+  await page.getByRole('link', { name: 'Guatemala' }).click();
+  await page.waitForURL('**pais=gt**');
+  await page.getByRole('link', { name: 'Una persona mayor' }).click();
+  await page.waitForURL('**para=old**');
+  const slip = page.locator('#gt_old');
+  check(/Q\s?500/.test(await slip.innerText()) && (await slip.locator('a[href="tel:24222500"]').count()) === 1, 'tells what the government gives to an older person, and whom to call');
+  await page.waitForTimeout(500);
+  check(await slip.evaluate((el) => { const { top } = el.getBoundingClientRect(); return top > 0 && top < innerHeight * 0.6; }), 'and the page goes straight to it');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/aid.png` });
+
   await page.goto(`${BASE}/roxi/guias?q=${encodeURIComponent('me duele una muela')}`);
   await page.locator('.gg-found a[href^="/roxi/chat#"]').click();
   await page.waitForURL('**/roxi/chat');

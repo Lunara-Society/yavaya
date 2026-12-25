@@ -36,6 +36,9 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
 | **"Avísame cuando llegues"** and **"¿Estás bien?"** after an earthquake (../NEAR.md) | REAL (25 Dec); never used on a real journey |
 | **What runs out** (cédula, licence, a warranty), told two months before, and **"¿Cómo te fue?"** the day after (DATES.md) | REAL (25 Dec) |
 | **Roxi without signal**: emergencies, frauds, guides and sums worked out on the telephone itself (AWAY.md) | REAL (25 Dec); to try on a real telephone |
+| **"¿Qué ayuda me toca?"**: what the government gives in seven countries, who can ask, what to take and where (AID.md) | REAL (25 Dec); to read again every January |
+| **"Modo fácil"**: one screen with a few very large buttons for whoever finds a telephone hard, prepared by a daughter and sent by WhatsApp (EASY.md) | REAL (25 Dec); to try with an older person |
+| **"¿Qué tengo hoy?"**, "¿qué tengo mañana?", "mis recordatorios": the hours and nothing else, what is private only counted | REAL (25 Dec) |
 | **"Hoy cerca de ti"**: work and food for today, which rings the neighbours who asked (../TODAY.md) | REAL (25 Dec); nobody has used it yet |
 | Abrir distrito (app) | REAL |
 

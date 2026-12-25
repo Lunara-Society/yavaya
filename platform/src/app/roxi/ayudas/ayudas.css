@@ -1,0 +1,71 @@
+/* "¿Qué ayuda me toca?": loaded by /roxi/ayudas alone. Each kind of help is a slip of paper from an office: the money above the tear, what to do below. */
+.ay { --paper: #f7efdc; --ink: #231a10; --soft: #5a4a36; --stamp: #a8321d; --gold: #e9b44c; display: grid; gap: clamp(30px, 6vw, 46px); max-width: 62rem; margin: 0 auto; }
+.ay h1 { margin: 0; font: 600 clamp(2.3rem, 10vw, 3.9rem)/1.02 var(--serif); letter-spacing: -0.018em; color: var(--text); text-wrap: balance; }
+.ay h2 { margin: 0 0 12px; font: 600 clamp(1.35rem, 5vw, 1.75rem)/1.2 var(--serif); color: var(--text); text-wrap: balance; }
+.ay p { margin: 0; line-height: 1.5; text-wrap: pretty; }
+.ay :is(a, summary):focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.ay section[id] { scroll-margin-top: 96px; }
+.ay-hero { display: grid; gap: 24px; align-items: center; }
+.ay-hero p { margin-top: 14px; max-width: 34rem; font-size: 1.15rem; color: var(--text-2); }
+
+/* The office. */
+.ay-counter { display: block; width: 100%; height: auto; border-radius: 22px; }
+.ay-wall { fill: #cfd9c8; } .ay-tile { fill: #7d9a8c; } .ay-joint { fill: none; stroke: #67857a; stroke-width: 2; }
+.ay-frame { fill: #6d4a2e; } .ay-room { fill: #35463f; } .ay-shelf { fill: none; stroke: #6d4a2e; stroke-width: 4; } .ay-file.is-a { fill: #c08a3e; } .ay-file.is-b { fill: #b04a30; }
+.ay-lamp { fill: none; stroke: #1d2622; stroke-width: 2; } .ay-shade { fill: #e9b44c; } .ay-glass { fill: #e6f0ea; opacity: 0.12; } .ay-gap { fill: #1d2622; } .ay-ledge { fill: #8a5f3c; }
+.ay-sheet { fill: #f7efdc; } .ay-ink { fill: none; stroke: #8d7c63; stroke-width: 2.4; stroke-linecap: round; } .ay-seal { fill: none; stroke: #1f7a4d; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.ay-paper { animation: ay-hand 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s backwards; }
+@keyframes ay-hand { from { transform: translateY(-26px); } }
+.ay-rod { fill: none; stroke: #4c5a52; stroke-width: 3; } .ay-board { fill: #1d2622; } .ay-turn { fill: #cfd9c8; font: 600 15px/1 var(--sans); } .ay-number { fill: #f6c65b; font: 700 50px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+
+/* Where and for whom. */
+.ay-countries { display: flex; flex-wrap: wrap; gap: 9px; }
+.ay-countries a { display: inline-flex; align-items: center; min-height: 50px; padding: 0 18px; border-radius: 13px; border: 1.5px solid var(--text-3); color: var(--text); font: 600 1.05rem/1 var(--sans); text-decoration: none; }
+.ay-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ay-who a { display: grid; align-content: start; gap: 10px; min-height: 112px; padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1.5px solid transparent; color: var(--text); font: 600 1.05rem/1.22 var(--sans); text-decoration: none; }
+.ay-who svg { fill: none; stroke: var(--gold); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ay-who a:last-child { grid-column: 1 / -1; min-height: 0; grid-template-columns: 40px minmax(0, 1fr); align-items: center; align-content: center; }
+:root[data-theme="light"] .ay-who svg { stroke: #8a5f07; }
+.ay :is(.ay-countries, .ay-who) a[aria-current] { border-color: transparent; background: var(--gold); color: #1b1206; }
+.ay .ay-who a[aria-current] svg { stroke: #1b1206; }
+
+/* The slips. */
+.ay ul { margin: 0; padding: 0; list-style: none; }
+.ay-slips { display: grid; gap: 22px; align-items: start; }
+.ay-slip { color: var(--ink); scroll-margin-top: 110px; filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.22)); }
+/* Two bites on each side, where the paper would tear. */
+.ay-slip > * { padding: 22px 22px 20px; background: var(--paper); }
+.ay-slip header { border-radius: 14px 14px 0 0; -webkit-mask: radial-gradient(circle 11px at 0 100%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, #0000 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 100%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, #0000 98%, #000) right / 51% 100% no-repeat; }
+.ay-stub { display: grid; gap: 16px; border-radius: 0 0 14px 14px; background: linear-gradient(90deg, #b9a888 58%, #0000 0) 18px 0 / 12px 2px repeat-x, var(--paper) !important; -webkit-mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, #0000 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, #0000 98%, #000) right / 51% 100% no-repeat; }
+.ay-slip h3 { margin: 0; font: 600 1.32rem/1.2 var(--serif); color: var(--ink); text-wrap: balance; }
+.ay .ay-amount { margin-top: 8px; color: var(--stamp); }
+.ay-amount b { font: 700 clamp(1.7rem, 7.4vw, 2.2rem)/1.08 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.ay-amount span { font: 600 1.08rem/1.2 var(--sans); }
+.ay-slip header > p:last-child { margin-top: 10px; font-size: 1.08rem; color: var(--ink); }
+.ay-slip dl { display: grid; gap: 13px; margin: 0; }
+.ay-slip dt { font: 700 1rem/1.3 var(--sans); color: var(--soft); }
+.ay-slip dd { margin: 2px 0 0; font-size: 1.06rem; line-height: 1.45; color: var(--ink); }
+.ay-do { display: flex; flex-wrap: wrap; gap: 10px; }
+.ay-do a { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; border-radius: 14px; border: 1.5px solid currentColor; color: var(--text); font: 700 1.05rem/1.15 var(--sans); text-align: center; text-decoration: none; }
+.ay-slip .ay-do a { color: var(--ink); border-color: #9a8764; }
+.ay .ay-do a.is-main { border-color: transparent; background: var(--ink); color: #fff6e2; }
+.ay .ay-do a.is-quiet { padding: 0; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; font-weight: 600; }
+.ay-none .ay-do a.is-main { background: var(--gold); color: #1b1206; }
+.ay .ay-small { font-size: 1rem; }
+.ay-slip :is(details, .ay-small) { color: var(--soft); }
+.ay-slip summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.ay-slip details li { padding: 4px 0; overflow-wrap: anywhere; } .ay-slip details a { color: var(--ink); }
+.ay-slip:target { filter: drop-shadow(0 0 0 var(--gold)) drop-shadow(0 8px 14px rgb(0 0 0 / 0.3)); }
+.ay-none { display: grid; gap: 16px; padding: 22px; border-radius: 18px; background: var(--surface); font-size: 1.1rem; color: var(--text); }
+.ay-rest { margin-top: 22px !important; }
+
+.ay-care { display: grid; gap: 20px; padding-top: 26px; border-top: 1.5px solid var(--line-strong); color: var(--text-2); font-size: 1.06rem; }
+.ay-care h2 { margin-bottom: 4px; }
+@media (min-width: 760px) {
+  .ay-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: 44px; }
+  .ay-who { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ay-who a:last-child { grid-column: auto; }
+  .ay-slips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ay-care { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .ay-paper { animation: none; } }

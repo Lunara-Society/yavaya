@@ -62,6 +62,10 @@ export const writingEn: WritingWords = {
     noWork: 'Right now there are no offers like that on Yavaya.', services: 'That is what Services is for: you say what is wrong and people who do it write to you. Asking is free.', openServices: 'Ask in Services', what: 'What are you looking for? Tell me in one or two words, for example “used bed”.',
   },
   price: { range: (low, high, n) => `On Yavaya, ${n} similar ads ask between ${low} and ${high}.`, middle: (median) => `Half of them ask less than ${median}. To sell it fast, go a little under that.`, few: 'There are not enough similar ads on Yavaya yet to give you a serious price, and I will not make one up.' },
+  agenda: {
+    today: 'Today you have:', tomorrow: 'Tomorrow you have:', all: 'This is what I will remind you of:', next: 'The next thing is:', how: 'You can tell me, for example: “remind me to call my sister at 5”.',
+    none: { today: 'You have nothing with me for today.', tomorrow: 'You have nothing with me for tomorrow.', all: 'You have no reminders with me.' },
+  },
   remind: {
     title: 'What do you want me to remind you of?', when: 'When should I remind you? For example “tomorrow at 5” or “January 15”.', sure: 'Shall I remind you like this?', line: (title, when) => `“${title}”, ${when}`,
     at: (day, time) => `on ${day} at ${time}`,

@@ -1,4 +1,5 @@
 import type { Locale } from '@/i18n/config';
+import { aidWords } from '@/i18n/aid';
 import { guidesContent } from '@/i18n/guides';
 import { letterWords } from '@/i18n/letters';
 import { writingWords } from '@/i18n/writing';
@@ -8,6 +9,8 @@ import { answerSum, type Given, type SumAnswer } from '../guides/sum-answer';
 import type { SumKind } from '../guides/sum-kinds';
 import { LETTER_KINDS, type LetterKind } from '../letters/kinds';
 import { adIn, hasCondition, lacksInAd, refused, sells, type Ad, type AdSlot } from './ad';
+import { agendaIn, type AgendaDay } from './agenda';
+import { aidIn, type AidQuestion } from './aid';
 import { hear } from './hear';
 import { FIRST, guideOf, paperOf, type Alarm, type Intent } from './intents';
 import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn, type Again } from './read';
@@ -43,6 +46,8 @@ export type Say =
   | { do: 'price'; query: string; place?: string }
   /** What something basic costs, by the office of their country (domains/prices). */
   | ({ do: 'food' } & FoodQuestion)
+  /** What a government gives (aid.ts). `again`: she did not understand for whom it is. */
+  | ({ do: 'aid'; again?: true } & AidQuestion)
   /** Arriving well (journey.ts). `sure`: they said yes to what she understood. */
   | { do: 'journey'; order: JourneyOrder; sure: boolean }
   | { do: 'ask_journey'; trip: Trip; what: 'where' | 'when'; again: boolean }
@@ -57,6 +62,8 @@ export type Say =
   | { do: 'remind'; title: string; day: string; hour: string; soon?: number; repeat: 'none' | Again; sure: boolean }
   | { do: 'remember'; text: string; sure: boolean }
   | { do: 'ask_remember' }
+  /** What they have today, tomorrow or at all (agenda.ts). */
+  | { do: 'agenda'; day: AgendaDay }
   | { do: 'memory'; /** What they asked about, in their words. */ about: string }
   | { do: 'forget' }
   | { do: 'danger'; what: Alarm; country?: string }
@@ -543,10 +550,24 @@ function next(before: State, text: string, about: About): State {
   const trip = travel(before, state, text);
   // "Avísame cuando llegue mi hija" begins like a reminder; "recuérdame avisar cuando llegue" is one.
   if (trip && order !== 'stop' && order !== 'remember' && (order !== 'remind' || (trip.say.do === 'journey' && trip.say.order.how === 'follow'))) return trip;
+  const agenda = order || before.ad || before.noted || state.sum?.slot ? null : agendaIn(text);
+  if (agenda) return { country: state.country, say: { do: 'agenda', day: agenda } };
   const today = order || before.ad || before.noted || state.sum?.slot ? null : todayIn(text);
   if (today) return { country: state.country, say: { do: 'today', said: today } };
   const paper = order === 'stop' ? null : runsOut(before, state, text, about.today, order !== null);
   if (paper) return paper;
+  // "¿Qué ayuda del Gobierno le toca a mi mamá?" and, after it, "¿y para mi hijo?" or "en Honduras".
+  if (!before.ad && !before.noted && !state.sum?.slot && !order) {
+    const told = before.say.do === 'aid' ? before.say : null;
+    const aid = aidIn(text, told, aidWords(about.locale).who);
+    if (aid) {
+      const { of, ...asked } = aid;
+      return { country: said ?? of ?? state.country, say: { do: 'aid', ...asked } };
+    }
+    if (told && said && words(text).length <= A_FEW + 1) return { country: state.country, say: { ...told, again: undefined } };
+    if (told && !told.who && only(text, NO)) return { country: state.country, say: { do: 'words', key: 'ok' } };
+    if (told && !told.who && !told.again && top.sure < CHANGED) return { country: state.country, say: { ...told, again: true } };
+  }
   // "¿A cuánto está el arroz?" and, after it, "¿y los frijoles?" or "en El Salvador". While she writes an ad or waits for a number, it is about that.
   if (!before.ad && !before.noted && !state.sum?.slot && !order) {
     const where = placeIn(words(text));

@@ -423,6 +423,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.today.evidence',
   },
   {
+    // What a government gives to whoever asks for it (docs/roxi/AID.md). Read by hand, with the day on it.
+    key: 'aid',
+    nameKey: 'capability.aid.name',
+    detailKey: 'capability.aid.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.aid.evidence',
+  },
+  {
     key: 'roxi_mind',
     nameKey: 'capability.roxi_mind.name',
     detailKey: 'capability.roxi_mind.detail',
