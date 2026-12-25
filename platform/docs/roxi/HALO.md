@@ -36,6 +36,13 @@ The loudness is the one the panel already measures for the orb
 (`getInputVolume`/`getOutputVolume`), never a made-up envelope. Tests:
 `tests/unit/roxi-halo.test.ts`.
 
+### With free hands (`/roxi/chat`, `stage.tsx`)
+
+There the voice is the telephone's own and nobody gives us its loudness, so none is drawn. The light beats once **for each word that
+is heard or said**, when the browser says that it happened. Where a browser does not say it, it beats once for
+each sentence. The states are the ones above: listening, processing while the answer comes, speaking, error, and gold when a
+list, an ad or a reminder was really made.
+
 ## Two levels, one Roxi
 
 WebGL, hand-written, no library (about 600 triangles, one draw call per arc),

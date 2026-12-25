@@ -121,9 +121,24 @@ It moves two or three questions up or down each time that she is taught, so the 
 - **Limits**: `RATE_LIMITS.roxiWrite` on the page; `WHATSAPP_RULES.writtenMaxAnswersPerHour` on WhatsApp, where ElevenLabs is
   tried again every `askAgainAfterMinutes`.
 
+## With free hands
+
+"Manos libres" on `/roxi/chat` opens her whole screen (`src/ui/roxi/stage.tsx`): her Halo, what is heard and what she says in letters
+that are read from a table, and one button. She listens again after every answer, and stops when nobody speaks: she does not go on
+opening the microphone by herself. The screen stays on. Three things that can be said are shown until they say something, and a test
+checks that each of them works. The button is there only where the browser has both a microphone it can turn into text and a voice of
+their language. The same conversation is behind it, whole, when they leave.
+
+## What came with it on 25 December 2026
+
+- `ALERTS.md` (one level up): her reminders ring on the telephone, and repeat every 4, 6, 8 or 12 hours, every day, on weekdays, every week, month or year. **She
+  repeats them on Pro and Max**, as the owner's plans say (`ROXI_PLANS`); on the free plan she says it once and gives the button for Google Calendar, which repeats it for free.
+- `SCAMS.md`: a suspicious message. `LIST.md`: the shopping list.
+
 ## Where people find it
 
-The menu and the foot of every page, `/roxi`, the guides page (what its search does not find goes on with her), and her own
+The home page ("¿No sabes por dónde empezar?"), her button on every page for whoever has no account, the menu and the foot of every page,
+the shortcuts and the share menu of an installed telephone, `/roxi`, the guides page (what its search does not find goes on with her), and her own
 panel: when her voice does not start, it offers to go on in writing with what they had asked.
 
 The search of Mercadito and of the boards also changed for this: each word counts, in any order and with or without its
@@ -138,6 +153,7 @@ searches follow the same rule.
 - `tests/e2e/roxi-writing.cjs`: a phone and a computer, going to a paper and back, without connection, clearing it.
 - `tests/unit/roxi-selling.test.ts`: the ad, the notebook, what they wait for, and what is read out loud.
 - `tests/e2e/roxi-voice.cjs`: a conversation by voice from beginning to end, silence, no permission, the ad and the notebook.
+- `tests/e2e/roxi-third.cjs`: free hands, the suspicious message, the list without signal, sharing, and a telephone that rings.
 - `tests/look`: the page against its approved pictures.
 
 ## Next

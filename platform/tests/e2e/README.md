@@ -41,6 +41,16 @@ not allow the microphone, and with an account the notebook. The recognition and 
 ACCOUNT=… PASSWORD=… SHOTS=/tmp/shots node tests/e2e/roxi-voice.cjs
 ```
 
+## Roxi's third round — `roxi-third.cjs`
+
+Free hands on `/roxi/chat`, a suspicious message, the shopping list with the signal cut, sharing from another app, her door for
+whoever has no account, and with an account a telephone that rings and a list that is on both telephones and on nobody else's. The
+microphone, the voice and the address that the browser gives are stand-ins; the alert is drawn by a real Chromium.
+
+```bash
+ACCOUNT=… PASSWORD=… SHOTS=/tmp/shots node tests/e2e/roxi-third.cjs
+```
+
 ## Roxi's panel — `roxi-panel.cjs`
 
 The conversation panel against a stand-in for the agent: the browser's

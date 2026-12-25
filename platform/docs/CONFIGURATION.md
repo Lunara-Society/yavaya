@@ -724,7 +724,7 @@ Undecided (flagged rather than guessed):
 
 ---
 
-## Notifications — in-app only
+## Notifications — in the app, by email, and on the telephone
 
 Built: the bell in the header and `/notifications`. A notification is written
 by the service that caused it, inside the same transaction, as an i18n key
@@ -756,7 +756,15 @@ users"; numbers in `NOTIFICATION_RULES`):
 - Never sent through the console provider, and an item is marked as emailed
   only after the provider accepts the message.
 
-**Not built:** SMS or push delivery of notifications.
+**On the telephone** (25 December 2026, docs/ALERTS.md): the same notices ring where the member pressed "Avisarme en este teléfono".
+Decision needed, because Claude chose the numbers (`ALERT_RULES`): quiet from 21:00 to 7:00 except for what they asked for or await;
+nothing older than 6 hours; more than 3 at once said as one; "En 10 minutos" puts a reminder off 10 minutes; 10 devices each. The
+server looks every 20 seconds.
+
+**Decision needed: may the free plan repeat a reminder?** Today only Pro and Max do (`ROXI_PLANS.free.recurringReminders`), as the owner
+set. Free members get it once and a button to Google Calendar.
+
+**Not built:** SMS, and alerts inside the apps of the store (they need Firebase).
 
 ---
 

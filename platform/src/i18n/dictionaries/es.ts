@@ -4840,7 +4840,7 @@ export const es = {
   'roxi.memory.mark_done': 'Marcar como hecho',
   'roxi.memory.undo': 'Marcar como pendiente',
   'roxi.memory.forget_title': 'Olvidar todo',
-  'roxi.memory.forget_lead': 'Borra tus metas, tareas, recordatorios, momentos, todo lo que Roxi recuerda de ti, tus permisos y tu PIN. También las conversaciones escritas que tuviste con ella en Yavaya. Tus cuentas de Mi negocio se quedan. No se puede deshacer.',
+  'roxi.memory.forget_lead': 'Borra tus metas, tareas, recordatorios, momentos, tu lista de compras y lo que sueles comprar, todo lo que Roxi recuerda de ti, tus permisos y tu PIN. También las conversaciones escritas que tuviste con ella en Yavaya. Tus cuentas de Mi negocio se quedan. No se puede deshacer.',
   'roxi.memory.forget_confirm': 'Sí, quiero que Roxi olvide todo',
   'roxi.memory.forget': 'Olvidar todo',
   'roxi.memory.error.unavailable': 'Esto todavía no está disponible.',

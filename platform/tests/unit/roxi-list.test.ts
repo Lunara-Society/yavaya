@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PHRASES } from '@/server/domains/roxi/writing/intents';
 import { applyList, joinLists, listIn, MOST_THINGS, NO_LIST, readList, same, total, usual, type List } from '@/server/domains/roxi/writing/list';
+import { storeAnswer, storedList, storeList } from '@/ui/roxi/list-store';
 import { writingWords } from '@/i18n/writing';
 import { talk } from '@/server/domains/roxi/writing/talk';
 
@@ -69,6 +70,23 @@ describe('the shopping list, as people say it', () => {
     expect(readList(null)).toEqual(NO_LIST);
     expect(readList({ things: [{ what: '  Pan ' }, { what: 5 }, null, { what: 'Sal', done: 'yes', price: -4 }, { what: 'a'.repeat(500), price: 3 }], often: { Pan: 2, Sal: 'x' } })).toEqual({ things: [{ what: 'Pan' }, { what: 'Sal' }, { what: 'a'.repeat(60), price: 3 }], often: { Pan: 2 } });
     expect(readList({ things: Array.from({ length: 900 }, (_, i) => ({ what: `Cosa ${i}` })) }).things).toHaveLength(MOST_THINGS);
+  });
+});
+
+describe('on a telephone that is of the whole family', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it('shows the list of a member to nobody else, and what somebody without an account wrote goes on with them', () => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) });
+    const list: List = { things: [{ what: 'Pan' }], often: { Pan: 2 } };
+    storeList({ list, version: 3, waiting: true, who: 'ana' });
+    expect(storedList('ana')).toEqual({ list, version: 3, waiting: true, who: 'ana' });
+    expect(storedList('beto')).toEqual({ list: NO_LIST, who: 'beto' });
+    expect(storedList()).toEqual({ list: NO_LIST });
+    storeList({ list });
+    expect(storedList('ana')).toEqual({ list, who: 'ana' });
+    storeAnswer({ ...list, version: 4 }, 'ana');
+    expect([storedList('ana').version, storedList().list]).toEqual([4, NO_LIST]);
   });
 });
 

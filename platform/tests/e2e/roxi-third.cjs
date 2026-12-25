@@ -232,6 +232,12 @@ const standIns = () => {
     await other.goto(`${BASE}/roxi/lista`);
     await other.locator('.li-row.is-done', { hasText: 'Café' }).waitFor();
     check(true, 'the list is the same on their other telephone');
+    // The telephone is of the whole family.
+    await mine.clearCookies();
+    await own.goto(`${BASE}/roxi/lista`);
+    await own.locator('.li-add').waitFor();
+    await own.waitForTimeout(600);
+    check((await own.locator('.li-row').count()) === 0, 'after they sign out, whoever opens it there does not see their list');
   }
   check(errors.length === 0, `no errors in the page ${JSON.stringify(errors)}`);
   console.log(failed ? `${failed} FAILED` : 'all good');

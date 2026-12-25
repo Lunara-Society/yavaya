@@ -7,6 +7,7 @@ import { ROXI_MEMORY_RULES } from '@/config/business-rules';
 import { register } from '@/server/domains/identity/service';
 import { listNotifications } from '@/server/domains/notifications/service';
 import { addItem, cleanBody, deleteItem, listItems, memoryForRoxi, privateCount, updateItem } from '@/server/domains/roxi/items';
+import { keepList, memberList } from '@/server/domains/roxi/list';
 import { closePrivate, eraseConversations, forgetEverything, memoryState, openWithPin, removePin, savePermission, setPin } from '@/server/domains/roxi/memory';
 import { resetTransactionalData } from '../helpers/database';
 
@@ -212,11 +213,14 @@ describe('forgetting', () => {
     await addItem(db(), owner, fact('Soy alérgica al maní'));
     await savePermission(db(), owner, { general: true, sensitive: true });
     await setPin(db(), owner, PHONE, '4821');
+    for (const one of [owner, other]) await keepList(db(), one, () => ({ things: [{ what: 'Pan' }], often: { Pan: 3 } }));
     await expect(forgetEverything(db(), owner, OTHER_PHONE)).rejects.toMatchObject({ messageKey: 'roxi.memory.error.locked' });
     expect((await db().transaction((tx) => forgetEverything(tx, owner, PHONE))).items).toBe(2);
     expect(await db().select().from(roxiItems).where(eq(roxiItems.userId, owner))).toHaveLength(0);
     expect(await memoryState(db(), owner, PHONE)).toMatchObject({ permission: { answered: false }, lock: { hasPin: false } });
     expect(await listItems(db(), other)).toHaveLength(1);
+    expect((await memberList(db(), owner)).list).toEqual({ things: [], often: {} });
+    expect((await memberList(db(), other)).list.things).toHaveLength(1);
   });
 
   it('erases the written conversations at ElevenLabs, and tries again when it could not', async () => {

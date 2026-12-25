@@ -47,7 +47,7 @@ const fromAddress = (): string => new URLSearchParams(window.location.hash.slice
 /** Does she wait for an answer? Then the microphone opens again. */
 const waits = (reply: Reply): boolean => reply.chips.length > 0 || Boolean(reply.lines[reply.lines.length - 1]?.trim().endsWith('?'));
 
-export function Chat({ words, locale, home, hello, starters, examples, alerts, signedIn = false }: { /** Their shopping list is on the server, and not only here. */ signedIn?: boolean; words: ChatWords; /** Where telephones can ring, and there is somebody to ring. */ alerts?: AlertWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[]; /** What can be said out loud with free hands. */ examples: readonly string[] }) {
+export function Chat({ words, locale, home, hello, starters, examples, alerts, who }: { /** A member, whose shopping list is on the server and not only here (list-store.ts). */ who?: string; words: ChatWords; /** Where telephones can ring, and there is somebody to ring. */ alerts?: AlertWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[]; /** What can be said out loud with free hands. */ examples: readonly string[] }) {
   const [{ turns, country }, setKept] = useState<Kept>(NOTHING);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -73,7 +73,7 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, s
   const read = useCallback((reply: Reply, at: number, then?: () => void) => {
     setReading(at);
     const pieces = toSay(reply, { locale, country: state.current.country ?? home });
-    speak(pieces, locale, () => { setReading((now) => (now === at ? null : now)); then?.(); }, { piece: (i) => setSaying(pieces[i] ?? ''), word: () => { beat.current = performance.now(); } });
+    speak(pieces, locale, () => { setReading((now) => (now === at ? null : now)); then?.(); }, { piece: (i) => { setSaying(pieces[i] ?? ''); beat.current = performance.now(); }, word: () => { beat.current = performance.now(); } });
   }, [locale, home]);
   const quiet = useCallback(() => { byVoice.current = false; hush(); setReading(null); }, []);
 
@@ -96,10 +96,10 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, s
     try {
       const response = await fetch('/api/roxi/write', {
         method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(20_000),
-        body: JSON.stringify({ messages: [...before.map((turn) => turn.text), text].slice(-SENT), id, ...(where ? { country: where } : {}), ...(signedIn ? {} : { list: storedList().list }), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+        body: JSON.stringify({ messages: [...before.map((turn) => turn.text), text].slice(-SENT), id, ...(where ? { country: where } : {}), ...(who ? {} : { list: storedList().list }), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       });
       const body = (await response.json()) as Reply & { ok: boolean; country?: string };
-      if (body.ok) { answer = { text, id, reply: body }; if (body.list) storeAnswer(body.list); where = body.country ?? where; } else answer = { text, id, failed: response.status === 429 ? 'tooMany' : 'failed' };
+      if (body.ok) { answer = { text, id, reply: body }; if (body.list) storeAnswer(body.list, who); where = body.country ?? where; } else answer = { text, id, failed: response.status === 429 ? 'tooMany' : 'failed' };
     } catch { answer = { text, id, failed: 'failed' }; }
     clearTimeout(slow);
     setThinking(false);
@@ -110,7 +110,7 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, s
     const { reply } = answer;
     if (reply) read(reply, state.current.turns.length - 1, () => { if (byVoice.current && (free.current || waits(reply))) listen.current(); });
     else byVoice.current = false;
-  }, [change, read, signedIn]);
+  }, [change, read, who]);
 
   const { can, hearing, trouble, start, finish, drop } = useListening({ locale, country: country ?? home, onHeard: (said) => { void send(said); } });
   useEffect(() => { listen.current = start; }, [start]);

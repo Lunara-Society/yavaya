@@ -4813,7 +4813,7 @@ export const en: Dictionary = {
   'roxi.memory.mark_done': 'Mark as done',
   'roxi.memory.undo': 'Mark as not done',
   'roxi.memory.forget_title': 'Forget everything',
-  'roxi.memory.forget_lead': 'Deletes your goals, tasks, reminders, moments, everything Roxi remembers about you, your permissions and your PIN. Also the written conversations you had with her on Yavaya. Your accounts in My business stay. This cannot be undone.',
+  'roxi.memory.forget_lead': 'Deletes your goals, tasks, reminders, moments, your shopping list and what you usually buy, everything Roxi remembers about you, your permissions and your PIN. Also the written conversations you had with her on Yavaya. Your accounts in My business stay. This cannot be undone.',
   'roxi.memory.forget_confirm': 'Yes, I want Roxi to forget everything',
   'roxi.memory.forget': 'Forget everything',
   'roxi.memory.error.unavailable': 'This is not available yet.',

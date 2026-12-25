@@ -26,6 +26,11 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
 | **She writes your ad with you**, on the site and on WhatsApp; you publish it | REAL (25 Dec) |
 | **Your notebook in writing or by voice** (sales, expenses, who owes you, a kind reminder ready to send), the same as in the app | REAL (25 Dec) |
 | **"Avísame cuando aparezca…"** and being received with what you have today | REAL (25 Dec) |
+| **She rings on your telephone** at the minute, with "Listo" and "En 10 minutos", and a reminder can repeat (../ALERTS.md) | BUILT 25 Dec; never tried on a real telephone |
+| **"¿Será una estafa?"**: she reads the message you were sent and names the signs (SCAMS.md) | BUILT 25 Dec; warns of 5 in 8 that it had never seen, and asks when she is not sure |
+| **Your shopping list**, said or written, crossed out without signal, on all your telephones (LIST.md) | BUILT 25 Dec |
+| **Talking with free hands**: her whole screen, large letters, one button (WRITING.md) | BUILT 25 Dec; to try on real phones |
+| **One touch away**: her door on the home page, her button for whoever has no account, shortcuts and "share to Yavaya" | BUILT 25 Dec |
 | Abrir distrito (app) | REAL |
 
 ## To build, in order

@@ -24,7 +24,7 @@ function moving(change: () => void) {
   start.call(document, () => flushSync(change));
 }
 
-export function Shopping({ words, locale, money, member, country }: { words: ShoppingWords; locale: string; /** The money of where they live, as `Intl` names it. */ money: string | null; member: boolean; country?: string }) {
+export function Shopping({ words, locale, money, member, who, country }: { /** Whose list this telephone may show (list-store.ts). */ who?: string; words: ShoppingWords; locale: string; /** The money of where they live, as `Intl` names it. */ money: string | null; member: boolean; country?: string }) {
   const [stored, setStored] = useState<Stored>({ list: NO_LIST });
   const [ready, setReady] = useState(false);
   const [away, setAway] = useState(false);
@@ -54,7 +54,7 @@ export function Shopping({ words, locale, money, member, country }: { words: Sho
   }, [member, put, tell]);
 
   useEffect(() => {
-    const before = storedList();
+    const before = storedList(who);
     now.current = before;
     setStored(before);
     setReady(true);
@@ -63,11 +63,11 @@ export function Shopping({ words, locale, money, member, country }: { words: Sho
     if ('serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => undefined);
     const back = () => void tell();
     // Written from the conversation, in another page.
-    const other = () => { const found = storedList(); if (JSON.stringify(found) !== JSON.stringify(now.current)) { now.current = found; setStored(found); } };
+    const other = () => { const found = storedList(who); if (JSON.stringify(found) !== JSON.stringify(now.current)) { now.current = found; setStored(found); } };
     window.addEventListener('online', back);
     window.addEventListener('storage', other);
     return () => { window.removeEventListener('online', back); window.removeEventListener('storage', other); clearTimeout(timer.current); void lock.current?.release(); hush(); };
-  }, [tell]);
+  }, [tell, who]);
   useEffect(() => whenVoices(locale, setVoices), [locale]);
 
   /** The screen stays on while they are shopping, and not before. */

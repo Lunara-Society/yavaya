@@ -1,7 +1,7 @@
 import 'server-only';
 import { and, eq, isNotNull, isNull, ne } from 'drizzle-orm';
 import type { Database, Executor } from '@/server/db/client';
-import { roxiConversations, roxiItems, roxiMemorySettings } from '@/server/db/schema';
+import { roxiConversations, roxiItems, roxiLists, roxiMemorySettings } from '@/server/db/schema';
 import { serverEnv } from '@/config/env';
 import { ROXI_MEMORY_RULES } from '@/config/business-rules';
 import { errors } from '@/server/errors';
@@ -118,7 +118,7 @@ export async function removePin(tx: Executor, userId: string, session: { session
 }
 
 /**
- * Forget everything: what Roxi kept, both permissions, the PIN, and the
+ * Forget everything: what Roxi kept, the shopping list with what they usually buy, both permissions, the PIN, and the
  * written conversations ElevenLabs still has. Those go in the next upkeep
  * (eraseConversations), because another company's server may not answer now.
  * The business ledger is the member's accounts, not Roxi's memory: it has its
@@ -127,6 +127,7 @@ export async function removePin(tx: Executor, userId: string, session: { session
 export async function forgetEverything(tx: Executor, userId: string, sessionId: string, now = new Date()): Promise<{ items: number; conversations: number }> {
   if (!lockOf(await settings(tx, userId), sessionId, now).open) throw errors.conflict('roxi.memory.error.locked');
   const items = await tx.delete(roxiItems).where(eq(roxiItems.userId, userId)).returning({ id: roxiItems.id });
+  await tx.delete(roxiLists).where(eq(roxiLists.userId, userId));
   await tx.delete(roxiMemorySettings).where(eq(roxiMemorySettings.userId, userId));
   const conversations = await tx
     .update(roxiConversations)

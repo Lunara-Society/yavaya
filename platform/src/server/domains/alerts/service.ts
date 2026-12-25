@@ -26,7 +26,10 @@ const [PHONE, IDENTITY] = ['alerts.phone', 'alerts.identity'];
 const HOUR_S = 3600;
 const ONE = 1;
 
-const secrets = () => { const env = serverEnv(); return [usableKey(env.ROXI_KEY), usableKey(env.ROXI_KEY_PREVIOUS)] as const; };
+/** The scheduler may run without the web application's secrets (docs/DEPLOYMENT.md): then it rings nothing, and the web server does. */
+const secrets = (): readonly [ReturnType<typeof usableKey>, ReturnType<typeof usableKey>] => {
+  try { const env = serverEnv(); return [usableKey(env.ROXI_KEY), usableKey(env.ROXI_KEY_PREVIOUS)]; } catch { return [null, null]; }
+};
 export const alertsAvailable = (): boolean => secrets()[0] !== null;
 
 /** Our keys: made here once, by whoever comes first. */

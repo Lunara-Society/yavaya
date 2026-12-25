@@ -10,6 +10,7 @@ import { alertWords } from '@/ui/alerts/words';
 import { db } from '@/server/db/client';
 import { businessAvailable } from '@/server/domains/roxi/business';
 import { itemsAvailable } from '@/server/domains/roxi/items';
+import { markOfMember } from '@/server/domains/roxi/list';
 import { memberPlace } from '@/server/domains/roxi/world';
 import { helloFor } from '@/server/domains/roxi/writing/hello';
 import { STARTERS } from '@/server/domains/roxi/writing/reply';
@@ -36,7 +37,7 @@ export default async function ChatPage() {
         locale={locale}
         {...(country ? { home: country } : {})}
         hello={hello}
-        signedIn={Boolean(userId) && itemsAvailable()}
+        {...(userId && itemsAvailable() ? { who: markOfMember(userId) } : {})}
         {...(userId && alertsAvailable() ? { alerts: alertWords(t) } : {})}
         examples={say.aloud}
         starters={[...(userId && businessAvailable() ? [book.goes] : []), list.title, ...STARTERS.map((what) => guides.guides[what].title)]}

@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { serverEnv } from '@/config/env';
 import type { Database, Executor } from '@/server/db/client';
@@ -14,6 +15,8 @@ import { joinLists, NO_LIST, readList, type List } from './writing/list';
  */
 const PURPOSE = 'roxi.list';
 const keys = () => { const env = serverEnv(); return [usableKey(env.ROXI_KEY), usableKey(env.ROXI_KEY_PREVIOUS)] as const; };
+/** Tells one member's list from another's on a telephone that both use, without saying who they are. */
+export const markOfMember = (userId: string): string => createHash('sha256').update(`${PURPOSE}:${userId}`).digest('hex').slice(0, 12);
 export type Kept = { list: List; version: number };
 
 const opened = (sealed: string): List => { try { return readList(JSON.parse(unsealAny([...keys()], PURPOSE, sealed))); } catch { return NO_LIST; } };

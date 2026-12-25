@@ -468,3 +468,13 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - Checked on yavaya.lat with `tests/e2e/roxi-voice.cjs` and `roxi-writing.cjs`, signed out. The notebook and the alerts were checked signed in
   on our side only, and the ads on WhatsApp in tests only.
 - To check on the owner's Samsung: that the microphone hears him and a Spanish voice reads the answers.
+
+### Third round, the same day: she rings, warns, keeps the list and talks with free hands
+- The owner: "make it super superb majestic masterpiece upgrades for Roxi that is highly useable". **Built, and waiting for his yes to be published.** No cost, no new account, no key to set.
+- **Her reminders ring on the telephone** with the page closed, at the minute, with "Listo" and "En 10 minutos", and can repeat; so do the other notices
+  (`platform/docs/ALERTS.md`). **"¿Será una estafa?"** (`platform/docs/roxi/SCAMS.md`). **The shopping list**, also without signal (`platform/docs/roxi/LIST.md`).
+  **"Manos libres"**: her whole screen, her Halo, large letters, one button. **Her door** on the home page and on every page for whoever has no account; on an installed
+  telephone, shortcuts and "share to Yavaya".
+- Corrected on the way: a shared telephone no longer shows the list of whoever signed out; "Olvidar todo" also erases the list; the privacy page says what the new things keep.
+- **To decide by the owner:** may the free plan repeat reminders? Today only Pro and Max do, as he set; free members get the button to Google Calendar.
+- **Never tried:** alerts, sharing, installing and the voice on a real telephone. The scam reader misses about 3 in 8 frauds that it has never seen, so when it is not sure it asks, and it never says that a message is safe.

@@ -3,6 +3,7 @@ import { getTranslator } from '@/i18n/server';
 import { writingWords } from '@/i18n/writing';
 import { db } from '@/server/db/client';
 import { itemsAvailable } from '@/server/domains/roxi/items';
+import { markOfMember } from '@/server/domains/roxi/list';
 import { memberClock, memberPlace } from '@/server/domains/roxi/world';
 import { AppShell } from '@/ui/components/app-shell';
 import { Shopping } from '@/ui/roxi/shopping';
@@ -27,7 +28,7 @@ export default async function ListPage() {
     <AppShell t={t} language={language} theme={theme} member={member}>
       <Shopping
         words={{ title, lead, empty, add, placeholder, left, done, share, tidy, usual, read, total, spent, price, remove, offline, kept, keptHere, all, talk, stop, listening, quiet: ui.quiet, blocked: ui.blocked, unheard: ui.unheard }}
-        locale={locale} money={clock?.currency ?? null} member={Boolean(userId) && itemsAvailable()} {...(country ? { country } : {})}
+        locale={locale} money={clock?.currency ?? null} member={Boolean(userId) && itemsAvailable()} {...(userId && itemsAvailable() ? { who: markOfMember(userId) } : {})} {...(country ? { country } : {})}
       />
     </AppShell>
   );
