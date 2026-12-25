@@ -11,7 +11,7 @@ const { chromium, devices } = require('playwright');
 const [email, password, shots] = process.argv.slice(2);
 const BASE = process.env.BASE ?? 'http://127.0.0.1:3000';
 const PAGES = ['/', '/mercadito', '/mercadito/publish', '/account', '/salud', '/animals/lost/new', '/privacy', '/terms', '/help', '/hogar', '/yavayago', '/work', '/services', '/community', '/account/delete', '/settings', '/register?invita=100000001'];
-const CLOSED = ['/tokens', '/pricing', '/account/tokens', '/roxi', '/roxi/guias', '/play', '/estudio/3d', '/account/invite'];
+const CLOSED = ['/tokens', '/pricing', '/account/tokens', '/roxi', '/roxi/guias', '/roxi/chat', '/roxi/lista', '/play', '/estudio/3d', '/account/invite'];
 
 (async () => {
   const browser = await chromium.launch();

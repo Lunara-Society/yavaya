@@ -12,11 +12,12 @@ import { writingEs } from './es';
 type Lines = readonly string[];
 /** What Roxi says when somebody writes to her (docs/roxi/WRITING.md). Short, warm, and never more than she knows. */
 export type WritingWords = {
-  ui: Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices', string>;
+  ui: Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices' | 'free' | 'freeLead' | 'example' | 'press' | 'close' | 'see' | 'install' | 'installApple', string>;
   ask: Record<Slot, string>;
   asked: Record<SumKind | 'again' | 'guess' | 'byDay', string>;
   used: Record<'with' | 'wrong' | 'askVacation' | 'noSum', string>;
-  say: Record<'hello' | 'thanks' | 'bye' | 'ok' | 'other' | 'who' | 'can_do' | 'yavaya' | 'tokens' | 'my_ads' | 'human' | 'humanHere' | 'weather' | 'news' | 'health' | 'my_account' | 'sorry' | 'asks_seller' | 'no_shop' | 'legal' | 'stop' | 'lost' | 'choose' | 'noVoice' | 'noPhoto', Lines> & { somethingElse: string; today: (day: string) => string; now: (hour: string) => string };
+  /** `aloud`: what can be said to her with free hands; each one of them works (roxi-writing.test.ts). */
+  say: Record<'aloud' | 'hello' | 'thanks' | 'bye' | 'ok' | 'other' | 'who' | 'can_do' | 'yavaya' | 'tokens' | 'my_ads' | 'human' | 'humanHere' | 'weather' | 'news' | 'health' | 'my_account' | 'sorry' | 'asks_seller' | 'no_shop' | 'legal' | 'stop' | 'lost' | 'choose' | 'noVoice' | 'noPhoto', Lines> & { somethingElse: string; today: (day: string) => string; now: (hour: string) => string };
   danger: Record<'self_harm' | 'violence' | 'emergency', Lines> & Record<'police' | 'ambulance' | 'violeta' | 'professionals', string>;
   guide: Record<'askCountry' | 'more' | 'calculate', string> & { noFacts: (country: string) => string };
   paper: { ready: (title: string) => string; how: string; amount: (amount: string) => string };
@@ -25,7 +26,7 @@ export type WritingWords = {
   remind: Record<'title' | 'when' | 'sure' | 'once' | 'yes' | 'no' | 'account' | 'calendar', string> & { at: (day: string, time: string) => string; line: (title: string, when: string) => string; saved: (when: string) => string; repeat: Record<'none' | Again, string> };
   memory: Record<'ask' | 'what' | 'account' | 'here' | 'know' | 'found' | 'nothing' | 'reminders' | 'forget' | 'page' | 'join' | 'enter', string> & { saved: (text: string) => string; private: (n: number) => string };
   /** A message that they were sent, read for its signs (scam.ts). */
-  scam: Record<'ask' | 'title' | 'doTitle' | 'question' | 'alarm' | 'paid' | 'tell' | 'warn', string> & { says: Record<Checked['level'], readonly string[]>; sign: Record<Sign, string>; told: Record<Told, string>; then: Record<Told, readonly string[]>; steps: Record<'general' | Extract<Sign, 'code' | 'secret' | 'new_number' | 'prize' | 'parcel' | 'job' | 'loan' | 'unseen' | 'threat' | 'problem'>, string>; site: (host: string) => string };
+  scam: Record<'sent' | 'ask' | 'title' | 'doTitle' | 'question' | 'alarm' | 'paid' | 'tell' | 'warn', string> & { says: Record<Checked['level'], readonly string[]>; sign: Record<Sign, string>; told: Record<Told, string>; then: Record<Told, readonly string[]>; steps: Record<'general' | Extract<Sign, 'code' | 'secret' | 'new_number' | 'prize' | 'parcel' | 'job' | 'loan' | 'unseen' | 'threat' | 'problem'>, string>; site: (host: string) => string };
   /** The shopping list: what she says of it, and its page. */
   list: Record<'title' | 'lead' | 'open' | 'more' | 'empty' | 'emptied' | 'tidied' | 'priced' | 'here' | 'add' | 'placeholder' | 'left' | 'done' | 'share' | 'tidy' | 'usual' | 'read' | 'total' | 'spent' | 'price' | 'remove' | 'offline' | 'kept' | 'keptHere' | 'all' | 'talk' | 'stop' | 'listening', string>
     & Record<'added' | 'got' | 'took' | 'missed' | 'sum' | 'put', (what: string) => string> & { count: (left: number) => string };

@@ -8,6 +8,8 @@ export const writingEs: WritingWords = {
     failed: 'No pude contestar. Mira tu conexión y prueba otra vez.', again: 'Probar otra vez', tooMany: 'Me escribiste mucho en poco rato. Espera un poquito y seguimos.',
     program: 'Roxi es un programa, no una persona. Se puede equivocar: por eso cada dato dice de dónde sale.', guides: 'Ver todas las guías', openPaper: 'Abrir y firmar', call: 'Llamar',
     talk: 'Hablar', listening: 'Te escucho', stop: 'Terminé de hablar', hear: 'Escuchar', quiet: 'Callar', blocked: 'El navegador no me deja usar el micrófono. Dale permiso en el candado de arriba, o escríbeme.', unheard: 'No te escuché. Toca el micrófono otra vez, o escríbeme.',
+    free: 'Manos libres', freeLead: 'Háblame. Te contesto en voz alta y sigo escuchando.', example: 'Por ejemplo', press: 'Toca y habla', close: 'Salir', see: 'Ver todo',
+    install: 'Poner a Roxi en mi pantalla', installApple: 'Para tenerme en tu pantalla: toca Compartir y luego «Agregar a inicio».',
     voices: 'Si hablas, tu navegador pasa tu voz a texto y puede enviarla a su proveedor. Las respuestas las lee la voz de tu teléfono, no la mía.',
   },
   ask: {
@@ -24,6 +26,7 @@ export const writingEs: WritingWords = {
     wrong: 'Si algo no es así, dímelo y la hago otra vez.', askVacation: 'Si te quedaron días de vacaciones sin tomar, dime cuántos y los sumo.', noSum: 'Con esos datos no me sale la cuenta. Revisa las fechas y las cantidades y dímelas otra vez.',
   },
   say: {
+    aloud: ['Apunta arroz, queso y jabón', 'Quiero vender mi moto', '¿Cuánto es el 15% de 800?'],
     hello: ['Hola. Soy Roxi.', '¿Qué necesitas?'], thanks: ['Con gusto. Aquí estoy para lo que necesites.'], bye: ['Que te vaya bien. Vuelve cuando quieras.'], ok: ['Está bien, lo dejamos así. ¿Te ayudo con otra cosa?'], other: ['Claro. ¿Qué necesitas?'],
     who: ['Soy Roxi, la asistente de Yavaya. Soy un programa, no una persona.', 'Te contesto con guías revisadas, cuentas exactas y lo que hay publicado en Yavaya. Lo que no sé, te lo digo.'],
     can_do: ['Puedo hacer cuentas (aguinaldo, liquidación, préstamos, precios), escribirte papeles para firmar, decirte qué llevar para la cédula o el pasaporte y buscar en Yavaya.', 'También te recuerdo cosas, si tienes cuenta. Prueba con una:'],
@@ -73,12 +76,12 @@ export const writingEs: WritingWords = {
   },
   list: {
     title: 'Mi lista', lead: 'Dime o escribe lo que falta en la casa. En el mercado lo vas tachando, aunque no haya señal.', open: 'Abrir mi lista', more: '¿Algo más?', empty: 'Tu lista está vacía. Dime lo que falta, por ejemplo «arroz, dos libras de queso y jabón».', emptied: 'Listo, la lista quedó vacía.', tidied: 'Quité lo que ya compraste.', priced: 'Apunté lo que cuesta.',
-    here: 'Por WhatsApp no guardo listas. En esta página sí, y la puedes tachar en el mercado sin señal:', add: 'Apuntar', placeholder: 'Arroz, dos libras de queso, jabón', left: 'Me falta', done: 'Ya lo tengo', share: 'Mandarla por WhatsApp', tidy: 'Quitar lo comprado', usual: 'Lo de siempre', read: 'Que me la lea', total: 'Todo', spent: 'Llevo', price: 'Precio', remove: 'Quitar',
+    here: 'Por WhatsApp no guardo listas. En esta página sí, y la puedes tachar en el mercado sin señal:', add: 'Apuntar', placeholder: 'Arroz, queso, jabón', left: 'Me falta', done: 'Ya lo tengo', share: 'Mandarla por WhatsApp', tidy: 'Quitar lo comprado', usual: 'Lo de siempre', read: 'Que me la lea', total: 'Todo', spent: 'Llevo', price: 'Precio', remove: 'Quitar',
     offline: 'Sin señal. Sigue tachando: se guarda en tu teléfono y se pone al día sola.', kept: 'Es la misma en todos tus aparatos.', keptHere: 'Vive en este teléfono. Con una cuenta la tienes en todos.', all: '¡Ya está todo!', talk: 'Decirlo', stop: 'Terminé de hablar', listening: 'Te escucho',
-    added: (what) => `Apunté ${what}.`, got: (what) => `Taché ${what}.`, took: (what) => `Quité ${what}.`, missed: (what) => `En tu lista no encontré ${what}.`, sum: (amount) => `Va en ${amount}.`, put: (what) => `Apunta ${what}`, count: (left) => (left === 0 ? 'Ya tienes todo.' : left === 1 ? 'Te falta una cosa.' : `Te faltan ${left} cosas.`),
+    added: (what) => `Apunté ${what}.`, got: (what) => `Taché ${what}.`, took: (what) => `Quité ${what}.`, missed: (what) => `En tu lista no encontré ${what}.`, sum: (amount) => `Hasta ahora suma ${amount}.`, put: (what) => `Apunta ${what}`, count: (left) => (left === 0 ? 'Ya tienes todo.' : left === 1 ? 'Te falta una cosa.' : `Te faltan ${left} cosas.`),
   },
   scam: {
-    ask: 'Pégame aquí el mensaje, o cuéntame qué te dijeron. Lo leo y te digo qué señales tiene. No toques el enlace mientras tanto.',
+    sent: 'Me mandaron este mensaje:', ask: 'Pégame aquí el mensaje, o cuéntame qué te dijeron. Lo leo y te digo qué señales tiene. No toques el enlace mientras tanto.',
     title: 'Las señales que veo', doTitle: 'Qué hacer', question: 'Dime una cosa: ¿te piden dinero, un código o tus datos?', alarm: 'Si de verdad puede haber alguien en peligro, llama a la policía:', paid: 'Ya pagué o di un código', tell: 'Avisar a mi familia', warn: 'Cuidado: anda circulando un mensaje que tiene señales de estafa. No manden dinero ni códigos sin llamar antes a la persona. Revisen los suyos con Roxi, gratis:',
     says: {
       stop: ['Esto parece una estafa.', 'No contestes, no pagues y no toques ningún enlace.'], careful: ['Ten cuidado con esto.', 'Tiene una señal que usan los estafadores. Una sola no lo asegura, pero no te apures.'],

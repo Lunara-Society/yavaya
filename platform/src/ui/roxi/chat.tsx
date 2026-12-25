@@ -1,17 +1,22 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { Reply } from '@/server/domains/roxi/writing/reply';
 import { PhoneAlerts, type AlertWords } from '@/ui/alerts/phone-alerts';
 import { hush, speak, toSay, wake, whenVoices } from './aloud';
+import { Install } from './install';
 import { storeAnswer, storedList } from './list-store';
 import { useListening } from './listening';
+
+/** The conversation with free hands. Rarely the first thing somebody does, so it comes when they ask for it. */
+const Stage = dynamic(() => import('./stage').then((module) => module.Stage), { ssr: false });
 
 /**
  * Writing to Roxi. What the person writes stays in this tab (sessionStorage), so that they can open a guide and come
  * back to where they were, and it goes when they close it. The server is sent their last messages each time and keeps none.
  */
-export type ChatWords = Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'official' | 'sources' | 'office' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices', string>;
+export type ChatWords = Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'official' | 'sources' | 'office' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices' | 'free' | 'freeLead' | 'example' | 'press' | 'close' | 'see' | 'install' | 'installApple', string>;
 /** `id` names the message: sent twice by a bad connection, it is written once in their notebook. */
 type Turn = { text: string; id?: string; reply?: Reply; failed?: 'failed' | 'tooMany' };
 type Kept = { turns: Turn[]; country?: string };
@@ -42,7 +47,7 @@ const fromAddress = (): string => new URLSearchParams(window.location.hash.slice
 /** Does she wait for an answer? Then the microphone opens again. */
 const waits = (reply: Reply): boolean => reply.chips.length > 0 || Boolean(reply.lines[reply.lines.length - 1]?.trim().endsWith('?'));
 
-export function Chat({ words, locale, home, hello, starters, alerts, signedIn = false }: { /** Their shopping list is on the server, and not only here. */ signedIn?: boolean; words: ChatWords; /** Where telephones can ring, and there is somebody to ring. */ alerts?: AlertWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[] }) {
+export function Chat({ words, locale, home, hello, starters, examples, alerts, signedIn = false }: { /** Their shopping list is on the server, and not only here. */ signedIn?: boolean; words: ChatWords; /** Where telephones can ring, and there is somebody to ring. */ alerts?: AlertWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[]; /** What can be said out loud with free hands. */ examples: readonly string[] }) {
   const [{ turns, country }, setKept] = useState<Kept>(NOTHING);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -55,12 +60,20 @@ export function Chat({ words, locale, home, hello, starters, alerts, signedIn = 
   const [voices, setVoices] = useState(false);
   /** They are talking and not writing. */
   const byVoice = useRef(false);
+  /** With free hands she listens again after every answer, and not only after a question. */
+  const [stage, setStage] = useState(false);
+  const free = useRef(false);
+  const [asking, setAsking] = useState(false);
+  /** What she is saying right now, and a beat for each word that is heard or said: the light of her Halo follows them. */
+  const [saying, setSaying] = useState('');
+  const beat = useRef(0);
   const listen = useRef<() => void>(() => {});
   const change = useCallback((next: Kept) => { state.current = next; keep(next); setKept(next); }, []);
 
   const read = useCallback((reply: Reply, at: number, then?: () => void) => {
     setReading(at);
-    speak(toSay(reply, { locale, country: state.current.country ?? home }), locale, () => { setReading((now) => (now === at ? null : now)); then?.(); });
+    const pieces = toSay(reply, { locale, country: state.current.country ?? home });
+    speak(pieces, locale, () => { setReading((now) => (now === at ? null : now)); then?.(); }, { piece: (i) => setSaying(pieces[i] ?? ''), word: () => { beat.current = performance.now(); } });
   }, [locale, home]);
   const quiet = useCallback(() => { byVoice.current = false; hush(); setReading(null); }, []);
 
@@ -76,6 +89,7 @@ export function Chat({ words, locale, home, hello, starters, alerts, signedIn = 
     const asked: Turn = { text, id };
     change({ ...state.current, turns: [...before, asked].slice(-KEPT) });
     setDraft('');
+    setAsking(true);
     const slow = setTimeout(() => setThinking(true), SHOW_THINKING_AFTER);
     let answer: Turn;
     let where = state.current.country;
@@ -89,11 +103,12 @@ export function Chat({ words, locale, home, hello, starters, alerts, signedIn = 
     } catch { answer = { text, id, failed: 'failed' }; }
     clearTimeout(slow);
     setThinking(false);
+    setAsking(false);
     busy.current = false;
     change({ turns: [...before, answer].slice(-KEPT), ...(where ? { country: where } : {}) });
     if (!byVoice.current) return;
     const { reply } = answer;
-    if (reply) read(reply, state.current.turns.length - 1, () => { if (byVoice.current && waits(reply)) listen.current(); });
+    if (reply) read(reply, state.current.turns.length - 1, () => { if (byVoice.current && (free.current || waits(reply))) listen.current(); });
     else byVoice.current = false;
   }, [change, read, signedIn]);
 
@@ -103,6 +118,8 @@ export function Chat({ words, locale, home, hello, starters, alerts, signedIn = 
   useEffect(() => { if (trouble) byVoice.current = false; }, [trouble]);
   useEffect(() => whenVoices(locale, setVoices), [locale]);
   useEffect(() => hush, []);
+  useEffect(() => { if (hearing) beat.current = performance.now(); }, [hearing]);
+  const leave = useCallback(() => { free.current = false; setStage(false); quiet(); drop(); }, [quiet, drop]);
   const speakUp = () => { hush(); setReading(null); wake(); byVoice.current = true; setDraft(''); start(); };
 
   useEffect(() => {
@@ -135,8 +152,10 @@ export function Chat({ words, locale, home, hello, starters, alerts, signedIn = 
         <div>
           <h1>{words.title}</h1>
           <p>{words.lead}</p>
+          {can && voices ? <button type="button" className="wr-free" onClick={() => { free.current = true; setStage(true); speakUp(); }}>{/* Her Halo, still. */}<img src="/roxi/halo-mark.svg" alt="" width={34} height={34} /><span>{words.free}</span></button> : null}
         </div>
       </header>
+      {stage ? <Stage words={words} hearing={hearing} asking={asking} saying={reading === null ? null : saying} trouble={trouble} last={turns[count - 1]} examples={examples} beat={beat} press={press} talk={() => (hearing === null ? speakUp() : finish())} hush={() => { hush(); setReading(null); }} leave={leave} /> : null}
 
       <div className="wr-talk">
         <ol className="wr-log" aria-live="polite">
@@ -184,6 +203,7 @@ export function Chat({ words, locale, home, hello, starters, alerts, signedIn = 
         <p className="wr-note">
           {words.private} {words.program}{can || voices ? ` ${words.voices}` : ''}
           {count ? <button type="button" onClick={() => { quiet(); drop(); change(NOTHING); box.current?.focus(); }}>{words.clear}</button> : null}
+          <Install words={words} />
         </p>
       </div>
     </div>
@@ -196,7 +216,8 @@ const Chips = ({ chips, press }: { chips: readonly string[]; press: (chip: strin
 
 /** What she answers. Everything in it was looked up, worked out or read on the server. */
 function Answer({ reply, words, press, aloud, alerts }: { reply: Reply; words: ChatWords; alerts?: AlertWords; press?: (chip: string) => void; aloud?: { on: boolean; toggle: () => void } }) {
-  const { lines, big, sum, guide, facts, factsFirst, found, ad, rows, small, phones, everywhere, links, chips } = reply;
+  const { lines, big, tone, sum, guide, facts, factsFirst, found, ad, rows, small, phones, everywhere, links, chips } = reply;
+  const said = lines.map((line, i) => <p key={line} className={big && i === 0 ? 'wr-first' : undefined}>{line}</p>);
   const steps = guide ? <section key="steps" className="wr-guide"><h2>{guide.title}</h2><ol>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol></section> : null;
   const known = facts?.map((block) => (
       <section key={block.title} className="wr-fact">
@@ -211,7 +232,13 @@ function Answer({ reply, words, press, aloud, alerts }: { reply: Reply; words: C
     ));
   return (
     <div className="wr-hers">
-      {lines.map((line, i) => <p key={line} className={big && i === 0 ? 'wr-first' : undefined}>{line}</p>)}
+      {tone ? (
+        <section className={`wr-warn is-${tone}`}>
+          {/* A stop sign and a warning triangle: known by their shape, for whoever does not see the colour. */}
+          <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">{tone === 'stop' ? <><path d="M15.7 4h16.6L44 15.7v16.6L32.3 44H15.7L4 32.3V15.7z" /><path d="M24 13v14M24 34.2v.6" /></> : <><path d="M24 5 45 42H3z" /><path d="M24 18v11M24 35.4v.6" /></>}</svg>
+          {said}
+        </section>
+      ) : said}
       {phones ? <p className="wr-phones">{phones.map((phone) => <a key={phone.label} href={dial(phone.number)}><span>{phone.label}</span> <b>{phone.number}</b></a>)}</p> : null}
       {everywhere ? <ul className="wr-list">{everywhere.map((line) => <li key={line}>{line}</li>)}</ul> : null}
       {sum ? (

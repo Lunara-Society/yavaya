@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PHRASES } from '@/server/domains/roxi/writing/intents';
 import { applyList, joinLists, listIn, MOST_THINGS, NO_LIST, readList, same, total, usual, type List } from '@/server/domains/roxi/writing/list';
+import { writingWords } from '@/i18n/writing';
 import { talk } from '@/server/domains/roxi/writing/talk';
 
 const things = (text: string, talking = false) => { const order = listIn(text, talking); return order && 'things' in order ? [order.how, ...order.things.map(({ what, price }) => (price === undefined ? what : `${what} = ${price}`))] : order?.how ?? null; };
@@ -16,6 +17,12 @@ describe('the shopping list, as people say it', () => {
     expect(things('add milk and bread to my shopping list')).toEqual(['add', 'Milk', 'Bread']);
     expect(things('y tortillas', true)).toEqual(['add', 'Tortillas']);
     expect(things('necesito comprar una escoba y cloro', true)).toEqual(['add', 'Una escoba', 'Cloro']);
+  });
+  it('knows that rice, cheese and soap are for the shop, though they do not say "list"', () => {
+    expect(things('Apunta arroz, queso y jabón')).toEqual(['add', 'Arroz', 'Queso', 'Jabón']);
+    expect(things('anotá un cartón de huevos y una libra de café')).toEqual(['add', 'Un cartón de huevos', 'Una libra de café']);
+    expect(things('hay que comprar tomates, pan y aceite')).toEqual(['add', 'Tomates', 'Pan', 'Aceite']);
+    for (const other of ['necesito comprar arroz', 'necesito comprar un carro y una moto', 'anota que vendí queso', 'apunta 200 de arroz', 'anota gas 350', 'apunta que doña María me debe 200 del arroz', 'anota el papel de la moto', 'anota la receta del arroz con leche', 'anota Juan, Pedro y María', 'apunta mi cita con el doctor', 'pon a hervir arroz']) expect(things(other), other).toBeNull();
   });
   it('crosses off, takes off, prices, shows and empties', () => {
     expect(things('ya compré el queso, me costó 95', true)).toEqual(['got', 'Queso = 95']);
@@ -66,6 +73,12 @@ describe('the shopping list, as people say it', () => {
 });
 
 describe('in the conversation', () => {
+  it('does what the page with free hands proposes to say', () => {
+    for (const locale of ['es', 'en'] as const) {
+      const does = writingWords(locale).say.aloud.map((text) => talk([text], { locale, today: new Date('2026-12-28T00:00:00Z'), place: 'web', country: 'ni' }).do);
+      expect(does).toEqual(['list', 'ask_ad', 'math']);
+    }
+  });
   it('goes on with it without its name, and leaves it for something else', () => {
     expect(says(['apunta arroz en mi lista', 'y tortillas'])).toMatchObject({ do: 'list', order: { how: 'add', things: [{ what: 'Tortillas' }] } });
     expect(says(['apunta arroz en mi lista', 'nada más'])).toMatchObject({ do: 'words', key: 'ok' });

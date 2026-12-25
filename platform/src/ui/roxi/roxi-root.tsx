@@ -5,18 +5,20 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { RoxiLabels, RoxiPresenceLabels } from './labels';
 import type { RoxiMember, RoxiOpening } from './roxi-panel';
-import { RoxiPresence } from './presence';
 import { ROXI_ASK_EVENT } from './ask';
-import { RoxiWelcomeNote, type RoxiWelcome } from './welcome-note';
+import type { RoxiWelcome } from './welcome-note';
 import { publishRoxiState } from './state-bus';
 import { ROXI_PUBLISHED_EVENT, takePublished } from './receipt';
 
 const RoxiPanel = dynamic(() => import('./roxi-panel'), { ssr: false });
+// Only a member's: whoever visits without an account does not download them with every page.
+const RoxiPresence = dynamic(() => import('./presence').then((module) => module.RoxiPresence), { ssr: false });
+const RoxiWelcomeNote = dynamic(() => import('./welcome-note').then((module) => module.RoxiWelcomeNote), { ssr: false });
 // Opened from the panel or the check-in, rarely: it loads when asked for, not with every page.
 const RoxiSettingsSheet = dynamic(() => import('./settings-sheet').then((module) => module.RoxiSettingsSheet), { ssr: false });
 
 type Session =
-  | { enabled: false }
+  | { enabled: false; /** Without an account: the way to where she is written and talked to. */ door?: { name: string; role: string; open: string; halo: boolean } }
   | {
       enabled: true;
       locale: string;
@@ -163,7 +165,20 @@ export function RoxiRoot() {
     return () => window.removeEventListener(ROXI_PUBLISHED_EVENT, show);
   }, [review, quiet, pathname]);
 
-  if (!session?.enabled || quiet) return null;
+  if (!session || quiet) return null;
+  const launch = (text: { open: string; name: string; role: string }, halo: boolean) => (
+    <>
+      <span className={`roxi-launch-orb${halo ? ' is-halo' : ''}`} aria-hidden="true">
+        {/* The Halo as an image (public/roxi/halo-mark.svg), so the launcher on every page carries no extra script; site.css sizes it. */}
+        {halo ? <img className="roxi-launch-halo" src="/roxi/halo-mark.svg" alt="" /> : <span className="roxi-sphere" />}
+      </span>
+      <span className="roxi-launch-text" aria-hidden="true">
+        <strong>{text.name}</strong>
+        <small>{text.role}</small>
+      </span>
+    </>
+  );
+  if (!session.enabled) return session.door ? <div className="roxi"><a className="roxi-launch" href="/roxi/chat" aria-label={session.door.open} style={{ textDecoration: 'none' }}>{launch(session.door, session.door.halo)}</a></div> : null;
 
   const show = (how: RoxiOpening) => {
     setWelcome(null);
@@ -192,14 +207,7 @@ export function RoxiRoot() {
         />
       ) : (
         <button type="button" className="roxi-launch" onClick={() => show('none')} aria-label={session.labels.open}>
-          <span className={`roxi-launch-orb${halo ? ' is-halo' : ''}`} aria-hidden="true">
-            {/* The Halo as an image (public/roxi/halo-mark.svg), so the launcher on every page carries no extra script; site.css sizes it. */}
-            {halo ? <img className="roxi-launch-halo" src="/roxi/halo-mark.svg" alt="" /> : <span className="roxi-sphere" />}
-          </span>
-          <span className="roxi-launch-text" aria-hidden="true">
-            <strong>{session.labels.name}</strong>
-            <small>{session.labels.role}</small>
-          </span>
+          {launch(session.labels, halo)}
         </button>
       )}
       {welcome && !open ? <RoxiWelcomeNote welcome={welcome} onTalk={() => show('none')} onDone={() => setWelcome(null)} /> : null}

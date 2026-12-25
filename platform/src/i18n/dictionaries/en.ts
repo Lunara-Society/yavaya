@@ -2480,6 +2480,8 @@ export const en: Dictionary = {
   'nearby.how': 'The distance is to the centre of the town where it was posted, not to an exact address.',
   'nearby.publish': 'Post in a district',
   'nearby.home_link': 'Near me',
+  'home.roxi.title': 'Not sure where to start? Tell Roxi',
+  'home.roxi.line': 'Talking or writing: selling, sums, papers, your list, or whether a message is a scam.',
   'home.play.title': 'Yavaya Play',
   'home.play.new': 'New',
   'home.play.line': 'Create your character, run and beat the Mastery Trials. Free.',

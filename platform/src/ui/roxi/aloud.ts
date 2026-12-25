@@ -102,7 +102,8 @@ export const hush = (): void => { if (canSpeak()) window.speechSynthesis.cancel(
 
 /** Chrome forgets an utterance that nobody holds, and never says that it finished. */
 let held: SpeechSynthesisUtterance[] = [];
-export function speak(pieces: readonly string[], locale: string, done: () => void): void {
+/** `piece`: which one she begins; `word`: each word as she says it, where the voice tells. */
+export function speak(pieces: readonly string[], locale: string, done: () => void, told: { piece?: (at: number) => void; word?: () => void } = {}): void {
   hush();
   if (!canSpeak() || !pieces.length) { done(); return; }
   const voice = voiceFor(locale);
@@ -112,6 +113,8 @@ export function speak(pieces: readonly string[], locale: string, done: () => voi
     const said = new SpeechSynthesisUtterance(piece);
     if (voice) said.voice = voice;
     said.lang = voice?.lang ?? NEAREST[locale]?.[0] ?? locale;
+    said.onstart = () => told.piece?.(i);
+    said.onboundary = () => told.word?.();
     if (i === pieces.length - 1) said.onend = finish;
     said.onerror = finish;
     return said;

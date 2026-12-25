@@ -4,6 +4,7 @@ import './first-light/first-light.css';
 import { db } from '@/server/db/client';
 import { lookEnabled } from '@/server/domains/platform/looks';
 import { districtPulse } from '@/server/domains/discovery/pulse';
+import { fromStoreApp } from '@/server/store-visit';
 import { chosenPlace } from '@/server/place-choice';
 import { FirstLightBody } from '@/ui/first-light/first-light';
 import { siteContext } from '@/ui/site/context';
@@ -29,6 +30,7 @@ import { servedCountryNames, siteUrl } from '@/server/seo';
 export default async function HomePage() {
   const { c, t, locale, language, theme, member } = await siteContext();
   const base = siteUrl();
+  const talk = !(await fromStoreApp());
   const [countries, location, firstLight, guardian2, depth, play, focus, place] = await Promise.all([
     servedCountryNames(),
     locationBarProps(t, locale),
@@ -68,9 +70,9 @@ export default async function HomePage() {
         ]}
       />
       {firstLight ? (
-        <FirstLightBody c={c} t={t} signedIn={Boolean(member)} location={location} guardian={guardian2 ? 'second' : 'first'} />
+        <FirstLightBody talk={talk} c={c} t={t} signedIn={Boolean(member)} location={location} guardian={guardian2 ? 'second' : 'first'} />
       ) : (
-        <HomeBody c={c} t={t} signedIn={Boolean(member)} location={location} depth={depth} play={play} pulse={pulse} />
+        <HomeBody talk={talk} c={c} t={t} signedIn={Boolean(member)} location={location} depth={depth} play={play} pulse={pulse} />
       )}
     </SiteShell>
   );

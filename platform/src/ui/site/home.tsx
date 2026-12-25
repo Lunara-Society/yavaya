@@ -76,6 +76,8 @@ type HomeProps = {
    * it always was.
    */
   depth: boolean;
+  /** Roxi's own door: not in Google Play's app, where her pages are closed. */
+  talk?: boolean;
 };
 
 /**
@@ -186,7 +188,7 @@ function Arrow() {
   );
 }
 
-export function HomeBody({ c, t, signedIn, location, depth, play, pulse }: HomeProps) {
+export function HomeBody({ c, t, signedIn, location, depth, play, pulse, talk }: HomeProps) {
   return (
     <div className="hx-page">
       <section className="hx-hero" aria-labelledby="hx-title">
@@ -217,6 +219,17 @@ export function HomeBody({ c, t, signedIn, location, depth, play, pulse }: HomeP
             </button>
           </form>
           <WhatsAppChannelLink t={t} />
+          {/* Roxi, for everybody: whoever does not know where to look says it to her (docs/roxi/WRITING.md). In the row of Play's door, and with its look. */}
+          {talk ? (
+            <Link className="hx-play" href="/roxi/chat">
+              <img src="/roxi/halo-mark.svg" alt="" width={46} height={46} />
+              <span className="hx-play-text">
+                <strong>{t('home.roxi.title')}</strong>
+                <span>{t('home.roxi.line')}</span>
+              </span>
+              <Arrow />
+            </Link>
+          ) : null}
           {/* Yavaya Play's door, the owner's request: easy to find, right under the search, only while the game is open. */}
           {/* A plain link, not <Link>: /play needs its own document. Its security policy alone allows the WebAssembly and blob: textures Genesis needs, and a client-side visit would keep this page's stricter one (Sentry YAVAYA-WEB-J, 21 November 2026). */}
           {play ? (

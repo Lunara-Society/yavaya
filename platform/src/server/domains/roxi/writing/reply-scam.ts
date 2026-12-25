@@ -35,6 +35,7 @@ export function answerScam(say: Extract<Say, { do: 'scam' | 'ask_scam' }> & { co
   const asks = level === 'careful' || level === 'none';
   return {
     ...NOTHING, big: true,
+    ...(level === 'none' ? {} : { tone: level === 'stop' ? 'stop' as const : 'care' as const }),
     lines: [...scam.says[level], ...(alarm ? [scam.alarm] : [])],
     ...(police ? { phones: [{ label: emergency.police, number: police.police }] } : {}),
     facts, factsFirst: true,

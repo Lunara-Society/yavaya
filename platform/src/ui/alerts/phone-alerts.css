@@ -5,8 +5,8 @@
 .pa h3 { font-size: 1.0625rem; }
 .pa p { max-width: 62ch; color: var(--text-2, var(--text-secondary)); }
 .pa button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer; }
-.pa .pa-on { border: 0; background: #e9b44c; color: #1b1206; }
-.pa .pa-on:hover { background: #f2c265; }
+.pa .pa-on { border: 0; background: linear-gradient(160deg, #f2cf5b, #b8912a); color: #1b1206; font-weight: 700; }
+.pa .pa-on:hover { filter: brightness(1.06); }
 .pa .pa-off { border: 1px solid currentColor; background: none; color: inherit; }
 .pa button:disabled { opacity: 0.7; cursor: progress; }
 .pa button:focus-visible { outline: 3px solid #e9b44c; outline-offset: 3px; }

@@ -231,7 +231,7 @@ describe('the shopping list', () => {
     const [row] = await db().select().from(roxiLists);
     expect(row!.bodySealed).not.toContain('rroz');
     const spent = await write(['mi lista', 'ya compré el arroz a 38']);
-    expect(spent.lines.join(' ')).toMatch(/Taché arroz\. Te faltan 2 cosas\. Va en C\$\s?38\./);
+    expect(spent.lines.join(' ')).toMatch(/Taché arroz\. Te faltan 2 cosas\. Hasta ahora suma C\$\s?38\./);
 
     const { GET, PUT } = await import('@/app/api/roxi/list/route');
     const put = async (list: unknown, version?: number) => (await (await PUT(new Request('https://yavaya.lat/api/roxi/list', { method: 'PUT', headers: { origin: 'https://yavaya.lat', 'x-forwarded-host': 'yavaya.lat' }, body: JSON.stringify({ list, version }) }))).json()) as { list: { things: Array<{ what: string }> }; version: number };

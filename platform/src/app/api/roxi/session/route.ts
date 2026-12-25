@@ -15,17 +15,19 @@ export const dynamic = 'force-dynamic';
  * Whether Roxi is offered on this page load, and what it needs to start: the
  * member's first name and place for the greeting, and the interface text in
  * the member's language. Signed out, or not configured: `enabled: false`, and
- * the page shows no button at all.
+ * the button is a door to /roxi/chat (docs/roxi/WRITING.md). In Google Play's app there is none.
  *
  * `welcome` is present only for the one recipient of a welcome voice note, on
  * a fresh login that has not heard it (src/server/domains/roxi/welcome.ts).
  */
 export async function GET() {
-  const availability = roxiAvailability();
-  if (!availability.available) return json({ enabled: false });
-  const { session } = await member();
-  if (!session) return json({ enabled: false });
   const { locale, t } = await getTranslator();
+  // Without an account, or without her voice, her button leads to the page where she is written and talked to, for everybody.
+  const door = async () => { const { name, role, open } = roxiLabels(t); return json({ enabled: false, ...((await fromStoreApp()) ? {} : { door: { name, role, open, halo: await lookEnabled(db(), 'roxi_halo') } }) }); };
+  const availability = roxiAvailability();
+  if (!availability.available) return door();
+  const { session } = await member();
+  if (!session) return door();
   const who = await roxiMember(db(), session.user.userId, locale);
   if (!who) return json({ enabled: false });
   const pending = await pendingWelcome(db(), { userId: session.user.userId, sessionId: session.sessionId, createdAt: session.createdAt });

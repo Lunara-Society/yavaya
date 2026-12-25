@@ -2506,6 +2506,8 @@ export const es = {
   'nearby.how': 'La distancia es al centro del pueblo donde se publicó, no a una dirección exacta.',
   'nearby.publish': 'Publicar en un distrito',
   'nearby.home_link': 'Cerca de mí',
+  'home.roxi.title': '¿No sabes por dónde empezar? Díselo a Roxi',
+  'home.roxi.line': 'Hablando o escribiendo: vender, cuentas, papeles, tu lista, o si un mensaje es estafa.',
   'home.play.title': 'Yavaya Play',
   'home.play.new': 'Nuevo',
   'home.play.line': 'Crea tu personaje, corre y supera las Pruebas de Maestría. Gratis.',

@@ -97,12 +97,38 @@ function cut(text: string, raw: readonly string[], from: number, end: number): s
   return `${text.normalize('NFC').slice(0, start)} ${text.normalize('NFC').slice(stop)}`;
 }
 
+/** "Apunta arroz, queso y jabón": to write down what is bought at a shop is the list, though they do not name it. */
+const JOT = ['apuntame', 'apuntate', 'apunta', 'anotame', 'anotate', 'anota', 'agregame', 'agrega', 'anade', 'anadele', 'write down', 'jot down', 'add'];
+const TO_BUY = ['necesito comprar', 'tengo que comprar', 'hay que comprar', 'que comprar', 'i need to buy'];
+/** Money that moves is the notebook's (notebook.ts): "apunta que vendí queso", "anota 200 de arroz". */
+const OF_THE_BOOK = new Set('vendi vendio vendimos vender venta ventas debe deben debo fiado fie fiaron gaste gasto gastos pague pago pagos cobre cobrar sold owes spent paid sale'.split(' '));
+/** "Anota el papel de la moto" is not for the shop. */
+const NOT_BOUGHT = new Set('moto carro placa cedula cita doctor doctora telefono numero direccion nombre cumpleanos clave receta cuenta'.split(' '));
+/** An amount of money and not of things. Matches "200 de arroz"; rejects "3 de queso". Tester: https://regex101.com/?flavor=javascript&flags=i&regex=%5E%5Cd%7B2%2C%7D%5Cs%2Bde%5Cs */
+const SPENT_ON = /^\d{2,}\s+de\s/i;
+/** What is bought every week in Central America, by the names it has here. */
+const SHOPPING = 'arroz frijol frijoles aceite azucar sal cafe leche queso cuajada crema mantequilla margarina huevo huevos blanquillos pan tortilla tortillas masa harina maiz maseca avena pasta espagueti fideos sopa sopas atun sardina pollo carne res cerdo chancho pescado camarones jamon salchicha chorizo mortadela tomate jitomate cebolla ajo chiltoma chile papa papas yuca zanahoria repollo lechuga pepino ayote guicoy guisquil chayote pataste ejote ejotes brocoli culantro cilantro perejil hierbabuena apio limon limones naranja naranjas banano bananos guineo guineos platano platanos pina papaya sandia melon mango mangos aguacate aguacates manzana manzanas uvas fresas jocotes elote elotes malanga quequisque camote consome cubitos salsa mayonesa mostaza vinagre pimienta canela achiote comino galletas cereal corn flakes dulce miel jalea gelatina jugo jugos refresco refrescos gaseosa gaseosas agua hielo te jabon detergente cloro suavizante desinfectante escoba trapeador lampazo esponja bolsas servilletas papel shampoo champu acondicionador pasta cepillo desodorante toallas panales candelas fosforos foco focos bombillo bombillos bateria baterias gas pastillas alcohol algodon concentrado rice beans oil sugar salt coffee milk cheese butter egg eggs bread flour corn tuna chicken meat beef pork fish ham tomato tomatoes onion onions garlic potato potatoes carrot carrots cabbage lemon lemons orange oranges banana bananas plantain plantains pineapple avocado apple apples soap bleach shampoo toothpaste diapers napkins batteries water juice'.split(' ');
+let shopping: Set<string> | undefined;
+/** Is it named after something of those? "Dos libras de queso seco" is; "la placa de la moto" is not. */
+const atTheShop = ({ what }: Thing): boolean => { shopping ??= new Set(SHOPPING.flatMap((word) => core(word))); return shopping.has(core(what)[0] ?? ''); };
+function unnamed(text: string, said: readonly string[]): ListOrder | null {
+  if (text.includes('?') || said.some((word) => OF_THE_BOOK.has(word) || NOT_BOUGHT.has(word))) return null;
+  const orders = [JOT, TO_BUY].find((some) => { const found = firstOf(said, some); return found !== null && found.at <= 3; });
+  if (!orders) return null;
+  const things = thingsIn(rest(text, orders));
+  // "Anota gas 350" is what it cost them.
+  if (things.some(({ what }) => PRICE.test(what) || SPENT_ON.test(what))) return null;
+  // "Necesito comprar leche" may be asking where: with two things it is what they have to bring.
+  const enough = orders === JOT ? 1 : 2;
+  return things.length >= enough && things.every(({ price }) => price === undefined) && things.filter(atTheShop).length * 2 >= things.length ? { how: 'add', things } : null;
+}
+
 /** `talking`: they were already with the list, so its name is not needed. */
 export function listIn(text: string, talking: boolean): ListOrder | null {
   const said = words(text).map((word) => plain(word));
   if (firstOf(said, ANOTHER_LIST)) return null;
   const named = firstOf(said, THE_LIST);
-  if (!named && !talking) return null;
+  if (!named && !talking) return unnamed(text, said);
   if (firstOf(said, TIDY)) return { how: 'tidy' };
   const early = (orders: readonly string[]) => { const found = firstOf(said, [...orders].sort((a, b) => b.length - a.length)); return found && found.at <= 3 ? found : null; };
   // "Borra la lista" is all of it, and "borra el jabón de la lista" is one thing.
@@ -127,9 +153,14 @@ export function listIn(text: string, talking: boolean): ListOrder | null {
   return null;
 }
 
+/** "Tomates" and "tomate", "limones" and "limón": without the "s", and then without the "e". */
+function one(sound: string): string {
+  const single = sound.length > 3 && sound.endsWith('s') ? sound.slice(0, -1) : sound;
+  return single.length > 3 && single.endsWith('e') ? single.slice(0, -1) : single;
+}
 /** The same thing, however it is written: "Frijoles" and "frijol", "2 libras de queso" and "el queso". */
 const NUMBERS = new Set('un una dos tres cuatro cinco seis siete ocho nueve diez docena docenas medio media one two three'.split(' '));
-const core = (what: string): string[] => listen(what).filter(({ letters }) => !LOOSE.has(letters) && !MEASURES.has(letters) && !NUMBERS.has(letters) && !Number.isFinite(Number(letters))).map(({ sound }) => (sound.length > 4 && sound.endsWith('es') ? sound.slice(0, -2) : sound.length > 3 && sound.endsWith('s') ? sound.slice(0, -1) : sound));
+const core = (what: string): string[] => listen(what).filter(({ letters }) => !LOOSE.has(letters) && !MEASURES.has(letters) && !NUMBERS.has(letters) && !Number.isFinite(Number(letters))).map(({ sound }) => one(sound));
 export function same(a: string, b: string): boolean {
   const [one, two] = [core(a), core(b)];
   return one.length > 0 && one.join(' ') === two.join(' ');

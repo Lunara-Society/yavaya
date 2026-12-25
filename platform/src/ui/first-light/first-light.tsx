@@ -63,6 +63,8 @@ type Props = {
   location: Awaited<ReturnType<typeof locationBarProps>>;
   /** At /first-light while the home page is another: says it is a preview, with the way to the home page. */
   preview?: boolean;
+  /** Whoever has no account may talk to Roxi: everywhere except in Google Play's app, where her pages are closed. */
+  talk?: boolean;
   /** The owner's choice of Guardian (Admin → Diseño del sitio). */
   guardian?: GuardianVersion;
 };
@@ -85,14 +87,14 @@ function Picture({ name, widths, sizes, width, height, className, loading, prior
   );
 }
 
-export function FirstLightBody({ c, t, signedIn, location, preview = false, guardian = 'second' }: Props) {
+export function FirstLightBody({ c, t, signedIn, location, preview = false, guardian = 'second', talk = false }: Props) {
   // The first Guardian's light maps and eye glow; the second is shown exactly as drawn, with none (assets.ts).
   const lit = guardian === 'first';
   const roxiLabels = {
     name: t('firstlight.roxi.name'),
     talk: t('firstlight.roxi.talk'),
-    visitor: t('firstlight.roxi.visitor'),
-    enter: t('firstlight.roxi.enter'),
+    visitor: t(talk ? 'home.roxi.line' : 'firstlight.roxi.visitor'),
+    enter: t(talk ? 'firstlight.roxi.talk' : 'firstlight.roxi.enter'),
     ...(Object.fromEntries(ROXI_STATES.map((state) => [state, t(`firstlight.roxi.state.${state}` as MessageKey)])) as Record<RoxiVisual, string>),
   };
   return (
@@ -163,7 +165,7 @@ export function FirstLightBody({ c, t, signedIn, location, preview = false, guar
           <WhatsAppChannelLink t={t} />
           {signedIn ? <FrontDoor variant="hero" title={t('roxi.door.title')} doors={heroDoors(t)} /> : null}
           <div className="fl-hero-foot">
-            <RoxiPresence labels={roxiLabels} signedIn={signedIn} enterHref={preview ? `/login?next=${FL_PATH}` : '/login?next=/'} />
+            <RoxiPresence labels={roxiLabels} signedIn={signedIn} enterHref={talk ? '/roxi/chat' : preview ? `/login?next=${FL_PATH}` : '/login?next=/'} />
             <p className="fl-status" role="note">
               <span className="fl-status-dot" aria-hidden="true" />
               <strong>{c.ui.ribbon.label}</strong>

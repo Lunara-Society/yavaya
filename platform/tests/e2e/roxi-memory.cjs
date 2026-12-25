@@ -122,14 +122,15 @@ async function submit(page, button) {
   await page.fill('#privado input[name="pin"]', '7306');
   await submit(page, page.locator('#privado .rx-cta'));
   check(await seen(page.locator('#privado .rx-item-title', { hasText: 'maní' })), 'the right one opens them');
-  // Ten minutes later, on a page nobody touched. In a tab of its own: a faked clock also stops screenshots.
-  const later = await phone.newPage();
+  // Ten minutes later, on a page nobody touched. In a browser of its own: a faked clock is the whole context's, and it also stops screenshots.
+  const after = await browser.newContext({ storageState: await phone.storageState() });
+  const later = await after.newPage();
   await later.clock.install();
   await later.goto(`${BASE}/roxi/memory`);
   const reloaded = later.waitForEvent('load', { timeout: 15_000 }).then(() => true, () => false);
   await later.clock.runFor(11 * 60_000);
   check(await reloaded, 'when the minutes end, the page shuts them by itself');
-  await later.close();
+  await after.close();
 
   // The same page on a computer, and in daylight.
   await page.setViewportSize({ width: 1280, height: 900 });

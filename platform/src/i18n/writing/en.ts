@@ -8,6 +8,8 @@ export const writingEn: WritingWords = {
     failed: 'I could not answer. Check your connection and try again.', again: 'Try again', tooMany: 'That was a lot in a short time. Wait a little and we go on.',
     program: 'Roxi is a program, not a person. She can be wrong: that is why every fact says where it comes from.', guides: 'See all the guides', openPaper: 'Open and sign', call: 'Call',
     talk: 'Talk', listening: 'I am listening', stop: 'I finished talking', hear: 'Listen', quiet: 'Quiet', blocked: 'The browser does not let me use the microphone. Allow it from the padlock above, or write to me.', unheard: 'I did not hear you. Press the microphone again, or write to me.',
+    free: 'Hands-free', freeLead: 'Talk to me. I answer out loud and keep listening.', example: 'For example', press: 'Tap and talk', close: 'Leave', see: 'See it all',
+    install: 'Put Roxi on my screen', installApple: 'To have me on your screen: tap Share, then “Add to Home Screen”.',
     voices: 'If you talk, your browser turns your voice into text and may send it to its provider. The answers are read by the voice of your phone, not mine.',
   },
   ask: {
@@ -24,6 +26,7 @@ export const writingEn: WritingWords = {
     wrong: 'If something is not right, tell me and I do it again.', askVacation: 'If you have vacation days left, tell me how many and I add them.', noSum: 'I cannot get a result with those numbers. Check the dates and amounts and tell me again.',
   },
   say: {
+    aloud: ['Write down rice, cheese and soap', 'I want to sell my motorbike', 'What is 15% of 800?'],
     hello: ['Hi. I am Roxi.', 'What do you need?'], thanks: ['You are welcome. I am here whenever you need me.'], bye: ['Take care. Come back any time.'], ok: ['All right, we leave it there. Can I help with something else?'], other: ['Of course. What do you need?'],
     who: ['I am Roxi, Yavaya’s assistant. I am a program, not a person.', 'I answer with checked guides, exact sums and what is published on Yavaya. When I do not know something, I tell you.'],
     can_do: ['I can do sums (year-end pay, severance, loans, prices), write papers for you to sign, tell you what to take for your ID or passport, and search Yavaya.', 'I also remind you of things, if you have an account. Try one:'],
@@ -78,7 +81,7 @@ export const writingEn: WritingWords = {
     added: (what) => `I wrote down ${what}.`, got: (what) => `I crossed off ${what}.`, took: (what) => `I took off ${what}.`, missed: (what) => `I did not find ${what} on your list.`, sum: (amount) => `It comes to ${amount}.`, put: (what) => `Add ${what} to my list`, count: (left) => (left === 0 ? 'You have everything.' : left === 1 ? 'One thing is missing.' : `${left} things are missing.`),
   },
   scam: {
-    ask: 'Paste the message here, or tell me what they said. I read it and tell you which signs it has. Do not touch the link in the meantime.',
+    sent: 'I was sent this message:', ask: 'Paste the message here, or tell me what they said. I read it and tell you which signs it has. Do not touch the link in the meantime.',
     title: 'The signs I see', doTitle: 'What to do', question: 'Tell me one thing: do they ask for money, a code or your details?', alarm: 'If somebody may really be in danger, call the police:', paid: 'I already paid or gave a code', tell: 'Warn my family', warn: 'Careful: there is a message going around with signs of a scam. Do not send money or codes without calling the person first. Check yours with Roxi, for free:',
     says: {
       stop: ['This looks like a scam.', 'Do not answer, do not pay and do not touch any link.'], careful: ['Be careful with this.', 'It has one sign that scammers use. One alone does not prove it, but take your time.'],

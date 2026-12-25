@@ -239,7 +239,10 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
   else requestHeaders.delete(STORE_HEADER);
 
   const init = { request: { headers: requestHeaders } };
-  const response = inStore && isClosed(request.nextUrl.pathname) ? NextResponse.rewrite(new URL(STORE_CLOSED_PATH, request.url), init) : NextResponse.next(init);
+  const closed = inStore && isClosed(request.nextUrl.pathname);
+  // A page cannot be sent something (it answered 500): whoever sends it goes to the page that says why.
+  const reads = request.method === 'GET' || request.method === 'HEAD';
+  const response = !closed ? NextResponse.next(init) : reads ? NextResponse.rewrite(new URL(STORE_CLOSED_PATH, request.url), init) : new NextResponse(null, { status: 303, headers: { location: STORE_CLOSED_PATH } });
   if (visit === 'arrives') response.cookies.set(STORE_COOKIE, '1', { maxAge: STORE_MAX_AGE, path: '/', sameSite: 'lax', httpOnly: true, secure: isSecureRequest(request) });
   if (visit === 'leaves') response.cookies.delete(STORE_COOKIE);
   response.headers.set('content-security-policy', csp);

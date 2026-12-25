@@ -38,6 +38,7 @@ export default async function ChatPage() {
         hello={hello}
         signedIn={Boolean(userId) && itemsAvailable()}
         {...(userId && alertsAvailable() ? { alerts: alertWords(t) } : {})}
+        examples={say.aloud}
         starters={[...(userId && businessAvailable() ? [book.goes] : []), list.title, ...STARTERS.map((what) => guides.guides[what].title)]}
       />
       <noscript><p><a href="/roxi/guias">{ui.guides}</a></p></noscript>

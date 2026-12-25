@@ -46,6 +46,8 @@ export type Reply = {
   lines: string[];
   /** The first line is the whole answer: a number, or how many days. */
   big?: true;
+  /** It is a warning: `stop`, do not do it; `care`, look twice. Drawn with its own sign, for whoever only looks. */
+  tone?: 'stop' | 'care';
   sum?: { answer: SumAnswer; used: string[]; after: string[] };
   guide?: { title: string; steps: readonly string[] };
   facts?: FactBlock[];
