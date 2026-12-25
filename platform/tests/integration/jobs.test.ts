@@ -70,6 +70,7 @@ describe('scheduled jobs', () => {
       'reconcile-payments',
       'roxi-upkeep',
       'send-digests',
+      'shield-upkeep',
       'starter-tokens',
       'sunrise-watch',
       'tick',

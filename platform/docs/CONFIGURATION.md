@@ -2137,3 +2137,5 @@ Dates that Roxi remembers by herself (docs/roxi/DATES.md): two months before is 
 (`EXPIRY_RULES`) are ours.
 
 "Hoy cerca de ti" (docs/TODAY.md): how long a notice may live, how many each person may have and how many times a neighbour is told in a day (`TODAY_RULES`) are ours.
+
+"El escudo de todos" (docs/roxi/SHIELD.md): from how many people on she speaks of a message, how many make it "many", what goes around and for how long the marks are kept (`SHIELD_RULES`) are ours.

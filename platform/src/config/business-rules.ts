@@ -1747,6 +1747,26 @@ export const TODAY_RULES = {
 } as const;
 
 /**
+ * "El escudo de todos" (docs/roxi/SHIELD.md): the same suspicious message brought to Roxi by several people. The owner asked
+ * for it; the numbers are Yavaya's own, flagged in CONFIGURATION.md.
+ */
+export const SHIELD_RULES = {
+  /** After this nothing is left of a message, nor of who brought it. */
+  keepDays: 30,
+  /** How many others there have to be before she speaks of them. Each message has a number of its own between these two, which nobody can know (shield.ts). */
+  fewestOthers: 4,
+  mostOthers: 7,
+  /** From here on they are "many". */
+  many: 20,
+  /** How many have to say that it asks for money, or for a code, before she repeats it. */
+  sayWhatItAsks: 2,
+  /** What goes around: of the last days, and only when it is this often. */
+  recentDays: 7,
+  fewestAround: 10,
+  shownAround: 3,
+} as const;
+
+/**
  * Dates that Roxi remembers by herself (docs/roxi/DATES.md): papers that run out, and "¿cómo te fue?" the day after. The
  * owner asked for two months before; the rest are Yavaya's own, flagged in CONFIGURATION.md.
  */

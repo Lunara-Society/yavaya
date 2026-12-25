@@ -17,6 +17,7 @@ import { guideOf, paperOf, type Intent } from './intents';
 import type { List } from './list';
 import { answerAid } from './reply-aid';
 import { answerScam } from './reply-scam';
+import type { Crowd } from '../shield';
 import { choices } from './sums-in-words';
 import { AT_A_LOSS, type Place, type Say } from './talk';
 
@@ -73,6 +74,10 @@ export type Who = {
   member?: { userId: string; sessionId: string };
   /** The shopping list of whoever has no account: it lives on their telephone, and comes with the message. */
   list?: List;
+  /** Whoever is asking, as the limits of use name them: 'user:…', 'network:…' or a conversation of WhatsApp. For the shield, which seals it (shield.ts). */
+  from?: string;
+  /** Others brought the same message (shield.ts). */
+  crowd?: Crowd;
   /** The page names each message, so that the same "yes" sent twice by a bad connection writes once in the notebook. */
   turn?: string;
 };

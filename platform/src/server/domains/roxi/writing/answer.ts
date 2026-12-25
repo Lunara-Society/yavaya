@@ -3,6 +3,7 @@ import { writingWords } from '@/i18n/writing';
 import type { Executor } from '@/server/db/client';
 import { mindLine } from '../mind/key';
 import { needsMind, think, type Thinker } from '../mind/think';
+import { bring } from '../shield';
 import { guideLink, NOTHING, reply, type Reply, type Who } from './reply';
 import { talk, type About, type Say } from './talk';
 
@@ -22,7 +23,8 @@ export type Turn = {
 export type Asked = Omit<Thinker, 'turns' | 'locale' | 'now' | 'timeZone' | 'country' | 'member'>;
 export type Said = { reply: Reply; say: Say | null; country?: string };
 
-export async function answer(executor: Executor, turns: readonly Turn[], about: About, who: Who, asked: Asked): Promise<Said> {
+export async function answer(executor: Executor, turns: readonly Turn[], about: About, asker: Who, asked: Asked): Promise<Said> {
+  const who: Who = { ...asker, from: asked.network };
   const words = writingWords(who.locale).mind;
   const last = turns[turns.length - 1]!;
   const exact = turns.slice(0, -1).filter(({ said }) => !said).map(({ text, as }) => as ?? text);
@@ -62,7 +64,8 @@ export async function answer(executor: Executor, turns: readonly Turn[], about: 
 }
 
 async function exactly(executor: Executor, say: Say & { country?: string }, who: Who, country?: string): Promise<Said> {
-  const said = await reply(executor, say, who);
+  const crowd = say.do === 'scam' && say.of && who.from ? await bring(executor, { message: say.of, checked: say.checked, person: who.from, ...(say.told ? { told: say.told } : {}) }, who.now) : null;
+  const said = await reply(executor, say, crowd ? { ...who, crowd } : who);
   // Whoever asks what she is hears about the brain too, where there is one.
   if (say.do === 'words' && say.key === 'who' && (await mindLine(executor))) said.lines = [...said.lines, writingWords(who.locale).mind.who];
   return { reply: said, say, ...(country ? { country } : {}) };

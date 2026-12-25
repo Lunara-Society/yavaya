@@ -526,6 +526,13 @@
       "when": 1798214395655,
       "tag": "0074_today",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1798233778925,
+      "tag": "0075_shield",
+      "breakpoints": true
     }
   ]
 }

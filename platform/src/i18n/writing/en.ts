@@ -85,6 +85,7 @@ export const writingEn: WritingWords = {
     added: (what) => `I wrote down ${what}.`, got: (what) => `I crossed off ${what}.`, took: (what) => `I took off ${what}.`, missed: (what) => `I did not find ${what} on your list.`, sum: (amount) => `It comes to ${amount}.`, put: (what) => `Add ${what} to my list`, count: (left) => (left === 0 ? 'You have everything.' : left === 1 ? 'One thing is missing.' : `${left} things are missing.`),
   },
   scam: {
+    shield: 'Everybody’s shield', crowd: { some: 'Several other people showed me almost the same message these days: it is being sent to many.', many: 'Many people showed me almost the same message these days: it is being sent to everybody.', money: 'Some of them were asked for money.', code: 'Some of them were asked for a code or their details.' },
     sent: 'I was sent this message:', ask: 'Paste the message here, or tell me what they said. I read it and tell you which signs it has. Do not touch the link in the meantime.',
     title: 'The signs I see', doTitle: 'What to do', question: 'Tell me one thing: do they ask for money, a code or your details?', alarm: 'If somebody may really be in danger, call the police:', paid: 'I already paid or gave a code', tell: 'Warn my family', warn: 'Careful: there is a message going around with signs of a scam. Do not send money or codes without calling the person first. Check yours with Roxi, for free:',
     says: {

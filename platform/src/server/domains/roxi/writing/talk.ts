@@ -77,8 +77,8 @@ export type Say =
   /** Told when something like it is published. */
   | ({ do: 'watch'; sure: boolean } & Wanted)
   | { do: 'ask_watch' }
-  /** A message that somebody was sent. `told`: what they answered when she asked what it wants of them. `alarm`: it speaks of somebody in danger. */
-  | { do: 'scam'; checked: Checked; told?: Told; alarm?: true }
+  /** A message that somebody was sent. `told`: what they answered when she asked what it wants of them. `alarm`: it speaks of somebody in danger. `of`: the message itself, when it is one and not what they tell of it. */
+  | { do: 'scam'; checked: Checked; of?: string; told?: Told; alarm?: true }
   | { do: 'ask_scam' }
   /** The shopping list (list.ts). */
   | { do: 'list'; order: ListOrder }
@@ -450,7 +450,7 @@ const TOLD: ReadonlyArray<readonly [Told, readonly string[]]> = [
 ];
 function checked(message: string, state: State): State {
   const [heard] = hear(message);
-  return { country: state.country, last: 'scam_check', say: { do: 'scam', checked: check(message), ...(speaksOfHarm(message) || (heard && heard.sure === 1 && isAlarm(heard.what)) ? { alarm: true as const } : {}) } };
+  return { country: state.country, last: 'scam_check', say: { do: 'scam', checked: check(message), of: message, ...(speaksOfHarm(message) || (heard && heard.sure === 1 && isAlarm(heard.what)) ? { alarm: true as const } : {}) } };
 }
 /** "¿Te piden dinero, un código o tus datos?" */
 function aboutTheMessage(before: State, state: State, text: string, locale: Locale): State | null {

@@ -85,6 +85,7 @@ export const writingEs: WritingWords = {
     added: (what) => `Apunté ${what}.`, got: (what) => `Taché ${what}.`, took: (what) => `Quité ${what}.`, missed: (what) => `En tu lista no encontré ${what}.`, sum: (amount) => `Hasta ahora suma ${amount}.`, put: (what) => `Apunta ${what}`, count: (left) => (left === 0 ? 'Ya tienes todo.' : left === 1 ? 'Te falta una cosa.' : `Te faltan ${left} cosas.`),
   },
   scam: {
+    shield: 'El escudo de todos', crowd: { some: 'Varias personas más me enseñaron casi el mismo mensaje en estos días: se lo están mandando a mucha gente.', many: 'Muchas personas me enseñaron casi el mismo mensaje en estos días: se lo están mandando a todo el mundo.', money: 'A algunas les pidieron dinero.', code: 'A algunas les pidieron un código o sus datos.' },
     sent: 'Me mandaron este mensaje:', ask: 'Pégame aquí el mensaje, o cuéntame qué te dijeron. Lo leo y te digo qué señales tiene. No toques el enlace mientras tanto.',
     title: 'Las señales que veo', doTitle: 'Qué hacer', question: 'Dime una cosa: ¿te piden dinero, un código o tus datos?', alarm: 'Si de verdad puede haber alguien en peligro, llama a la policía:', paid: 'Ya pagué o di un código', tell: 'Avisar a mi familia', warn: 'Cuidado: anda circulando un mensaje que tiene señales de estafa. No manden dinero ni códigos sin llamar antes a la persona. Revisen los suyos con Roxi, gratis:',
     says: {

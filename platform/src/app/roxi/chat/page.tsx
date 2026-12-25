@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { guidesContent } from '@/i18n/guides';
+import { shieldWords } from '@/i18n/shield';
 import { writingWords } from '@/i18n/writing';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
@@ -11,6 +12,7 @@ import { db } from '@/server/db/client';
 import { businessAvailable } from '@/server/domains/roxi/business';
 import { itemsAvailable } from '@/server/domains/roxi/items';
 import { markOfMember } from '@/server/domains/roxi/list';
+import { around } from '@/server/domains/roxi/shield';
 import { memberPlace } from '@/server/domains/roxi/world';
 import { helloFor } from '@/server/domains/roxi/writing/hello';
 import { mindLine } from '@/server/domains/roxi/mind/key';
@@ -30,6 +32,10 @@ export default async function ChatPage() {
   const { ui, say, book, list, mind, away } = writingWords(locale);
   const guides = guidesContent(locale);
   const [hello, place] = userId && member ? await Promise.all([helloFor(db(), userId, member.displayName, locale), memberPlace(db(), userId)]) : [say.hello, null];
+  // What goes around this week, before what she asks (docs/roxi/SHIELD.md).
+  const [trap] = await around(db());
+  const { kinds, news } = shieldWords(locale);
+  const opening = trap ? [...hello.slice(0, -1), news(kinds[trap].about), ...hello.slice(-1)] : hello;
   const country = place?.code.split('.')[1];
   const thinks = (await mindLine(db())) !== null;
   return (
@@ -39,7 +45,7 @@ export default async function ChatPage() {
         away={away}
         locale={locale}
         {...(country ? { home: country } : {})}
-        hello={hello}
+        hello={opening}
         {...(userId && itemsAvailable() ? { who: markOfMember(userId) } : {})}
         {...(userId && alertsAvailable() ? { alerts: alertWords(t) } : {})}
         examples={say.aloud}

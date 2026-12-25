@@ -432,6 +432,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.aid.evidence',
   },
   {
+    // The same suspicious message in several hands (docs/roxi/SHIELD.md). It speaks once enough people have brought it.
+    key: 'shield',
+    nameKey: 'capability.shield.name',
+    detailKey: 'capability.shield.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.shield.evidence',
+  },
+  {
     key: 'roxi_mind',
     nameKey: 'capability.roxi_mind.name',
     detailKey: 'capability.roxi_mind.detail',

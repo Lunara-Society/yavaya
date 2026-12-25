@@ -4,7 +4,8 @@ Somebody pastes the message that they were sent, or shares it from another app o
 the ones that take people's money, why each thing is a sign, and what to do. For everybody, without an account, on the page and on
 WhatsApp. Built on 25 December 2026.
 
-**State: REAL.** It reads by exact words, on our server, without any AI and without cost. The message is read and forgotten.
+**State: REAL.** It reads by exact words, on our server, without any AI and without cost. The message is read and forgotten; what stays
+for 30 days are marks that cannot be read, to warn whoever gets the same one (`SHIELD.md`).
 
 ## What she says
 
@@ -33,7 +34,7 @@ they answer decides more than her words do. Whoever already paid or gave a code 
 | `LAST`: 6 honest messages that it had never seen | a mild caution on 1 |
 
 So **three of eight new ones pass without a warning**, and that is why she asks instead of saying that all is well. Never copy a
-message of `LAST` into `scam.ts`: those are the exam.
+message of `LAST` into `scam.ts`: those are the exam. In English she knows far fewer phrases than in Spanish.
 
 ## Where the signs come from
 
