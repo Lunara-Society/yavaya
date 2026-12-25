@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 /**
@@ -128,6 +129,11 @@ const nextConfig: NextConfig = {
     // report's stack names the real function and file (src/instrumentation.ts)
     // instead of `e (page.js:1:701)`, without uploading source maps anywhere.
     serverMinification: false,
+  },
+  // A page that arrives in pieces is not thrown away and drawn twice (scripts/react-replay-loader.cjs).
+  webpack(config: { module: { rules: unknown[] } }) {
+    config.module.rules.push({ test: /react-dom-client\.production\.js$/, enforce: 'pre', use: [path.resolve('scripts/react-replay-loader.cjs')] });
+    return config;
   },
   images: {
     formats: ['image/avif', 'image/webp'],

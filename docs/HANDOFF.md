@@ -502,7 +502,13 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 
 ### Fifth round (begun 25 December): the rest of the 25
 - **7, "¿Qué ayuda me toca?"** (`platform/docs/roxi/AID.md`): what the government gives in seven countries, 33 kinds of help read by hand, on `/roxi/ayudas` and in the conversation, also without signal. She never says that
-  somebody will get it, and says so when she found nothing. **To read again every January**, Mexico first. On the work branch, not published.
+  somebody will get it, and says so when she found nothing. **To read again every January**, Mexico first.
 - **14, "Modo fácil"** (`platform/docs/roxi/EASY.md`): `/roxi/facil`, a screen of very large buttons (their people with a face, Roxi, "Estoy bien", what they have today, help), without the bars of the site and
   without an account. Whoever helps prepares it and sends it by WhatsApp; the names and numbers never reach Yavaya, and the other telephone shows them before keeping them.
 - **"¿Qué tengo hoy?"**: she answers with the reminders of that day (`writing/agenda.ts`, `reply-agenda.ts`). Before, it opened the guide on how to put a day in order.
+- **Live since 25 December 2026, 20:04 UTC** (`9c9c8dc`), the three of them, with the owner's yes. Checked on yavaya.lat signed out with `tests/e2e/roxi-writing.cjs` and `roxi-easy.cjs`. Never tried with a real
+  older person, nor "Estoy bien" from this screen with an account and people in "Mi gente".
+- **Found on the live site while checking, and corrected on `mercadito`: pages drawn twice.** On a slow connection a page arrives in pieces, and the React inside Next 15 loses its place, throws the page away and draws it
+  again (error #418). Older than this round and on every page: on the live site 6 to 12 of every 20 visits at 400 kbit/s, 2 to 5 of every 20 at 1.5 Mbit/s. React corrected it in January 2026, but only Next 16 carries it, so
+  the build puts those same lines in (`platform/scripts/react-replay-loader.cjs`); if React changes there, the build stops and says so. Measured on our side: 74 of 300 slow visits without it, 0 of 600 with it.
+  Also: what somebody wrote to Roxi before the page was awake was erased; now it stays. Check: `platform/tests/e2e/slow.cjs`. **Not published yet.** When we move to Next 16, delete the loader.

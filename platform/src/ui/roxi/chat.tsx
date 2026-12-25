@@ -64,6 +64,9 @@ const waits = (reply: Reply): boolean => reply.chips.length > 0 || Boolean(reply
 export function Chat({ words, away, locale, home, hello, starters, examples, alerts, who, mind }: { away: AwayWords & Record<'lead' | 'note', string>;  mind?: MindWords; /** A member, whose shopping list is on the server and not only here (list-store.ts). */ who?: string; words: ChatWords; /** Where telephones can ring, and there is somebody to ring. */ alerts?: AlertWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[]; /** What can be said out loud with free hands. */ examples: readonly string[] }) {
   const [{ turns, country }, setKept] = useState<Kept>(NOTHING);
   const [draft, setDraft] = useState('');
+  /** What they had already typed when the page woke up: on a slow connection the box is there seconds before React, which empties it. */
+  const [early] = useState(() => (typeof document === 'undefined' ? '' : (document.querySelector<HTMLTextAreaElement>('.wr-box textarea')?.value ?? '')));
+  useEffect(() => { if (early) setDraft((now) => now || early); }, [early]);
   const [thinking, setThinking] = useState(false);
   const busy = useRef(false);
   const latest = useRef<HTMLLIElement>(null);
