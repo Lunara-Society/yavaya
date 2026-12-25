@@ -1722,6 +1722,25 @@ export const FOOD_PRICE_RULES = {
 } as const;
 
 /**
+ * Dates that Roxi remembers by herself (docs/roxi/DATES.md): papers that run out, and "¿cómo te fue?" the day after. The
+ * owner asked for two months before; the rest are Yavaya's own, flagged in CONFIGURATION.md.
+ */
+export const EXPIRY_RULES = {
+  /** Days before the date. Of those that are still to come, the first `most`. */
+  daysBefore: [60, 7, 1],
+  most: 2,
+  /** The hour of the notice, on their clock. */
+  hour: 9,
+  papers: 40,
+  /** The morning after an interview, an exam or an appointment that they asked to be reminded of. */
+  askHour: 10,
+  /** The question goes away by itself after this. */
+  askForDays: 2,
+  /** Asked once when they open the page; for this long after it, "bien" is the answer to it. */
+  askedMinutes: 30,
+} as const;
+
+/**
  * "Mi gente" (docs/NEAR.md): arriving well, and "¿estás bien?" after an earthquake. The owner asked for both; the numbers
  * are Yavaya's own, flagged in CONFIGURATION.md.
  */

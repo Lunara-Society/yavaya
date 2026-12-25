@@ -1,15 +1,18 @@
 import 'server-only';
 import { instantToWallTime } from '@/server/time/zoned';
-import { and, asc, eq, inArray, isNull, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, ne, sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { roxiItems } from '@/server/db/schema';
 import { serverEnv } from '@/config/env';
-import { ROXI_MEMORY_RULES, ROXI_PLANS } from '@/config/business-rules';
+import { EXPIRY_RULES, ROXI_MEMORY_RULES, ROXI_PLANS } from '@/config/business-rules';
 import { DomainError, errors } from '@/server/errors';
 import { seal, unsealAny, usableKey } from '@/server/security/sealed-text';
 import { notify } from '@/server/domains/notifications/service';
 import { currentPlan } from './credits';
+import { morningAfter, nextNotice } from './expiry';
 import { neverKept, SENSITIVE_TOPICS, topicOf, TOPICS, type Topic } from './never-keep';
+import { isEvent } from './writing/dates';
+import { dayIn } from './writing/read';
 
 /**
  * What a member asks Roxi to keep: goals (skill 1), the day's tasks (3),
@@ -29,10 +32,12 @@ import { neverKept, SENSITIVE_TOPICS, topicOf, TOPICS, type Topic } from './neve
 /*
  * goal (1), reminder (5, and promises: 24), task (3), moment (7), fact (5, 35),
  * watch (price memory, 26), mission (a goal with steps and a budget, 42),
- * capsule (a message to oneself that opens on a date, 32), milestone (Mi camino, 19).
+ * capsule (a message to oneself that opens on a date, 32), milestone (Mi camino, 19),
+ * paper (something with a date it runs out on: `day` is that date, docs/roxi/DATES.md).
  */
-export const ITEM_KINDS = ['goal', 'reminder', 'task', 'moment', 'fact', 'watch', 'mission', 'capsule', 'milestone'] as const;
-export type ItemKind = (typeof ITEM_KINDS)[number];
+export const ITEM_KINDS = ['goal', 'reminder', 'task', 'moment', 'fact', 'watch', 'mission', 'capsule', 'milestone', 'paper'] as const;
+/** `after`: she asks how something went. Hers and not theirs: no list shows it, and it goes away by itself. */
+export type ItemKind = (typeof ITEM_KINDS)[number] | 'after';
 /** How often a reminder comes back. `h8` is every eight hours. */
 export const REPEATS = ['none', 'h4', 'h6', 'h8', 'h12', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly'] as const;
 export type Repeat = (typeof REPEATS)[number];
@@ -40,7 +45,7 @@ const HOURS_APART: Partial<Record<Repeat, number>> = { h4: 4, h6: 6, h8: 8, h12:
 const [SATURDAY, SUNDAY] = [6, 0];
 
 /** Upper bounds that are about storage, not plans: a day's checklist, a journal, a list of facts. */
-const CAPS = { task: 30, moment: 1_000, fact: ROXI_MEMORY_RULES.facts, milestone: 500 } as const;
+const CAPS = { task: 30, moment: 1_000, fact: ROXI_MEMORY_RULES.facts, milestone: 500, paper: EXPIRY_RULES.papers } as const;
 const MAX_STEPS = 20;
 const PURPOSE = 'roxi.items';
 
@@ -68,6 +73,9 @@ export type ItemBody = {
   source?: 'member';
   /** A fact: what it is about. */
   topic?: Topic;
+  /** A paper: more than one of them ("tus placas"), and that they said the month and not the day. */
+  many?: true;
+  month?: true;
   /** Who wrote it down: Roxi, from what the member told her, or the member on the page. Absent on what was kept before this was noted. */
   by?: 'roxi' | 'member';
 };
@@ -136,6 +144,8 @@ export function cleanBody(input: Partial<Record<keyof ItemBody, unknown>>): Item
   if (placeName) body.placeName = placeName;
   if (input.source === 'member') body.source = 'member';
   if ((TOPICS as readonly unknown[]).includes(input.topic)) body.topic = input.topic as Topic;
+  if (input.many === true) body.many = true;
+  if (input.month === true) body.month = true;
   if (input.by === 'roxi' || input.by === 'member') body.by = input.by;
   return body;
 }
@@ -165,7 +175,7 @@ export async function listItems(executor: Executor, userId: string, kind?: ItemK
   const rows = await executor
     .select()
     .from(roxiItems)
-    .where(and(eq(roxiItems.userId, userId), kind ? eq(roxiItems.kind, kind) : undefined, options.withPrivate ? undefined : eq(roxiItems.private, false)))
+    .where(and(eq(roxiItems.userId, userId), kind ? eq(roxiItems.kind, kind) : ne(roxiItems.kind, 'after'), options.withPrivate ? undefined : eq(roxiItems.private, false)))
     .orderBy(asc(roxiItems.doneAt), asc(roxiItems.dueAt), asc(roxiItems.createdAt))
     .limit(2_500);
   return rows.map((row) => toView(row));
@@ -173,7 +183,7 @@ export async function listItems(executor: Executor, userId: string, kind?: ItemK
 
 /** How many private things there are: a number may be shown when what they say may not. */
 export async function privateCount(executor: Executor, userId: string): Promise<number> {
-  const [row] = await executor.select({ n: sql<number>`count(*)::int` }).from(roxiItems).where(and(eq(roxiItems.userId, userId), eq(roxiItems.private, true)));
+  const [row] = await executor.select({ n: sql<number>`count(*)::int` }).from(roxiItems).where(and(eq(roxiItems.userId, userId), eq(roxiItems.private, true), ne(roxiItems.kind, 'after')));
   return Number(row?.n ?? 0);
 }
 
@@ -196,7 +206,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export type NewItem = { kind: ItemKind; body: ItemBody; dueAt?: Date | null; repeat?: Repeat; day?: string | null; private?: boolean };
 
 /** Saves one item, within what the member's plan allows. */
-export async function addItem(executor: Executor, userId: string, item: NewItem): Promise<ItemView> {
+export async function addItem(executor: Executor, userId: string, item: NewItem, now = new Date()): Promise<ItemView> {
   if (!(ITEM_KINDS as readonly string[]).includes(item.kind)) throw errors.validation('roxi.memory.error.kind');
   refuseNeverKept(item.body);
   const topic = item.kind === 'fact' ? topicOf(`${item.body.title}. ${item.body.detail ?? ''}`, item.body.topic) : undefined;
@@ -213,10 +223,10 @@ export async function addItem(executor: Executor, userId: string, item: NewItem)
     if (!item.day || !DAY.test(item.day)) throw errors.validation('roxi.memory.error.day');
     if ((await activeCount(executor, userId, 'task', item.day)) >= CAPS.task) throw errors.conflict('roxi.memory.error.tasks', { limit: CAPS.task });
   }
-  if ((item.kind === 'moment' || item.kind === 'fact' || item.kind === 'milestone') && (await activeCount(executor, userId, item.kind)) >= CAPS[item.kind]) {
+  if ((item.kind === 'moment' || item.kind === 'fact' || item.kind === 'milestone' || item.kind === 'paper') && (await activeCount(executor, userId, item.kind)) >= CAPS[item.kind]) {
     throw errors.conflict(`roxi.memory.error.${item.kind}s`, { limit: CAPS[item.kind] });
   }
-  if (item.kind === 'milestone' && (!item.day || !DAY.test(item.day))) throw errors.validation('roxi.memory.error.day');
+  if ((item.kind === 'milestone' || item.kind === 'paper') && (!item.day || !DAY.test(item.day))) throw errors.validation('roxi.memory.error.day');
   if (item.kind === 'watch') {
     if (!item.body.query && !item.body.maxPrice) throw errors.validation('roxi.memory.error.watch');
     if ((await activeCount(executor, userId, 'watch')) >= plan.watches) throw errors.conflict('roxi.memory.error.watches', { limit: plan.watches });
@@ -230,6 +240,8 @@ export async function addItem(executor: Executor, userId: string, item: NewItem)
     if (!item.dueAt || Number.isNaN(item.dueAt.getTime()) || item.dueAt.getTime() < Date.now() + 86_400_000) throw errors.validation('roxi.memory.error.capsule_when');
     if ((await activeCount(executor, userId, 'capsule')) >= plan.capsules) throw errors.conflict('roxi.memory.error.capsules', { limit: plan.capsules });
   }
+  // A paper's notices are at a morning hour of theirs (expiry.ts). world.ts reads this file too: asked for here and not at the top.
+  const notice = item.kind === 'paper' ? nextNotice(item.day!, now, (await (await import('./world')).memberClock(executor, userId, now)).timeZone) : null;
   const [row] = await executor
     .insert(roxiItems)
     .values({
@@ -237,9 +249,9 @@ export async function addItem(executor: Executor, userId: string, item: NewItem)
       kind: item.kind,
       bodySealed: sealBody(topic ? { ...item.body, topic } : item.body),
       private: sensitive || item.private === true,
-      dueAt: item.kind === 'reminder' || item.kind === 'capsule' ? item.dueAt! : null,
+      dueAt: item.kind === 'reminder' || item.kind === 'capsule' ? item.dueAt! : notice,
       repeat: item.kind === 'reminder' ? repeat : 'none',
-      day: item.kind === 'task' || item.kind === 'milestone' ? item.day! : null,
+      day: item.kind === 'task' || item.kind === 'milestone' || item.kind === 'paper' ? item.day! : null,
       // A watch starts looking from now: what was already there is not news.
       notifiedAt: item.kind === 'watch' ? new Date() : null,
     })
@@ -328,27 +340,36 @@ export async function deliverDueReminders(executor: Executor, now = new Date()):
   const due = await executor
     .select()
     .from(roxiItems)
-    .where(and(inArray(roxiItems.kind, ['reminder', 'capsule']), isNull(roxiItems.doneAt), lte(roxiItems.dueAt, now)))
+    .where(and(inArray(roxiItems.kind, ['reminder', 'capsule', 'paper', 'after']), isNull(roxiItems.doneAt), lte(roxiItems.dueAt, now)))
     .limit(500);
   let sent = 0;
+  await executor.delete(roxiItems).where(and(eq(roxiItems.kind, 'after'), lt(roxiItems.dueAt, new Date(now.getTime() - EXPIRY_RULES.askForDays * DAY_MS))));
   for (const row of due) {
     await executor.transaction(async (tx) => {
+      const telling = NOTICES[row.kind as keyof typeof NOTICES];
       sent += await notify(tx, [
         {
           userId: row.userId,
           category: 'roxi',
-          type: row.kind === 'capsule' ? 'roxi.capsule' : 'roxi.reminder',
-          titleKey: row.kind === 'capsule' ? 'roxi.notify.capsule' : 'roxi.notify.reminder',
-          bodyKey: row.kind === 'capsule' ? 'roxi.notify.capsule_body' : 'roxi.notify.reminder_body',
+          type: telling.type,
+          titleKey: telling.title,
+          bodyKey: telling.body,
           // Which one, and not what it says: a telephone that rings is told by alerts/service.ts, sealed.
           params: { item: row.id },
-          href: `/roxi/memory#item-${row.id}`,
+          href: row.kind === 'after' ? '/roxi/chat' : `/roxi/memory#item-${row.id}`,
           dedupeKey: `roxi-reminder:${row.id}:${row.dueAt!.toISOString()}`,
         },
       ]);
       const repeat = (REPEATS as readonly string[]).includes(row.repeat) ? (row.repeat as Repeat) : 'none';
+      const event = row.kind === 'reminder' && repeat === 'none' && isEvent(openBody(row.bodySealed).title);
       // world.ts reads this file too, so it is asked for here and not at the top.
-      const zone = repeat === 'weekdays' ? (await (await import('./world')).memberClock(tx, row.userId, now)).timeZone : undefined;
+      const zone = repeat === 'weekdays' || event || row.kind === 'paper' ? (await (await import('./world')).memberClock(tx, row.userId, now)).timeZone : undefined;
+      if (event) await askAfter(tx, row, zone!);
+      if (row.kind === 'paper') {
+        // It is kept after the last notice: "¿cuándo se me vence?" goes on having an answer.
+        await tx.update(roxiItems).set({ dueAt: nextNotice(row.day!, now, zone!), notifiedAt: now, updatedAt: now }).where(eq(roxiItems.id, row.id));
+        return;
+      }
       let next = row.kind === 'capsule' ? null : nextDue(row.dueAt!, repeat, zone);
       // After a day without service, one ring and not twelve.
       while (next && next <= now) next = nextDue(next, repeat, zone);
@@ -361,10 +382,49 @@ export async function deliverDueReminders(executor: Executor, now = new Date()):
   return { sent };
 }
 
+const [DAY_MS, WEEK_MS] = [86_400_000, 7 * 86_400_000];
+const NOTICES = {
+  reminder: { type: 'roxi.reminder', title: 'roxi.notify.reminder', body: 'roxi.notify.reminder_body' },
+  capsule: { type: 'roxi.capsule', title: 'roxi.notify.capsule', body: 'roxi.notify.capsule_body' },
+  paper: { type: 'roxi.paper', title: 'dates.notify.paper', body: 'dates.notify.paper_body' },
+  after: { type: 'roxi.after', title: 'dates.notify.after', body: 'dates.notify.after_body' },
+} as const;
+
+/** The morning after an interview or an exam, she asks how it went (docs/roxi/DATES.md). One question a day, whatever they had. */
+async function askAfter(tx: Executor, row: typeof roxiItems.$inferSelect, timeZone: string): Promise<void> {
+  const rang = instantToWallTime(row.dueAt!, timeZone).slice(0, 10);
+  // "Mañana tengo la entrevista", told the evening before, is over a day later.
+  const said = dayIn(openBody(row.bodySealed).title, new Date(`${rang}T00:00:00Z`), 'future')?.date;
+  const day = said && said.getTime() - new Date(`${rang}T00:00:00Z`).getTime() < WEEK_MS ? said.toISOString().slice(0, 10) : rang;
+  const dueAt = morningAfter(day, timeZone);
+  if (!dueAt) return;
+  const [already] = await tx.select({ id: roxiItems.id }).from(roxiItems).where(and(eq(roxiItems.userId, row.userId), eq(roxiItems.kind, 'after'), eq(roxiItems.dueAt, dueAt))).limit(1);
+  if (!already) await tx.insert(roxiItems).values({ userId: row.userId, kind: 'after', bodySealed: row.bodySealed, private: row.private, dueAt });
+}
+/** What she has to ask about, when its morning has come. Asking it leaves a mark, so that opening the page again does not ask it again. */
+export async function toAskAbout(executor: Executor, userId: string, now = new Date()): Promise<{ title: string } | null> {
+  const [row] = await executor.select().from(roxiItems).where(and(eq(roxiItems.userId, userId), eq(roxiItems.kind, 'after'), isNotNull(roxiItems.doneAt), isNull(roxiItems.day), gt(roxiItems.dueAt, new Date(now.getTime() - EXPIRY_RULES.askForDays * DAY_MS)))).orderBy(desc(roxiItems.dueAt)).limit(1);
+  if (!row) return null;
+  await executor.update(roxiItems).set({ day: now.toISOString().slice(0, 10), updatedAt: now }).where(eq(roxiItems.id, row.id));
+  // What is private is not said on a page that did not ask for the PIN.
+  return { title: row.private ? '' : openBody(row.bodySealed).title };
+}
+/** What she had just asked about, when they write. */
+export async function askedAbout(executor: Executor, userId: string, now = new Date()): Promise<{ title: string } | null> {
+  const [row] = await executor.select().from(roxiItems).where(and(eq(roxiItems.userId, userId), eq(roxiItems.kind, 'after'), isNotNull(roxiItems.day), gt(roxiItems.updatedAt, new Date(now.getTime() - EXPIRY_RULES.askedMinutes * 60_000)))).orderBy(desc(roxiItems.updatedAt)).limit(1);
+  return row ? { title: row.private ? '' : openBody(row.bodySealed).title } : null;
+}
+/** They told her: there is nothing more to ask, and nothing of it is kept. */
+export async function forgetAfter(executor: Executor, userId: string): Promise<void> {
+  await executor.delete(roxiItems).where(and(eq(roxiItems.userId, userId), eq(roxiItems.kind, 'after'), isNotNull(roxiItems.doneAt)));
+}
+
 /** What a reminder says, for the telephone that rings. Null when it was deleted. */
-export async function spoken(executor: Executor, userId: string, id: string): Promise<{ title: string; private: boolean; dueAt: Date | null } | null> {
+export async function spoken(executor: Executor, userId: string, id: string): Promise<{ title: string; private: boolean; dueAt: Date | null; day: string | null; many: boolean; month: boolean } | null> {
   const [row] = await executor.select().from(roxiItems).where(and(eq(roxiItems.id, id), eq(roxiItems.userId, userId))).limit(1);
-  return row ? { title: openBody(row.bodySealed).title, private: row.private, dueAt: row.dueAt } : null;
+  if (!row) return null;
+  const { title, many, month } = openBody(row.bodySealed);
+  return { title, private: row.private, dueAt: row.dueAt, day: row.day, many: many === true, month: month === true };
 }
 
 /** "En 10 minutos", pressed on the telephone. One that repeats keeps its hours, and this ring is one more. */
@@ -394,6 +454,7 @@ export async function memoryForRoxi(executor: Executor, userId: string, today: s
       // On the member's wall clock, with the zone named: a bare UTC instant is how Roxi read
       // 14:00Z back as "2 p.m." and promised a fix that changed nothing.
       .map(({ id, title, dueAt, repeat, action }) => ({ id, title, due_local: instantToWallTime(dueAt!, timeZone), repeat, action })),
+    papers: items.filter((item) => item.kind === 'paper').map(({ id, title, day }) => ({ id, title, runs_out: day })),
     remembered: items.filter((item) => item.kind === 'fact').map(({ id, title, topic }) => ({ id, title, topic })),
     // Apart, so that she never reads one out by going down the list (docs/roxi/MEMORY.md).
     ...(options.privateOpen ? { private: all.filter((item) => item.private).map(({ id, kind, title, topic }) => ({ id, kind, title, topic })) } : { private_locked: await privateCount(executor, userId) }),

@@ -12,6 +12,7 @@ import { createTranslator } from '@/i18n';
 import { adminTryPlan, cancelPlan, resumePlan, startCreditPurchase, startPlanCheckout } from '@/server/domains/roxi/billing';
 import { addApiConnection, addMcpConnection, refreshMcpTools, removeConnection } from '@/server/domains/roxi/connectors/service';
 import { addItem, cleanBody, deleteItem, ITEM_KINDS, REPEATS, updateItem, type ItemKind, type Repeat } from '@/server/domains/roxi/items';
+import { saidBack } from '@/server/domains/roxi/writing/dates';
 import { forgetEverything, memoryState, openWithPin, removePin, savePermission, setPin } from '@/server/domains/roxi/memory';
 import { ENTRY_KINDS, recordEntry, voidEntry, type EntryKind } from '@/server/domains/roxi/business';
 import { searchPlaces } from '@/server/domains/geography/places';
@@ -270,10 +271,11 @@ export async function addItemAction(formData: FormData): Promise<void> {
   const offset = Number(formData.get('offset') ?? 0);
   const dueAt = due ? new Date(new Date(`${due}:00Z`).getTime() + (Number.isFinite(offset) ? offset : 0) * 60_000) : null;
   const target = Number(String(formData.get('target') ?? '').replace(',', '.'));
+  const paper = kind === 'paper' ? saidBack(String(formData.get('title') ?? '')) : null;
   try {
     await addItem(db(), session.user.userId, {
       kind,
-      body: cleanBody({ title: formData.get('title'), detail: formData.get('detail'), target: Number.isFinite(target) && target > 0 ? target : undefined, progress: kind === 'goal' ? 0 : undefined, topic: formData.get('topic'), by: 'member' }),
+      body: cleanBody({ title: paper?.what ?? formData.get('title'), many: paper?.many, detail: formData.get('detail'), target: Number.isFinite(target) && target > 0 ? target : undefined, progress: kind === 'goal' ? 0 : undefined, topic: formData.get('topic'), by: 'member' }),
       dueAt,
       repeat: (REPEATS as readonly string[]).includes(repeat) ? (repeat as Repeat) : 'none',
       day: String(formData.get('day') ?? '') || null,

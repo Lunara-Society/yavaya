@@ -14,6 +14,7 @@ import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn, type Again } from
 import { reckon } from './math';
 import { askedOfBook, coinOf, correct, lacks, noteIn, type BookQuestion, type Lacks, type Noted } from './notebook';
 import { missing, paidByDay, understand, type Slot } from './sums-in-words';
+import { expiryDay, expiryIn, wentIn, type Expires, type ExpiryOrder, type Went } from './dates';
 import { journeyIn, placeSaid, timeIn, type JourneyOrder, type Trip } from './journey';
 import { listIn, type ListOrder } from './list';
 import { check, messageIn, speaksOfHarm, type Checked } from './scam';
@@ -27,7 +28,7 @@ import { foodAsked, type FoodQuestion } from '../../prices/foods';
  * the website and WhatsApp talk in the same way.
  */
 export type Place = 'web' | 'whatsapp';
-export type About = { locale: Locale; today: Date; /** Where they are, if it is known: their profile, or the number they write from. */ country?: string; place: Place };
+export type About = { locale: Locale; today: Date; /** Where they are, if it is known: their profile, or the number they write from. */ country?: string; place: Place; /** She had just asked how this went. */ went?: string };
 
 export type SearchScope = 'mercadito' | 'animals' | 'work' | 'services';
 export type Say =
@@ -44,6 +45,10 @@ export type Say =
   /** Arriving well (journey.ts). `sure`: they said yes to what she understood. */
   | { do: 'journey'; order: JourneyOrder; sure: boolean }
   | { do: 'ask_journey'; trip: Trip; what: 'where' | 'when'; again: boolean }
+  /** Papers that run out, and how something went (dates.ts). */
+  | { do: 'expires'; order: ExpiryOrder; sure: boolean }
+  | { do: 'ask_expires'; about: Expires; again: boolean }
+  | { do: 'went'; how: Went }
   | { do: 'choose'; options: readonly Intent[] }
   | { do: 'ask_remind'; what: 'title' | 'when'; again: boolean }
   | { do: 'remind'; title: string; day: string; hour: string; soon?: number; repeat: 'none' | Again; sure: boolean }
@@ -79,6 +84,8 @@ export type Wanted = { query: string; place?: string; most?: string; currency?: 
 
 type State = {
   country?: string;
+  /** What they write now is the answer to "¿cómo te fue?". */
+  asked?: true;
   /** The ad they are writing with her, finished or not. */
   ad?: Ad;
   /** What she is about to write in their notebook. */
@@ -474,6 +481,28 @@ function travel(before: State, state: State, text: string): State | null {
 }
 const YES_TELL_THEM = ['si avisales', 'avisales', 'si avisale', 'avisale'];
 
+// Dates ---------------------------------------------------------------------------
+/** "Mi licencia se vence el 3 de marzo": said back first, and kept with a yes. */
+function runsOut(before: State, state: State, text: string, today: Date, ordered: boolean): State | null {
+  const said = before.say;
+  const with_ = (say: Say): State => ({ country: state.country, say });
+  const offered = said.do === 'expires' && said.order.how === 'says' && !said.sure ? said.order : null;
+  if (offered && said.do === 'expires') {
+    if (only(text, YES) || only(text, YES_TELL_ME)) return with_({ ...said, sure: true });
+    if (only(text, NO)) return with_({ do: 'words', key: 'ok' });
+  }
+  const order = expiryIn(text, today);
+  if (order) return with_(order.how === 'says' && !order.day ? { do: 'ask_expires', about: order, again: false } : { do: 'expires', order, sure: false });
+  const waiting = said.do === 'ask_expires' ? said.about : offered ?? (said.do === 'expires' && said.order.how === 'when' ? said.order : null);
+  if (!waiting || ordered) return null;
+  if (said.do === 'ask_expires' && only(text, NO)) return with_({ do: 'words', key: 'ok' });
+  const day = expiryDay(text, today);
+  if (day) return with_({ do: 'expires', order: { how: 'says', what: waiting.what, ...(waiting.many ? { many: true } : {}), ...day }, sure: false });
+  return said.do === 'ask_expires' && words(text).length <= A_FEW ? with_({ do: 'ask_expires', about: waiting, again: true }) : null;
+}
+/** By itself, "me fue mal" is the whole of what they say. In "me despidieron y me fue mal" it is not. */
+const SHORT_TOLD = 8;
+
 function next(before: State, text: string, about: About): State {
   const order = ordered(text);
   // Before anything else: what is in a message of somebody else's is not theirs, even "tenemos a tu hijo".
@@ -489,8 +518,11 @@ function next(before: State, text: string, about: About): State {
   // Danger is never an answer to a question.
   if (top.sure === 1 && isAlarm(top.what)) return begin(top.what, text, state, about);
 
+  delete state.asked;
   const answered = aboutTheMessage(before, state, text, about.locale);
   if (answered) return answered;
+  const went = order ? null : wentIn(text, before.asked === true);
+  if (went && (before.asked || (words(text).length <= SHORT_TOLD && top.sure < CHANGED))) return { country: state.country, say: { do: 'went', how: went } };
   // "Apunta arroz y jabón en mi lista". A reminder about the list is a reminder.
   const list = order === 'remind' || order === 'stop' || named(text, about.locale) ? null : listIn(text, before.say.do === 'list');
   if (list) return { country: state.country, say: { do: 'list', order: list } };
@@ -508,6 +540,8 @@ function next(before: State, text: string, about: About): State {
   const trip = travel(before, state, text);
   // "Avísame cuando llegue mi hija" begins like a reminder; "recuérdame avisar cuando llegue" is one.
   if (trip && order !== 'stop' && order !== 'remember' && (order !== 'remind' || (trip.say.do === 'journey' && trip.say.order.how === 'follow'))) return trip;
+  const paper = order === 'stop' ? null : runsOut(before, state, text, about.today, order !== null);
+  if (paper) return paper;
   // "¿A cuánto está el arroz?" and, after it, "¿y los frijoles?" or "en El Salvador". While she writes an ad or waits for a number, it is about that.
   if (!before.ad && !before.noted && !state.sum?.slot && !order) {
     const where = placeIn(words(text));
@@ -605,7 +639,7 @@ export const REMEMBERED = 14;
 
 /** What to say to the last of these messages. */
 export function talk(messages: readonly string[], about: About): Say & { talkingOf?: Intent; country?: string } {
-  let state: State = { country: about.country, say: { do: 'words', key: 'hello' } };
+  let state: State = { country: about.country, ...(about.went === undefined ? {} : { asked: true }), say: { do: 'words', key: 'hello' } };
   for (const message of messages.slice(-REMEMBERED)) if (message.trim()) state = next(state, message, about);
   return { ...state.say, ...(state.last ? { talkingOf: state.last } : {}), ...(state.country ? { country: state.country } : {}) } as Say & { talkingOf?: Intent; country?: string };
 }

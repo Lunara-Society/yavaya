@@ -42,10 +42,13 @@ const GOES_ON = /^\P{L}*(?:y|e|pero|entonces|eso|esa|ese|m[aá]s|otr[ao]|ahora|h
 const TO_UNDERSTAND = /(?<!\p{L})(?:qu[eé] (?:es|son|significa|diferencia)|cu[aá]l es (?:la diferencia|mejor)|por ?qu[eé]|c[oó]mo funciona|expl[ií]ca|what is|why|how does|explain)(?!\p{L}*\d)/iu;
 const ANY_NUMBER = /\d/;
 
+const A_WORD_OR_TWO = 5;
 /** `after`: the brain answered what they wrote before this. */
 export function needsMind(say: Say, text: string, after: boolean): boolean {
   if (say.do === 'lost' || say.do === 'choose') return true;
   if (say.do === 'guide' && thinksAbout(say.id)) return true;
+  // "Bien" has its answer; a story deserves one of its own.
+  if (say.do === 'went') return text.trim().split(' ').length > A_WORD_OR_TWO;
   const sure = hear(text, 1)[0]?.sure ?? 0;
   // The exact part says "ask a doctor" when it only suspects that it is about health. The brain is told the same, and guard.ts looks at it.
   if (say.do === 'words' && say.key === 'health') return sure < ABOUT;
@@ -75,18 +78,20 @@ export type Thinker = {
   network: string;
   /** A photo as the page sent it: "data:image/jpeg;base64,…". It is not kept. */
   photo?: string;
+  /** She had just asked how this went (docs/roxi/DATES.md). It goes only with what she may remember. */
+  went?: string;
   /** It handed over something that the exact part does not do: this time it has to answer itself. */
   alone?: boolean;
   fetcher?: typeof fetch;
 };
 
 /** What a member asked her to remember goes with the question only when they allowed her to remember, and never what is private or delicate. */
-async function remembers(executor: Executor, member: Thinker['member'], now: Date): Promise<string[]> {
+async function remembers(executor: Executor, member: Thinker['member'], now: Date, went?: string): Promise<string[]> {
   if (!member || !itemsAvailable()) return [];
   const { permission } = await memoryState(executor, member.userId, member.sessionId, now);
   if (!permission.general) return [];
   const facts = await listItems(executor, member.userId, 'fact');
-  return facts.map(({ title }) => title).filter((title) => { const topic = topicOf(title, undefined); return title && !(topic && SENSITIVE_TOPICS.includes(topic)); }).slice(-REMEMBERED);
+  return facts.map(({ title }) => title).filter((title) => { const topic = topicOf(title, undefined); return title && !(topic && SENSITIVE_TOPICS.includes(topic)); }).slice(-REMEMBERED).concat(went && !topicOf(went, undefined) ? [`Ayer tenía «${went}». Le acabas de preguntar cómo le fue, y esto es lo que contesta.`] : []);
 }
 
 /** Null: there is no brain, or it could not. She answers as she always did. */
@@ -105,7 +110,7 @@ export async function think(executor: Executor, who: Thinker): Promise<Thought |
   // The steps of the guides that were checked; how to help with the others is told by its own line.
   const guides = near.map(({ id }) => id).filter((id) => !thinksAbout(id)).slice(0, GUIDES_TOLD);
   const clock = new Intl.DateTimeFormat(intlLocale(locale), { timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(now);
-  const system = instructions({ locale, now: clock, guides, remembers: await remembers(executor, member, now), ...(country ? { country } : {}), ...(about ? { about } : {}), ...(photo ? { photo: true } : {}), ...(alone ? { alone: true } : {}) });
+  const system = instructions({ locale, now: clock, guides, remembers: await remembers(executor, member, now, who.went), ...(country ? { country } : {}), ...(about ? { about } : {}), ...(photo ? { photo: true } : {}), ...(alone ? { alone: true } : {}) });
   const messages: Message[] = [
     { role: 'system', content: system },
     ...before.flatMap(({ text, said }): Message[] => [{ role: 'user', content: text.slice(0, MIND_RULES.turnChars) }, ...(said ? [{ role: 'assistant' as const, content: said.slice(0, MIND_RULES.turnChars) }] : [])]),

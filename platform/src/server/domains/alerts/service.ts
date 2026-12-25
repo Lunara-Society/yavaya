@@ -6,7 +6,9 @@ import { createTranslator, type MessageKey } from '@/i18n';
 import { isLocale, type Locale } from '@/i18n/config';
 import type { Database, Executor } from '@/server/db/client';
 import { notificationPreferences, notifications, pushIdentity, pushSubscriptions, sessions, users } from '@/server/db/schema';
+import { daysTo } from '@/server/domains/roxi/expiry';
 import { putOff, spoken } from '@/server/domains/roxi/items';
+import { leftLine, paperLine } from '@/server/domains/roxi/writing/reply-dates';
 import { memberClock } from '@/server/domains/roxi/world';
 import { seal, unsealAny, usableKey } from '@/server/security/sealed-text';
 import { siteUrl } from '@/server/seo';
@@ -115,6 +117,14 @@ async function said(executor: Executor, notice: Notice, locale: Locale, clock: {
     const hour = notice.createdAt.toLocaleTimeString(intlLocale(locale), { timeZone: clock.timeZone, hour: 'numeric', minute: '2-digit', hour12: true });
     if (reminder?.title && !reminder.private) return { ...base, title: reminder.title, body: t('alerts.reminder', { hour }), actions };
     return { ...base, title: t('roxi.notify.reminder'), body: t('alerts.private'), actions };
+  }
+  if (notice.type === 'roxi.paper' && typeof notice.params.item === 'string') {
+    const paper = await spoken(executor, notice.userId, notice.params.item);
+    if (paper?.title && paper.day && !paper.private) return { ...base, title: paperLine(t, { what: paper.title, day: paper.day, ...(paper.many ? { many: true } : {}), ...(paper.month ? { month: true } : {}) }, locale), body: leftLine(t, Math.max(0, daysTo(paper.day, notice.createdAt, clock.timeZone))) };
+  }
+  if (notice.type === 'roxi.after' && typeof notice.params.item === 'string') {
+    const what = await spoken(executor, notice.userId, notice.params.item);
+    if (what?.title && !what.private) return { ...base, title: t('dates.notify.after'), body: `«${what.title}»` };
   }
   if (DISCREET.some((kind) => notice.type.startsWith(`${kind}.`))) return { ...base, title: t('alerts.discreet'), body: t('alerts.private') };
   const answers = ANSWERS[notice.type]?.map(([action, label]) => ({ action, title: t(label, { minutes: NEAR_RULES.moreMinutes }) }));

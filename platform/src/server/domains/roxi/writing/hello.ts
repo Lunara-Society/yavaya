@@ -4,7 +4,8 @@ import { writingWords } from '@/i18n/writing';
 import type { Executor } from '@/server/db/client';
 import { inMemberZone, memberDay } from '@/ui/roxi/member-time';
 import { intlLocale } from '@/ui/mercadito/format';
-import { itemsAvailable, listItems } from '../items';
+import { createTranslator } from '@/i18n';
+import { itemsAvailable, listItems, toAskAbout } from '../items';
 import { memberClock } from '../world';
 
 /**
@@ -16,6 +17,7 @@ export async function helloFor(executor: Executor, userId: string, displayName: 
   const { hello } = writingWords(locale);
   const name = displayName.trim().split(' ')[0] ?? '';
   const lines = [name ? hello.named(name) : hello.plain];
+  let asks: string | null = null;
   try {
     if (itemsAvailable()) {
       const { today, timeZone } = await memberClock(executor, userId, now);
@@ -27,10 +29,14 @@ export async function helloFor(executor: Executor, userId: string, displayName: 
         // "5:00 p.m." already ends in one.
         lines.push(said.endsWith('.') ? said : `${said}.`);
       }
+      const went = await toAskAbout(executor, userId, now);
+      const t = createTranslator(locale);
+      if (went) asks = went.title ? t('dates.after.ask', { title: went.title }) : t('dates.after.ask_private');
     }
   } catch (error) {
     // She can be written to all the same.
     console.error('roxi.writing.hello', error instanceof Error ? error.message : error);
   }
-  return [...lines, hello.ask];
+  // One question at a time: how it went, before what she can do.
+  return [...lines, asks ?? hello.ask];
 }

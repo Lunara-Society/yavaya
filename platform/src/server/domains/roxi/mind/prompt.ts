@@ -32,7 +32,7 @@ const EXACT = `TU PARTE EXACTA
 Lo que sea escribir, explicar, traducir, dar ideas, aconsejar o conversar lo contestas tú, aquí mismo. Pero otra parte tuya hace sin equivocarse las cosas de esta lista. Si te piden una de ellas, no la contestes: escribe solo un renglón que empiece con "${DO}" y diga la petición en una frase corta, con los datos que dio la persona.
 - cuentas: aguinaldo, liquidación, préstamo, ahorro, a cómo vender algo, dividir una cuenta, qué sale más barato, gasto de luz, y cualquier operación con números
 - buscar en Yavaya algo que se vende, un trabajo o un animal; cuánto piden por algo usado; hacer un anuncio para vender
-- recordatorios con día u hora; recordar un dato de la persona; su lista del mercado; anotar ventas, gastos o quién le debe
+- recordatorios con día u hora; avisar antes de que se venza la cédula, la licencia u otra cosa; recordar un dato de la persona; su lista del mercado; anotar ventas, gastos o quién le debe
 - papeles para firmar: recibo, renuncia, acuerdo de pago, alquiler, constancia
 - requisitos y precios de cédula, pasaporte, partida de nacimiento, récord de policía o viaje de un menor; si un mensaje es estafa; teléfonos de emergencia
 Ejemplos de lo que escribes tú en cada caso:

@@ -9,6 +9,7 @@ import { countWritten } from '@/server/domains/roxi/help-stats';
 import { readList } from '@/server/domains/roxi/writing/list';
 import { answer, type Turn } from '@/server/domains/roxi/writing/answer';
 import { REMEMBERED } from '@/server/domains/roxi/writing/talk';
+import { askedAbout, forgetAfter } from '@/server/domains/roxi/items';
 import { memberClock, memberPlace } from '@/server/domains/roxi/world';
 import { EMERGENCY } from '@/server/domains/roxi/guides/facts';
 import { clientAddress, describeNetwork } from '@/server/security/network';
@@ -65,9 +66,13 @@ export async function POST(request: Request) {
   // A member's clock is the one of where they live; anybody else's is the one of their phone.
   const timeZone = (member && lives ? (await memberClock(db(), member.userId, now)).timeZone : clock(sent?.timeZone)) ?? SITE_STATS_RULES.dayTimeZone;
   const today = new Date(`${now.toLocaleDateString('en-CA', { timeZone })}T00:00:00Z`);
-  const about = { locale, today, place: 'web' as const, ...(said ?? lives ? { country: said ?? lives } : {}) };
+  // What she asked when they opened the page: it is only about the first thing that they write.
+  const went = member && turns.length === 1 && !photo ? (await askedAbout(db(), member.userId, now))?.title : undefined;
+  const about = { locale, today, place: 'web' as const, ...(went === undefined ? {} : { went }), ...(said ?? lives ? { country: said ?? lives } : {}) };
   const whom = { locale, place: 'web' as const, now, timeZone, ...(member ? { member } : {}), ...(typeof sent?.id === 'string' ? { turn: sent.id } : {}), ...(sent?.list ? { list: readList(sent.list) } : {}) };
-  const { reply, say, country } = await answer(db(), turns, about, whom, { network: who, ...(photo ? { photo } : {}) });
+  const { reply, say, country } = await answer(db(), turns, about, whom, { network: who, ...(photo ? { photo } : {}), ...(went ? { went } : {}) });
+  // Told to the brain, it is told: the exact part takes care of its own (reply-dates.ts).
+  if (went !== undefined && member && reply.thought) await forgetAfter(db(), member.userId);
   await countWritten(db(), say);
   return json({ ok: true, ...reply, ...(country ? { country } : {}) });
 }

@@ -17,6 +17,9 @@ import { alertWords } from '@/ui/alerts/words';
 import { LocalTimeFields } from '@/ui/roxi/local-time';
 import { addCapsuleAction, addItemAction, addMilestoneAction, addMissionAction, addWatchAction, deleteItemAction, forgetAllAction, progressItemAction, snoozeAction, stepAction, toggleItemAction } from '../actions';
 import { lifePath, memberClock } from '@/server/domains/roxi/world';
+import { daysTo } from '@/server/domains/roxi/expiry';
+import { guideLink } from '@/server/domains/roxi/writing/reply';
+import { allNotices, asPaper, guideOfPaper, leftLine, paperLine } from '@/server/domains/roxi/writing/reply-dates';
 import { inMemberZone, memberDay } from '@/ui/roxi/member-time';
 import { AboutMe, PermissionCard, PrivateThings } from './about';
 import './memory.css';
@@ -70,6 +73,7 @@ export default async function RoxiMemoryPage({ searchParams }: { searchParams: P
   const tasks = of('task').filter((task) => !task.done || (task.day && recentDays.has(task.day)));
   const moments = of('moment').sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   const facts = of('fact');
+  const papers = of('paper').filter((paper) => paper.day).sort((a, b) => a.day!.localeCompare(b.day!));
   const watches = of('watch');
   const missions = of('mission');
   const capsules = of('capsule');
@@ -128,6 +132,7 @@ export default async function RoxiMemoryPage({ searchParams }: { searchParams: P
                 ['goal', 'roxi.memory.goals'],
                 ['task', 'roxi.memory.today'],
                 ['reminder', 'roxi.memory.reminders'],
+                ['paper', 'dates.title'],
                 ['moment', 'roxi.memory.moments'],
                 ['watch', 'roxi.memory.watches'],
                 ['mission', 'roxi.memory.missions'],
@@ -211,6 +216,44 @@ export default async function RoxiMemoryPage({ searchParams }: { searchParams: P
                 <span>{t('roxi.memory.task_title')}</span>
                 <input name="title" required maxLength={160} placeholder={t('roxi.memory.task_hint')} />
               </label>
+              <button type="submit" className="rx-line">{t('roxi.memory.add')}</button>
+            </form>
+          </section>
+
+          <section className="rx-section" id="paper">
+            <h2>{t('dates.title')}</h2>
+            <p className="rx-small">{t('dates.lead', { before: allNotices(t, locale) })}</p>
+            <ul className="rx-items">
+              {papers.map((paper) => {
+                const days = daysTo(paper.day!, new Date(), timeZone);
+                const guide = guideOfPaper(paper.title);
+                return (
+                  <li key={paper.id} id={`item-${paper.id}`}>
+                    <div className="rx-item-body">
+                      <p className="rx-item-title">{paperLine(t, asPaper(paper), locale, days < 0)}</p>
+                      <p className="rx-small">
+                        {days >= 0 ? `${leftLine(t, days)} ` : ''}
+                        {guide ? <a href={guideLink(guide, locale).href}>{guideLink(guide, locale).label}</a> : null}
+                      </p>
+                    </div>
+                    {remove(paper)}
+                  </li>
+                );
+              })}
+            </ul>
+            <form action={addItemAction} className="rx-form rx-add">
+              <input type="hidden" name="kind" value="paper" />
+              <div className="rx-form-row">
+                <label>
+                  <span>{t('dates.what')}</span>
+                  <input name="title" required maxLength={60} placeholder={t('dates.what_hint')} />
+                </label>
+                <label>
+                  <span>{t('dates.when')}</span>
+                  <input name="day" type="date" required />
+                </label>
+              </div>
+              <p className="rx-small">{t('dates.number')}</p>
               <button type="submit" className="rx-line">{t('roxi.memory.add')}</button>
             </form>
           </section>

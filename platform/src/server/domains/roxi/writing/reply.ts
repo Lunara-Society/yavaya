@@ -33,6 +33,7 @@ import { moneyOf } from './money';
 import { answerAd } from './reply-ad';
 import { answerBook, answerNote } from './reply-book';
 import { answerFood } from './reply-food';
+import { answerDates } from './reply-dates';
 import { answerJourney } from './reply-journey';
 import { answerList } from './reply-list';
 import { answerScam } from './reply-scam';
@@ -155,7 +156,7 @@ function ringsWords(due: Date, timeZone: string, locale: Locale): string {
 /** Takes "-", ":" and " " out of "2026-12-26 17:00". Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5B-%3A%5D */
 const MARKS = /[-:]/g;
 const QUARTER = 15 * 60_000;
-function calendarLink(title: string, due: Date, timeZone: string, say: Extract<Say, { do: 'remind' }>): string {
+export function calendarLink(title: string, due: Date, timeZone: string, say: Extract<Say, { do: 'remind' }>): string {
   const wall = (at: Date) => `${instantToWallTime(at, timeZone).replace(MARKS, '').replace(' ', 'T')}00`;
   const hours = (n: number) => `HOURLY;INTERVAL=${n}`;
   const often = { none: '', h4: hours(4), h6: hours(6), h8: hours(8), h12: hours(12), daily: 'DAILY', weekdays: 'WEEKLY;BYDAY=MO,TU,WE,TH,FR', weekly: 'WEEKLY', monthly: 'MONTHLY', yearly: 'YEARLY' }[say.repeat];
@@ -263,6 +264,7 @@ export async function reply(executor: Executor, say: Say & { country?: string },
     }
     case 'food': return answerFood(executor, say, who);
     case 'journey': case 'ask_journey': return answerJourney(executor, say, who);
+    case 'expires': case 'ask_expires': case 'went': return answerDates(executor, say, who);
     case 'choose': return { ...nothing, lines: [...words.say.choose], chips: [...say.options.map((what) => titleOf(what, locale)), words.say.somethingElse], pick: true };
     case 'ask_remind': return { ...nothing, lines: [say.again ? words.asked.again : '', words.remind[say.what]].filter(Boolean) };
     case 'remind': {

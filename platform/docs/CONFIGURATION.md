@@ -2132,3 +2132,6 @@ The official prices need no key and no account (docs/roxi/PRICES.md). Ours too: 
 
 "Mi gente" (docs/NEAR.md): how long somebody has to answer before their people are told, how strong an earthquake has to be and how far it reaches
 (`NEAR_RULES`) are also ours. The earthquakes come from a public feed that needs no key.
+
+Dates that Roxi remembers by herself (docs/roxi/DATES.md): two months before is the owner's; the week, the day, the hours of the notices and how long "¿cómo te fue?" waits
+(`EXPIRY_RULES`) are ours.
