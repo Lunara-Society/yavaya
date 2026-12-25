@@ -451,7 +451,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   source, ads, reminders and what to remember with a yes, and the emergency numbers at once.
 - Where: `/roxi/chat` for everybody (menu, foot of the page, guides), and **WhatsApp when ElevenLabs gives no answer**, where until
   now people got silence. Her panel offers it when her voice does not start.
-- Measured on 70 questions that nobody taught her: the right thing first in 58 (the word search: 38), among three in 67.
+- Measured on 70 questions that nobody taught her: the right thing first in 60 (the word search: 38), among three in 67.
 - To teach her: add phrases, run `scripts/roxi-learn.ts`. Never from `ASKED_LAST`, the exam.
 - The search of Mercadito and the boards now ignores accents and the order of the words.
 - When ElevenLabs is paid nothing has to be undone: she speaks first again, and this stays as the net under her.

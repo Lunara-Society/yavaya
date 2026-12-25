@@ -58,8 +58,8 @@ npx tsx --conditions=react-server scripts/roxi-learn.ts --check  # also measures
 | Measured on 25 December 2026 | First | Among three |
 |---|---|---|
 | `ASKED_LAST`, the word search of the guides page | 38 of 70 | 54 of 70 |
-| `ASKED_LAST`, Roxi in writing | 58 of 70 | 67 of 70 |
-| `ASKED_LAST`, when she is sure (55 of them) | 52 right | |
+| `ASKED_LAST`, Roxi in writing | 60 of 70 | 67 of 70 |
+| `ASKED_LAST`, when she is sure (55 of them) | 51 right | |
 | Phrases kept out of the lessons (made hard on purpose) | 63 % | 82 % |
 
 It moves two or three questions up or down each time that she is taught, so the test asks for 56 and 64.
@@ -70,6 +70,8 @@ It moves two or three questions up or down each time that she is taught, so the 
   first aid is explained: `docs/salud` and its sources are the place for that. For gas, the one line of the guide that has a source.
 - **Health:** never what to take nor what somebody has. She says who can tell them.
 - **She does not know** the weather, the news, results or the exchange rate, and says so.
+- **She is not the seller, a shop nor a lawyer**, and says who is. Many who write on WhatsApp think that Yavaya sells the thing in the ad.
+- **"No me escriban más"** is heard however it is said, in the middle of anything. On WhatsApp she then stays out of the conversation.
 - **She is a program**, and says it when asked and at the foot of the page.
 - **Nothing is kept.** The messages come in the body of the request, never in an address (a question that comes from another
   page goes after the "#", which no server sees), and are not written to any log or table. On the phone they live in that

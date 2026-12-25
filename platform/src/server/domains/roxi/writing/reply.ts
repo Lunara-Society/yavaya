@@ -293,11 +293,14 @@ export async function reply(executor: Executor, say: Say & { country?: string },
     case 'words': {
       const { key } = say;
       if (key === 'human') return web ? { ...nothing, lines: [...words.say.human], links: [{ label: 'WhatsApp', href: TEAM_WHATSAPP, strong: true }] } : { ...nothing, lines: [...words.say.humanHere], handover: true };
+      // Nobody is written to first; and here she stays out of the conversation from now on.
+      if (key === 'stop') return { ...nothing, lines: [...words.say.stop], ...(web ? {} : { handover: true as const }) };
       // On WhatsApp the team is right there.
       if (key === 'sorry' && !web) return { ...nothing, lines: [words.say.sorry[0]!, ...words.say.humanHere], handover: true };
       const chips = key === 'hello' || key === 'can_do' || key === 'other' ? STARTERS : key === 'weather' ? (['storm'] as Intent[]) : [];
       const links: Partial<Record<typeof key, Link[]>> = {
         can_do: [{ label: words.ui.guides, href: '/roxi/guias' }], yavaya: [{ label: words.search.about, href: '/about' }], my_ads: [{ label: words.search.mine, href: '/mercadito/mine', strong: true }],
+        asks_seller: [{ label: words.search.button, href: '/mercadito' }], no_shop: [{ label: words.search.button, href: '/mercadito' }], legal: [{ label: words.search.lawyers, href: '/services/new', strong: true }],
         my_account: [{ label: words.search.account, href: '/account', strong: true }, { label: words.search.leave, href: '/account/delete' }], sorry: [{ label: 'WhatsApp', href: TEAM_WHATSAPP }],
         health: [{ label: words.search.care, href: '/salud' }, { label: guides.guides.emergency.title, href: '/roxi/guias/emergency' }],
       };

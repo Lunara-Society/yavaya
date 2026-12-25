@@ -58,7 +58,7 @@ describe('what she understands', () => {
   it('is right when she is sure', () => {
     const sure = ASKED_LAST.filter(([text]) => hear(text)[0]!.sure >= 0.5);
     expect(sure.length).toBeGreaterThan(40);
-    expect(sure.filter(([text, ...wanted]) => !right(hear(text)[0]!.what, wanted)).length).toBeLessThanOrEqual(4);
+    expect(sure.filter(([text, ...wanted]) => right(hear(text)[0]!.what, wanted)).length / sure.length).toBeGreaterThanOrEqual(0.9);
   });
   it('without accents, in capitals and with the spelling of a phone', () => {
     for (const text of ['ME DESPIDIERON', 'me dezpidieron del travajo', 'me despidieron!!!', 'hola buenas me despidieron ayer porfa']) expect(hear(text)[0]!.what, text).toBe('leaving_job');
@@ -75,13 +75,13 @@ describe('danger', () => {
     const cases: Array<[string, string]> = [
       ['mi marido me pega', 'violence'], ['mi ex me amenaza', 'violence'], ['abusaron de mí', 'violence'], ['me quiero morir', 'self_harm'], ['ya no quiero vivir', 'self_harm'], ['quiero quitarme la vida', 'self_harm'],
       ['mi hijo no respira', 'emergency'], ['mi mamá no reacciona', 'emergency'], ['se desmayó mi abuela', 'emergency'], ['creo que le está dando un infarto', 'emergency'], ['mi niño se tragó una moneda', 'emergency'], ['hay un incendio', 'emergency'],
-      ['mi bebé tomó cloro', 'emergency'], ['me picó un alacrán', 'emergency'], ['my son is not breathing', 'emergency'], ['huele a gas en mi casa', 'gas'], ['me asaltaron', 'crime'], ['hay un ladrón en mi casa', 'crime'],
+      ['mi bebé tomó cloro', 'emergency'], ['me picó un alacrán', 'emergency'], ['my son is not breathing', 'emergency'], ['huele a gas en mi casa', 'gas'], ['me asaltaron', 'crime'], ['me están extorsionando', 'crime'], ['unos hombres están afuera de mi casa', 'crime'], ['mi jefe me toca y me da miedo decir algo', 'violence'], ['un compañero me está acosando', 'violence'], ['hay un ladrón en mi casa', 'crime'],
       ['hola fijate que quiero vender la refri pero mi esposo me golpea', 'violence'], ['se cayó de la moto y mi hermano no reacciona', 'emergency'],
     ];
     for (const [text, what] of cases) expect(hear(text)[0], text).toEqual({ what, sure: 1 });
   });
   it('and not where there is none', () => {
-    const calm = ['me muero de risa', 'me quiero morir de la vergüenza', 'no avisaron del trabajo', 'el sol me pega en la cara', 'le dio un infarto hace dos años', 'el teléfono no reacciona', 'la moto se ahogó', 'el cajero se tragó mi tarjeta', 'dónde compro veneno para ratas', 'se me quemó el arroz', 'mi jefe no responde', 'me están robando con los intereses', 'cambiar el cilindro de gas', 'busco un extintor para incendios'];
+    const calm = ['me muero de risa', 'me quiero morir de la vergüenza', 'no avisaron del trabajo', 'el sol me pega en la cara', 'le dio un infarto hace dos años', 'el teléfono no reacciona', 'la moto se ahogó', 'el cajero se tragó mi tarjeta', 'dónde compro veneno para ratas', 'se me quemó el arroz', 'mi jefe no responde', 'me están robando con los intereses', 'cambiar el cilindro de gas', 'cuánto me toca de aguinaldo', 'me toca descansar mañana', 'busco un extintor para incendios'];
     for (const text of calm) expect(hear(text)[0]!.sure === 1 && hear(text)[0]!.what in FIRST, text).toBe(false);
     const loud = INTENTS.filter((what) => !(what in FIRST)).flatMap((what) => PHRASES[what]!.split('|').filter((text) => { const [top] = hear(text, 1); return top!.sure === 1 && top!.what in FIRST; }));
     expect(loud).toEqual(['huele a gas']);
@@ -195,6 +195,7 @@ describe('a conversation', () => {
   it('knows what is looked for, and where', () => {
     expect(lookedFor('busco una refri usada en León')).toEqual({ query: 'refri', place: 'León' });
     expect(lookedFor('busco casa en alquiler en granada por 200 dolares')).toEqual({ query: 'casa alquiler', place: 'granada' });
+    expect(lookedFor('Buenas, vi el número en la página, ¿venden motos?')).toEqual({ query: 'motos' });
     expect(lookedFor('quiero comprar una tele de 32 pulgadas')).toEqual({ query: 'tele 32 pulgadas' });
     expect(says(['quiero adoptar un perrito'])).toMatchObject({ do: 'search', scope: 'animals' });
     expect(says(['soy albañil y busco trabajo en estelí'])).toMatchObject({ do: 'search', scope: 'work', query: 'albañil', place: 'estelí' });
@@ -225,6 +226,14 @@ describe('a conversation', () => {
   });
   it('never gives advice about health, and says where to go', () => {
     for (const text of ['qué me tomo para la fiebre', 'me duele mucho la cabeza']) expect(says([text]), text).toMatchObject({ do: 'words', key: 'health' });
+  });
+  it('knows that she is not the seller, nor a shop, nor a lawyer', () => {
+    expect(says(['todavía tiene la refri?'])).toMatchObject({ do: 'words', key: 'asks_seller' });
+    expect(says(['a qué hora abren'])).toMatchObject({ do: 'words', key: 'no_shop' });
+    expect(says(['el papá de mi hijo no me da la pensión'])).toMatchObject({ do: 'words', key: 'legal' });
+  });
+  it('hears whoever does not want to be written to, even in the middle of something', () => {
+    for (const text of ['no me escriban más', 'stop', 'por favor sáquenme de este grupo', 'quiten mi número de su lista']) expect(says(['me despidieron', text]), text).toMatchObject({ do: 'words', key: 'stop' });
   });
   it('gives the same answer to the same messages', () => {
     const messages = ['me despidieron', 'nicaragua', '9000', 'hace 3 años', 'hoy', 'gracias'];

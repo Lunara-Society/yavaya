@@ -40,7 +40,7 @@ export type Say =
   | { do: 'memory'; /** What they asked about, in their words. */ about: string }
   | { do: 'forget' }
   | { do: 'danger'; what: Alarm; country?: string }
-  | { do: 'words'; key: 'hello' | 'thanks' | 'bye' | 'who' | 'can_do' | 'yavaya' | 'tokens' | 'my_ads' | 'human' | 'weather' | 'news' | 'health' | 'my_account' | 'sorry' | 'ok' | 'other' }
+  | { do: 'words'; key: 'hello' | 'thanks' | 'bye' | 'who' | 'can_do' | 'yavaya' | 'tokens' | 'my_ads' | 'human' | 'weather' | 'news' | 'health' | 'my_account' | 'sorry' | 'asks_seller' | 'no_shop' | 'legal' | 'stop' | 'ok' | 'other' }
   /** "25 × 14 = 350". */
   | { do: 'math'; line: string }
   | { do: 'date'; /** How long until this day. */ to?: string; hour: boolean }
@@ -112,12 +112,16 @@ const WHERE = new Set(['venta', 'linea', 'oferta', 'alquiler', 'yavaya', 'la', '
 const AFTER_PLACE = new Set(['por', 'para', 'que', 'a', 'con', 'de', 'menos', 'hasta', 'cerca', 'y', 'o', 'pero', 'barato', 'barata', 'usado', 'usada', 'for', 'under']);
 const MONEY = new Set(['dolares', 'dolar', 'cordobas', 'cordoba', 'lempiras', 'lempira', 'quetzales', 'quetzal', 'colones', 'pesos', 'balboas', 'usd', 'mil', 'varos', 'pisto', 'menos', 'hasta', 'maximo', 'dollars']);
 const LONGEST_PLACE = 4;
+const SEEK = new Set(['busco', 'buscando', 'busca', 'venden', 'vende', 'vendan', 'comprar', 'compro', 'hay', 'consigo', 'conseguir', 'encuentro', 'encontrar', 'tienen', 'quiero', 'necesito', 'ocupo', 'adoptar', 'buscame', 'mostrame', 'muestrame']);
 
 /** "busco una refri usada en León" → what, and where. */
-export function lookedFor(text: string): { query: string; place?: string } {
-  const raw = words(text);
+export function lookedFor(text: string, seek = true): { query: string; place?: string } {
+  const all = words(text);
+  // "Vi el número en la página, ¿venden motos?": what they look for comes after the verb.
+  const from = text === '' || !seek ? 0 : all.reduce((last, word, i) => (SEEK.has(plain(word)) && all.slice(i + 1).some((rest) => !ASIDE.has(plain(rest))) ? i + 1 : last), 0);
+  const raw = all.slice(from);
   const said = raw.map((word) => plain(word));
-  const where = said.reduce((last, word, i) => (word === 'en' && said[i + 1] !== undefined && !WHERE.has(said[i + 1]!) && !DIGITS.test(said[i + 1]!) ? i : last), -1);
+  const where = said.reduce((last, word, i) => ((word === 'en' || (word === 'de' && said[i - 1] === 'soy')) && said[i + 1] !== undefined && !WHERE.has(said[i + 1]!) && !DIGITS.test(said[i + 1]!) ? i : last), -1);
   let end = where + 1;
   while (where >= 0 && end < said.length && end - where <= LONGEST_PLACE && !AFTER_PLACE.has(said[end]!) && !DIGITS.test(said[end]!)) end += 1;
   const place = where >= 0 ? raw.slice(where + 1, end).join(' ') : '';
@@ -215,10 +219,13 @@ const ORDERED: ReadonlyArray<readonly [Intent, readonly string[]]> = [
   ['remember', ['acordate que', 'acordate de que', 'acuerdate que', 'acuerdate de que', 'anota que', 'anotate que', 'apunta que', 'guarda que', 'recorda que', 'recuerda que', 'memoriza que', 'no olvides que', 'remember that', 'quiero que sepas que', 'quiero que recuerdes que', 'aprendete que']],
 ];
 const COURTESIES = ['hola', 'roxi', 'buenas', 'buenos', 'dias', 'tardes', 'noches', 'por', 'favor', 'porfa', 'porfavor', 'oye', 'mira', 'hey', 'hi', 'please', 'y', 'tambien'];
+/** Whoever does not want to be written to is heard, however they say it. */
+const STOP = ['no me escriban', 'no me escriba mas', 'no me escribas mas', 'dejen de escribirme', 'dejen de mandarme', 'dejen de mandar', 'no me manden', 'no me mande mas', 'saquenme', 'saqueme de', 'borren mi numero', 'quiten mi numero', 'no quiero recibir', 'ya no quiero mensajes', 'unsubscribe'];
 function ordered(text: string): Intent | null {
   const said = words(text).map((word) => plain(word));
   while (said.length && COURTESIES.includes(said[0]!)) said.shift();
   const start = said.join(' ');
+  if (start === 'stop' || STOP.some((order) => ` ${start} `.includes(` ${order} `))) return 'stop';
   return ORDERED.find(([, orders]) => orders.some((order) => start === order || start.startsWith(`${order} `)))?.[0] ?? null;
 }
 
@@ -266,7 +273,7 @@ function begin(what: Intent, text: string, state: State, about: About): State {
 
 /** Work is looked for by what they can do: "soy albañil y busco trabajo en León". */
 function lookedForWork(text: string): { query: string; place?: string } {
-  const { query, place } = lookedFor(text);
+  const { query, place } = lookedFor(text, false);
   const asides = ['trabajo', 'empleo', 'chamba', 'brete', 'soy', 'trabajar', 'job', 'work', 'vacantes', 'ofertas', 'camaron', 'tengo', 'anos', 'experiencia', 'sin', 'estoy', 'dia', 'medio', 'tiempo', 'desde', 'cambiar', 'jovenes', 'hijo', 'hermano', 'ganar', 'dinero', 'lo', 'sea', 'contratando'];
   const kept = query.split(' ').filter((word) => !asides.includes(plain(word)));
   return { query: kept.length <= 2 ? kept.join(' ') : '', ...(place ? { place } : {}) };

@@ -181,7 +181,7 @@ describe('on WhatsApp, when ElevenLabs is silent', () => {
     expect(await answer([came(null, { kind: 'sticker' })])).toBeNull();
   });
   it('calls the team when a person is needed', async () => {
-    for (const text of ['quiero hablar con una persona', 'mi marido me pega', 'me quiero morir']) expect((await answer([came(text)]))?.handover, text).toBe(true);
+    for (const text of ['quiero hablar con una persona', 'mi marido me pega', 'me quiero morir', 'no me escriban más']) expect((await answer([came(text)]))?.handover, text).toBe(true);
     expect((await answer([came('me quiero morir')]))?.text).toContain('102');
   });
   it('keeps nothing', async () => {
