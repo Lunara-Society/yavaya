@@ -460,9 +460,11 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   our side only: nobody has written to the real number since it went live.
 
 ### Second round, the same day: she listens, sells and keeps the notebook
-- The owner asked again: "Continue improving Roxi's skills and capabilities". **Built, not published yet** (`platform/docs/roxi/WRITING.md`):
+- The owner asked again: "Continue improving Roxi's skills and capabilities". **Live since 25 December, 05:16 UTC (cf3a85d)**, with the owner's yes (`platform/docs/roxi/WRITING.md`):
   a microphone on `/roxi/chat` (now "Habla con Roxi") and her answers read by the telephone's voice, at no cost; an ad written one
   question at a time, on the site and on WhatsApp, that the seller publishes; sales, expenses and debts written in their notebook with a
   yes; "avísame cuando aparezca…"; a greeting with what a member has today; and a count of how often she does not understand, without the text.
 - The website's `/roxi/negocio` now shows who owes, as the app's libreta did.
+- Checked on yavaya.lat with `tests/e2e/roxi-voice.cjs` and `roxi-writing.cjs`, signed out. The notebook and the alerts were checked signed in
+  on our side only, and the ads on WhatsApp in tests only.
 - To check on the owner's Samsung: that the microphone hears him and a Spanish voice reads the answers.
