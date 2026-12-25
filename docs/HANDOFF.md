@@ -455,3 +455,6 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - To teach her: add phrases, run `scripts/roxi-learn.ts`. Never from `ASKED_LAST`, the exam.
 - The search of Mercadito and the boards now ignores accents and the order of the words.
 - When ElevenLabs is paid nothing has to be undone: she speaks first again, and this stays as the net under her.
+- **Live since 25 December, 02:04 UTC (b05ed81)**, with the owner's yes. Checked on yavaya.lat with `tests/e2e/roxi-writing.cjs`: everything good
+  (Google's sign-in messages in the console are normal there). From the store app the page is closed. The answers on WhatsApp are tested on
+  our side only: nobody has written to the real number since it went live.
