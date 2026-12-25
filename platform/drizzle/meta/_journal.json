@@ -498,6 +498,13 @@
       "when": 1798178026318,
       "tag": "0070_roxi_list",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1798208594052,
+      "tag": "0071_roxi_mind",
+      "breakpoints": true
     }
   ]
 }

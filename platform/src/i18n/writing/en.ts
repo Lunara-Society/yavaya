@@ -130,4 +130,11 @@ export const writingEn: WritingWords = {
     account: 'To tell you I need you to have an account. It is free.', here: 'On WhatsApp I cannot tell you myself. On yavaya.lat, with your account, I can.', line: (query, place, most) => `“${query}”${place ? ` in ${place}` : ''}${most ? `, up to ${most}` : ''}`,
   },
   mine: { list: 'These are your ads. Press one to change it:', none: 'You have no open ads right now. What do you want to sell?', sell: 'Sell something' },
+  mind: {
+    note: 'An artificial intelligence wrote this and it can be wrong. Check what matters.', understood: (what) => `I understood: ${what}`,
+    tired: ['I would have to think about that one, and I have done all the thinking I can today. I carry on tomorrow.', 'The rest I can do right now: sums, papers, reminders, searching and selling. Try one:'],
+    noPhoto: ['I cannot look at the photo right now. Tell me in words what it says or what it is, and I will help you.'],
+    photo: 'Send a photo', photoSent: 'What is this photo, or what does it say?', photoFailed: 'I could not open that photo. Try another one.',
+    private: 'What I have to think about, and the photos, are read by an artificial intelligence on Cloudflare\'s servers, without your name. They do not keep it or learn from it. Do not send me passwords or card numbers.',
+  },
 };

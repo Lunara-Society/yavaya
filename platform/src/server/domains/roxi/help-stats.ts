@@ -39,6 +39,8 @@ export const ROXI_HELP_EVENTS = [
   'written_lost',
   'written_ad',
   'written_noted',
+  // Her brain answered (docs/roxi/BRAIN.md).
+  'written_thought',
 ] as const;
 export type RoxiHelpEvent = (typeof ROXI_HELP_EVENTS)[number];
 
@@ -46,7 +48,7 @@ export type RoxiHelpEvent = (typeof ROXI_HELP_EVENTS)[number];
 export const ROXI_FUNNEL_EVENTS = ['listing_photos', 'listing_drafted', 'listing_opened', 'listing_published'] as const satisfies readonly RoxiHelpEvent[];
 
 /** Counted by the server alone (`countWritten`). */
-export const ROXI_WRITTEN_EVENTS = ['written_answered', 'written_doubt', 'written_lost', 'written_ad', 'written_noted'] as const satisfies readonly RoxiHelpEvent[];
+export const ROXI_WRITTEN_EVENTS = ['written_answered', 'written_doubt', 'written_lost', 'written_ad', 'written_noted', 'written_thought'] as const satisfies readonly RoxiHelpEvent[];
 
 export function isRoxiHelpEvent(value: unknown): value is RoxiHelpEvent {
   return typeof value === 'string' && (ROXI_HELP_EVENTS as readonly string[]).includes(value);
@@ -62,9 +64,9 @@ export async function countRoxiHelp(executor: Executor, event: RoxiHelpEvent, no
 /** A greeting says nothing of how well she understands. */
 const GREETINGS = ['hello', 'thanks', 'bye', 'ok', 'other', 'stop'];
 /** How an answer in writing ended. Counting never keeps anybody from being answered. */
-export async function countWritten(executor: Executor, say: { do: string; key?: string; sure?: boolean }): Promise<void> {
-  if (say.do === 'words' && GREETINGS.includes(say.key ?? '')) return;
-  const event: RoxiHelpEvent = say.do === 'lost' ? 'written_lost' : say.do === 'choose' ? 'written_doubt' : say.do === 'ad' ? 'written_ad' : say.do === 'note' && say.sure ? 'written_noted' : 'written_answered';
+export async function countWritten(executor: Executor, say: { do: string; key?: string; sure?: boolean } | null): Promise<void> {
+  if (say?.do === 'words' && GREETINGS.includes(say.key ?? '')) return;
+  const event: RoxiHelpEvent = !say ? 'written_thought' : say.do === 'lost' ? 'written_lost' : say.do === 'choose' ? 'written_doubt' : say.do === 'ad' ? 'written_ad' : say.do === 'note' && say.sure ? 'written_noted' : 'written_answered';
   try { await countRoxiHelp(executor, event); } catch (error) { console.error('roxi.written.count', error instanceof Error ? error.message : error); }
 }
 

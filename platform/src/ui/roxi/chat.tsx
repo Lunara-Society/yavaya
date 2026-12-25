@@ -8,6 +8,7 @@ import { hush, speak, toSay, wake, whenVoices } from './aloud';
 import { Install } from './install';
 import { storeAnswer, storedList } from './list-store';
 import { useListening } from './listening';
+import { smallPhoto } from './small-photo';
 
 /** The conversation with free hands. Rarely the first thing somebody does, so it comes when they ask for it. */
 const Stage = dynamic(() => import('./stage').then((module) => module.Stage), { ssr: false });
@@ -17,8 +18,10 @@ const Stage = dynamic(() => import('./stage').then((module) => module.Stage), { 
  * back to where they were, and it goes when they close it. The server is sent their last messages each time and keeps none.
  */
 export type ChatWords = Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'official' | 'sources' | 'office' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices' | 'free' | 'freeLead' | 'example' | 'press' | 'close' | 'see' | 'install' | 'installApple', string>;
+/** With a brain (docs/roxi/BRAIN.md): what is said around it. Without one there is nowhere to send a photo. */
+export type MindWords = Record<'note' | 'photo' | 'photoSent' | 'photoFailed' | 'private', string> & { /** "Entendí: %". */ understood: string };
 /** `id` names the message: sent twice by a bad connection, it is written once in their notebook. */
-type Turn = { text: string; id?: string; reply?: Reply; failed?: 'failed' | 'tooMany' };
+type Turn = { text: string; id?: string; reply?: Reply; failed?: 'failed' | 'tooMany'; /** It came with a photo. The photo itself is not kept, here either. */ photo?: true };
 type Kept = { turns: Turn[]; country?: string };
 
 const KEY = 'yavaya.roxi.chat';
@@ -29,6 +32,15 @@ const LONGEST = 2000;
 /** Quicker than this, "she is thinking" would only blink. */
 const SHOW_THINKING_AFTER = 350;
 const NOTHING: Kept = { turns: [] };
+/** Thinking takes longer than looking something up. */
+const PATIENCE_MS = 45_000;
+const BRIEF = 240;
+/** A turn as the server needs it: what they wrote, what the exact part understood instead, and what was answered. */
+function sentTurn({ text, reply }: Turn): string | { text: string; as?: string; said?: string; told?: string } {
+  if (!reply) return text;
+  const lines = reply.lines.join('\n');
+  return { text, ...(reply.as ? { as: reply.as } : {}), ...(reply.thought ? { said: lines } : { told: (lines || (reply.sum?.answer.headline ?? reply.guide?.title ?? '')).slice(0, BRIEF) }) };
+}
 
 function kept(): Kept {
   try {
@@ -47,7 +59,7 @@ const fromAddress = (): string => new URLSearchParams(window.location.hash.slice
 /** Does she wait for an answer? Then the microphone opens again. */
 const waits = (reply: Reply): boolean => reply.chips.length > 0 || Boolean(reply.lines[reply.lines.length - 1]?.trim().endsWith('?'));
 
-export function Chat({ words, locale, home, hello, starters, examples, alerts, who }: { /** A member, whose shopping list is on the server and not only here (list-store.ts). */ who?: string; words: ChatWords; /** Where telephones can ring, and there is somebody to ring. */ alerts?: AlertWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[]; /** What can be said out loud with free hands. */ examples: readonly string[] }) {
+export function Chat({ words, locale, home, hello, starters, examples, alerts, who, mind }: { mind?: MindWords; /** A member, whose shopping list is on the server and not only here (list-store.ts). */ who?: string; words: ChatWords; /** Where telephones can ring, and there is somebody to ring. */ alerts?: AlertWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[]; /** What can be said out loud with free hands. */ examples: readonly string[] }) {
   const [{ turns, country }, setKept] = useState<Kept>(NOTHING);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -77,7 +89,7 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
   }, [locale, home]);
   const quiet = useCallback(() => { byVoice.current = false; hush(); setReading(null); }, []);
 
-  const send = useCallback(async (said: string) => {
+  const send = useCallback(async (said: string, photo?: string) => {
     const text = said.trim().slice(0, LONGEST);
     if (!text || busy.current) return;
     busy.current = true;
@@ -86,7 +98,7 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
     // A message that failed is sent again in its own place, with its own name.
     const before = state.current.turns.filter((turn) => !turn.failed);
     const id = state.current.turns.find((turn) => turn.failed && turn.text === text)?.id ?? crypto.randomUUID();
-    const asked: Turn = { text, id };
+    const asked: Turn = { text, id, ...(photo ? { photo: true as const } : {}) };
     change({ ...state.current, turns: [...before, asked].slice(-KEPT) });
     setDraft('');
     setAsking(true);
@@ -95,12 +107,12 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
     let where = state.current.country;
     try {
       const response = await fetch('/api/roxi/write', {
-        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(20_000),
-        body: JSON.stringify({ messages: [...before.map((turn) => turn.text), text].slice(-SENT), id, ...(where ? { country: where } : {}), ...(who ? {} : { list: storedList().list }), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(PATIENCE_MS),
+        body: JSON.stringify({ messages: [...before.map(sentTurn), text].slice(-SENT), id, ...(photo ? { photo } : {}), ...(where ? { country: where } : {}), ...(who ? {} : { list: storedList().list }), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       });
       const body = (await response.json()) as Reply & { ok: boolean; country?: string };
-      if (body.ok) { answer = { text, id, reply: body }; if (body.list) storeAnswer(body.list, who); where = body.country ?? where; } else answer = { text, id, failed: response.status === 429 ? 'tooMany' : 'failed' };
-    } catch { answer = { text, id, failed: 'failed' }; }
+      if (body.ok) { answer = { ...asked, reply: body }; if (body.list) storeAnswer(body.list, who); where = body.country ?? where; } else answer = { ...asked, failed: response.status === 429 ? 'tooMany' : 'failed' };
+    } catch { answer = { ...asked, failed: 'failed' }; }
     clearTimeout(slow);
     setThinking(false);
     setAsking(false);
@@ -141,6 +153,15 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
   const onKey = (event: KeyboardEvent) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); quiet(); void send(draft); } };
   // A button pressed in the middle of a spoken conversation is one more answer: it goes on out loud.
   const press = (chip: string) => { drop(); void send(chip); };
+  const [unseen, setUnseen] = useState(false);
+  const show = async (file: File | undefined) => {
+    if (!file || !mind || busy.current) return;
+    quiet();
+    drop();
+    setUnseen(false);
+    const photo = await smallPhoto(file);
+    if (photo) void send(draft.trim() || mind.photoSent, photo); else setUnseen(true);
+  };
 
   return (
     <div className="wr">
@@ -170,7 +191,7 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
             return (
               <li key={i} ref={last ? latest : undefined} className={last ? 'wr-turn is-last' : 'wr-turn'}>
                 <p className="wr-mine"><span className="sr-only">{words.you}: </span>{turn.text}</p>
-                {turn.reply ? <Answer reply={turn.reply} words={words} press={last ? press : undefined} alerts={last ? alerts : undefined} aloud={voices ? { on: reading === i, toggle: () => (reading === i ? quiet() : read(turn.reply!, i)) } : undefined} /> : turn.failed ? (
+                {turn.reply ? <Answer reply={turn.reply} words={words} mind={mind} press={last ? press : undefined} alerts={last ? alerts : undefined} aloud={voices ? { on: reading === i, toggle: () => (reading === i ? quiet() : read(turn.reply!, i)) } : undefined} /> : turn.failed ? (
                   <div className="wr-hers" role="alert">
                     <p>{words[turn.failed]}</p>
                     <p className="wr-chips"><button type="button" onClick={() => press(turn.text)}>{words.again}</button></p>
@@ -181,7 +202,13 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
           })}
         </ol>
 
-        <form className={hearing === null ? 'wr-box' : 'wr-box is-hearing'} onSubmit={submit}>
+        <form className={`wr-box${hearing === null ? '' : ' is-hearing'}${mind ? ' has-photo' : ''}`} onSubmit={submit}>
+          {mind ? (
+            <label className="wr-photo" title={mind.photo}>
+              <input type="file" accept="image/*" className="sr-only" aria-label={mind.photo} disabled={asking} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void show(file); }} />
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 8h3.2l1.6-2.5h6.4L16.8 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" /><circle cx="12" cy="13.2" r="3.4" /></svg>
+            </label>
+          ) : null}
           <textarea
             ref={box} value={hearing ?? draft} rows={1} maxLength={LONGEST} readOnly={hearing !== null} placeholder={hearing === null ? words.placeholder : words.listening} aria-label={words.placeholder} enterKeyHint="send" autoComplete="off"
             onFocus={() => { if (hearing !== null) { byVoice.current = false; drop(); } }} onChange={(event) => { if (byVoice.current) quiet(); setDraft(event.target.value); }} onKeyDown={onKey}
@@ -200,8 +227,9 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
           {hearing === null ? null : <i className="wr-heard" aria-hidden="true" />}
         </form>
         {trouble ? <p className="wr-trouble" role="alert">{words[trouble]}</p> : null}
+        {unseen && mind ? <p className="wr-trouble" role="alert">{mind.photoFailed}</p> : null}
         <p className="wr-note">
-          {words.private} {words.program}{can || voices ? ` ${words.voices}` : ''}
+          {words.private} {words.program}{mind ? ` ${mind.private}` : ''}{can || voices ? ` ${words.voices}` : ''}
           {count ? <button type="button" onClick={() => { quiet(); drop(); change(NOTHING); box.current?.focus(); }}>{words.clear}</button> : null}
           <Install words={words} />
         </p>
@@ -214,10 +242,21 @@ const Chips = ({ chips, press }: { chips: readonly string[]; press: (chip: strin
   <p className="wr-chips">{chips.map((chip) => <button key={chip} type="button" onClick={() => press(chip)}>{chip}</button>)}</p>
 );
 
-/** What she answers. Everything in it was looked up, worked out or read on the server. */
-function Answer({ reply, words, press, aloud, alerts }: { reply: Reply; words: ChatWords; alerts?: AlertWords; press?: (chip: string) => void; aloud?: { on: boolean; toggle: () => void } }) {
+const POINT = '- ';
+/** What her brain wrote: paragraphs, and the points that go together as a list. */
+function thoughts(lines: readonly string[]) {
+  const blocks: Array<string | string[]> = [];
+  for (const line of lines) {
+    const last = blocks[blocks.length - 1];
+    if (!line.startsWith(POINT)) blocks.push(line); else if (Array.isArray(last)) last.push(line.slice(POINT.length)); else blocks.push([line.slice(POINT.length)]);
+  }
+  return blocks.map((block, i) => (typeof block === 'string' ? <p key={i}>{block}</p> : <ul key={i} className="wr-list">{block.map((point) => <li key={point}>{point}</li>)}</ul>));
+}
+
+/** What she answers. Everything in it was looked up, worked out or read on the server; what her brain wrote says so. */
+function Answer({ reply, words, mind, press, aloud, alerts }: { reply: Reply; words: ChatWords; mind?: MindWords; alerts?: AlertWords; press?: (chip: string) => void; aloud?: { on: boolean; toggle: () => void } }) {
   const { lines, big, tone, sum, guide, facts, factsFirst, found, ad, rows, small, phones, everywhere, links, chips } = reply;
-  const said = lines.map((line, i) => <p key={line} className={big && i === 0 ? 'wr-first' : undefined}>{line}</p>);
+  const said = reply.thought ? thoughts(lines) : lines.map((line, i) => <p key={line} className={big && i === 0 ? 'wr-first' : undefined}>{line}</p>);
   const steps = guide ? <section key="steps" className="wr-guide"><h2>{guide.title}</h2><ol>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol></section> : null;
   const known = facts?.map((block) => (
       <section key={block.title} className="wr-fact">
@@ -232,6 +271,7 @@ function Answer({ reply, words, press, aloud, alerts }: { reply: Reply; words: C
     ));
   return (
     <div className="wr-hers">
+      {reply.as && mind ? <p className="wr-small">{mind.understood.replace('%', reply.as)}</p> : null}
       {tone ? (
         <section className={`wr-warn is-${tone}`}>
           {/* A stop sign and a warning triangle: known by their shape, for whoever does not see the colour. */}
@@ -239,6 +279,7 @@ function Answer({ reply, words, press, aloud, alerts }: { reply: Reply; words: C
           {said}
         </section>
       ) : said}
+      {reply.thought && mind ? <p className="wr-small">{mind.note}</p> : null}
       {phones ? <p className="wr-phones">{phones.map((phone) => <a key={phone.label} href={dial(phone.number)}><span>{phone.label}</span> <b>{phone.number}</b></a>)}</p> : null}
       {everywhere ? <ul className="wr-list">{everywhere.map((line) => <li key={line}>{line}</li>)}</ul> : null}
       {sum ? (

@@ -135,9 +135,14 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
                 {t('mirador.mod.link')}
               </Link>
               {founder ? (
-                <Link className="btn btn-line" href="/admin/estudio">
-                  {t('film.title')}
-                </Link>
+                <>
+                  <Link className="btn btn-line" href="/admin/estudio">
+                    {t('film.title')}
+                  </Link>{' '}
+                  <Link className="btn btn-line" href="/admin/cerebro">
+                    {t('mind.title')}
+                  </Link>
+                </>
               ) : null}
             </p>
           </section>

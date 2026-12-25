@@ -5,8 +5,8 @@ import type { Executor } from '@/server/db/client';
 import { siteUrl } from '@/server/seo';
 import { countWritten } from '@/server/domains/roxi/help-stats';
 import { hear } from '@/server/domains/roxi/writing/hear';
-import { asText, reply } from '@/server/domains/roxi/writing/reply';
-import { talk } from '@/server/domains/roxi/writing/talk';
+import { answer, type Turn } from '@/server/domains/roxi/writing/answer';
+import { asText } from '@/server/domains/roxi/writing/reply';
 import type { NumberCountry } from './region';
 
 /**
@@ -22,7 +22,7 @@ const isCourtesy = (text: string): boolean => COURTESY.includes(hear(text, 1)[0]
 /** `earlier`: what was said before, both sides; `latest`: what she is answering now. */
 export async function writtenAnswer(
   executor: Executor,
-  { earlier, latest, country, now = new Date() }: { earlier: readonly Written[]; latest: readonly Written[]; country: NumberCountry | null; now?: Date },
+  { earlier, latest, country, chat, now = new Date() }: { earlier: readonly Written[]; latest: readonly Written[]; country: NumberCountry | null; /** Names the conversation, for its share of the brain's free day. */ chat: string; now?: Date },
 ): Promise<{ text: string; handover: boolean } | null> {
   const locale = 'es' as const;
   const words = writingWords(locale);
@@ -35,11 +35,15 @@ export async function writtenAnswer(
   // "Busco una cama" and then "gracias": the bed is what they want to know about.
   while (asked.length > 1 && isCourtesy(asked[asked.length - 1]!)) asked.pop();
   const since = now.getTime() - WHATSAPP_RULES.writtenRemembersHours * 3_600_000;
-  const before = earlier.flatMap(({ direction, text, at }) => (direction === 'in' && text?.trim() && at.getTime() >= since ? [text] : []));
+  const before: Turn[] = [];
+  for (const { direction, text, at } of earlier) {
+    if (!text?.trim() || at.getTime() < since) continue;
+    if (direction === 'in') before.push({ text });
+    else if (before.length) before[before.length - 1]!.told = text;
+  }
   const timeZone = country?.timeZone ?? SITE_STATS_RULES.dayTimeZone;
   const today = new Date(`${now.toLocaleDateString('en-CA', { timeZone })}T00:00:00Z`);
-  const say = talk([...before, ...asked], { locale, today, place: 'whatsapp', country: country?.code });
-  const said = await reply(executor, say, { locale, place: 'whatsapp', now, timeZone });
+  const { reply: said, say } = await answer(executor, [...before, ...asked.map((text) => ({ text }))], { locale, today, place: 'whatsapp', ...(country ? { country: country.code } : {}) }, { locale, place: 'whatsapp', now, timeZone }, { network: `whatsapp:${chat}` });
   await countWritten(executor, say);
-  return { text: asText(said, siteUrl()), handover: said.handover === true };
+  return { text: asText(said, siteUrl(), locale), handover: said.handover === true };
 }

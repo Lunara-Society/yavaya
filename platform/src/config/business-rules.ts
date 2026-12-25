@@ -1672,3 +1672,29 @@ export const CLEANUP_RULES = {
   /** After this many tries in vain a person is told. */
   lateAfter: 5,
 } as const;
+
+/**
+ * Roxi's brain (docs/roxi/BRAIN.md): a free AI that answers what her exact part does not know. The owner's condition of
+ * 25 December 2026: it costs nothing, ever. The provider gives 10,000 "neurons" a day for free on every plan; past that a
+ * free plan refuses and a paid one charges. So Yavaya stops by itself before that line, whatever plan the account has.
+ * The other numbers were not set by the owner; they are flagged in CONFIGURATION.md.
+ */
+export const MIND_RULES = {
+  model: '@cf/google/gemma-4-26b-a4b-it',
+  /** What the provider gives free each day (UTC), and where she stops: the room between them is for what is still on its way. */
+  freeNeuronsPerDay: 10_000,
+  stopAtNeurons: 9_400,
+  /** The model's price, in neurons for a million tokens: US$0.10 in and US$0.30 out, at US$0.011 for a thousand neurons (read 25 December 2026). */
+  neuronsPerMillion: { in: 9_091, out: 27_273 },
+  /** A photo, in tokens: more than it usually takes, so that the reservation is never short. */
+  photoTokens: 1_200,
+  /** The longest answer, in tokens: about 200 words. */
+  answerTokens: 420,
+  timeoutMs: 25_000,
+  /** So that one person does not use up everybody's day: by member, and by network for whoever has no account (a phone company puts many behind one). */
+  perDay: { member: 60, network: 60 },
+  /** What goes back with each question, so that "¿y por qué?" is understood. */
+  turns: 6,
+  turnChars: 600,
+  photoMaxBytes: 700_000,
+} as const;

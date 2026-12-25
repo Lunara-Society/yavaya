@@ -76,6 +76,10 @@ export type Reply = {
   alert?: true;
   /** A person of the team has to answer (WhatsApp). */
   handover?: true;
+  /** An AI wrote these lines, and not the exact part (mind/think.ts): it is said under them. A line that begins with "- " is a point of a list. */
+  thought?: true;
+  /** What the brain understood that they want, in words that the exact part knows. Said back, and it is what counts of this message from now on. */
+  as?: string;
 };
 
 export type Who = {
@@ -109,7 +113,7 @@ const titleOf = (what: Intent, locale: Locale): string => {
   const id = guideOf(what);
   return paper ? prepareLetter(paper, {}, locale, '').paper : id ? guidesContent(locale).guides[id].title : writingWords(locale).search.button;
 };
-const guideLink = (id: GuideId, locale: Locale, country?: string): Link => ({ label: writingWords(locale).guide.more, href: `/roxi/guias/${id}${country && countriesOf(guide(id)).includes(country) ? `?pais=${country}` : ''}` });
+export const guideLink = (id: GuideId, locale: Locale, country?: string): Link => ({ label: writingWords(locale).guide.more, href: `/roxi/guias/${id}${country && countriesOf(guide(id)).includes(country) ? `?pais=${country}` : ''}` });
 
 /** What she understood, said back: whoever reads it sees at once if a number is wrong. */
 export function usedIn(kind: SumKind, given: Given, locale: Locale): string[] {
@@ -394,13 +398,14 @@ export async function reply(executor: Executor, say: Say & { country?: string },
 }
 
 /** The same answer as plain text, for WhatsApp: whole addresses, and nothing that needs a screen of ours. */
-export function asText(said: Reply, base: string): string {
+export function asText(said: Reply, base: string, locale: Locale = 'es'): string {
   const full = (href: string) => (href.startsWith('/') ? `${base}${href}` : href);
   const { sum, guide, facts, factsFirst, found, ad, rows, small, phones, everywhere, links, chips, pick } = said;
   const steps = guide && [`*${guide.title}*`, ...guide.steps.map((step, i) => `${i + 1}. ${step}`)].join('\n');
   const known = (facts ?? []).map((block) => [`*${block.title}*`, ...(block.prices ?? []).map((price) => `${price.label}: ${price.amount}`), ...block.lines, ...(block.phones ?? []).map((phone) => `${phone.label}: ${phone.number}`), block.web, block.note].filter(Boolean).join('\n'));
   const parts: Array<string | false | undefined> = [
-    said.lines.join('\n'),
+    said.as && writingWords(locale).mind.understood(said.as),
+    said.lines.join('\n').replaceAll('\n- ', '\n· '),
     sum && [`*${sum.answer.headline}*`, ...sum.answer.details, ...sum.answer.lines.map((line) => `${line.label}: ${line.amount}${line.due ? `. ${line.due}` : ''}`), sum.answer.estimate].filter(Boolean).join('\n'),
     sum && [...(sum.used.length ? sum.used.map((line) => `· ${line}`) : []), ...sum.after].join('\n'),
     ...(factsFirst ? [...known, steps] : [steps, ...known]),
@@ -414,6 +419,7 @@ export function asText(said: Reply, base: string): string {
     said.asks,
     chips.length > 0 && (pick ? chips.map((chip, i) => `${i + 1}. ${chip}`).join('\n') : chips.map((chip) => `· ${chip}`).join('\n')),
     links.length > 0 && links.map((link) => `${link.label}: ${full(link.href)}`).join('\n'),
+    said.thought && `_${writingWords(locale).mind.note}_`,
   ];
   return parts.filter((part): part is string => Boolean(part)).join('\n\n');
 }

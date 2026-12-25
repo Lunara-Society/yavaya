@@ -308,7 +308,7 @@ describe('on WhatsApp, when ElevenLabs is silent', () => {
   const now = new Date('2026-12-25T02:00:00Z');
   const came = (text: string | null, more: Partial<Written> = {}): Written => ({ direction: 'in', kind: 'text', text, at: new Date(now.getTime() - 60_000), ...more });
   const nicaragua = { name: 'Nicaragua', speech: null, code: 'ni', timeZone: 'America/Managua' };
-  const answer = (latest: Written[], earlier: Written[] = []) => writtenAnswer(db(), { latest, earlier, country: nicaragua, now });
+  const answer = (latest: Written[], earlier: Written[] = []) => writtenAnswer(db(), { latest, earlier, country: nicaragua, chat: 'one', now });
 
   it('answers with whole addresses, and knows the country by the number', async () => {
     const said = await answer([came('cuánto cuesta el pasaporte')]);

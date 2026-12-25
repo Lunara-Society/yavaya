@@ -2,6 +2,7 @@ import type { Dictionary } from './es';
 import { connectEn } from './connect';
 import { filmAdsEn } from './film-ads';
 import { filmStudioEn } from './film-studio';
+import { mindEn } from './mind';
 import { identityAssetsEn } from './identity-assets';
 
 /** English dictionary. Must stay key-complete with `es`; the type enforces it. */
@@ -3156,6 +3157,7 @@ export const en: Dictionary = {
   'stats.roxi.event.written_lost': 'Did not understand',
   'stats.roxi.event.written_ad': 'Left an ad written',
   'stats.roxi.event.written_noted': 'Wrote in the notebook',
+  'stats.roxi.event.written_thought': 'Her brain thought it',
   'stats.roxi_funnel.title': 'Roxi: from photos to a published listing',
   'stats.roxi_funnel.note': 'Each step of the listing Roxi prepares with a member, to see where people stop. Counted per day, without knowing whose. Only members who have Roxi\'s drafts count (Admin → Site design).',
   'stats.roxi_funnel.col_step': 'Step',
@@ -6051,4 +6053,5 @@ export const en: Dictionary = {
   ...connectEn,
   ...filmAdsEn,
   ...filmStudioEn,
+  ...mindEn,
 };

@@ -296,3 +296,28 @@ export const roxiDrafts = pgTable(
   },
   (table) => [uniqueIndex('roxi_drafts_user_form_key').on(table.userId, table.form), index('roxi_drafts_expires_idx').on(table.expiresAt)],
 );
+
+/**
+ * Roxi's brain (docs/roxi/BRAIN.md): the way to the free AI, given by the founder on /admin/cerebro. The key is sealed
+ * with ROXI_KEY and never read back to the page. The account's number is no secret, but it is nobody else's business:
+ * it is only shown shortened. One row for the whole of Yavaya.
+ */
+export const roxiMind = pgTable('roxi_mind', {
+  ownerUserId: uuid('owner_user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  accountId: text('account_id').notNull(),
+  keySealed: text('key_sealed').notNull(),
+  /** Off: she answers as before, and nothing leaves Yavaya. */
+  open: boolean('open').notNull().default(true),
+  savedAt: timestamp('saved_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** What the brain has used of each day's free allowance (UTC, like the provider's). Numbers only: never who asked nor what. */
+export const roxiMindDays = pgTable('roxi_mind_days', {
+  day: text('day').primaryKey(),
+  /** Reserved before asking and corrected after, so two questions at once can never go past the stop together. */
+  neurons: integer('neurons').notNull().default(0),
+  answers: integer('answers').notNull().default(0),
+  failures: integer('failures').notNull().default(0),
+});

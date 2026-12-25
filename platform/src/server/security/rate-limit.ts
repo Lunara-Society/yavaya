@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { rateLimitCounters } from '@/server/db/schema';
-import { BARRIO_SIGNAL_RULES, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, ROXI_MEMORY_RULES, SUNRISE_RULES } from '@/config/business-rules';
+import { BARRIO_SIGNAL_RULES, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIND_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, ROXI_MEMORY_RULES, SUNRISE_RULES } from '@/config/business-rules';
 
 /**
  * Server-side rate limiting.
@@ -89,6 +89,9 @@ export const RATE_LIMITS = {
   roxiPrice: { bucket: 'roxi_price', limit: 600, windowSeconds: 60 * 60 },
   /** Messages written to Roxi (docs/roxi/WRITING.md): by member, or by network for whoever has no account; a phone company puts many people behind one address. */
   roxiWrite: { bucket: 'roxi_write', limit: 600, windowSeconds: 60 * 60 },
+  /** Questions that need Roxi's brain (docs/roxi/BRAIN.md): so that nobody uses up everybody's free day. */
+  roxiMindMember: { bucket: 'roxi_mind_member', limit: MIND_RULES.perDay.member, windowSeconds: 24 * 60 * 60 },
+  roxiMindNetwork: { bucket: 'roxi_mind_network', limit: MIND_RULES.perDay.network, windowSeconds: 24 * 60 * 60 },
   /** A telephone that asks to ring, or answers an alert (docs/ALERTS.md). */
   alerts: { bucket: 'alerts', limit: 120, windowSeconds: 60 * 60 },
   /** Listing drafts Roxi saves with photos (docs/roxi/FLAGSHIP.md): each one stores images, so fewer than look-ups. */

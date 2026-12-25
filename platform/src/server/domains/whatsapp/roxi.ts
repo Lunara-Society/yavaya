@@ -19,6 +19,7 @@ import { estimateSeconds, spokenReply, withoutCues } from './voice-delivery';
 import { countryOfNumber, speechNotes, type NumberCountry } from './region';
 import { downloadPhotos, draftListingFromWhatsapp, waitingPhotos, whatsappSeller, type DownloadedPhoto } from './listing';
 import { hearVoiceNote } from './voice-in';
+import { sha256 } from '@/server/security/crypto';
 import { writtenAnswer, type Written } from './written';
 import { countRoxiHelp } from '@/server/domains/roxi/help-stats';
 import sharp from 'sharp';
@@ -492,7 +493,7 @@ export async function answerWithRoxi(executor: Executor, waId: string, deps: Dep
   });
   if (!deps.ask && !silent) Object.assign(voice, { silent: !spoken, until: spoken ? 0 : Date.now() + WHATSAPP_RULES.askAgainAfterMinutes * 60_000 });
   const plainly = (m: MessageRow): Written => ({ direction: m.direction, kind: m.kind, text: heard.get(m.id) ?? open(m.bodySealed), at: m.sentAt });
-  const own = spoken ? null : await writtenAnswer(executor, { earlier: rows.slice(0, split).map(plainly), latest: rows.slice(split).map(plainly), country });
+  const own = spoken ? null : await writtenAnswer(executor, { earlier: rows.slice(0, split).map(plainly), latest: rows.slice(split).map(plainly), country, chat: sha256(waId) });
   const raw = spoken ?? (own ? `${own.text}${own.handover ? HANDOVER : ''}` : null);
   if (!raw) return 'no_answer';
   // The owner's own chat is never handed to the team: they are the team.

@@ -130,4 +130,11 @@ export const writingEs: WritingWords = {
     account: 'Para avisarte necesito que tengas una cuenta. Es gratis.', here: 'Por WhatsApp no te puedo avisar yo. En yavaya.lat, con tu cuenta, sí.', line: (query, place, most) => `«${query}»${place ? ` en ${place}` : ''}${most ? `, hasta ${most}` : ''}`,
   },
   mine: { list: 'Estos son tus anuncios. Toca uno para cambiarlo:', none: 'Ahora mismo no tienes anuncios abiertos. ¿Qué quieres vender?', sell: 'Vender algo' },
+  mind: {
+    note: 'Lo escribió una inteligencia artificial y se puede equivocar. Lo importante, confírmalo.', understood: (what) => `Entendí: ${what}`,
+    tired: ['Eso lo tendría que pensar, y por hoy ya pensé todo lo que puedo. Mañana sigo.', 'Lo demás sí te lo hago ahora mismo: cuentas, papeles, recordatorios, buscar y vender. Prueba con una:'],
+    noPhoto: ['Ahora mismo no puedo ver la foto. Cuéntame con palabras qué dice o qué es, y te ayudo.'],
+    photo: 'Mandar una foto', photoSent: '¿Qué es o qué dice esta foto?', photoFailed: 'No pude abrir esa foto. Prueba con otra.',
+    private: 'Lo que tengo que pensar, y las fotos, las lee una inteligencia artificial en los servidores de Cloudflare, sin tu nombre. No lo guardan ni aprenden de eso. No me mandes claves ni números de tarjeta.',
+  },
 };

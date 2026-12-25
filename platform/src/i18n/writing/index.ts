@@ -42,6 +42,8 @@ export type WritingWords = {
   /** "Avisame cuando aparezca una refri." */
   watch: Record<'offer' | 'sure' | 'yes' | 'saved' | 'what' | 'account' | 'here', string> & { line: (query: string, place: string | null, most: string | null) => string; job: string };
   mine: Record<'list' | 'none' | 'sell', string>;
+  /** Her brain (docs/roxi/BRAIN.md): what is said around an answer that an AI wrote. */
+  mind: Record<'note' | 'photo' | 'photoSent' | 'photoFailed' | 'private', string> & Record<'tired' | 'noPhoto', Lines> & { understood: (what: string) => string };
 };
 
 const WRITING: Record<Locale, WritingWords> = { es: writingEs, en: writingEn };

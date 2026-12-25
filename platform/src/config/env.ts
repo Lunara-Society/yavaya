@@ -216,6 +216,13 @@ const serverSchema = z.object({
   HIGGSFIELD_API_KEY: z.string().optional(),
 
   /**
+   * Optional. Another address for Roxi's brain (docs/roxi/BRAIN.md), that
+   * speaks the common language of chat models: a machine of our own, or the
+   * stand-in of a test. Without it, the provider's own address.
+   */
+  ROXI_MIND_URL: z.string().url().optional(),
+
+  /**
    * Optional. Where server errors are reported (Sentry). Read directly by
    * src/server/observability/sentry.ts, which must work even when this schema
    * fails; listed here so it is documented with everything else. A value that

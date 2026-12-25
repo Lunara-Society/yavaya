@@ -53,7 +53,8 @@ export function toSay(reply: Reply, speech: Speech): string[] {
   // The question goes last, whatever its place on the screen.
   const asks = chips.length > 0 || lines[lines.length - 1]?.endsWith('?');
   const said = [
-    ...lines,
+    // The dash of a point is for the eyes.
+    ...(reply.thought ? lines.map((line) => (line.startsWith('- ') ? line.slice(2) : line)) : lines),
     ...(phones ?? []).map((phone) => `${phone.label}: ${figures(phone.number)}`),
     ...(everywhere ?? []),
     ...(sum ? [sum.answer.headline, ...sum.answer.details, ...sum.answer.lines.map((line) => `${line.label}: ${line.amount}`), ...sum.after] : []),

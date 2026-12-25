@@ -8,6 +8,7 @@
 import { connectEs } from './connect';
 import { filmAdsEs } from './film-ads';
 import { filmStudioEs } from './film-studio';
+import { mindEs } from './mind';
 import { identityAssetsEs } from './identity-assets';
 
 export const es = {
@@ -3182,6 +3183,7 @@ export const es = {
   'stats.roxi.event.written_lost': 'No entendió',
   'stats.roxi.event.written_ad': 'Dejó un anuncio escrito',
   'stats.roxi.event.written_noted': 'Anotó en la libreta',
+  'stats.roxi.event.written_thought': 'Lo pensó su cerebro',
   'stats.roxi_funnel.title': 'Roxi: de fotos a anuncio publicado',
   'stats.roxi_funnel.note': 'Cada paso del anuncio que Roxi prepara contigo, para ver dónde se queda la gente. Se cuentan por día, sin saber de quién. Solo cuenta quien tiene los borradores de Roxi (Admin → Diseño del sitio).',
   'stats.roxi_funnel.col_step': 'Paso',
@@ -5828,6 +5830,7 @@ export const es = {
   ...connectEs,
   ...filmAdsEs,
   ...filmStudioEs,
+  ...mindEs,
   // --- "Buenos días" (docs/SUNRISE.md) ---
   'sunrise.title': 'Buenos días',
   'sunrise.lead': 'Quien vive solo levanta su sol cada mañana, y su gente ve que amaneció. Si una mañana no sale, les avisamos para que llamen.',
