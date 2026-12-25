@@ -5,7 +5,7 @@ import { sameOrigin } from '@/app/api/go/upload';
 import { currentSession } from '@/server/auth/context';
 import { db } from '@/server/db/client';
 import { readBody } from '@/server/domains/connect/http';
-import { LONGEST } from '@/server/domains/roxi/writing/hear';
+import { LONGEST_PASTED } from '@/server/domains/roxi/writing/hear';
 import { countWritten } from '@/server/domains/roxi/help-stats';
 import { reply } from '@/server/domains/roxi/writing/reply';
 import { REMEMBERED, talk } from '@/server/domains/roxi/writing/talk';
@@ -17,7 +17,7 @@ import { json } from '../shared';
 
 export const dynamic = 'force-dynamic';
 
-const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value.slice(0, LONGEST) : null);
+const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value.slice(0, LONGEST_PASTED) : null);
 /** A clock this machine knows, or none. */
 function clock(value: unknown): string | null {
   if (typeof value !== 'string' || value.length > 60) return null;

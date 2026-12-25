@@ -10,10 +10,11 @@ import { LETTER_KINDS, type LetterKind } from '../letters/kinds';
 import { adIn, hasCondition, lacksInAd, refused, sells, type Ad, type AdSlot } from './ad';
 import { hear } from './hear';
 import { FIRST, guideOf, paperOf, type Alarm, type Intent } from './intents';
-import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn } from './read';
+import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn, type Again } from './read';
 import { reckon } from './math';
 import { askedOfBook, coinOf, correct, lacks, noteIn, type BookQuestion, type Lacks, type Noted } from './notebook';
 import { missing, paidByDay, understand, type Slot } from './sums-in-words';
+import { check, messageIn, speaksOfHarm, type Checked } from './scam';
 import { capital, DIGITS, firstOf, placeIn, words } from './text';
 
 /**
@@ -37,7 +38,7 @@ export type Say =
   | { do: 'price'; query: string; place?: string }
   | { do: 'choose'; options: readonly Intent[] }
   | { do: 'ask_remind'; what: 'title' | 'when'; again: boolean }
-  | { do: 'remind'; title: string; day: string; hour: string; soon?: number; repeat: 'none' | 'weekly' | 'monthly' | 'yearly'; daily: boolean; sure: boolean }
+  | { do: 'remind'; title: string; day: string; hour: string; soon?: number; repeat: 'none' | Again; sure: boolean }
   | { do: 'remember'; text: string; sure: boolean }
   | { do: 'ask_remember' }
   | { do: 'memory'; /** What they asked about, in their words. */ about: string }
@@ -53,12 +54,17 @@ export type Say =
   /** Told when something like it is published. */
   | ({ do: 'watch'; sure: boolean } & Wanted)
   | { do: 'ask_watch' }
+  /** A message that somebody was sent. `told`: what they answered when she asked what it wants of them. `alarm`: it speaks of somebody in danger. */
+  | { do: 'scam'; checked: Checked; told?: Told; alarm?: true }
+  | { do: 'ask_scam' }
   | { do: 'words'; key: 'hello' | 'thanks' | 'bye' | 'who' | 'can_do' | 'yavaya' | 'tokens' | 'my_ads' | 'human' | 'weather' | 'news' | 'health' | 'my_account' | 'sorry' | 'asks_seller' | 'no_shop' | 'legal' | 'stop' | 'ok' | 'other' }
   /** "25 × 14 = 350". */
   | { do: 'math'; line: string }
   | { do: 'date'; /** How long until this day. */ to?: string; hour: boolean }
   | { do: 'lost' };
 
+/** What the message asks of them, in their own words: with this, no sign is needed. */
+export type Told = 'money' | 'code' | 'nothing';
 export type Wanted = { query: string; place?: string; most?: string; currency?: string; scope: 'mercadito' | 'work' };
 
 type State = {
@@ -154,7 +160,7 @@ function withoutOrder(raw: string[]): string[] {
   }
   return raw;
 }
-const CLOCK_WORDS = new Set(['tarde', 'noche', 'madrugada', 'mediodia', 'am', 'pm', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo', 'hoy', 'manana', 'pasado', 'dentro', 'cada', 'mes', 'semana', 'ano', 'dia', 'dias', 'todos', 'proximo', 'proxima', 'tomorrow', 'today', 'temprano', 'tempranito', 'early']);
+const CLOCK_WORDS = new Set(['tarde', 'noche', 'madrugada', 'mediodia', 'am', 'pm', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo', 'hoy', 'manana', 'pasado', 'dentro', 'cada', 'mes', 'semana', 'ano', 'dia', 'dias', 'todos', 'proximo', 'proxima', 'tomorrow', 'today', 'laborales', 'habiles', 'noches', 'tardes', 'mananas', 'todas', 'temprano', 'tempranito', 'early']);
 /** Leaves out the words that said when: "pagar la luz mañana a las 5 de la tarde" is "pagar la luz". */
 function whatFor(text: string, today: Date): string {
   const raw = withoutOrder(words(text));
@@ -166,7 +172,7 @@ function whatFor(text: string, today: Date): string {
     const clock = ['las', 'la'].includes(before[0] ?? '') || ['am', 'pm'].includes(after[0] ?? '') || unit === 'hour' || unit === 'minute' || (unit === 'day' && ['en', 'dentro'].includes(before[0] ?? '')) || ['dias', 'dia'].includes(before[0] ?? '') || gone.has(at);
     if (!clock) return;
     for (let i = at; i < end + (unit ? 1 : 0); i += 1) gone.add(i);
-    if (['las', 'la', 'en', 'dias', 'dia'].includes(before[0] ?? '')) gone.add(at - 1);
+    if (['las', 'la', 'en', 'dias', 'dia', 'cada', 'every'].includes(before[0] ?? '')) gone.add(at - 1);
     if (['a', 'los', 'el'].includes(before[1] ?? '')) gone.add(at - 2);
   });
   pieces.forEach((piece, i) => {
@@ -184,13 +190,15 @@ function whatFor(text: string, today: Date): string {
 
 const MORNING = '09:00';
 function reminderFrom(text: string, about: About, known: State['reminder']): NonNullable<State['reminder']> & { soon?: number } {
-  const soon = soonIn(text);
   const again = againIn(text);
+  const apart = again?.startsWith('h') ? Number(again.slice(1)) : 0;
+  // "Cada 8 horas", without an hour: whoever says it has just had the first one.
+  const soon = soonIn(text) ?? (apart && !hourIn(text) ? apart * 60 : null);
   // "Cada mes el 5" has a day even when no month was said.
   const monthDay = again === 'monthly' ? read(text).quantities.find(({ value, unit, money }) => !unit && !money && value >= 1 && value <= 31)?.value : undefined;
   const next = monthDay ? new Date(Date.UTC(about.today.getUTCFullYear(), about.today.getUTCMonth() + (monthDay <= about.today.getUTCDate() ? 1 : 0), monthDay)) : null;
   const hour = hourIn(text) ?? known?.hour;
-  const day = next ?? dayIn(text, about.today, 'future')?.date ?? (again === 'daily' || (hour && !known?.day) ? about.today : null);
+  const day = next ?? dayIn(text, about.today, 'future')?.date ?? (['daily', 'weekdays'].includes(again ?? '') || apart || (hour && !known?.day) ? about.today : null);
   return { title: known?.title || whatFor(text, about.today), ...(day ? { day: iso(day) } : known?.day ? { day: known.day } : {}), ...(hour ? { hour } : {}), asked: 'sure', ...(soon ? { soon, day: iso(about.today) } : {}) };
 }
 
@@ -200,7 +208,7 @@ function remind(text: string, state: State, about: About): State {
   const base = { ...state, sum: undefined, waits: undefined, fact: undefined, last: 'remind' as const };
   if (!reminder.title) return { ...base, reminder: { ...reminder, asked: 'title' }, say: { do: 'ask_remind', what: 'title', again: state.reminder?.asked === 'title' } };
   if (!reminder.day) return { ...base, reminder: { ...reminder, asked: 'when' }, say: { do: 'ask_remind', what: 'when', again: state.reminder?.asked === 'when' } };
-  return { ...base, reminder, say: { do: 'remind', title: reminder.title, day: reminder.day, hour: reminder.hour ?? MORNING, ...(reminder.soon ? { soon: reminder.soon } : {}), repeat: again && again !== 'daily' ? again : 'none', daily: again === 'daily', sure: false } };
+  return { ...base, reminder, say: { do: 'remind', title: reminder.title, day: reminder.day, hour: reminder.hour ?? MORNING, ...(reminder.soon ? { soon: reminder.soon } : {}), repeat: again ?? 'none', sure: false } };
 }
 
 const ABOUT_MONEY: readonly LetterKind[] = ['receipt', 'debt_deal', 'pay_claim'];
@@ -255,6 +263,11 @@ function begin(what: Intent, text: string, state: State, about: About): State {
     const { sum, facts, letter } = guide(id);
     if (sum && (SUM_FIRST.includes(id) || (sum === 'power' && read(text).quantities.some(({ watts }) => watts))) && !(id === 'loan_cost' && !worthASum(text))) return work(sum, id, understand(sum, text, {}, { today: about.today, country }), clean, about);
     if (id === 'resignation_letter' && letter) return { ...clean, say: { do: 'paper', kind: letter, given: known(letter, text, country) } };
+    // "¿Será una estafa?": she asks to see it. What they already told of it may be enough.
+    if (id === 'scam_check' || (id === 'job_scam' && text !== '')) {
+      const seen = text ? check(text) : null;
+      return { ...clean, say: seen && seen.signs.length ? { do: 'scam', checked: seen } : id === 'job_scam' ? { do: 'guide', id, ...(country ? { country } : {}) } : { do: 'ask_scam' } };
+    }
     if (id === 'find_work') return { ...clean, say: { do: 'search', scope: 'work', ...lookedForWork(text) } };
     if (id === 'fair_price') { const { query, place } = lookedFor(text); if (query) return { ...clean, say: { do: 'price', query, ...(place ? { place } : {}) } }; }
     // Prices and telephones are of a country.
@@ -403,8 +416,32 @@ function known(kind: LetterKind, text: string, country: string | undefined): Rec
   return { money: String(amount.value), ...(coin ? { currency: coin } : {}), ...(times ? { times } : {}), ...(times && every && every !== 'day' ? { every } : {}) };
 }
 
+// A message that they were sent ---------------------------------------------------
+const TOLD: ReadonlyArray<readonly [Told, readonly string[]]> = [
+  ['code', ['codigo', 'clave', 'contrasena', 'pin', 'tarjeta', 'cedula', 'datos', 'code', 'password']],
+  ['money', ['dinero', 'plata', 'pisto', 'pagar', 'pague', 'depositar', 'deposite', 'transferir', 'recarga', 'money', 'pay']],
+];
+function checked(message: string, state: State): State {
+  const [heard] = hear(message);
+  return { country: state.country, last: 'scam_check', say: { do: 'scam', checked: check(message), ...(speaksOfHarm(message) || (heard && heard.sure === 1 && isAlarm(heard.what)) ? { alarm: true as const } : {}) } };
+}
+/** "¿Te piden dinero, un código o tus datos?" */
+function aboutTheMessage(before: State, state: State, text: string, locale: Locale): State | null {
+  if (before.say.do !== 'scam') return null;
+  const { scam } = writingWords(locale);
+  if (plain(text.trim()) === plain(scam.paid)) return { country: state.country, last: 'scam_check', say: { do: 'guide', id: 'scam_check', ...(state.country ? { country: state.country } : {}) } };
+  if (before.say.told || before.say.checked.level === 'stop') return null;
+  const said = words(text).map((word) => plain(word));
+  const pressed = (['money', 'code', 'nothing'] as const).find((one) => plain(text.trim()) === plain(scam.told[one]));
+  const told = pressed ?? (said.length > A_FEW + 3 ? undefined : TOLD.find(([, names]) => firstOf(said, names))?.[0] ?? (only(text, NO) ? 'nothing' : undefined));
+  return told ? { country: state.country, last: 'scam_check', say: { ...before.say, told } } : null;
+}
+
 function next(before: State, text: string, about: About): State {
   const order = ordered(text);
+  // Before anything else: what is in a message of somebody else's is not theirs, even "tenemos a tu hijo".
+  const theirs = order ? null : messageIn(text, before.say.do === 'ask_scam' && !only(text, NO));
+  if (theirs !== null && !(before.say.do === 'ask_scam' && named(text, about.locale))) return checked(theirs, before);
   const learned = hear(text);
   const heard = order && !isAlarm(learned[0]!.what) ? [{ what: order, sure: 0.99 }] : learned;
   const top = heard[0];
@@ -415,6 +452,8 @@ function next(before: State, text: string, about: About): State {
   // Danger is never an answer to a question.
   if (top.sure === 1 && isAlarm(top.what)) return begin(top.what, text, state, about);
 
+  const answered = aboutTheMessage(before, state, text, about.locale);
+  if (answered) return answered;
   const { doubt } = before;
   delete state.doubt;
   delete state.ad;

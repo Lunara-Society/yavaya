@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { Reply } from '@/server/domains/roxi/writing/reply';
+import { PhoneAlerts, type AlertWords } from '@/ui/alerts/phone-alerts';
 import { hush, speak, toSay, wake, whenVoices } from './aloud';
 import { useListening } from './listening';
 
@@ -17,7 +18,8 @@ type Kept = { turns: Turn[]; country?: string };
 const KEY = 'yavaya.roxi.chat';
 const SENT = 14;
 const KEPT = 60;
-const LONGEST = 600;
+/** A message that they were sent, pasted here, may be long. */
+const LONGEST = 2000;
 /** Quicker than this, "she is thinking" would only blink. */
 const SHOW_THINKING_AFTER = 350;
 const NOTHING: Kept = { turns: [] };
@@ -39,7 +41,7 @@ const fromAddress = (): string => new URLSearchParams(window.location.hash.slice
 /** Does she wait for an answer? Then the microphone opens again. */
 const waits = (reply: Reply): boolean => reply.chips.length > 0 || Boolean(reply.lines[reply.lines.length - 1]?.trim().endsWith('?'));
 
-export function Chat({ words, locale, home, hello, starters }: { words: ChatWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[] }) {
+export function Chat({ words, locale, home, hello, starters, alerts }: { words: ChatWords; /** Where telephones can ring, and there is somebody to ring. */ alerts?: AlertWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[] }) {
   const [{ turns, country }, setKept] = useState<Kept>(NOTHING);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -148,7 +150,7 @@ export function Chat({ words, locale, home, hello, starters }: { words: ChatWord
             return (
               <li key={i} ref={last ? latest : undefined} className={last ? 'wr-turn is-last' : 'wr-turn'}>
                 <p className="wr-mine"><span className="sr-only">{words.you}: </span>{turn.text}</p>
-                {turn.reply ? <Answer reply={turn.reply} words={words} press={last ? press : undefined} aloud={voices ? { on: reading === i, toggle: () => (reading === i ? quiet() : read(turn.reply!, i)) } : undefined} /> : turn.failed ? (
+                {turn.reply ? <Answer reply={turn.reply} words={words} press={last ? press : undefined} alerts={last ? alerts : undefined} aloud={voices ? { on: reading === i, toggle: () => (reading === i ? quiet() : read(turn.reply!, i)) } : undefined} /> : turn.failed ? (
                   <div className="wr-hers" role="alert">
                     <p>{words[turn.failed]}</p>
                     <p className="wr-chips"><button type="button" onClick={() => press(turn.text)}>{words.again}</button></p>
@@ -192,7 +194,7 @@ const Chips = ({ chips, press }: { chips: readonly string[]; press: (chip: strin
 );
 
 /** What she answers. Everything in it was looked up, worked out or read on the server. */
-function Answer({ reply, words, press, aloud }: { reply: Reply; words: ChatWords; press?: (chip: string) => void; aloud?: { on: boolean; toggle: () => void } }) {
+function Answer({ reply, words, press, aloud, alerts }: { reply: Reply; words: ChatWords; alerts?: AlertWords; press?: (chip: string) => void; aloud?: { on: boolean; toggle: () => void } }) {
   const { lines, big, sum, guide, facts, factsFirst, found, ad, rows, small, phones, everywhere, links, chips } = reply;
   const steps = guide ? <section key="steps" className="wr-guide"><h2>{guide.title}</h2><ol>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol></section> : null;
   const known = facts?.map((block) => (
@@ -243,6 +245,8 @@ function Answer({ reply, words, press, aloud }: { reply: Reply; words: ChatWords
           ))}
         </ul>
       ) : null}
+      {reply.alert && alerts ? <PhoneAlerts words={alerts} brief /> : null}
+      {reply.asks && press ? <p>{reply.asks}</p> : null}
       {chips.length && press ? <Chips chips={chips} press={press} /> : null}
       {links.length || aloud ? (
         <p className="wr-links">

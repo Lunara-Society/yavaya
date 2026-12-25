@@ -147,8 +147,14 @@ function together(said: readonly Token[], line: ReturnType<typeof inOrder>): boo
     return all && !jokes.some((joke) => joke.every((sound, i) => said[at + 1 + i]?.sound === sound));
   });
 }
+/** For whoever reads other things by their exact words (scam.ts). */
+export type Exact = ReturnType<typeof inOrder>;
+export const [exact, says] = [inOrder, together];
+
 /** As much as anybody types about one thing. */
 export const LONGEST = 600;
+/** And of a message that somebody was sent, and pastes here to ask if it is a fraud. */
+export const LONGEST_PASTED = 2000;
 
 /** What it may be, the likeliest first, with how sure she is (0 to 1). */
 export function hear(text: string, limit = 4): Meant[] {

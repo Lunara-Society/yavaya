@@ -1,0 +1,13 @@
+/* "Avisarme en este teléfono" (phone-alerts.tsx): in the settings, on /roxi/memory and under what Roxi answers. */
+.pa { display: grid; gap: 8px; justify-items: start; padding: 16px; border: 1px solid var(--line-strong, var(--surface-border-strong)); border-radius: 14px; }
+.pa.is-brief { padding: 0; border: 0; }
+.pa h3, .pa p { margin: 0; }
+.pa h3 { font-size: 1.0625rem; }
+.pa p { max-width: 62ch; color: var(--text-2, var(--text-secondary)); }
+.pa button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer; }
+.pa .pa-on { border: 0; background: #e9b44c; color: #1b1206; }
+.pa .pa-on:hover { background: #f2c265; }
+.pa .pa-off { border: 1px solid currentColor; background: none; color: inherit; }
+.pa button:disabled { opacity: 0.7; cursor: progress; }
+.pa button:focus-visible { outline: 3px solid #e9b44c; outline-offset: 3px; }
+.pa-says:empty { display: none; }

@@ -5,6 +5,8 @@ import { writingWords } from '@/i18n/writing';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
 import { Chat } from '@/ui/roxi/chat';
+import { alertsAvailable } from '@/server/domains/alerts/service';
+import { alertWords } from '@/ui/alerts/words';
 import { db } from '@/server/db/client';
 import { businessAvailable } from '@/server/domains/roxi/business';
 import { memberPlace } from '@/server/domains/roxi/world';
@@ -33,6 +35,7 @@ export default async function ChatPage() {
         locale={locale}
         {...(country ? { home: country } : {})}
         hello={hello}
+        {...(userId && alertsAvailable() ? { alerts: alertWords(t) } : {})}
         starters={[...(userId && businessAvailable() ? [book.goes] : []), ...STARTERS.map((what) => guides.guides[what].title)]}
       />
       <noscript><p><a href="/roxi/guias">{ui.guides}</a></p></noscript>

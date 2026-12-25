@@ -52,6 +52,8 @@ export const notifications = pgTable(
     readAt: timestamp('read_at', { withTimezone: true }),
     /** Included in a daily email summary. A notification is emailed at most once. */
     emailedAt: timestamp('emailed_at', { withTimezone: true }),
+    /** Taken to ring on the member's phones (notifications/push.ts). At most once. */
+    pushedAt: timestamp('pushed_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

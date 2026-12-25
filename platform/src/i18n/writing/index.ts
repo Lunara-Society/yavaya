@@ -1,3 +1,6 @@
+import type { Told } from '@/server/domains/roxi/writing/talk';
+import type { Checked, Sign } from '@/server/domains/roxi/writing/scam';
+import type { Again } from '@/server/domains/roxi/writing/read';
 import type { Locale } from '@/i18n/config';
 import type { SumKind } from '@/server/domains/roxi/guides/sum-kinds';
 import type { AdSlot } from '@/server/domains/roxi/writing/ad';
@@ -19,8 +22,10 @@ export type WritingWords = {
   paper: { ready: (title: string) => string; how: string; amount: (amount: string) => string };
   search: Record<'button' | 'care' | 'lawyers' | 'account' | 'leave' | 'mine' | 'about' | 'noAnimals' | 'noneNext' | 'see' | 'noWork' | 'services' | 'openServices' | 'what', string> & { found: (n: number, place: string | null) => string; foundAll: (place: string | null) => string; none: (query: string, place: string | null) => string };
   price: { range: (low: string, high: string, n: number) => string; middle: (median: string) => string; few: string };
-  remind: Record<'title' | 'when' | 'sure' | 'daily' | 'yes' | 'no' | 'account' | 'calendar', string> & { at: (day: string, time: string) => string; line: (title: string, when: string) => string; saved: (when: string) => string; repeat: Record<'none' | 'weekly' | 'monthly' | 'yearly', string> };
+  remind: Record<'title' | 'when' | 'sure' | 'once' | 'yes' | 'no' | 'account' | 'calendar', string> & { at: (day: string, time: string) => string; line: (title: string, when: string) => string; saved: (when: string) => string; repeat: Record<'none' | Again, string> };
   memory: Record<'ask' | 'what' | 'account' | 'here' | 'know' | 'found' | 'nothing' | 'reminders' | 'forget' | 'page' | 'join' | 'enter', string> & { saved: (text: string) => string; private: (n: number) => string };
+  /** A message that they were sent, read for its signs (scam.ts). */
+  scam: Record<'ask' | 'title' | 'doTitle' | 'question' | 'alarm' | 'paid' | 'tell' | 'warn', string> & { says: Record<Checked['level'], readonly string[]>; sign: Record<Sign, string>; told: Record<Told, string>; then: Record<Told, readonly string[]>; steps: Record<'general' | Extract<Sign, 'code' | 'secret' | 'new_number' | 'prize' | 'parcel' | 'job' | 'loan' | 'unseen' | 'threat' | 'problem'>, string>; site: (host: string) => string };
   /** How she receives a member. */
   hello: Record<'plain' | 'today' | 'ask', string> & { named: (name: string) => string; at: (title: string, time: string) => string };
   /** Writing an ad with somebody. `sells`, `rents`, `offers`: how the ad itself begins, in the seller's voice. */

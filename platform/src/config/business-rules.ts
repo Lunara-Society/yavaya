@@ -1403,6 +1403,31 @@ export const ROXI_RULES = {
 } as const;
 
 /**
+ * Alerts on a member's own telephone (docs/ALERTS.md). None of these numbers was set by the owner; they are flagged in
+ * CONFIGURATION.md.
+ */
+export const ALERT_RULES = {
+  /** Telephones and computers of one member that may ring. The oldest leaves its place. */
+  phones: 10,
+  /** Older than this, what happened is read on the page and no telephone rings for it. */
+  lateHours: 6,
+  /** How long the browser's service keeps trying while the telephone is off. */
+  keepHours: { now: 4, rest: 12 },
+  /** More than this at once are said as one. */
+  atOnce: 3,
+  /** At night only what somebody asked for, or waits for, makes a sound (the member's own clock). */
+  quiet: { from: 21, to: 7 },
+  /** While the browsers' service does not answer, it is tried again for this long. */
+  retryMinutes: 15,
+  /** Alerts in a row that did not reach a telephone before it is forgotten. */
+  failures: 12,
+  /** How often the server looks for what has to ring, so that "a las 5" is five o'clock. */
+  everySeconds: 20,
+  /** "En 10 minutos." */
+  laterMinutes: 10,
+} as const;
+
+/**
  * What Roxi remembers (docs/roxi/MEMORY.md; the owner's request of 24
  * December 2026: ask once, then remember on her own). The numbers were not
  * set by the owner; they are flagged in CONFIGURATION.md.

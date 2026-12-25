@@ -475,7 +475,7 @@ export function roxiTools(ctx: ToolContext): Record<string, (parameters: Record<
         private: parameters.private === true || undefined,
         // Left out by an agent from before the permission existed; the server knows what that means.
         asked: typeof parameters.asked === 'boolean' ? parameters.asked : undefined,
-        repeat: oneOf(['none', 'weekly', 'monthly', 'yearly'], parameters.repeat) || 'none',
+        repeat: oneOf(['none', 'h4', 'h6', 'h8', 'h12', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly'], parameters.repeat) || 'none',
         // Sent as Roxi wrote it. A time without a zone is the member's Yavaya time, and the
         // server decides what that means (server/time/zoned.ts) — never this browser's clock.
         due: due || undefined,

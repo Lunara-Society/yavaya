@@ -19,11 +19,19 @@ import type { Instrumentation } from 'next';
 
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return;
+  await startAlerts();
   const { sentryDsn, sentryOptions } = await import('@/server/observability/sentry');
   const dsn = sentryDsn();
   if (!dsn) return;
   const Sentry = await import('@sentry/nextjs');
   Sentry.init(sentryOptions(dsn, 'web'));
+}
+
+/** Reminders ring at their minute (server/domains/alerts/clock.ts). Not while the site is being built, nor in development, where nobody waits for them. */
+async function startAlerts() {
+  if (process.env.NODE_ENV !== 'production' || process.env.NEXT_PHASE === 'phase-production-build') return;
+  const { startRinging } = await import('@/server/domains/alerts/clock');
+  startRinging();
 }
 
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {

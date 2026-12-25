@@ -92,7 +92,7 @@ export const TRAVEL_SOURCES = ['https://tramiteshonduras.hn/turismo-deportes-cul
 export const NI_TO_CR_VISA = [usd('adult', 30), usd('certificate', 7.3)] as const;
 
 export const STORM_SOURCES = ['https://conred.gob.gt/recomendaciones-ante-crecidas-de-rios-y-emergencias-generadas-por-lluvias', 'https://www.gob.mx/inpi/articulos/sabes-que-hacer-antes-durante-y-despues-de-una-lluvia-intensa-o-inundacion'] as const;
-export const SCAM_SOURCES = ['https://tramiteshonduras.hn/consumidor-reclamos/estafas-comunes-honduras', 'https://diario.elmundo.sv/nacionales/te-piden-prestado-dinero-por-whatsapp-cuidado-puede-ser-una-estafa', 'https://radarpanama.com/estafas-por-whatsapp-yappy-y-compras-en-linea-panama'] as const;
+export const SCAM_SOURCES = ['https://agn.gt/pnc-fortalece-acciones-de-prevencion-ante-alertas-por-estafas-digitales/', 'https://consumidor.ftc.gov/articulos/como-evitar-una-estafa', 'https://faq.whatsapp.com/1131652977717250', 'https://tramiteshonduras.hn/consumidor-reclamos/estafas-comunes-honduras', 'https://diario.elmundo.sv/nacionales/te-piden-prestado-dinero-por-whatsapp-cuidado-puede-ser-una-estafa', 'https://radarpanama.com/estafas-por-whatsapp-yappy-y-compras-en-linea-panama'] as const;
 
 /**
  * Who to call in an emergency. The app has the same list with its sources

@@ -62,6 +62,7 @@ export function toSay(reply: Reply, speech: Speech): string[] {
     ...(rows ?? []).map((row) => `${row.label}: ${row.amount}`),
     ...(small ? [small] : []),
     ...(found ?? []).slice(0, FOUND_READ).map((item) => `${item.title}, ${item.detail.split(' · ').join(', ')}`),
+    ...(reply.asks ? [reply.asks] : []),
     ...(asks && chips.length ? [chips.length > 1 ? `${chips.slice(0, -1).join(', ')}${or}${chips[chips.length - 1]}` : chips[0]!] : []),
   ];
   return said.map((line) => ended(sayable(line, speech))).filter(Boolean).flatMap((line) => {

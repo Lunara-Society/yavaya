@@ -62,13 +62,38 @@ export const writingEs: WritingWords = {
   remind: {
     title: '¿Qué quieres que te recuerde?', when: '¿Cuándo te lo recuerdo? Por ejemplo «mañana a las 5» o «el 15 de enero».', sure: '¿Te lo recuerdo así?', line: (title, when) => `«${title}», ${when}`,
     at: (day, time) => `el ${day.replace(',', '')} a ${time.startsWith('1:') ? 'la' : 'las'} ${time}`,
-    repeat: { none: '', weekly: 'cada semana', monthly: 'cada mes', yearly: 'cada año' }, daily: 'Todavía no sé repetir todos los días: te lo pongo una vez.',
-    yes: 'Sí, guárdalo', no: 'No', saved: (when) => `Listo. Te aviso ${when}`, account: 'Para avisarte yo, necesitas una cuenta. Mientras tanto, ponlo en tu calendario:', calendar: 'Ponerlo en Google Calendar',
+    repeat: { none: '', h4: 'y cada 4 horas', h6: 'y cada 6 horas', h8: 'y cada 8 horas', h12: 'y cada 12 horas', daily: 'todos los días', weekdays: 'de lunes a viernes', weekly: 'cada semana', monthly: 'cada mes', yearly: 'cada año' },
+    once: 'Que yo lo repita es de los planes Pro y Max. Gratis lo repite tu calendario: tócalo aquí y ya queda.',
+    yes: 'Sí, guárdalo', no: 'No', saved: (when) => `Listo. Te aviso ${when}${when.endsWith('.') ? '' : '.'}`, account: 'Para avisarte yo, necesitas una cuenta. Mientras tanto, ponlo en tu calendario:', calendar: 'Ponerlo en Google Calendar',
   },
   memory: {
     ask: '¿Quieres que lo recuerde?', what: '¿Qué quieres que recuerde de ti?', saved: (text) => `Lo voy a recordar: «${text}».`, account: 'Para recordarte de un día a otro necesito que tengas una cuenta. Sin cuenta no guardo nada de ti.', here: 'Por WhatsApp no guardo nada de ti. En yavaya.lat, con tu cuenta, sí puedo recordar cosas.',
     know: 'Esto es lo que me has contado:', found: 'Me dijiste:', nothing: 'Todavía no me has contado nada. Puedes decirme, por ejemplo: «acuérdate de que mi hija se llama Sofía».', reminders: 'Y tengo que recordarte:', private: (n) => `Hay ${n} más en lo privado. Se ven en tu página, no aquí.`,
     forget: 'Tú decides qué se borra. En tu página puedes borrar una cosa o todo, y se borra de verdad.', page: 'Ver lo que recuerdo', join: 'Crear mi cuenta gratis', enter: 'Entrar',
+  },
+  scam: {
+    ask: 'Pégame aquí el mensaje, o cuéntame qué te dijeron. Lo leo y te digo qué señales tiene. No toques el enlace mientras tanto.',
+    title: 'Las señales que veo', doTitle: 'Qué hacer', question: 'Dime una cosa: ¿te piden dinero, un código o tus datos?', alarm: 'Si de verdad puede haber alguien en peligro, llama a la policía:', paid: 'Ya pagué o di un código', tell: 'Avisar a mi familia', warn: 'Cuidado: anda circulando un mensaje que tiene señales de estafa. No manden dinero ni códigos sin llamar antes a la persona. Revisen los suyos con Roxi, gratis:',
+    says: {
+      stop: ['Esto parece una estafa.', 'No contestes, no pagues y no toques ningún enlace.'], careful: ['Ten cuidado con esto.', 'Tiene una señal que usan los estafadores. Una sola no lo asegura, pero no te apures.'],
+      none: ['No veo las señales más comunes. Eso no quiere decir que sea verdad.'], yours: ['Ese código es tuyo, y no es para nadie más.', 'Si tú no lo pediste, alguien está tratando de entrar a tu cuenta. Quien te escriba para pedírtelo te quiere robar, aunque sea desde el número de un conocido.'],
+    },
+    sign: {
+      code: 'Pide un código. Ese código es la llave de tu WhatsApp o de tu banco.', secret: 'Pide una clave, un PIN, tu tarjeta o tus datos del banco. Ningún banco los pide por mensaje ni por llamada.', pay_first: 'Hay que pagar antes de recibir algo.', prize: 'Dice que ganaste algo. Un premio de verdad no se paga.', hurry: 'Te apura, para que no lo pienses.',
+      new_number: 'Es de un número nuevo o de alguien que dice que cambió de número.', asks_money: 'Pide que mandes dinero.', problem: 'Dice que hay un problema con tu cuenta o con alguien, para asustarte.', parcel: 'Habla de un paquete o de la aduana.', job: 'Ofrece un trabajo demasiado fácil, o lejos y con todo arreglado.', loan: 'Ofrece un préstamo que se aprueba solo.', invest: 'Ofrece inversiones, criptomonedas o dólares baratos.', sure_gain: 'Promete una ganancia segura. Nadie puede prometer eso.', unseen: 'No puedes ver la cosa ni a quien la vende.',
+      no_return: 'Quiere el pago de una forma que no se puede devolver: recargas, tarjetas de regalo, envíos o criptomonedas.', secrecy: 'Te pide que no le cuentes a nadie.', threat: 'Amenaza.', short_link: 'El enlace está acortado: no se ve a dónde lleva.',
+    },
+    told: { money: 'Sí, dinero', code: 'Sí, un código o mis datos', nothing: 'No, nada de eso' },
+    then: {
+      money: ['Entonces no mandes nada todavía.', 'Llama tú a esa persona o a esa empresa, a un número que ya conocías y no al del mensaje. Si es verdad, puede esperar esa llamada.'],
+      code: ['Entonces es casi seguro que es una estafa. No lo mandes.', 'Un código o una clave son solo para ti: nadie que trabaje de verdad en un banco o en WhatsApp te los pide.'],
+      nothing: ['Entonces por ahora no hay prisa ni nada que perder. Si después te piden dinero, un código o tus datos, vuelve y me lo enseñas.'],
+    },
+    steps: {
+      general: 'Llama tú a un número que ya conozcas, y no al del mensaje.', code: 'No le des el código a nadie, ni a un familiar. Activa la verificación en dos pasos de WhatsApp.', secret: 'Llama al número que está atrás de tu tarjeta.', new_number: 'Llama a esa persona al número de siempre, y pregúntale algo que solo ella sepa.', prize: 'No pagues por un premio, ni aunque digan que después te lo devuelven.',
+      parcel: 'Pregúntale a quien supuestamente te lo mandó, o busca tú el teléfono de la empresa.', job: 'Busca la empresa por tu cuenta. Un trabajo de verdad no cobra por entrar.', loan: 'No deposites nada para que te presten.', unseen: 'No pagues sin verlo. Júntense en un lugar público, de día.', threat: 'No contestes ni pagues. Guarda los mensajes y pon la denuncia.', problem: 'Llama tú al banco o a tu familiar antes de hacer nada.',
+    },
+    site: (host) => `El enlace lleva a ${host}. Lo que manda es lo último, antes de la primera barra: si no es la página que tú conoces, no entres.`,
   },
   hello: { plain: 'Hola. Soy Roxi.', named: (name) => `Hola, ${name}.`, today: 'Para hoy tienes', at: (title, time) => `«${title}» a ${time.startsWith('1:') ? 'la' : 'las'} ${time}`, ask: '¿Qué necesitas?' },
   ad: {

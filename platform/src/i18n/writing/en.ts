@@ -62,13 +62,38 @@ export const writingEn: WritingWords = {
   remind: {
     title: 'What do you want me to remind you of?', when: 'When should I remind you? For example “tomorrow at 5” or “January 15”.', sure: 'Shall I remind you like this?', line: (title, when) => `“${title}”, ${when}`,
     at: (day, time) => `on ${day} at ${time}`,
-    repeat: { none: '', weekly: 'every week', monthly: 'every month', yearly: 'every year' }, daily: 'I cannot repeat every day yet: I will set it once.',
-    yes: 'Yes, save it', no: 'No', saved: (when) => `Done. I will tell you ${when}`, account: 'For me to remind you, you need an account. Meanwhile, put it in your calendar:', calendar: 'Add to Google Calendar',
+    repeat: { none: '', h4: 'and every 4 hours', h6: 'and every 6 hours', h8: 'and every 8 hours', h12: 'and every 12 hours', daily: 'every day', weekdays: 'Monday to Friday', weekly: 'every week', monthly: 'every month', yearly: 'every year' },
+    once: 'Repeating it myself is part of the Pro and Max plans. Your calendar repeats it for free: tap it here and it is done.',
+    yes: 'Yes, save it', no: 'No', saved: (when) => `Done. I will tell you ${when}${when.endsWith('.') ? '' : '.'}`, account: 'For me to remind you, you need an account. Meanwhile, put it in your calendar:', calendar: 'Add to Google Calendar',
   },
   memory: {
     ask: 'Do you want me to remember it?', what: 'What do you want me to remember about you?', saved: (text) => `I will remember: “${text}”.`, account: 'To remember you from one day to the next I need you to have an account. Without one I keep nothing about you.', here: 'On WhatsApp I keep nothing about you. On yavaya.lat, with your account, I can remember things.',
     know: 'This is what you have told me:', found: 'You told me:', nothing: 'You have not told me anything yet. You can say, for example: “remember that my daughter is called Sofía”.', reminders: 'And I have to remind you:', private: (n) => `There are ${n} more in private. You see them on your page, not here.`,
     forget: 'You decide what is deleted. On your page you can delete one thing or everything, and it is really deleted.', page: 'See what I remember', join: 'Make my free account', enter: 'Sign in',
+  },
+  scam: {
+    ask: 'Paste the message here, or tell me what they said. I read it and tell you which signs it has. Do not touch the link in the meantime.',
+    title: 'The signs I see', doTitle: 'What to do', question: 'Tell me one thing: do they ask for money, a code or your details?', alarm: 'If somebody may really be in danger, call the police:', paid: 'I already paid or gave a code', tell: 'Warn my family', warn: 'Careful: there is a message going around with signs of a scam. Do not send money or codes without calling the person first. Check yours with Roxi, for free:',
+    says: {
+      stop: ['This looks like a scam.', 'Do not answer, do not pay and do not touch any link.'], careful: ['Be careful with this.', 'It has one sign that scammers use. One alone does not prove it, but take your time.'],
+      none: ['I do not see the most common signs. That does not mean that it is true.'], yours: ['That code is yours, and for nobody else.', 'If you did not ask for it, somebody is trying to get into your account. Whoever writes to ask you for it wants to rob you, even from the number of somebody you know.'],
+    },
+    sign: {
+      code: 'It asks for a code. That code is the key to your WhatsApp or your bank.', secret: 'It asks for a password, a PIN, your card or your bank details. No bank asks for them by message or by phone.', pay_first: 'You have to pay before you get anything.', prize: 'It says you won something. Nobody pays for a real prize.', hurry: 'It hurries you, so that you do not think.',
+      new_number: 'It comes from a new number, or from somebody who says they changed theirs.', asks_money: 'It asks you to send money.', problem: 'It says there is a problem with your account or with somebody, to scare you.', parcel: 'It talks about a parcel or customs.', job: 'It offers a job that is too easy, or far away with everything arranged.', loan: 'It offers a loan that approves itself.', invest: 'It offers investments, cryptocurrency or cheap dollars.', sure_gain: 'It promises a sure profit. Nobody can promise that.', unseen: 'You cannot see the thing or who sells it.',
+      no_return: 'It wants to be paid in a way that cannot be undone: phone credit, gift cards, transfers abroad or cryptocurrency.', secrecy: 'It asks you not to tell anybody.', threat: 'It threatens.', short_link: 'The link is shortened: you cannot see where it leads.',
+    },
+    told: { money: 'Yes, money', code: 'Yes, a code or my details', nothing: 'No, none of that' },
+    then: {
+      money: ['Then do not send anything yet.', 'Call that person or company yourself, on a number you already knew and not the one in the message. If it is true, it can wait for that call.'],
+      code: ['Then it is almost certainly a scam. Do not send it.', 'A code or a password is only for you: nobody who really works at a bank or at WhatsApp asks for it.'],
+      nothing: ['Then for now there is no hurry and nothing to lose. If they later ask for money, a code or your details, come back and show me.'],
+    },
+    steps: {
+      general: 'Call a number that you already know yourself, and not the one in the message.', code: 'Do not give the code to anybody, not even family. Turn on two-step verification in WhatsApp.', secret: 'Call the number on the back of your card.', new_number: 'Call that person on their usual number, and ask something only they know.', prize: 'Do not pay for a prize, even if they say they will give it back.',
+      parcel: 'Ask whoever supposedly sent it, or find the company’s phone number yourself.', job: 'Look up the company yourself. A real job does not charge you to get in.', loan: 'Do not deposit anything to be lent money.', unseen: 'Do not pay without seeing it. Meet in a public place, by day.', threat: 'Do not answer or pay. Keep the messages and report it.', problem: 'Call the bank or your relative yourself before doing anything.',
+    },
+    site: (host) => `The link leads to ${host}. What counts is the last part, before the first slash: if it is not the page you know, do not go in.`,
   },
   hello: { plain: 'Hello. I am Roxi.', named: (name) => `Hello, ${name}.`, today: 'For today you have', at: (title, time) => `“${title}” at ${time}`, ask: 'What do you need?' },
   ad: {

@@ -10,7 +10,10 @@ import { ROXI_MEMORY_RULES, ROXI_PLANS } from '@/config/business-rules';
 import { currentSession } from '@/server/auth/context';
 import { justSignedIn, memoryState } from '@/server/domains/roxi/memory';
 import { currentPlan } from '@/server/domains/roxi/credits';
-import { itemsAvailable, listItems, privateCount, type ItemView } from '@/server/domains/roxi/items';
+import { itemsAvailable, listItems, privateCount, REPEATS, type ItemView } from '@/server/domains/roxi/items';
+import { alertsAvailable } from '@/server/domains/alerts/service';
+import { PhoneAlerts } from '@/ui/alerts/phone-alerts';
+import { alertWords } from '@/ui/alerts/words';
 import { LocalTimeFields } from '@/ui/roxi/local-time';
 import { addCapsuleAction, addItemAction, addMilestoneAction, addMissionAction, addWatchAction, deleteItemAction, forgetAllAction, progressItemAction, snoozeAction, stepAction, toggleItemAction } from '../actions';
 import { lifePath, memberClock } from '@/server/domains/roxi/world';
@@ -215,6 +218,7 @@ export default async function RoxiMemoryPage({ searchParams }: { searchParams: P
           <section className="rx-section" id="reminder">
             <h2>{t('roxi.memory.reminders')}</h2>
             <p className="rx-small">{t(limits.recurringReminders ? 'roxi.memory.reminders_lead_repeat' : 'roxi.memory.reminders_lead', { n: limits.reminders })}</p>
+            {alertsAvailable() ? <PhoneAlerts words={alertWords(t)} /> : null}
             <ul className="rx-items">
               {reminders.map((reminder) => (
                 <li key={reminder.id} id={`item-${reminder.id}`} className={reminder.done ? 'is-done' : undefined}>
@@ -256,9 +260,7 @@ export default async function RoxiMemoryPage({ searchParams }: { searchParams: P
                     <option value="none">{t('roxi.memory.repeat.none')}</option>
                     {limits.recurringReminders ? (
                       <>
-                        <option value="weekly">{t('roxi.memory.repeat.weekly')}</option>
-                        <option value="monthly">{t('roxi.memory.repeat.monthly')}</option>
-                        <option value="yearly">{t('roxi.memory.repeat.yearly')}</option>
+                        {REPEATS.filter((repeat) => repeat !== 'none').map((repeat) => <option key={repeat} value={repeat}>{t(`roxi.memory.repeat.${repeat}` as MessageKey)}</option>)}
                       </>
                     ) : null}
                   </select>

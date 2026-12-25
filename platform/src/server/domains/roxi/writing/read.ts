@@ -260,10 +260,15 @@ export function soonIn(text: string): number | null {
 }
 
 /** How often it comes back. A day of the week said as many ("los martes") is every week. */
-export function againIn(text: string): 'daily' | 'weekly' | 'monthly' | 'yearly' | null {
-  const { pieces } = read(text);
+export type Again = 'h4' | 'h6' | 'h8' | 'h12' | 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly';
+export function againIn(text: string): Again | null {
+  const { pieces, quantities } = read(text);
+  // "Cada 8 horas". Of other hours, none: it is better not to say yes to what she cannot do.
+  const apart = quantities.find(({ unit, before }) => unit === 'hour' && ['cada', 'every'].includes(before[0] ?? ''));
+  if (apart) return ([4, 6, 8, 12].includes(apart.value) ? `h${apart.value}` : null) as Again | null;
+  if (pieces.some((piece, i) => piece === 'lunes' && ['a', 'al'].includes(pieces[i + 1] ?? '') && pieces[i + 2] === 'viernes') || pieces.some((piece, i) => piece === 'dias' && ['laborales', 'habiles'].includes(pieces[i + 1] ?? '')) || pieces.includes('weekdays') || (pieces.includes('monday') && pieces.includes('friday'))) return 'weekdays';
   const after = (first: string, second: string) => pieces.some((piece, i) => piece === first && pieces[i + 1] === second);
-  if (after('cada', 'dia') || (after('todos', 'los') && pieces.some((piece, i) => piece === 'los' && pieces[i + 1] === 'dias')) || pieces.includes('diario') || after('every', 'day')) return 'daily';
+  if (after('cada', 'dia') || (after('todos', 'los') && pieces.some((piece, i) => piece === 'los' && pieces[i + 1] === 'dias')) || pieces.includes('diario') || after('every', 'day') || after('cada', 'noche') || after('cada', 'manana') || (after('todas', 'las') && ['noches', 'mananas', 'tardes'].some((part) => pieces.includes(part)))) return 'daily';
   if (after('cada', 'mes') || after('los', 'dias') || pieces.includes('mensual') || (pieces.includes('todos') && pieces.includes('meses')) || after('every', 'month')) return 'monthly';
   if (after('cada', 'ano') || pieces.includes('cumpleanos') || pieces.includes('cumple') || after('every', 'year')) return 'yearly';
   if (after('cada', 'semana') || pieces.some((piece, i) => piece in WEEKDAYS && ['cada', 'los', 'every'].includes(pieces[i - 1] ?? ''))) return 'weekly';

@@ -33,8 +33,11 @@ import { neverKept, SENSITIVE_TOPICS, topicOf, TOPICS, type Topic } from './neve
  */
 export const ITEM_KINDS = ['goal', 'reminder', 'task', 'moment', 'fact', 'watch', 'mission', 'capsule', 'milestone'] as const;
 export type ItemKind = (typeof ITEM_KINDS)[number];
-export const REPEATS = ['none', 'weekly', 'monthly', 'yearly'] as const;
+/** How often a reminder comes back. `h8` is every eight hours. */
+export const REPEATS = ['none', 'h4', 'h6', 'h8', 'h12', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly'] as const;
 export type Repeat = (typeof REPEATS)[number];
+const HOURS_APART: Partial<Record<Repeat, number>> = { h4: 4, h6: 6, h8: 8, h12: 12 };
+const [SATURDAY, SUNDAY] = [6, 0];
 
 /** Upper bounds that are about storage, not plans: a day's checklist, a journal, a list of facts. */
 const CAPS = { task: 30, moment: 1_000, fact: ROXI_MEMORY_RULES.facts, milestone: 500 } as const;
@@ -300,10 +303,17 @@ export async function deleteItem(executor: Executor, userId: string, id: string,
   await executor.delete(roxiItems).where(eq(roxiItems.id, row.id));
 }
 
+const weekdayAt = (at: Date, timeZone: string): number => new Date(`${at.toLocaleDateString('en-CA', { timeZone })}T00:00:00Z`).getUTCDay();
+
 /** The next time a repeating reminder comes round. */
-export function nextDue(due: Date, repeat: Repeat): Date | null {
+export function nextDue(due: Date, repeat: Repeat, timeZone = 'America/Managua'): Date | null {
   if (repeat === 'none') return null;
   const next = new Date(due);
+  const apart = HOURS_APART[repeat];
+  if (apart) next.setUTCHours(next.getUTCHours() + apart);
+  if (repeat === 'daily' || repeat === 'weekdays') next.setUTCDate(next.getUTCDate() + 1);
+  // The day of the week is the member's, and an evening of theirs is already the next day here.
+  if (repeat === 'weekdays') while ([SATURDAY, SUNDAY].includes(weekdayAt(next, timeZone))) next.setUTCDate(next.getUTCDate() + 1);
   if (repeat === 'weekly') next.setUTCDate(next.getUTCDate() + 7);
   if (repeat === 'monthly') next.setUTCMonth(next.getUTCMonth() + 1);
   if (repeat === 'yearly') next.setUTCFullYear(next.getUTCFullYear() + 1);
@@ -330,11 +340,18 @@ export async function deliverDueReminders(executor: Executor, now = new Date()):
           type: row.kind === 'capsule' ? 'roxi.capsule' : 'roxi.reminder',
           titleKey: row.kind === 'capsule' ? 'roxi.notify.capsule' : 'roxi.notify.reminder',
           bodyKey: row.kind === 'capsule' ? 'roxi.notify.capsule_body' : 'roxi.notify.reminder_body',
+          // Which one, and not what it says: a telephone that rings is told by alerts/service.ts, sealed.
+          params: { item: row.id },
           href: `/roxi/memory#item-${row.id}`,
           dedupeKey: `roxi-reminder:${row.id}:${row.dueAt!.toISOString()}`,
         },
       ]);
-      const next = row.kind === 'capsule' ? null : nextDue(row.dueAt!, (REPEATS as readonly string[]).includes(row.repeat) ? (row.repeat as Repeat) : 'none');
+      const repeat = (REPEATS as readonly string[]).includes(row.repeat) ? (row.repeat as Repeat) : 'none';
+      // world.ts reads this file too, so it is asked for here and not at the top.
+      const zone = repeat === 'weekdays' ? (await (await import('./world')).memberClock(tx, row.userId, now)).timeZone : undefined;
+      let next = row.kind === 'capsule' ? null : nextDue(row.dueAt!, repeat, zone);
+      // After a day without service, one ring and not twelve.
+      while (next && next <= now) next = nextDue(next, repeat, zone);
       await tx
         .update(roxiItems)
         .set(next ? { dueAt: next, notifiedAt: now, updatedAt: now } : { doneAt: now, notifiedAt: now, updatedAt: now })
@@ -342,6 +359,22 @@ export async function deliverDueReminders(executor: Executor, now = new Date()):
     });
   }
   return { sent };
+}
+
+/** What a reminder says, for the telephone that rings. Null when it was deleted. */
+export async function spoken(executor: Executor, userId: string, id: string): Promise<{ title: string; private: boolean; dueAt: Date | null } | null> {
+  const [row] = await executor.select().from(roxiItems).where(and(eq(roxiItems.id, id), eq(roxiItems.userId, userId))).limit(1);
+  return row ? { title: openBody(row.bodySealed).title, private: row.private, dueAt: row.dueAt } : null;
+}
+
+/** "En 10 minutos", pressed on the telephone. One that repeats keeps its hours, and this ring is one more. */
+export async function putOff(executor: Executor, userId: string, id: string, minutes: number, now = new Date()): Promise<boolean> {
+  const [row] = await executor.select().from(roxiItems).where(and(eq(roxiItems.id, id), eq(roxiItems.userId, userId), eq(roxiItems.kind, 'reminder'))).limit(1);
+  if (!row) return false;
+  const dueAt = new Date(now.getTime() + minutes * 60_000);
+  if (row.repeat === 'none') await executor.update(roxiItems).set({ dueAt, doneAt: null, notifiedAt: null, updatedAt: now }).where(eq(roxiItems.id, row.id));
+  else await executor.insert(roxiItems).values({ userId, kind: 'reminder', bodySealed: row.bodySealed, private: row.private, dueAt, repeat: 'none' });
+  return true;
 }
 
 /**

@@ -1,4 +1,5 @@
 import 'server-only';
+import { ROXI_PLANS } from '@/config/business-rules';
 import { createTranslator, type Locale } from '@/i18n';
 import type { MessageKey } from '@/i18n';
 import { guidesContent } from '@/i18n/guides';
@@ -15,7 +16,8 @@ import { listen } from '../guides/listen';
 import { isPayCountry, PAY_CURRENCY } from '../guides/pay';
 import { longDay, type Given, type SumAnswer } from '../guides/sum-answer';
 import type { SumKind } from '../guides/sum-kinds';
-import { addItem, cleanBody, itemsAvailable, listItems, nextDue, privateCount, type Repeat } from '../items';
+import { currentPlan } from '../credits';
+import { addItem, cleanBody, itemsAvailable, listItems, nextDue, privateCount } from '../items';
 import type { LetterKind } from '../letters/kinds';
 import { prepareLetter } from '../letters/prepare';
 import { memoryState } from '../memory';
@@ -29,6 +31,7 @@ import { guideOf, paperOf, type Intent } from './intents';
 import { moneyOf } from './money';
 import { answerAd } from './reply-ad';
 import { answerBook, answerNote } from './reply-book';
+import { answerScam } from './reply-scam';
 import { choices } from './sums-in-words';
 import { AT_A_LOSS, type Place, type Say } from './talk';
 
@@ -57,10 +60,14 @@ export type Reply = {
   /** The numbers of every country, for whoever is in danger and did not say where. */
   everywhere?: string[];
   links: Link[];
+  /** What she asks after all of that, right above what to press. */
+  asks?: string;
   /** What to press to answer: sent as if they had written it. */
   chips: string[];
   /** The chips are numbered, so that on WhatsApp "2" is an answer. */
   pick?: true;
+  /** She is going to tell them something: this is when to ask whether the telephone may ring. */
+  alert?: true;
   /** A person of the team has to answer (WhatsApp). */
   handover?: true;
 };
@@ -120,7 +127,10 @@ const paperLink = (kind: LetterKind, given: Record<string, string>, locale: Loca
 export function ringsAt(say: Extract<Say, { do: 'remind' }>, now: Date, timeZone: string): Date {
   if (say.soon) return new Date(Math.ceil((now.getTime() + say.soon * 60_000) / 60_000) * 60_000);
   let due = wallTimeToInstant(`${say.day}T${say.hour}`, timeZone) ?? new Date(now.getTime() + 86_400_000);
-  while (due <= now) due = (say.repeat === 'none' ? null : nextDue(due, say.repeat)) ?? new Date(due.getTime() + 86_400_000);
+  const next = (from: Date) => (say.repeat === 'none' ? null : nextDue(from, say.repeat, timeZone)) ?? new Date(from.getTime() + 86_400_000);
+  while (due <= now) due = next(due);
+  // "De lunes a viernes", said on a Saturday.
+  if (say.repeat === 'weekdays') due = nextDue(new Date(due.getTime() - 86_400_000), 'weekdays', timeZone) ?? due;
   return due;
 }
 function ringsWords(due: Date, timeZone: string, locale: Locale): string {
@@ -133,7 +143,8 @@ const MARKS = /[-:]/g;
 const QUARTER = 15 * 60_000;
 function calendarLink(title: string, due: Date, timeZone: string, say: Extract<Say, { do: 'remind' }>): string {
   const wall = (at: Date) => `${instantToWallTime(at, timeZone).replace(MARKS, '').replace(' ', 'T')}00`;
-  const often = say.daily ? 'DAILY' : { none: '', weekly: 'WEEKLY', monthly: 'MONTHLY', yearly: 'YEARLY' }[say.repeat];
+  const hours = (n: number) => `HOURLY;INTERVAL=${n}`;
+  const often = { none: '', h4: hours(4), h6: hours(6), h8: hours(8), h12: hours(12), daily: 'DAILY', weekdays: 'WEEKLY;BYDAY=MO,TU,WE,TH,FR', weekly: 'WEEKLY', monthly: 'MONTHLY', yearly: 'YEARLY' }[say.repeat];
   return `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${wall(due)}/${wall(new Date(due.getTime() + QUARTER))}`, ctz: timeZone, ...(often ? { recur: `RRULE:FREQ=${often}` } : {}) }).toString()}`;
 }
 
@@ -240,18 +251,22 @@ export async function reply(executor: Executor, say: Say & { country?: string },
     case 'ask_remind': return { ...nothing, lines: [say.again ? words.asked.again : '', words.remind[say.what]].filter(Boolean) };
     case 'remind': {
       const due = ringsAt(say, now, timeZone);
-      const when = `${ringsWords(due, timeZone, locale)}${say.daily || say.repeat === 'none' ? '' : `, ${words.remind.repeat[say.repeat]}`}`;
-      const line = words.remind.line(say.title, when);
+      const once = ringsWords(due, timeZone, locale);
+      const when = say.repeat === 'none' ? once : `${once}, ${words.remind.repeat[say.repeat]}`;
       const calendar: Link = { label: words.remind.calendar, href: calendarLink(say.title, due, timeZone, say), strong: true };
+      const line = words.remind.line(say.title, when);
       if (!member || !itemsAvailable()) return { ...nothing, lines: [line, words.remind.account], links: [calendar, ...(web && !member ? join.map(({ label, href }) => ({ label, href })) : [])] };
-      if (!say.sure) return { ...nothing, lines: [words.remind.sure, line, ...(say.daily ? [words.remind.daily] : [])], chips: [words.remind.yes, words.remind.no] };
+      if (!say.sure) return { ...nothing, lines: [words.remind.sure, line], chips: [words.remind.yes, words.remind.no] };
+      const mine: Link = { label: words.memory.page, href: '/roxi/memory' };
       try {
+        // Without a plan that repeats she says it once, and the telephone's own calendar repeats it for nothing.
+        const repeats = say.repeat === 'none' || ROXI_PLANS[(await currentPlan(executor, member.userId)).plan].recurringReminders;
         // The same "yes" sent twice, by a bad connection, keeps one.
         const already = (await listItems(executor, member.userId, 'reminder')).some((item) => !item.done && item.title === say.title && item.dueAt?.getTime() === due.getTime());
-        if (!already) await addItem(executor, member.userId, { kind: 'reminder', body: cleanBody({ title: say.title, by: 'roxi' }), dueAt: due, repeat: say.repeat as Repeat });
-        return { ...nothing, lines: [words.remind.saved(when)], links: [{ label: words.memory.page, href: '/roxi/memory' }] };
+        if (!already) await addItem(executor, member.userId, { kind: 'reminder', body: cleanBody({ title: say.title, by: 'roxi' }), dueAt: due, repeat: repeats ? say.repeat : 'none' });
+        return repeats ? { ...nothing, lines: [words.remind.saved(when)], alert: true, links: [mine] } : { ...nothing, lines: [words.remind.saved(once), words.remind.once], alert: true, links: [calendar, mine] };
       } catch (error) {
-        return { ...nothing, lines: [refused(error)], links: [calendar, { label: words.memory.page, href: '/roxi/memory' }] };
+        return { ...nothing, lines: [refused(error)], links: [calendar, mine] };
       }
     }
     case 'ask_remember': return !web ? { ...nothing, lines: [words.memory.here] } : member ? { ...nothing, lines: [words.memory.what] } : { ...nothing, lines: [words.memory.account], links: join };
@@ -340,6 +355,7 @@ export async function reply(executor: Executor, say: Say & { country?: string },
     case 'ask_note': case 'note': return answerNote(executor, say, who);
     case 'book': return answerBook(executor, say, who);
     case 'ask_watch': return { ...nothing, lines: [words.watch.what] };
+    case 'scam': case 'ask_scam': return answerScam(say, who);
     case 'watch': {
       if (!web) return { ...nothing, lines: [words.watch.here], links: [{ label: words.ui.title, href: HERE }] };
       if (!member) return { ...nothing, lines: [words.watch.account], links: join };
@@ -352,7 +368,7 @@ export async function reply(executor: Executor, say: Say & { country?: string },
       try {
         const already = (await listItems(executor, member.userId, 'watch')).some((item) => !item.done && item.title === line);
         if (!already) await addItem(executor, member.userId, { kind: 'watch', body: cleanBody({ title: line, by: 'roxi', district: say.scope, ...(say.query ? { query: say.query } : {}), ...(currency ? { maxPrice: Number(say.most), currency } : {}), ...(place ? { placeCode: place.code, placeName: place.name } : {}) }) });
-        return { ...nothing, lines: [words.watch.saved, line], links: [{ label: words.memory.page, href: '/roxi/memory' }] };
+        return { ...nothing, lines: [words.watch.saved, line], alert: true, links: [{ label: words.memory.page, href: '/roxi/memory' }] };
       } catch (error) {
         return { ...nothing, lines: [refused(error)], links: [{ label: words.memory.page, href: '/roxi/memory' }] };
       }
@@ -385,6 +401,7 @@ export function asText(said: Reply, base: string): string {
     found?.map((item) => `*${item.title}*\n${item.detail}\n${full(item.url)}`).join('\n\n'),
     phones && phones.map((phone) => `${phone.label}: *${phone.number}*`).join('\n'),
     everywhere?.join('\n'),
+    said.asks,
     chips.length > 0 && (pick ? chips.map((chip, i) => `${i + 1}. ${chip}`).join('\n') : chips.map((chip) => `· ${chip}`).join('\n')),
     links.length > 0 && links.map((link) => `${link.label}: ${full(link.href)}`).join('\n'),
   ];

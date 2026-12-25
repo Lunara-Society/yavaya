@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
+import { alertsAvailable } from '@/server/domains/alerts/service';
+import { PhoneAlerts } from '@/ui/alerts/phone-alerts';
+import { alertWords } from '@/ui/alerts/words';
 import { preferenceDefault } from '@/server/domains/notifications/service';
 import Link from 'next/link';
 import { LOCATION_PRIVACY } from '@/config/business-rules';
@@ -105,6 +108,7 @@ export default async function SettingsPage() {
 
       {/* --- Notifications -------------------------------------------------- */}
       <Section id="notifications" title={t('settings.notifications')} state="REAL" t={t}>
+        {member && alertsAvailable() ? <div className="mb-3"><PhoneAlerts words={alertWords(t)} /></div> : null}
         {member ? (
           <ul className="divide-y rounded-xl border">
             {NOTIFICATION_ROWS.map((row) => {

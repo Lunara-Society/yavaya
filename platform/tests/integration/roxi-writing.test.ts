@@ -130,12 +130,14 @@ describe('for a member', () => {
     // Five in the afternoon in Managua is eleven at night in London.
     expect(reminder?.dueAt?.toISOString()).toMatch(/T23:00:00/);
   });
-  it('says what the plan does not have, and offers the calendar', async () => {
+  it('without a plan that repeats, says it once and leaves the repeating to their calendar', async () => {
     const userId = await member();
     const said = await write(['recordame los días 5 pagar el internet', 'sí']);
     expect(said.lines.join(' ')).toContain('Pro');
+    expect(said.alert).toBe(true);
     expect(said.links[0]?.href).toContain('FREQ%3DMONTHLY');
-    expect(await listItems(db(), userId, 'reminder')).toEqual([]);
+    expect((await listItems(db(), userId, 'reminder')).map(({ title, repeat }) => [title, repeat])).toEqual([['Pagar el internet', 'none']]);
+    expect((await write(['recordame regar las plantas de lunes a viernes a las 6 de la mañana', 'sí'])).links[0]?.href).toContain('BYDAY%3DMO%2CTU%2CWE%2CTH%2CFR');
   });
   it('remembers with a yes, or by herself with the permission, and finds it when asked', async () => {
     const userId = await member();
