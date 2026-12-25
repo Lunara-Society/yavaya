@@ -1,10 +1,14 @@
 /*
  * What Yavaya does on a telephone when no page of ours is open (docs/ALERTS.md, docs/roxi/LIST.md): it shows an alert, does
- * what was pressed on it, and keeps the shopping list open where there is no signal. It keeps no other page and looks at no
- * other request.
+ * what was pressed on it, and keeps the shopping list open where there is no signal, and Roxi, when they asked for it
+ * (docs/roxi/AWAY.md, src/ui/roxi/away-kit.tsx). It keeps nothing else.
  */
 const LIST = '/roxi/lista';
 const KEPT = 'yavaya-lista-1';
+const CHAT = '/roxi/chat';
+const KIT = 'yavaya-sin-senal-1';
+/* From the icon on the telephone, and Roxi's own door: without signal, both lead to her. */
+const DOORS = ['/', '/roxi'];
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
@@ -63,9 +67,36 @@ self.addEventListener('fetch', (event) => {
       if (page.ok && !page.redirected) await kept.put(LIST, page.clone());
       return page;
     } catch (error) {
-      const before = await kept.match(LIST);
+      const before = (await kept.match(LIST)) || (await fromKit(LIST));
       if (before) return before;
       throw error;
     }
   })());
+});
+
+async function fromKit(path) {
+  return (await caches.has(KIT)) ? (await caches.open(KIT)).match(path) : undefined;
+}
+
+/* Roxi without signal. With it, nothing changes: the network goes first, always. */
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.mode === 'navigate') {
+    if (url.pathname !== CHAT && !DOORS.includes(url.pathname)) return;
+    event.respondWith(fetch(request).catch(async (error) => {
+      const page = await fromKit(CHAT);
+      if (!page) throw error;
+      return url.pathname === CHAT ? page : Response.redirect(CHAT, 302);
+    }));
+    return;
+  }
+  if (!url.pathname.startsWith('/_next/static/') && !url.pathname.startsWith('/roxi/') && self.navigator.onLine) return;
+  if (!['script', 'style', 'font', 'image'].includes(request.destination)) return;
+  event.respondWith(fetch(request).catch(async (error) => {
+    const file = await fromKit(url.pathname + url.search);
+    if (file) return file;
+    throw error;
+  }));
 });

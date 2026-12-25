@@ -43,6 +43,8 @@ export type WritingWords = {
   watch: Record<'offer' | 'sure' | 'yes' | 'saved' | 'what' | 'account' | 'here', string> & { line: (query: string, place: string | null, most: string | null) => string; job: string };
   mine: Record<'list' | 'none' | 'sell', string>;
   /** Her brain (docs/roxi/BRAIN.md): what is said around an answer that an AI wrote. */
+  /** Without signal (docs/roxi/AWAY.md). */
+  away: Record<'lead' | 'note' | 'needs' | 'list' | 'lost' | 'keep' | 'keepLead' | 'keeping' | 'kept' | 'drop' | 'failed', string>;
   mind: Record<'who' | 'note' | 'photo' | 'photoSent' | 'photoFailed' | 'private', string> & Record<'tired' | 'noPhoto', Lines> & { understood: (what: string) => string };
 };
 

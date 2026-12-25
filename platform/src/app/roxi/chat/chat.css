@@ -133,6 +133,9 @@
 .wr-note p { margin: 0 0 6px; }
 .wr-note + .wr-note { margin-top: 0; }
 .wr-note button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: 700 0.92rem/1.2 var(--sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.wr-away { margin: 10px 4px 0; font-size: 0.86rem; color: var(--text-3); }
+.wr-kit { display: block; margin-top: 6px; }
+.wr-kit > button { display: block; }
 @media (prefers-reduced-motion: reduce) { .wr-hers { animation: none; } .wr-wait i, .wr-heard::after { animation-duration: 3s; } }
 
 .wr-free { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; margin-top: 14px; padding: 0 20px 0 10px; border-radius: 999px; border: 1.5px solid #c9a86a; background: #0b0710; color: #f4ebd8; font: 700 1rem/1.2 var(--sans); cursor: pointer; }

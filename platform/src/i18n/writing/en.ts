@@ -130,6 +130,10 @@ export const writingEn: WritingWords = {
     account: 'To tell you I need you to have an account. It is free.', here: 'On WhatsApp I cannot tell you myself. On yavaya.lat, with your account, I can.', line: (query, place, most) => `“${query}”${place ? ` in ${place}` : ''}${most ? `, up to ${most}` : ''}`,
   },
   mine: { list: 'These are your ads. Press one to change it:', none: 'You have no open ads right now. What do you want to sell?', sell: 'Sell something' },
+  away: {
+    lead: 'No signal, but I am here: emergencies, frauds, papers and sums.', note: 'No signal: I answered with what I carry on this telephone.', needs: 'I have to look that up, and there is no signal now. Press it again when it is back.', list: 'Your list is on its own page, and it works there without signal.',
+    lost: 'Without signal I know fewer things. Try one of these:', keep: 'Use Roxi without signal', keepLead: 'It is kept on this telephone. It weighs less than a photo.', keeping: 'Keeping…', kept: 'Roxi works without signal on this telephone now.', drop: 'Remove', failed: 'It could not be kept. Try again with a good signal.',
+  },
   mind: {
     who: 'When there is something to think about, to write or a photo to look at, an artificial intelligence helps me. I say so under the answer.',
     note: 'An artificial intelligence wrote this and it can be wrong. Check what matters.', understood: (what) => `I understood: ${what}`,

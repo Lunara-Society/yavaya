@@ -2,9 +2,11 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import type { Locale } from '@/i18n/config';
 import type { Reply } from '@/server/domains/roxi/writing/reply';
 import { PhoneAlerts, type AlertWords } from '@/ui/alerts/phone-alerts';
 import { hush, speak, toSay, wake, whenVoices } from './aloud';
+import { AwayKit, type AwayWords } from './away-kit';
 import { Install } from './install';
 import { storeAnswer, storedList } from './list-store';
 import { useListening } from './listening';
@@ -21,7 +23,7 @@ export type ChatWords = Record<'title' | 'lead' | 'placeholder' | 'send' | 'you'
 /** With a brain (docs/roxi/BRAIN.md): what is said around it. Without one there is nowhere to send a photo. */
 export type MindWords = Record<'note' | 'photo' | 'photoSent' | 'photoFailed' | 'private', string> & { /** "Entendí: %". */ understood: string };
 /** `id` names the message: sent twice by a bad connection, it is written once in their notebook. */
-type Turn = { text: string; id?: string; reply?: Reply; failed?: 'failed' | 'tooMany'; /** It came with a photo. The photo itself is not kept, here either. */ photo?: true };
+type Turn = { text: string; id?: string; reply?: Reply; failed?: 'failed' | 'tooMany'; /** Answered on the telephone itself, without signal. `later`: it has to be looked up. */ away?: 'known' | 'later'; /** It came with a photo. The photo itself is not kept, here either. */ photo?: true };
 type Kept = { turns: Turn[]; country?: string };
 
 const KEY = 'yavaya.roxi.chat';
@@ -59,7 +61,7 @@ const fromAddress = (): string => new URLSearchParams(window.location.hash.slice
 /** Does she wait for an answer? Then the microphone opens again. */
 const waits = (reply: Reply): boolean => reply.chips.length > 0 || Boolean(reply.lines[reply.lines.length - 1]?.trim().endsWith('?'));
 
-export function Chat({ words, locale, home, hello, starters, examples, alerts, who, mind }: { mind?: MindWords; /** A member, whose shopping list is on the server and not only here (list-store.ts). */ who?: string; words: ChatWords; /** Where telephones can ring, and there is somebody to ring. */ alerts?: AlertWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[]; /** What can be said out loud with free hands. */ examples: readonly string[] }) {
+export function Chat({ words, away, locale, home, hello, starters, examples, alerts, who, mind }: { away: AwayWords & Record<'lead' | 'note', string>;  mind?: MindWords; /** A member, whose shopping list is on the server and not only here (list-store.ts). */ who?: string; words: ChatWords; /** Where telephones can ring, and there is somebody to ring. */ alerts?: AlertWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[]; /** What can be said out loud with free hands. */ examples: readonly string[] }) {
   const [{ turns, country }, setKept] = useState<Kept>(NOTHING);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -105,14 +107,21 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
     const slow = setTimeout(() => setThinking(true), SHOW_THINKING_AFTER);
     let answer: Turn;
     let where = state.current.country;
+    const sending = [...before.map(sentTurn), text].slice(-SENT);
     try {
+      if (navigator.onLine === false) throw new Error('away');
       const response = await fetch('/api/roxi/write', {
         method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(PATIENCE_MS),
-        body: JSON.stringify({ messages: [...before.map(sentTurn), text].slice(-SENT), id, ...(photo ? { photo } : {}), ...(where ? { country: where } : {}), ...(who ? {} : { list: storedList().list }), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+        body: JSON.stringify({ messages: sending, id, ...(photo ? { photo } : {}), ...(where ? { country: where } : {}), ...(who ? {} : { list: storedList().list }), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       });
       const body = (await response.json()) as Reply & { ok: boolean; country?: string };
       if (body.ok) { answer = { ...asked, reply: body }; if (body.list) storeAnswer(body.list, who); where = body.country ?? where; } else answer = { ...asked, failed: response.status === 429 ? 'tooMany' : 'failed' };
-    } catch { answer = { ...asked, failed: 'failed' }; }
+    } catch {
+      // Her exact part is on the telephone when they kept it (away-kit.tsx).
+      const here = await import('./away').then(({ answerAway }) => answerAway(sending, { locale: locale as Locale, country: where ?? home, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, now: new Date(), photo: photo !== undefined })).catch(() => null);
+      answer = here ? { ...asked, reply: here.reply, away: here.waits ? 'later' : 'known' } : { ...asked, failed: 'failed' };
+      where = here?.country ?? where;
+    }
     clearTimeout(slow);
     setThinking(false);
     setAsking(false);
@@ -144,6 +153,15 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
     void send(asked);
   }, [send]);
 
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const look = () => setOffline(!navigator.onLine);
+    look();
+    window.addEventListener('online', look);
+    window.addEventListener('offline', look);
+    return () => { window.removeEventListener('online', look); window.removeEventListener('offline', look); };
+  }, []);
+
   const count = turns.length;
   const answered = Boolean(turns[count - 1]?.reply);
   // What they asked goes to the top, so that a long answer is read from its beginning.
@@ -172,7 +190,7 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
         </picture>
         <div>
           <h1>{words.title}</h1>
-          <p>{words.lead}</p>
+          <p>{offline ? away.lead : words.lead}</p>
           {can && voices ? <button type="button" className="wr-free" onClick={() => { free.current = true; setStage(true); speakUp(); }}>{/* Her Halo, still. */}<img src="/roxi/halo-mark.svg" alt="" width={34} height={34} /><span>{words.free}</span></button> : null}
         </div>
       </header>
@@ -191,7 +209,10 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
             return (
               <li key={i} ref={last ? latest : undefined} className={last ? 'wr-turn is-last' : 'wr-turn'}>
                 <p className="wr-mine"><span className="sr-only">{words.you}: </span>{turn.text}</p>
-                {turn.reply ? <Answer reply={turn.reply} words={words} mind={mind} press={last ? press : undefined} alerts={last ? alerts : undefined} aloud={voices ? { on: reading === i, toggle: () => (reading === i ? quiet() : read(turn.reply!, i)) } : undefined} /> : turn.failed ? (
+                {turn.reply ? <>
+                  <Answer reply={turn.reply} words={words} mind={mind} press={last ? press : undefined} alerts={last ? alerts : undefined} aloud={voices ? { on: reading === i, toggle: () => (reading === i ? quiet() : read(turn.reply!, i)) } : undefined} />
+                  {turn.away === 'known' ? <p className="wr-away">{away.note}</p> : turn.away && last ? <p className="wr-chips"><button type="button" onClick={() => press(turn.text)}>{words.again}</button></p> : null}
+                </> : turn.failed ? (
                   <div className="wr-hers" role="alert">
                     <p>{words[turn.failed]}</p>
                     <p className="wr-chips"><button type="button" onClick={() => press(turn.text)}>{words.again}</button></p>
@@ -231,7 +252,8 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
         <details className="wr-note"><summary>{words.happens}</summary><p>{words.private}{mind ? ` ${mind.private}` : ''}{can || voices ? ` ${words.voices}` : ''}</p></details>
         <p className="wr-note">
           {words.program}
-          {count ? <button type="button" onClick={() => { quiet(); drop(); change(NOTHING); box.current?.focus(); }}>{words.clear}</button> : null}
+          {count ? <button type="button" className="wr-clear" onClick={() => { quiet(); drop(); change(NOTHING); box.current?.focus(); }}>{words.clear}</button> : null}
+          <AwayKit words={away} />
           <Install words={words} />
         </p>
       </div>

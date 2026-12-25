@@ -2,7 +2,7 @@ import { guidesContent } from '@/i18n/guides';
 import { writingWords } from '@/i18n/writing';
 import { EMERGENCY, SCAM_SOURCES } from '../guides/facts';
 import type { FactBlock } from '../guides/answer';
-import { NOTHING, type Reply, type Who } from './reply';
+import { NOTHING, type Reply, type Who } from './reply-known';
 import type { Sign } from './scam';
 import type { Say } from './talk';
 

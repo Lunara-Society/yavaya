@@ -70,6 +70,17 @@ describe('what she understands', () => {
   });
 });
 
+describe('a sum, answered in another order', () => {
+  const about = { locale: 'es' as const, today: new Date('2026-12-25T00:00:00Z'), place: 'web' as const };
+  it('keeps what they say, although she had asked for something else', () => {
+    expect(talk(['¿cuánto me toca de aguinaldo?', 'gano 9000 al mes'], about)).toMatchObject({ do: 'ask', sum: 'year_end_pay', slot: 'country', again: false });
+    expect(talk(['¿cuánto me toca de aguinaldo?', 'gano 9000 al mes', 'en Nicaragua', 'desde enero de 2020'], about)).toMatchObject({ do: 'sum', given: { country: 'ni', monthly: '9000', start: '2020-01-01' } });
+  });
+  it('and still lets them ask about something else', () => {
+    expect(talk(['¿cuánto me toca de aguinaldo?', '¿cómo saco la cédula?'], about)).toMatchObject({ do: 'ask_country', id: 'papers_id' });
+  });
+});
+
 describe('danger', () => {
   it('is heard whatever else the message says', () => {
     const cases: Array<[string, string]> = [

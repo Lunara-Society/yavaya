@@ -124,7 +124,7 @@ const standIns = () => {
   check((await page.locator(`${LAST} .wr-hear`).innerText()) === 'Escuchar', 'and the button is back when she finishes');
 
   // The ad goes on to the page where it is published.
-  await page.locator('.wr-note button').click();
+  await page.locator('button.wr-clear').click();
   await page.locator('.wr-box textarea').fill('vendo cama matrimonial, casi nueva, en 200 dólares, en Masaya');
   await page.keyboard.press('Enter');
   await page.locator(`${LAST} .wr-chips button`, { hasText: 'Nada más' }).click();

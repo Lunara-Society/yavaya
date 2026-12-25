@@ -115,7 +115,8 @@ export function numbersOf(blocks: Blocks, rarity: (at: number) => number): Array
 // What she learned: for each bucket, how rare it is and its votes (packed by scripts/roxi-learn.ts).
 type Learned = { of: string; rarest: number; loudest: number; rarity: string; starts: string; who: string; votes: string; base: number[] };
 const memory = learned as Learned;
-const bytes = (text: string) => { const buffer = Buffer.from(text, 'base64'); return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength); };
+/** The same on the server and on a telephone. */
+const bytes = (text: string) => { const said = atob(text); const out = new Uint8Array(said.length); for (let i = 0; i < said.length; i += 1) out[i] = said.charCodeAt(i); return out.buffer; };
 const [rarity, starts, who, votes] = [new Uint8Array(bytes(memory.rarity)), new Uint32Array(bytes(memory.starts)), new Uint8Array(bytes(memory.who)), new Int8Array(bytes(memory.votes))];
 
 export type Meant = { what: Intent; sure: number };

@@ -27,7 +27,7 @@ export const dynamic = 'force-dynamic';
 /** Writing to Roxi, for everybody (docs/roxi/WRITING.md). The conversation is on the phone; the answers come from /api/roxi/write. */
 export default async function ChatPage() {
   const { t, locale, language, theme, member, userId } = await shellContext();
-  const { ui, say, book, list, mind } = writingWords(locale);
+  const { ui, say, book, list, mind, away } = writingWords(locale);
   const guides = guidesContent(locale);
   const [hello, place] = userId && member ? await Promise.all([helloFor(db(), userId, member.displayName, locale), memberPlace(db(), userId)]) : [say.hello, null];
   const country = place?.code.split('.')[1];
@@ -36,6 +36,7 @@ export default async function ChatPage() {
     <AppShell t={t} language={language} theme={theme} member={member}>
       <Chat
         words={{ ...ui, official: guides.ui.official, sources: guides.ui.sources, office: guides.ui.office }}
+        away={away}
         locale={locale}
         {...(country ? { home: country } : {})}
         hello={hello}

@@ -130,6 +130,10 @@ export const writingEs: WritingWords = {
     account: 'Para avisarte necesito que tengas una cuenta. Es gratis.', here: 'Por WhatsApp no te puedo avisar yo. En yavaya.lat, con tu cuenta, sí.', line: (query, place, most) => `«${query}»${place ? ` en ${place}` : ''}${most ? `, hasta ${most}` : ''}`,
   },
   mine: { list: 'Estos son tus anuncios. Toca uno para cambiarlo:', none: 'Ahora mismo no tienes anuncios abiertos. ¿Qué quieres vender?', sell: 'Vender algo' },
+  away: {
+    lead: 'Sin señal, pero aquí estoy: emergencias, estafas, papeles y cuentas.', note: 'Sin señal: te contesté con lo que llevo en este teléfono.', needs: 'Eso lo tengo que buscar, y ahora no hay señal. Tócalo otra vez cuando vuelva.', list: 'Tu lista está en su página, y ahí funciona sin señal.',
+    lost: 'Sin señal sé menos cosas. Prueba con una de estas:', keep: 'Usar a Roxi sin señal', keepLead: 'Se guarda en este teléfono. Pesa menos que una foto.', keeping: 'Guardando…', kept: 'Roxi ya funciona sin señal en este teléfono.', drop: 'Quitar', failed: 'No se pudo guardar. Prueba otra vez con buena señal.',
+  },
   mind: {
     who: 'Cuando hay que pensar, escribir o mirar una foto, me ayuda una inteligencia artificial. Ahí te lo digo debajo de la respuesta.',
     note: 'Lo escribió una inteligencia artificial y se puede equivocar. Lo importante, confírmalo.', understood: (what) => `Entendí: ${what}`,

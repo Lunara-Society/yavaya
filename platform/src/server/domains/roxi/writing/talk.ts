@@ -613,6 +613,8 @@ function next(before: State, text: string, about: About): State {
     const other = guideOf(top.what);
     if (!slot && told && other && guide(other).group === guide(id).group) return work(kind, id, now, state, about, { slot: null, answered: true });
     if (slot && missing(kind, now) !== slot) return work(kind, id, now, state, about, { slot, answered: true });
+    // "¿En qué país trabajas?" "Gano 9000 al mes." It is for this sum too, although it is not what she asked: she keeps it, and goes on asking.
+    if (slot && told && !text.includes('?')) return work(kind, id, now, state, about, { slot, answered: true });
     // Two or three words after a question are more likely an answer that she did not read than another subject.
     const change = told ? CHANGED : slot && listen(text).length <= A_FEW ? QUITE : SURE;
     if (!(top.sure >= change && top.what !== id)) {

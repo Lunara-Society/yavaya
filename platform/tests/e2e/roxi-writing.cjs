@@ -90,7 +90,7 @@ const LAST = '.wr-turn.is-last';
   await page.locator(`${LAST} .wr-hers:not([role=alert])`).waitFor();
   check(/Para cuándo/.test(await said()), 'and the same message goes with one press');
 
-  await page.locator('.wr-note button').click();
+  await page.locator('button.wr-clear').click();
   check((await page.locator('.wr-mine').count()) === 0 && !(await page.evaluate(() => sessionStorage.getItem('yavaya.roxi.chat')))?.includes('hijo'), 'and one press clears it all');
 
   await page.goto(`${BASE}/roxi/guias?q=${encodeURIComponent('me duele una muela')}`);
@@ -118,7 +118,7 @@ const LAST = '.wr-turn.is-last';
     await page.locator('main form button[type=submit]').last().click();
     await page.waitForURL((url) => !url.pathname.startsWith('/login'));
     await page.goto(`${BASE}/roxi/chat`);
-    await page.locator('.wr-note button, .wr-chips button').first().waitFor();
+    await page.locator('button.wr-clear, .wr-chips button').first().waitFor();
     await say('recordame pagar la luz mañana a las 5');
     await shot('8-reminder');
     await press('Sí');
