@@ -149,6 +149,16 @@ export const roxiItems = pgTable(
   (table) => [index('roxi_items_user_idx').on(table.userId, table.kind), index('roxi_items_due_idx').on(table.dueAt)],
 );
 
+/** A member's shopping list (docs/roxi/LIST.md): one each, sealed, the same on all of their telephones. `version` tells whether somebody wrote on it in the meantime. */
+export const roxiLists = pgTable('roxi_lists', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  bodySealed: text('body_sealed').notNull(),
+  version: integer('version').notNull().default(1),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 /**
  * What the member allowed Roxi to remember (docs/roxi/MEMORY.md), and the PIN
  * on their private things. No row: nobody has been asked, and Roxi asks each

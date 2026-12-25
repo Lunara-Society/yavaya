@@ -28,9 +28,11 @@ import { placeCode, roxiPriceCheck, roxiSearch, type RoxiResultItem } from '../s
 import { memberClock } from '../world';
 import { called } from './called';
 import { guideOf, paperOf, type Intent } from './intents';
+import type { List } from './list';
 import { moneyOf } from './money';
 import { answerAd } from './reply-ad';
 import { answerBook, answerNote } from './reply-book';
+import { answerList } from './reply-list';
 import { answerScam } from './reply-scam';
 import { choices } from './sums-in-words';
 import { AT_A_LOSS, type Place, type Say } from './talk';
@@ -54,6 +56,8 @@ export type Reply = {
   ad?: { title: string; price: string; facts: string; text: string };
   /** Amounts with their names: what somebody sold, or who owes them. */
   rows?: Array<{ label: string; amount: string; link?: Link }>;
+  /** Their shopping list as it is now. `version`: only of a member's, who has it on the server; anybody else's stays on their telephone. */
+  list?: List & { version?: number };
   /** What to know about them, in small letters. */
   small?: string;
   phones?: Array<{ label: string; number: string }>;
@@ -78,6 +82,8 @@ export type Who = {
   now: Date;
   timeZone: string;
   member?: { userId: string; sessionId: string };
+  /** The shopping list of whoever has no account: it lives on their telephone, and comes with the message. */
+  list?: List;
   /** The page names each message, so that the same "yes" sent twice by a bad connection writes once in the notebook. */
   turn?: string;
 };
@@ -355,6 +361,7 @@ export async function reply(executor: Executor, say: Say & { country?: string },
     case 'ask_note': case 'note': return answerNote(executor, say, who);
     case 'book': return answerBook(executor, say, who);
     case 'ask_watch': return { ...nothing, lines: [words.watch.what] };
+    case 'list': return answerList(executor, say, who);
     case 'scam': case 'ask_scam': return answerScam(say, who);
     case 'watch': {
       if (!web) return { ...nothing, lines: [words.watch.here], links: [{ label: words.ui.title, href: HERE }] };
@@ -397,6 +404,7 @@ export function asText(said: Reply, base: string): string {
     ...(factsFirst ? [...known, steps] : [steps, ...known]),
     ad && [`*${ad.title}*`, ad.price, ad.facts, ad.text].filter(Boolean).join('\n'),
     rows?.map((row) => `${row.label}: *${row.amount}*`).join('\n'),
+    said.list?.things.map((thing) => `${thing.done ? '✓' : '·'} ${thing.what}`).join('\n'),
     small,
     found?.map((item) => `*${item.title}*\n${item.detail}\n${full(item.url)}`).join('\n\n'),
     phones && phones.map((phone) => `${phone.label}: *${phone.number}*`).join('\n'),

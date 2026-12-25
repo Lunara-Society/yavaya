@@ -14,6 +14,7 @@ import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn, type Again } from
 import { reckon } from './math';
 import { askedOfBook, coinOf, correct, lacks, noteIn, type BookQuestion, type Lacks, type Noted } from './notebook';
 import { missing, paidByDay, understand, type Slot } from './sums-in-words';
+import { listIn, type ListOrder } from './list';
 import { check, messageIn, speaksOfHarm, type Checked } from './scam';
 import { capital, DIGITS, firstOf, placeIn, words } from './text';
 
@@ -57,6 +58,8 @@ export type Say =
   /** A message that somebody was sent. `told`: what they answered when she asked what it wants of them. `alarm`: it speaks of somebody in danger. */
   | { do: 'scam'; checked: Checked; told?: Told; alarm?: true }
   | { do: 'ask_scam' }
+  /** The shopping list (list.ts). */
+  | { do: 'list'; order: ListOrder }
   | { do: 'words'; key: 'hello' | 'thanks' | 'bye' | 'who' | 'can_do' | 'yavaya' | 'tokens' | 'my_ads' | 'human' | 'weather' | 'news' | 'health' | 'my_account' | 'sorry' | 'asks_seller' | 'no_shop' | 'legal' | 'stop' | 'ok' | 'other' }
   /** "25 × 14 = 350". */
   | { do: 'math'; line: string }
@@ -454,6 +457,10 @@ function next(before: State, text: string, about: About): State {
 
   const answered = aboutTheMessage(before, state, text, about.locale);
   if (answered) return answered;
+  // "Apunta arroz y jabón en mi lista". A reminder about the list is a reminder.
+  const list = order === 'remind' || order === 'stop' || named(text, about.locale) ? null : listIn(text, before.say.do === 'list');
+  if (list) return { country: state.country, say: { do: 'list', order: list } };
+  if (before.say.do === 'list' && (only(text, NO) || only(text, NOTHING_MORE))) return { country: state.country, say: { do: 'words', key: 'ok' } };
   const { doubt } = before;
   delete state.doubt;
   delete state.ad;

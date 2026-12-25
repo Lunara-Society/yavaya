@@ -53,6 +53,8 @@
 .wr-fact > p > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: 700; }
 .wr-fact ul, .wr-list { margin: 0; padding: 0 0 0 18px; }
 .wr-list { line-height: 1.7; color: var(--text); }
+.wr-list.is-things { font-size: 1.12rem; font-weight: 600; }
+.wr-list .is-done { color: var(--text-3); text-decoration: line-through; }
 .wr-fact dl { margin: 8px 0 0; }
 .wr-fact dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line-strong); }
 .wr-fact dt { color: var(--text-2); }

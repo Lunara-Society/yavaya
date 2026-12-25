@@ -1,0 +1,53 @@
+/* The shopping list: loaded by /roxi/lista only. */
+.site:has(.li) .live { display: none; }
+.li { --gold: #d9b443; display: grid; gap: 16px; max-width: 40rem; margin: 0 auto; }
+:root[data-theme="light"] .li { --gold: #7d610b; }
+.li-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 10px 16px; }
+.li-head h1 { margin: 0; font: 600 clamp(2rem, 9vw, 3rem)/1.05 var(--serif); color: var(--text); }
+.li-count { margin: 0; font: 600 1.5rem/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--text-2); }
+.li-count b { color: var(--text); }
+.li-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--gold); transform-origin: 0 50%; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+.li-lead { margin: 0; font-size: 1.08rem; line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
+.li h2 { margin: 12px 0 0; font: 700 1rem/1.3 var(--sans); color: var(--text-2); }
+
+.li-add { position: sticky; top: 76px; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 6px; padding: 6px; border-radius: 18px; background: var(--surface); border: 1.5px solid var(--text-3); }
+.li-add:focus-within, .li-add.is-hearing { border-color: var(--gold); }
+.li-add input { min-width: 0; height: 52px; padding: 0 12px; border: 0; background: none; color: var(--text); font: 500 1.08rem/1.3 var(--sans); }
+.li-add input:focus { outline: 0; }
+.li-add input::placeholder { color: var(--text-3); }
+.li-add button { display: grid; place-items: center; width: 56px; height: 52px; border: 0; border-radius: 13px; background: #e9b44c; color: #1b1206; cursor: pointer; }
+.li-add button:disabled { opacity: 0.45; cursor: default; }
+.li-add svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
+.li-usual { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.li-usual span { font-weight: 700; color: var(--text-2); }
+.li-usual button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--text-3); background: none; color: var(--text); font: 600 0.98rem/1 var(--sans); cursor: pointer; }
+
+.li-list { margin: 0; padding: 0; list-style: none; }
+.li-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; border-bottom: 1px solid var(--line-strong); }
+.li-tick { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 64px; padding: 8px 0; border: 0; background: none; color: var(--text); font: 600 1.18rem/1.3 var(--sans); text-align: left; cursor: pointer; }
+.li-tick rect { fill: none; stroke: var(--text-3); stroke-width: 2; transition: fill 0.2s, stroke 0.2s; }
+.li-tick path { fill: none; stroke: #1b1206; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.22s ease-out; }
+.li-tick span { overflow-wrap: anywhere; background: linear-gradient(currentColor, currentColor) 0 54% / 0 2px no-repeat; transition: background-size 0.25s ease-out, color 0.25s; }
+.is-done .li-tick rect { fill: #e9b44c; stroke: #e9b44c; }
+.is-done .li-tick path { stroke-dashoffset: 0; }
+.is-done .li-tick span { background-size: 100% 2px; color: var(--text-3); }
+.li-cost { min-width: 72px; max-width: 110px; min-height: 48px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--text-3); font: 500 0.96rem/1.2 var(--sans); text-align: right; cursor: pointer; }
+.li-cost.has { color: var(--text); font: 600 1.2rem/1.1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+input.li-cost { width: 96px; border: 1.5px solid var(--gold); color: var(--text); font-size: 1.1rem; cursor: text; }
+.li-gone { display: grid; place-items: center; width: 44px; height: 48px; border: 0; background: none; color: var(--text-3); cursor: pointer; }
+.li-gone path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.li-all { margin: 6px 0 0; font: 600 1.8rem/1.2 var(--serif); color: var(--text); }
+
+.li-sum { display: grid; gap: 6px; margin: 4px 0 0; }
+.li-sum div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.li-sum dt { font-weight: 700; color: var(--text-2); }
+.li-sum dd { margin: 0; font: 600 1.5rem/1.1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
+.li-sum div:last-child dd { font-size: 2.1rem; }
+.li-do { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 0; }
+.li-do :is(a, button) { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--text-3); background: none; color: var(--text); font: 700 0.98rem/1.2 var(--sans); text-decoration: none; cursor: pointer; }
+.li-do a { border-color: transparent; background: #e9b44c; color: #1b1206; }
+.li-note { margin: 0; font-size: 0.94rem; line-height: 1.5; color: var(--text-3); }
+.li :is(a, button, input):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { .li-bar, .li-tick * { transition: none; } }

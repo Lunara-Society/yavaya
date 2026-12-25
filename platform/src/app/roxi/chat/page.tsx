@@ -9,6 +9,7 @@ import { alertsAvailable } from '@/server/domains/alerts/service';
 import { alertWords } from '@/ui/alerts/words';
 import { db } from '@/server/db/client';
 import { businessAvailable } from '@/server/domains/roxi/business';
+import { itemsAvailable } from '@/server/domains/roxi/items';
 import { memberPlace } from '@/server/domains/roxi/world';
 import { helloFor } from '@/server/domains/roxi/writing/hello';
 import { STARTERS } from '@/server/domains/roxi/writing/reply';
@@ -24,7 +25,7 @@ export const dynamic = 'force-dynamic';
 /** Writing to Roxi, for everybody (docs/roxi/WRITING.md). The conversation is on the phone; the answers come from /api/roxi/write. */
 export default async function ChatPage() {
   const { t, locale, language, theme, member, userId } = await shellContext();
-  const { ui, say, book } = writingWords(locale);
+  const { ui, say, book, list } = writingWords(locale);
   const guides = guidesContent(locale);
   const [hello, place] = userId && member ? await Promise.all([helloFor(db(), userId, member.displayName, locale), memberPlace(db(), userId)]) : [say.hello, null];
   const country = place?.code.split('.')[1];
@@ -35,8 +36,9 @@ export default async function ChatPage() {
         locale={locale}
         {...(country ? { home: country } : {})}
         hello={hello}
+        signedIn={Boolean(userId) && itemsAvailable()}
         {...(userId && alertsAvailable() ? { alerts: alertWords(t) } : {})}
-        starters={[...(userId && businessAvailable() ? [book.goes] : []), ...STARTERS.map((what) => guides.guides[what].title)]}
+        starters={[...(userId && businessAvailable() ? [book.goes] : []), list.title, ...STARTERS.map((what) => guides.guides[what].title)]}
       />
       <noscript><p><a href="/roxi/guias">{ui.guides}</a></p></noscript>
     </AppShell>

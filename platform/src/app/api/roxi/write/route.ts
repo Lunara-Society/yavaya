@@ -7,6 +7,7 @@ import { db } from '@/server/db/client';
 import { readBody } from '@/server/domains/connect/http';
 import { LONGEST_PASTED } from '@/server/domains/roxi/writing/hear';
 import { countWritten } from '@/server/domains/roxi/help-stats';
+import { readList } from '@/server/domains/roxi/writing/list';
 import { reply } from '@/server/domains/roxi/writing/reply';
 import { REMEMBERED, talk } from '@/server/domains/roxi/writing/talk';
 import { memberClock, memberPlace } from '@/server/domains/roxi/world';
@@ -52,5 +53,5 @@ export async function POST(request: Request) {
   const today = new Date(`${now.toLocaleDateString('en-CA', { timeZone })}T00:00:00Z`);
   const say = talk(messages, { locale, today, place: 'web', country: said ?? lives });
   await countWritten(db(), say);
-  return json({ ok: true, ...(await reply(db(), say, { locale, place: 'web', now, timeZone, ...(member ? { member } : {}), ...(typeof sent?.id === 'string' ? { turn: sent.id } : {}) })), ...(say.country ? { country: say.country } : {}) });
+  return json({ ok: true, ...(await reply(db(), say, { locale, place: 'web', now, timeZone, ...(member ? { member } : {}), ...(typeof sent?.id === 'string' ? { turn: sent.id } : {}), ...(sent?.list ? { list: readList(sent.list) } : {}) })), ...(say.country ? { country: say.country } : {}) });
 }

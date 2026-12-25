@@ -3,10 +3,11 @@ import { eq } from 'drizzle-orm';
 import { resetServerEnvCache } from '@/config/env';
 import { ROXI_MEMORY_RULES } from '@/config/business-rules';
 import { closeDb, db } from '@/server/db/client';
-import { locations, mercaditoListings, roxiHelpDaily, roxiItems, userProfiles, users } from '@/server/db/schema';
+import { locations, mercaditoListings, roxiHelpDaily, roxiItems, roxiLists, userProfiles, users } from '@/server/db/schema';
 import { register } from '@/server/domains/identity/service';
 import { recentEntries } from '@/server/domains/roxi/business';
 import { addPerson, fiadoBook } from '@/server/domains/roxi/fiado';
+import { memberList } from '@/server/domains/roxi/list';
 import { addItem, listItems } from '@/server/domains/roxi/items';
 import { watchMatches } from '@/server/domains/roxi/world';
 import { helloFor } from '@/server/domains/roxi/writing/hello';
@@ -218,6 +219,37 @@ describe('the notebook of a member', () => {
     signedIn = { ...session, user: { userId: await person() } };
     expect((await write(['hoy vendí 1800'])).lines[0]).toContain('elige en tu perfil dónde vives');
     expect((await write(['hoy vendí 20 dólares'])).lines.map(plainly)[1]).toBe('Venta: $20');
+  });
+});
+
+describe('the shopping list', () => {
+  it('of a member is one on the server, sealed, joined from two telephones', async () => {
+    const userId = await member();
+    const said = await write(['apunta arroz, dos libras de queso y jabón en mi lista']);
+    expect(said.lines).toEqual(['Apunté arroz, dos libras de queso y jabón.', '¿Algo más?']);
+    expect(said.list).toMatchObject({ things: [{ what: 'Arroz' }, { what: 'Dos libras de queso' }, { what: 'Jabón' }], version: 1 });
+    const [row] = await db().select().from(roxiLists);
+    expect(row!.bodySealed).not.toContain('rroz');
+    const spent = await write(['mi lista', 'ya compré el arroz a 38']);
+    expect(spent.lines.join(' ')).toMatch(/Taché arroz\. Te faltan 2 cosas\. Va en C\$\s?38\./);
+
+    const { GET, PUT } = await import('@/app/api/roxi/list/route');
+    const put = async (list: unknown, version?: number) => (await (await PUT(new Request('https://yavaya.lat/api/roxi/list', { method: 'PUT', headers: { origin: 'https://yavaya.lat', 'x-forwarded-host': 'yavaya.lat' }, body: JSON.stringify({ list, version }) }))).json()) as { list: { things: Array<{ what: string }> }; version: number };
+    // The other telephone began from the first version, in a market without signal.
+    const joined = await put({ things: [{ what: 'Jabón', done: true }, { what: 'Pan' }] }, 1);
+    expect(joined.list.things.map(({ what }) => what).sort()).toEqual(['Arroz', 'Dos libras de queso', 'Jabón', 'Pan']);
+    // From the last one, what they took off stays off.
+    expect((await put({ things: [{ what: 'Pan' }] }, joined.version)).list.things).toEqual([{ what: 'Pan' }]);
+    expect(await (await GET()).json()).toMatchObject({ ok: true, list: { things: [{ what: 'Pan' }] } });
+    signedIn = null;
+    expect((await GET()).status).toBe(401);
+    expect((await memberList(db(), userId)).list.things).toHaveLength(1);
+  });
+  it('of whoever has no account comes and goes with the message, and is kept nowhere', async () => {
+    const said = await write(['me falta sal en la lista'], { list: { things: [{ what: 'Pan' }], often: { Leche: 3 } } });
+    expect(said.list).toEqual({ things: [{ what: 'Pan' }, { what: 'Sal' }], often: { Leche: 3 } });
+    expect(said.chips).toEqual(['Apunta leche']);
+    expect(await db().select().from(roxiLists)).toEqual([]);
   });
 });
 

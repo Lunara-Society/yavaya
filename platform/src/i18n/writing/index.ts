@@ -26,6 +26,9 @@ export type WritingWords = {
   memory: Record<'ask' | 'what' | 'account' | 'here' | 'know' | 'found' | 'nothing' | 'reminders' | 'forget' | 'page' | 'join' | 'enter', string> & { saved: (text: string) => string; private: (n: number) => string };
   /** A message that they were sent, read for its signs (scam.ts). */
   scam: Record<'ask' | 'title' | 'doTitle' | 'question' | 'alarm' | 'paid' | 'tell' | 'warn', string> & { says: Record<Checked['level'], readonly string[]>; sign: Record<Sign, string>; told: Record<Told, string>; then: Record<Told, readonly string[]>; steps: Record<'general' | Extract<Sign, 'code' | 'secret' | 'new_number' | 'prize' | 'parcel' | 'job' | 'loan' | 'unseen' | 'threat' | 'problem'>, string>; site: (host: string) => string };
+  /** The shopping list: what she says of it, and its page. */
+  list: Record<'title' | 'lead' | 'open' | 'more' | 'empty' | 'emptied' | 'tidied' | 'priced' | 'here' | 'add' | 'placeholder' | 'left' | 'done' | 'share' | 'tidy' | 'usual' | 'read' | 'total' | 'spent' | 'price' | 'remove' | 'offline' | 'kept' | 'keptHere' | 'all' | 'talk' | 'stop' | 'listening', string>
+    & Record<'added' | 'got' | 'took' | 'missed' | 'sum' | 'put', (what: string) => string> & { count: (left: number) => string };
   /** How she receives a member. */
   hello: Record<'plain' | 'today' | 'ask', string> & { named: (name: string) => string; at: (title: string, time: string) => string };
   /** Writing an ad with somebody. `sells`, `rents`, `offers`: how the ad itself begins, in the seller's voice. */

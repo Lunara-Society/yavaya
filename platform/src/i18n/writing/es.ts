@@ -71,6 +71,12 @@ export const writingEs: WritingWords = {
     know: 'Esto es lo que me has contado:', found: 'Me dijiste:', nothing: 'Todavía no me has contado nada. Puedes decirme, por ejemplo: «acuérdate de que mi hija se llama Sofía».', reminders: 'Y tengo que recordarte:', private: (n) => `Hay ${n} más en lo privado. Se ven en tu página, no aquí.`,
     forget: 'Tú decides qué se borra. En tu página puedes borrar una cosa o todo, y se borra de verdad.', page: 'Ver lo que recuerdo', join: 'Crear mi cuenta gratis', enter: 'Entrar',
   },
+  list: {
+    title: 'Mi lista', lead: 'Dime o escribe lo que falta en la casa. En el mercado lo vas tachando, aunque no haya señal.', open: 'Abrir mi lista', more: '¿Algo más?', empty: 'Tu lista está vacía. Dime lo que falta, por ejemplo «arroz, dos libras de queso y jabón».', emptied: 'Listo, la lista quedó vacía.', tidied: 'Quité lo que ya compraste.', priced: 'Apunté lo que cuesta.',
+    here: 'Por WhatsApp no guardo listas. En esta página sí, y la puedes tachar en el mercado sin señal:', add: 'Apuntar', placeholder: 'Arroz, dos libras de queso, jabón', left: 'Me falta', done: 'Ya lo tengo', share: 'Mandarla por WhatsApp', tidy: 'Quitar lo comprado', usual: 'Lo de siempre', read: 'Que me la lea', total: 'Todo', spent: 'Llevo', price: 'Precio', remove: 'Quitar',
+    offline: 'Sin señal. Sigue tachando: se guarda en tu teléfono y se pone al día sola.', kept: 'Es la misma en todos tus aparatos.', keptHere: 'Vive en este teléfono. Con una cuenta la tienes en todos.', all: '¡Ya está todo!', talk: 'Decirlo', stop: 'Terminé de hablar', listening: 'Te escucho',
+    added: (what) => `Apunté ${what}.`, got: (what) => `Taché ${what}.`, took: (what) => `Quité ${what}.`, missed: (what) => `En tu lista no encontré ${what}.`, sum: (amount) => `Va en ${amount}.`, put: (what) => `Apunta ${what}`, count: (left) => (left === 0 ? 'Ya tienes todo.' : left === 1 ? 'Te falta una cosa.' : `Te faltan ${left} cosas.`),
+  },
   scam: {
     ask: 'Pégame aquí el mensaje, o cuéntame qué te dijeron. Lo leo y te digo qué señales tiene. No toques el enlace mientras tanto.',
     title: 'Las señales que veo', doTitle: 'Qué hacer', question: 'Dime una cosa: ¿te piden dinero, un código o tus datos?', alarm: 'Si de verdad puede haber alguien en peligro, llama a la policía:', paid: 'Ya pagué o di un código', tell: 'Avisar a mi familia', warn: 'Cuidado: anda circulando un mensaje que tiene señales de estafa. No manden dinero ni códigos sin llamar antes a la persona. Revisen los suyos con Roxi, gratis:',
