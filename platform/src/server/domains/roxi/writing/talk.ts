@@ -14,6 +14,7 @@ import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn, type Again } from
 import { reckon } from './math';
 import { askedOfBook, coinOf, correct, lacks, noteIn, type BookQuestion, type Lacks, type Noted } from './notebook';
 import { missing, paidByDay, understand, type Slot } from './sums-in-words';
+import { todayIn, type TodaySaid } from './today';
 import { expiryDay, expiryIn, wentIn, type Expires, type ExpiryOrder, type Went } from './dates';
 import { journeyIn, placeSaid, timeIn, type JourneyOrder, type Trip } from './journey';
 import { listIn, type ListOrder } from './list';
@@ -49,6 +50,8 @@ export type Say =
   | { do: 'expires'; order: ExpiryOrder; sure: boolean }
   | { do: 'ask_expires'; about: Expires; again: boolean }
   | { do: 'went'; how: Went }
+  /** Work and food for today (today.ts). */
+  | { do: 'today'; said: TodaySaid }
   | { do: 'choose'; options: readonly Intent[] }
   | { do: 'ask_remind'; what: 'title' | 'when'; again: boolean }
   | { do: 'remind'; title: string; day: string; hour: string; soon?: number; repeat: 'none' | Again; sure: boolean }
@@ -540,6 +543,8 @@ function next(before: State, text: string, about: About): State {
   const trip = travel(before, state, text);
   // "Avísame cuando llegue mi hija" begins like a reminder; "recuérdame avisar cuando llegue" is one.
   if (trip && order !== 'stop' && order !== 'remember' && (order !== 'remind' || (trip.say.do === 'journey' && trip.say.order.how === 'follow'))) return trip;
+  const today = order || before.ad || before.noted || state.sum?.slot ? null : todayIn(text);
+  if (today) return { country: state.country, say: { do: 'today', said: today } };
   const paper = order === 'stop' ? null : runsOut(before, state, text, about.today, order !== null);
   if (paper) return paper;
   // "¿A cuánto está el arroz?" and, after it, "¿y los frijoles?" or "en El Salvador". While she writes an ad or waits for a number, it is about that.

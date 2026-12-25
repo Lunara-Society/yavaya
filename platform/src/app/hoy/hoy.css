@@ -1,0 +1,77 @@
+/* "Hoy cerca de ti": loaded by /hoy alone. The red of the awnings is of the food; the blue of the working clothes, of the work. */
+.hy { --food: #b8431f; --work: #25688a; --gold: #e9b44c; display: grid; gap: 26px; max-width: 44rem; margin: 0 auto; }
+.hy h1 { margin: 0; font: 600 clamp(2.1rem, 9vw, 3.2rem)/1.05 var(--serif); letter-spacing: -0.015em; color: var(--text); text-wrap: balance; }
+.hy h2 { margin: 0; font: 600 clamp(1.35rem, 5.2vw, 1.7rem)/1.2 var(--serif); color: var(--text); text-wrap: balance; overflow-wrap: anywhere; }
+.hy p { margin: 0; font-size: 1.06rem; line-height: 1.5; color: var(--text-2); text-wrap: pretty; overflow-wrap: anywhere; }
+.hy header p { margin-top: 12px; font-size: 1.15rem; }
+.hy form { margin: 0; }
+.hy :is(button, .hy-do a) { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; border-radius: 14px; border: 1.5px solid var(--text-3); background: none; color: var(--text); font: 700 1.05rem/1.2 var(--sans); text-decoration: none; cursor: pointer; }
+.hy :is(button, .hy-do a).is-main { border-color: transparent; background: var(--gold); color: #1b1206; }
+.hy button.is-quiet { padding: 0 8px; border-color: transparent; color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.hy :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.hy-do { display: flex; flex-wrap: wrap; gap: 10px; }
+.hy .hy-say { padding: 14px 18px; border-radius: 14px; background: var(--surface); color: var(--text); font-weight: 600; }
+.hy .is-wrong { border: 1.5px solid #c8583a; }
+.hy .hy-small, .hy small { font-size: 0.97rem; color: var(--text-2); }
+.hy .hy-small a { color: var(--text); font-weight: 600; }
+
+/* The corner. */
+.hy-sign { display: block; width: 100%; height: auto; border-radius: 22px; }
+.hy-sky { fill: #9fcbd2; } .hy-sun { fill: #ffe6a3; } .hy-far { fill: #5f8f8b; } .hy-street { fill: #b98d63; } .hy-curb { fill: none; stroke: #8a6340; stroke-width: 4; }
+.is-low .hy-sky { fill: #e9a766; } .is-low .hy-sun { fill: #fff0c2; } .is-low .hy-far { fill: #8a4f4e; } .is-low .hy-street { fill: #8d5f49; } .is-low .hy-curb { stroke: #64402f; }
+.is-night .hy-sky { fill: #14233f; } .is-night .hy-sun { fill: #f2ead2; } .is-night .hy-far { fill: #1d3353; } .is-night .hy-street { fill: #33304a; } .is-night .hy-curb { stroke: #221f36; }
+.hy-post { fill: none; stroke: #6b4326; stroke-width: 6; } .hy-back { fill: #3f2a1e; } .hy-counter { fill: #a8683a; } .hy-plank { fill: none; stroke: #7d4a28; stroke-width: 2; }
+.hy-pot { fill: #39424c; } .hy-lid { fill: none; stroke: #6f7c88; stroke-width: 5; stroke-linecap: round; } .hy-basket { fill: #c99a52; } .hy-bread { fill: #e9c27c; stroke: #a8743a; stroke-width: 1.4; }
+.hy-bulb { fill: none; stroke: #1d1712; stroke-width: 1.6; } .hy-light { fill: #8c8272; } :is(.is-low, .is-night) .hy-light { fill: #ffe08a; } :is(.is-low, .is-night) .hy-back { fill: #7a4d24; }
+.hy-red { fill: #c8402a; } .hy-pale { fill: #f5e7cc; }
+.hy-leg { fill: none; stroke: #7a4a2b; stroke-width: 6; stroke-linecap: round; } .hy-frame { fill: #8a5531; } .hy-board { fill: #20302b; }
+.hy-chalk { fill: #f1efe4; font: 600 16px/1 var(--sans); } .hy-chalk.is-today { fill: #f6d069; font: 700 30px/1 var(--serif); letter-spacing: 0.08em; } .hy-stroke { fill: none; stroke: #f1efe4; stroke-width: 2; stroke-linecap: round; opacity: 0.8; }
+
+.hy-list { display: grid; gap: 16px; }
+.hy-list nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 14px; border: 1.5px solid var(--text-3); overflow: hidden; }
+.hy-list nav a { display: flex; align-items: center; justify-content: center; min-height: 50px; color: var(--text); font-weight: 700; text-decoration: none; }
+.hy-list nav a[aria-current] { background: var(--text); color: var(--surface-base); }
+.hy summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.hy-where form { display: grid; gap: 10px; margin-top: 8px; }
+.hy ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.hy-card { --hue: var(--work); display: grid; gap: 9px; padding: 20px; border-radius: 18px; background: var(--surface); scroll-margin-top: 110px; }
+.hy .hy-kind { justify-self: start; padding: 5px 12px; border-radius: 8px; background: var(--hue); color: #fff; font: 700 0.95rem/1.2 var(--sans); }
+.hy-card.is-food { --hue: var(--food); }
+.hy-card:target { outline: 2px solid var(--gold); outline-offset: 3px; }
+.hy .hy-amount { font: 700 1.45rem/1.15 var(--serif); color: var(--text); }
+/* What is left of its hour: it empties by itself, in real time. */
+.hy-until { display: grid; gap: 7px; }
+.hy-until span { font-weight: 700; color: var(--text); }
+.hy-until i { display: block; height: 8px; border-radius: 4px; background: linear-gradient(var(--hue), var(--hue)) left / var(--left) 100% no-repeat var(--line-strong); animation: hy-empty var(--for) linear forwards; }
+@keyframes hy-empty { to { background-size: 0 100%; } }
+.hy-card > form { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.hy-report { display: grid; gap: 10px; margin-top: 6px; }
+.hy-report label { display: grid; gap: 6px; }
+.hy-none { padding: 22px 0; }
+
+.hy-part { display: grid; gap: 14px; padding-top: 24px; border-top: 1px solid var(--line-strong); scroll-margin-top: 90px; }
+.hy-put > summary { display: flex; justify-content: center; min-height: 60px; border-radius: 14px; background: var(--gold); color: #1b1206; font: 700 1.15rem/1.2 var(--sans); text-decoration: none; list-style: none; }
+.hy-put > summary::-webkit-details-marker { display: none; }
+.hy-put[open] > summary { background: none; color: var(--text); border: 1.5px solid var(--text-3); }
+.hy-put > p { margin: 14px 0 18px; }
+.hy-new { display: grid; gap: 18px; scroll-margin-top: 100px; }
+.hy-new > label, .hy-two label { display: grid; gap: 8px; align-content: end; }
+.hy-new :is(label > span, legend) { font-weight: 700; color: var(--text); }
+.hy-new em { font: 500 0.95rem/1 var(--sans); color: var(--text-2); }
+.hy-new :is(input:not([type="radio"], [type="hidden"]), textarea), .hy select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 56px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--text-3); background: var(--surface); color: var(--text); font: 500 1.1rem/1.3 var(--sans); }
+.hy-new textarea { padding-block: 14px; resize: vertical; }
+.hy-new input[role="combobox"] { padding-left: 42px; }
+:root:not([data-theme="light"]) .hy-new input[type="time"] { color-scheme: dark; }
+.hy-two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; }
+.hy-new fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.hy-new legend { margin-bottom: 9px; }
+.hy-new fieldset label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 12px; border-radius: 14px; border: 1.5px solid var(--text-3); text-align: center; cursor: pointer; }
+.hy-new input[type="radio"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.hy-new fieldset label:has(:checked) { border-color: transparent; background: var(--text); }
+.hy-new fieldset label:has(:checked) span { color: var(--surface-base); }
+.hy-new fieldset label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+.hy-new > button { min-height: 60px; font-size: 1.15rem; }
+.hy .hy-ears { gap: 0; }
+.hy-ears li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-strong); }
+.hy-ears span { font-weight: 700; color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .hy-until i { animation-timing-function: steps(60); } }

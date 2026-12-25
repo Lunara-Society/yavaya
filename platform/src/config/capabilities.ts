@@ -414,6 +414,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.app_evidence.tests',
   },
   {
+    // Work and food for today (docs/TODAY.md).
+    key: 'today',
+    nameKey: 'capability.today.name',
+    detailKey: 'capability.today.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.today.evidence',
+  },
+  {
     key: 'roxi_mind',
     nameKey: 'capability.roxi_mind.name',
     detailKey: 'capability.roxi_mind.detail',

@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { rateLimitCounters } from '@/server/db/schema';
-import { BARRIO_SIGNAL_RULES, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIND_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, ROXI_MEMORY_RULES, SUNRISE_RULES, NEAR_RULES } from '@/config/business-rules';
+import { BARRIO_SIGNAL_RULES, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIND_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, ROXI_MEMORY_RULES, SUNRISE_RULES, NEAR_RULES, TODAY_RULES } from '@/config/business-rules';
 
 /**
  * Server-side rate limiting.
@@ -30,6 +30,9 @@ export type RateLimitRule = {
 export const RATE_LIMITS = {
   /** "Mi gente": journeys somebody begins, and links that one network opens. */
   nearStart: { bucket: 'near_start', limit: NEAR_RULES.startsPerDay, windowSeconds: 24 * 60 * 60 },
+  /** "Hoy cerca de ti". */
+  todayPublish: { bucket: 'today_publish', limit: TODAY_RULES.publishPerDay, windowSeconds: 24 * 60 * 60 },
+  todayTold: { bucket: 'today_told', limit: TODAY_RULES.toldPerNeighbour, windowSeconds: 24 * 60 * 60 },
   nearCode: { bucket: 'near_code', limit: NEAR_RULES.codeTriesPerHour, windowSeconds: 60 * 60 },
   login: { bucket: 'login', limit: 8, windowSeconds: 15 * 60 },
   register: { bucket: 'register', limit: 5, windowSeconds: 60 * 60 },

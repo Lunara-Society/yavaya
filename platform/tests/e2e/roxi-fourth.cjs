@@ -125,6 +125,55 @@ const standIn = http.createServer((request, response) => {
     await rosa.goto(`${BASE}/llego`);
     check((await rosa.locator('.lg-people li').innerText()).includes('Llegó a Estelí'), 'and her sister sees that she arrived');
     await shot('12-sister', rosa, true);
+
+    // A paper that runs out.
+    await ana.goto(`${BASE}/roxi/chat`);
+    await ana.locator('.wr-box textarea').waitFor();
+    await ana.waitForTimeout(400);
+    check(/Tu licencia se vence el 1 de junio de 20/.test(await write(ana, `mi licencia se vence el 1 de junio de ${new Date().getUTCFullYear() + 1}`)), 'she says back what runs out and when');
+    await shot('13-runs-out', ana);
+    await ana.locator(`${LAST} .wr-chips button`).first().click();
+    await ana.locator(`${LAST} .wr-hers`, { hasText: 'Te aviso 2 meses antes' }).waitFor();
+    await ana.goto(`${BASE}/roxi/memory#paper`);
+    check(/Tu licencia se vence/.test(await ana.locator('#paper').innerText()), 'and it is with her things');
+    await ana.locator('#paper').scrollIntoViewIfNeeded();
+    await ana.waitForTimeout(500);
+    await shot('14-papers', ana);
+
+    // Work for today: a neighbour asks to be told, and somebody puts it up from what Roxi prepared.
+    await rosa.goto(`${BASE}/hoy`);
+    await shot('15-today-empty', rosa, true);
+    await rosa.locator('.hy-ears button').first().click();
+    await rosa.waitForURL('**/hoy?done=ear*');
+    await ana.goto(`${BASE}/roxi/chat`);
+    await ana.locator('.wr-box textarea').waitFor();
+    await ana.waitForTimeout(400);
+    await write(ana, 'necesito a alguien para cargar una mudanza hoy, pago 400');
+    await shot('16-today-said', ana);
+    await ana.locator(`${LAST} a[href^="/hoy"]`).first().click();
+    await ana.locator('#nuevo input[name="phone"]').waitFor();
+    await ana.waitForTimeout(600);
+    check(await ana.locator('#nuevo input[name="title"]').inputValue() === 'Cargar una mudanza' && await ana.locator('#nuevo input[name="amount"]').inputValue() === '400' && !ana.url().includes('mudanza'), 'her notice is already written, and is in no address');
+    await shot('17-today-form', ana);
+    await ana.locator('#nuevo input[name="corner"]').fill('Frente al parque');
+    await ana.locator('#nuevo input[name="phone"]').fill('+505 8888 0000');
+    await ana.locator('#nuevo button[type="submit"]').click();
+    await ana.waitForURL('**/hoy?done=put*');
+    check(/Cargar una mudanza/.test(await ana.locator('.hy-card').innerText()), 'it is put up');
+    await rosa.goto(`${BASE}/hoy`);
+    check((await rosa.locator('.hy-card .hy-do a').first().getAttribute('href')).startsWith('https://wa.me/50588880000'), 'her neighbour sees it and can write to her');
+    await rosa.waitForTimeout(500);
+    await rosa.locator('.hy-put > summary').click();
+    await rosa.waitForTimeout(300);
+    await shot('18-today', rosa, true);
+    await rosa.goto(`${BASE}/notifications`);
+    check(/Hay chamba hoy: Cargar una mudanza/.test(await rosa.locator('main').innerText()), 'and was told');
+    await page.goto(`${BASE}/hoy`);
+    check(!(await page.content()).includes('88880000'), 'nobody without an account sees a telephone');
+    await ana.goto(`${BASE}/hoy`);
+    await ana.locator('.hy-card form button').click();
+    await ana.waitForURL('**/hoy?done=taken');
+    check(await ana.locator('.hy-card').count() === 0, 'and she takes it down');
     check(await wide(ana) && await wide(rosa), 'nothing goes out of the screen');
   }
   check(errors.length === 0, `no errors in the pages${errors.length ? `: ${errors.slice(0, 3).join(' | ')}` : ''}`);

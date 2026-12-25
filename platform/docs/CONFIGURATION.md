@@ -2135,3 +2135,5 @@ The official prices need no key and no account (docs/roxi/PRICES.md). Ours too: 
 
 Dates that Roxi remembers by herself (docs/roxi/DATES.md): two months before is the owner's; the week, the day, the hours of the notices and how long "¿cómo te fue?" waits
 (`EXPIRY_RULES`) are ours.
+
+"Hoy cerca de ti" (docs/TODAY.md): how long a notice may live, how many each person may have and how many times a neighbour is told in a day (`TODAY_RULES`) are ours.

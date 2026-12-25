@@ -406,6 +406,12 @@ const NOTIFICATION_ROWS: Array<{
     detailKey: 'settings.notify.sunrise_detail',
   },
   {
+    category: 'today',
+    channel: 'in_app',
+    labelKey: 'settings.notify.today',
+    detailKey: 'settings.notify.today_detail',
+  },
+  {
     category: 'near',
     channel: 'in_app',
     labelKey: 'settings.notify.near',

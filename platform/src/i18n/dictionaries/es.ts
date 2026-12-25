@@ -10,6 +10,7 @@ import { filmAdsEs } from './film-ads';
 import { filmStudioEs } from './film-studio';
 import { mindEs } from './mind';
 import { nearEs } from './near';
+import { todayEs } from './today';
 import { datesEs } from './dates';
 import { identityAssetsEs } from './identity-assets';
 
@@ -5834,6 +5835,7 @@ export const es = {
   ...filmStudioEs,
   ...mindEs,
   ...nearEs,
+  ...todayEs,
   ...datesEs,
   // --- "Buenos días" (docs/SUNRISE.md) ---
   'sunrise.title': 'Buenos días',

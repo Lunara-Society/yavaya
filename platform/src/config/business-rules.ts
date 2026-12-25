@@ -1722,6 +1722,29 @@ export const FOOD_PRICE_RULES = {
 } as const;
 
 /**
+ * "Hoy cerca de ti" (docs/TODAY.md): work for a few hours and food left at the end of the day. The owner asked for both; the
+ * numbers are Yavaya's own, flagged in CONFIGURATION.md.
+ */
+export const TODAY_RULES = {
+  titleMinLength: 4,
+  titleMaxLength: 70,
+  detailMaxLength: 240,
+  cornerMaxLength: 80,
+  /** It is for today: nothing lives longer, nor so little that nobody would see it. */
+  longestHours: 16,
+  shortestMinutes: 20,
+  openPerMember: 3,
+  publishPerDay: 6,
+  placesPerMember: 6,
+  /** Whom one notice rings for, and how many times a day the same neighbour is told. */
+  toldPerNotice: 300,
+  toldPerNeighbour: 10,
+  shown: 60,
+  /** After its hour, it can still be reported for this long. Then nothing is left of it. */
+  keepHours: 48,
+} as const;
+
+/**
  * Dates that Roxi remembers by herself (docs/roxi/DATES.md): papers that run out, and "¿cómo te fue?" the day after. The
  * owner asked for two months before; the rest are Yavaya's own, flagged in CONFIGURATION.md.
  */

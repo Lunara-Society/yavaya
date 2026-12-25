@@ -31,7 +31,7 @@ export const DIGEST_CATEGORY = 'digest';
  * morning only, and has its own email (domains/sunrise): read in the summary
  * of the next day it would frighten somebody about a day that is over.
  */
-const NOT_SUMMARISED = ['daily', 'sunrise', 'near'];
+const NOT_SUMMARISED = ['daily', 'sunrise', 'near', 'today'];
 
 /** Signs "this member may switch the summary off" without a session. */
 export function unsubscribeSignature(userId: string, secret = serverEnv().SESSION_SECRET): string {
