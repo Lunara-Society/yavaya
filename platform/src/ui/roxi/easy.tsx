@@ -23,7 +23,8 @@ const DRAWN = {
   hear: 'M8 18v12h8l11 9V9L16 18zM33 17c4 4 4 10 0 14M38 12c7 7 7 17 0 24', ambulance: 'M24 9v30M9 24h30', police: 'M24 5 41 11v12c0 10-7 17-17 20C14 40 7 33 7 23V11z', fire: 'M24 5c2 8 13 12 13 23a13 13 0 0 1-26 0c0-6 4-8 5-13 3 2 4 4 4 7 4-4 5-10 4-17z',
 } as const;
 const Icon = ({ of }: { of: keyof typeof DRAWN }) => <svg className="fz-icon" viewBox="0 0 48 48" aria-hidden="true"><path d={DRAWN[of]} /></svg>;
-const Face = ({ person }: { person: EasyPerson }) => (person.photo ? <img className="fz-face" src={person.photo} alt="" /> : <span className="fz-face" aria-hidden="true">{person.name[0]!.toLocaleUpperCase('es')}</span>);
+/** `at`: their place on the list gives them a colour, the same on every screen: it is how somebody who does not read knows who it is. */
+const Face = ({ person, at }: { person: EasyPerson; at: number }) => (person.photo ? <img className="fz-face" src={person.photo} alt="" /> : <span className={`fz-face is-${at + 1}`} aria-hidden="true">{person.name[0]!.toLocaleUpperCase('es')}</span>);
 const Big = ({ children, hint }: { children: ReactNode; hint?: string }) => <span className="fz-said"><b>{children}</b>{hint ? <small>{hint}</small> : null}</span>;
 
 export function EasyScreen({ words, locale, address, countries, member, well }: { words: EasyWords; locale: string; address: string; countries: readonly Country[]; member?: Member; well: () => Promise<number | null> }) {
@@ -91,7 +92,7 @@ export function EasyScreen({ words, locale, address, countries, member, well }: 
       <section className="fz-screen is-help">
         <header><h1>{words.help}</h1>{ear}</header>
         {([['ambulance', country.ambulance], ['police', country.police], ['fire', country.fire]] as const).map(([what, number]) => <a key={what} className="fz-tile is-red" href={`tel:${number}`}><Icon of={what} /><Big>{words[what]} {number}</Big></a>)}
-        {easy.people.map((person) => <a key={person.phone} className="fz-tile" href={`tel:${person.phone}`}><Face person={person} /><Big>{fill(words.call, { name: person.name })}</Big></a>)}
+        {easy.people.map((person, i) => <a key={person.phone} className="fz-tile" href={`tel:${person.phone}`}><Face person={person} at={i} /><Big>{fill(words.call, { name: person.name })}</Big></a>)}
         <p className="fz-note">{words.notUs}</p>
         <button type="button" className="fz-back" onClick={() => open('screen')}>{words.back}</button>
       </section>
@@ -104,7 +105,7 @@ export function EasyScreen({ words, locale, address, countries, member, well }: 
         <p className="fz-day"><span>{day}</span> <b>{hour}</b></p>
         {ear}
       </header>
-      {easy.people.map((person) => <a key={person.phone} className="fz-tile" href={hrefOf(person, easy.country)}><Face person={person} /><Big>{called(person)}</Big></a>)}
+      {easy.people.map((person, i) => <a key={person.phone} className="fz-tile" href={hrefOf(person, easy.country)}><Face person={person} at={i} /><Big>{called(person)}</Big></a>)}
       <a className="fz-tile is-roxi" href="/roxi/chat#manos"><img className="fz-face" src="/roxi/icon-192.png" alt="" /><Big hint={words.roxiHint}>{words.roxi}</Big></a>
       {member?.people ? (
         <button type="button" className="fz-tile is-well" disabled={told === 'asking'} onClick={() => { void sayWell(); }}><Icon of="well" /><Big hint={told === 'yes' ? undefined : words.wellHint}>{told === 'yes' ? words.wellSaid : told === 'no' ? words.wellFailed : words.well}</Big></button>

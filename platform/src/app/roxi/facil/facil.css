@@ -22,7 +22,7 @@
 .fz-said b { font-size: clamp(1.6rem, 7vw, 1.95rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .fz-said small { font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
 .fz-face { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 18px; object-fit: cover; background: #b5532f; color: #fff; font: 700 2.4rem/1 var(--serif); }
-.fz-tile:nth-of-type(even) span.fz-face { background: #25688a; }
+.fz-face.is-2 { background: #25688a; } .fz-face.is-3 { background: #6b4a8a; } .fz-face.is-4 { background: #3f6b2f; }
 .fz-tile.is-roxi { background: #15414a; color: var(--cream); } .fz-tile.is-roxi .fz-face { background: none; }
 .fz-tile.is-well { background: #1c7347; color: #fff; } .fz-tile.is-today { background: var(--gold); } .fz-tile.is-red { background: #b3261e; color: #fff; }
 .fz-note { padding: 6px 4px; font-size: 1.25rem; line-height: 1.4; }

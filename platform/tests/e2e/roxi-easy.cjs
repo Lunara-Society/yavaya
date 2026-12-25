@@ -37,7 +37,10 @@ const check = (good, what) => { console.log(`${good ? 'ok  ' : 'FAIL'} ${what}`)
   await shot(page, '2-screen');
   const sizes = await page.evaluate(() => ({ low: Math.min(...[...document.querySelectorAll('.fz-tile')].map((one) => one.getBoundingClientRect().height)), small: Math.min(...[...document.querySelectorAll('.fz-tile *, .fz-day *')].filter((one) => [...one.childNodes].some((node) => node.nodeType === 3 && node.data.trim())).map((one) => parseFloat(getComputedStyle(one).fontSize))), wide: document.documentElement.scrollWidth > innerWidth }));
   check(sizes.low >= 96 && sizes.small >= 20 && !sizes.wide, `large enough: buttons of ${Math.round(sizes.low)} px, letters of ${sizes.small} px or more`);
+  const colour = () => page.locator('.fz-tile', { hasText: 'Rosa' }).first().locator('.fz-face').evaluate((one) => getComputedStyle(one).backgroundColor);
+  const hersIs = await colour();
   await page.getByRole('button', { name: 'Necesito ayuda' }).click();
+  check((await colour()) === hersIs, 'each person keeps their colour on every screen');
   check((await page.locator('a[href="tel:102"]').count()) === 1 && (await page.locator('a[href="tel:118"]').count()) === 1, 'help has the numbers of Nicaragua');
   await shot(page, '3-help');
   await page.getByRole('button', { name: 'Volver' }).click();
