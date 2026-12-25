@@ -8,13 +8,14 @@ conversation is kept. She is on the page **`/roxi/chat`** ("Escríbele a Roxi"),
 whenever ElevenLabs gives no answer. Before this, whoever wrote on WhatsApp got silence, a member on the site got an error,
 and a visitor had no Roxi at all.
 
-She is not a language model and does not pretend to be one: she knows 98 things to do, recognises thousands of ways of
+She is not a language model and does not pretend to be one: she knows a hundred things to do, recognises thousands of ways of
 asking for them, and says "no te entendí" when it is none of them. In exchange she never makes anything up: every number,
 price and telephone comes from the same places as on the pages.
 
 | Part | State |
 |---|---|
 | Understanding, conversation, sums, papers, guides, prices, ads, emergencies | REAL |
+| Everyday arithmetic, what day it is and how many are left | REAL |
 | Reminders and what to remember, for a member with their yes | REAL |
 | WhatsApp when ElevenLabs is silent | REAL on the server and in tests; live once published |
 | English | She understands the common ways; the lessons are mostly in Spanish |
@@ -30,6 +31,7 @@ price and telephone comes from the same places as on the pages.
    guides. It gives a few likely things and how sure she is, in under a millisecond.
 2. **`read.ts`: what facts are in it?** Amounts in digits or words, "9 mil", "a la quincena", dates, hours, countries.
 3. **`sums-in-words.ts`**: which of those facts each sum can use, and which one to ask for next.
+   `math.ts` does the sums of every day ("el 15 % de 800"), only when the message is nothing else.
 4. **`talk.ts`: what to say.** A pure function over the last messages of the person (`REMEMBERED`), gone over again each
    time. So there is no conversation in any database, and the site and WhatsApp talk the same way. In this order: danger,
    the button that was pressed, the yes or no to what she asked, the answer to her question, another subject, or a
@@ -57,7 +59,7 @@ npx tsx --conditions=react-server scripts/roxi-learn.ts --check  # also measures
 |---|---|---|
 | `ASKED_LAST`, the word search of the guides page | 38 of 70 | 54 of 70 |
 | `ASKED_LAST`, Roxi in writing | 58 of 70 | 67 of 70 |
-| `ASKED_LAST`, when she is sure (54 of them) | 52 right | |
+| `ASKED_LAST`, when she is sure (55 of them) | 52 right | |
 | Phrases kept out of the lessons (made hard on purpose) | 63 % | 82 % |
 
 It moves two or three questions up or down each time that she is taught, so the test asks for 56 and 64.
@@ -73,6 +75,7 @@ It moves two or three questions up or down each time that she is taught, so the 
   page goes after the "#", which no server sees), and are not written to any log or table. On the phone they live in that
   tab. What stays is only a reminder or a fact that a **member** said yes to, or allowed once (MEMORY.md); what is never
   kept is not kept here either.
+- **A wage by the day is not turned into a month's**: it depends on the days they work, so she asks for the month.
 - **On WhatsApp she keeps nothing** and makes no reminders: she says where on the site. If somebody is in danger or asks for
   a person, the conversation is handed to the team.
 - **Not in the store app**: `/roxi` is closed there (STORE-VISIT.md), and her panel does not offer the page. She works out

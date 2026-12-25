@@ -160,6 +160,9 @@ const isYear = (piece: string | undefined): boolean => piece !== undefined && pi
  * The day somebody means. `way`: whether they talk about what happened ("empecé en marzo") or what will ("para marzo").
  * `used`: which pieces said it, so that the rest can be read as something else.
  */
+/** Those that fall on the same day in every country here. */
+const FEASTS: ReadonlyArray<readonly [string, month: number, date: number]> = [['navidad', 11, 25], ['nochebuena', 11, 24], ['ano nuevo', 0, 1], ['san valentin', 1, 14], ['christmas', 11, 25], ['new year', 0, 1]];
+
 export function dayIn(text: string, today: Date, way: 'past' | 'future'): { date: Date; used: readonly number[] } | null {
   const exact = ISO.exec(text);
   if (exact) {
@@ -205,7 +208,9 @@ export function dayIn(text: string, today: Date, way: 'past' | 'future'): { date
       return { date: plus(today, way === 'past' ? (away === 0 ? 0 : away - 7) : away === 0 ? 7 : away, 'day'), used: [at] };
     }
     if (piece === 'fin' && pieces[at + 1] === 'de' && ['mes', 'ano'].includes(pieces[at + 2] ?? '')) return { date: pieces[at + 2] === 'mes' ? day(year, today.getUTCMonth() + 1, 0) : day(year, 11, 31), used: [at, at + 2] };
-    if (piece === 'navidad') return { date: turn((one) => day(one, 11, 25)), used: [at] };
+    const feast = FEASTS.find(([name]) => name.split(' ').every((word, i) => pieces[at + i] === word));
+    if (feast) return { date: turn((one) => day(one, feast[1], feast[2])), used: feast[0].split(' ').map((_, i) => at + i) };
+    if (['semana', 'mes', 'ano'].includes(piece) && (pieces[at + 1] === 'pasada' || pieces[at + 1] === 'pasado')) return { date: piece === 'semana' ? plus(today, -7, 'day') : plus(today, -1, piece === 'mes' ? 'month' : 'year'), used: [at, at + 1] };
     if (piece === 'semana' && ['otra', 'proxima'].includes(pieces[at - 1] ?? '')) return { date: plus(today, 7, 'day'), used: [at] };
     if (piece === 'mes' && ['otro', 'proximo'].includes(pieces[at - 1] ?? '')) return { date: plus(today, 1, 'month'), used: [at] };
   }

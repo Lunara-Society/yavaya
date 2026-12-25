@@ -16,7 +16,7 @@ export const writingEs: WritingWords = {
     total: '¿Cuánto es la cuenta?', people: '¿Entre cuántas personas?', first: '¿Cuánto cuesta el primero y cuánto trae? Por ejemplo «45 por 400 gramos».', second: '¿Y el segundo? Precio y cuánto trae.',
     watts: '¿Cuántos watts dice la etiqueta del aparato?', hoursDay: '¿Cuántas horas al día está encendido?', rate: '¿Cuánto pagas por cada kilovatio (kWh)? Está en tu recibo.',
   },
-  asked: { again: 'Perdona, no entendí esa parte.', leaving_job: 'Lo siento, eso pesa. Vamos a ver cuánto te toca.', year_end_pay: 'Vamos a calcularlo.', saving: 'Buena idea. Hagamos la cuenta.', loan: 'Vamos a ver lo que cuesta de verdad.', price: 'Tu trabajo vale. Hagamos la cuenta.', split: 'Hagamos la cuenta.', cheaper: 'Comparemos.', power: 'Veamos cuánto gasta.', days: '' },
+  asked: { again: 'Perdona, no entendí esa parte.', guess: 'No pasa nada: dime más o menos, y después lo corregimos.', byDay: 'Por día no lo puedo pasar a un mes, porque depende de los días que trabajas. ¿Cuánto ganas en un mes completo?', leaving_job: 'Lo siento, eso pesa. Vamos a ver cuánto te toca.', year_end_pay: 'Vamos a calcularlo.', saving: 'Buena idea. Hagamos la cuenta.', loan: 'Vamos a ver lo que cuesta de verdad.', price: 'Tu trabajo vale. Hagamos la cuenta.', split: 'Hagamos la cuenta.', cheaper: 'Comparemos.', power: 'Veamos cuánto gasta.', days: '' },
   used: {
     with: 'Con esto hice la cuenta:',
     wrong: 'Si algo no es así, dímelo y la hago otra vez.', askVacation: 'Si te quedaron días de vacaciones sin tomar, dime cuántos y los sumo.', noSum: 'Con esos datos no me sale la cuenta. Revisa las fechas y las cantidades y dímelas otra vez.',
@@ -32,6 +32,8 @@ export const writingEs: WritingWords = {
     weather: ['Eso no lo sé: no tengo el clima en vivo, y no te lo voy a inventar.', 'Si lo que te preocupa es una tormenta, sí te puedo decir qué hacer.'],
     news: ['Eso no lo sé: no tengo noticias ni resultados en vivo, y no te los voy a inventar.'],
     health: ['De salud no te puedo aconsejar ni decir qué tomar: eso le toca a un médico o a tu centro de salud.', 'Si es grave o empeora, no esperes: pide ayuda ahora.'],
+    my_account: ['En tu cuenta puedes cambiar tu nombre, tu foto y tu teléfono. También puedes borrarla.'], sorry: ['Perdona. A veces no entiendo bien.', 'Dímelo otra vez con pocas palabras, o escribe al equipo y te contesta una persona.'],
+    today: (day) => `Hoy es ${day.replace(',', '')}.`, now: (hour) => `${hour.startsWith('1:') ? 'Es la' : 'Son las'} ${hour}`,
     lost: ['No te entendí bien, y prefiero decírtelo.', 'Prueba con pocas palabras, por ejemplo «me deben dinero» o «busco una cama». También puedes elegir una de estas:'],
     choose: ['¿Es alguna de estas?'], somethingElse: 'Otra cosa',
     noVoice: ['Por ahora no puedo escuchar audios. ¿Me lo escribes?'], noPhoto: ['Por ahora no puedo ver fotos. Cuéntame con palabras qué necesitas.'],
@@ -45,7 +47,7 @@ export const writingEs: WritingWords = {
   guide: { askCountry: '¿En qué país estás? Así te digo los precios y los teléfonos de ahí.', more: 'Ver la guía completa', calculate: 'Hacer la cuenta', noFacts: (country) => `De ${country} todavía no tengo precios ni teléfonos revisados. Lo demás sí te sirve.` },
   paper: { ready: (title) => `Te lo dejé listo: ${title}.`, how: 'Llenas lo que falta, firmas con el dedo y lo mandas en PDF. Lo que escribes ahí no sale de tu teléfono.', amount: (amount) => `Ya le puse ${amount}.` },
   search: {
-    button: 'Buscar en Yavaya', care: 'Clínicas y farmacias en Salud', mine: 'Mis publicaciones', about: 'Qué es Yavaya', noAnimals: 'Ahora mismo no hay animales en adopción publicados.',
+    button: 'Buscar en Yavaya', care: 'Clínicas y farmacias en Salud', account: 'Mi cuenta', leave: 'Borrar mi cuenta', mine: 'Mis publicaciones', about: 'Qué es Yavaya', noAnimals: 'Ahora mismo no hay animales en adopción publicados.',
     found: (n, place) => (n === 1 ? `Encontré esto${place ? ` en ${place}` : ''}:` : `Encontré esto${place ? ` en ${place}` : ''}. Hay más si abres la página:`), foundAll: (place) => `Esto es lo que hay${place ? ` en ${place}` : ''}:`,
     none: (query, place) => `Ahora mismo no hay ${query ? `«${query}»` : 'nada así'} publicado${place ? ` en ${place}` : ''}.`, noneNext: 'Puedes guardar la búsqueda en la página y te avisamos cuando aparezca.', see: 'Ver en Yavaya',
     noWork: 'Ahora mismo no hay ofertas así publicadas en Yavaya.', services: 'Para eso está Servicios: cuentas qué pasa, y te escriben personas que lo hacen. Pedir es gratis.', openServices: 'Pedirlo en Servicios', what: '¿Qué estás buscando? Dímelo en una o dos palabras, por ejemplo «cama usada».',

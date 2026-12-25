@@ -54,6 +54,9 @@ const FAULT = ['falta', 'faltas', 'fault'];
 const LEFT = ['renunci*', 'renuncio', 'irme', 'voy', 'dejar', 'deje', 'fui', 'quit', 'resign*'];
 const startsAny = (pieces: readonly string[], words: readonly string[]) => pieces.some((piece) => words.some((word) => (word.endsWith('*') ? piece.startsWith(word.slice(0, -1)) : piece === word)));
 
+/** "300 el día": what a month comes to depends on the days they work, so it is asked and not worked out. */
+export const paidByDay = (message: string): boolean => read(message).quantities.filter(free).some(({ after }) => everyAfter(after) === 'day');
+
 /** Whatever this sum can use from a message, added to what was known. */
 export function understand(kind: SumKind, message: string, before: Given, { today, country, slot }: Asked): Given {
   const given: Given = { ...before };
@@ -71,7 +74,7 @@ export function understand(kind: SumKind, message: string, before: Given, { toda
       const said = countryIn(message, slot === 'country') ?? (has(given, 'country') ? undefined : country);
       if (isPayCountry(said)) given.country = said;
       const past = slot === 'monthly' ? null : dayIn(message, today, 'past');
-      const wage = notDates(past?.used ?? []).find((one) => near(one, EARN)) ?? (slot === 'monthly' ? biggest(amounts) : undefined) ?? (has(given, 'monthly') || slot ? undefined : biggest(notDates(past?.used ?? []).filter(({ value }) => value >= 100)));
+      const wage = notDates(past?.used ?? []).find((one) => near(one, EARN)) ?? (slot === 'monthly' ? biggest(amounts.filter(({ value, before: [word] }) => !(value >= 1950 && value <= 2100 && ['desde', 'en', 'del', 'since', 'in'].includes(word ?? '')))) : undefined) ?? (has(given, 'monthly') || slot ? undefined : biggest(notDates(past?.used ?? []).filter(({ value }) => value >= 100)));
       if (wage) {
         const every = everyAfter(wage.after) ?? (startsAny(pieces, ['quincenal*']) ? 'fortnight' : null);
         // Twice a month, or 52 weeks in 12 months. By the day it is not turned into a month: how many days they work is not known.
@@ -135,8 +138,16 @@ export function understand(kind: SumKind, message: string, before: Given, { toda
         put('times', Math.max(1, Math.round((long.value * DAYS[long.unit!]) / DAYS[every])));
       } else {
         const count = amounts.find(({ after, before: words }) => ['cuotas', 'pagos', 'letras', 'payments', 'veces'].includes(after[0] ?? '') || (words[0] === 'a' && ['plazos'].includes(after[0] ?? ''))) ?? (slot === 'times' ? amounts[0] : undefined);
-        if (count) put('times', count.value);
+        if (count) {
+          put('times', count.value);
+          // "4 pagos semanales".
+          const every = (Object.keys(EVERY_WORDS) as Every[]).find((one) => EVERY_WORDS[one].includes(count.after[1] ?? ''));
+          if (every) given.every = every;
+        }
       }
+      // "Tengo que pagar 3600 en 4 pagos", of 3000: 3600 is all of it, and each payment 900.
+      const [each, whole, times] = [Number(given.pay), Number(given.get), Number(given.times)];
+      if (pay && pay.after[0] === 'en' && times > 1 && each >= whole && whole > 0) put('pay', each / times);
       break;
     }
     case 'price': {

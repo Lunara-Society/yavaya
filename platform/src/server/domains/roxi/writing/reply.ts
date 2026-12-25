@@ -33,6 +33,8 @@ import { AT_A_LOSS, type Place, type Say } from './talk';
 export type Link = { label: string; href: string; strong?: true };
 export type Reply = {
   lines: string[];
+  /** The first line is the whole answer: a number, or how many days. */
+  big?: true;
   sum?: { answer: SumAnswer; used: string[]; after: string[] };
   guide?: { title: string; steps: readonly string[] };
   facts?: FactBlock[];
@@ -135,7 +137,7 @@ export async function reply(executor: Executor, say: Say & { country?: string },
       const options = choices(say.slot);
       return {
         ...nothing,
-        lines: [say.again ? words.asked.again : say.first ? words.asked[say.sum] : '', words.ask[say.slot]].filter(Boolean),
+        lines: [say.why === 'unsure' ? words.asked.guess : say.why === 'by_day' ? words.asked.byDay : say.again ? words.asked.again : say.first ? words.asked[say.sum] : '', say.why === 'by_day' ? '' : words.ask[say.slot]].filter(Boolean),
         chips: !options ? [] : 'countries' in options ? countryChips(options.countries) : options.endings.map((key) => sumWords(locale).endings[key]),
       };
     }
@@ -291,12 +293,22 @@ export async function reply(executor: Executor, say: Say & { country?: string },
     case 'words': {
       const { key } = say;
       if (key === 'human') return web ? { ...nothing, lines: [...words.say.human], links: [{ label: 'WhatsApp', href: TEAM_WHATSAPP, strong: true }] } : { ...nothing, lines: [...words.say.humanHere], handover: true };
+      // On WhatsApp the team is right there.
+      if (key === 'sorry' && !web) return { ...nothing, lines: [words.say.sorry[0]!, ...words.say.humanHere], handover: true };
       const chips = key === 'hello' || key === 'can_do' || key === 'other' ? STARTERS : key === 'weather' ? (['storm'] as Intent[]) : [];
       const links: Partial<Record<typeof key, Link[]>> = {
         can_do: [{ label: words.ui.guides, href: '/roxi/guias' }], yavaya: [{ label: words.search.about, href: '/about' }], my_ads: [{ label: words.search.mine, href: '/mercadito/mine', strong: true }],
+        my_account: [{ label: words.search.account, href: '/account', strong: true }, { label: words.search.leave, href: '/account/delete' }], sorry: [{ label: 'WhatsApp', href: TEAM_WHATSAPP }],
         health: [{ label: words.search.care, href: '/salud' }, { label: guides.guides.emergency.title, href: '/roxi/guias/emergency' }],
       };
       return { ...nothing, lines: [...words.say[key]], chips: chips.map((what) => titleOf(what, locale)), links: links[key] ?? [] };
+    }
+    case 'math': return { ...nothing, lines: [say.line], big: true };
+    case 'date': {
+      const write = (how: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(intlLocale(locale), { timeZone, ...how }).format(now);
+      const today = instantToWallTime(now, timeZone).slice(0, 10);
+      if (say.to) return { ...nothing, big: true, lines: [sumWords(locale).answers.days(Math.round((Date.parse(say.to) - Date.parse(today)) / 86_400_000)), longDay(say.to, locale)] };
+      return { ...nothing, lines: [words.say.today(write({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), ...(say.hour ? [words.say.now(write({ hour: 'numeric', minute: '2-digit', hour12: true }))] : [])] };
     }
     case 'lost': return { ...nothing, lines: [...words.say.lost], chips: AT_A_LOSS.map((what) => titleOf(what, locale)), links: [{ label: words.ui.guides, href: '/roxi/guias' }], pick: true };
   }

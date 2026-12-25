@@ -146,7 +146,7 @@ const Chips = ({ chips, press }: { chips: readonly string[]; press: (chip: strin
 
 /** What she answers. Everything in it was looked up, worked out or read on the server. */
 function Answer({ reply, words, press }: { reply: Reply; words: ChatWords; press?: (chip: string) => void }) {
-  const { lines, sum, guide, facts, factsFirst, found, phones, everywhere, links, chips } = reply;
+  const { lines, big, sum, guide, facts, factsFirst, found, phones, everywhere, links, chips } = reply;
   const steps = guide ? <section key="steps" className="wr-guide"><h2>{guide.title}</h2><ol>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol></section> : null;
   const known = facts?.map((block) => (
       <section key={block.title} className="wr-fact">
@@ -161,7 +161,7 @@ function Answer({ reply, words, press }: { reply: Reply; words: ChatWords; press
     ));
   return (
     <div className="wr-hers">
-      {lines.map((line) => <p key={line}>{line}</p>)}
+      {lines.map((line, i) => <p key={line} className={big && i === 0 ? 'wr-first' : undefined}>{line}</p>)}
       {phones ? <p className="wr-phones">{phones.map((phone) => <a key={phone.label} href={dial(phone.number)}><span>{phone.label}</span> <b>{phone.number}</b></a>)}</p> : null}
       {everywhere ? <ul className="wr-list">{everywhere.map((line) => <li key={line}>{line}</li>)}</ul> : null}
       {sum ? (

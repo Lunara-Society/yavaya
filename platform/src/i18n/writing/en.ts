@@ -16,7 +16,7 @@ export const writingEn: WritingWords = {
     total: 'How much is the bill?', people: 'Between how many people?', first: 'What does the first one cost and how much is in it? For example “45 for 400 grams”.', second: 'And the second one? Price and how much is in it.',
     watts: 'How many watts does the label say?', hoursDay: 'How many hours a day is it on?', rate: 'What do you pay for each kilowatt hour (kWh)? It is on your bill.',
   },
-  asked: { again: 'Sorry, I did not understand that part.', leaving_job: 'I am sorry, that is hard. Let us see what you are owed.', year_end_pay: 'Let us work it out.', saving: 'Good idea. Let us do the sum.', loan: 'Let us see what it really costs.', price: 'Your work has value. Let us do the sum.', split: 'Let us do the sum.', cheaper: 'Let us compare.', power: 'Let us see how much it uses.', days: '' },
+  asked: { again: 'Sorry, I did not understand that part.', guess: 'That is fine: tell me roughly, and we correct it later.', byDay: 'I cannot turn a day into a month, because it depends on the days you work. How much do you earn in a whole month?', leaving_job: 'I am sorry, that is hard. Let us see what you are owed.', year_end_pay: 'Let us work it out.', saving: 'Good idea. Let us do the sum.', loan: 'Let us see what it really costs.', price: 'Your work has value. Let us do the sum.', split: 'Let us do the sum.', cheaper: 'Let us compare.', power: 'Let us see how much it uses.', days: '' },
   used: {
     with: 'I worked it out with this:',
     wrong: 'If something is not right, tell me and I do it again.', askVacation: 'If you have vacation days left, tell me how many and I add them.', noSum: 'I cannot get a result with those numbers. Check the dates and amounts and tell me again.',
@@ -32,6 +32,8 @@ export const writingEn: WritingWords = {
     weather: ['I do not know that: I have no live weather, and I will not make it up.', 'If you are worried about a storm, I can tell you what to do.'],
     news: ['I do not know that: I have no live news or results, and I will not make them up.'],
     health: ['I cannot give health advice or say what to take: that is for a doctor or your health centre.', 'If it is serious or getting worse, do not wait: get help now.'],
+    my_account: ['In your account you can change your name, your photo and your phone. You can also delete it.'], sorry: ['I am sorry. Sometimes I do not understand well.', 'Tell me again in a few words, or write to the team and a person will answer.'],
+    today: (day) => `Today is ${day}.`, now: (hour) => `It is ${hour}`,
     lost: ['I did not understand you, and I would rather say so.', 'Try a few words, for example “someone owes me money” or “looking for a bed”. You can also pick one of these:'],
     choose: ['Is it one of these?'], somethingElse: 'Something else',
     noVoice: ['I cannot listen to voice messages right now. Can you write it?'], noPhoto: ['I cannot see photos right now. Tell me in words what you need.'],
@@ -45,7 +47,7 @@ export const writingEn: WritingWords = {
   guide: { askCountry: 'Which country are you in? Then I can tell you the prices and phone numbers there.', more: 'See the whole guide', calculate: 'Do the sum', noFacts: (country) => `I have no checked prices or phone numbers for ${country} yet. The rest still helps.` },
   paper: { ready: (title) => `It is ready for you: ${title}.`, how: 'You fill in what is missing, sign with your finger and send it as a PDF. What you write there never leaves your phone.', amount: (amount) => `I already put in ${amount}.` },
   search: {
-    button: 'Search Yavaya', care: 'Clinics and pharmacies in Health', mine: 'My listings', about: 'What Yavaya is', noAnimals: 'Right now there are no animals up for adoption.',
+    button: 'Search Yavaya', care: 'Clinics and pharmacies in Health', account: 'My account', leave: 'Delete my account', mine: 'My listings', about: 'What Yavaya is', noAnimals: 'Right now there are no animals up for adoption.',
     found: (n, place) => (n === 1 ? `I found this${place ? ` in ${place}` : ''}:` : `I found these${place ? ` in ${place}` : ''}. There are more if you open the page:`), foundAll: (place) => `This is what there is${place ? ` in ${place}` : ''}:`,
     none: (query, place) => `Right now there is ${query ? `no “${query}”` : 'nothing like that'} published${place ? ` in ${place}` : ''}.`, noneNext: 'You can save the search on the page and we tell you when it appears.', see: 'See on Yavaya',
     noWork: 'Right now there are no offers like that on Yavaya.', services: 'That is what Services is for: you say what is wrong and people who do it write to you. Asking is free.', openServices: 'Ask in Services', what: 'What are you looking for? Tell me in one or two words, for example “used bed”.',

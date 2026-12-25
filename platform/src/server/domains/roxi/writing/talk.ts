@@ -10,7 +10,8 @@ import { LETTER_KINDS, type LetterKind } from '../letters/kinds';
 import { hear } from './hear';
 import { FIRST, guideOf, paperOf, type Alarm, type Intent } from './intents';
 import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn } from './read';
-import { missing, understand, type Slot } from './sums-in-words';
+import { reckon } from './math';
+import { missing, paidByDay, understand, type Slot } from './sums-in-words';
 
 /**
  * A conversation with Roxi in writing: what to say next, given what was said. It decides and does nothing (reply.ts looks
@@ -23,7 +24,7 @@ export type About = { locale: Locale; today: Date; /** Where they are, if it is 
 
 export type SearchScope = 'mercadito' | 'animals' | 'work' | 'services';
 export type Say =
-  | { do: 'ask'; sum: SumKind; guide: GuideId; slot: Slot; again: boolean; first: boolean }
+  | { do: 'ask'; sum: SumKind; guide: GuideId; slot: Slot; again: boolean; first: boolean; /** They do not know exactly, or they are paid by the day. */ why?: 'unsure' | 'by_day' }
   | { do: 'sum'; sum: SumKind; guide: GuideId; given: Given; answer: SumAnswer }
   | { do: 'no_sum'; sum: SumKind; guide: GuideId }
   | { do: 'guide'; id: GuideId; country?: string }
@@ -39,7 +40,10 @@ export type Say =
   | { do: 'memory'; /** What they asked about, in their words. */ about: string }
   | { do: 'forget' }
   | { do: 'danger'; what: Alarm; country?: string }
-  | { do: 'words'; key: 'hello' | 'thanks' | 'bye' | 'who' | 'can_do' | 'yavaya' | 'tokens' | 'my_ads' | 'human' | 'weather' | 'news' | 'health' | 'ok' | 'other' }
+  | { do: 'words'; key: 'hello' | 'thanks' | 'bye' | 'who' | 'can_do' | 'yavaya' | 'tokens' | 'my_ads' | 'human' | 'weather' | 'news' | 'health' | 'my_account' | 'sorry' | 'ok' | 'other' }
+  /** "25 × 14 = 350". */
+  | { do: 'math'; line: string }
+  | { do: 'date'; /** How long until this day. */ to?: string; hour: boolean }
   | { do: 'lost' };
 
 type State = {
@@ -64,15 +68,21 @@ const [CLEAR, CLEAR_FROM] = [3, 0.28];
 const [MAYBE, FAINT] = [0.12, 0.05];
 /** Enough to leave a question half answered and talk about something else. */
 const CHANGED = 0.6;
+const [A_FEW, QUITE] = [3, 0.85];
 
 const YES = ['si', 'sip', 'claro', 'dale', 'ok', 'okay', 'va', 'yes', 'correcto', 'exacto', 'guardalo', 'guardala', 'hacelo', 'hazlo', 'perfecto', 'esta bien', 'por favor', 'de acuerdo'];
+/** Matches "👍" and "✅"; rejects "👎". Tester: https://regex101.com/?flavor=javascript&flags=u&regex=%5B%F0%9F%91%8D%F0%9F%91%8C%E2%9C%85%E2%9C%94%5D */
+const THUMBS = /[👍👌✅✔]/u;
 const NO = ['no', 'nop', 'nel', 'cancelar', 'cancela', 'dejalo', 'dejalo asi', 'mejor no', 'nada', 'olvidalo', 'ninguna', 'ninguno'];
 const OTHER = ['otra cosa', 'something else', 'no es eso', 'no era eso', 'ninguna de esas', 'none of these'];
+/** What may go along with a yes or a no. Anything else is something else: "sí, pero a las 6" is not yet a yes, and "no sé" is not a no. */
+const ALONG = new Set('gracias muchas por favor porfa porfavor roxi esta bien claro dale asi ahora ya correcto perfecto exacto guardalo guardala hacelo hazlo eso es ok mejor gracias mismo todo please thanks thank you save it'.split(' '));
 /** The whole message is one of these, with or without a word of courtesy. */
 const only = (text: string, words: readonly string[]): boolean => {
-  const said = listen(text).map(({ letters }) => letters).join(' ');
-  return words.some((word) => said === word || (said.startsWith(`${word} `) && said.split(' ').length <= word.split(' ').length + 3));
+  const said = listen(text).map(({ letters }) => letters);
+  return words.some((word) => { const parts = word.split(' '); return parts.every((part, i) => said[i] === part) && said.slice(parts.length).every((rest) => ALONG.has(rest)); });
 };
+const UNSURE = ['no se', 'no lo se', 'no me acuerdo', 'no recuerdo', 'ni idea', 'no estoy seguro', 'no estoy segura', 'no tengo idea', 'pues no se', 'i dont know', 'i don t know', 'not sure'];
 
 /** The sums that are what the guide is for. The rest of the guides offer theirs with a button. */
 const SUM_FIRST: readonly GuideId[] = ['year_end_pay', 'leaving_job', 'savings_goal', 'loan_cost', 'pricing', 'split_bill', 'unit_price'];
@@ -95,7 +105,7 @@ const ordinal = (text: string): number => { const said = listen(text).map(({ let
 const pets = ['adoptar', 'adopcion', 'adopt'];
 const helpers = ['fontanero', 'plomero', 'electricista', 'albanil', 'carpintero', 'mecanico', 'pintor', 'soldador', 'ninera', 'costurera', 'jardinero', 'cerrajero', 'plumber', 'electrician'];
 /** What says that they look for something, and not what. */
-const ASIDE = new Set('hola buenas buenos dias tardes noches roxi por favor busco buscame buscar ando buscando necesito ocupo quiero quisiera quiere ver viendo comprar compro consigo conseguir encuentro encontrar encontrame mostrame muestrame hay habra tienen venden vende vendan venda venta quien quienes que alguien sabe si donde cuanto cuesta vale cuestan valen precio una un uno unos unas el la los las lo de del segunda mano usado usada usados usadas barato barata baratos baratas bueno buena bonito urge urgente me mi mis para por aqui algun alguna algo puedo a al y o con no pase mas looking for buy a an the i want need where can some vendo pido puedo pedir es normal le pongo pongo como estan anda en cual valor tiene esta esto este sera caro ofrecen plazos cuotas credito contado abonos regalado adoptar adopcion adopt'.split(' '));
+const ASIDE = new Set('hola buenas buenos dias tardes noches roxi por favor busco buscame buscar ando buscando necesito ocupo quiero quisiera quiere das dan dame puedes podes manana ver viendo comprar compro consigo conseguir encuentro encontrar encontrame mostrame muestrame hay habra tienen venden vende vendan venda venta quien quienes que alguien sabe si donde cuanto cuesta vale cuestan valen precio una un uno unos unas el la los las lo de del segunda mano usado usada usados usadas barato barata baratos baratas bueno buena bonito urge urgente me mi mis para por aqui algun alguna algo puedo a al y o con no pase mas looking for buy a an the i want need where can some vendo pido puedo pedir es normal le pongo pongo como estan anda en cual valor tiene esta esto este sera caro ofrecen plazos cuotas credito contado abonos regalado adoptar adopcion adopt'.split(' '));
 const WHERE = new Set(['venta', 'linea', 'oferta', 'alquiler', 'yavaya', 'la', 'mi', 'el', 'buen', 'cuanto', 'que', 'dolares', 'casa']);
 
 /** Where a place stops: "en Granada por 200 dólares". */
@@ -133,7 +143,7 @@ function withoutOrder(raw: string[]): string[] {
   }
   return raw;
 }
-const CLOCK_WORDS = new Set(['tarde', 'noche', 'madrugada', 'mediodia', 'am', 'pm', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo', 'hoy', 'manana', 'pasado', 'dentro', 'cada', 'mes', 'semana', 'ano', 'dia', 'dias', 'todos', 'proximo', 'proxima', 'tomorrow', 'today']);
+const CLOCK_WORDS = new Set(['tarde', 'noche', 'madrugada', 'mediodia', 'am', 'pm', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo', 'hoy', 'manana', 'pasado', 'dentro', 'cada', 'mes', 'semana', 'ano', 'dia', 'dias', 'todos', 'proximo', 'proxima', 'tomorrow', 'today', 'temprano', 'tempranito', 'early']);
 /** Leaves out the words that said when: "pagar la luz mañana a las 5 de la tarde" is "pagar la luz". */
 function whatFor(text: string, today: Date): string {
   const raw = withoutOrder(words(text));
@@ -185,17 +195,32 @@ function remind(text: string, state: State, about: About): State {
 const ABOUT_MONEY: readonly LetterKind[] = ['receipt', 'debt_deal', 'pay_claim'];
 const COINS: Readonly<Record<string, string>> = { ni: 'NIO', gt: 'GTQ', hn: 'HNL', cr: 'CRC', pa: 'USD', sv: 'USD', mx: 'MXN' };
 
-function work(kind: SumKind, id: GuideId, given: Given, state: State, about: About, asked?: { slot: Slot | null; answered: boolean }): State {
+function work(kind: SumKind, id: GuideId, given: Given, state: State, about: About, asked?: { slot: Slot | null; answered: boolean; why?: 'unsure' | 'by_day' }): State {
   const slot = missing(kind, given);
   const base: State = { ...state, waits: undefined, reminder: undefined, fact: undefined, last: id, country: given.country ?? state.country, say: state.say };
-  if (slot) return { ...base, sum: { kind, guide: id, given, slot }, say: { do: 'ask', sum: kind, guide: id, slot, again: asked?.slot === slot && !asked.answered, first: !asked } };
+  if (slot) return { ...base, sum: { kind, guide: id, given, slot }, say: { do: 'ask', sum: kind, guide: id, slot, again: asked?.slot === slot && !asked.answered, first: !asked, ...(asked?.why ? { why: asked.why } : {}) } };
   const answer = answerSum(kind, given, about.locale, about.today);
   return { ...base, sum: { kind, guide: id, given, slot: null }, say: answer ? { do: 'sum', sum: kind, guide: id, given, answer } : { do: 'no_sum', sum: kind, guide: id } };
 }
 
-/** "Necesito plata prestada" asks for the guide; with an amount, or asking how much, for the sum. */
+/** "Necesito 2000 para mañana" asks for the guide; with an offer, or asking how much, for the sum. */
 const HOW_MUCH = ['cuanto', 'cuanta', 'interes', 'intereses', 'conviene', 'cuesta', 'calcular', 'calcula', 'cuentas', 'cuenta', 'worth', 'interest', 'much'];
-const worthASum = (text: string): boolean => read(text).quantities.length > 0 || listen(text).some(({ letters }) => HOW_MUCH.includes(letters));
+const OFFERED = ['prestan', 'presta', 'prestaron', 'ofrecen', 'ofrece', 'ofrecieron', 'aprobaron', 'dan', 'lend'];
+const worthASum = (text: string): boolean => read(text).quantities.length > 1 || listen(text).some(({ letters }) => HOW_MUCH.includes(letters) || (OFFERED.includes(letters) && read(text).quantities.length > 0));
+
+const HOURS = ['hora', 'horas', 'time'];
+/** An order is an order, whatever it is about: "anotá que le debo 500 a don Juan" is to be remembered, and not advice about debts. */
+const ORDERED: ReadonlyArray<readonly [Intent, readonly string[]]> = [
+  ['remind', ['recordame', 'recuerdame', 'avisame', 'acordame', 'haceme acordar', 'hazme acordar', 'poneme un recordatorio', 'ponme un recordatorio', 'poneme una alarma', 'ponme una alarma', 'remind me', 'no me dejes olvidar', 'que no se me olvide']],
+  ['remember', ['acordate que', 'acordate de que', 'acuerdate que', 'acuerdate de que', 'anota que', 'anotate que', 'apunta que', 'guarda que', 'recorda que', 'recuerda que', 'memoriza que', 'no olvides que', 'remember that', 'quiero que sepas que', 'quiero que recuerdes que', 'aprendete que']],
+];
+const COURTESIES = ['hola', 'roxi', 'buenas', 'buenos', 'dias', 'tardes', 'noches', 'por', 'favor', 'porfa', 'porfavor', 'oye', 'mira', 'hey', 'hi', 'please', 'y', 'tambien'];
+function ordered(text: string): Intent | null {
+  const said = words(text).map((word) => plain(word));
+  while (said.length && COURTESIES.includes(said[0]!)) said.shift();
+  const start = said.join(' ');
+  return ORDERED.find(([, orders]) => orders.some((order) => start === order || start.startsWith(`${order} `)))?.[0] ?? null;
+}
 
 const isAlarm = (what: Intent): what is Alarm => what in FIRST;
 
@@ -231,6 +256,10 @@ function begin(what: Intent, text: string, state: State, about: About): State {
     }
     case 'what_you_know': return { ...clean, say: { do: 'memory', about: text } };
     case 'forget': return { ...clean, say: { do: 'forget' } };
+    case 'date': {
+      const to = dayIn(text, about.today, 'future')?.date;
+      return { ...clean, say: { do: 'date', hour: listen(text).some(({ letters }) => HOURS.includes(letters)), ...(to && to > about.today ? { to: iso(to) } : {}) } };
+    }
     default: return { ...clean, say: { do: 'words', key: what as Extract<Say, { do: 'words' }>['key'] } };
   }
 }
@@ -253,16 +282,21 @@ function known(kind: LetterKind, text: string, country: string | undefined): Rec
 }
 
 function next(before: State, text: string, about: About): State {
-  const heard = hear(text);
+  const order = ordered(text);
+  const learned = hear(text);
+  const heard = order && !isAlarm(learned[0]!.what) ? [{ what: order, sure: 0.99 }] : learned;
   const top = heard[0];
   const said = countryIn(text, before.waits !== undefined);
   const state: State = { ...before, country: said ?? before.country };
-  if (!top) return { ...state, doubt: { text, options: AT_A_LOSS }, say: { do: 'lost' } };
+  // A thumb up is a yes to what she asked; alone, there is nothing to understand in it.
+  if (!top) return THUMBS.test(text) && before.say.do !== 'words' ? next(before, 'sí', about) : { ...state, say: { do: 'words', key: 'other' } };
   // Danger is never an answer to a question.
   if (top.sure === 1 && isAlarm(top.what)) return begin(top.what, text, state, about);
 
   const { doubt } = before;
   delete state.doubt;
+  const sum = !state.sum?.slot ? reckon(text, about.locale) : null;
+  if (sum) return { ...before, say: { do: 'math', line: sum } };
   const button = named(text, about.locale) ?? (doubt ? doubt.options[ordinal(text)] : undefined);
   // What they wrote before the buttons has the amounts and the dates. The name on a button ("Me despidieron o renuncié") says nothing of theirs.
   if (button) return begin(button, doubt?.options.includes(button) ? doubt.text : '', state, about);
@@ -294,11 +328,15 @@ function next(before: State, text: string, about: About): State {
     const now = understand(kind, text, given, { today: about.today, country: state.country, ...(slot ? { slot } : {}) });
     const told = JSON.stringify(now) !== JSON.stringify(given);
     if (slot && only(text, NO) && !told) return { country: state.country, say: { do: 'words', key: 'ok' } };
+    const why = slot && !told ? (only(text, UNSURE) ? 'unsure' : slot === 'monthly' && paidByDay(text) ? 'by_day' : undefined) : undefined;
+    if (why) return work(kind, id, now, state, about, { slot, answered: false, why });
     // A number answers the question; a new subject said clearly does not. "Me quedan 10 días de vacaciones" is about the same job.
     const other = guideOf(top.what);
     if (!slot && told && other && guide(other).group === guide(id).group) return work(kind, id, now, state, about, { slot: null, answered: true });
     if (slot && missing(kind, now) !== slot) return work(kind, id, now, state, about, { slot, answered: true });
-    if (!(top.sure >= (told ? CHANGED : SURE) && top.what !== id)) {
+    // Two or three words after a question are more likely an answer that she did not read than another subject.
+    const change = told ? CHANGED : slot && listen(text).length <= A_FEW ? QUITE : SURE;
+    if (!(top.sure >= change && top.what !== id)) {
       if (slot) return work(kind, id, now, state, about, { slot, answered: false });
       if (told) return work(kind, id, now, state, about, { slot: null, answered: true });
     }
