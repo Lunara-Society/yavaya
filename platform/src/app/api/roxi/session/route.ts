@@ -1,3 +1,4 @@
+import { fromStoreApp } from '@/server/store-visit';
 import { db } from '@/server/db/client';
 import { getTranslator } from '@/i18n/server';
 import { roxiAvailability, roxiMember } from '@/server/domains/roxi/service';
@@ -39,5 +40,5 @@ export async function GET() {
   const review = await roxiReviewOn(db(), session.user.userId);
   // Her face: the Halo, or the gold orb while the owner has that look off.
   const halo = await lookEnabled(db(), 'roxi_halo');
-  return json({ enabled: true, locale, member: who, labels: roxiLabels(t), refusals: roxiRefusals(), presence: roxiPresenceLabels(t), welcome, review, halo });
+  return json({ enabled: true, locale, member: who, labels: { ...roxiLabels(t), ...((await fromStoreApp()) ? { write_instead: '' } : {}) }, refusals: roxiRefusals(), presence: roxiPresenceLabels(t), welcome, review, halo });
 }

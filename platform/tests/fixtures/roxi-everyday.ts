@@ -270,3 +270,26 @@ export const ASKED_LAST: readonly Asked[] = [
 
 /** Not for a guide: better nothing than the wrong one. */
 export const NOT_A_GUIDE: readonly string[] = ['hola', 'buenos días', 'gracias', '¿cuántos años tienes?', '¿qué es Yavaya?', '¿eres una persona?', 'adiós', 'jajaja', 'ok', '¿quién ganó el partido?'];
+
+/**
+ * What people really asked in public, in the forums of Guatemala, Nicaragua and Costa Rica (read on 25 December 2026, only the
+ * question). Nobody here wrote them for a test. They have corrected Roxi once: after seeing them, more ways of telling the
+ * same stories were added to her lessons, so they no longer measure her as `ASKED_LAST` does.
+ */
+export const ASKED_FOR_REAL: readonly Asked[] = [
+  ['me despidieron despues de 11 años y me siento mal', 'leaving_job', 'company'],
+  ['Alguien sabe de un trabajo de medio turno?', 'find_work'],
+  ['Indemnización por despido', 'leaving_job'],
+  ['Ayuda. Como deshacerte de tus cosas viejas', 'give_away', 'sell'],
+  ['Alguien sabe de un buen electricista?', 'home_repair', 'search'],
+  ['me despidieron sin justificación y tampoco avisaron con tiempo', 'leaving_job', 'work_rights'],
+  ['Dónde puedo conseguir el álbum pasta dura del mundial', 'search'],
+  ['alguien sabe cómo se puede trabajar en linea en español para alguna empresa de los estados unidos', 'find_work'],
+  ['tengo que cambiar de vehículo, el que tengo ya no me aguanta el trote', 'search', 'decide'],
+  ['denunciar o dejarlo pasar tras una mala reparación?', 'consumer_complaint'],
+  ['Alguien sabe donde encontrar libros de Albert Camus', 'search'],
+  ['Alguien más pensando en el aguinaldo?', 'year_end_pay'],
+  ['Voy a invertir en un apartamento dentro de un condominio para alquilarlo. Es mi primera vez', 'renting'],
+  ['Estoy empezando un negocio y no sé vender', 'start_business', 'more_customers'],
+  ['Ideas de trabajo remoto?', 'find_work'],
+];

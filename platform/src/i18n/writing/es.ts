@@ -1,0 +1,65 @@
+import type { WritingWords } from './index';
+
+export const writingEs: WritingWords = {
+  ui: {
+    title: 'Escríbele a Roxi', lead: 'Dime qué necesitas, con tus palabras. Te contesto aquí mismo, por escrito.',
+    placeholder: 'Escribe aquí', send: 'Enviar', you: 'Tú', thinking: 'Roxi está pensando', clear: 'Borrar conversación',
+    private: 'Lo que escribes no se guarda, salvo lo que me pidas recordar. La conversación vive en este teléfono y se va cuando cierras la página.',
+    failed: 'No pude contestar. Mira tu conexión y prueba otra vez.', again: 'Probar otra vez', tooMany: 'Me escribiste mucho en poco rato. Espera un poquito y seguimos.',
+    program: 'Roxi es un programa, no una persona. Se puede equivocar: por eso cada dato dice de dónde sale.', guides: 'Ver todas las guías', openPaper: 'Abrir y firmar', call: 'Llamar',
+  },
+  ask: {
+    country: '¿En qué país trabajas?', monthly: '¿Cuánto ganas al mes? Si te pagan por quincena, dímelo así: «4,000 a la quincena».', start: '¿Desde cuándo trabajas ahí? Puede ser una fecha o «hace 3 años».',
+    ending: '¿Cómo terminó?', end: '¿Cuál fue tu último día? Si sigues trabajando ahí, dime «todavía trabajo».', target: '¿Cuánto dinero quieres juntar?', when: '¿Para cuándo lo quieres? O dime cuánto puedes guardar, por ejemplo «300 por semana».',
+    get: '¿Cuánto dinero te dan? Si es una compra a pagos, ¿cuánto cuesta de contado?', pay: '¿Cuánto pagas cada vez? Por ejemplo «500 a la semana».', times: '¿Cuántos pagos son, o por cuánto tiempo?',
+    materials: '¿Cuánto gastas en materiales?', units: '¿Cuántos te salen con eso?', hours: '¿Cuántas horas te lleva? Si no cobras tu tiempo, escribe 0.', hourly: '¿Cuánto quieres ganar por hora?',
+    total: '¿Cuánto es la cuenta?', people: '¿Entre cuántas personas?', first: '¿Cuánto cuesta el primero y cuánto trae? Por ejemplo «45 por 400 gramos».', second: '¿Y el segundo? Precio y cuánto trae.',
+    watts: '¿Cuántos watts dice la etiqueta del aparato?', hoursDay: '¿Cuántas horas al día está encendido?', rate: '¿Cuánto pagas por cada kilovatio (kWh)? Está en tu recibo.',
+  },
+  asked: { again: 'Perdona, no entendí esa parte.', leaving_job: 'Lo siento, eso pesa. Vamos a ver cuánto te toca.', year_end_pay: 'Vamos a calcularlo.', saving: 'Buena idea. Hagamos la cuenta.', loan: 'Vamos a ver lo que cuesta de verdad.', price: 'Tu trabajo vale. Hagamos la cuenta.', split: 'Hagamos la cuenta.', cheaper: 'Comparemos.', power: 'Veamos cuánto gasta.', days: '' },
+  used: {
+    with: 'Con esto hice la cuenta:',
+    wrong: 'Si algo no es así, dímelo y la hago otra vez.', askVacation: 'Si te quedaron días de vacaciones sin tomar, dime cuántos y los sumo.', noSum: 'Con esos datos no me sale la cuenta. Revisa las fechas y las cantidades y dímelas otra vez.',
+  },
+  say: {
+    hello: ['Hola. Soy Roxi.', '¿Qué necesitas?'], thanks: ['Con gusto. Aquí estoy para lo que necesites.'], bye: ['Que te vaya bien. Vuelve cuando quieras.'], ok: ['Está bien, lo dejamos así. ¿Te ayudo con otra cosa?'], other: ['Claro. ¿Qué necesitas?'],
+    who: ['Soy Roxi, la asistente de Yavaya. Soy un programa, no una persona.', 'Te contesto con guías revisadas, cuentas exactas y lo que hay publicado en Yavaya. Lo que no sé, te lo digo.'],
+    can_do: ['Puedo hacer cuentas (aguinaldo, liquidación, préstamos, precios), escribirte papeles para firmar, decirte qué llevar para la cédula o el pasaporte y buscar en Yavaya.', 'También te recuerdo cosas, si tienes cuenta. Prueba con una:'],
+    yavaya: ['Yavaya es un lugar para comprar, vender y ayudarnos en Centroamérica y México.', 'Crear tu cuenta y publicar es gratis. El trato y el pago los acuerdan ustedes, directo.'],
+    tokens: ['Los tokens son créditos para usar Yavaya: por ejemplo, subir tu anuncio otra vez arriba. No son criptomoneda ni dinero.'],
+    my_ads: ['En «Mis publicaciones» puedes cambiar el precio, marcar como vendido, renovar o quitar tu anuncio.'],
+    human: ['Claro. Escribe al equipo de Yavaya por WhatsApp y te contesta una persona.'], humanHere: ['Le aviso al equipo de Yavaya. Una persona te va a contestar por aquí.'],
+    weather: ['Eso no lo sé: no tengo el clima en vivo, y no te lo voy a inventar.', 'Si lo que te preocupa es una tormenta, sí te puedo decir qué hacer.'],
+    news: ['Eso no lo sé: no tengo noticias ni resultados en vivo, y no te los voy a inventar.'],
+    health: ['De salud no te puedo aconsejar ni decir qué tomar: eso le toca a un médico o a tu centro de salud.', 'Si es grave o empeora, no esperes: pide ayuda ahora.'],
+    lost: ['No te entendí bien, y prefiero decírtelo.', 'Prueba con pocas palabras, por ejemplo «me deben dinero» o «busco una cama». También puedes elegir una de estas:'],
+    choose: ['¿Es alguna de estas?'], somethingElse: 'Otra cosa',
+    noVoice: ['Por ahora no puedo escuchar audios. ¿Me lo escribes?'], noPhoto: ['Por ahora no puedo ver fotos. Cuéntame con palabras qué necesitas.'],
+  },
+  danger: {
+    self_harm: ['Lo que me dices importa mucho, y no tienes que pasarlo a solas.', 'Yo soy un programa y no puedo acompañarte como lo hace una persona. Llama ahora a emergencias, o a alguien de confianza que pueda estar contigo.'],
+    violence: ['Siento mucho lo que estás viviendo. No es tu culpa.', 'Si estás en peligro ahora, llama primero a la policía. Si alguien revisa tu teléfono, borra esta conversación cuando termines.'],
+    emergency: ['Llama ahora. Yo no puedo llamar por ti.'],
+    police: 'Policía', ambulance: 'Ambulancia', violeta: 'Espacio Violeta: un lugar protegido y gratis', professionals: 'Buscar profesionales de salud mental en Servicios',
+  },
+  guide: { askCountry: '¿En qué país estás? Así te digo los precios y los teléfonos de ahí.', more: 'Ver la guía completa', calculate: 'Hacer la cuenta', noFacts: (country) => `De ${country} todavía no tengo precios ni teléfonos revisados. Lo demás sí te sirve.` },
+  paper: { ready: (title) => `Te lo dejé listo: ${title}.`, how: 'Llenas lo que falta, firmas con el dedo y lo mandas en PDF. Lo que escribes ahí no sale de tu teléfono.', amount: (amount) => `Ya le puse ${amount}.` },
+  search: {
+    button: 'Buscar en Yavaya', care: 'Clínicas y farmacias en Salud', mine: 'Mis publicaciones', about: 'Qué es Yavaya', noAnimals: 'Ahora mismo no hay animales en adopción publicados.',
+    found: (n, place) => (n === 1 ? `Encontré esto${place ? ` en ${place}` : ''}:` : `Encontré esto${place ? ` en ${place}` : ''}. Hay más si abres la página:`), foundAll: (place) => `Esto es lo que hay${place ? ` en ${place}` : ''}:`,
+    none: (query, place) => `Ahora mismo no hay ${query ? `«${query}»` : 'nada así'} publicado${place ? ` en ${place}` : ''}.`, noneNext: 'Puedes guardar la búsqueda en la página y te avisamos cuando aparezca.', see: 'Ver en Yavaya',
+    noWork: 'Ahora mismo no hay ofertas así publicadas en Yavaya.', services: 'Para eso está Servicios: cuentas qué pasa, y te escriben personas que lo hacen. Pedir es gratis.', openServices: 'Pedirlo en Servicios', what: '¿Qué estás buscando? Dímelo en una o dos palabras, por ejemplo «cama usada».',
+  },
+  price: { range: (low, high, n) => `En Yavaya, ${n} anuncios parecidos piden entre ${low} y ${high}.`, middle: (median) => `La mitad pide menos de ${median}. Si quieres venderlo rápido, ponlo un poco abajo de eso.`, few: 'Todavía no hay suficientes anuncios parecidos en Yavaya para decirte un precio serio, y no te lo voy a inventar.' },
+  remind: {
+    title: '¿Qué quieres que te recuerde?', when: '¿Cuándo te lo recuerdo? Por ejemplo «mañana a las 5» o «el 15 de enero».', sure: '¿Te lo recuerdo así?', line: (title, when) => `«${title}», ${when}`,
+    at: (day, time) => `el ${day.replace(',', '')} a ${time.startsWith('1:') ? 'la' : 'las'} ${time}`,
+    repeat: { none: '', weekly: 'cada semana', monthly: 'cada mes', yearly: 'cada año' }, daily: 'Todavía no sé repetir todos los días: te lo pongo una vez.',
+    yes: 'Sí, guárdalo', no: 'No', saved: (when) => `Listo. Te aviso ${when}`, account: 'Para avisarte yo, necesitas una cuenta. Mientras tanto, ponlo en tu calendario:', calendar: 'Ponerlo en Google Calendar',
+  },
+  memory: {
+    ask: '¿Quieres que lo recuerde?', what: '¿Qué quieres que recuerde de ti?', saved: (text) => `Lo voy a recordar: «${text}».`, account: 'Para recordarte de un día a otro necesito que tengas una cuenta. Sin cuenta no guardo nada de ti.', here: 'Por WhatsApp no guardo nada de ti. En yavaya.lat, con tu cuenta, sí puedo recordar cosas.',
+    know: 'Esto es lo que me has contado:', found: 'Me dijiste:', nothing: 'Todavía no me has contado nada. Puedes decirme, por ejemplo: «acuérdate de que mi hija se llama Sofía».', reminders: 'Y tengo que recordarte:', private: (n) => `Hay ${n} más en lo privado. Se ven en tu página, no aquí.`,
+    forget: 'Tú decides qué se borra. En tu página puedes borrar una cosa o todo, y se borra de verdad.', page: 'Ver lo que recuerdo', join: 'Crear mi cuenta gratis', enter: 'Entrar',
+  },
+};

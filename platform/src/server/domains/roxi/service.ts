@@ -26,6 +26,7 @@ import { SPECIES } from '@/config/animals';
 import { WORK_FIELDS } from '@/config/work';
 import { BOARD_DISTRICTS, BOARD_DISTRICT_KEYS, BOARD_KINDS, isBoardDistrict } from '@/config/boards';
 import { listBoardPosts } from '@/server/domains/boards/service';
+import { plain } from './guides/listen';
 
 /**
  * Roxi, the assistant members talk to.
@@ -159,7 +160,7 @@ export async function roxiSearch(
   const { locale, t } = params;
   const place = await placeCode(executor, params.place, locale);
   const query = params.query?.trim().slice(0, 80) || undefined;
-  const matches = (text: string) => !query || text.toLocaleLowerCase(locale).includes(query.toLocaleLowerCase(locale));
+  const matches = (text: string) => !query || plain(text).includes(plain(query));
   const done = (items: RoxiSearchResult['items'], more: boolean): RoxiSearchResult => ({
     scope: params.scope,
     place: place?.name ?? null,

@@ -9,10 +9,8 @@ import { Calculator } from '@/ui/roxi/calculator';
 import { Remind, Steps } from '@/ui/roxi/guide-place';
 import { db } from '@/server/db/client';
 import { memberPlace } from '@/server/domains/roxi/world';
-import { factsOf } from '@/server/domains/roxi/guides/answer';
-import { CONSUMER_LINES, EMERGENCY, PAPER_COUNTRIES } from '@/server/domains/roxi/guides/facts';
-import { guide, guidesOf, isGuide, type Guide } from '@/server/domains/roxi/guides/library';
-import { PAY_COUNTRIES } from '@/server/domains/roxi/guides/pay';
+import { countriesOf, factsOf } from '@/server/domains/roxi/guides/answer';
+import { guide, guidesOf, isGuide } from '@/server/domains/roxi/guides/library';
 import { letterPath } from '@/server/domains/roxi/letters/kinds';
 import { addItemAction } from '../../actions';
 import { Facts, GroupMark, GuideLink } from '../parts';
@@ -29,15 +27,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 export const dynamic = 'force-dynamic';
 
-/** The countries a guide knows something about. None, when what it says holds everywhere. */
-function countriesOf({ facts }: Guide): readonly string[] {
-  if (facts === 'id' || facts === 'birth' || facts === 'passport' || facts === 'record') return PAPER_COUNTRIES;
-  if (facts === 'pay') return PAY_COUNTRIES;
-  if (facts === 'consumer') return Object.keys(CONSUMER_LINES);
-  if (facts === 'emergency') return Object.keys(EMERGENCY);
-  if (facts === 'border' || facts === 'child_travel') return PAPER_COUNTRIES;
-  return [];
-}
 const RELATED = 3;
 
 /** One guide: the sum if it has one, what to do, and what is true in the reader's country. */

@@ -4474,6 +4474,7 @@ export const es = {
   'settings.notify.roxi': 'Roxi',
   'settings.notify.roxi_detail': 'Los recordatorios que le pediste a Roxi.',
   'roxi.ui.plans_link': 'Ver planes de Roxi',
+  'roxi.ui.write_instead': 'Escríbeme aquí y te contesto por escrito',
   'roxi.ui.saved': 'Guardado en Mis cosas con Roxi: «{title}».',
   'roxi.ui.saved_see': 'Ver o borrar',
   'roxi.ui.confirm_title': 'Roxi quiere usar {connection}. ¿Lo permites?',

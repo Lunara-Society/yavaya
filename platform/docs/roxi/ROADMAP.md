@@ -21,6 +21,7 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
 | **66 guides, nine calculators, the first seconds** (GUIDES.md) | Pages REAL; her three new tools BUILT, to attach when ElevenLabs is paid |
 | **Fourteen papers, signed with a finger** (LETTERS.md): receipt, payment agreement, quote, resignation and ten more | Pages REAL (24 Dec); her tool `prepare_paper` BUILT, to attach when ElevenLabs is paid |
 | **She remembers where you stopped in a guide**, and reminds you | REAL (24 Dec) |
+| **She understands and answers in writing on our own server** (WRITING.md): `/roxi/chat` for everybody, and WhatsApp when ElevenLabs is silent | REAL (25 Dec) |
 | Abrir distrito (app) | REAL |
 
 ## To build, in order

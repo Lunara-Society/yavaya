@@ -127,8 +127,9 @@ export function answerSum(kind: SumKind, given: Given, locale: Locale, now = new
     case 'split': {
       const [total, people] = [number(given.total), number(given.people, 10_000)];
       if (!total || !people) return null;
-      const parts = split({ total, people: Math.max(1, Math.round(people)), tip: number(given.tip, 100) ?? 0 });
-      return parts && { kind, headline: say.split(plain(parts.each)), details: [say.splitWhy(plain(parts.total), plain(Math.round(parts.over * 100) / 100))], lines: [] };
+      const tip = number(given.tip, 100) ?? 0;
+      const parts = split({ total, people: Math.max(1, Math.round(people)), tip });
+      return parts && { kind, headline: say.split(plain(parts.each)), details: [(tip ? say.splitWhy : say.splitNoTip)(plain(parts.total), plain(Math.round(parts.over * 100) / 100))], lines: [] };
     }
     case 'cheaper': {
       const [price1, amount1, price2, amount2] = [number(given.price1), number(given.amount1), number(given.price2), number(given.amount2)];

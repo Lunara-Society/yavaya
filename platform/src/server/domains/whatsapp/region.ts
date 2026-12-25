@@ -14,12 +14,12 @@ import { locations, type RegionalSpeech } from '@/server/db/schema';
  * market brings its own notes as data, with no change here.
  */
 
-export type NumberCountry = { name: string; speech: RegionalSpeech | null };
+export type NumberCountry = { name: string; speech: RegionalSpeech | null; /** "ni", and its clock. */ code?: string; timeZone?: string | null };
 
 /** The country a WhatsApp number (digits only, with its country code) belongs to, if it is one Yavaya knows. */
 export async function countryOfNumber(executor: Executor, waId: string): Promise<NumberCountry | null> {
   const rows = await executor
-    .select({ name: locations.name, names: locations.names, phonePrefix: locations.phonePrefix, speech: locations.speech })
+    .select({ code: locations.code, timeZone: locations.timezone, name: locations.name, names: locations.names, phonePrefix: locations.phonePrefix, speech: locations.speech })
     .from(locations)
     .where(and(eq(locations.level, 'country'), isNotNull(locations.phonePrefix)));
   let best: (typeof rows)[number] | null = null;
@@ -31,7 +31,7 @@ export async function countryOfNumber(executor: Executor, waId: string): Promise
       bestLength = prefix.length;
     }
   }
-  return best ? { name: best.names.es ?? best.name, speech: best.speech ?? null } : null;
+  return best ? { name: best.names.es ?? best.name, speech: best.speech ?? null, code: best.code.split('.').pop(), timeZone: best.timeZone } : null;
 }
 
 /**

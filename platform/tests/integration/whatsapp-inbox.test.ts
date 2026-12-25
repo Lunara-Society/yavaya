@@ -381,10 +381,19 @@ describe('Roxi on WhatsApp', () => {
     expect(answered).toBe(6);
   });
 
-  it('sends nothing when she gives no answer', async () => {
+  it('answers in writing by herself when ElevenLabs gives no answer, and says so in the record', async () => {
     await switchedOn();
-    await ingestDelivery(db(), parseDelivery(inbound('wamid.n1', 'Hola')));
-    expect(await answerWithRoxi(db(), '50588881234', { ask: async () => null, fetcher, wait: noWait })).toBe('no_answer');
-    expect(sent).toEqual([]);
+    const at = Math.floor(Date.now() / 1000);
+    await ingestDelivery(db(), parseDelivery(inbound('wamid.n1', '¿cuánto cuesta el pasaporte?', '50588881234', at - 30)));
+    expect(await answerWithRoxi(db(), '50588881234', { ask: async () => null, fetcher, wait: noWait })).toBe('answered');
+    expect(sent[0]?.body.text.body).toContain('*Nicaragua*');
+    const [audit] = await db().select().from(auditEvents).where(eq(auditEvents.action, 'whatsapp.roxi_reply'));
+    expect(audit?.metadata).toMatchObject({ written: true });
+
+    // Somebody in danger is answered at once, and the team is called.
+    await ingestDelivery(db(), parseDelivery(inbound('wamid.n2', 'mi marido me pega', '50588881234', at)));
+    expect(await answerWithRoxi(db(), '50588881234', { ask: async () => null, fetcher, wait: noWait })).toBe('handed_over');
+    expect(sent[1]?.body.text.body).toContain('118');
+    expect(sent[1]?.body.text.body).not.toContain('EQUIPO');
   });
 });

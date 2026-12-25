@@ -19,6 +19,7 @@ import { estimateSeconds, spokenReply, withoutCues } from './voice-delivery';
 import { countryOfNumber, speechNotes, type NumberCountry } from './region';
 import { downloadPhotos, draftListingFromWhatsapp, waitingPhotos, whatsappSeller, type DownloadedPhoto } from './listing';
 import { hearVoiceNote } from './voice-in';
+import { writtenAnswer, type Written } from './written';
 import { countRoxiHelp } from '@/server/domains/roxi/help-stats';
 import sharp from 'sharp';
 
@@ -379,6 +380,9 @@ async function answerInVoice(executor: Executor, waId: string, raw: string, fetc
 
 export type RoxiOutcome = 'off' | 'paused' | 'window_closed' | 'already_answered' | 'limit' | 'no_answer' | 'send_failed' | 'answered' | 'handed_over';
 
+/** Whether ElevenLabs answered the last time it was asked, and until when it is not asked again. */
+const voice = { silent: false, until: 0 };
+
 type Deps = { ask?: AskRoxi; fetcher?: typeof fetch; wait?: (ms: number) => Promise<void> };
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -420,7 +424,10 @@ export async function answerWithRoxi(executor: Executor, waId: string, deps: Dep
     .select({ n: sql<number>`count(*)::int` })
     .from(whatsappMessages)
     .where(and(eq(whatsappMessages.waId, waId), eq(whatsappMessages.byRoxi, true), gte(whatsappMessages.sentAt, new Date(Date.now() - 3_600_000))));
-  if ((recent?.n ?? 0) >= (owner ? WHATSAPP_RULES.ownerMaxAnswersPerHour : WHATSAPP_RULES.roxiMaxAnswersPerHour)) return 'limit';
+  const most = owner ? WHATSAPP_RULES.ownerMaxAnswersPerHour : WHATSAPP_RULES.roxiMaxAnswersPerHour;
+  // Her own answers cost nothing: past the paid ones, she goes on by herself instead of trying ElevenLabs again.
+  const silent = !deps.ask && voice.silent && (voice.until > Date.now() || (recent?.n ?? 0) >= most);
+  if ((recent?.n ?? 0) >= (silent ? Math.max(most, WHATSAPP_RULES.writtenMaxAnswersPerHour) : most)) return 'limit';
 
   const rows = (
     await executor
@@ -458,9 +465,10 @@ export async function answerWithRoxi(executor: Executor, waId: string, deps: Dep
     return result;
   };
 
-  const raw = await (deps.ask ?? askRoxiOverWebSocket)({
+  const country = await countryOfNumber(executor, waId);
+  const spoken = silent ? null : await (deps.ask ?? askRoxiOverWebSocket)({
     customerName: open(contact.nameSealed) ?? '',
-    country: await countryOfNumber(executor, waId),
+    country,
     conversation: context.join('\n'),
     message: latest.join('\n'),
     lookup: (parameters) => whatsappLookup(executor, parameters),
@@ -482,6 +490,10 @@ export async function answerWithRoxi(executor: Executor, waId: string, deps: Dep
         }
       : undefined,
   });
+  if (!deps.ask && !silent) Object.assign(voice, { silent: !spoken, until: spoken ? 0 : Date.now() + WHATSAPP_RULES.askAgainAfterMinutes * 60_000 });
+  const plainly = (m: MessageRow): Written => ({ direction: m.direction, kind: m.kind, text: heard.get(m.id) ?? open(m.bodySealed), at: m.sentAt });
+  const own = spoken ? null : await writtenAnswer(executor, { earlier: rows.slice(0, split).map(plainly), latest: rows.slice(split).map(plainly), country });
+  const raw = spoken ?? (own ? `${own.text}${own.handover ? HANDOVER : ''}` : null);
   if (!raw) return 'no_answer';
   // The owner's own chat is never handed to the team: they are the team.
   const handover = !owner && raw.includes(HANDOVER);
@@ -536,7 +548,7 @@ export async function answerWithRoxi(executor: Executor, waId: string, deps: Dep
       action: handover ? 'whatsapp.roxi_handover' : 'whatsapp.roxi_reply',
       subjectType: 'whatsapp_contact',
       subjectId: waId,
-      ...(voiced ? { metadata: { voice: true } } : {}),
+      ...(voiced ? { metadata: { voice: true } } : own ? { metadata: { written: true } } : {}),
     });
   });
   return handover ? 'handed_over' : 'answered';

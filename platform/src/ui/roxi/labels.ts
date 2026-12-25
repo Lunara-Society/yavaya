@@ -64,6 +64,7 @@ const KEYS = [
   'waited',
   'connect_error',
   'plans_link',
+  'write_instead',
   'saved',
   'saved_see',
   'confirm_title',

@@ -2,6 +2,7 @@ import 'server-only';
 import { dayKey, notify } from '@/server/domains/notifications/service';
 import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, ne, notInArray, sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
+import { holds, holdsSaved } from '@/server/db/folded';
 import {
   auditEvents,
   locations,
@@ -445,7 +446,6 @@ export async function publishReceipt(
  * words in the title or description.
  */
 async function notifySavedSearchMatches(tx: Executor, params: { listingId: string; sellerUserId: string }): Promise<void> {
-  const escaped = sql`replace(replace(replace(${mercaditoSavedSearches.query}, '\\', '\\\\'), '%', '\\%'), '_', '\\_')`;
   const matches = await tx
     .select({
       id: mercaditoSavedSearches.id,
@@ -462,7 +462,7 @@ async function notifySavedSearchMatches(tx: Executor, params: { listingId: strin
         ne(mercaditoSavedSearches.userId, params.sellerUserId),
         sql`(${mercaditoSavedSearches.category} is null or ${mercaditoSavedSearches.category} = ${mercaditoListings.category})`,
         sql`(${mercaditoSavedSearches.placeCode} is null or ${locations.code} = ${mercaditoSavedSearches.placeCode} or ${mercaditoSavedSearches.placeCode} = any(${locations.path}))`,
-        sql`(${mercaditoSavedSearches.query} is null or ${mercaditoListings.title} ilike '%' || ${escaped} || '%' or ${mercaditoListings.description} ilike '%' || ${escaped} || '%')`,
+        sql`(${mercaditoSavedSearches.query} is null or ${holdsSaved([mercaditoListings.title, mercaditoListings.description], mercaditoSavedSearches.query)})`,
       ),
     )
     .limit(500);
@@ -738,10 +738,6 @@ function localized(name: string, names: unknown, locale: string): string {
   return (names as Record<string, string> | null)?.[locale] ?? name;
 }
 
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (match) => `\\${match}`);
-}
-
 export type SearchFilters = { query?: string | null; category?: ListingCategory | null; placeCode?: string | null };
 
 /** The market's search rules, shared by browsing and by saved searches. */
@@ -753,10 +749,7 @@ function listingFilters(params: SearchFilters) {
   }
   const query = params.query?.trim().slice(0, 80);
   if (query) {
-    const pattern = `%${escapeLike(query)}%`;
-    conditions.push(
-      sql`(${mercaditoListings.title} ilike ${pattern} or ${mercaditoListings.description} ilike ${pattern})`,
-    );
+    conditions.push(holds([mercaditoListings.title, mercaditoListings.description], query));
   }
   return conditions;
 }

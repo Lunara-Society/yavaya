@@ -20,7 +20,7 @@ const APPROVED = path.join(__dirname, 'approved');
 /** Pages anybody can open, one of each kind. */
 const PAGES = {
   inicio: '/', distritos: '/districts', mercadito: '/mercadito', estudio3d: '/estudio/3d', guias: '/roxi/guias', trabajo: '/work',
-  salud: '/salud', ayuda: '/help', precios: '/pricing', entrar: '/login', registro: '/register', terminos: '/terms',
+  salud: '/salud', ayuda: '/help', precios: '/pricing', entrar: '/login', registro: '/register', terminos: '/terms', escribele: '/roxi/chat',
 };
 const WIDTHS = { telefono: [412, 915], tableta: [820, 1180], computadora: [1280, 800] };
 /** A page is photographed down to here: what is wrong is nearly always wrong near its top. */

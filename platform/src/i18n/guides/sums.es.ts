@@ -76,6 +76,7 @@ export const sumWordsEs: SumWords = {
     priceWhy: (cost, gain) => `Hacer uno te cuesta ${cost}, y te quedan ${gain}.`,
     split: (each) => `Cada quien pone ${each}.`,
     splitWhy: (total, over) => `Son ${total} con propina. Sobran ${over}.`,
+    splitNoTip: (total, over) => `Son ${total}. Sobran ${over}.`,
     cheaper: { first: 'El primero sale más barato.', second: 'El segundo sale más barato.', same: 'Salen igual.' },
     cheaperWhy: (percent) => `Te ahorras ${percent}\u00a0% por la misma cantidad.`,
     power: (cost) => `Suma ${cost} al mes.`,

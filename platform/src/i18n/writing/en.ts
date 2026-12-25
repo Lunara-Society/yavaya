@@ -1,0 +1,65 @@
+import type { WritingWords } from './index';
+
+export const writingEn: WritingWords = {
+  ui: {
+    title: 'Write to Roxi', lead: 'Tell me what you need, in your own words. I answer right here, in writing.',
+    placeholder: 'Write here', send: 'Send', you: 'You', thinking: 'Roxi is thinking', clear: 'Clear conversation',
+    private: 'What you write is not kept, except what you ask me to remember. The conversation lives on this phone and goes away when you close the page.',
+    failed: 'I could not answer. Check your connection and try again.', again: 'Try again', tooMany: 'That was a lot in a short time. Wait a little and we go on.',
+    program: 'Roxi is a program, not a person. She can be wrong: that is why every fact says where it comes from.', guides: 'See all the guides', openPaper: 'Open and sign', call: 'Call',
+  },
+  ask: {
+    country: 'Which country do you work in?', monthly: 'How much do you earn a month? If you are paid every two weeks, say it like this: “4,000 every fortnight”.', start: 'Since when have you worked there? A date, or “3 years ago”.',
+    ending: 'How did it end?', end: 'What was your last day? If you are still working there, say “today”.', target: 'How much money do you want to save?', when: 'When do you want it by? Or tell me how much you can save, for example “300 a week”.',
+    get: 'How much money do they give you? If you are buying in instalments, what is the cash price?', pay: 'How much do you pay each time? For example “500 a week”.', times: 'How many payments are there, or for how long?',
+    materials: 'How much do you spend on materials?', units: 'How many do you get out of that?', hours: 'How many hours does it take you? If you do not charge for your time, write 0.', hourly: 'How much do you want to earn an hour?',
+    total: 'How much is the bill?', people: 'Between how many people?', first: 'What does the first one cost and how much is in it? For example “45 for 400 grams”.', second: 'And the second one? Price and how much is in it.',
+    watts: 'How many watts does the label say?', hoursDay: 'How many hours a day is it on?', rate: 'What do you pay for each kilowatt hour (kWh)? It is on your bill.',
+  },
+  asked: { again: 'Sorry, I did not understand that part.', leaving_job: 'I am sorry, that is hard. Let us see what you are owed.', year_end_pay: 'Let us work it out.', saving: 'Good idea. Let us do the sum.', loan: 'Let us see what it really costs.', price: 'Your work has value. Let us do the sum.', split: 'Let us do the sum.', cheaper: 'Let us compare.', power: 'Let us see how much it uses.', days: '' },
+  used: {
+    with: 'I worked it out with this:',
+    wrong: 'If something is not right, tell me and I do it again.', askVacation: 'If you have vacation days left, tell me how many and I add them.', noSum: 'I cannot get a result with those numbers. Check the dates and amounts and tell me again.',
+  },
+  say: {
+    hello: ['Hi. I am Roxi.', 'What do you need?'], thanks: ['You are welcome. I am here whenever you need me.'], bye: ['Take care. Come back any time.'], ok: ['All right, we leave it there. Can I help with something else?'], other: ['Of course. What do you need?'],
+    who: ['I am Roxi, Yavaya’s assistant. I am a program, not a person.', 'I answer with checked guides, exact sums and what is published on Yavaya. When I do not know something, I tell you.'],
+    can_do: ['I can do sums (year-end pay, severance, loans, prices), write papers for you to sign, tell you what to take for your ID or passport, and search Yavaya.', 'I also remind you of things, if you have an account. Try one:'],
+    yavaya: ['Yavaya is a place to buy, sell and help each other in Central America and Mexico.', 'Making an account and publishing are free. You agree on the deal and the payment directly.'],
+    tokens: ['Tokens are credits for using Yavaya: for example, to lift your ad back to the top. They are not a cryptocurrency and not money.'],
+    my_ads: ['In “My listings” you can change the price, mark as sold, renew or remove your ad.'],
+    human: ['Of course. Write to the Yavaya team on WhatsApp and a person will answer.'], humanHere: ['I am telling the Yavaya team. A person will answer you here.'],
+    weather: ['I do not know that: I have no live weather, and I will not make it up.', 'If you are worried about a storm, I can tell you what to do.'],
+    news: ['I do not know that: I have no live news or results, and I will not make them up.'],
+    health: ['I cannot give health advice or say what to take: that is for a doctor or your health centre.', 'If it is serious or getting worse, do not wait: get help now.'],
+    lost: ['I did not understand you, and I would rather say so.', 'Try a few words, for example “someone owes me money” or “looking for a bed”. You can also pick one of these:'],
+    choose: ['Is it one of these?'], somethingElse: 'Something else',
+    noVoice: ['I cannot listen to voice messages right now. Can you write it?'], noPhoto: ['I cannot see photos right now. Tell me in words what you need.'],
+  },
+  danger: {
+    self_harm: ['What you are telling me matters a lot, and you do not have to go through it alone.', 'I am a program and cannot be with you the way a person can. Please call emergency services now, or someone you trust who can be with you.'],
+    violence: ['I am so sorry about what you are living through. It is not your fault.', 'If you are in danger now, call the police first. If somebody checks your phone, clear this conversation when you finish.'],
+    emergency: ['Call now. I cannot call for you.'],
+    police: 'Police', ambulance: 'Ambulance', violeta: 'Espacio Violeta: a protected place, free', professionals: 'Look for mental health professionals in Services',
+  },
+  guide: { askCountry: 'Which country are you in? Then I can tell you the prices and phone numbers there.', more: 'See the whole guide', calculate: 'Do the sum', noFacts: (country) => `I have no checked prices or phone numbers for ${country} yet. The rest still helps.` },
+  paper: { ready: (title) => `It is ready for you: ${title}.`, how: 'You fill in what is missing, sign with your finger and send it as a PDF. What you write there never leaves your phone.', amount: (amount) => `I already put in ${amount}.` },
+  search: {
+    button: 'Search Yavaya', care: 'Clinics and pharmacies in Health', mine: 'My listings', about: 'What Yavaya is', noAnimals: 'Right now there are no animals up for adoption.',
+    found: (n, place) => (n === 1 ? `I found this${place ? ` in ${place}` : ''}:` : `I found these${place ? ` in ${place}` : ''}. There are more if you open the page:`), foundAll: (place) => `This is what there is${place ? ` in ${place}` : ''}:`,
+    none: (query, place) => `Right now there is ${query ? `no “${query}”` : 'nothing like that'} published${place ? ` in ${place}` : ''}.`, noneNext: 'You can save the search on the page and we tell you when it appears.', see: 'See on Yavaya',
+    noWork: 'Right now there are no offers like that on Yavaya.', services: 'That is what Services is for: you say what is wrong and people who do it write to you. Asking is free.', openServices: 'Ask in Services', what: 'What are you looking for? Tell me in one or two words, for example “used bed”.',
+  },
+  price: { range: (low, high, n) => `On Yavaya, ${n} similar ads ask between ${low} and ${high}.`, middle: (median) => `Half of them ask less than ${median}. To sell it fast, go a little under that.`, few: 'There are not enough similar ads on Yavaya yet to give you a serious price, and I will not make one up.' },
+  remind: {
+    title: 'What do you want me to remind you of?', when: 'When should I remind you? For example “tomorrow at 5” or “January 15”.', sure: 'Shall I remind you like this?', line: (title, when) => `“${title}”, ${when}`,
+    at: (day, time) => `on ${day} at ${time}`,
+    repeat: { none: '', weekly: 'every week', monthly: 'every month', yearly: 'every year' }, daily: 'I cannot repeat every day yet: I will set it once.',
+    yes: 'Yes, save it', no: 'No', saved: (when) => `Done. I will tell you ${when}`, account: 'For me to remind you, you need an account. Meanwhile, put it in your calendar:', calendar: 'Add to Google Calendar',
+  },
+  memory: {
+    ask: 'Do you want me to remember it?', what: 'What do you want me to remember about you?', saved: (text) => `I will remember: “${text}”.`, account: 'To remember you from one day to the next I need you to have an account. Without one I keep nothing about you.', here: 'On WhatsApp I keep nothing about you. On yavaya.lat, with your account, I can remember things.',
+    know: 'This is what you have told me:', found: 'You told me:', nothing: 'You have not told me anything yet. You can say, for example: “remember that my daughter is called Sofía”.', reminders: 'And I have to remind you:', private: (n) => `There are ${n} more in private. You see them on your page, not here.`,
+    forget: 'You decide what is deleted. On your page you can delete one thing or everything, and it is really deleted.', page: 'See what I remember', join: 'Make my free account', enter: 'Sign in',
+  },
+};

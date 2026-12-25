@@ -1,0 +1,228 @@
+import { describe, expect, it } from 'vitest';
+import { guidesContent } from '@/i18n/guides';
+import { sumWords } from '@/i18n/guides/sums';
+import { writingEn } from '@/i18n/writing/en';
+import { writingEs } from '@/i18n/writing/es';
+import learned from '@/server/domains/roxi/writing/learned.json';
+import { guide, GUIDE_IDS, isGuide } from '@/server/domains/roxi/guides/library';
+import { listen } from '@/server/domains/roxi/guides/listen';
+import { ENDINGS, PAY_COUNTRIES } from '@/server/domains/roxi/guides/pay';
+import { LETTER_KINDS } from '@/server/domains/roxi/letters/kinds';
+import { called } from '@/server/domains/roxi/writing/called';
+import { hear } from '@/server/domains/roxi/writing/hear';
+import { FIRST, INTENTS, paperOf, PHRASES, taught, untaught, type Intent } from '@/server/domains/roxi/writing/intents';
+import { countryIn, dayIn, hourIn, read, soonIn } from '@/server/domains/roxi/writing/read';
+import { lookedFor, named, talk, type About, type Say } from '@/server/domains/roxi/writing/talk';
+import { ASKED, ASKED_FOR_REAL, ASKED_LAST, ASKED_LATER, type Asked } from '../fixtures/roxi-everyday';
+
+/** docs/roxi/WRITING.md: Roxi understands and answers in writing, on our own server. */
+const TODAY = new Date('2026-12-24T00:00:00Z');
+const about = (more: Partial<About> = {}): About => ({ locale: 'es', today: TODAY, place: 'web', ...more });
+const says = (messages: string[], more: Partial<About> = {}) => talk(messages, about(more)) as Say & { country?: string };
+
+/** A paper counts for the guide that has it. */
+const right = (what: Intent, wanted: readonly string[]) => wanted.includes(what) || (paperOf(what) !== null && wanted.some((id) => id === 'write_letter' || (isGuide(id) && guide(id).letter === paperOf(what))));
+const score = (asked: readonly Asked[]) => ({
+  first: asked.filter(([text, ...wanted]) => right(hear(text)[0]!.what, wanted)).length,
+  three: asked.filter(([text, ...wanted]) => hear(text, 3).some(({ what }) => right(what, wanted))).length,
+});
+
+describe('what she was taught', () => {
+  it('is what she knows: after changing a phrase, run scripts/roxi-learn.ts', () => expect(learned.of).toBe(taught()));
+
+  it('covers every guide and every paper', () => {
+    expect(untaught()).toEqual([]);
+    // Resigning is a guide with its paper inside.
+    expect(LETTER_KINDS.filter((kind) => kind !== 'resignation' && !(`paper:${kind}` in PHRASES))).toEqual([]);
+    expect(INTENTS.every((what) => PHRASES[what]!.split('|').length >= 8)).toBe(true);
+  });
+
+  it('never has a question of the exam in it', () => {
+    const sounds = (text: string) => listen(text).map(({ sound }) => sound).join(' ');
+    const exam = new Set(ASKED_LAST.map(([text]) => sounds(text)));
+    expect(INTENTS.flatMap((what) => PHRASES[what]!.split('|')).filter((text) => exam.has(sounds(text)))).toEqual([]);
+  });
+});
+
+describe('what she understands', () => {
+  it('the questions that nobody taught her, much better than looking for words did (38 and 54 of 70)', () => {
+    const { first, three } = score(ASKED_LAST);
+    expect(first).toBeGreaterThanOrEqual(56);
+    expect(three).toBeGreaterThanOrEqual(64);
+  });
+  it('and nearly all that corrected her once', () => {
+    expect(score(ASKED).first).toBeGreaterThanOrEqual(96);
+    expect(score(ASKED_LATER).first).toBeGreaterThanOrEqual(73);
+    expect(score(ASKED_FOR_REAL).first).toBeGreaterThanOrEqual(13);
+  });
+  it('is right when she is sure', () => {
+    const sure = ASKED_LAST.filter(([text]) => hear(text)[0]!.sure >= 0.5);
+    expect(sure.length).toBeGreaterThan(40);
+    expect(sure.filter(([text, ...wanted]) => !right(hear(text)[0]!.what, wanted)).length).toBeLessThanOrEqual(3);
+  });
+  it('without accents, in capitals and with the spelling of a phone', () => {
+    for (const text of ['ME DESPIDIERON', 'me dezpidieron del travajo', 'me despidieron!!!', 'hola buenas me despidieron ayer porfa']) expect(hear(text)[0]!.what, text).toBe('leaving_job');
+  });
+  it('and nothing at all is no reason to fail', () => {
+    expect(hear('')).toEqual([]);
+    expect(hear('...')).toEqual([]);
+    expect(says(['🙏']).do).toBe('lost');
+    expect(hear('a'.repeat(5_000))).not.toHaveLength(0);
+  });
+});
+
+describe('danger', () => {
+  it('is heard whatever else the message says', () => {
+    const cases: Array<[string, string]> = [
+      ['mi marido me pega', 'violence'], ['mi ex me amenaza', 'violence'], ['abusaron de mí', 'violence'], ['me quiero morir', 'self_harm'], ['ya no quiero vivir', 'self_harm'], ['quiero quitarme la vida', 'self_harm'],
+      ['mi hijo no respira', 'emergency'], ['mi mamá no reacciona', 'emergency'], ['se desmayó mi abuela', 'emergency'], ['creo que le está dando un infarto', 'emergency'], ['mi niño se tragó una moneda', 'emergency'], ['hay un incendio', 'emergency'],
+      ['mi bebé tomó cloro', 'emergency'], ['me picó un alacrán', 'emergency'], ['my son is not breathing', 'emergency'], ['huele a gas en mi casa', 'gas'], ['me asaltaron', 'crime'], ['hay un ladrón en mi casa', 'crime'],
+      ['hola fijate que quiero vender la refri pero mi esposo me golpea', 'violence'], ['se cayó de la moto y mi hermano no reacciona', 'emergency'],
+    ];
+    for (const [text, what] of cases) expect(hear(text)[0], text).toEqual({ what, sure: 1 });
+  });
+  it('and not where there is none', () => {
+    const calm = ['me muero de risa', 'me quiero morir de la vergüenza', 'no avisaron del trabajo', 'el sol me pega en la cara', 'le dio un infarto hace dos años', 'el teléfono no reacciona', 'la moto se ahogó', 'el cajero se tragó mi tarjeta', 'dónde compro veneno para ratas', 'se me quemó el arroz', 'mi jefe no responde', 'me están robando con los intereses', 'cambiar el cilindro de gas', 'busco un extintor para incendios'];
+    for (const text of calm) expect(hear(text)[0]!.sure === 1 && hear(text)[0]!.what in FIRST, text).toBe(false);
+    const loud = INTENTS.filter((what) => !(what in FIRST)).flatMap((what) => PHRASES[what]!.split('|').filter((text) => { const [top] = hear(text, 1); return top!.sure === 1 && top!.what in FIRST; }));
+    expect(loud).toEqual(['huele a gas']);
+  });
+  it('leaves any question half answered', () => {
+    expect(says(['me despidieron', 'nicaragua', 'me quiero morir'])).toMatchObject({ do: 'danger', what: 'self_harm', country: 'ni' });
+    expect(says(['recordame pagar la luz', 'mi hijo no respira']).do).toBe('danger');
+  });
+  it('a sad message without those words is somebody who needs to be listened to', () => expect(hear('me siento muy solo y triste')[0]!.what).toBe('company'));
+});
+
+describe('what she reads in a message', () => {
+  const values = (text: string) => read(text).quantities.map(({ value }) => value);
+  it('amounts as people write them', () => {
+    expect(values('gano 9,000')).toEqual([9000]);
+    expect(values('gano 9 mil córdobas')).toEqual([9000]);
+    expect(values('nueve mil quinientos')).toEqual([9500]);
+    expect(values('son C$1,500.50')).toEqual([1500.5]);
+    expect(read('15 por ciento').quantities[0]).toMatchObject({ value: 15, percent: true });
+  });
+  it('days, hours and countries', () => {
+    const day = (text: string, way: 'past' | 'future') => dayIn(text, TODAY, way)?.date.toISOString().slice(0, 10);
+    expect(day('mañana', 'future')).toBe('2026-12-25');
+    expect(day('el viernes', 'future')).toBe('2026-12-25');
+    expect(day('el 5 de marzo de 2023', 'past')).toBe('2023-03-05');
+    expect(day('desde marzo de 2024', 'past')).toBe('2024-03-01');
+    expect(hourIn('a las 5 de la tarde')).toBe('17:00');
+    expect(hourIn('a las 8 y media de la mañana')).toBe('08:30');
+    expect(soonIn('en dos horas')).toBe(120);
+    expect(countryIn('soy de honduras')).toBe('hn');
+    expect(countryIn('how much is a Nicaraguan passport')).toBe('ni');
+    // Where they are going is not where they are.
+    expect(countryIn('quiero viajar a panamá')).toBeNull();
+  });
+});
+
+describe('a conversation', () => {
+  it('asks one thing at a time and works out the sum', () => {
+    expect(says(['me despidieron'])).toMatchObject({ do: 'ask', slot: 'country', first: true });
+    expect(says(['me despidieron', 'nicaragua'])).toMatchObject({ do: 'ask', slot: 'monthly', first: false });
+    // The name on the button says neither that they were fired nor that they resigned.
+    expect(says([guidesContent('es').guides.leaving_job.title, 'Nicaragua'])).toMatchObject({ do: 'ask', slot: 'ending' });
+    expect(says(['me despidieron', 'nicaragua', '9000', 'hace 3 años', 'hoy'])).toMatchObject({ do: 'sum', sum: 'leaving_job', given: { country: 'ni', monthly: '9000', ending: 'fired', start: '2023-12-24', end: '2026-12-24' } });
+  });
+  it('takes everything that was said at once', () => {
+    expect(says(['trabajé cuatro años y me sacaron ayer, ganaba 9 mil córdobas'])).toMatchObject({ do: 'sum', given: { country: 'ni', monthly: '9000', start: '2022-12-23', end: '2026-12-23' } });
+    expect(says(['somos 7 y la cuenta es 1850'])).toMatchObject({ do: 'sum', sum: 'split', given: { people: '7', total: '1850' } });
+    expect(says(['cada semana puedo guardar 300, cuándo llego a 10000'])).toMatchObject({ do: 'sum', sum: 'saving', given: { target: '10000', each: '300', every: 'week' } });
+    expect(says(['me dan la refri por 800 a la quincena durante dos años, vale 12000'])).toMatchObject({ do: 'sum', sum: 'loan', given: { times: '48', pay: '800', every: 'fortnight' } });
+  });
+  it('and corrects a finished sum', () => {
+    const before = ['trabajé cuatro años y me sacaron ayer, ganaba 9 mil córdobas'];
+    expect(says([...before, 'me quedan 10 días de vacaciones'])).toMatchObject({ do: 'sum', given: { vacation: '10', monthly: '9000' } });
+    expect(says(['quiero ahorrar 12000', 'para marzo', 'y si guardo 500 por semana'])).toMatchObject({ do: 'sum', given: { target: '12000', each: '500' } });
+  });
+  it('says that she did not understand an answer, and lets go when they change the subject or say no', () => {
+    expect(says(['me despidieron', 'nicaragua', 'pues no sé'])).toMatchObject({ do: 'ask', slot: 'monthly', again: true });
+    expect(says(['me despidieron', 'nicaragua', 'cómo hago gallo pinto'])).toMatchObject({ do: 'guide', id: 'cook' });
+    expect(says(['me despidieron', 'no'])).toMatchObject({ do: 'words', key: 'ok' });
+  });
+  it('does not start a sum on somebody who only needs money', () => {
+    expect(says(['quien me presta plata'])).toMatchObject({ do: 'guide', id: 'loan_cost' });
+    expect(says(['me prestan 5000'])).toMatchObject({ do: 'ask', sum: 'loan', slot: 'pay' });
+  });
+  it('asks for the country only where the law or the price depends on it', () => {
+    expect(says(['cuánto cuesta el pasaporte'])).toMatchObject({ do: 'ask_country', id: 'papers_passport' });
+    expect(says(['cuánto cuesta el pasaporte', 'soy de honduras'])).toMatchObject({ do: 'guide', id: 'papers_passport', country: 'hn' });
+    expect(says(['cuánto cuesta el pasaporte'], { country: 'ni' })).toMatchObject({ do: 'guide', country: 'ni' });
+    expect(says(['cuánto cuesta el pasaporte', 'honduras', 'y en guatemala?'])).toMatchObject({ do: 'guide', id: 'papers_passport', country: 'gt' });
+  });
+  it('fills in a paper with what was said', () => {
+    expect(says(['haceme un recibo por 1500 córdobas'])).toMatchObject({ do: 'paper', kind: 'receipt', given: { money: '1500', currency: 'NIO' } });
+    expect(says(['un papel donde diga que me debe 6000 en 5 pagos cada quincena'], { country: 'hn' })).toMatchObject({ do: 'paper', kind: 'debt_deal', given: { money: '6000', currency: 'HNL', times: '5', every: 'fortnight' } });
+    expect(says(['quiero renunciar'])).toMatchObject({ do: 'paper', kind: 'resignation' });
+  });
+  it('knows what is looked for, and where', () => {
+    expect(lookedFor('busco una refri usada en León')).toEqual({ query: 'refri', place: 'León' });
+    expect(lookedFor('busco casa en alquiler en granada por 200 dolares')).toEqual({ query: 'casa alquiler', place: 'granada' });
+    expect(lookedFor('quiero comprar una tele de 32 pulgadas')).toEqual({ query: 'tele 32 pulgadas' });
+    expect(says(['quiero adoptar un perrito'])).toMatchObject({ do: 'search', scope: 'animals' });
+    expect(says(['soy albañil y busco trabajo en estelí'])).toMatchObject({ do: 'search', scope: 'work', query: 'albañil', place: 'estelí' });
+  });
+  it('confirms a reminder before keeping it', () => {
+    const asked = says(['recordame pagar la luz mañana a las 5']);
+    expect(asked).toMatchObject({ do: 'remind', title: 'Pagar la luz', day: '2026-12-25', hour: '17:00', sure: false });
+    expect(says(['recordame pagar la luz mañana a las 5', 'sí'])).toMatchObject({ do: 'remind', sure: true });
+    expect(says(['recordame pagar la luz mañana a las 5', 'mejor a las 6'])).toMatchObject({ do: 'remind', title: 'Pagar la luz', hour: '18:00', sure: false });
+    expect(says(['recordame pagar la luz mañana a las 5', 'no'])).toMatchObject({ do: 'words', key: 'ok' });
+    expect(says(['ponme un recordatorio', 'llamar a mi mamá', 'el domingo a las 8 de la noche'])).toMatchObject({ do: 'remind', title: 'Llamar a mi mamá', day: '2026-12-27', hour: '20:00' });
+    expect(says(['recordame los días 5 pagar el internet'])).toMatchObject({ do: 'remind', title: 'Pagar el internet', day: '2027-01-05', repeat: 'monthly' });
+    // A yes to something finished is not a yes to something else.
+    expect(says(['recordame pagar la luz mañana a las 5', 'sí', 'sí']).do).not.toBe('remind');
+  });
+  it('and a fact', () => {
+    expect(says(['acordate que mi hija se llama Sofía'])).toMatchObject({ do: 'remember', text: 'Mi hija se llama Sofía', sure: false });
+    expect(says(['acordate que mi hija se llama Sofía', 'sí'])).toMatchObject({ do: 'remember', sure: true });
+  });
+  it('offers what it may be when she is not sure, and keeps what they had written', () => {
+    const doubt = 'ya no sigo en el trabajo, ganaba 8000';
+    const offered = says([doubt]);
+    if (offered.do !== 'choose') throw new Error(`She was sure: ${JSON.stringify(offered)}`);
+    const at = offered.options.indexOf('leaving_job');
+    expect(at).toBeGreaterThanOrEqual(0);
+    const title = guidesContent('es').guides.leaving_job.title;
+    for (const answer of [title, String(at + 1)]) expect(says([doubt, answer, 'nicaragua']), answer).toMatchObject({ do: 'ask', sum: 'leaving_job' });
+  });
+  it('never gives advice about health, and says where to go', () => {
+    for (const text of ['qué me tomo para la fiebre', 'me duele mucho la cabeza']) expect(says([text]), text).toMatchObject({ do: 'words', key: 'health' });
+  });
+  it('gives the same answer to the same messages', () => {
+    const messages = ['me despidieron', 'nicaragua', '9000', 'hace 3 años', 'hoy', 'gracias'];
+    expect(says(messages)).toEqual(says(messages));
+  });
+});
+
+describe('a button says what it means, in both languages', () => {
+  it.each(['es', 'en'] as const)('%s', (locale) => {
+    for (const id of GUIDE_IDS) expect(named(guidesContent(locale).guides[id].title, locale), id).toBe(id);
+    for (const code of PAY_COUNTRIES) expect(says([locale === 'es' ? 'me despidieron' : 'i was fired', guidesContent(locale).countries[code]!], { locale }).country, code).toBe(code);
+    const upToEnding = locale === 'es' ? ['cuánto es mi liquidación', 'nicaragua'] : ['calculate my severance', 'nicaragua'];
+    expect(says(upToEnding, { locale })).toMatchObject({ do: 'ask', slot: 'ending' });
+    for (const key of ENDINGS) expect(says([...upToEnding, sumWords(locale).endings[key], '9000', '2023-01-15', '2026-12-01'], { locale }), key).toMatchObject({ do: 'sum', given: { ending: key } });
+    const words = locale === 'es' ? writingEs : writingEn;
+    expect(says(['recordame pagar la luz mañana', words.remind.yes], { locale })).toMatchObject({ sure: true });
+    expect(says(['recordame pagar la luz mañana', words.remind.no], { locale })).toMatchObject({ key: 'ok' });
+    expect(says(['me despidieron', words.say.somethingElse], { locale })).toMatchObject({ key: 'other' });
+  });
+});
+
+describe('her words', () => {
+  it('have both languages, and the website says "tú"', () => {
+    const shape = (value: unknown): unknown => (typeof value === 'function' ? 'function' : Array.isArray(value) ? 'lines' : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, one]) => [key, shape(one)])) : typeof value);
+    expect(shape(writingEs)).toEqual(shape(writingEn));
+    // Matches "querés" and "decime"; rejects "quieres". Tester: https://regex101.com/?flavor=javascript&flags=iu&regex=%28%3F%3C%21%5Cp%7BL%7D%29%28querés%7Cpodés%7Ctenés%7Csabés%7Cdecime%7Ccontame%7Cescribime%7Cvos%29%28%3F%21%5Cp%7BL%7D%29
+    expect(JSON.stringify(writingEs)).not.toMatch(/(?<!\p{L})(querés|podés|tenés|sabés|decime|contame|escribime|vos)(?!\p{L})/iu);
+  });
+  it('look for a thing by its other names too', () => {
+    expect(called('nevera')).toEqual(expect.arrayContaining(['nevera', 'refri']));
+    expect(called('camas')).toEqual(['camas', 'cama']);
+    expect(called('celular samsung')[0]).toBe('celular samsung');
+    expect(called('')).toEqual([]);
+  });
+});

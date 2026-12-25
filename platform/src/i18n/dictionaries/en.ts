@@ -4447,6 +4447,7 @@ export const en: Dictionary = {
   'settings.notify.roxi': 'Roxi',
   'settings.notify.roxi_detail': 'The reminders you asked Roxi for.',
   'roxi.ui.plans_link': 'See Roxi\'s plans',
+  'roxi.ui.write_instead': 'Write to me here and I answer in writing',
   'roxi.ui.saved': 'Saved in My things with Roxi: “{title}”.',
   'roxi.ui.saved_see': 'See or delete',
   'roxi.ui.confirm_title': 'Roxi wants to use {connection}. Allow it?',

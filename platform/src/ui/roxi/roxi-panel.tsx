@@ -784,6 +784,9 @@ export default function RoxiPanel({
       .join('\n')
       .slice(0, 3000);
 
+  /** When her voice does not answer she still does in writing (docs/roxi/WRITING.md), and what they had asked goes along, after the "#", which no server sees. The store app does not have that page, and gets no words for it. */
+  const inWriting = () => (labels.write_instead ? { href: `/roxi/chat${lastSent.current.text ? `#${new URLSearchParams({ di: lastSent.current.text }).toString()}` : ''}`, label: labels.write_instead } : undefined);
+
   /** Opens a conversation. Voice is only asked for once the microphone has answered (see talk). */
   async function start(wanted: Mode, opening?: (live: Conversation) => Promise<void> | void, voice: { nativeRate?: boolean; recovering?: boolean } = {}) {
     if (phase === 'connecting' && !voice.recovering) return;
@@ -800,7 +803,7 @@ export default function RoxiPanel({
         plans?: string;
       } | null;
       if (!body?.ok) {
-        add({ kind: 'note', text: body?.message ?? labels.connect_error, ...(body?.plans ? { link: { href: body.plans, label: labels.plans_link } } : {}) });
+        add({ kind: 'note', text: body?.message ?? labels.connect_error, link: body?.plans ? { href: body.plans, label: labels.plans_link } : inWriting() });
         setWaiting(false);
         setPhase(entries.length > 0 ? 'ended' : 'idle');
         return;
@@ -981,7 +984,7 @@ export default function RoxiPanel({
         setPhase(entries.length > 0 ? 'ended' : 'idle');
         return;
       }
-      add({ kind: 'note', text: labels.connect_error });
+      add({ kind: 'note', text: labels.connect_error, link: inWriting() });
       setWaiting(false);
       setPhase(entries.length > 0 ? 'ended' : 'idle');
     }

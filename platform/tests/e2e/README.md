@@ -249,6 +249,18 @@ npx tsx --conditions=react-server tests/e2e/studio-3d-setup.ts > /tmp/studio-3d.
 node tests/e2e/studio-3d.cjs /tmp/studio-3d.json /tmp/shots
 ```
 
+## Writing to Roxi (`roxi-writing.cjs`)
+
+On a phone, signed out: she asks one thing at a time and works out what somebody is owed, corrects it, remembers the
+country, gives the emergency number, fills in a paper and is still there on the way back, says when there is no connection and
+clears everything with one press. Also that nothing written was ever in an address. With an account, a reminder and a memory.
+
+```
+npx next start &
+SHOTS=/tmp/shots node tests/e2e/roxi-writing.cjs
+ACCOUNT=someone@example.com PASSWORD=… SHOTS=/tmp/shots node tests/e2e/roxi-writing.cjs
+```
+
 ## Roxi's papers and the steps she remembers (`roxi-letters.cjs`)
 
 Signed out, on a phone: fills in the fourteen papers, signs one with a finger

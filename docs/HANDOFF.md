@@ -444,3 +444,14 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - To make it true, the store app no longer reaches the reward for inviting friends or the section about raising money (`platform/docs/STORE-VISIT.md`). Live since 24 December, 21:17 UTC (1082db0), with Roxi's papers and the guides that remember. The form can be sent.
 - **Before Roxi's voice comes back:** in the store app she must not work out loans, send people to buy tokens or offer tokens for inviting. Her live agent does not know yet that she
   is in the store app (`app-next/src/roxi/Voice.tsx` sends `current_page`); the server can tell her when it starts the conversation. Decide it with the new prompts.
+
+## 25 December 2026: Roxi understands and answers in writing, without ElevenLabs
+- The owner: "Continue improving Roxi's skills and capabilities". **Built** (`platform/docs/roxi/WRITING.md`): she reads what people
+  write on Yavaya's own server, at no cost: one question at a time, exact sums, papers already filled in, prices with their
+  source, ads, reminders and what to remember with a yes, and the emergency numbers at once.
+- Where: `/roxi/chat` for everybody (menu, foot of the page, guides), and **WhatsApp when ElevenLabs gives no answer**, where until
+  now people got silence. Her panel offers it when her voice does not start.
+- Measured on 70 questions that nobody taught her: the right thing first in 58 (the word search: 38), among three in 67.
+- To teach her: add phrases, run `scripts/roxi-learn.ts`. Never from `ASKED_LAST`, the exam.
+- The search of Mercadito and the boards now ignores accents and the order of the words.
+- When ElevenLabs is paid nothing has to be undone: she speaks first again, and this stays as the net under her.

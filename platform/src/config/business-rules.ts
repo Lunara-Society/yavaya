@@ -725,6 +725,14 @@ export const WHATSAPP_RULES = {
   roxiWaitSeconds: 6,
   roxiContextMessages: 20,
   roxiMaxAnswersPerHour: 6,
+  /**
+   * When ElevenLabs does not answer, Roxi answers in writing from Yavaya's own server (docs/roxi/WRITING.md). She asks one
+   * thing at a time and it costs nothing, so more answers an hour; ElevenLabs is tried again after this many minutes; and
+   * a conversation goes on from what was written in the last hours, never from last week's. Yavaya's own defaults.
+   */
+  writtenMaxAnswersPerHour: 30,
+  askAgainAfterMinutes: 10,
+  writtenRemembersHours: 3,
   roxiSettleMs: 1500,
   roxiLookupsPerAnswer: 3,
   /**

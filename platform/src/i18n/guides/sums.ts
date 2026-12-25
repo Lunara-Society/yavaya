@@ -29,6 +29,7 @@ export type SumWords = {
     priceWhy: (cost: string, gain: string) => string;
     split: (each: string) => string;
     splitWhy: (total: string, over: string) => string;
+    splitNoTip: (total: string, over: string) => string;
     cheaper: Record<'first' | 'second' | 'same', string>;
     cheaperWhy: (percent: string) => string;
     power: (cost: string) => string;

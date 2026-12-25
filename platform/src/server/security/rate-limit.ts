@@ -87,6 +87,8 @@ export const RATE_LIMITS = {
   roxiLookup: { bucket: 'roxi_lookup', limit: 120, windowSeconds: 60 * 60 },
   /** What similar things cost, asked without signing in: by Roxi's own service for everybody who talks to her, so by network and with room. */
   roxiPrice: { bucket: 'roxi_price', limit: 600, windowSeconds: 60 * 60 },
+  /** Messages written to Roxi (docs/roxi/WRITING.md): by member, or by network for whoever has no account; a phone company puts many people behind one address. */
+  roxiWrite: { bucket: 'roxi_write', limit: 600, windowSeconds: 60 * 60 },
   /** Listing drafts Roxi saves with photos (docs/roxi/FLAGSHIP.md): each one stores images, so fewer than look-ups. */
   roxiDraft: { bucket: 'roxi_draft', limit: 30, windowSeconds: 60 * 60 },
   /** Appeals from a sanction notice, per network: one appeal each, a few tries for typos. */

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { guidesContent } from '@/i18n/guides';
 import { letterWords } from '@/i18n/letters';
+import { writingWords } from '@/i18n/writing';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
 import { Resume } from '@/ui/roxi/guide-place';
@@ -65,6 +66,7 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
         <section className="gg-found" aria-live="polite">
           <h2>{hits.length === 0 ? ui.none : sure ? ui.found : ui.maybe}</h2>
           {hits.length ? <div className="gg-grid">{hits.map(({ id }) => <GuideLink key={id} id={id} locale={locale} />)}</div> : null}
+          <p className="gd-back"><a href={`/roxi/chat#${new URLSearchParams({ di: said }).toString()}`}>{writingWords(locale).ui.title} →</a></p>
         </section>
       ) : null}
 

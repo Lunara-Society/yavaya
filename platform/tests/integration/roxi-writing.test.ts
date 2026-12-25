@@ -1,0 +1,191 @@
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { resetServerEnvCache } from '@/config/env';
+import { ROXI_MEMORY_RULES } from '@/config/business-rules';
+import { closeDb, db } from '@/server/db/client';
+import { locations, mercaditoListings, roxiItems, userProfiles, users } from '@/server/db/schema';
+import { register } from '@/server/domains/identity/service';
+import { listItems } from '@/server/domains/roxi/items';
+import { savePermission } from '@/server/domains/roxi/memory';
+import type { Reply } from '@/server/domains/roxi/writing/reply';
+import { RATE_LIMITS } from '@/server/security/rate-limit';
+import { writtenAnswer, type Written } from '@/server/domains/whatsapp/written';
+import { resetTransactionalData } from '../helpers/database';
+
+/**
+ * Writing to Roxi (docs/roxi/WRITING.md), from the door the page knocks on: what she finds, what she keeps and only
+ * when asked, and what she never keeps.
+ */
+const session = { user: { userId: '' }, sessionId: '00000000-0000-4000-8000-000000000001', createdAt: new Date() };
+let signedIn: typeof session | null = null;
+vi.mock('@/server/auth/context', async (original) => ({ ...(await original<object>()), currentSession: async () => signedIn }));
+
+vi.mock('@/i18n/server', async () => { const { createTranslator } = await import('@/i18n'); return { getTranslator: async () => ({ locale: 'es', t: createTranslator('es') }) }; });
+
+const context = { networkHash: null, addressHash: 'roxi-writing-test', deviceFingerprint: null, userAgent: 'vitest' };
+let managua: string;
+
+async function person(name = 'Vecina') {
+  const { userId } = await register(db(), { email: `writing-${crypto.randomUUID()}@example.com`, password: 'a-sufficiently-long-passphrase', displayName: name, locale: 'es', acceptedTerms: true }, context);
+  await db().update(users).set({ status: 'active' }).where(eq(users.id, userId));
+  return userId;
+}
+async function member() {
+  const userId = await person();
+  await db().update(userProfiles).set({ locationId: managua }).where(eq(userProfiles.userId, userId));
+  signedIn = { ...session, user: { userId } };
+  return userId;
+}
+async function ad(title: string, priceMinor = 150_000) {
+  await db().insert(mercaditoListings).values({ id: crypto.randomUUID(), sellerUserId: await person('Vende'), title, description: 'En buen estado', priceMinor, currencyCode: 'NIO', category: 'home', condition: 'used', locationId: managua, publishedAt: new Date() });
+}
+type Said = Reply & { ok: boolean; error?: string; country?: string };
+async function write(messages: unknown, more: Record<string, unknown> = {}, headers: Record<string, string> = {}): Promise<Said & { status: number }> {
+  const { POST } = await import('@/app/api/roxi/write/route');
+  const response = await POST(new Request('https://yavaya.lat/api/roxi/write', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://yavaya.lat', 'x-forwarded-host': 'yavaya.lat', 'accept-language': 'es', ...headers }, body: JSON.stringify({ messages, timeZone: 'America/Managua', ...more }) }));
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  return { ...((await response.json()) as Said), status: response.status };
+}
+
+beforeEach(async () => {
+  await resetTransactionalData();
+  signedIn = null;
+  const [row] = await db().select().from(locations).where(eq(locations.code, 'ca.ni.mn.managua')).limit(1);
+  managua = row!.id;
+});
+afterEach(() => { vi.unstubAllEnvs(); resetServerEnvCache(); });
+afterAll(async () => { await closeDb(); });
+
+describe('for everybody', () => {
+  it('works out a sum without an account, and says with what', async () => {
+    const said = await write(['me prestan 10000 y pago 1200 al mes', 'un año']);
+    expect(said.status).toBe(200);
+    expect(said.sum?.answer.headline).toContain('44');
+    expect(said.sum?.used.join(' ')).toMatch(/10,000.*1,200.*12/);
+  });
+  it('gives the price of a paper before how to ask for it, and remembers the country for the page', async () => {
+    const said = await write(['cuánto cuesta el pasaporte', 'soy de honduras']);
+    expect(said).toMatchObject({ country: 'hn', factsFirst: true });
+    expect(said.facts?.[0]?.prices?.length).toBeGreaterThan(0);
+    expect((await write(['cuánto cuesta la cédula'], { country: 'ni' })).facts?.[0]?.title).toBe('Nicaragua');
+    // A country she does not know is not passed on.
+    expect((await write(['cuánto cuesta la cédula'], { country: '<b>' })).country).toBeUndefined();
+  });
+  it('gives the numbers at once in an emergency, knowing the country or not', async () => {
+    expect((await write(['mi hijo no respira'], { country: 'ni' })).phones?.[0]).toEqual({ label: 'Ambulancia', number: '102' });
+    const anywhere = await write(['mi hijo no respira']);
+    expect(anywhere.everywhere?.length).toBeGreaterThanOrEqual(7);
+    expect(anywhere.everywhere?.[0]).toMatch(/Nicaragua: ambulancia 102/);
+    expect((await write(['huele a gas en mi casa'], { country: 'ni' }))).toMatchObject({ phones: [{ number: '115' }, { number: '102' }] });
+  });
+  it('finds an ad whatever its accents and by its other names, and says when there is none', async () => {
+    await ad('Colchón matrimonial casi nuevo');
+    await ad('Refrigeradora Mabe de dos puertas');
+    await ad('Casa en alquiler, barrio tranquilo');
+    expect((await write(['busco un colchon'])).found?.map(({ title }) => title)).toEqual(['Colchón matrimonial casi nuevo']);
+    expect((await write(['busco una nevera usada en managua'])).found?.map(({ title }) => title)).toEqual(['Refrigeradora Mabe de dos puertas']);
+    expect((await write(['ando buscando casa en alquiler'])).found?.map(({ title }) => title)).toEqual(['Casa en alquiler, barrio tranquilo']);
+    const none = await write(['busco un submarino']);
+    expect(none.found).toBeUndefined();
+    expect(none.lines[0]).toContain('submarino');
+  });
+  it('keeps nothing of somebody without an account, and tells them so', async () => {
+    const fact = await write(['acordate que mi hija se llama Sofía']);
+    expect(fact.lines.join(' ')).toContain('cuenta');
+    const reminder = await write(['recordame pagar la luz mañana a las 5', 'sí']);
+    expect(reminder.links[0]?.href).toMatch(/^https:\/\/calendar\.google\.com\/.*Pagar\+la\+luz.*T170000/);
+    expect(await db().select().from(roxiItems)).toEqual([]);
+  });
+  it('refuses another site, an empty message and too many of them', async () => {
+    expect((await write(['hola'], {}, { origin: 'https://otra.example' })).status).toBe(403);
+    expect((await write([])).status).toBe(400);
+    expect((await write(['  ', 7, null])).status).toBe(400);
+    expect((await write('hola')).status).toBe(400);
+    const { limit } = RATE_LIMITS.roxiWrite;
+    vi.spyOn(RATE_LIMITS.roxiWrite, 'limit', 'get').mockReturnValue(2 as typeof limit);
+    await write(['hola']);
+    await write(['hola']);
+    expect((await write(['hola'])).status).toBe(429);
+    vi.restoreAllMocks();
+  });
+});
+
+describe('for a member', () => {
+  it('asks before a reminder, keeps it at the hour of where they live, and once', async () => {
+    const userId = await member();
+    const asked = await write(['recordame pagar la luz mañana a las 5'], { timeZone: 'Europe/Madrid' });
+    expect(asked.chips).toHaveLength(2);
+    expect(await listItems(db(), userId, 'reminder')).toEqual([]);
+    const yes = ['recordame pagar la luz mañana a las 5', asked.chips[0]!];
+    await write(yes, { timeZone: 'Europe/Madrid' });
+    await write(yes, { timeZone: 'Europe/Madrid' });
+    const [reminder, ...others] = await listItems(db(), userId, 'reminder');
+    expect(others).toEqual([]);
+    expect(reminder?.title).toBe('Pagar la luz');
+    // Five in the afternoon in Managua is eleven at night in London.
+    expect(reminder?.dueAt?.toISOString()).toMatch(/T23:00:00/);
+  });
+  it('says what the plan does not have, and offers the calendar', async () => {
+    const userId = await member();
+    const said = await write(['recordame los días 5 pagar el internet', 'sí']);
+    expect(said.lines.join(' ')).toContain('Pro');
+    expect(said.links[0]?.href).toContain('FREQ%3DMONTHLY');
+    expect(await listItems(db(), userId, 'reminder')).toEqual([]);
+  });
+  it('remembers with a yes, or by herself with the permission, and finds it when asked', async () => {
+    const userId = await member();
+    expect((await write(['acordate que mi hija se llama Sofía'])).chips).toHaveLength(2);
+    expect(await listItems(db(), userId, 'fact')).toEqual([]);
+    await write(['acordate que mi hija se llama Sofía', 'sí']);
+    expect((await write(['cómo se llama mi hija?'])).lines).toEqual(['Me dijiste:', '«Mi hija se llama Sofía»']);
+    await savePermission(db(), userId, { general: true, sensitive: false });
+    await write(['acordate que calzo 38']);
+    expect((await listItems(db(), userId, 'fact')).map(({ title }) => title).sort()).toEqual(['Calzo 38', 'Mi hija se llama Sofía']);
+    // The sensitive needs its own permission.
+    expect((await write(['acordate que soy diabética'])).chips).toHaveLength(2);
+    expect((await write(['cómo se llama mi hija?'])).lines).toEqual(['Me dijiste:', '«Mi hija se llama Sofía»']);
+    expect((await write(['qué sabés de mí'])).lines.join(' ')).toMatch(/Sofía.*Calzo 38/);
+  });
+  it('never keeps a password, not even with a yes', async () => {
+    const userId = await member();
+    await savePermission(db(), userId, { general: true, sensitive: true });
+    const said = await write(['acordate que mi contraseña es gato123', 'sí']);
+    expect(said.lines.join(' ')).toMatch(/contraseñas/);
+    expect(await listItems(db(), userId, 'fact')).toEqual([]);
+    expect(ROXI_MEMORY_RULES.facts).toBeGreaterThan(0);
+  });
+});
+
+describe('on WhatsApp, when ElevenLabs is silent', () => {
+  const now = new Date('2026-12-25T02:00:00Z');
+  const came = (text: string | null, more: Partial<Written> = {}): Written => ({ direction: 'in', kind: 'text', text, at: new Date(now.getTime() - 60_000), ...more });
+  const nicaragua = { name: 'Nicaragua', speech: null, code: 'ni', timeZone: 'America/Managua' };
+  const answer = (latest: Written[], earlier: Written[] = []) => writtenAnswer(db(), { latest, earlier, country: nicaragua, now });
+
+  it('answers with whole addresses, and knows the country by the number', async () => {
+    const said = await answer([came('cuánto cuesta el pasaporte')]);
+    expect(said?.text).toContain('*Nicaragua*');
+    expect(said?.text).toMatch(/https?:\/\/[^\s]+\/roxi\/guias\/papers_passport/);
+    expect(said?.handover).toBe(false);
+  });
+  it('goes on with what was said a moment ago, never with yesterday', async () => {
+    const earlier = [came('me despidieron, ganaba 9000'), came('¿Desde cuándo?', { direction: 'out' })];
+    expect((await answer([came('hace 3 años'), came('hoy')], earlier))?.text).toContain('En total');
+    const old = earlier.map((message) => ({ ...message, at: new Date(now.getTime() - 86_400_000) }));
+    expect((await answer([came('hace 3 años')], old))?.text).not.toContain('En total');
+  });
+  it('answers the question and not the "gracias" after it, says that it cannot hear, and leaves a sticker alone', async () => {
+    expect((await answer([came('cuánto cuesta el pasaporte'), came('gracias')]))?.text).toContain('Nicaragua');
+    expect((await answer([came(null, { kind: 'audio' })]))?.text).toContain('audios');
+    expect((await answer([came(null, { kind: 'image' })]))?.text).toContain('fotos');
+    expect(await answer([came(null, { kind: 'sticker' })])).toBeNull();
+  });
+  it('calls the team when a person is needed', async () => {
+    for (const text of ['quiero hablar con una persona', 'mi marido me pega', 'me quiero morir']) expect((await answer([came(text)]))?.handover, text).toBe(true);
+    expect((await answer([came('me quiero morir')]))?.text).toContain('102');
+  });
+  it('keeps nothing', async () => {
+    expect((await answer([came('acordate que mi hija se llama Sofía')]))?.text).toContain('no guardo nada');
+    expect(await db().select().from(roxiItems)).toEqual([]);
+  });
+});

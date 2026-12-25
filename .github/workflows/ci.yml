@@ -84,7 +84,7 @@ jobs:
           NODE_ENV: production
           APP_ENV: production
 
-      # Twelve pages at three widths against their approved pictures: platform/tests/look/README.md.
+      # Thirteen pages at three widths against their approved pictures: platform/tests/look/README.md.
       # The browser is the one that the approved pictures were taken with.
       - name: Does it still look as approved?
         run: |

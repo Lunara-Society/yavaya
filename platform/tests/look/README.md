@@ -1,6 +1,6 @@
 # Does it still look the way it was approved?
 
-Photographs twelve pages at three widths (telephone, tablet, computer) and
+Photographs thirteen pages at three widths (telephone, tablet, computer) and
 compares each with its approved picture in `approved/`. A page that looks
 different fails, with a picture of what changed marked in red.
 

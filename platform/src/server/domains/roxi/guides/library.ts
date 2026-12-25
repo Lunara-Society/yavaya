@@ -572,7 +572,9 @@ export const guidesOf = (group: GuideGroup): GuideId[] => GUIDE_IDS.filter((id) 
 
 /** One hint is a guess, and two are a reason (`HEARD`). */
 export const HINT = 3;
-const CUES: ReadonlyArray<readonly [GuideId, Cue[]]> = GUIDE_IDS.map((id) => [id, readCues([...guides[id].said, ...guides[id].also.split(' ').map((word) => `${HINT} ${word}`)])]);
+/** The words that make one think of a guide, for whoever listens (writing/hear.ts too). */
+export const cuesOf = (id: GuideId): Cue[] => readCues([...guides[id].said, ...guides[id].also.split(' ').map((word) => `${HINT} ${word}`)]);
+const CUES: ReadonlyArray<readonly [GuideId, Cue[]]> = GUIDE_IDS.map((id) => [id, cuesOf(id)]);
 const KNOWN = CUES.flatMap(([, cues]) => cues.flatMap((cue) => [...cue.words]));
 /** From here on it was understood. Under it, one hint alone (`HINT`) is a guess, and is shown as one. */
 export const HEARD = 4;

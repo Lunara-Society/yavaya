@@ -1,9 +1,9 @@
 import type { Locale } from '@/i18n/config';
 import { guidesContent } from '@/i18n/guides';
 import { formatLocalPrice } from '@/ui/mercadito/format';
-import { CA4, CONSUMER_LINES, EMERGENCY, isPaperCountry, NI_TO_CR_VISA, PAPER_FACTS, READ, SCAM_SOURCES, STORM_SOURCES, TRAVEL_SOURCES, type Paper, type PaperFact, type Price } from './facts';
+import { CA4, CONSUMER_LINES, EMERGENCY, isPaperCountry, NI_TO_CR_VISA, PAPER_COUNTRIES, PAPER_FACTS, READ, SCAM_SOURCES, STORM_SOURCES, TRAVEL_SOURCES, type Paper, type PaperFact, type Price } from './facts';
 import { findGuides, guide, GUIDE_IDS, type Guide, type GuideId } from './library';
-import { isPayCountry, LABOUR_OFFICES, vacationDays } from './pay';
+import { isPayCountry, LABOUR_OFFICES, PAY_COUNTRIES, vacationDays } from './pay';
 import { longDay } from './sum-answer';
 
 /**
@@ -21,6 +21,16 @@ const priced = (prices: readonly Price[], country: string, locale: Locale) => {
   const words = guidesContent(locale);
   return prices.map((price) => ({ label: words.prices[price.key], amount: price.amount === 0 ? words.ui.free : write(price, country, locale) }));
 };
+
+/** The countries a guide knows something about. None, when what it says holds everywhere. */
+export function countriesOf({ facts }: Guide): readonly string[] {
+  if (facts === 'id' || facts === 'birth' || facts === 'passport' || facts === 'record') return PAPER_COUNTRIES;
+  if (facts === 'pay') return PAY_COUNTRIES;
+  if (facts === 'consumer') return Object.keys(CONSUMER_LINES);
+  if (facts === 'emergency') return Object.keys(EMERGENCY);
+  if (facts === 'border' || facts === 'child_travel') return PAPER_COUNTRIES;
+  return [];
+}
 
 /** `country`: "ni". Without one, only what holds everywhere. */
 export function factsOf(id: GuideId, country: string | undefined, locale: Locale): FactBlock[] {

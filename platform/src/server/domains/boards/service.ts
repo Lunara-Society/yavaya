@@ -1,7 +1,8 @@
 import 'server-only';
-import { and, desc, eq, gt, gte, ilike, inArray, ne, or, sql, isNotNull } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, inArray, ne, or, sql, isNotNull } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Executor } from '@/server/db/client';
+import { holds, holdsSaved } from '@/server/db/folded';
 import { boardAlerts, boardPostPhotos, boardPosts, locations, moderationActions, reports, tickets, userProfiles, users } from '@/server/db/schema';
 import { BOARD_RULES } from '@/config/business-rules';
 import { BOARD_DISTRICTS, BOARD_DISTRICT_KEYS, BOARD_KINDS, isSubdistrict, type BoardDistrict, type BoardKind } from '@/config/boards';
@@ -140,7 +141,6 @@ export function alertHref(alert: BoardAlertFilters & { id?: string }): string {
 
 /** Tells the members whose alert a new post matches: never its author, and once a day per alert. */
 async function notifyAlertMatches(tx: Executor, params: { postId: string; authorUserId: string }): Promise<void> {
-  const escaped = sql`replace(replace(replace(${boardAlerts.query}, '\\', '\\\\'), '%', '\\%'), '_', '\\_')`;
   const matches = await tx
     .select({ id: boardAlerts.id, userId: boardAlerts.userId, district: boardAlerts.district, subdistrict: boardAlerts.subdistrict, kind: boardAlerts.kind, query: boardAlerts.query, placeCode: boardAlerts.placeCode })
     .from(boardAlerts)
@@ -153,7 +153,7 @@ async function notifyAlertMatches(tx: Executor, params: { postId: string; author
         sql`(${boardAlerts.subdistrict} is null or ${boardAlerts.subdistrict} = ${boardPosts.subdistrict})`,
         sql`(${boardAlerts.kind} is null or ${boardAlerts.kind} = ${boardPosts.kind})`,
         sql`(${boardAlerts.placeCode} is null or ${locations.code} = ${boardAlerts.placeCode} or ${boardAlerts.placeCode} = any(${locations.path}))`,
-        sql`(${boardAlerts.query} is null or ${boardPosts.title} ilike '%' || ${escaped} || '%' or ${boardPosts.body} ilike '%' || ${escaped} || '%')`,
+        sql`(${boardAlerts.query} is null or ${holdsSaved([boardPosts.title, boardPosts.body], boardAlerts.query)})`,
       ),
     )
     .limit(500);
@@ -202,7 +202,6 @@ export async function markBoardAlertSeen(executor: Executor, params: { userId: s
 
 /** A member's alerts in a district, each with how many open posts matched since they last opened it. */
 export async function myBoardAlerts(executor: Executor, params: { userId: string; district: BoardDistrict }): Promise<BoardAlert[]> {
-  const escaped = sql`replace(replace(replace(${boardAlerts.query}, '\\', '\\\\'), '%', '\\%'), '_', '\\_')`;
   const rows = await executor
     .select({
       id: boardAlerts.id,
@@ -217,7 +216,7 @@ export async function myBoardAlerts(executor: Executor, params: { userId: string
           and (${boardAlerts.subdistrict} is null or p.subdistrict = ${boardAlerts.subdistrict})
           and (${boardAlerts.kind} is null or p.kind = ${boardAlerts.kind})
           and (${boardAlerts.placeCode} is null or l.code = ${boardAlerts.placeCode} or ${boardAlerts.placeCode} = any(l.path))
-          and (${boardAlerts.query} is null or p.title ilike '%' || ${escaped} || '%' or p.body ilike '%' || ${escaped} || '%')
+          and (${boardAlerts.query} is null or ${holdsSaved([sql`p.title`, sql`p.body`], boardAlerts.query)})
       )`,
     })
     .from(boardAlerts)
@@ -285,8 +284,6 @@ function view(row: Record<keyof typeof columns, unknown>, viewerId: string | nul
   };
 }
 
-const escapeLike = (value: string) => value.replace(/[\\%_]/g, (char) => `\\${char}`);
-
 /** A district's open posts, newest first. Public: no viewer is needed to read. */
 export async function listBoardPosts(
   executor: Executor,
@@ -300,8 +297,7 @@ export async function listBoardPosts(
   if (params.viewerId) conditions.push(apart(params.viewerId, boardPosts.authorUserId));
   const query = params.query?.trim().slice(0, 80);
   if (query) {
-    const pattern = `%${escapeLike(query)}%`;
-    conditions.push(or(ilike(boardPosts.title, pattern), ilike(boardPosts.body, pattern)));
+    conditions.push(holds([boardPosts.title, boardPosts.body], query));
   }
   if (params.placeCode) {
     // A place includes everything inside it: a department shows its towns' posts.
