@@ -10,6 +10,9 @@ import { resetTransactionalData } from '../helpers/database';
 
 const run = promisify(execFile);
 
+/** The jobs that ask an office for something find nobody there: that must not fail them either. */
+const OFFLINE = `--import=${new URL('../helpers/no-internet.mjs', import.meta.url).href}`;
+
 /**
  * The scheduled jobs are the one part of Yavaya nothing else exercises: they
  * are invoked by the host's scheduler, never by a request. Before this runner
@@ -27,7 +30,7 @@ const context = {
 /** Runs a job the way cron will: a fresh process, arguments on the command line. */
 function runJob(name: string) {
   return run('npx', ['tsx', '--conditions=react-server', 'src/server/jobs/run.ts', name], {
-    env: { ...process.env, DATABASE_URL: process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL },
+    env: { ...process.env, NODE_OPTIONS: OFFLINE, DATABASE_URL: process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL },
   });
 }
 
@@ -131,7 +134,7 @@ describe('scheduled jobs', () => {
    * demanded SESSION_SECRET would force an operator to paste it into a crontab.
    */
   it('runs without the web application secrets', async () => {
-    const env = { ...process.env };
+    const env: NodeJS.ProcessEnv = { ...process.env, NODE_OPTIONS: OFFLINE };
     delete env.SESSION_SECRET;
     delete env.SIGNAL_PEPPER;
     delete env.PREVIEW_ACCESS_KEY;
@@ -143,6 +146,7 @@ describe('scheduled jobs', () => {
     expect(stdout).toContain('purged expired rate-limit counters');
     // Mail needs the web secrets; without them the summary waits, it does not crash the tick.
     expect(stdout).toContain('send-digests: no summaries: email_unavailable');
+    expect(stdout).toContain('no internet in tests: www.inide.gob.ni');
   }, 60_000);
 
   it('records the audit event the runner never writes', async () => {

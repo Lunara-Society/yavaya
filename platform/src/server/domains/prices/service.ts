@@ -15,7 +15,7 @@ import type { Known, Priced } from './price';
  * office that is slow, and nothing about who asks leaves Yavaya.
  */
 export type Fetch = (url: string) => Promise<Buffer>;
-const { refreshHours, forgetAfterDays, keepMonths, monthsBack, sameUnder, mistakeFrom, timeoutMs, fileMaxBytes, openedMaxBytes } = FOOD_PRICE_RULES;
+const { refreshHours, forgetAfterDays, keepMonths, monthsBack, sameUnder, mistakeFrom, timeoutMs, runMaxMs, fileMaxBytes, openedMaxBytes } = FOOD_PRICE_RULES;
 const HOUR = 3_600_000;
 const BASKET = 'basket';
 
@@ -82,14 +82,22 @@ async function readFao(database: Database, now: Date, ask: Fetch): Promise<numbe
 
 const SOURCES = { inide: readInide, fao: readFao } as const;
 /** The daily job. A source that fails keeps what it had, which stops being told when it is too old. */
-export async function refreshFoodPrices(database: Database, { now = new Date(), ask = get }: { now?: Date; ask?: Fetch } = {}): Promise<{ read: number; failed: string[]; skipped: boolean }> {
+export async function refreshFoodPrices(database: Database, { now = new Date(), ask = get, within = runMaxMs }: { now?: Date; ask?: Fetch; within?: number } = {}): Promise<{ read: number; failed: string[]; skipped: boolean }> {
+  const until = performance.now() + within;
+  let late = false;
+  /** Once the time is over nothing else is asked; what was already read stays. */
+  const inTime: Fetch = async (url) => {
+    if (performance.now() < until) return ask(url);
+    late = true;
+    throw new Error('it took too long: the rest, tomorrow');
+  };
   const checked = await database.select().from(foodPriceSources);
   const due = (Object.keys(SOURCES) as Array<keyof typeof SOURCES>).filter((source) => { const last = checked.find((row) => row.source === source); return !last || now.getTime() - last.checkedAt.getTime() >= refreshHours * HOUR; });
   let read = 0;
   const failed: string[] = [];
   for (const source of due) {
     let [ok, note] = [true, ''];
-    try { const kept = await SOURCES[source](database, now, ask); read += kept; note = `${kept} price(s)`; } catch (error) { ok = false; note = (error instanceof Error ? error.message : String(error)).slice(0, 300); failed.push(`${source}: ${note}`); }
+    try { const kept = await SOURCES[source](database, now, inTime); read += kept; note = `${kept} price(s)${late ? ', cut short' : ''}`; } catch (error) { ok = false; note = (error instanceof Error ? error.message : String(error)).slice(0, 300); failed.push(`${source}: ${note}`); }
     await database.insert(foodPriceSources).values({ source, checkedAt: now, ok, note }).onConflictDoUpdate({ target: foodPriceSources.source, set: { checkedAt: now, ok, note } });
   }
   if (due.length) await database.delete(foodPrices).where(lt(foodPrices.month, back(now, keepMonths)));

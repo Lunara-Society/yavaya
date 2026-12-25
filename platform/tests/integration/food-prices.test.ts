@@ -60,6 +60,19 @@ describe('the daily reading of the official prices', () => {
     expect((await pricesOf(db(), 'ni', later)).prices.length).toBeGreaterThan(10);
     expect((await refreshFoodPrices(db(), { now: later, ask: offices() })).skipped).toBe(true);
   });
+  it('stops asking when it has taken too long, and keeps what it had already read', async () => {
+    const quick = offices();
+    // The second file of the first office takes all the time that there was.
+    const slow = async (url: string) => { if (url.includes('CB2026/CBOct2026')) await new Promise((done) => setTimeout(done, 1_600)); return quick(url); };
+    const { read, failed } = await refreshFoodPrices(db(), { now: NOW, ask: slow, within: 1_500 });
+    expect(read).toBeGreaterThan(10);
+    expect(failed).toEqual(['fao: it took too long: the rest, tomorrow']);
+    expect(quick.asked.some((url) => url.includes('CB2025') || url.includes('iso3_country_code'))).toBe(false);
+    expect((await pricesOf(db(), 'ni', NOW)).prices[0]).toMatchObject({ month: '2026-11', amount: 2213 });
+    expect(await db().select({ source: foodPriceSources.source, ok: foodPriceSources.ok, note: foodPriceSources.note }).from(foodPriceSources)).toEqual(expect.arrayContaining([
+      { source: 'inide', ok: true, note: expect.stringMatching(/, cut short$/) }, { source: 'fao', ok: false, note: 'it took too long: the rest, tomorrow' },
+    ]));
+  });
   it('does not believe a file that says another month by inside', async () => {
     await refreshFoodPrices(db(), { now: NOW, ask: offices({ 'CB2026/CBNov2026': () => basketFile(BASKET, serial('2026-09')) }) });
     expect((await pricesOf(db(), 'ni', NOW)).prices[0]!.month).toBe('2026-10');

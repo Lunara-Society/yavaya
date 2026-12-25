@@ -1716,6 +1716,8 @@ export const FOOD_PRICE_RULES = {
   /** A price this many times higher or lower than the month before is a mistake of whoever typed it, until somebody looks. */
   mistakeFrom: 4,
   timeoutMs: 40_000,
+  /** All the offices together. On a good day it takes under a minute; past this it asks no more and goes on tomorrow, or a slow office would hold up the next round of alarms. */
+  runMaxMs: 180_000,
   fileMaxBytes: 4_000_000,
   /** What a small file may become when it is opened. */
   openedMaxBytes: 12_000_000,

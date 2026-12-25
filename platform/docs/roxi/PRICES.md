@@ -23,6 +23,7 @@ and the last months. Built on 25 December 2026, for nothing: the sources are pub
 
 `src/server/domains/prices/`. The job `food-prices` asks each source once a day (`FOOD_PRICE_RULES.refreshHours`), three questions at a time,
 and keeps one row for each thing, place and month (`food_prices`). Nobody who asks ever waits for an office, and nothing about them leaves Yavaya.
+All of it has three minutes (`FOOD_PRICE_RULES.runMaxMs`): past them it asks no more, keeps what it read, and goes on the next day.
 
 - **`sheet.ts` opens the Excel file** without a library: a zip, its texts and its cells, and never more bytes than it was told.
 - The name **and the unit** have to be the ones that are known. If the pound became a kilo, that thing is not read.
