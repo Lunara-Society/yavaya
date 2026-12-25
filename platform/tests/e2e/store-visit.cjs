@@ -32,6 +32,10 @@ const CLOSED = ['/tokens', '/pricing', '/account/tokens', '/roxi', '/roxi/guias'
     await page.goto(`${BASE}${path}?tienda=google`);
     await page.getByRole('heading', { name: 'Esta página no está en la app' }).waitFor();
   }
+  // What another app shares to a closed page goes to the one that says why.
+  const shared = await page.request.post(`${BASE}/roxi/compartir`, { multipart: { text: 'hola' }, headers: { cookie: 'yv_tienda=1' }, maxRedirects: 0 });
+  assert.equal(shared.status(), 303, 'sharing to a closed page');
+  assert.match(shared.headers().location, /\/fuera-de-la-app$/);
   // Raising money does not exist yet, and the app declares no crowdfunding: the section about it is not there either.
   await page.goto(`${BASE}/community/about?tienda=google`);
   assert.equal(await page.locator('#causes').count(), 0, 'the causes are shown');

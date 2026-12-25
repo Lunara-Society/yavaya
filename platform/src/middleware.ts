@@ -242,7 +242,11 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
   const closed = inStore && isClosed(request.nextUrl.pathname);
   // A page cannot be sent something (it answered 500): whoever sends it goes to the page that says why.
   const reads = request.method === 'GET' || request.method === 'HEAD';
-  const response = !closed ? NextResponse.next(init) : reads ? NextResponse.rewrite(new URL(STORE_CLOSED_PATH, request.url), init) : new NextResponse(null, { status: 303, headers: { location: STORE_CLOSED_PATH } });
+  const why = request.nextUrl.clone();
+  why.pathname = STORE_CLOSED_PATH;
+  why.search = '';
+  applyForwardedOrigin(request, why);
+  const response = !closed ? NextResponse.next(init) : reads ? NextResponse.rewrite(new URL(STORE_CLOSED_PATH, request.url), init) : NextResponse.redirect(why, 303);
   if (visit === 'arrives') response.cookies.set(STORE_COOKIE, '1', { maxAge: STORE_MAX_AGE, path: '/', sameSite: 'lax', httpOnly: true, secure: isSecureRequest(request) });
   if (visit === 'leaves') response.cookies.delete(STORE_COOKIE);
   response.headers.set('content-security-policy', csp);

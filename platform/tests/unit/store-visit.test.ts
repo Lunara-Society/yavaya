@@ -17,7 +17,8 @@ describe("who comes from Google Play's app", () => {
 
   it('sends whoever posts to a closed page to the one that says why', () => {
     const answer = visit('/roxi/compartir', { cookie: true, method: 'POST' });
-    expect([answer.status, answer.headers.get('location')]).toEqual([303, '/fuera-de-la-app']);
+    // Whole, with its host: the server refuses a middleware that answers with a path alone.
+    expect([answer.status, answer.headers.get('location')]).toEqual([303, 'https://yavaya.lat/fuera-de-la-app']);
     expect(visit('/mercadito/publish', { cookie: true, method: 'POST' }).status).toBe(200);
   });
 

@@ -470,7 +470,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - To check on the owner's Samsung: that the microphone hears him and a Spanish voice reads the answers.
 
 ### Third round, the same day: she rings, warns, keeps the list and talks with free hands
-- The owner: "make it super superb majestic masterpiece upgrades for Roxi that is highly useable". **Built, and waiting for his yes to be published.** No cost, no new account, no key to set.
+- The owner: "make it super superb majestic masterpiece upgrades for Roxi that is highly useable". **Live since 25 December, 12:54 UTC (4619170)**, with the owner's yes. No cost, no new account, no key to set.
 - **Her reminders ring on the telephone** with the page closed, at the minute, with "Listo" and "En 10 minutos", and can repeat; so do the other notices
   (`platform/docs/ALERTS.md`). **"¿Será una estafa?"** (`platform/docs/roxi/SCAMS.md`). **The shopping list**, also without signal (`platform/docs/roxi/LIST.md`).
   **"Manos libres"**: her whole screen, her Halo, large letters, one button. **Her door** on the home page and on every page for whoever has no account; on an installed
@@ -478,3 +478,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - Corrected on the way: a shared telephone no longer shows the list of whoever signed out; "Olvidar todo" also erases the list; the privacy page says what the new things keep.
 - **To decide by the owner:** may the free plan repeat reminders? Today only Pro and Max do, as he set; free members get the button to Google Calendar.
 - **Never tried:** alerts, sharing, installing and the voice on a real telephone. The scam reader misses about 3 in 8 frauds that it has never seen, so when it is not sure it asks, and it never says that a message is safe.
+- Checked on yavaya.lat with `tests/e2e/roxi-third.cjs` and `roxi-voice.cjs`, signed out: everything good; the scheduler's first tick ran clean, and the server's log had no other error. What needs an
+  account (alerts, the list on two telephones) was checked signed in on our side only.
+- Found on the live site and corrected on `mercadito`, **not published**: posting to a closed page from Google Play's app still answered 500 (the server refuses a middleware that answers with a path
+  alone). Nobody can do it from the app today, so it goes with the next version.
