@@ -32,6 +32,15 @@ Each run needs a fresh order: run the setup again first. The setup also clears
 the local sign-in counters, since each run signs in three accounts and the
 sign-in limit would otherwise refuse the third run in a quarter of an hour.
 
+## Talking to Roxi — `roxi-voice.cjs`
+
+A conversation by voice on `/roxi/chat`: what was heard, the ad it writes, what is read out loud, silence, a browser that does
+not allow the microphone, and with an account the notebook. The recognition and the voice are stand-ins.
+
+```bash
+ACCOUNT=… PASSWORD=… SHOTS=/tmp/shots node tests/e2e/roxi-voice.cjs
+```
+
 ## Roxi's panel — `roxi-panel.cjs`
 
 The conversation panel against a stand-in for the agent: the browser's

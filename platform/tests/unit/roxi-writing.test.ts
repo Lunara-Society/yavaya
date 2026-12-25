@@ -173,7 +173,10 @@ describe('a conversation', () => {
     expect(says(['cuántos días faltan para año nuevo'])).toMatchObject({ do: 'date', to: '2027-01-01' });
   });
   it('an order is an order, whatever it is about', () => {
-    expect(says(['anotá que le debo 500 a don Juan'])).toMatchObject({ do: 'remember', text: 'Le debo 500 a don Juan' });
+    // Money goes to the notebook, and the rest to her memory.
+    expect(says(['anotá que le debo 500 a don Juan'])).toMatchObject({ do: 'note', noted: { kind: 'i_owe', amount: '500', who: 'Don Juan' }, sure: false });
+    expect(says(['acordate que le debo 500 a don Juan'])).toMatchObject({ do: 'remember', text: 'Le debo 500 a don Juan' });
+    expect(says(['anotá que mi talla es 38'])).toMatchObject({ do: 'remember', text: 'Mi talla es 38' });
     expect(says(['hola roxi, acordame mañana temprano que tengo cita'])).toMatchObject({ do: 'remind', title: 'Tengo cita', day: '2026-12-25' });
     expect(says(['recordame que mi hijo no respira']).do).toBe('danger');
   });

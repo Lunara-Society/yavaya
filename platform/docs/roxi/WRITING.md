@@ -1,10 +1,10 @@
-# Writing to Roxi
+# Writing and talking to Roxi
 
 *25 December 2026. Asked for by the owner: "Even if Roxi can't speak now and ElevenLabs isn't connected, doesn't mean we
 can't significantly improve Roxi's skills and capabilities", and "Continue improving Roxi's skills and capabilities".*
 
 Roxi understands and answers **in writing on Yavaya's own server**. No model is called, nothing is paid for and nothing of a
-conversation is kept. She is on the page **`/roxi/chat`** ("Escríbele a Roxi"), for everybody, and she answers on **WhatsApp**
+conversation is kept. She is on the page **`/roxi/chat`** ("Habla con Roxi"), for everybody, and she answers on **WhatsApp**
 whenever ElevenLabs gives no answer. Before this, whoever wrote on WhatsApp got silence, a member on the site got an error,
 and a visitor had no Roxi at all.
 
@@ -19,7 +19,11 @@ price and telephone comes from the same places as on the pages.
 | Reminders and what to remember, for a member with their yes | REAL |
 | WhatsApp when ElevenLabs is silent | REAL on the server and in tests; live once published |
 | English | She understands the common ways; the lessons are mostly in Spanish |
-| Voice notes and photos, without ElevenLabs | NOT IMPLEMENTED: she says that she cannot hear or see them now |
+| **Talking to her on the page**, and her answers out loud (25 December, second round) | REAL in the page and in tests; the recognition and the voice are the telephone's and were tried with stand-ins, not yet on a real phone |
+| **She writes the ad with them**, and they publish it | REAL |
+| **Their notebook**: sales, expenses, who owes and who paid, with a yes | REAL, with an account |
+| "Avísame cuando aparezca una refri" | REAL, with an account |
+| Voice notes and photos on WhatsApp, without ElevenLabs | NOT IMPLEMENTED: she says that she cannot hear or see them now |
 
 ## How a message is answered
 
@@ -42,6 +46,38 @@ price and telephone comes from the same places as on the pages.
    keeps a reminder. `asText` writes the same answer for WhatsApp.
 
 The words are in `src/i18n/writing/{es,en}.ts`. The website says "tú"; she understands "vos".
+
+## Selling, the notebook and what they wait for
+
+Read by exact words and by how they sound ("bendi 300", "me deve 200"), and not by what she learned: it is money. Each one is
+a file that reads and stores nothing, and `reply-*.ts` does the rest.
+
+- **`ad.ts`, an ad.** "Vendo cama matrimonial, casi nueva, en 200 dólares, Masaya" is read whole. What is missing is asked one
+  thing at a time: what, how much, how it is, what else. For "¿cuánto pido?" she looks at what similar ads ask, and says when
+  there are too few. At the end there is a link to `/mercadito/listo` with the ad after the "#", which no server sees. She
+  publishes nothing: the photo, the town and the button are the seller's. Afterwards "el precio es 180" or "agrégale que tiene
+  garantía" change it. She does not write ads for weapons or drugs (`NEVER`): that is her manners, not a rule of the Mercadito.
+- **`notebook.ts`, the notebook.** The same one as `/roxi/negocio` and the app's libreta: every total is the database's. She says
+  back what she understood and writes with a yes. "María" is found as "Doña María"; with two of them she asks which. "Mi jefe me
+  debe" and "un cliente me debe y no paga" are not for the notebook: they want advice, and have it. She never calls profit
+  what is only money in less money out. The page names each message (`id`), so a "yes" sent twice writes once.
+- **What they wait for.** When nothing is found she offers to tell them; "avísame cuando…" does the same. It is a watch of
+  their memory (`world.ts`), which now finds things without accents and by their other names ("nevera" finds "refrigeradora").
+- **A member is received by name**, with the reminders and tasks of today (`hello.ts`). Nothing private and no debts.
+- **`/admin/visitas` counts how the messages end**: answered, in doubt, not understood, an ad, a note. Never what they said or who.
+
+`tests/unit/roxi-selling.test.ts` goes over every phrase she was taught and fails if one of these takes it over.
+
+## Talking
+
+`src/ui/roxi/listening.ts` and `aloud.ts`. The browser turns the voice into words (Chrome does it at Google, and the page says
+so); the telephone's own voice reads the answer. It costs nothing, and it is **not Roxi's voice**: the page says that too.
+
+- Whoever talks is answered out loud, and when she asked something the microphone opens again by itself: a whole ad needs one
+  touch. Silence, a letter typed or "Callar" end it. Whoever writes is answered in silence, with "Escuchar" under each answer.
+- What is read is the answer and not the screen: "C$1,800" is "1800 córdobas", 118 is "uno uno ocho", addresses are left out, and
+  the choices go last. It is said in short pieces, because some voices stop in the middle of a long one.
+- Without recognition (Firefox) there is no microphone, and without a Spanish voice there is no "Escuchar".
 
 ## Teaching her
 
@@ -78,7 +114,7 @@ It moves two or three questions up or down each time that she is taught, so the 
   tab. What stays is only a reminder or a fact that a **member** said yes to, or allowed once (MEMORY.md); what is never
   kept is not kept here either.
 - **A wage by the day is not turned into a month's**: it depends on the days they work, so she asks for the month.
-- **On WhatsApp she keeps nothing** and makes no reminders: she says where on the site. If somebody is in danger or asks for
+- **On WhatsApp she keeps nothing**, writes no notebook and makes no reminders: she says where on the site. An ad she does write there: it is only a link. If somebody is in danger or asks for
   a person, the conversation is handed to the team.
 - **Not in the store app**: `/roxi` is closed there (STORE-VISIT.md), and her panel does not offer the page. She works out
   loans, which the store app declares that it does not do.
@@ -100,10 +136,13 @@ searches follow the same rule.
 - `tests/integration/roxi-writing.test.ts`: the address the page uses, ads, reminders once and at the right hour, never-keep, WhatsApp.
 - `tests/integration/whatsapp-inbox.test.ts`: the fallback inside the real WhatsApp path.
 - `tests/e2e/roxi-writing.cjs`: a phone and a computer, going to a paper and back, without connection, clearing it.
+- `tests/unit/roxi-selling.test.ts`: the ad, the notebook, what they wait for, and what is read out loud.
+- `tests/e2e/roxi-voice.cjs`: a conversation by voice from beginning to end, silence, no permission, the ad and the notebook.
 - `tests/look`: the page against its approved pictures.
 
 ## Next
 
 - When ElevenLabs is paid, her voice answers first again and this is the net under it.
-- Teach her from what people really ask. That needs their words, and today none are kept. A count of how many times she did
-  not understand, without the text, would be the first step; anything more is the owner's decision.
+- Teach her from what people really ask. That needs their words, and none are kept. How many times she did not understand is
+  counted now (`/admin/visitas`); anything more is the owner's decision.
+- Try the voice on real phones: which Spanish voice each one has, and whether the microphone opens by itself.

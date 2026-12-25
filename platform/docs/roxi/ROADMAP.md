@@ -22,6 +22,10 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
 | **Fourteen papers, signed with a finger** (LETTERS.md): receipt, payment agreement, quote, resignation and ten more | Pages REAL (24 Dec); her tool `prepare_paper` BUILT, to attach when ElevenLabs is paid |
 | **She remembers where you stopped in a guide**, and reminds you | REAL (24 Dec) |
 | **She understands and answers in writing on our own server** (WRITING.md): `/roxi/chat` for everybody, and WhatsApp when ElevenLabs is silent | REAL (25 Dec) |
+| **You can talk to her on the page, and she answers out loud** with the telephone's voice, free (WRITING.md) | REAL (25 Dec); to try on real phones |
+| **She writes your ad with you**, on the site and on WhatsApp; you publish it | REAL (25 Dec) |
+| **Your notebook in writing or by voice** (sales, expenses, who owes you, a kind reminder ready to send), the same as in the app | REAL (25 Dec) |
+| **"Avísame cuando aparezca…"** and being received with what you have today | REAL (25 Dec) |
 | Abrir distrito (app) | REAL |
 
 ## To build, in order
@@ -37,7 +41,7 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
    per person and agrees with the business summary. A person row instead of a keyed hash: grouping
    by id survives a ROXI_KEY rotation, and the row holds the phone. App screen from Mis anuncios;
    the reminder opens the member's WhatsApp with the words written, and they send it. Still to do:
-   Roxi's own tool for it (after the agent wiring day).
+   Roxi's own tool for it (after the agent wiring day). In writing she already keeps it, and the website shows who owes (25 Dec).
 4. **Encuentro seguro.** BUILT in the app (18 Dec), first part: from any open listing the member
    writes when and where, gets advice on what kind of place is safe, and sends the plan to their
    trusted contact from their own WhatsApp ("if you don't hear from me an hour after, call me").

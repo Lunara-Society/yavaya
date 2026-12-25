@@ -3,9 +3,14 @@ import { eq } from 'drizzle-orm';
 import { resetServerEnvCache } from '@/config/env';
 import { ROXI_MEMORY_RULES } from '@/config/business-rules';
 import { closeDb, db } from '@/server/db/client';
-import { locations, mercaditoListings, roxiItems, userProfiles, users } from '@/server/db/schema';
+import { locations, mercaditoListings, roxiHelpDaily, roxiItems, userProfiles, users } from '@/server/db/schema';
 import { register } from '@/server/domains/identity/service';
-import { listItems } from '@/server/domains/roxi/items';
+import { recentEntries } from '@/server/domains/roxi/business';
+import { addPerson, fiadoBook } from '@/server/domains/roxi/fiado';
+import { addItem, listItems } from '@/server/domains/roxi/items';
+import { watchMatches } from '@/server/domains/roxi/world';
+import { helloFor } from '@/server/domains/roxi/writing/hello';
+import { readReady } from '@/ui/mercadito/ready';
 import { savePermission } from '@/server/domains/roxi/memory';
 import type { Reply } from '@/server/domains/roxi/writing/reply';
 import { RATE_LIMITS } from '@/server/security/rate-limit';
@@ -153,6 +158,115 @@ describe('for a member', () => {
     expect(said.lines.join(' ')).toMatch(/contraseñas/);
     expect(await listItems(db(), userId, 'fact')).toEqual([]);
     expect(ROXI_MEMORY_RULES.facts).toBeGreaterThan(0);
+  });
+});
+
+describe('the notebook of a member', () => {
+  const plainly = (text: string | undefined) => (text ?? '').replace(/\u00a0/g, ' ');
+  it('says back what it understood, and writes it with a yes, once', async () => {
+    const userId = await member();
+    const asked = await write(['hoy vendí 1800 de frijoles']);
+    expect(asked.lines.map(plainly)).toEqual(['¿Lo anoto así en tu libreta?', 'Venta: C$1,800 (frijoles)']);
+    expect(await recentEntries(db(), userId)).toHaveLength(0);
+    const id = crypto.randomUUID();
+    const yes = ['hoy vendí 1800 de frijoles', 'Sí, guárdalo'];
+    expect((await write(yes, { id })).lines.map(plainly)).toEqual(['Anotado.', 'Hoy llevas C$1,800 en ventas.']);
+    // A bad connection sends the same message again; the same words another day are another sale.
+    expect((await write(yes, { id })).lines.map(plainly)).toEqual(['Anotado.', 'Hoy llevas C$1,800 en ventas.']);
+    expect((await write(yes, { id: crypto.randomUUID() })).lines.map(plainly)).toEqual(['Anotado.', 'Hoy llevas C$3,600 en ventas.']);
+    expect(await recentEntries(db(), userId)).toMatchObject([{ kind: 'sale', amount: 1800, currency: 'NIO', note: 'frijoles' }, { kind: 'sale' }]);
+  });
+  it('keeps who owes, knows them by part of their name, and adds up in the database', async () => {
+    const userId = await member();
+    expect((await write(['doña maría me debe 200 de arroz'])).lines.map(plainly)).toEqual(['¿Lo anoto así en tu libreta?', 'Doña María te debe C$200 (arroz)', 'Doña María es un nombre nuevo en tu libreta.']);
+    const id = crypto.randomUUID();
+    for (let twice = 0; twice < 2; twice += 1) expect((await write(['doña maría me debe 200 de arroz', 'sí'], { id })).lines.map(plainly)).toEqual(['Anotado.', 'Doña María te debe C$200 en total.']);
+    expect((await fiadoBook(db(), userId)).people).toHaveLength(1);
+    expect((await write(['maria me pagó 50'])).lines.map(plainly)).toEqual(['¿Lo anoto así en tu libreta?', 'Doña María te pagó C$50', 'A Doña María le quedan C$150 por pagar.']);
+    await write(['maria me pagó 50', 'sí'], { id: crypto.randomUUID() });
+    await write(['le fié 80 a Carlos', 'sí'], { id: crypto.randomUUID() });
+    const owed = await write(['quién me debe']);
+    expect(owed.rows?.map((row) => [row.label, plainly(row.amount)])).toEqual([['Doña María', 'C$150'], ['Carlos', 'C$80']]);
+    expect(plainly(owed.small)).toBe('En total: C$230');
+    // She writes the reminder; they send it, from their own WhatsApp.
+    expect(decodeURIComponent(owed.rows![0]!.link!.href)).toContain('Hola, Doña María.');
+    expect((await write(['cuánto me debe carlos'])).lines.map(plainly)).toEqual(['Carlos te debe C$80 en total.']);
+    expect((await write(['cuánto me debe Pedro'])).lines).toEqual(['No tengo a Pedro en tu libreta.']);
+    await write(['Carlos me pagó 80', 'sí'], { id: crypto.randomUUID() });
+    expect((await write(['cuánto me debe carlos'])).lines).toEqual(['Carlos ya no te debe nada.']);
+  });
+  it('asks which one when two have the name', async () => {
+    const userId = await member();
+    for (const name of ['María López', 'María Ruiz']) await addPerson(db(), userId, { name, phone: '' });
+    const which = await write(['maría me debe 200']);
+    expect(which.chips.sort()).toEqual(['María López', 'María Ruiz']);
+    expect((await write(['maría me debe 200', 'María Ruiz'])).lines.map(plainly)[1]).toBe('María Ruiz te debe C$200');
+  });
+  it('tells how the day went without calling it profit', async () => {
+    await member();
+    expect((await write(['cuánto vendí hoy'])).lines).toEqual(['Hoy no tengo nada anotado. Dímelo como lo dirías: «vendí 500» o «gasté 200 en mercadería».']);
+    for (const said of ['vendí 900 y me costó 600', 'gasté 200 en mercadería', 'gasté 50 en luz']) await write([said, 'sí'], { id: crypto.randomUUID() });
+    const today = await write(['cómo va mi negocio']);
+    expect(today.rows?.map((row) => [row.label, plainly(row.amount)])).toEqual([['Ventas', 'C$900'], ['Mercadería', 'C$200'], ['Otros gastos', 'C$50'], ['Ganancia donde me dijiste el costo', 'C$300'], ['Lo que entró menos lo que salió', 'C$650']]);
+    expect(today.small).toContain('no es la ganancia');
+    expect((await write(['cómo va mi negocio', 'Este mes'])).lines).toEqual(['Este mes']);
+  });
+  it('needs an account, and a place to know in which money', async () => {
+    expect((await write(['hoy vendí 1800'])).links[0]!.href).toBe('/register');
+    signedIn = { ...session, user: { userId: await person() } };
+    expect((await write(['hoy vendí 1800'])).lines[0]).toContain('elige en tu perfil dónde vives');
+    expect((await write(['hoy vendí 20 dólares'])).lines.map(plainly)[1]).toBe('Venta: $20');
+  });
+});
+
+describe('selling, waiting and being received', () => {
+  it('leaves the ad written, for the seller to publish', async () => {
+    for (let i = 0; i < 5; i += 1) await ad(`Cama usada ${i}`, 100_000 + i * 10_000);
+    const price = await write(['quiero vender mi cama'], { country: 'ni' });
+    expect(price.lines.join(' ').replace(/\u00a0/g, ' ')).toMatch(/lo parecido se pide entre \S+ ?1,100 y \S+ ?1,300/);
+    const done = await write(['vendo cama matrimonial, casi nueva, en 1500, en Masaya', 'Nada más'], { country: 'ni' });
+    expect(done.ad).toMatchObject({ title: 'Cama matrimonial', facts: 'Hogar · Como nuevo · Masaya', text: 'Vendo cama matrimonial. Estado: como nuevo. En Masaya.' });
+    const [page, hash] = done.links[0]!.href.split('#');
+    expect(page).toBe('/mercadito/listo?de=roxi');
+    expect(readReady(hash!)).toEqual({ title: 'Cama matrimonial', price: '1500', currency: 'NIO', category: 'home', condition: 'like_new', description: 'Vendo cama matrimonial. Estado: como nuevo. En Masaya.' });
+  });
+  it('tells a member when it appears, whatever its accents and its name there', async () => {
+    const userId = await member();
+    const none = await write(['busco un colchon']);
+    expect(none.chips).toEqual(['Sí, avísame']);
+    expect((await write(['busco un colchon', 'Sí, avísame'])).lines[0]).toContain('te aviso');
+    await write(['busco un colchon', 'Sí, avísame']);
+    const watches = await listItems(db(), userId, 'watch');
+    expect(watches).toHaveLength(1);
+    await ad('Colchón matrimonial');
+    expect((await watchMatches(db(), watches[0]!, new Date(Date.now() - 60_000))).map((match) => match.title)).toEqual(['Colchón matrimonial']);
+    const cheap = await write(['avisame cuando haya una nevera de menos de 5000 córdobas', 'sí']);
+    expect(cheap.lines[1]!.replace(/\u00a0/g, ' ')).toBe('«nevera», hasta C$5,000');
+    await ad('Refrigeradora LG', 400_000);
+    await ad('Refrigeradora nueva', 900_000);
+    const nevera = (await listItems(db(), userId, 'watch')).find((item) => item.query === 'nevera')!;
+    expect((await watchMatches(db(), nevera, new Date(Date.now() - 60_000))).map((match) => match.title)).toEqual(['Refrigeradora LG']);
+  });
+  it('shows a member their own ads', async () => {
+    const userId = await member();
+    expect((await write(['mis anuncios'])).lines[0]).toContain('no tienes anuncios abiertos');
+    await db().insert(mercaditoListings).values({ id: crypto.randomUUID(), sellerUserId: userId, title: 'Mi moto', description: 'En buen estado', priceMinor: 150_000, currencyCode: 'NIO', category: 'vehicles', condition: 'used', locationId: managua, publishedAt: new Date() });
+    await ad('La de otro');
+    expect((await write(['mis anuncios'])).found?.map((item) => item.title)).toEqual(['Mi moto']);
+  });
+  it('receives them by name, with what they left for today', async () => {
+    const userId = await member();
+    const now = new Date('2026-12-24T15:00:00Z');
+    expect(await helloFor(db(), userId, 'Luis Pérez', 'es', now)).toEqual(['Hola, Luis.', '¿Qué necesitas?']);
+    await addItem(db(), userId, { kind: 'reminder', body: { title: 'Pagar la luz' }, dueAt: new Date('2026-12-24T23:00:00Z') });
+    expect((await helloFor(db(), userId, 'Luis Pérez', 'es', now))[1]!.replace(/\s/g, '')).toBe('Parahoytienes«Pagarlaluz»alas5:00p.m.');
+  });
+  it('counts how it ended, and nothing of what was said', async () => {
+    await write(['hola']);
+    await write(['xq zzz wrt']);
+    await write(['vendo cama usada en 100 dólares', 'nada más']);
+    const rows = await db().select({ event: roxiHelpDaily.event, count: roxiHelpDaily.count }).from(roxiHelpDaily);
+    expect(Object.fromEntries(rows.map((row) => [row.event, row.count]))).toEqual({ written_lost: 1, written_ad: 1 });
   });
 });
 

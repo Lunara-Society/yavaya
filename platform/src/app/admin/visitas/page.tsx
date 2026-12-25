@@ -9,7 +9,7 @@ import { hasPermission } from '@/server/domains/access/authorize';
 import { currentSession } from '@/server/auth/context';
 import { intlLocale } from '@/ui/mercadito/format';
 import { siteStats, type VitalSummary } from '@/server/domains/stats/service';
-import { ROXI_FUNNEL_EVENTS, ROXI_HELP_EVENTS, roxiHelpTotals } from '@/server/domains/roxi/help-stats';
+import { ROXI_FUNNEL_EVENTS, ROXI_HELP_EVENTS, ROXI_WRITTEN_EVENTS, roxiHelpTotals } from '@/server/domains/roxi/help-stats';
 import { METRIC_BANDS, type Metric } from '@/server/domains/stats/rules';
 import { signInPath } from '@/server/auth/sign-in-path';
 import { byCourse, signalTotals } from '@/server/domains/play/signals';
@@ -41,7 +41,8 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
   const stats = await siteStats(db(), { userId, status: session.user.status }, { days });
   const roxi = await roxiHelpTotals(db(), { userId, status: session.user.status }, { days });
   // Her initiatives, and apart from them the listing flagship's funnel (docs/roxi/FLAGSHIP.md).
-  const initiatives = ROXI_HELP_EVENTS.filter((event) => !(ROXI_FUNNEL_EVENTS as readonly string[]).includes(event));
+  const initiatives = ROXI_HELP_EVENTS.filter((event) => !([...ROXI_FUNNEL_EVENTS, ...ROXI_WRITTEN_EVENTS] as readonly string[]).includes(event));
+  const written = ROXI_WRITTEN_EVENTS.reduce((sum, event) => sum + roxi[event], 0);
   const roxiAny = initiatives.some((event) => roxi[event] > 0);
   const funnelStart = roxi[ROXI_FUNNEL_EVENTS[0]];
   const funnelAny = ROXI_FUNNEL_EVENTS.some((event) => roxi[event] > 0);
@@ -216,6 +217,33 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
                   <tr key={event}>
                     <td>{t(`stats.roxi.event.${event}` as MessageKey)}</td>
                     <td>{n(roxi[event])}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+
+        <section className="card vs-card" aria-labelledby="vs-roxi-written">
+          <h2 id="vs-roxi-written">{t('stats.roxi_written.title')}</h2>
+          <p className="muted">{t('stats.roxi_written.note')}</p>
+          {!written ? (
+            <p className="muted mb0">{t('stats.empty')}</p>
+          ) : (
+            <table className="vs-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('stats.roxi.col_event')}</th>
+                  <th scope="col">{t('stats.roxi.col_count')}</th>
+                  <th scope="col">{t('stats.roxi_written.col_share')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ROXI_WRITTEN_EVENTS.map((event) => (
+                  <tr key={event}>
+                    <td>{t(`stats.roxi.event.${event}` as MessageKey)}</td>
+                    <td>{n(roxi[event])}</td>
+                    <td>{pct(roxi[event], written)}</td>
                   </tr>
                 ))}
               </tbody>

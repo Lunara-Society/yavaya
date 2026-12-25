@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, desc, eq, gt, inArray, isNull, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, notInArray, or, sql } from 'drizzle-orm';
 import type { Database, Executor } from '@/server/db/client';
 import {
   animalsLostFound,
@@ -19,7 +19,9 @@ import {
 } from '@/server/db/schema';
 import { notify } from '@/server/domains/notifications/service';
 import { SITE_STATS_RULES } from '@/config/business-rules';
+import { holds } from '@/server/db/folded';
 import { listItems, type ItemView } from './items';
+import { called } from './writing/called';
 
 /**
  * What Roxi tells a member about the world around them. Every sentence comes
@@ -182,7 +184,9 @@ type Match = { id: string; title: string; url: string; detail: string };
 
 /** New things that fit one watch, published after `since`, newest first. */
 export async function watchMatches(executor: Executor, watch: ItemView, since: Date, limit = 3): Promise<Match[]> {
-  const query = watch.query ? `%${watch.query.replace(/[\\%_]/g, (match) => `\\${match}`)}%` : null;
+  // As the search does: without accents, in any order, and by the other names of the thing ("refri" is a "nevera").
+  const names = watch.query ? called(watch.query).filter((name) => name.split(' ').length >= watch.query!.split(' ').length) : [];
+  const named = (...columns: Parameters<typeof holds>[0]) => (names.length ? or(...names.map((name) => holds(columns, name))) : undefined);
   if (watch.district === 'work') {
     const demo = await demoIds(executor, 'work_post');
     const rows = await executor
@@ -193,7 +197,7 @@ export async function watchMatches(executor: Executor, watch: ItemView, since: D
         and(
           eq(workPosts.status, 'open'),
           gt(workPosts.createdAt, since),
-          query ? sql`(${workPosts.title} ilike ${query} or ${workPosts.description} ilike ${query})` : undefined,
+          named(workPosts.title, workPosts.description),
           watch.placeCode ? under(watch.placeCode) : undefined,
           notDemo(workPosts.id, demo),
         ),
@@ -213,7 +217,7 @@ export async function watchMatches(executor: Executor, watch: ItemView, since: D
       and(
         inArray(mercaditoListings.status, ['published', 'reserved']),
         gt(mercaditoListings.publishedAt, since),
-        query ? sql`(${mercaditoListings.title} ilike ${query} or ${mercaditoListings.description} ilike ${query})` : undefined,
+        named(mercaditoListings.title, mercaditoListings.description),
         priceCap !== null ? and(eq(mercaditoListings.currencyCode, watch.currency!), sql`${mercaditoListings.priceMinor} <= ${priceCap}`) : undefined,
         watch.placeCode ? under(watch.placeCode) : undefined,
         notDemo(mercaditoListings.id, demo),

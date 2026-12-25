@@ -7,11 +7,14 @@ import { guide, type GuideId } from '../guides/library';
 import { answerSum, type Given, type SumAnswer } from '../guides/sum-answer';
 import type { SumKind } from '../guides/sum-kinds';
 import { LETTER_KINDS, type LetterKind } from '../letters/kinds';
+import { adIn, hasCondition, lacksInAd, refused, sells, type Ad, type AdSlot } from './ad';
 import { hear } from './hear';
 import { FIRST, guideOf, paperOf, type Alarm, type Intent } from './intents';
 import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn } from './read';
 import { reckon } from './math';
+import { askedOfBook, coinOf, correct, lacks, noteIn, type BookQuestion, type Lacks, type Noted } from './notebook';
 import { missing, paidByDay, understand, type Slot } from './sums-in-words';
+import { capital, DIGITS, firstOf, placeIn, words } from './text';
 
 /**
  * A conversation with Roxi in writing: what to say next, given what was said. It decides and does nothing (reply.ts looks
@@ -40,14 +43,30 @@ export type Say =
   | { do: 'memory'; /** What they asked about, in their words. */ about: string }
   | { do: 'forget' }
   | { do: 'danger'; what: Alarm; country?: string }
+  /** `help`: they do not know how much to ask for it. */
+  | { do: 'ask_ad'; ad: Ad; slot: AdSlot; again: boolean; first: boolean; help?: true }
+  | { do: 'ad'; ad: Ad; first: boolean }
+  | { do: 'no_ad' }
+  | { do: 'ask_note'; noted: Noted; what: Lacks; again: boolean }
+  | { do: 'note'; noted: Noted; sure: boolean }
+  | ({ do: 'book' } & BookQuestion)
+  /** Told when something like it is published. */
+  | ({ do: 'watch'; sure: boolean } & Wanted)
+  | { do: 'ask_watch' }
   | { do: 'words'; key: 'hello' | 'thanks' | 'bye' | 'who' | 'can_do' | 'yavaya' | 'tokens' | 'my_ads' | 'human' | 'weather' | 'news' | 'health' | 'my_account' | 'sorry' | 'asks_seller' | 'no_shop' | 'legal' | 'stop' | 'ok' | 'other' }
   /** "25 × 14 = 350". */
   | { do: 'math'; line: string }
   | { do: 'date'; /** How long until this day. */ to?: string; hour: boolean }
   | { do: 'lost' };
 
+export type Wanted = { query: string; place?: string; most?: string; currency?: string; scope: 'mercadito' | 'work' };
+
 type State = {
   country?: string;
+  /** The ad they are writing with her, finished or not. */
+  ad?: Ad;
+  /** What she is about to write in their notebook. */
+  noted?: Noted;
   /** The sum they are in the middle of, and what is known of it. */
   sum?: { kind: SumKind; guide: GuideId; given: Given; slot: Slot | null };
   /** The guide that waits for a country. */
@@ -106,12 +125,7 @@ const pets = ['adoptar', 'adopcion', 'adopt'];
 const helpers = ['fontanero', 'plomero', 'electricista', 'albanil', 'carpintero', 'mecanico', 'pintor', 'soldador', 'ninera', 'costurera', 'jardinero', 'cerrajero', 'plumber', 'electrician'];
 /** What says that they look for something, and not what. */
 const ASIDE = new Set('hola buenas buenos dias tardes noches roxi por favor busco buscame buscar ando buscando necesito ocupo quiero quisiera quiere das dan dame puedes podes manana ver viendo comprar compro consigo conseguir encuentro encontrar encontrame mostrame muestrame hay habra tienen venden vende vendan venda venta quien quienes que alguien sabe si donde cuanto cuesta vale cuestan valen precio una un uno unos unas el la los las lo de del segunda mano usado usada usados usadas barato barata baratos baratas bueno buena bonito urge urgente me mi mis para por aqui algun alguna algo puedo a al y o con no pase mas looking for buy a an the i want need where can some vendo pido puedo pedir es normal le pongo pongo como estan anda en cual valor tiene esta esto este sera caro ofrecen plazos cuotas credito contado abonos regalado adoptar adopcion adopt'.split(' '));
-const WHERE = new Set(['venta', 'linea', 'oferta', 'alquiler', 'yavaya', 'la', 'mi', 'el', 'buen', 'cuanto', 'que', 'dolares', 'casa']);
-
-/** Where a place stops: "en Granada por 200 dólares". */
-const AFTER_PLACE = new Set(['por', 'para', 'que', 'a', 'con', 'de', 'menos', 'hasta', 'cerca', 'y', 'o', 'pero', 'barato', 'barata', 'usado', 'usada', 'for', 'under']);
 const MONEY = new Set(['dolares', 'dolar', 'cordobas', 'cordoba', 'lempiras', 'lempira', 'quetzales', 'quetzal', 'colones', 'pesos', 'balboas', 'usd', 'mil', 'varos', 'pisto', 'menos', 'hasta', 'maximo', 'dollars']);
-const LONGEST_PLACE = 4;
 const SEEK = new Set(['busco', 'buscando', 'busca', 'venden', 'vende', 'vendan', 'comprar', 'compro', 'hay', 'consigo', 'conseguir', 'encuentro', 'encontrar', 'tienen', 'quiero', 'necesito', 'ocupo', 'adoptar', 'buscame', 'mostrame', 'muestrame']);
 
 /** "busco una refri usada en León" → what, and where. */
@@ -121,19 +135,12 @@ export function lookedFor(text: string, seek = true): { query: string; place?: s
   const from = text === '' || !seek ? 0 : all.reduce((last, word, i) => (SEEK.has(plain(word)) && all.slice(i + 1).some((rest) => !ASIDE.has(plain(rest))) ? i + 1 : last), 0);
   const raw = all.slice(from);
   const said = raw.map((word) => plain(word));
-  const where = said.reduce((last, word, i) => ((word === 'en' || (word === 'de' && said[i - 1] === 'soy')) && said[i + 1] !== undefined && !WHERE.has(said[i + 1]!) && !DIGITS.test(said[i + 1]!) ? i : last), -1);
-  let end = where + 1;
-  while (where >= 0 && end < said.length && end - where <= LONGEST_PLACE && !AFTER_PLACE.has(said[end]!) && !DIGITS.test(said[end]!)) end += 1;
-  const place = where >= 0 ? raw.slice(where + 1, end).join(' ') : '';
+  const found = placeIn(raw);
+  const [where, end, place] = found ? [found.from, found.end, found.name] : [-1, 0, ''];
   // A price or a year is not part of the name of a thing: "de 32 pulgadas" is.
   const query = raw.filter((_, i) => !(where >= 0 && i >= where && i < end) && !ASIDE.has(said[i]!) && !MONEY.has(said[i]!) && !(DIGITS.test(said[i]!) && (Number(said[i]) >= 100 || MONEY.has(said[i + 1] ?? '')))).slice(0, 5).join(' ');
   return { query, ...(place ? { place } : {}) };
 }
-/** Only digits. Matches "2015"; rejects "32a". Tester: https://regex101.com/?flavor=javascript&regex=%5E%5Cd%2B%24 */
-const DIGITS = /^\d+$/;
-/** Words as they were written, accents and all, one for each piece of read.ts. Matches "mañana", "5:30" and "%"; rejects "¿". Tester: https://regex101.com/?flavor=javascript&flags=gu&regex=%5Cd%5B%5Cd.%2C%3A%2F%5D*%7C%5B%5Cp%7BL%7D%5D%2B%7C%5B%24%25%5D */
-const WORD = /\d[\d.,:/]*|\p{L}+|[$%]/gu;
-const words = (text: string): string[] => text.normalize('NFC').match(WORD) ?? [];
 
 /** What asks for a reminder or to be remembered, without what it is about. The longest first. */
 const ORDERS = ['que no se me olvide que', 'que no se me olvide', 'no me dejes olvidar que', 'no me dejes olvidar', 'para que sepas que', 'para que sepas', 'quiero que recuerdes que', 'quiero que sepas que', 'quiero que me recuerdes', 'me podes recordar', 'me puedes recordar', 'podes avisarme', 'puedes avisarme', 'necesito que me recuerdes', 'haceme acordar de', 'haceme acordar', 'hazme acordar de', 'hazme acordar', 'ponme un recordatorio para', 'ponme un recordatorio', 'poneme un recordatorio para', 'poneme un recordatorio', 'poneme una alarma para', 'poneme una alarma', 'pone un aviso para', 'recordatorio para', 'recordame que', 'recordame', 'recuerdame que', 'recuerdame', 'avisame que', 'avisame', 'acordame de', 'acordame', 'agendame', 'remind me to', 'remind me', 'acordate que', 'acordate de que', 'acuerdate que', 'acuerdate de que', 'recorda que', 'recuerda que', 'guarda que', 'guardame este dato', 'guarda este dato', 'anota que', 'anotate que', 'apunta que', 'memoriza que', 'aprendete que', 'no olvides que', 'remember that', 'tene presente que', 'ten presente que', 'te cuento que', 'recordamelo', 'recordalo', 'acordate', 'que no se te olvide'].sort((a, b) => b.length - a.length).map((order) => order.split(' '));
@@ -172,7 +179,7 @@ function whatFor(text: string, today: Date): string {
   while (kept.length && EDGES.has(plain(kept[0]!))) kept.shift();
   while (kept.length && EDGES.has(plain(kept[kept.length - 1]!))) kept.pop();
   const title = kept.join(' ');
-  return title ? title[0]!.toLocaleUpperCase('es') + title.slice(1) : '';
+  return capital(title);
 }
 
 const MORNING = '09:00';
@@ -229,6 +236,9 @@ function ordered(text: string): Intent | null {
   return ORDERED.find(([, orders]) => orders.some((order) => start === order || start.startsWith(`${order} `)))?.[0] ?? null;
 }
 
+/** Of the orders to remember, those that are for a notebook. */
+const WRITE_DOWN = ['anota', 'anotate', 'anotame', 'apunta', 'apuntate', 'apuntame'];
+
 const isAlarm = (what: Intent): what is Alarm => what in FIRST;
 
 /** Starts on something. */
@@ -239,6 +249,8 @@ function begin(what: Intent, text: string, state: State, about: About): State {
   const id = guideOf(what);
   if (isAlarm(what)) return { ...clean, say: { do: 'danger', what, ...(country ? { country } : {}) } };
   if (paper) return { ...clean, say: { do: 'paper', kind: paper, given: known(paper, text, country) } };
+  // The button and "quiero vender mi moto" write the ad; "nadie me compra" is for the guide.
+  if (id === 'sell' && (text === '' || sells(text, true))) return advertise(text, clean);
   if (id) {
     const { sum, facts, letter } = guide(id);
     if (sum && (SUM_FIRST.includes(id) || (sum === 'power' && read(text).quantities.some(({ watts }) => watts))) && !(id === 'loan_cost' && !worthASum(text))) return work(sum, id, understand(sum, text, {}, { today: about.today, country }), clean, about);
@@ -259,7 +271,7 @@ function begin(what: Intent, text: string, state: State, about: About): State {
     case 'remind': return remind(text, { ...clean }, about);
     case 'remember': {
       const fact = withoutOrder(words(text)).join(' ').trim();
-      return fact.split(' ').length >= 2 ? { ...clean, fact, say: { do: 'remember', text: fact[0]!.toLocaleUpperCase('es') + fact.slice(1), sure: false } } : { ...clean, fact: '', say: { do: 'ask_remember' } };
+      return fact.split(' ').length >= 2 ? { ...clean, fact, say: { do: 'remember', text: capital(fact), sure: false } } : { ...clean, fact: '', say: { do: 'ask_remember' } };
     }
     case 'what_you_know': return { ...clean, say: { do: 'memory', about: text } };
     case 'forget': return { ...clean, say: { do: 'forget' } };
@@ -269,6 +281,109 @@ function begin(what: Intent, text: string, state: State, about: About): State {
     }
     default: return { ...clean, say: { do: 'words', key: what as Extract<Say, { do: 'words' }>['key'] } };
   }
+}
+
+// Selling -----------------------------------------------------------------------
+/** Goes on with an ad: asks for what is missing, or shows it finished. */
+function goOn(ad: Ad, state: State, { asked, first = false }: { asked?: { slot: AdSlot; answered: boolean }; first?: boolean } = {}): State {
+  const slot = lacksInAd(ad);
+  const base: State = { country: state.country, ad, last: 'sell', say: state.say };
+  return { ...base, say: slot ? { do: 'ask_ad', ad, slot, again: asked?.slot === slot && !asked.answered, first } : { do: 'ad', ad, first: asked !== undefined || first } };
+}
+function advertise(text: string, state: State): State {
+  if (refused(text)) return { country: state.country, last: 'sell', say: { do: 'no_ad' } };
+  return goOn(adIn(text), state, { first: true });
+}
+const NOTHING_MORE = ['nada', 'nada mas', 'ninguna', 'ninguno', 'eso es todo', 'es todo', 'asi esta bien', 'listo', 'ya', 'solo eso', 'gracias', 'nothing else', 'nothing', 'that is all'];
+const LATER = ['despues', 'luego', 'lo pongo despues', 'lo pongo yo', 'yo lo pongo', 'despues lo pongo', 'mas tarde', 'sin precio', 'a convenir', 'later'];
+const HOW_MUCH_TO_ASK = ['cuanto', 'cuanta', 'que precio', 'a como', 'how much', 'aconsejas', 'recomiendas', 'recomendas', 'sugeris', 'sugieres'];
+const ADD = ['agregale que', 'agrega que', 'agregale', 'agrega', 'ponele que', 'ponle que', 'anadele que', 'anade que', 'escribile que', 'decile que', 'dile que', 'tambien tiene', 'add that', 'add'];
+const PRICED = ['precio', 'mejor en', 'mejor a', 'ponelo en', 'ponlo en', 'ponela en', 'ponla en', 'bajale', 'bajalo', 'subile', 'subelo', 'dejalo en', 'dejala en', 'en', 'a', 'price'];
+const RENAME = ['el titulo es', 'cambia el titulo a', 'cambiale el titulo a', 'ponele de titulo', 'ponle de titulo', 'titulo', 'the title is'];
+const SHORT = 9;
+
+/** What they say while she writes the ad with them, or null when they have gone on to something else. */
+function aboutTheAd(before: State, state: State, text: string, top: { what: Intent; sure: number }, about: About): State | null {
+  const ad = before.ad!;
+  const { ad: says } = writingWords(about.locale);
+  const said = words(text).map((word) => plain(word));
+  const is = (word: string) => plain(text.trim()) === plain(word);
+  // A sum in the middle of it ("25 por 40") does not end it.
+  const slot = before.say.do === 'ask_ad' ? before.say.slot : before.say.do === 'math' ? lacksInAd(ad) : null;
+  if (slot) {
+    if (slot === 'more') {
+      if (is(says.nothing) || only(text, NO) || only(text, NOTHING_MORE)) return goOn({ ...ad, more: '' }, state, { asked: { slot, answered: true } });
+      return text.includes('?') && top.sure >= SURE ? null : goOn(adIn(text, ad, 'more'), state, { asked: { slot, answered: true } });
+    }
+    if (only(text, NO)) return { country: state.country, say: { do: 'words', key: 'ok' } };
+    if (slot === 'price') {
+      if (is(says.later) || only(text, LATER)) return goOn({ ...ad, price: '' }, state, { asked: { slot, answered: true } });
+      if (only(text, UNSURE) || (firstOf(said, HOW_MUCH_TO_ASK) && !read(text).quantities.length)) return { ...state, ad, last: 'sell', say: { do: 'ask_ad', ad, slot, again: false, first: false, help: true } };
+    }
+    // "¿Cuánto pides?", and they say more of the thing: "génesis 2019", "es automática".
+    const numbers = read(text).quantities;
+    const isDetail = slot === 'price' && said.length <= SHORT && top.sure < CHANGED && !(text.includes('?')) && (numbers.length === 0 ? !firstOf(said, UNSURE) : said.length > 1 && numbers.every(({ value, money, before: lead }) => !money && value >= 1950 && value <= 2035 && !PRICED.includes(lead[0] ?? '')));
+    if (isDetail) return goOn((ad.what ?? '').split(' ').length <= 2 && said.length <= A_FEW + 1 ? { ...ad, what: `${ad.what} ${words(text).join(' ')}` } : { ...ad, more: capital([ad.more, text.trim()].filter(Boolean).join(', ')) }, state, { asked: { slot, answered: true } });
+    const now = adIn(text, ad, slot);
+    const answered = slot === 'price' ? now.price !== undefined : slot === 'condition' ? now.condition !== undefined : now.what !== undefined;
+    // Another subject, said clearly, and not an answer.
+    if (top.what !== 'sell' && ((!answered && top.sure >= CHANGED) || (slot === 'what' && top.sure >= QUITE && top.what !== 'search'))) return null;
+    return goOn(now, state, { asked: { slot, answered } });
+  }
+  if (before.say.do !== 'ad' || said.length > SHORT * 2) return null;
+  // The ad is written: "el precio es 180", "agregale que tiene garantía".
+  const add = firstOf(said, ADD);
+  if (add && add.at <= 1 && said.length > add.end) return goOn({ ...ad, more: capital([ad.more, words(text).slice(add.end).join(' ')].filter(Boolean).join(', ')) }, state, { first: false });
+  const renamed = firstOf(said, RENAME);
+  if (renamed && said.length > renamed.end) return goOn({ ...ad, what: capital(words(text).slice(renamed.end).join(' ')) }, state);
+  if (said.length > SHORT) return null;
+  const [amount] = read(text).quantities.filter(({ unit, percent, people, size }) => !unit && !percent && !people && !size);
+  if (amount && (amount.money || firstOf(said, PRICED) || said.length <= 2)) return goOn(adIn(text, { ...ad, price: undefined }, 'price'), state);
+  if (hasCondition(ad)) { const now = adIn(text, { ...ad }, 'condition'); if (now.condition && now.condition !== ad.condition) return goOn({ ...ad, condition: now.condition }, state); }
+  return null;
+}
+
+// The notebook -------------------------------------------------------------------
+function write(noted: Noted, state: State, asked?: { what: Lacks | null; answered: boolean }): State {
+  const what = lacks(noted);
+  const base: State = { country: state.country, noted, say: state.say };
+  return { ...base, say: what ? { do: 'ask_note', noted, what, again: asked?.what === what && !asked.answered } : { do: 'note', noted, sure: false } };
+}
+function aboutTheNote(before: State, state: State, text: string, top: { what: Intent; sure: number }, about: About): State | null {
+  const noted = before.noted!;
+  const asked = before.say.do === 'ask_note' ? before.say.what : null;
+  if (!asked && (before.say.do !== 'note' || before.say.sure)) return null;
+  if (!asked && only(text, YES)) return { country: state.country, say: { do: 'note', noted, sure: true } };
+  if (only(text, NO)) return { country: state.country, say: { do: 'words', key: 'ok' } };
+  // Something else to write down, and not a correction of this.
+  const another = noteIn(text, about.today);
+  if (another && (another.kind !== noted.kind || another.amount)) return write(another, state);
+  // "¿Cuál de ellas?", and they press a name.
+  const named = !asked && noted.who && words(text).length <= A_FEW + 1 && top.sure < CHANGED && !read(text).quantities.length && !dayIn(text, about.today, 'past');
+  const now = correct(noted, text, about.today, named ? 'who' : asked);
+  if (now) return write(now, state, { what: asked, answered: true });
+  return asked && top.sure < CHANGED ? write(noted, state, { what: asked, answered: false }) : null;
+}
+
+// What they are waiting for --------------------------------------------------------
+const TELL_ME = ['avisame cuando', 'avisame si', 'me avisas cuando', 'me avisas si', 'avisenme cuando', 'avisenme si', 'quiero que me avises cuando', 'quiero que me avises si', 'notificame cuando', 'notificame si', 'tell me when', 'let me know when', 'let me know if'];
+const YES_TELL_ME = ['si', 'sip', 'claro', 'avisame', 'si avisame', 'yes', 'yes tell me'];
+const APPEARS = new Set(['haya', 'hay', 'aparezca', 'aparece', 'aparezcan', 'salga', 'salgan', 'sale', 'publiquen', 'pongan', 'suban', 'vendan', 'venden', 'vendan', 'alguien', 'venda', 'publique', 'tengan', 'llegue', 'lleguen', 'encuentres', 'there', 'is', 'someone', 'sells', 'appears']);
+const JOBS = ['trabajo', 'trabajos', 'empleo', 'empleos', 'chamba', 'brete', 'vacante', 'vacantes', 'job', 'jobs'];
+function wantedIn(text: string): Wanted | null {
+  const raw = words(text);
+  const found = firstOf(raw.map((word) => plain(word)), TELL_ME);
+  const next = found ? plain(raw[found.end] ?? '') : '';
+  // "Avisame cuando sean las 5" is a reminder.
+  return found && APPEARS.has(next) ? wanted(raw.slice(found.end).filter((word) => !APPEARS.has(plain(word))).join(' ')) : null;
+}
+function wanted(text: string): Wanted {
+  const said = words(text).map((word) => plain(word));
+  const job = said.some((word) => JOBS.includes(word));
+  const { query, place } = job ? lookedForWork(text) : lookedFor(text, false);
+  const most = read(text).quantities.find(({ money, before, size, unit }) => !size && !unit && (money || ['de', 'hasta', 'maximo', 'por', 'under'].includes(before[0] ?? '')));
+  const coin = most ? coinOf(most) : undefined;
+  return { query, scope: job ? 'work' : 'mercadito', ...(place ? { place } : {}), ...(most && !job ? { most: String(most.value), ...(coin ? { currency: coin } : {}) } : {}) };
 }
 
 /** Work is looked for by what they can do: "soy albañil y busco trabajo en León". */
@@ -302,12 +417,45 @@ function next(before: State, text: string, about: About): State {
 
   const { doubt } = before;
   delete state.doubt;
+  delete state.ad;
+  delete state.noted;
   const sum = !state.sum?.slot ? reckon(text, about.locale) : null;
   if (sum) return { ...before, say: { do: 'math', line: sum } };
   const button = named(text, about.locale) ?? (doubt ? doubt.options[ordinal(text)] : undefined);
   // What they wrote before the buttons has the amounts and the dates. The name on a button ("Me despidieron o renuncié") says nothing of theirs.
   if (button) return begin(button, doubt?.options.includes(button) ? doubt.text : '', state, about);
   if (only(text, OTHER)) return { country: state.country, say: { do: 'words', key: 'other' } };
+
+  if (order !== 'stop' && order !== 'remind') {
+    const answered = (before.ad && aboutTheAd(before, state, text, top, about)) || (before.noted && aboutTheNote(before, state, text, top, about));
+    if (answered) return answered;
+  }
+  if (before.say.do === 'search' && before.say.scope !== 'animals' && before.say.scope !== 'services' && about.place === 'web') {
+    const pressed = plain(text.trim()) === plain(writingWords(about.locale).watch.yes);
+    // "Perfecto", after what she found, is no request.
+    if (pressed || only(text, YES_TELL_ME)) return { country: state.country, say: { ...before.say, do: 'watch', scope: before.say.scope, sure: pressed } };
+  }
+  if (before.say.do === 'watch' && !before.say.sure) {
+    if (only(text, YES)) return { country: state.country, say: { ...before.say, sure: true } };
+    if (only(text, NO)) return { country: state.country, say: { do: 'words', key: 'ok' } };
+  }
+  if (before.say.do === 'ask_watch' && top.sure < QUITE) return { country: state.country, say: { do: 'watch', ...wanted(text), sure: false } };
+  // "¿Y esta semana?", after the day.
+  if (before.say.do === 'book' && before.say.ask === 'sums' && words(text).length <= A_FEW + 1) {
+    const next = askedOfBook(`cuanto vendi ${text}`);
+    if (next?.ask === 'sums' && next.said) return { country: state.country, say: { do: 'book', ...next } };
+  }
+  const waited = wantedIn(text);
+  if (waited) return { country: state.country, say: waited.query || waited.scope === 'work' ? { do: 'watch', ...waited, sure: false } : { do: 'ask_watch' } };
+  // While she waits for a number, a number is the answer: "gasté 300" may be what the materials cost.
+  const waiting = state.sum?.slot || state.waits || (state.reminder && state.reminder.asked !== 'sure') || before.say.do === 'ask_remember';
+  if (!waiting && order !== 'stop' && order !== 'remind' && !(order === 'remember' && !firstOf(words(text).slice(0, 3).map((word) => plain(word)), WRITE_DOWN))) {
+    const noted = noteIn(text, about.today);
+    if (noted) return write(noted, state);
+    const asked = order ? null : askedOfBook(text);
+    if (asked) return { country: state.country, say: { do: 'book', ...asked } };
+    if (!order && sells(text, top.what === 'sell' && top.sure >= SURE)) return advertise(text, state);
+  }
 
   if (state.reminder?.asked === 'sure' && before.say.do === 'remind' && !before.say.sure) {
     if (only(text, YES)) return { country: state.country, last: 'remind', say: { ...before.say, sure: true } };

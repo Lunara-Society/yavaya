@@ -82,6 +82,30 @@
 .wr-box textarea::placeholder { color: var(--text-3); }
 .wr-box button { display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; background: linear-gradient(160deg, #f2cf5b, #b8912a); color: #1a1205; cursor: pointer; }
 .wr-box button:disabled { background: none; color: var(--text-3); cursor: default; }
+.wr-box .wr-mic { background: linear-gradient(160deg, #f2cf5b, #b8912a); }
+.wr-box.is-hearing { border-color: var(--gold); }
+.wr-box.is-hearing textarea::placeholder { color: var(--text-2); }
+/* She is listening: a line that travels, and stops when she does. */
+.wr-heard { position: absolute; left: 26px; right: 78px; bottom: 7px; height: 2px; border-radius: 1px; overflow: hidden; background: var(--line-strong); }
+.wr-heard::after { content: ""; display: block; width: 34%; height: 100%; background: var(--gold); animation: wr-heard 1.4s ease-in-out infinite alternate; }
+@keyframes wr-heard { to { transform: translateX(194%); } }
+.wr-trouble { margin: 12px 4px 0; padding: 12px 16px; border-left: 3px solid var(--gold); line-height: 1.45; color: var(--text); }
+.wr-hear { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px 0 0; border: 0; background: none; color: var(--text-2); font: 700 0.98rem/1.2 var(--sans); cursor: pointer; }
+.wr-hear:hover, .wr-hear[aria-pressed="true"] { color: var(--text); }
+.wr-hear svg { color: var(--gold); }
+
+.wr-ad { padding: 20px; border-radius: 20px; background: var(--surface); border: 1.5px solid var(--gold); }
+.wr-ad h2 { font: 600 1.7rem/1.16 var(--serif); overflow-wrap: anywhere; }
+.wr-ad .wr-price { margin: 6px 0 0; font: 600 1.5rem/1.2 var(--serif); font-variant-numeric: lining-nums; color: var(--gold); }
+.wr-ad p { margin: 10px 0 0; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.wr-ad .wr-small { margin-top: 4px; }
+.wr-rows { width: 100%; margin: 0; }
+.wr-rows div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 16px; padding: 13px 0; border-bottom: 1px solid var(--line-strong); }
+.wr-rows dt { font-size: 1.05rem; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.wr-rows dd { margin: 0; font: 600 1.35rem/1.1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--text); text-align: right; }
+.wr-rows .wr-remind { grid-column: 1 / -1; text-align: left; font: inherit; }
+.wr-remind a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.96rem; font-weight: 700; color: var(--text); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 5px; }
+
 .wr-note { margin: 14px 4px 0; font-size: 0.86rem; line-height: 1.5; color: var(--text-3); }
 .wr-note button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: 700 0.92rem/1.2 var(--sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .wr-hers { animation: none; } .wr-wait i { animation-duration: 3s; } }
+@media (prefers-reduced-motion: reduce) { .wr-hers { animation: none; } .wr-wait i, .wr-heard::after { animation-duration: 3s; } }

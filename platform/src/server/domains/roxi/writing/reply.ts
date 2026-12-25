@@ -20,9 +20,15 @@ import type { LetterKind } from '../letters/kinds';
 import { prepareLetter } from '../letters/prepare';
 import { memoryState } from '../memory';
 import { neverKept, SENSITIVE_TOPICS, topicOf } from '../never-keep';
-import { roxiPriceCheck, roxiSearch, type RoxiResultItem } from '../service';
+import { OPEN_STATUSES } from '@/server/domains/mercadito/rules';
+import { sellerListings } from '@/server/domains/mercadito/service';
+import { placeCode, roxiPriceCheck, roxiSearch, type RoxiResultItem } from '../service';
+import { memberClock } from '../world';
 import { called } from './called';
 import { guideOf, paperOf, type Intent } from './intents';
+import { moneyOf } from './money';
+import { answerAd } from './reply-ad';
+import { answerBook, answerNote } from './reply-book';
 import { choices } from './sums-in-words';
 import { AT_A_LOSS, type Place, type Say } from './talk';
 
@@ -41,6 +47,12 @@ export type Reply = {
   /** They asked for a price, a telephone or a number of days: how to do it comes after. */
   factsFirst?: true;
   found?: RoxiResultItem[];
+  /** The ad she wrote with them, as it will be. */
+  ad?: { title: string; price: string; facts: string; text: string };
+  /** Amounts with their names: what somebody sold, or who owes them. */
+  rows?: Array<{ label: string; amount: string; link?: Link }>;
+  /** What to know about them, in small letters. */
+  small?: string;
   phones?: Array<{ label: string; number: string }>;
   /** The numbers of every country, for whoever is in danger and did not say where. */
   everywhere?: string[];
@@ -59,16 +71,23 @@ export type Who = {
   now: Date;
   timeZone: string;
   member?: { userId: string; sessionId: string };
+  /** The page names each message, so that the same "yes" sent twice by a bad connection writes once in the notebook. */
+  turn?: string;
 };
+export const NOTHING: Reply = { lines: [], links: [], chips: [] };
+/** The way to an account, coming back here. */
+export const joinLinks = (locale: Locale): Link[] => [{ label: writingWords(locale).memory.join, href: '/register', strong: true }, { label: writingWords(locale).memory.enter, href: '/login?next=/roxi/chat' }];
+/** On WhatsApp nothing of theirs is kept: where it is. */
+export const HERE = '/roxi/chat';
 
 const TEAM_WHATSAPP = 'https://wa.me/50558365522';
-const FACTS_SHOWN = 12;
+const [FACTS_SHOWN, ADS_SHOWN] = [12, 8];
 /** "Si huele a gas: sin fuego ni interruptores, abre, sal y llama a los bomberos." */
 const GAS_STEP = 1;
 /** The eight nearest. */
 const COUNTRIES_SHOWN = 8;
 /** A few doors to start with, one of each kind of thing she does. */
-export const STARTERS = ['leaving_job', 'papers_id', 'pricing', 'loan_cost', 'write_letter'] as const satisfies readonly GuideId[];
+export const STARTERS = ['sell', 'leaving_job', 'papers_id', 'pricing', 'loan_cost', 'write_letter'] as const satisfies readonly GuideId[];
 
 const titleOf = (what: Intent, locale: Locale): string => {
   const paper = paperOf(what);
@@ -124,8 +143,8 @@ export async function reply(executor: Executor, say: Say & { country?: string },
   const words = writingWords(locale);
   const guides = guidesContent(locale);
   const web = place === 'web';
-  const nothing: Reply = { lines: [], links: [], chips: [] };
-  const join: Link[] = [{ label: words.memory.join, href: '/register', strong: true }, { label: words.memory.enter, href: '/login?next=/roxi/chat' }];
+  const nothing = NOTHING;
+  const join = joinLinks(locale);
   const refused = (error: unknown): string => {
     if (!(error instanceof DomainError)) throw error;
     return t(error.messageKey as MessageKey, error.details as Record<string, string | number>);
@@ -199,8 +218,10 @@ export async function reply(executor: Executor, say: Say & { country?: string },
       if (!result?.items.length) {
         return {
           ...nothing,
-          lines: say.scope === 'work' ? [words.search.noWork] : say.scope === 'animals' ? [words.search.noAnimals] : [words.search.none(say.query, result?.place ?? null), words.search.noneNext],
-          links: [{ label: words.search.see, href, strong: true }, ...(say.scope === 'work' ? [guideLink('find_work', locale)] : [])],
+          // On WhatsApp she cannot tell them herself, so she does not offer it.
+          lines: [say.scope === 'work' ? words.search.noWork : say.scope === 'animals' ? words.search.noAnimals : words.search.none(say.query, result?.place ?? null), say.scope === 'animals' ? '' : web ? words.watch.offer : say.scope === 'work' ? '' : words.search.noneNext].filter(Boolean),
+          chips: web && say.scope !== 'animals' ? [words.watch.yes] : [],
+          links: [{ label: words.search.see, href, ...(web && say.scope !== 'animals' ? {} : { strong: true as const }) }, ...(say.scope === 'work' ? [guideLink('find_work', locale)] : [])],
         };
       }
       const missed = !asked && say.query && say.scope === 'work' ? [words.search.none(say.query, result.place)] : [];
@@ -292,6 +313,15 @@ export async function reply(executor: Executor, say: Say & { country?: string },
     }
     case 'words': {
       const { key } = say;
+      if (key === 'my_ads' && web && member) {
+        const open = (await sellerListings(executor, member.userId, locale)).filter(({ status }) => (OPEN_STATUSES as readonly string[]).includes(status));
+        if (!open.length) return { ...nothing, lines: [words.mine.none], links: [{ label: words.search.mine, href: '/mercadito/mine' }] };
+        return {
+          ...nothing, lines: [words.mine.list],
+          found: open.slice(0, ADS_SHOWN).map((item) => ({ title: item.title, detail: [formatLocalPrice(item.priceMinor, item.currencyCode, locale), item.placeName, t(`mercadito.status.${item.status}` as MessageKey)].join(' · '), url: `/mercadito/${item.id}/edit`, ...(item.coverMediaId ? { image: `/media/${item.coverMediaId}` } : {}) })),
+          links: [{ label: words.search.mine, href: '/mercadito/mine', strong: true }],
+        };
+      }
       if (key === 'human') return web ? { ...nothing, lines: [...words.say.human], links: [{ label: 'WhatsApp', href: TEAM_WHATSAPP, strong: true }] } : { ...nothing, lines: [...words.say.humanHere], handover: true };
       // Nobody is written to first; and here she stays out of the conversation from now on.
       if (key === 'stop') return { ...nothing, lines: [...words.say.stop], ...(web ? {} : { handover: true as const }) };
@@ -305,6 +335,27 @@ export async function reply(executor: Executor, say: Say & { country?: string },
         health: [{ label: words.search.care, href: '/salud' }, { label: guides.guides.emergency.title, href: '/roxi/guias/emergency' }],
       };
       return { ...nothing, lines: [...words.say[key]], chips: chips.map((what) => titleOf(what, locale)), links: links[key] ?? [] };
+    }
+    case 'ask_ad': case 'ad': case 'no_ad': return answerAd(executor, say, who);
+    case 'ask_note': case 'note': return answerNote(executor, say, who);
+    case 'book': return answerBook(executor, say, who);
+    case 'ask_watch': return { ...nothing, lines: [words.watch.what] };
+    case 'watch': {
+      if (!web) return { ...nothing, lines: [words.watch.here], links: [{ label: words.ui.title, href: HERE }] };
+      if (!member) return { ...nothing, lines: [words.watch.account], links: join };
+      const place = await placeCode(executor, say.place, locale);
+      const local = (await memberClock(executor, member.userId, now)).currency;
+      const currency = say.most ? moneyOf(say.currency, local) : undefined;
+      const query = say.query || words.watch.job;
+      const line = words.watch.line(query, place?.name ?? null, say.most && currency ? formatLocalPrice(Math.round(Number(say.most) * 100), currency, locale) : null);
+      if (!say.sure) return { ...nothing, lines: [words.watch.sure, line], chips: [words.watch.yes, words.remind.no] };
+      try {
+        const already = (await listItems(executor, member.userId, 'watch')).some((item) => !item.done && item.title === line);
+        if (!already) await addItem(executor, member.userId, { kind: 'watch', body: cleanBody({ title: line, by: 'roxi', district: say.scope, ...(say.query ? { query: say.query } : {}), ...(currency ? { maxPrice: Number(say.most), currency } : {}), ...(place ? { placeCode: place.code, placeName: place.name } : {}) }) });
+        return { ...nothing, lines: [words.watch.saved, line], links: [{ label: words.memory.page, href: '/roxi/memory' }] };
+      } catch (error) {
+        return { ...nothing, lines: [refused(error)], links: [{ label: words.memory.page, href: '/roxi/memory' }] };
+      }
     }
     case 'math': return { ...nothing, lines: [say.line], big: true };
     case 'date': {
@@ -320,7 +371,7 @@ export async function reply(executor: Executor, say: Say & { country?: string },
 /** The same answer as plain text, for WhatsApp: whole addresses, and nothing that needs a screen of ours. */
 export function asText(said: Reply, base: string): string {
   const full = (href: string) => (href.startsWith('/') ? `${base}${href}` : href);
-  const { sum, guide, facts, factsFirst, found, phones, everywhere, links, chips, pick } = said;
+  const { sum, guide, facts, factsFirst, found, ad, rows, small, phones, everywhere, links, chips, pick } = said;
   const steps = guide && [`*${guide.title}*`, ...guide.steps.map((step, i) => `${i + 1}. ${step}`)].join('\n');
   const known = (facts ?? []).map((block) => [`*${block.title}*`, ...(block.prices ?? []).map((price) => `${price.label}: ${price.amount}`), ...block.lines, ...(block.phones ?? []).map((phone) => `${phone.label}: ${phone.number}`), block.web, block.note].filter(Boolean).join('\n'));
   const parts: Array<string | false | undefined> = [
@@ -328,6 +379,9 @@ export function asText(said: Reply, base: string): string {
     sum && [`*${sum.answer.headline}*`, ...sum.answer.details, ...sum.answer.lines.map((line) => `${line.label}: ${line.amount}${line.due ? `. ${line.due}` : ''}`), sum.answer.estimate].filter(Boolean).join('\n'),
     sum && [...(sum.used.length ? sum.used.map((line) => `· ${line}`) : []), ...sum.after].join('\n'),
     ...(factsFirst ? [...known, steps] : [steps, ...known]),
+    ad && [`*${ad.title}*`, ad.price, ad.facts, ad.text].filter(Boolean).join('\n'),
+    rows?.map((row) => `${row.label}: *${row.amount}*`).join('\n'),
+    small,
     found?.map((item) => `*${item.title}*\n${item.detail}\n${full(item.url)}`).join('\n\n'),
     phones && phones.map((phone) => `${phone.label}: *${phone.number}*`).join('\n'),
     everywhere?.join('\n'),

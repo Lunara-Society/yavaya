@@ -1,6 +1,6 @@
 import { db } from '@/server/db/client';
 import { sameOrigin } from '@/app/api/go/upload';
-import { countRoxiHelp, isRoxiHelpEvent } from '@/server/domains/roxi/help-stats';
+import { countRoxiHelp, isRoxiHelpEvent, ROXI_WRITTEN_EVENTS } from '@/server/domains/roxi/help-stats';
 import { json, member } from '../shared';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   if (!session) return json({ ok: false }, 401);
   if (limited) return json({ ok: false }, 429);
   const body = (await request.json().catch(() => null)) as { event?: unknown } | null;
-  if (!isRoxiHelpEvent(body?.event)) return json({ ok: false }, 400);
+  if (!isRoxiHelpEvent(body?.event) || (ROXI_WRITTEN_EVENTS as readonly string[]).includes(body.event)) return json({ ok: false }, 400);
   await countRoxiHelp(db(), body.event);
   return json({ ok: true });
 }

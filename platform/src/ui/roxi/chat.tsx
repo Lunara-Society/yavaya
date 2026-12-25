@@ -2,13 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { Reply } from '@/server/domains/roxi/writing/reply';
+import { hush, speak, toSay, wake, whenVoices } from './aloud';
+import { useListening } from './listening';
 
 /**
  * Writing to Roxi. What the person writes stays in this tab (sessionStorage), so that they can open a guide and come
  * back to where they were, and it goes when they close it. The server is sent their last messages each time and keeps none.
  */
-export type ChatWords = Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'official' | 'sources' | 'office', string>;
-type Turn = { text: string; reply?: Reply; failed?: 'failed' | 'tooMany' };
+export type ChatWords = Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'official' | 'sources' | 'office' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices', string>;
+/** `id` names the message: sent twice by a bad connection, it is written once in their notebook. */
+type Turn = { text: string; id?: string; reply?: Reply; failed?: 'failed' | 'tooMany' };
 type Kept = { turns: Turn[]; country?: string };
 
 const KEY = 'yavaya.roxi.chat';
@@ -19,10 +22,10 @@ const LONGEST = 600;
 const SHOW_THINKING_AFTER = 350;
 const NOTHING: Kept = { turns: [] };
 
-function read(): Kept {
+function kept(): Kept {
   try {
-    const kept = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Kept | null;
-    return Array.isArray(kept?.turns) ? kept : NOTHING;
+    const found = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Kept | null;
+    return Array.isArray(found?.turns) ? found : NOTHING;
   } catch { return NOTHING; }
 }
 const keep = (kept: Kept): void => { try { sessionStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* It still works until the page is closed. */ } };
@@ -33,7 +36,10 @@ const host = (url: string) => { try { return new URL(url).hostname.replace('www.
 /** What came after the "#" of the address: it never reaches a server, so nobody's question ends in a log. */
 const fromAddress = (): string => new URLSearchParams(window.location.hash.slice(1)).get('di')?.trim().slice(0, LONGEST) ?? '';
 
-export function Chat({ words, hello, starters }: { words: ChatWords; hello: readonly string[]; starters: readonly string[] }) {
+/** Does she wait for an answer? Then the microphone opens again. */
+const waits = (reply: Reply): boolean => reply.chips.length > 0 || Boolean(reply.lines[reply.lines.length - 1]?.trim().endsWith('?'));
+
+export function Chat({ words, locale, home, hello, starters }: { words: ChatWords; locale: string; /** Where a member lives. */ home?: string; hello: readonly string[]; starters: readonly string[] }) {
   const [{ turns, country }, setKept] = useState<Kept>(NOTHING);
   const [draft, setDraft] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -41,15 +47,30 @@ export function Chat({ words, hello, starters }: { words: ChatWords; hello: read
   const latest = useRef<HTMLLIElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const state = useRef<Kept>(NOTHING);
+  /** Which answer is being read, by its place; null in silence. */
+  const [reading, setReading] = useState<number | null>(null);
+  const [voices, setVoices] = useState(false);
+  /** They are talking and not writing. */
+  const byVoice = useRef(false);
+  const listen = useRef<() => void>(() => {});
   const change = useCallback((next: Kept) => { state.current = next; keep(next); setKept(next); }, []);
+
+  const read = useCallback((reply: Reply, at: number, then?: () => void) => {
+    setReading(at);
+    speak(toSay(reply, { locale, country: state.current.country ?? home }), locale, () => { setReading((now) => (now === at ? null : now)); then?.(); });
+  }, [locale, home]);
+  const quiet = useCallback(() => { byVoice.current = false; hush(); setReading(null); }, []);
 
   const send = useCallback(async (said: string) => {
     const text = said.trim().slice(0, LONGEST);
     if (!text || busy.current) return;
     busy.current = true;
-    // A message that failed is sent again in its own place.
+    hush();
+    setReading(null);
+    // A message that failed is sent again in its own place, with its own name.
     const before = state.current.turns.filter((turn) => !turn.failed);
-    const asked: Turn = { text };
+    const id = state.current.turns.find((turn) => turn.failed && turn.text === text)?.id ?? crypto.randomUUID();
+    const asked: Turn = { text, id };
     change({ ...state.current, turns: [...before, asked].slice(-KEPT) });
     setDraft('');
     const slow = setTimeout(() => setThinking(true), SHOW_THINKING_AFTER);
@@ -58,21 +79,33 @@ export function Chat({ words, hello, starters }: { words: ChatWords; hello: read
     try {
       const response = await fetch('/api/roxi/write', {
         method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(20_000),
-        body: JSON.stringify({ messages: [...before.map((turn) => turn.text), text].slice(-SENT), ...(where ? { country: where } : {}), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+        body: JSON.stringify({ messages: [...before.map((turn) => turn.text), text].slice(-SENT), id, ...(where ? { country: where } : {}), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       });
       const body = (await response.json()) as Reply & { ok: boolean; country?: string };
-      if (body.ok) { answer = { text, reply: body }; where = body.country ?? where; } else answer = { text, failed: response.status === 429 ? 'tooMany' : 'failed' };
-    } catch { answer = { text, failed: 'failed' }; }
+      if (body.ok) { answer = { text, id, reply: body }; where = body.country ?? where; } else answer = { text, id, failed: response.status === 429 ? 'tooMany' : 'failed' };
+    } catch { answer = { text, id, failed: 'failed' }; }
     clearTimeout(slow);
     setThinking(false);
     busy.current = false;
     change({ turns: [...before, answer].slice(-KEPT), ...(where ? { country: where } : {}) });
-  }, [change]);
+    if (!byVoice.current) return;
+    const { reply } = answer;
+    if (reply) read(reply, state.current.turns.length - 1, () => { if (byVoice.current && waits(reply)) listen.current(); });
+    else byVoice.current = false;
+  }, [change, read]);
+
+  const { can, hearing, trouble, start, finish, drop } = useListening({ locale, country: country ?? home, onHeard: (said) => { void send(said); } });
+  useEffect(() => { listen.current = start; }, [start]);
+  // Nobody spoke: she stops waiting, and they press again when they want.
+  useEffect(() => { if (trouble) byVoice.current = false; }, [trouble]);
+  useEffect(() => whenVoices(locale, setVoices), [locale]);
+  useEffect(() => hush, []);
+  const speakUp = () => { hush(); setReading(null); wake(); byVoice.current = true; setDraft(''); start(); };
 
   useEffect(() => {
-    const kept = read();
-    state.current = kept;
-    setKept(kept);
+    const before = kept();
+    state.current = before;
+    setKept(before);
     const asked = fromAddress();
     if (!asked) return;
     window.history.replaceState(null, '', window.location.pathname);
@@ -84,9 +117,10 @@ export function Chat({ words, hello, starters }: { words: ChatWords; hello: read
   // What they asked goes to the top, so that a long answer is read from its beginning.
   useEffect(() => { if (count) latest.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, [count, answered]);
 
-  const submit = (event: FormEvent) => { event.preventDefault(); void send(draft); };
-  const onKey = (event: KeyboardEvent) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(draft); } };
-  const press = (chip: string) => { void send(chip); };
+  const submit = (event: FormEvent) => { event.preventDefault(); quiet(); void send(draft); };
+  const onKey = (event: KeyboardEvent) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); quiet(); void send(draft); } };
+  // A button pressed in the middle of a spoken conversation is one more answer: it goes on out loud.
+  const press = (chip: string) => { drop(); void send(chip); };
 
   return (
     <div className="wr">
@@ -114,7 +148,7 @@ export function Chat({ words, hello, starters }: { words: ChatWords; hello: read
             return (
               <li key={i} ref={last ? latest : undefined} className={last ? 'wr-turn is-last' : 'wr-turn'}>
                 <p className="wr-mine"><span className="sr-only">{words.you}: </span>{turn.text}</p>
-                {turn.reply ? <Answer reply={turn.reply} words={words} press={last ? press : undefined} /> : turn.failed ? (
+                {turn.reply ? <Answer reply={turn.reply} words={words} press={last ? press : undefined} aloud={voices ? { on: reading === i, toggle: () => (reading === i ? quiet() : read(turn.reply!, i)) } : undefined} /> : turn.failed ? (
                   <div className="wr-hers" role="alert">
                     <p>{words[turn.failed]}</p>
                     <p className="wr-chips"><button type="button" onClick={() => press(turn.text)}>{words.again}</button></p>
@@ -125,15 +159,28 @@ export function Chat({ words, hello, starters }: { words: ChatWords; hello: read
           })}
         </ol>
 
-        <form className="wr-box" onSubmit={submit}>
-          <textarea ref={box} value={draft} rows={1} maxLength={LONGEST} placeholder={words.placeholder} aria-label={words.placeholder} enterKeyHint="send" autoComplete="off" onChange={(event) => setDraft(event.target.value)} onKeyDown={onKey} />
-          <button type="submit" disabled={!draft.trim()} aria-label={words.send}>
-            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
+        <form className={hearing === null ? 'wr-box' : 'wr-box is-hearing'} onSubmit={submit}>
+          <textarea
+            ref={box} value={hearing ?? draft} rows={1} maxLength={LONGEST} readOnly={hearing !== null} placeholder={hearing === null ? words.placeholder : words.listening} aria-label={words.placeholder} enterKeyHint="send" autoComplete="off"
+            onFocus={() => { if (hearing !== null) { byVoice.current = false; drop(); } }} onChange={(event) => { if (byVoice.current) quiet(); setDraft(event.target.value); }} onKeyDown={onKey}
+          />
+          {can && !draft.trim() ? (
+            <button type="button" className="wr-mic" aria-pressed={hearing !== null} aria-label={hearing === null ? words.talk : words.stop} onClick={() => (hearing === null ? speakUp() : finish())}>
+              {hearing === null
+                ? <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" /></svg>
+                : <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" /></svg>}
+            </button>
+          ) : (
+            <button type="submit" disabled={!draft.trim()} aria-label={words.send}>
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          )}
+          {hearing === null ? null : <i className="wr-heard" aria-hidden="true" />}
         </form>
+        {trouble ? <p className="wr-trouble" role="alert">{words[trouble]}</p> : null}
         <p className="wr-note">
-          {words.private} {words.program}
-          {count ? <button type="button" onClick={() => { change(NOTHING); box.current?.focus(); }}>{words.clear}</button> : null}
+          {words.private} {words.program}{can || voices ? ` ${words.voices}` : ''}
+          {count ? <button type="button" onClick={() => { quiet(); drop(); change(NOTHING); box.current?.focus(); }}>{words.clear}</button> : null}
         </p>
       </div>
     </div>
@@ -145,8 +192,8 @@ const Chips = ({ chips, press }: { chips: readonly string[]; press: (chip: strin
 );
 
 /** What she answers. Everything in it was looked up, worked out or read on the server. */
-function Answer({ reply, words, press }: { reply: Reply; words: ChatWords; press?: (chip: string) => void }) {
-  const { lines, big, sum, guide, facts, factsFirst, found, phones, everywhere, links, chips } = reply;
+function Answer({ reply, words, press, aloud }: { reply: Reply; words: ChatWords; press?: (chip: string) => void; aloud?: { on: boolean; toggle: () => void } }) {
+  const { lines, big, sum, guide, facts, factsFirst, found, ad, rows, small, phones, everywhere, links, chips } = reply;
   const steps = guide ? <section key="steps" className="wr-guide"><h2>{guide.title}</h2><ol>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol></section> : null;
   const known = facts?.map((block) => (
       <section key={block.title} className="wr-fact">
@@ -182,6 +229,13 @@ function Answer({ reply, words, press }: { reply: Reply; words: ChatWords; press
       ) : null}
       {sum?.after.map((line) => <p key={line}>{line}</p>)}
       {factsFirst ? [known, steps] : [steps, known]}
+      {ad ? <section className="wr-ad"><h2>{ad.title}</h2><p className="wr-price">{ad.price}</p><p className="wr-small">{ad.facts}</p><p>{ad.text}</p></section> : null}
+      {rows ? (
+        <dl className="wr-rows">
+          {rows.map((row, i) => <div key={`${row.label}${i}`}><dt>{row.label}</dt><dd>{row.amount}</dd>{row.link ? <dd className="wr-remind"><a href={row.link.href} target="_blank" rel="noopener">{row.link.label}</a></dd> : null}</div>)}
+        </dl>
+      ) : null}
+      {small ? <p className="wr-small">{small}</p> : null}
       {found ? (
         <ul className="wr-found">
           {found.map((item) => (
@@ -190,7 +244,17 @@ function Answer({ reply, words, press }: { reply: Reply; words: ChatWords; press
         </ul>
       ) : null}
       {chips.length && press ? <Chips chips={chips} press={press} /> : null}
-      {links.length ? <p className="wr-links">{links.map((link) => <a key={link.href} className={link.strong ? 'rx-cta' : undefined} href={link.href}>{link.label}</a>)}</p> : null}
+      {links.length || aloud ? (
+        <p className="wr-links">
+          {links.map((link) => <a key={link.href} className={link.strong ? 'rx-cta' : undefined} href={link.href}>{link.label}</a>)}
+          {aloud ? (
+            <button type="button" className="wr-hear" aria-pressed={aloud.on} onClick={aloud.toggle}>
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />{aloud.on ? <path d="m16 9.5 5 5m0-5-5 5" /> : <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11" />}</svg>
+              {aloud.on ? words.quiet : words.hear}
+            </button>
+          ) : null}
+        </p>
+      ) : null}
     </div>
   );
 }

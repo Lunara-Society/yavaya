@@ -7,6 +7,8 @@ import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
 import { signInPath } from '@/server/auth/sign-in-path';
 import { businessAvailable, businessSummary, ENTRY_KINDS, periodOf, recentEntries, type Totals } from '@/server/domains/roxi/business';
+import { fiadoBook } from '@/server/domains/roxi/fiado';
+import { writingWords } from '@/i18n/writing';
 import { LocalTimeFields } from '@/ui/roxi/local-time';
 import { memberClock } from '@/server/domains/roxi/world';
 import { recordBusinessAction, voidBusinessAction } from '../actions';
@@ -29,15 +31,18 @@ export default async function RoxiBusinessPage({ searchParams }: { searchParams:
   const query = await searchParams;
   const available = businessAvailable();
   const { today, currency } = await memberClock(db(), userId);
-  const [day, week, month, entries] = available
+  const [day, week, month, entries, book] = available
     ? await Promise.all([
         businessSummary(db(), userId, periodOf(today, 'day')),
         businessSummary(db(), userId, periodOf(today, 'week')),
         businessSummary(db(), userId, periodOf(today, 'month')),
         recentEntries(db(), userId, { limit: 40 }),
+        fiadoBook(db(), userId),
       ])
-    : [[], [], [], []];
+    : [[], [], [], [], null];
   const money = (value: number, currency: string) => `${currency} ${value.toLocaleString(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+  const owing = (book?.people ?? []).map(({ balances, ...person }) => ({ ...person, amount: balances.filter((balance) => balance.amount > 0).map((balance) => money(balance.amount, balance.currency)).join(' + ') })).filter((person) => person.amount);
+  const { remind, remindWords } = writingWords(locale).book;
   const errorKey = query.error && /^(roxi\.[a-z_.]+|error\.[a-z_.]+)$/.test(query.error) ? (query.error as MessageKey) : null;
 
   const block = (title: string, totals: Totals[]) => (
@@ -98,6 +103,24 @@ export default async function RoxiBusinessPage({ searchParams }: { searchParams:
             {block(t('roxi.business.month'), month)}
           </div>
           <p className="rx-small">{t('roxi.business.how')}</p>
+
+          <section className="rx-section">
+            <h2>{t('roxi.business.who_owes')}</h2>
+            {owing.length === 0 ? <p className="rx-small">{t('roxi.business.who_owes_none')}</p> : null}
+            <ul className="rx-items">
+              {owing.map((person) => (
+                <li key={person.id}>
+                  <span className="rx-dot" aria-hidden="true">·</span>
+                  <div className="rx-item-body">
+                    <p className="rx-item-title">{person.name} · {person.amount}</p>
+                  </div>
+                  {/* Their own WhatsApp opens with the words written, and they send it. */}
+                  <a className="rx-door-btn" href={`https://wa.me/${person.phone ?? ''}?text=${encodeURIComponent(remindWords(person.name, person.amount))}`} target="_blank" rel="noopener">{remind}</a>
+                </li>
+              ))}
+            </ul>
+            <p><a className="rx-door-btn" href="/roxi/chat">{t('roxi.business.tell_roxi')}</a></p>
+          </section>
 
           <section className="rx-section">
             <h2>{t('roxi.business.add')}</h2>

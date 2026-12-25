@@ -2,11 +2,13 @@ import type { WritingWords } from './index';
 
 export const writingEs: WritingWords = {
   ui: {
-    title: 'Escríbele a Roxi', lead: 'Dime qué necesitas, con tus palabras. Te contesto aquí mismo, por escrito.',
-    placeholder: 'Escribe aquí', send: 'Enviar', you: 'Tú', thinking: 'Roxi está pensando', clear: 'Borrar conversación',
-    private: 'Lo que escribes no se guarda, salvo lo que me pidas recordar. La conversación vive en este teléfono y se va cuando cierras la página.',
+    title: 'Habla con Roxi', lead: 'Dime qué necesitas, hablando o escribiendo. Te contesto aquí mismo.',
+    placeholder: 'Escribe o habla', send: 'Enviar', you: 'Tú', thinking: 'Roxi está pensando', clear: 'Borrar conversación',
+    private: 'Lo que escribes no se guarda, salvo lo que me pidas recordar o anotar. La conversación vive en este teléfono y se va cuando cierras la página.',
     failed: 'No pude contestar. Mira tu conexión y prueba otra vez.', again: 'Probar otra vez', tooMany: 'Me escribiste mucho en poco rato. Espera un poquito y seguimos.',
     program: 'Roxi es un programa, no una persona. Se puede equivocar: por eso cada dato dice de dónde sale.', guides: 'Ver todas las guías', openPaper: 'Abrir y firmar', call: 'Llamar',
+    talk: 'Hablar', listening: 'Te escucho', stop: 'Terminé de hablar', hear: 'Escuchar', quiet: 'Callar', blocked: 'El navegador no me deja usar el micrófono. Dale permiso en el candado de arriba, o escríbeme.', unheard: 'No te escuché. Toca el micrófono otra vez, o escríbeme.',
+    voices: 'Si hablas, tu navegador pasa tu voz a texto y puede enviarla a su proveedor. Las respuestas las lee la voz de tu teléfono, no la mía.',
   },
   ask: {
     country: '¿En qué país trabajas?', monthly: '¿Cuánto ganas al mes? Si te pagan por quincena, dímelo así: «4,000 a la quincena».', start: '¿Desde cuándo trabajas ahí? Puede ser una fecha o «hace 3 años».',
@@ -68,4 +70,30 @@ export const writingEs: WritingWords = {
     know: 'Esto es lo que me has contado:', found: 'Me dijiste:', nothing: 'Todavía no me has contado nada. Puedes decirme, por ejemplo: «acuérdate de que mi hija se llama Sofía».', reminders: 'Y tengo que recordarte:', private: (n) => `Hay ${n} más en lo privado. Se ven en tu página, no aquí.`,
     forget: 'Tú decides qué se borra. En tu página puedes borrar una cosa o todo, y se borra de verdad.', page: 'Ver lo que recuerdo', join: 'Crear mi cuenta gratis', enter: 'Entrar',
   },
+  hello: { plain: 'Hola. Soy Roxi.', named: (name) => `Hola, ${name}.`, today: 'Para hoy tienes', at: (title, time) => `«${title}» a ${time.startsWith('1:') ? 'la' : 'las'} ${time}`, ask: '¿Qué necesitas?' },
+  ad: {
+    ask: {
+      what: '¿Qué quieres vender? Dime qué es y cómo está, por ejemplo «cama matrimonial, casi nueva».', price: '¿Cuánto pides? Dime la cantidad y la moneda, por ejemplo «1,500 córdobas» o «40 dólares».',
+      condition: '¿Cómo está?', more: '¿Qué más hay que saber? Por ejemplo las medidas, el año, si todo funciona o si tiene algún defecto.',
+    },
+    later: 'Lo pongo después', nothing: 'Nada más', howMuch: '¿Cuánto pido?', soFar: (said) => `Vamos bien. Tengo esto: ${said}.`, similar: (low, high) => `En Yavaya, lo parecido se pide entre ${low} y ${high}.`, noSimilar: 'Todavía no hay suficientes anuncios parecidos en Yavaya para decirte un precio serio. Piensa en cuánto pagarías tú por algo así.',
+    ready: 'Tu anuncio está escrito:', yours: 'Falta lo que solo tienes tú: la foto y tu pueblo. Nada se publica hasta que tú lo decidas.', fix: 'Si algo no es así, dímelo: «el precio es 180» o «agrégale que tiene garantía».', open: 'Ponerle la foto y publicarlo', noPrice: 'El precio lo pones tú',
+    refused: 'Ese anuncio no te lo puedo escribir.', forRent: (what) => `${what} en alquiler`, sells: (what) => `Vendo ${what}.`, rents: (what) => `Alquilo ${what}.`, offers: (what) => `Ofrezco ${what}.`, condition: (how) => `Estado: ${how}.`, per: (how) => `El precio es ${how}.`, at: (place) => `En ${place}.`,
+  },
+  book: {
+    goes: '¿Cómo va mi negocio?', ask: '¿Lo anoto así en tu libreta?', amount: '¿Cuánto fue?', total: '¿Cuánto fue en total?', who: '¿A nombre de quién lo anoto?', which: 'Tengo más de una persona con ese nombre. ¿Cuál es?', saved: 'Anotado.', page: 'Ver mi libreta', today: 'hoy',
+    account: 'Tu libreta se guarda con tu cuenta y solo la ves tú. Crear tu cuenta es gratis, y desde ahí la llevo contigo.', here: 'Por WhatsApp no anoto nada tuyo. En yavaya.lat, con tu cuenta, sí llevo tu libreta: ventas, gastos y quién te debe.',
+    sale: (amount) => `Venta: ${amount}`, stock: (amount) => `Compra de mercadería: ${amount}`, expense: (amount) => `Gasto: ${amount}`, iOwe: (amount) => `Quedaste debiendo ${amount}`, iPaid: (amount) => `Pagaste ${amount} de lo que debías`, cost: (amount) => `te costó ${amount}`,
+    owed: (who, amount) => `${who} te debe ${amount}`, paid: (who, amount) => `${who} te pagó ${amount}`, iOweTo: (who, amount) => `Le debes ${amount} a ${who}`, iPaidTo: (who, amount) => `Le pagaste ${amount} a ${who}`,
+    newName: (who) => `${who} es un nombre nuevo en tu libreta.`, wouldOwe: (who, total) => `Con esto, ${who} te debe ${total} en total.`, wouldLeave: (who, total) => `A ${who} le quedan ${total} por pagar.`, nowOwes: (who, total) => `${who} te debe ${total} en total.`, settled: (who) => `${who} ya no te debe nada.`,
+    soldToday: (total) => `Hoy llevas ${total} en ventas.`, owes: 'Esto te deben:', inAll: (total) => `En total: ${total}`, nobodyOwes: 'En tu libreta nadie te debe nada.', notThere: (who) => `No tengo a ${who} en tu libreta.`, iOweInAll: (total) => `Según tu libreta, debes ${total}.`, iOweNothing: 'En tu libreta no debes nada.',
+    remind: 'Recordarle', remindWords: (who, amount) => `Hola, ${who}. Te escribo con cariño para recordarte que tienes pendiente ${amount} conmigo. Cuando puedas, lo arreglamos. ¡Muchas gracias!`,
+    period: { day: 'Hoy', yesterday: 'Ayer', week: 'Esta semana', month: 'Este mes' }, rows: { sales: 'Ventas', stock: 'Mercadería', expenses: 'Otros gastos', gross: 'Ganancia donde me dijiste el costo', cash: 'Lo que entró menos lo que salió' },
+    notProfit: 'Lo que entró menos lo que salió no es la ganancia: la mercadería que compras hoy se puede vender otro día.', empty: (period) => `${period} no tengo nada anotado. Dímelo como lo dirías: «vendí 500» o «gasté 200 en mercadería».`,
+  },
+  watch: {
+    offer: '¿Quieres que te avise cuando aparezca?', sure: '¿Te aviso cuando aparezca esto?', yes: 'Sí, avísame', saved: 'Listo. Cuando alguien lo publique en Yavaya, te aviso.', what: '¿Qué quieres que busque por ti? Por ejemplo «una refri por menos de 5,000».', job: 'Trabajo',
+    account: 'Para avisarte necesito que tengas una cuenta. Es gratis.', here: 'Por WhatsApp no te puedo avisar yo. En yavaya.lat, con tu cuenta, sí.', line: (query, place, most) => `«${query}»${place ? ` en ${place}` : ''}${most ? `, hasta ${most}` : ''}`,
+  },
+  mine: { list: 'Estos son tus anuncios. Toca uno para cambiarlo:', none: 'Ahora mismo no tienes anuncios abiertos. ¿Qué quieres vender?', sell: 'Vender algo' },
 };

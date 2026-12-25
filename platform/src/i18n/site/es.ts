@@ -79,7 +79,7 @@ export const siteEs = {
     roadmap: 'Hoja de ruta',
     about: 'Nosotros',
     guide: 'Guía en video',
-    chat: 'Escríbele a Roxi',
+    chat: 'Habla con Roxi',
     guides: 'Guías de Roxi',
     studio: 'Estudio 3D',
     help: 'Ayuda',

@@ -2,11 +2,13 @@ import type { WritingWords } from './index';
 
 export const writingEn: WritingWords = {
   ui: {
-    title: 'Write to Roxi', lead: 'Tell me what you need, in your own words. I answer right here, in writing.',
-    placeholder: 'Write here', send: 'Send', you: 'You', thinking: 'Roxi is thinking', clear: 'Clear conversation',
-    private: 'What you write is not kept, except what you ask me to remember. The conversation lives on this phone and goes away when you close the page.',
+    title: 'Talk to Roxi', lead: 'Tell me what you need, by talking or writing. I answer right here.',
+    placeholder: 'Write or talk', send: 'Send', you: 'You', thinking: 'Roxi is thinking', clear: 'Clear conversation',
+    private: 'What you write is not kept, except what you ask me to remember or write down. The conversation lives on this phone and goes away when you close the page.',
     failed: 'I could not answer. Check your connection and try again.', again: 'Try again', tooMany: 'That was a lot in a short time. Wait a little and we go on.',
     program: 'Roxi is a program, not a person. She can be wrong: that is why every fact says where it comes from.', guides: 'See all the guides', openPaper: 'Open and sign', call: 'Call',
+    talk: 'Talk', listening: 'I am listening', stop: 'I finished talking', hear: 'Listen', quiet: 'Quiet', blocked: 'The browser does not let me use the microphone. Allow it from the padlock above, or write to me.', unheard: 'I did not hear you. Press the microphone again, or write to me.',
+    voices: 'If you talk, your browser turns your voice into text and may send it to its provider. The answers are read by the voice of your phone, not mine.',
   },
   ask: {
     country: 'Which country do you work in?', monthly: 'How much do you earn a month? If you are paid every two weeks, say it like this: “4,000 every fortnight”.', start: 'Since when have you worked there? A date, or “3 years ago”.',
@@ -68,4 +70,30 @@ export const writingEn: WritingWords = {
     know: 'This is what you have told me:', found: 'You told me:', nothing: 'You have not told me anything yet. You can say, for example: “remember that my daughter is called Sofía”.', reminders: 'And I have to remind you:', private: (n) => `There are ${n} more in private. You see them on your page, not here.`,
     forget: 'You decide what is deleted. On your page you can delete one thing or everything, and it is really deleted.', page: 'See what I remember', join: 'Make my free account', enter: 'Sign in',
   },
+  hello: { plain: 'Hello. I am Roxi.', named: (name) => `Hello, ${name}.`, today: 'For today you have', at: (title, time) => `“${title}” at ${time}`, ask: 'What do you need?' },
+  ad: {
+    ask: {
+      what: 'What do you want to sell? Tell me what it is and how it is, for example “double bed, almost new”.', price: 'How much do you ask? The amount and the currency, for example “40 dollars”.',
+      condition: 'What condition is it in?', more: 'What else should people know? For example the size, the year, whether everything works, or any defect.',
+    },
+    later: 'I will add it later', nothing: 'Nothing else', howMuch: 'How much should I ask?', soFar: (said) => `Going well. I have this: ${said}.`, similar: (low, high) => `On Yavaya, similar things ask between ${low} and ${high}.`, noSimilar: 'There are not enough similar ads on Yavaya yet to tell you a serious price. Think of what you would pay for one yourself.',
+    ready: 'Your ad is written:', yours: 'What is missing only you have: the photo and your town. Nothing is published until you decide.', fix: 'If something is not right, tell me: “the price is 180” or “add that it has a guarantee”.', open: 'Add the photo and publish', noPrice: 'You set the price',
+    refused: 'I cannot write that ad for you.', forRent: (what) => `${what} for rent`, sells: (what) => `For sale: ${what}.`, rents: (what) => `For rent: ${what}.`, offers: (what) => `I offer ${what}.`, condition: (how) => `Condition: ${how}.`, per: (how) => `The price is ${how}.`, at: (place) => `In ${place}.`,
+  },
+  book: {
+    goes: 'How is my business going?', ask: 'Shall I write it down like this?', amount: 'How much was it?', total: 'How much was it in all?', who: 'Under whose name?', which: 'I have more than one person with that name. Which one?', saved: 'Written down.', page: 'See my notebook', today: 'today',
+    account: 'Your notebook is kept with your account, and only you see it. An account is free, and I keep the notebook with you.', here: 'On WhatsApp I write nothing of yours down. On yavaya.lat, with your account, I keep your notebook: sales, expenses and who owes you.',
+    sale: (amount) => `Sale: ${amount}`, stock: (amount) => `Stock bought: ${amount}`, expense: (amount) => `Expense: ${amount}`, iOwe: (amount) => `You owe ${amount}`, iPaid: (amount) => `You paid back ${amount}`, cost: (amount) => `it cost you ${amount}`,
+    owed: (who, amount) => `${who} owes you ${amount}`, paid: (who, amount) => `${who} paid you ${amount}`, iOweTo: (who, amount) => `You owe ${who} ${amount}`, iPaidTo: (who, amount) => `You paid ${who} ${amount}`,
+    newName: (who) => `${who} is a new name in your notebook.`, wouldOwe: (who, total) => `With this, ${who} owes you ${total} in all.`, wouldLeave: (who, total) => `${who} still has ${total} to pay.`, nowOwes: (who, total) => `${who} owes you ${total} in all.`, settled: (who) => `${who} owes you nothing now.`,
+    soldToday: (total) => `Today you have sold ${total}.`, owes: 'This is what they owe you:', inAll: (total) => `In all: ${total}`, nobodyOwes: 'Nobody owes you anything in your notebook.', notThere: (who) => `I do not have ${who} in your notebook.`, iOweInAll: (total) => `By your notebook, you owe ${total}.`, iOweNothing: 'You owe nothing in your notebook.',
+    remind: 'Remind them', remindWords: (who, amount) => `Hello, ${who}. A kind reminder that you still have ${amount} pending with me. Whenever you can, we settle it. Thank you!`,
+    period: { day: 'Today', yesterday: 'Yesterday', week: 'This week', month: 'This month' }, rows: { sales: 'Sales', stock: 'Stock', expenses: 'Other expenses', gross: 'Profit where you told me the cost', cash: 'What came in less what went out' },
+    notProfit: 'What came in less what went out is not the profit: the stock you buy today may be sold another day.', empty: (period) => `${period}: I have nothing written down. Tell me as you would say it: “I sold 500” or “I spent 200 on stock”.`,
+  },
+  watch: {
+    offer: 'Do you want me to tell you when one appears?', sure: 'Shall I tell you when this appears?', yes: 'Yes, tell me', saved: 'Done. When somebody publishes it on Yavaya, I tell you.', what: 'What should I look for? For example “a fridge under 5,000”.', job: 'Work',
+    account: 'To tell you I need you to have an account. It is free.', here: 'On WhatsApp I cannot tell you myself. On yavaya.lat, with your account, I can.', line: (query, place, most) => `“${query}”${place ? ` in ${place}` : ''}${most ? `, up to ${most}` : ''}`,
+  },
+  mine: { list: 'These are your ads. Press one to change it:', none: 'You have no open ads right now. What do you want to sell?', sell: 'Sell something' },
 };

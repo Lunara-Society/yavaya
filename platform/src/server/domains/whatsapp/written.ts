@@ -3,6 +3,7 @@ import { SITE_STATS_RULES, WHATSAPP_RULES } from '@/config/business-rules';
 import { writingWords } from '@/i18n/writing';
 import type { Executor } from '@/server/db/client';
 import { siteUrl } from '@/server/seo';
+import { countWritten } from '@/server/domains/roxi/help-stats';
 import { hear } from '@/server/domains/roxi/writing/hear';
 import { asText, reply } from '@/server/domains/roxi/writing/reply';
 import { talk } from '@/server/domains/roxi/writing/talk';
@@ -39,5 +40,6 @@ export async function writtenAnswer(
   const today = new Date(`${now.toLocaleDateString('en-CA', { timeZone })}T00:00:00Z`);
   const say = talk([...before, ...asked], { locale, today, place: 'whatsapp', country: country?.code });
   const said = await reply(executor, say, { locale, place: 'whatsapp', now, timeZone });
+  await countWritten(executor, say);
   return { text: asText(said, siteUrl()), handover: said.handover === true };
 }

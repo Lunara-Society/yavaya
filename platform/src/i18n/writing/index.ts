@@ -1,5 +1,7 @@
 import type { Locale } from '@/i18n/config';
 import type { SumKind } from '@/server/domains/roxi/guides/sum-kinds';
+import type { AdSlot } from '@/server/domains/roxi/writing/ad';
+import type { BookQuestion } from '@/server/domains/roxi/writing/notebook';
 import type { Slot } from '@/server/domains/roxi/writing/sums-in-words';
 import { writingEn } from './en';
 import { writingEs } from './es';
@@ -7,7 +9,7 @@ import { writingEs } from './es';
 type Lines = readonly string[];
 /** What Roxi says when somebody writes to her (docs/roxi/WRITING.md). Short, warm, and never more than she knows. */
 export type WritingWords = {
-  ui: Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call', string>;
+  ui: Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices', string>;
   ask: Record<Slot, string>;
   asked: Record<SumKind | 'again' | 'guess' | 'byDay', string>;
   used: Record<'with' | 'wrong' | 'askVacation' | 'noSum', string>;
@@ -19,6 +21,18 @@ export type WritingWords = {
   price: { range: (low: string, high: string, n: number) => string; middle: (median: string) => string; few: string };
   remind: Record<'title' | 'when' | 'sure' | 'daily' | 'yes' | 'no' | 'account' | 'calendar', string> & { at: (day: string, time: string) => string; line: (title: string, when: string) => string; saved: (when: string) => string; repeat: Record<'none' | 'weekly' | 'monthly' | 'yearly', string> };
   memory: Record<'ask' | 'what' | 'account' | 'here' | 'know' | 'found' | 'nothing' | 'reminders' | 'forget' | 'page' | 'join' | 'enter', string> & { saved: (text: string) => string; private: (n: number) => string };
+  /** How she receives a member. */
+  hello: Record<'plain' | 'today' | 'ask', string> & { named: (name: string) => string; at: (title: string, time: string) => string };
+  /** Writing an ad with somebody. `sells`, `rents`, `offers`: how the ad itself begins, in the seller's voice. */
+  ad: Record<'later' | 'nothing' | 'howMuch' | 'noSimilar' | 'ready' | 'yours' | 'fix' | 'open' | 'noPrice' | 'refused', string> & { ask: Record<AdSlot, string>; similar: (low: string, high: string) => string } & Record<'soFar' | 'forRent' | 'sells' | 'rents' | 'offers' | 'condition' | 'per' | 'at', (what: string) => string>;
+  /** The notebook of whoever sells. */
+  book: Record<'ask' | 'amount' | 'total' | 'who' | 'saved' | 'page' | 'account' | 'here' | 'owes' | 'nobodyOwes' | 'iOweNothing' | 'remind' | 'notProfit' | 'today' | 'which' | 'goes', string>
+    & Record<'sale' | 'stock' | 'expense' | 'iOwe' | 'iPaid' | 'cost' | 'soldToday' | 'inAll' | 'iOweInAll' | 'newName' | 'notThere' | 'settled', (value: string) => string>
+    & Record<'owed' | 'paid' | 'iOweTo' | 'iPaidTo' | 'wouldOwe' | 'wouldLeave' | 'nowOwes' | 'remindWords', (who: string, amount: string) => string>
+    & { period: Record<Extract<BookQuestion, { ask: 'sums' }>['period'], string>; rows: Record<'sales' | 'stock' | 'expenses' | 'gross' | 'cash', string>; empty: (period: string) => string };
+  /** "Avisame cuando aparezca una refri." */
+  watch: Record<'offer' | 'sure' | 'yes' | 'saved' | 'what' | 'account' | 'here', string> & { line: (query: string, place: string | null, most: string | null) => string; job: string };
+  mine: Record<'list' | 'none' | 'sell', string>;
 };
 
 const WRITING: Record<Locale, WritingWords> = { es: writingEs, en: writingEn };

@@ -93,7 +93,7 @@ export async function roxiMember(executor: Executor, userId: string, locale: str
 }
 
 /** A place name as said aloud ("Managua", "León") to the place code the district filters use. */
-async function placeCode(executor: Executor, name: string | undefined, locale: string): Promise<{ code: string; name: string } | null> {
+export async function placeCode(executor: Executor, name: string | undefined, locale: string): Promise<{ code: string; name: string } | null> {
   const query = name?.trim();
   if (!query) return null;
   const [hit] = await searchPlaces(executor, query, { locale, limit: 1 });

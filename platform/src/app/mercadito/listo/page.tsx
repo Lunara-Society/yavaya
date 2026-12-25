@@ -13,9 +13,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('mercadito.ready.title'), description: t('mercadito.ready.lead'), robots: { index: false, follow: false }, referrer: 'no-referrer' };
 }
 
-/** Where a seller lands when somebody prepared their listing for them. They check it, and only they publish it. */
-export default async function ReadyPage() {
+/** Where a seller lands when somebody prepared their listing for them, or when they wrote it with Roxi. They check it, and only they publish it. */
+export default async function ReadyPage({ searchParams }: { searchParams: Promise<{ de?: string }> }) {
   const { c, t, language, theme, member } = await siteContext();
+  const withRoxi = (await searchParams).de === 'roxi';
   const { freeOpenListings } = await pricingRules(db());
   const named = (kind: 'category' | 'condition', keys: readonly string[]) => Object.fromEntries(keys.map((key) => [key, t(`mercadito.${kind}.${key}` as MessageKey)]));
   return (
@@ -23,7 +24,7 @@ export default async function ReadyPage() {
       <section className="mk-head">
         <div className="wrap">
           <h1>{t('mercadito.ready.title')}</h1>
-          <p className="lead mb0">{t('mercadito.ready.lead')}</p>
+          <p className="lead mb0">{t(withRoxi ? 'mercadito.ready.roxi_lead' : 'mercadito.ready.lead')}</p>
         </div>
       </section>
       <div className="wrap mk-ready-wrap">

@@ -43,7 +43,7 @@ const LAST = '.wr-turn.is-last';
   check((await page.locator('.wr-chips button').count()) >= 4, 'she says hello and offers where to start');
   check(await fits(page), 'the page fits a phone');
 
-  await page.locator('.wr-chips button').first().click();
+  await page.locator('.wr-chips button', { hasText: 'Me despidieron' }).first().click();
   await answered();
   check((await page.locator(`${LAST} .wr-chips button`).count()) === 7, 'she asks for the country with seven buttons');
   await shot('2-country');

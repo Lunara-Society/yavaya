@@ -67,7 +67,7 @@ export const siteEn: SiteContent = {
     roadmap: 'Roadmap',
     about: 'About',
     guide: 'Video guide',
-    chat: 'Write to Roxi',
+    chat: 'Talk to Roxi',
     guides: 'Roxi’s guides',
     studio: '3D Studio',
     help: 'Help',
