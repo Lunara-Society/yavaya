@@ -4,6 +4,7 @@ import { currentSession } from '@/server/auth/context';
 import { db } from '@/server/db/client';
 import { answerAlert, forgetPhone, publicKey, ringsHere, savePhone } from '@/server/domains/alerts/service';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
+import { answerNear } from '@/server/domains/near/service';
 import { json } from '../roxi/shared';
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,7 @@ export async function GET() {
   return key ? json({ ok: true, key }) : json({ ok: false, error: 'not_available' });
 }
 
-/** Body: { do: 'save', phone } | { do: 'here' | 'forget', endpoint } | { do: 'later' | 'done', id }. */
+/** Body: { do: 'save', phone } | { do: 'here' | 'forget', endpoint } | { do: 'later' | 'done', id } | { do: 'arrived' | 'more' | 'well' }. */
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return json({ ok: false }, 403);
   const session = await currentSession();
@@ -37,6 +38,11 @@ export async function POST(request: Request) {
     case 'forget': if (endpoint) await forgetPhone(db(), userId, endpoint); return json({ ok: true });
     case 'later': case 'done': {
       const did = typeof body.id === 'string' && ID.test(body.id) && await answerAlert(db(), userId, body.id, body.do);
+      return json({ ok: did }, did ? 200 : 404);
+    }
+    // "Ya llegué", "30 minutos más" and "Estoy bien", pressed on the notice.
+    case 'arrived': case 'more': case 'well': {
+      const did = await answerNear(db(), userId, body.do);
       return json({ ok: did }, did ? 200 : 404);
     }
     default: return json({ ok: false }, 400);

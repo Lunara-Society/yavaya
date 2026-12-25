@@ -1,6 +1,7 @@
 import 'server-only';
 import { writingWords } from '@/i18n/writing';
 import type { Executor } from '@/server/db/client';
+import { mindLine } from '../mind/key';
 import { needsMind, think, type Thinker } from '../mind/think';
 import { guideLink, NOTHING, reply, type Reply, type Who } from './reply';
 import { talk, type About, type Say } from './talk';
@@ -61,5 +62,8 @@ export async function answer(executor: Executor, turns: readonly Turn[], about: 
 }
 
 async function exactly(executor: Executor, say: Say & { country?: string }, who: Who, country?: string): Promise<Said> {
-  return { reply: await reply(executor, say, who), say, ...(country ? { country } : {}) };
+  const said = await reply(executor, say, who);
+  // Whoever asks what she is hears about the brain too, where there is one.
+  if (say.do === 'words' && say.key === 'who' && (await mindLine(executor))) said.lines = [...said.lines, writingWords(who.locale).mind.who];
+  return { reply: said, say, ...(country ? { country } : {}) };
 }

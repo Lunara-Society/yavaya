@@ -14,6 +14,7 @@ import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn, type Again } from
 import { reckon } from './math';
 import { askedOfBook, coinOf, correct, lacks, noteIn, type BookQuestion, type Lacks, type Noted } from './notebook';
 import { missing, paidByDay, understand, type Slot } from './sums-in-words';
+import { journeyIn, placeSaid, timeIn, type JourneyOrder, type Trip } from './journey';
 import { listIn, type ListOrder } from './list';
 import { check, messageIn, speaksOfHarm, type Checked } from './scam';
 import { capital, DIGITS, firstOf, placeIn, words } from './text';
@@ -40,6 +41,9 @@ export type Say =
   | { do: 'price'; query: string; place?: string }
   /** What something basic costs, by the office of their country (domains/prices). */
   | ({ do: 'food' } & FoodQuestion)
+  /** Arriving well (journey.ts). `sure`: they said yes to what she understood. */
+  | { do: 'journey'; order: JourneyOrder; sure: boolean }
+  | { do: 'ask_journey'; trip: Trip; what: 'where' | 'when'; again: boolean }
   | { do: 'choose'; options: readonly Intent[] }
   | { do: 'ask_remind'; what: 'title' | 'when'; again: boolean }
   | { do: 'remind'; title: string; day: string; hour: string; soon?: number; repeat: 'none' | Again; sure: boolean }
@@ -443,6 +447,33 @@ function aboutTheMessage(before: State, state: State, text: string, locale: Loca
   return told ? { country: state.country, last: 'scam_check', say: { ...before.say, told } } : null;
 }
 
+// Arriving well --------------------------------------------------------------------
+const toSay = ({ place, hour, next: soonest, minutes }: Trip, again: 'where' | 'when' | null): Say => {
+  const trip = { ...(place ? { place } : {}), ...(minutes ? { minutes } : hour ? { hour, ...(soonest ? { next: soonest } : {}) } : {}) };
+  const what = !place ? 'where' : !hour && !minutes ? 'when' : null;
+  return what ? { do: 'ask_journey', trip, what, again: again === what } : { do: 'journey', order: { how: 'start', ...trip }, sure: false };
+};
+/** "Voy para Estelí, llego a las 6": what is missing is asked, and nothing begins without a yes. */
+function travel(before: State, state: State, text: string): State | null {
+  const said = before.say;
+  const with_ = (say: Say): State => ({ country: state.country, say });
+  if (said.do === 'journey' && said.order.how === 'start' && !said.sure) {
+    if (only(text, YES) || only(text, YES_TELL_THEM)) return with_({ ...said, sure: true });
+    if (only(text, NO)) return with_({ do: 'words', key: 'ok' });
+  }
+  const order = journeyIn(text, said.do === 'journey');
+  if (order) return with_(order.how === 'start' ? toSay(order, null) : { do: 'journey', order, sure: true });
+  if (said.do === 'ask_journey') {
+    if (only(text, NO)) return with_({ do: 'words', key: 'ok' });
+    const time = timeIn(text);
+    return with_(toSay({ ...said.trip, ...(said.what === 'where' ? { place: placeSaid(text) } : {}), ...time }, said.what));
+  }
+  // "Mejor a las 7", before saying yes.
+  if (said.do === 'journey' && said.order.how === 'start' && !said.sure) { const time = timeIn(text); if (time) return with_(toSay({ place: said.order.place, ...time }, null)); }
+  return null;
+}
+const YES_TELL_THEM = ['si avisales', 'avisales', 'si avisale', 'avisale'];
+
 function next(before: State, text: string, about: About): State {
   const order = ordered(text);
   // Before anything else: what is in a message of somebody else's is not theirs, even "tenemos a tu hijo".
@@ -474,6 +505,9 @@ function next(before: State, text: string, about: About): State {
   // What they wrote before the buttons has the amounts and the dates. The name on a button ("Me despidieron o renuncié") says nothing of theirs.
   if (button) return begin(button, doubt?.options.includes(button) ? doubt.text : '', state, about);
   if (only(text, OTHER)) return { country: state.country, say: { do: 'words', key: 'other' } };
+  const trip = travel(before, state, text);
+  // "Avísame cuando llegue mi hija" begins like a reminder; "recuérdame avisar cuando llegue" is one.
+  if (trip && order !== 'stop' && order !== 'remember' && (order !== 'remind' || (trip.say.do === 'journey' && trip.say.order.how === 'follow'))) return trip;
   // "¿A cuánto está el arroz?" and, after it, "¿y los frijoles?" or "en El Salvador". While she writes an ad or waits for a number, it is about that.
   if (!before.ad && !before.noted && !state.sum?.slot && !order) {
     const where = placeIn(words(text));

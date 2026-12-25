@@ -38,6 +38,8 @@ import { passUpkeep } from '@/server/domains/studio-3d/billing';
 import { dropOldQuotes, refresh as refreshFilms } from '@/server/domains/film-studio/service';
 import { connectUpkeep } from '@/server/domains/connect/oauth';
 import { discardStored } from '@/server/domains/media/service';
+import { nearUpkeep } from '@/server/domains/near/service';
+import { quakesUpkeep } from '@/server/domains/near/quakes';
 import { refreshFoodPrices } from '@/server/domains/prices/service';
 import { flushJobReporting, reportJobError, reportJobFailure, startJobReporting } from '@/server/observability/jobs';
 
@@ -278,6 +280,13 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
     return { summary: `sent ${result.sent} summary email(s), ${result.failed} failed`, failed: result.failed > 0 && result.sent === 0 };
   },
 
+  /** Who said at what time they would arrive and did not say that they did (docs/NEAR.md), and who has to be asked after an earthquake. */
+  'near-upkeep': async () => {
+    const { asked, told } = await nearUpkeep(db());
+    const quakes = await quakesUpkeep(db()).catch(() => null);
+    return { summary: `asked ${asked + (quakes?.asked ?? 0)}, told ${told}${quakes ? '' : '; the earthquakes could not be read'}` };
+  },
+
   /**
    * What basic things cost, from the offices of each country (docs/roxi/PRICES.md): asked once a day. One that does not
    * answer today is no alarm: what is kept is still true, and it stops being told by itself when it is too old.
@@ -295,7 +304,7 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
    */
   tick: async () => {
     const now = new Date();
-    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-connect', 'purge-sessions', 'sunrise-watch', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'cleanup', 'film-studio', 'send-digests', 'ops-email', 'food-prices'];
+    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-connect', 'purge-sessions', 'sunrise-watch', 'near-upkeep', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'cleanup', 'film-studio', 'send-digests', 'ops-email', 'food-prices'];
     if (now.getUTCHours() === 9 && now.getUTCMinutes() < 15) names.push('verify-audit-chain');
     const lines: string[] = [];
     let failed = false;

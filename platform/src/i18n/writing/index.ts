@@ -12,7 +12,7 @@ import { writingEs } from './es';
 type Lines = readonly string[];
 /** What Roxi says when somebody writes to her (docs/roxi/WRITING.md). Short, warm, and never more than she knows. */
 export type WritingWords = {
-  ui: Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices' | 'free' | 'freeLead' | 'example' | 'press' | 'close' | 'see' | 'install' | 'installApple', string>;
+  ui: Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'happens' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices' | 'free' | 'freeLead' | 'example' | 'press' | 'close' | 'see' | 'install' | 'installApple', string>;
   ask: Record<Slot, string>;
   asked: Record<SumKind | 'again' | 'guess' | 'byDay', string>;
   used: Record<'with' | 'wrong' | 'askVacation' | 'noSum', string>;
@@ -43,7 +43,7 @@ export type WritingWords = {
   watch: Record<'offer' | 'sure' | 'yes' | 'saved' | 'what' | 'account' | 'here', string> & { line: (query: string, place: string | null, most: string | null) => string; job: string };
   mine: Record<'list' | 'none' | 'sell', string>;
   /** Her brain (docs/roxi/BRAIN.md): what is said around an answer that an AI wrote. */
-  mind: Record<'note' | 'photo' | 'photoSent' | 'photoFailed' | 'private', string> & Record<'tired' | 'noPhoto', Lines> & { understood: (what: string) => string };
+  mind: Record<'who' | 'note' | 'photo' | 'photoSent' | 'photoFailed' | 'private', string> & Record<'tired' | 'noPhoto', Lines> & { understood: (what: string) => string };
 };
 
 const WRITING: Record<Locale, WritingWords> = { es: writingEs, en: writingEn };

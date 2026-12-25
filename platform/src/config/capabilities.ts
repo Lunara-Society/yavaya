@@ -414,6 +414,27 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.app_evidence.tests',
   },
   {
+    key: 'roxi_mind',
+    nameKey: 'capability.roxi_mind.name',
+    detailKey: 'capability.roxi_mind.detail',
+    /*
+     * Proved with a stand-in, and by hand with the same model on our own
+     * machine. REAL only once Cloudflare itself has answered somebody.
+     */
+    state: 'REQUIRES_CONFIGURATION',
+    group: 'platform',
+    blockedBy: 'A free Cloudflare Workers AI key, given by the founder on /admin/cerebro. See docs/roxi/BRAIN.md.',
+  },
+  {
+    // Arriving well, and "¿estás bien?" after an earthquake (docs/NEAR.md). Never an emergency service.
+    key: 'near',
+    nameKey: 'capability.near.name',
+    detailKey: 'capability.near.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.near.evidence',
+  },
+  {
     key: 'live_cuts',
     nameKey: 'capability.live_cuts.name',
     detailKey: 'capability.live_cuts.detail',

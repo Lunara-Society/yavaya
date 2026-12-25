@@ -6,6 +6,7 @@ import { companyOffers, companyRequests, miradorBlocks, userBlocks, users } from
 import { errors } from '@/server/errors';
 import { recordAudit } from '@/server/domains/audit/service';
 import { closeSunrisesOf } from '@/server/domains/sunrise/close';
+import { closeNearOf } from '@/server/domains/near/close';
 import { formatYayId } from '@/server/domains/identity/yay-id';
 
 /**
@@ -56,6 +57,7 @@ export async function setBlocked(tx: Executor, params: { userId: string; otherUs
   );
   // And neither keeps looking at the other's window.
   await closeSunrisesOf(tx, params.userId, params.otherUserId);
+  await closeNearOf(tx, params.userId, params.otherUserId);
   await recordAudit(tx, { actorType: 'user', actorUserId: params.userId, action: 'safety.member_blocked', subjectType: 'user', subjectId: params.otherUserId, metadata: {} });
 }
 

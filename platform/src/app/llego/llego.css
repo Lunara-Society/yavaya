@@ -1,0 +1,74 @@
+/* "Avísame cuando llegues": loaded by /llego and the link that people send. */
+.lg { --gold: #e9b44c; display: grid; gap: 26px; max-width: 40rem; margin: 0 auto; }
+.lg h1 { margin: 0; font: 600 clamp(2.1rem, 9vw, 3.2rem)/1.05 var(--serif); letter-spacing: -0.015em; color: var(--text); text-wrap: balance; }
+.lg h2 { margin: 0; font: 600 clamp(1.45rem, 5.5vw, 1.8rem)/1.2 var(--serif); color: var(--text); text-wrap: balance; overflow-wrap: anywhere; }
+.lg p { margin: 0; font-size: 1.06rem; line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
+.lg header p, .lg .lg-lead { margin-top: 12px; font-size: 1.15rem; }
+.lg form { margin: 0; }
+.lg :is(button, .lg-do a) { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; border-radius: 14px; border: 1.5px solid var(--text-3); background: none; color: var(--text); font: 700 1.05rem/1.2 var(--sans); text-align: center; text-decoration: none; cursor: pointer; }
+.lg :is(button, .lg-do a).is-main { border-color: transparent; background: var(--gold); color: #1b1206; }
+.lg button.is-quiet { min-height: 46px; padding: 0 12px; border-color: transparent; color: var(--text-2); font-weight: 600; font-size: 0.98rem; text-decoration: underline; text-underline-offset: 4px; }
+.lg :is(a, button, input, summary):focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.lg-do { display: flex; flex-wrap: wrap; gap: 10px; }
+.lg .lg-say { padding: 14px 18px; border-radius: 14px; background: var(--surface); color: var(--text); font-weight: 600; }
+.lg .is-wrong { border: 1.5px solid #c8583a; }
+.lg .lg-small { font-size: 0.97rem; color: var(--text-2); }
+
+/* The road. */
+.lg-road { display: block; width: 100%; height: auto; border-radius: 22px; }
+.lg-sky { fill: #8fc3cf; }
+.lg-sun { fill: #ffe6a3; }
+.lg-far { fill: #4b8089; }
+.lg-near { fill: #2f6256; }
+.lg-way { fill: none; stroke: #3b3a38; stroke-width: 27; stroke-linecap: round; }
+.lg-line { fill: none; stroke: #f0cf7a; stroke-width: 2; stroke-dasharray: 10 11; }
+.is-low .lg-sky { fill: #e8a25e; } .is-low .lg-sun { fill: #fff0c2; } .is-low .lg-far { fill: #8a4b4e; } .is-low .lg-near { fill: #4a3341; }
+.is-night .lg-sky { fill: #14233f; } .is-night .lg-sun { fill: #f2ead2; } .is-night .lg-far { fill: #1d3353; } .is-night .lg-near { fill: #12263a; } .is-night .lg-way { stroke: #23262c; }
+.lg-wall { fill: #f3e4c8; } .lg-roof { fill: none; stroke: #a8432a; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; } .lg-door { fill: #7a4a2b; }
+.lg-window { fill: #5d6f78; }
+.is-arrived .lg-window, .is-going.is-low .lg-window, .is-going.is-night .lg-window { fill: #ffd77a; }
+.lg-bus { offset-path: path("M-20 214C52 214 74 176 128 176s66 40 122 34 62-52 110-52"); offset-distance: var(--at); offset-rotate: auto; transition: offset-distance 2.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.is-arrived .lg-bus { offset-distance: 86%; }
+.is-going .lg-bus { offset-distance: calc(var(--at) * 0.7 + 14%); }
+.is-late .lg-bus { offset-distance: 52%; }
+.lg-body { fill: #d6432e; } .lg-band { fill: #f2b632; } .lg-glass { fill: #dff1f2; } .lg-rack { stroke: #2f7d62; stroke-width: 4; stroke-linecap: round; } .lg-bus circle { fill: #15171a; stroke: #cfd3d6; stroke-width: 1.6; }
+.is-late .lg-body { fill: #7c5a55; } .is-late .lg-band { fill: #9b8a66; } .is-late .lg-glass { fill: #9fb0b3; }
+
+.lg-now, .lg-people, .lg-shaken { display: grid; gap: 14px; }
+.lg-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lg-answers form:first-child { grid-column: 1 / -1; }
+.lg-answers button { width: 100%; }
+.lg-answers form:first-child button { min-height: 72px; font-size: 1.3rem; }
+.lg-shaken { padding: 22px; border-radius: 20px; background: #a8432a; }
+.lg .lg-shaken :is(h2, p) { color: #fff; }
+.lg-shaken button.is-main { width: 100%; min-height: 72px; font-size: 1.3rem; background: #fff; color: #571d0e; }
+.lg-calls { display: grid; gap: 8px; }
+.lg-calls a { display: inline-flex; align-items: center; min-height: 48px; color: #fff; font-weight: 700; }
+
+.lg-new { display: grid; gap: 18px; }
+.lg-new > label { display: grid; gap: 8px; }
+.lg-new :is(label > span, legend) { font-weight: 700; color: var(--text); }
+.lg-new input[name="place"] { height: 58px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--text-3); background: var(--surface); color: var(--text); font: 500 1.12rem/1.2 var(--sans); }
+.lg-new fieldset { display: flex; flex-wrap: wrap; gap: 9px; margin: 0; padding: 0; border: 0; }
+.lg-new legend { margin-bottom: 9px; }
+.lg-new fieldset label { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--text-3); color: var(--text); cursor: pointer; }
+.lg-new fieldset label:has(input[type="radio"]:checked) { border-color: transparent; background: var(--gold); color: #1b1206; }
+.lg-new fieldset label:has(input[type="radio"]:checked) span { color: #1b1206; }
+.lg-new input[type="radio"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.lg-new fieldset label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+.lg-new input[type="time"] { position: relative; min-height: 38px; padding: 0 8px; border-radius: 8px; border: 1.5px solid currentColor; background: none; color: inherit; font: 600 1.05rem/1 var(--sans); }
+:root:not([data-theme="light"]) .lg-new label:not(:has(input[type="radio"]:checked)) input[type="time"] { color-scheme: dark; }
+.lg-new > button { min-height: 60px; font-size: 1.15rem; }
+
+.lg-people { padding-top: 24px; border-top: 1px solid var(--line-strong); }
+.lg-people ul { margin: 0; padding: 0; list-style: none; }
+.lg-people li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-strong); }
+.lg-people li span { font-weight: 700; font-size: 1.1rem; color: var(--text); overflow-wrap: anywhere; }
+.lg-people li small { display: block; margin-top: 3px; font: 500 1rem/1.4 var(--sans); color: var(--text-2); }
+.lg-people li button { max-width: 9.5rem; text-align: right; }
+.lg-people .is-late { padding-inline: 14px; border-radius: 14px; border: 1.5px solid #c8583a; }
+.lg-people summary { min-height: 44px; display: inline-flex; align-items: center; color: var(--text-2); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.lg-people details[open] > :not(summary) { margin-top: 10px; }
+.lg.is-theirs.is-late h1 { color: #ef8a6b; }
+:root[data-theme="light"] .lg.is-theirs.is-late h1 { color: #9c3517; }
+@media (prefers-reduced-motion: reduce) { .lg-bus { transition: none; } }

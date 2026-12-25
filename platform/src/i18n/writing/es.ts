@@ -4,7 +4,7 @@ export const writingEs: WritingWords = {
   ui: {
     title: 'Habla con Roxi', lead: 'Dime qué necesitas, hablando o escribiendo. Te contesto aquí mismo.',
     placeholder: 'Escribe o habla', send: 'Enviar', you: 'Tú', thinking: 'Roxi está pensando', clear: 'Borrar conversación',
-    private: 'Lo que escribes no se guarda, salvo lo que me pidas recordar o anotar. La conversación vive en este teléfono y se va cuando cierras la página.',
+    happens: 'Qué pasa con lo que escribes', private: 'Lo que escribes no se guarda, salvo lo que me pidas recordar o anotar. La conversación vive en este teléfono y se va cuando cierras la página.',
     failed: 'No pude contestar. Mira tu conexión y prueba otra vez.', again: 'Probar otra vez', tooMany: 'Me escribiste mucho en poco rato. Espera un poquito y seguimos.',
     program: 'Roxi es un programa, no una persona. Se puede equivocar: por eso cada dato dice de dónde sale.', guides: 'Ver todas las guías', openPaper: 'Abrir y firmar', call: 'Llamar',
     talk: 'Hablar', listening: 'Te escucho', stop: 'Terminé de hablar', hear: 'Escuchar', quiet: 'Callar', blocked: 'El navegador no me deja usar el micrófono. Dale permiso en el candado de arriba, o escríbeme.', unheard: 'No te escuché. Toca el micrófono otra vez, o escríbeme.',
@@ -131,6 +131,7 @@ export const writingEs: WritingWords = {
   },
   mine: { list: 'Estos son tus anuncios. Toca uno para cambiarlo:', none: 'Ahora mismo no tienes anuncios abiertos. ¿Qué quieres vender?', sell: 'Vender algo' },
   mind: {
+    who: 'Cuando hay que pensar, escribir o mirar una foto, me ayuda una inteligencia artificial. Ahí te lo digo debajo de la respuesta.',
     note: 'Lo escribió una inteligencia artificial y se puede equivocar. Lo importante, confírmalo.', understood: (what) => `Entendí: ${what}`,
     tired: ['Eso lo tendría que pensar, y por hoy ya pensé todo lo que puedo. Mañana sigo.', 'Lo demás sí te lo hago ahora mismo: cuentas, papeles, recordatorios, buscar y vender. Prueba con una:'],
     noPhoto: ['Ahora mismo no puedo ver la foto. Cuéntame con palabras qué dice o qué es, y te ayudo.'],

@@ -129,6 +129,9 @@
 @media (min-width: 1000px) { .wr-box::before { height: 22px; } }
 .wr-trouble, .wr-note { position: relative; z-index: 6; }
 .wr-note { margin: 14px 4px 0; font-size: 0.86rem; line-height: 1.5; color: var(--text-3); }
+.wr-note summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.wr-note p { margin: 0 0 6px; }
+.wr-note + .wr-note { margin-top: 0; }
 .wr-note button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: 700 0.92rem/1.2 var(--sans); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .wr-hers { animation: none; } .wr-wait i, .wr-heard::after { animation-duration: 3s; } }
 

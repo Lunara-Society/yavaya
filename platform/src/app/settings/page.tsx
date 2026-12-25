@@ -406,6 +406,12 @@ const NOTIFICATION_ROWS: Array<{
     detailKey: 'settings.notify.sunrise_detail',
   },
   {
+    category: 'near',
+    channel: 'in_app',
+    labelKey: 'settings.notify.near',
+    detailKey: 'settings.notify.near_detail',
+  },
+  {
     category: 'moderation',
     channel: 'in_app',
     labelKey: 'settings.notify.moderation',

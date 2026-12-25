@@ -1,6 +1,6 @@
 import 'server-only';
 import { and, asc, count, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
-import { ALERT_RULES } from '@/config/business-rules';
+import { ALERT_RULES, NEAR_RULES } from '@/config/business-rules';
 import { serverEnv } from '@/config/env';
 import { createTranslator, type MessageKey } from '@/i18n';
 import { isLocale, type Locale } from '@/i18n/config';
@@ -97,8 +97,12 @@ type Rings = { title: string; body: string; url: string; tag: string; silent?: t
 
 const REMINDER = 'roxi.reminder';
 /** What somebody asked for at that hour, or waits for: it sounds at night too. */
-const AWAITED: readonly string[] = [REMINDER, 'sunrise', 'go', 'company'];
-const awaited = (notice: Notice): boolean => AWAITED.some((kind) => notice.type === kind || notice.type.startsWith(`${kind}.`)) || notice.category === 'account';
+const AWAITED: readonly string[] = [REMINDER, 'sunrise', 'go', 'company', 'near'];
+/** A journey that begins is good to know, and wakes nobody up. */
+const CALM: readonly string[] = ['near.started', 'near.joined', 'near.ended'];
+/** What may be answered on the notice itself, without opening anything (near/service.ts). `help` opens the page, where the telephones are. */
+const ANSWERS: Readonly<Record<string, ReadonlyArray<readonly [action: string, label: MessageKey]>>> = { 'near.ask': [['arrived', 'near.act.arrived'], ['more', 'near.act.more']], 'near.shaken': [['well', 'near.act.well'], ['help', 'near.act.help']] };
+const awaited = (notice: Notice): boolean => (!CALM.includes(notice.type) && AWAITED.some((kind) => notice.type === kind || notice.type.startsWith(`${kind}.`))) || notice.category === 'account';
 /** Being alone is nobody else's business. */
 const DISCREET: readonly string[] = ['company'];
 
@@ -113,7 +117,8 @@ async function said(executor: Executor, notice: Notice, locale: Locale, clock: {
     return { ...base, title: t('roxi.notify.reminder'), body: t('alerts.private'), actions };
   }
   if (DISCREET.some((kind) => notice.type.startsWith(`${kind}.`))) return { ...base, title: t('alerts.discreet'), body: t('alerts.private') };
-  return { ...base, title: t(notice.titleKey as MessageKey, notice.params), body: notice.bodyKey ? t(notice.bodyKey as MessageKey, notice.params) : '' };
+  const answers = ANSWERS[notice.type]?.map(([action, label]) => ({ action, title: t(label, { minutes: NEAR_RULES.moreMinutes }) }));
+  return { ...base, title: t(notice.titleKey as MessageKey, notice.params), body: notice.bodyKey ? t(notice.bodyKey as MessageKey, notice.params) : '', ...(answers ? { actions: answers } : {}) };
 }
 
 /** Rings what is waiting. Safe from two servers at once: whoever takes a notice is the only one that says it. */

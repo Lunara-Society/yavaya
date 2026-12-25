@@ -3,6 +3,7 @@ import { connectEn } from './connect';
 import { filmAdsEn } from './film-ads';
 import { filmStudioEn } from './film-studio';
 import { mindEn } from './mind';
+import { nearEn } from './near';
 import { identityAssetsEn } from './identity-assets';
 
 /** English dictionary. Must stay key-complete with `es`; the type enforces it. */
@@ -6054,4 +6055,5 @@ export const en: Dictionary = {
   ...filmAdsEn,
   ...filmStudioEn,
   ...mindEn,
+  ...nearEn,
 };

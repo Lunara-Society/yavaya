@@ -15,6 +15,7 @@ export async function resetTransactionalData(): Promise<void> {
       audit_events,
       app_counts,
       app_failures,
+      near_events,
       food_prices,
       food_price_sources,
       token_ledger,

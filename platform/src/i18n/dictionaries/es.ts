@@ -9,6 +9,7 @@ import { connectEs } from './connect';
 import { filmAdsEs } from './film-ads';
 import { filmStudioEs } from './film-studio';
 import { mindEs } from './mind';
+import { nearEs } from './near';
 import { identityAssetsEs } from './identity-assets';
 
 export const es = {
@@ -5831,6 +5832,7 @@ export const es = {
   ...filmAdsEs,
   ...filmStudioEs,
   ...mindEs,
+  ...nearEs,
   // --- "Buenos días" (docs/SUNRISE.md) ---
   'sunrise.title': 'Buenos días',
   'sunrise.lead': 'Quien vive solo levanta su sol cada mañana, y su gente ve que amaneció. Si una mañana no sale, les avisamos para que llamen.',

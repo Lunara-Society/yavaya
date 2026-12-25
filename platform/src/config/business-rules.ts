@@ -1720,3 +1720,40 @@ export const FOOD_PRICE_RULES = {
   /** What a small file may become when it is opened. */
   openedMaxBytes: 12_000_000,
 } as const;
+
+/**
+ * "Mi gente" (docs/NEAR.md): arriving well, and "¿estás bien?" after an earthquake. The owner asked for both; the numbers
+ * are Yavaya's own, flagged in CONFIGURATION.md.
+ */
+export const NEAR_RULES = {
+  /** After the hour they said, how long they have to answer before their people are told. */
+  graceMinutes: 30,
+  /** "30 minutos más." */
+  moreMinutes: 30,
+  /** Journeys shorter than this need nobody, and nobody waits longer than this for one. */
+  shortestMinutes: 10,
+  longestHours: 48,
+  /** How long it is still seen that they arrived. After it, nothing is left of the journey. */
+  keepHours: 24,
+  placeMaxLength: 60,
+  codeLength: 8,
+  maxPeople: 12,
+  startsPerDay: 20,
+  codeTriesPerHour: 30,
+  batch: 300,
+  /** Earthquakes: under this nobody is asked, and how far from it people are, by how strong it was (tenths of magnitude). */
+  quake: {
+    from: 52,
+    km: [{ from: 70, km: 350 }, { from: 65, km: 220 }, { from: 60, km: 150 }, { from: 55, km: 90 }, { from: 52, km: 50 }],
+    /** So deep that hardly anybody feels it, unless it is very strong. */
+    deepKm: 150,
+    deepFrom: 65,
+    /** Older than this, asking would only frighten. The feed goes no further back either. */
+    lateMinutes: 60,
+    everyMinutes: 2,
+    /** What the feed is looked at for: from Mexico to Panama. */
+    box: { south: 5, north: 33, west: -119, east: -76 },
+    /** What is remembered of them, so as not to ask twice. */
+    keepDays: 30,
+  },
+} as const;

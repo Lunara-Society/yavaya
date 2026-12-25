@@ -4,7 +4,7 @@ export const writingEn: WritingWords = {
   ui: {
     title: 'Talk to Roxi', lead: 'Tell me what you need, by talking or writing. I answer right here.',
     placeholder: 'Write or talk', send: 'Send', you: 'You', thinking: 'Roxi is thinking', clear: 'Clear conversation',
-    private: 'What you write is not kept, except what you ask me to remember or write down. The conversation lives on this phone and goes away when you close the page.',
+    happens: 'What happens to what you write', private: 'What you write is not kept, except what you ask me to remember or write down. The conversation lives on this phone and goes away when you close the page.',
     failed: 'I could not answer. Check your connection and try again.', again: 'Try again', tooMany: 'That was a lot in a short time. Wait a little and we go on.',
     program: 'Roxi is a program, not a person. She can be wrong: that is why every fact says where it comes from.', guides: 'See all the guides', openPaper: 'Open and sign', call: 'Call',
     talk: 'Talk', listening: 'I am listening', stop: 'I finished talking', hear: 'Listen', quiet: 'Quiet', blocked: 'The browser does not let me use the microphone. Allow it from the padlock above, or write to me.', unheard: 'I did not hear you. Press the microphone again, or write to me.',
@@ -131,6 +131,7 @@ export const writingEn: WritingWords = {
   },
   mine: { list: 'These are your ads. Press one to change it:', none: 'You have no open ads right now. What do you want to sell?', sell: 'Sell something' },
   mind: {
+    who: 'When there is something to think about, to write or a photo to look at, an artificial intelligence helps me. I say so under the answer.',
     note: 'An artificial intelligence wrote this and it can be wrong. Check what matters.', understood: (what) => `I understood: ${what}`,
     tired: ['I would have to think about that one, and I have done all the thinking I can today. I carry on tomorrow.', 'The rest I can do right now: sums, papers, reminders, searching and selling. Try one:'],
     noPhoto: ['I cannot look at the photo right now. Tell me in words what it says or what it is, and I will help you.'],

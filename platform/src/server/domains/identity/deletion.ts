@@ -99,6 +99,7 @@ import {
 import { errors } from '@/server/errors';
 import { recordAudit } from '@/server/domains/audit/service';
 import { closeSunrisesOf } from '@/server/domains/sunrise/close';
+import { closeNearOf } from '@/server/domains/near/close';
 import { generateToken, hashPassword } from '@/server/security/crypto';
 
 /**
@@ -261,6 +262,7 @@ async function removePublicContent(tx: Executor, userId: string, now: Date): Pro
   await tx.update(companyRequests).set({ status: 'open', companionUserId: null, matchedAt: null }).where(and(eq(companyRequests.companionUserId, userId), eq(companyRequests.status, 'matched')));
   // Whoever could see their sun is told that they no longer can: silence must not pass for good news.
   await closeSunrisesOf(tx, userId);
+  await closeNearOf(tx, userId);
   await tx.update(miradorComments).set({ status: REMOVED }).where(eq(miradorComments.authorUserId, userId));
   // A store that closed for good takes no orders; those that it had point at it. A church belongs to more people than who wrote it here.
   await tx.update(goStores).set({ status: 'suspended', about: GONE, address: GONE, whatsappE164: NO_PHONE, updatedAt: now }).where(eq(goStores.ownerUserId, userId));

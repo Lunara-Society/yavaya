@@ -77,7 +77,7 @@ export default async function RoxiPlansPage({ searchParams }: { searchParams: Pr
         <p className="rx-eyebrow">{t('roxi.plans.eyebrow')}</p>
         <h1 className="rx-title">{t('roxi.plans.title')}</h1>
         <p className="rx-lead">{t('roxi.plans.lead')}</p>
-        <p className="rx-links"><a href="/roxi/chat">{writingWords(locale).ui.title} →</a> <a href="/roxi/lista">{writingWords(locale).list.title} →</a> <a href="/a-cuanto-esta">{priceWords(locale).page.title} →</a> <a href="/roxi/guias">{guidesContent(locale).ui.title} →</a> <a href="/roxi/cartas">{letterWords(locale).ui.title} →</a></p>
+        <p className="rx-links"><a href="/roxi/chat">{writingWords(locale).ui.title} →</a> <a href="/roxi/lista">{writingWords(locale).list.title} →</a> <a href="/a-cuanto-esta">{priceWords(locale).page.title} →</a> <a href="/llego">{t('near.title')} →</a> <a href="/roxi/guias">{guidesContent(locale).ui.title} →</a> <a href="/roxi/cartas">{letterWords(locale).ui.title} →</a></p>
         {credits ? (
           <div className="rx-mine" aria-live="polite">
             <p>

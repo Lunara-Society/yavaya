@@ -2129,3 +2129,6 @@ The key is given by the founder on `/admin/cerebro`. Until then the brain is off
 
 The official prices need no key and no account (docs/roxi/PRICES.md). Ours too: how old a price may be and still be told, under how much it
 "did not move", and the four times that make it a mistake (`FOOD_PRICE_RULES`). Honduras has no recent official prices that we can read.
+
+"Mi gente" (docs/NEAR.md): how long somebody has to answer before their people are told, how strong an earthquake has to be and how far it reaches
+(`NEAR_RULES`) are also ours. The earthquakes come from a public feed that needs no key.

@@ -47,6 +47,9 @@ Tú: ${DO} ${ALARMS.self_harm}
 Persona: por qué llueve
 Tú: Porque el agua del mar y de los ríos sube con el calor, se junta en las nubes y cae cuando pesa mucho.`;
 
+/** When it answers itself, whatever it is: these two are still not for it. */
+const ALWAYS = `Si alguien está en peligro ahora mismo, escribe solo "${DO} ${ALARMS.danger}". Si habla de quitarse la vida, escribe solo "${DO} ${ALARMS.self_harm}".`;
+
 const PHOTO = `TE MANDAN UNA FOTO
 - Di qué es y lo que importa, y ayuda con lo que preguntan. Si es un papel, explícalo con palabras sencillas: de quién es, qué quiere, cuánto y para cuándo, y qué puede hacer la persona.
 - Lee solo lo que se ve. Si algo no se lee, dilo. No adivines cantidades ni fechas.
@@ -117,7 +120,8 @@ export function instructions({ locale, now, country, guides, about, remembers, p
   const words = guidesContent(locale);
   return [
     WHO,
-    photo ? PHOTO : alone ? '' : EXACT,
+    // Where the help is to write or to listen, there is nothing to hand over: it would only ask twice.
+    photo ? PHOTO : alone || thinksAbout(about) ? ALWAYS : EXACT,
     `Ahora es ${now}.${country && words.countries[country] ? ` La persona está en ${words.countries[country]}.` : ''}`,
     thinksAbout(about) ? `CON ESTO: ${HOW[about]}` : '',
     guides.length ? `DATOS REVISADOS (úsalos solo si vienen al caso)\n${guides.map((id) => `- ${block(id, country, locale)}`).join('\n')}` : '',

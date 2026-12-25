@@ -17,7 +17,7 @@ const Stage = dynamic(() => import('./stage').then((module) => module.Stage), { 
  * Writing to Roxi. What the person writes stays in this tab (sessionStorage), so that they can open a guide and come
  * back to where they were, and it goes when they close it. The server is sent their last messages each time and keeps none.
  */
-export type ChatWords = Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'official' | 'sources' | 'office' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices' | 'free' | 'freeLead' | 'example' | 'press' | 'close' | 'see' | 'install' | 'installApple', string>;
+export type ChatWords = Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'happens' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'official' | 'sources' | 'office' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices' | 'free' | 'freeLead' | 'example' | 'press' | 'close' | 'see' | 'install' | 'installApple', string>;
 /** With a brain (docs/roxi/BRAIN.md): what is said around it. Without one there is nowhere to send a photo. */
 export type MindWords = Record<'note' | 'photo' | 'photoSent' | 'photoFailed' | 'private', string> & { /** "Entendí: %". */ understood: string };
 /** `id` names the message: sent twice by a bad connection, it is written once in their notebook. */
@@ -228,8 +228,9 @@ export function Chat({ words, locale, home, hello, starters, examples, alerts, w
         </form>
         {trouble ? <p className="wr-trouble" role="alert">{words[trouble]}</p> : null}
         {unseen && mind ? <p className="wr-trouble" role="alert">{mind.photoFailed}</p> : null}
+        <details className="wr-note"><summary>{words.happens}</summary><p>{words.private}{mind ? ` ${mind.private}` : ''}{can || voices ? ` ${words.voices}` : ''}</p></details>
         <p className="wr-note">
-          {words.private} {words.program}{mind ? ` ${mind.private}` : ''}{can || voices ? ` ${words.voices}` : ''}
+          {words.program}
           {count ? <button type="button" onClick={() => { quiet(); drop(); change(NOTHING); box.current?.focus(); }}>{words.clear}</button> : null}
           <Install words={words} />
         </p>

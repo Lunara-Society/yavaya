@@ -512,6 +512,13 @@
       "when": 1798210125401,
       "tag": "0072_food_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1798211499840,
+      "tag": "0073_near",
+      "breakpoints": true
     }
   ]
 }

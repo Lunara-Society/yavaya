@@ -1,7 +1,9 @@
 import 'server-only';
-import { ALERT_RULES } from '@/config/business-rules';
+import { ALERT_RULES, NEAR_RULES } from '@/config/business-rules';
 import { db } from '@/server/db/client';
 import { deliverDueReminders } from '@/server/domains/roxi/items';
+import { nearUpkeep } from '@/server/domains/near/service';
+import { quakesUpkeep } from '@/server/domains/near/quakes';
 import { alertsAvailable, ringWaiting } from './service';
 
 /**
@@ -12,6 +14,7 @@ import { alertsAvailable, ringWaiting } from './service';
 let started = false;
 let busy = false;
 let lastTrouble = '';
+let lookedForQuakes = 0;
 
 export function startRinging(): void {
   if (started) return;
@@ -22,6 +25,12 @@ export function startRinging(): void {
     void (async () => {
       try {
         await deliverDueReminders(db());
+        if (Date.now() - lookedForQuakes >= NEAR_RULES.quake.everyMinutes * 60_000) {
+          lookedForQuakes = Date.now();
+          // The institute that does not answer today stops nothing else.
+          await quakesUpkeep(db()).catch((error: unknown) => console.error('quakes', error instanceof Error ? error.message : error));
+        }
+        await nearUpkeep(db());
         await ringWaiting(db());
         lastTrouble = '';
       } catch (error) {
