@@ -50,10 +50,12 @@ describe('scheduled jobs', () => {
       'expire-lost-found',
       'expire-work-posts',
       'film-studio',
+      'food-prices',
       'go-upkeep',
       'graduate-monitored',
       'lift-suspensions',
       'mirador-upkeep',
+      'near-upkeep',
       'ops-email',
       'purge-activity',
       'purge-app-health',
@@ -68,6 +70,7 @@ describe('scheduled jobs', () => {
       'starter-tokens',
       'sunrise-watch',
       'tick',
+      'today-upkeep',
       'verify-audit-chain',
     ]);
   });

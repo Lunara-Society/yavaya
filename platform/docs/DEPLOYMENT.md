@@ -58,6 +58,9 @@ missed tick costs nothing and an overlapping one is harmless:
 | Deliver words prepared ahead | `jobs.cjs deliver-words` | every 15 min |
 | Daily light: tell members at their 8 a.m. | `jobs.cjs daily-light` | every 15 min |
 | "Buenos días": tell people whose sun has not come up, and send the emails they asked for (`SUNRISE_RULES`) | `jobs.cjs sunrise-watch` | every 15 min; without it nobody is told |
+| "Mi gente": who said at what time they would arrive and has not said so, and who has to be asked after an earthquake (`NEAR_RULES`) | `jobs.cjs near-upkeep` | the server does it by itself every 20 seconds; this is the net under it, every 15 min |
+| "Hoy cerca de ti": erase the notices of two days ago (`TODAY_RULES`) | `jobs.cjs today-upkeep` | every 15 min |
+| "¿A cuánto está?": read the official prices, once a day (`FOOD_PRICE_RULES`) | `jobs.cjs food-prices` | every 15 min; it reads only when it has been a day |
 | Adoption follow-ups (30 days) | `jobs.cjs adoption-follow-ups` | hourly |
 | Close lost-and-found posts (60 days) | `jobs.cjs expire-lost-found` | hourly |
 | Close work posts (30 days) | `jobs.cjs expire-work-posts` | hourly |

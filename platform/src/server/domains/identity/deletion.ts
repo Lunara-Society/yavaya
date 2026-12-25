@@ -95,6 +95,9 @@ import {
   workEmployers,
   workPosts,
   workProfiles,
+  roxiMind,
+  todayEars,
+  todayNotices,
 } from '@/server/db/schema';
 import { errors } from '@/server/errors';
 import { recordAudit } from '@/server/domains/audit/service';
@@ -151,6 +154,8 @@ const PERSONAL: Owned[] = [
   { table: sunriseInvites, owner: sunriseInvites.fromUserId },
   { table: sunriseWatchers, owner: sunriseWatchers.watcherUserId },
   { table: sunrises, owner: sunrises.userId },
+  { table: todayEars, owner: todayEars.userId },
+  { table: roxiMind, owner: roxiMind.ownerUserId },
   { table: userBlocks, owner: userBlocks.blockerUserId },
   { table: roxiDrafts, owner: roxiDrafts.userId },
   { table: whatsappContacts, owner: whatsappContacts.userId },
@@ -215,6 +220,8 @@ export const KEPT: Readonly<Record<string, string>> = {
   'user_blocks.blocked_user_id': 'who blocked them', 'mirador_blocks.blocked_user_id': 'who blocked them', 'sunrise_watchers.owner_user_id': 'closed with their sun', 'company_requests.companion_user_id': 'opened again for who waits',
   'go_orders.customer_user_id': 'the order, without address or phone', 'go_orders.driver_user_id': 'the order', 'go_trips.customer_user_id': 'the trip, without places or phone', 'go_trips.driver_user_id': 'the trip', 'go_trip_offers.driver_user_id': 'the trip', 'go_stores.owner_user_id': 'suspended, without phone or address: orders point at it',
   'animals_listings.adopted_by': 'the animal', 'sunrises.spoke_user_id': "somebody else's sun", 'tickets.assigned_to': 'staff', 'whatsapp_messages.sent_by': 'staff', 'moderation_actions.actor_user_id': 'staff',
+  'near_links.user_id': 'erased, once their people were told (closeNearOf)', 'near_journeys.user_id': 'erased (closeNearOf)', 'near_people.owner_user_id': 'erased (closeNearOf)', 'near_people.person_user_id': 'erased (closeNearOf)',
+  'today_notices.author_user_id': 'erased, unless somebody reported it: then it is taken down, and erased once it has been looked at (todayUpkeep)',
   'media.owner_user_id': 'an empty row: the file is deleted', 'mirador_videos.creator_user_id': 'removed', 'mercadito_listings.seller_user_id': 'removed', 'board_posts.author_user_id': 'removed', 'community_posts.author_user_id': 'removed', 'community_replies.author_user_id': 'removed', 'services_requests.requester_user_id': 'removed', 'work_posts.employer_user_id': 'removed', 'animals_listings.rescuer_user_id': 'removed', 'animals_lost_found.author_user_id': 'removed', 'sanctuary_devotionals.author_user_id': 'removed', 'mirador_comments.author_user_id': 'removed', 'sanctuary_churches.owner_user_id': 'suspended: other people follow the church',
 };
 export const PERSONAL_COLUMNS = PERSONAL.map(({ table, owner }) => `${getTableName(table)}.${owner.name}`);
@@ -246,6 +253,12 @@ async function removeWords(tx: Executor, userId: string): Promise<void> {
 
 const REMOVED = 'removed';
 
+/** "Hoy cerca de ti": a scammer does not wipe the proof by leaving. */
+async function removeToday(tx: Executor, userId: string): Promise<void> {
+  await tx.execute(sql`delete from ${todayNotices} where ${todayNotices.authorUserId} = ${userId} and not exists (select 1 from reports r where r.subject_id = ${todayNotices.id}::text)`);
+  await tx.update(todayNotices).set({ state: REMOVED }).where(eq(todayNotices.authorUserId, userId));
+}
+
 /** Public content: taken out of every feed (status `removed`), kept only as a moderation record. */
 async function removePublicContent(tx: Executor, userId: string, now: Date): Promise<string[]> {
   const removedBy = { status: REMOVED, removedBy: userId } as const;
@@ -263,6 +276,7 @@ async function removePublicContent(tx: Executor, userId: string, now: Date): Pro
   // Whoever could see their sun is told that they no longer can: silence must not pass for good news.
   await closeSunrisesOf(tx, userId);
   await closeNearOf(tx, userId);
+  await removeToday(tx, userId);
   await tx.update(miradorComments).set({ status: REMOVED }).where(eq(miradorComments.authorUserId, userId));
   // A store that closed for good takes no orders; those that it had point at it. A church belongs to more people than who wrote it here.
   await tx.update(goStores).set({ status: 'suspended', about: GONE, address: GONE, whatsappE164: NO_PHONE, updatedAt: now }).where(eq(goStores.ownerUserId, userId));

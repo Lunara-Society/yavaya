@@ -4,6 +4,7 @@ import { TODAY_RULES } from '@/config/business-rules';
 import { resetServerEnvCache } from '@/config/env';
 import { closeDb, db } from '@/server/db/client';
 import { locations, notifications, tickets, todayEars, todayNotices, userProfiles, users } from '@/server/db/schema';
+import { deleteOwnAccount } from '@/server/domains/identity/deletion';
 import { register } from '@/server/domains/identity/service';
 import { reply } from '@/server/domains/roxi/writing/reply';
 import { talk } from '@/server/domains/roxi/writing/talk';
@@ -114,6 +115,18 @@ describe('afterwards', () => {
     expect(await todayUpkeep(db(), later(4 + TODAY_RULES.keepHours + 1))).toEqual({ erased: 1 });
     await db().update(tickets).set({ status: 'resolved' });
     expect(await todayUpkeep(db(), later(4 + TODAY_RULES.keepHours + 1))).toEqual({ erased: 1 });
+  });
+});
+
+describe('when they leave Yavaya', () => {
+  it('goes with them, except what somebody reported, which is taken down', async () => {
+    const [ana, luis] = [await member('Ana'), await member('Luis')];
+    await hears(ana);
+    const [{ id }] = [await put(ana), await put(ana, { title: 'Pintar una puerta' })];
+    await db().transaction((tx) => report(tx, luis, { kind: 'today', id, reason: 'scam', note: '' }));
+    await db().transaction((tx) => deleteOwnAccount(tx, { userId: ana }));
+    expect(await db().select({ id: todayNotices.id, state: todayNotices.state }).from(todayNotices)).toEqual([{ id, state: 'removed' }]);
+    expect(await db().select().from(todayEars)).toEqual([]);
   });
 });
 

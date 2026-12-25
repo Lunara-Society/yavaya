@@ -31,6 +31,12 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
 | **Your shopping list**, said or written, crossed out without signal, on all your telephones (LIST.md) | REAL (25 Dec) |
 | **Talking with free hands**: her whole screen, large letters, one button (WRITING.md) | REAL (25 Dec); to try on real phones |
 | **One touch away**: her door on the home page, her button for whoever has no account, shortcuts and "share to Yavaya" | REAL (25 Dec) |
+| **A brain for zero money**: a free AI answers what her exact part does not know, writes, explains and reads the photo of a paper, and stops by itself before it could cost anything (BRAIN.md) | Built (25 Dec), REQUIRES CONFIGURATION: waits for the founder's free Cloudflare key on `/admin/cerebro` |
+| **"¿A cuánto está?"**: official prices of basic things, and what the shopping list will cost (PRICES.md) | REAL (25 Dec) |
+| **"Avísame cuando llegues"** and **"¿Estás bien?"** after an earthquake (../NEAR.md) | REAL (25 Dec); never used on a real journey |
+| **What runs out** (cédula, licence, a warranty), told two months before, and **"¿Cómo te fue?"** the day after (DATES.md) | REAL (25 Dec) |
+| **Roxi without signal**: emergencies, frauds, guides and sums worked out on the telephone itself (AWAY.md) | REAL (25 Dec); to try on a real telephone |
+| **"Hoy cerca de ti"**: work and food for today, which rings the neighbours who asked (../TODAY.md) | REAL (25 Dec); nobody has used it yet |
 | Abrir distrito (app) | REAL |
 
 ## To build, in order

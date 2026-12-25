@@ -41,9 +41,12 @@ price and telephone comes from the same places as on the pages.
    the button that was pressed, the yes or no to what she asked, the answer to her question, another subject, or a
    correction of a finished sum. Sure (≥ 0.5) she goes ahead; doubtful, she asks "¿es alguna de estas?"; otherwise she says
    that she did not understand.
-5. **`reply.ts`: the answer.** The only part that touches the database: looks for ads (`called.ts` has the other names of a
+5. **`reply-known.ts`: what she carries with her** (guides, sums, emergencies, frauds), without a database: it also runs on a telephone without signal (AWAY.md).
+   **`reply.ts`: the rest of the answers.** The only part that touches the database: looks for ads (`called.ts` has the other names of a
    thing: refri, nevera), works out the sum and always says with which numbers, prepares the paper with the amount in it,
    keeps a reminder. `asText` writes the same answer for WhatsApp.
+
+6. **`answer.ts`: her brain**, when the exact part does not know or when it is about writing and thinking (BRAIN.md). Without its key everything above is all there is.
 
 The words are in `src/i18n/writing/{es,en}.ts`. The website says "tú"; she understands "vos".
 
@@ -134,6 +137,8 @@ their language. The same conversation is behind it, whole, when they leave.
 - `ALERTS.md` (one level up): her reminders ring on the telephone, and repeat every 4, 6, 8 or 12 hours, every day, on weekdays, every week, month or year. **She
   repeats them on Pro and Max**, as the owner's plans say (`ROXI_PLANS`); on the free plan she says it once and gives the button for Google Calendar, which repeats it for free.
 - `SCAMS.md`: a suspicious message. `LIST.md`: the shopping list.
+- `BRAIN.md`: a free AI behind her. `PRICES.md`: what basic things cost. `DATES.md`: papers that run out, and "¿cómo te fue?". `AWAY.md`: without signal. One level up, `NEAR.md`: arriving
+  well and earthquakes, and `TODAY.md`: work and food for today.
 
 ## Where people find it
 
@@ -154,6 +159,7 @@ searches follow the same rule.
 - `tests/unit/roxi-selling.test.ts`: the ad, the notebook, what they wait for, and what is read out loud.
 - `tests/e2e/roxi-voice.cjs`: a conversation by voice from beginning to end, silence, no permission, the ad and the notebook.
 - `tests/e2e/roxi-third.cjs`: free hands, the suspicious message, the list without signal, sharing, and a telephone that rings.
+- `tests/e2e/roxi-fourth.cjs`: prices, her brain with a stand-in, a photo, two people arriving, a paper that runs out, a notice for today. `tests/e2e/roxi-away.cjs`: with the network cut off.
 - `tests/look`: the page against its approved pictures.
 
 ## Next

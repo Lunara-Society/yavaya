@@ -482,3 +482,18 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   account (alerts, the list on two telephones) was checked signed in on our side only.
 - Found on the live site and corrected on `mercadito`, **not published**: posting to a closed page from Google Play's app still answered 500 (the server refuses a middleware that answers with a path
   alone). Nobody can do it from the app today, so it goes with the next version.
+
+### Fourth round, the same day: she thinks, and eight more things
+- The owner had seen 25 ideas and said: "I want everything done that's relevant to Roxi's development. / The brain ismost important. / If that cist money, I can't build now, if bit, let's do it".
+  Built, best first. **The state of publishing is at the end of this section.**
+- **Her brain, for zero money** (`platform/docs/roxi/BRAIN.md`): a free AI on Cloudflare that answers what her exact part does not know, writes, explains, listens and reads the photo of a paper. It
+  stops by itself before the free part of the day ends, so it can never send a bill. **It waits for the owner:** once it is published he opens `/admin/cerebro`, follows the steps (free, no card) and
+  pastes the Account ID and the API Token there, never in a chat. Until then she is as before. After the first real answer, `roxi_mind` in `capabilities.ts` becomes REAL.
+- **"¿A cuánto está?"** (`platform/docs/roxi/PRICES.md`), **"Avísame cuando llegues"** and **"¿Estás bien?"** after an earthquake (`platform/docs/NEAR.md`), **what runs out** and **"¿Cómo te
+  fue?"** (`platform/docs/roxi/DATES.md`), **Roxi without signal** (`platform/docs/roxi/AWAY.md`), **"Hoy cerca de ti"** (`platform/docs/TODAY.md`).
+- Corrected on the way: she keeps what they tell her in another order while she works out a sum.
+- Of the 25, still to do: 7 "¿Qué ayuda me toca?", 11 more than one question, 12 "Volví a mi país", 13 "¿Qué bus me lleva?", 14 "Modo abuela", 15 "Nuestra casa", 16 the shield for everybody, 17
+  "Roxi atiende tu puesto", 20 "Compremos juntos", 22 "Reservá tu turno", 23 "Roxi intérprete" (her brain translates already), 24 "Historias de la abuela", 25 "Roxi te felicita". 8 "El carné de tu
+  bebé" needs a nurse to check it, and 9 "Se necesita sangre" needs the Red Cross.
+- **Never tried on real telephones:** none of the notices, nor the copy without signal.
+
