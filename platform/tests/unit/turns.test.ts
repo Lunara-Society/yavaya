@@ -97,8 +97,17 @@ describe('Roxi hears that it is about a turn', () => {
   it.each([
     ['quiero apartar un turno en la barbería', 'find'], ['necesito cita para uñas en León', 'find'], ['hay espacio para corte mañana?', 'find'], ['reservame un turno para cortarme el pelo el sábado', 'find'], ['quien atiende con cita cerca', 'find'],
     ['atiendo con cita', 'offer'], ['quiero que mis clientes reserven solos', 'offer'], ['tengo una barbería y quiero que saquen turno en línea', 'offer'], ['necesito una agenda para mi salón', 'offer'], ['atiendo de lunes a sábado de 8 a 6, corte 150', 'offer'],
+    ['quiero cortarme el pelo mañana en Managua', 'find'], ['dónde me puedo hacer un corte de pelo', 'find'], ['necesito hacerme las uñas el viernes', 'find'], ['quién me arregla la barba, quiero arreglarme la barba hoy', 'find'], ['quiero cortarle el pelo a mi hijo', 'find'], ['I need a haircut', 'find'],
+    ['soy barbero, abro de lunes a sábado de 8 a 6 y cobro 150 el corte', 'offer'], ['tengo un salón, abrimos de martes a domingo de 9 a 7, uñas 300, tinte 800', 'offer'],
     ['qué turnos tengo hoy', 'mine'], ['a qué hora es mi turno', 'mine'], ['ya no puedo ir a mi turno', 'mine'], ['quién sigue', 'mine'],
   ])('"%s"', (text, how) => { expect(turnIn(text)?.how).toBe(how); expect(talk([text], { locale: 'es', today: new Date('2026-12-26T00:00:00Z'), place: 'web' })).toMatchObject({ do: 'turn', how }); });
-  it.each(['quiero sacar cita para el pasaporte', 'necesito una cita con el doctor', 'necesito hora para el dentista', 'mi jefe me cambió mi turno', 'me toca turno de noche en la fábrica', 'farmacia de turno', 'trabajo de lunes a viernes de 8 a 5 y gano 9000', 'quiero una cita romántica', 'recuérdame la cita con el barbero mañana a las 3', 'reservar una mesa', 'cuidamos a mi mamá por turnos'])('and that this is something else: "%s"', (text) => expect(talk([text], { locale: 'es', today: new Date('2026-12-26T00:00:00Z'), place: 'web' }).do).not.toBe('turn'));
+  it.each(['quiero sacar cita para el pasaporte', 'necesito una cita con el doctor', 'necesito hora para el dentista', 'mi jefe me cambió mi turno', 'me toca turno de noche en la fábrica', 'farmacia de turno', 'trabajo de lunes a viernes de 8 a 5 y gano 9000', 'quiero una cita romántica', 'recuérdame la cita con el barbero mañana a las 3', 'reservar una mesa', 'cuidamos a mi mamá por turnos', 'cómo cortarme el pelo yo mismo', 'vendo máquina para corte de pelo', 'quiero aprender a hacerme las uñas', 'soy barbero y busco trabajo', 'soy mecánico, cuánto cobro por un cambio de aceite'])('and that this is something else: "%s"', (text) => expect(talk([text], { locale: 'es', today: new Date('2026-12-26T00:00:00Z'), place: 'web' }).do).not.toBe('turn'));
+  it('said without the word "turno": the trade and the town, and how they work', () => {
+    expect(turnIn('quiero cortarme el pelo mañana en Managua')).toEqual({ how: 'find', trade: 'barber', place: 'Managua' });
+    expect(turnIn('necesito hacerme las uñas en León')).toEqual({ how: 'find', trade: 'nails', place: 'León' });
+    const offer = turnIn('soy barbero, abro de lunes a sábado de 8 a 6 y cobro 150 el corte');
+    expect(offer).toMatchObject({ how: 'offer', told: { trade: 'barber', services: [{ name: 'Corte', price: 150 }] } });
+    expect(offer?.how === 'offer' && offer.told?.week?.map((day) => day.flat().join())).toEqual(['', ...Array.from({ length: 6 }, () => '480,1080')]);
+  });
   it('with the town and the trade', () => expect(turnIn('necesito cita para uñas en León')).toEqual({ how: 'find', trade: 'nails', place: 'León' }));
 });

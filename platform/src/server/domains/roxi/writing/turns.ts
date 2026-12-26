@@ -273,6 +273,15 @@ const PAID = ['gano', 'ganaba', 'salario', 'sueldo', 'me pagan', 'me pagaban', '
 const CLIENTS = ['clientes', 'clientas', 'clientela', 'la gente', 'mis alumnos', 'clients', 'customers'];
 const THEY_BOOK = ['reserv', 'apart', 'saqu', 'agend', 'book'];
 const OWN_SHOP = ['tengo una barberia', 'tengo un salon', 'tengo un taller', 'tengo un negocio', 'tengo mi barberia', 'tengo mi salon', 'tengo mi taller', 'tengo mi negocio', 'en mi barberia', 'en mi salon', 'en mi taller', 'en mi negocio', 'mi propio negocio', 'soy barbero', 'soy barbera', 'soy mecanico', 'soy estilista', 'soy manicurista', 'i have a barber', 'i have a salon', 'my shop'];
+/** What is done to somebody with an appointment, said without the word "turno": "quiero cortarme el pelo mañana". */
+const DONE_TO_ME = [
+  'cortarme el pelo', 'cortarme el cabello', 'cortarle el pelo', 'cortarle el cabello', 'corte de pelo', 'corte de cabello', 'recortarme', 'arreglarme el pelo', 'arreglarme el cabello', 'arreglarme la barba', 'arreglarme las unas', 'cortarme la barba', 'afeitarme',
+  'hacerme las unas', 'hacerme unas', 'ponerme unas', 'pintarme las unas', 'manicure', 'pedicure', 'tenirme', 'pintarme el pelo', 'alisarme', 'hacerme mechas', 'hacerme un tinte', 'peinarme', 'hacerme las cejas', 'depilarme', 'ponerme pestanas', 'maquillarme',
+  'cut my hair', 'get a haircut', 'need a haircut', 'my nails done', 'do my nails',
+];
+const WHERE = ['donde', 'quien', 'quienes', 'where', 'who'];
+/** They want to do it themselves, or it is an ad. */
+const NOT_BY_OTHERS = ['como', 'aprender', 'aprendo', 'curso', 'vendo', 'vender', 'yo mismo', 'yo misma', 'maquina', 'how', 'learn'];
 export function turnIn(text: string): TurnSaid | null {
   const said = words(text).map((word) => plain(word).replace(TAIL, ''));
   const has = (phrases: readonly string[]) => firstOf(said, phrases) !== null;
@@ -280,7 +289,7 @@ export function turnIn(text: string): TurnSaid | null {
   const told = () => { const one = howTheyWork(text); return one.week || one.services.length ? one : null; };
   if (has(OFFERS) || (has(CLIENTS) && said.some((word) => THEY_BOOK.some((one) => word.startsWith(one)))) || (has(OWN_SHOP) && has(TURN) && !has(SHIFT) && !has(NOT_HERE))) return { how: 'offer', told: told() };
   // "Atiendo de lunes a sábado de 8 a 6, corte 150": nobody says that to their diary for another reason.
-  if (has(['atiendo', 'atendemos']) && !text.includes('?')) { const one = told(); if (one?.week && one.services.length) return { how: 'offer', told: one }; }
+  if ((has(['atiendo', 'atendemos']) || (has(OWN_SHOP) && has(['abro', 'abrimos']))) && !text.includes('?')) { const one = told(); if (one?.week && one.services.length) return { how: 'offer', told: one }; }
   if (has(NOT_HERE)) return null;
   const work = has(SHIFT);
   if (has(MINE) && !work) return { how: 'mine' };
@@ -288,9 +297,10 @@ export function turnIn(text: string): TurnSaid | null {
   const turn = has(TURN);
   const strong = has(['turno', 'turnos', 'reserva', 'reservar', 'reservo', 'apartar', 'agendar', 'book']);
   if (has(['quien atiende con cita', 'quien da turnos', 'quienes dan turnos', 'donde atienden con cita', 'who takes bookings'])) return { how: 'find', ...(trade ? { trade } : {}) };
-  if (!(turn || strong) || work || !has(GET)) return null;
+  const done = has(DONE_TO_ME) && (has(GET) || has(WHERE)) && !has(NOT_BY_OTHERS);
+  if (!done && (!(turn || strong) || work || !has(GET))) return null;
   // "Quiero una cita" may be with anybody; with the barber, or a turn, it is this.
-  if (!trade && !(strong && turn) ) return null;
+  if (!done && !trade && !(strong && turn)) return null;
   const at = placeIn(words(text), new Set(['barberia', 'salon', 'taller', 'linea', 'la']));
   return { how: 'find', ...(trade ? { trade } : {}), ...(at ? { place: at.name } : {}) };
 }
