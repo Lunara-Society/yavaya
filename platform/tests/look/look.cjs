@@ -43,6 +43,10 @@ async function photograph(page, url) {
     const pictures = [...document.images].filter((one) => one.getClientRects().length && one.getBoundingClientRect().top < deep);
     pictures.forEach((one) => { one.loading = 'eager'; });
     for (let i = 0; i < 150 && !pictures.every((one) => one.complete); i += 1) await new Promise((next) => setTimeout(next, 200));
+    // There is not yet drawn: a slow machine was photographed with three empty arches on the home page (26 December 2026). And one that did not come is asked for once more.
+    const drawn = (one) => Promise.race([one.decode().then(() => true, () => false), new Promise((next) => setTimeout(() => next(false), 15_000))]);
+    await Promise.all(pictures.map(async (one) => { if (await drawn(one)) return; const { src, srcset } = one; one.srcset = ''; one.src = ''; one.srcset = srcset; one.src = src; await drawn(one); }));
+    await new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(next)));
   }, DEEP);
   await page.waitForTimeout(700);
   const { width } = page.viewportSize();

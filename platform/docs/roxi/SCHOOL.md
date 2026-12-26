@@ -60,7 +60,7 @@ loans and investments; politics, weapons, drugs, deceit, captchas; a price, a sh
 she already does; a recipe that does not close; "vos".
 
 Kept, but not published with the rest (`look`): a fact with its source, a law, health inside a text of the person's own, another
-AI's name, a link. The founder publishes each of those on its own, or sends the file to be looked at (`/admin/maestro/lecciones`).
+AI's name, a link, advice on passwords. The founder publishes each of those on its own, or sends the file to be looked at (`/admin/maestro/lecciones`).
 
 **A rule does not know everything that is private.** So nothing is published by itself: the founder reads each one, and the page says why.
 
