@@ -534,7 +534,8 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   and rings two stops before. Everything is worked out on the telephone, which keeps the map for when there is no internet; no account, no table and no job.
   The data is OpenStreetMap's (ODbL: the credit has to stay), made with `scripts/bus-data.mjs`, to be run again a few times a year; `overpass.private.coffee` answers from here, `overpass-api.de` drops the connection. The
   packaged file of MapaNica is from October 2020: do not use it. The avenue Héroes y Mártires is being rebuilt all this year, so the pages say the date of the map and to ask the driver.
-  **Nobody has ridden a real bus with it yet.**
+  **Nobody has ridden a real bus with it yet.** **Live since 26 December, 17:24 UTC** (`47c4699`); checked on yavaya.lat with `tests/e2e/bus.cjs`, also without internet and riding with a telephone that the computer moves.
+  Found on the way: "recuérdame llamar al constructor" broke Roxi on the live site (her word lists were objects of the language, which know that word). Corrected with `writing/table.ts`: use it for any list that is asked with what people write.
 
 ## 26 December 2026: the founder offer for businesses
 - The owner approved the prices of the first campaign in Nicaragua: **30 days free from the day the business is published, then C$490 a month** for the first 50 businesses, until 31 January 2027, fixed for 12 months from

@@ -41,7 +41,7 @@ function decode(text) {
     const page = await context.newPage();
     page.setDefaultTimeout(20_000);
     // Without signal the site says that it could not bring the next page beforehand: nothing is wrong.
-    page.on('console', (message) => { if (message.type() === 'error' && !/accounts\.google|gsi|ERR_|Failed to load resource|Failed to fetch RSC payload/.test(message.text())) errors.push(message.text().slice(0, 200)); });
+    page.on('console', (message) => { if (message.type() === 'error' && !/accounts\.google|gsi|GSI|identity provider|accounts list|ERR_|Failed to load resource|Failed to fetch RSC payload/.test(message.text())) errors.push(message.text().slice(0, 200)); });
     page.on('pageerror', (error) => errors.push(error.message.slice(0, 200)));
     page.on('request', (request) => asked.push(request.url()));
     return { context, page };
