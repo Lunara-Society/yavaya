@@ -43,7 +43,7 @@ export async function writtenAnswer(
   }
   const timeZone = country?.timeZone ?? SITE_STATS_RULES.dayTimeZone;
   const today = new Date(`${now.toLocaleDateString('en-CA', { timeZone })}T00:00:00Z`);
-  const { reply: said, say } = await answer(executor, [...before, ...asked.map((text) => ({ text }))], { locale, today, place: 'whatsapp', ...(country ? { country: country.code } : {}) }, { locale, place: 'whatsapp', now, timeZone }, { network: `whatsapp:${chat}` });
-  await countWritten(executor, say);
+  const { reply: said, say, taught } = await answer(executor, [...before, ...asked.map((text) => ({ text }))], { locale, today, place: 'whatsapp', ...(country ? { country: country.code } : {}) }, { locale, place: 'whatsapp', now, timeZone }, { network: `whatsapp:${chat}` });
+  await countWritten(executor, say, taught);
   return { text: asText(said, siteUrl(), locale), handover: said.handover === true };
 }

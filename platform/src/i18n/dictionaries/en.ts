@@ -3,6 +3,7 @@ import { connectEn } from './connect';
 import { filmAdsEn } from './film-ads';
 import { filmStudioEn } from './film-studio';
 import { mindEn } from './mind';
+import { schoolEn } from './school';
 import { nearEn } from './near';
 import { todayEn } from './today';
 import { turnsEn } from './turns';
@@ -3164,6 +3165,7 @@ export const en: Dictionary = {
   'stats.roxi.event.written_ad': 'Left an ad written',
   'stats.roxi.event.written_noted': 'Wrote in the notebook',
   'stats.roxi.event.written_thought': 'Her brain thought it',
+  'stats.roxi.event.written_taught': 'With what she was taught',
   'stats.roxi_funnel.title': 'Roxi: from photos to a published listing',
   'stats.roxi_funnel.note': 'Each step of the listing Roxi prepares with a member, to see where people stop. Counted per day, without knowing whose. Only members who have Roxi\'s drafts count (Admin → Site design).',
   'stats.roxi_funnel.col_step': 'Step',
@@ -6072,6 +6074,7 @@ export const en: Dictionary = {
   ...filmAdsEn,
   ...filmStudioEn,
   ...mindEn,
+  ...schoolEn,
   ...nearEn,
   ...todayEn,
   ...turnsEn,

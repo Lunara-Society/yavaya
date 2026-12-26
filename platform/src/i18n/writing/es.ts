@@ -139,6 +139,15 @@ export const writingEs: WritingWords = {
     lead: 'Sin señal, pero aquí estoy: emergencias, estafas, papeles y cuentas.', note: 'Sin señal: te contesté con lo que llevo en este teléfono.', needs: 'Eso lo tengo que buscar, y ahora no hay señal. Tócalo otra vez cuando vuelva.', list: 'Tu lista está en su página, y ahí funciona sin señal.',
     lost: 'Sin señal sé menos cosas. Prueba con una de estas:', keep: 'Usar a Roxi sin señal', keepLead: 'Se guarda en este teléfono. Pesa menos que una foto.', keeping: 'Guardando…', kept: 'Roxi ya funciona sin señal en este teléfono.', drop: 'Quitar', failed: 'No se pudo guardar. Prueba otra vez con buena señal.',
   },
+  lesson: {
+    begin: (n) => (n === 1 ? 'Te lo escribo. Solo dime una cosa.' : `Te lo escribo. Son ${n} preguntas cortas.`), step: (i, n) => `Pregunta ${i} de ${n}`, example: (text) => `Por ejemplo: ${text}`,
+    again: 'Eso sí lo necesito para escribirlo, aunque sea en pocas palabras.', skip: 'Saltar esta',
+    made: 'Aquí está. Cámbiale lo que quieras antes de copiarlo.', another: 'Otra versión', restart: 'Empezar de nuevo', left: 'Listo, lo dejamos ahí. ¿Qué más necesitas?',
+    note: 'Lo escribió una inteligencia artificial y lo publicó el equipo de Yavaya. Lo importante, confírmalo.', read: (day) => `Leído el ${day}.`, which: 'No estoy segura de haberte entendido. ¿Es alguna de estas?',
+    copy: 'Copiar', copied: 'Copiado', share: 'Mandar por WhatsApp', label: 'Tu texto',
+    page: { title: 'Pídele a Roxi', lead: 'Toca una y ella te lo escribe: te hace unas preguntas cortas y el texto sale listo para copiar. Gratis y sin cuenta.', link: 'Lo que Roxi te escribe', other: '¿Necesitas otra cosa? Escríbesela.', talk: 'Hablar con Roxi' },
+    groups: { selling: 'Para vender', social: 'Redes y videos', work: 'Trabajo', study: 'Estudiar', messages: 'Mensajes difíciles', home: 'La casa', family: 'La familia', phone: 'El teléfono', creative: 'Para crear' },
+  },
   mind: {
     who: 'Cuando hay que pensar, escribir o mirar una foto, me ayuda una inteligencia artificial. Ahí te lo digo debajo de la respuesta.',
     note: 'Lo escribió una inteligencia artificial y se puede equivocar. Lo importante, confírmalo.', understood: (what) => `Entendí: ${what}`,

@@ -47,6 +47,8 @@ const SAME: Readonly<Record<string, string>> = table({
 });
 const STANDS_FOR = new Map<string, string[]>();
 for (const [thing, words] of Object.entries(SAME)) for (const word of words.split(' ')) STANDS_FOR.set(word, [...(STANDS_FOR.get(word) ?? []), thing]);
+/** What a word stands for, whatever the country: "pisto" is money. */
+export const standsFor = (letters: string): readonly string[] => STANDS_FOR.get(letters) ?? [];
 
 export const BUCKETS = 1 << 15;
 /** FNV-1a: a name to one of the buckets, the same on every machine. */
@@ -121,6 +123,10 @@ const bytes = (text: string) => { const said = atob(text); const out = new Uint8
 const [rarity, starts, who, votes] = [new Uint8Array(bytes(memory.rarity)), new Uint32Array(bytes(memory.starts)), new Uint8Array(bytes(memory.who)), new Int8Array(bytes(memory.votes))];
 
 export type Meant = { what: Intent; sure: number };
+/** Did she ever hear this word while she was learning? How sure she is of a message says little when what it is about is new to her. */
+export const everHeard = ({ sound }: { sound: string }): boolean => rarity[bucket(`w ${sound}`)] !== 0;
+/** From 0, a word that is in everything they say, to 1: she heard it once or never. */
+export const howRare = ({ sound }: { sound: string }): number => (rarity[bucket(`w ${sound}`)] || 255) / 255;
 const END = '$';
 /** "me_corto los_brazos" → each word, and whether it goes right after the one before. */
 const inOrder = (line: string): Array<{ word: Heard | null; next: boolean }> => line.split(' ').flatMap((group) => group.split('_').map((word, i) => ({ word: word === END ? null : heard(word), next: i > 0 || word === END })));

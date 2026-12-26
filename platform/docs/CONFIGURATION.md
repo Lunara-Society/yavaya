@@ -2149,3 +2149,9 @@ told, and that everything is erased a week later (`TURN_RULES`) are ours. So is 
 
 "¿Qué bus me lleva?" (docs/BUS.md): how far people walk to a stop, how long they wait, when changing buses is worth it, when they are told to get ready and how many places their telephone
 remembers (`BUS_RULES`) are ours. The routes, the hours and the fares are not: they come from OpenStreetMap, and `node scripts/bus-data.mjs` brings them again. Somebody has to run it a few times a year.
+
+### Roxi's school (`SCHOOL_RULES`)
+
+That only the founder opens it and that it closes when it is done are the owner's (26 December 2026). The rest is ours, until he says
+otherwise: seven days for it to close by itself, ten lessons at a time, 400 lessons and 150 abilities at most, sixty tries an hour on
+`/clase`, and that a lesson is refused when Roxi already does two fifths of what it is for (docs/roxi/SCHOOL.md).

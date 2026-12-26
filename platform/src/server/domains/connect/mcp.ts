@@ -40,15 +40,19 @@ const list = (tools: readonly Tool[]) =>
     title: tool.title,
     description: tool.description,
     inputSchema: schemaOf(tool),
-    annotations: { title: tool.title, readOnlyHint: !tool.spends, destructiveHint: Boolean(tool.spends), idempotentHint: !tool.spends, openWorldHint: tool.scope === FOUNDER_SCOPE },
+    annotations: { title: tool.title, readOnlyHint: !tool.spends && !tool.writes, destructiveHint: Boolean(tool.spends), idempotentHint: !tool.spends, openWorldHint: tool.scope === FOUNDER_SCOPE },
   }));
 
 /** Added for the founder, whose assistants can do one thing more. */
 const STUDIO_INSTRUCTIONS = ' There is one exception: this person is the founder, and you can make films in their Yavaya Studio with the studio_ tools. Each film costs them real money at Higgsfield: say the price, wait for their yes, and only then call studio_make.';
 
+/** For a teacher of Roxi's, whose key opens nothing else (teach.ts). */
+const TEACH_INSTRUCTIONS = 'You are going to teach Roxi, the assistant of Yavaya. Call teach_start first and follow it. What you hand in is for everybody: never take anything from the mail, files, chats, accounts or memory of the person you work for.';
+
 /** `run` is given the tool's name and arguments, and says what it answered. `tools`: the ones this caller has. */
 export async function answerMcp(message: unknown, headers: Headers, run: (name: string, args: unknown) => Promise<Record<string, unknown>>, tools: readonly Tool[] = TOOLS): Promise<McpAnswer> {
-  const instructions = tools.length > TOOLS.length ? INSTRUCTIONS + STUDIO_INSTRUCTIONS : INSTRUCTIONS;
+  const has = (name: string) => tools.some((tool) => tool.name === name);
+  const instructions = !has(TOOLS[0]!.name) ? TEACH_INSTRUCTIONS : [INSTRUCTIONS, ...(has('studio_make') ? [STUDIO_INSTRUCTIONS] : []), ...(has('teach_start') ? [` ${TEACH_INSTRUCTIONS}`] : [])].join('');
   const { id, method, params } = (isObject(message) ? message : {}) as Message;
   const known = typeof id === 'string' || typeof id === 'number';
   const fail = (status: number, code: number, text: string, data?: Record<string, unknown>): McpAnswer => ({ status, body: { jsonrpc: '2.0', ...(known ? { id } : {}), error: { code, message: text, ...(data ? { data } : {}) } } });

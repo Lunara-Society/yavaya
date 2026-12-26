@@ -46,7 +46,8 @@ price and telephone comes from the same places as on the pages.
    thing: refri, nevera), works out the sum and always says with which numbers, prepares the paper with the amount in it,
    keeps a reminder. `asText` writes the same answer for WhatsApp.
 
-6. **`answer.ts`: her brain**, when the exact part does not know or when it is about writing and thinking (BRAIN.md). Without its key everything above is all there is.
+6. **What a teacher taught her** (SCHOOL.md): recipes and answers for what the exact part does not do.
+7. **`answer.ts`: her brain**, when the exact part does not know or when it is about writing and thinking (BRAIN.md). Without its key everything above is all there is.
 
 The words are in `src/i18n/writing/{es,en}.ts`. The website says "tú"; she understands "vos".
 

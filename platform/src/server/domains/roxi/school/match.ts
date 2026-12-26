@@ -1,0 +1,92 @@
+import { heard, isWord, listen, type Heard, type Token } from '../guides/listen';
+import { howRare, standsFor } from '../writing/hear';
+import { table } from '../writing/table';
+import type { Lesson } from './lesson';
+
+/**
+ * Which lesson somebody is asking for. What she learned by herself (hear.ts) needs a minute of learning and cannot change
+ * while she is awake; a lesson has to be found the moment that it is published. So each way of asking is compared with the
+ * message by its words: how much of the one is in the other, where a rare word counts and "quiero" hardly does.
+ */
+
+/** Enough to go ahead; and enough to ask "is it this?". Measured in tests/unit/roxi-school.test.ts. */
+export const [TAKE, NEAR] = [0.6, 0.38];
+/** Almost word by word: it is this, whatever else it could be. */
+export const ALMOST_SAME = 0.78;
+
+/** Said with anything. They count this much. */
+const LIGHT = 0.12;
+const LIGHTS = table(Object.fromEntries(
+  'de del la el lo los las un una unos unas que y e o u a al en para por con sin mi mis tu tus su sus me te se le les nos es son esta este esto eso esa ese como cual cuales quiero quisiera necesito necesitaria ocupo ayuda ayudame ayudas ayudarme puedes podes podrias puede hacer hago hace hazme haceme haz has has dame dime decime favor porfa porfavor roxi hola buenas algo alguna algun algunas unos muy mas si no ya hay tengo tener va voy ir i want need help please the an for to of my how do can you make give'.split(' ').map((word) => [word, true] as const),
+));
+/** A word that no lesson has says that it may be about something else: it counts against, but less than what they share counts for. */
+const UNKNOWN = 0.5;
+/** A word of every day ("mañana", "hermana") says less than a rare one ("exponer"), and one of a single lesson more than one of many. */
+const [EVERY_DAY, OF_MANY] = [0.25, 0.6];
+/** The same word said another way ("vender", "vendiendo"), and another word for the same ("tienda", "negocio"). */
+const [SAME_ROOT, SAME_THING] = [0.85, 0.6];
+const ROOT = 5;
+/** All that the way of asking says has to be there; what else they tell ("de mis nacatamales, en Masaya") matters less. */
+const THEIRS = 0.3;
+/** One light word in common is nothing. */
+const LEAST = 0.5;
+
+type Word = { sound: string; root: string; things: readonly string[]; light: boolean; rare: number };
+/** Plural and singular are one. Matches the end of "ventas" and "flores"; rejects "mes". Tester: https://regex101.com/?flavor=javascript&flags=u&regex=%28%3F%3C%3D%5Cp%7BL%7D%7B3%7D%29%28%3F%3Aes%7Cs%29%24 */
+const PLURAL = /(?<=\p{L}{3})(?:es|s)$/u;
+const wordOf = ({ letters, sound }: Token): Word => {
+  const one = sound.replace(PLURAL, '');
+  return { sound: one, root: one.length > ROOT ? one.slice(0, ROOT) : one, things: standsFor(letters), light: LIGHTS[letters] === true, rare: Math.max(EVERY_DAY, (howRare({ sound }) - 0.55) / 0.45) };
+};
+const wordsOf = (text: string): Array<Word & { token: Token }> => {
+  const seen = new Set<string>();
+  return listen(text).flatMap((token) => { const word = wordOf(token); if (seen.has(word.sound)) return []; seen.add(word.sound); return [{ ...word, token }]; });
+};
+
+type Ask = { lesson: number; words: Word[]; total: number };
+export type Hit = { lesson: Lesson; score: number };
+export type Book = { lessons: readonly Lesson[]; find: (text: string, limit?: number) => Hit[] };
+
+export function bookOf(lessons: readonly Lesson[]): Book {
+  const asks: Ask[] = [];
+  const inLessons = new Map<string, Set<number>>();
+  lessons.forEach((lesson, i) => {
+    for (const text of [lesson.title, ...lesson.asks]) {
+      const words = wordsOf(text);
+      for (const { sound } of words) inLessons.set(sound, (inLessons.get(sound) ?? new Set()).add(i));
+      asks.push({ lesson: i, words, total: 0 });
+    }
+  });
+  const most = Math.log(1 + lessons.length) || 1;
+  const own = (sound: string): number => OF_MANY + (1 - OF_MANY) * (Math.log(1 + lessons.length / inLessons.get(sound)!.size) / most);
+  const weight = ({ sound, light, rare }: Word): number => (light ? LIGHT : rare * (inLessons.has(sound) ? own(sound) : UNKNOWN));
+  for (const ask of asks) ask.total = ask.words.reduce((sum, word) => sum + weight(word), 0);
+  const vocabulary: Array<{ sound: string; word: Heard }> = [...inLessons.keys()].map((sound) => ({ sound, word: { ...heard(sound), sound } }));
+
+  /** A slip of the thumb: "publicasion" is the word that a lesson has. */
+  const mended = (word: Word & { token: Token }): Word => {
+    if (word.light || inLessons.has(word.sound)) return word;
+    const near = vocabulary.find((one) => isWord(word.token, one.word));
+    return near ? { ...word, sound: near.sound, root: near.sound.slice(0, ROOT) } : word;
+  };
+  const alike = (a: Word, b: Word): number => (a.sound === b.sound ? 1 : a.root.length >= ROOT && a.root === b.root ? SAME_ROOT : a.things.some((thing) => b.things.includes(thing)) ? SAME_THING : 0);
+
+  return {
+    lessons,
+    find(text, limit = 3) {
+      const theirs = wordsOf(text).map(mended);
+      if (!theirs.length || !lessons.length) return [];
+      const all = theirs.reduce((sum, word) => sum + weight(word), 0);
+      const best = new Map<number, number>();
+      for (const { lesson, words, total } of asks) {
+        let [given, asked, solid] = [0, 0, 0];
+        for (const word of words) { const like = Math.max(0, ...theirs.map((one) => alike(word, one))); asked += weight(word) * like; if (!word.light) solid += weight(word) * like; }
+        if (solid < LEAST && asked < total * ALMOST_SAME) continue;
+        for (const word of theirs) given += weight(word) * Math.max(0, ...words.map((one) => alike(one, word)));
+        const score = (asked / total) ** (1 - THEIRS) * (given / all) ** THEIRS;
+        if (score > (best.get(lesson) ?? 0)) best.set(lesson, score);
+      }
+      return [...best].map(([i, score]) => ({ lesson: lessons[i]!, score })).filter(({ score }) => score >= NEAR).sort((a, b) => b.score - a.score).slice(0, limit);
+    },
+  };
+}

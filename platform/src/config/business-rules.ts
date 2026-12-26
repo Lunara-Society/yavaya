@@ -1700,6 +1700,25 @@ export const MIND_RULES = {
 } as const;
 
 /**
+ * The class (docs/roxi/SCHOOL.md): an AI of the founder's teaches Roxi through a door that closes by itself. That it closes
+ * is his (26 December 2026: "after it's done, the connection is taken away"); the numbers are not, and are flagged in
+ * CONFIGURATION.md.
+ */
+export const SCHOOL_RULES = {
+  /** How long the door stays open when nobody closes it before. */
+  openDays: 7,
+  /** In one go: ten lessons fit in what the connector reads at once (CONNECT_RULES.bodyMaxBytes). */
+  perCall: 10,
+  /** Enough for everything that somebody asks for in a day, and few enough for one person to look at. */
+  lessonsMax: 400,
+  abilitiesMax: 150,
+  /** Tries of the page where a teacher without a program hands lessons in, from one address: nobody guesses a key. */
+  triesPerHour: 60,
+  /** What she would do by herself with a lesson's ways of asking. Past this share of them, she does not need it. */
+  alreadyHers: 0.4,
+} as const;
+
+/**
  * Official prices of basic things (docs/roxi/PRICES.md). Not set by the owner; flagged in CONFIGURATION.md.
  */
 export const FOOD_PRICE_RULES = {

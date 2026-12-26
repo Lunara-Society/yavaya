@@ -37,6 +37,7 @@ import { filmPlansUpkeep } from '@/server/domains/film-studio/billing';
 import { passUpkeep } from '@/server/domains/studio-3d/billing';
 import { dropOldQuotes, refresh as refreshFilms } from '@/server/domains/film-studio/service';
 import { connectUpkeep } from '@/server/domains/connect/oauth';
+import { schoolUpkeep } from '@/server/domains/roxi/school/class';
 import { discardStored } from '@/server/domains/media/service';
 import { shieldUpkeep } from '@/server/domains/roxi/shield';
 import { todayUpkeep } from '@/server/domains/today/service';
@@ -112,6 +113,7 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
   /** A member's own AI (docs/CONNECT.md): passes that ran out, connections that ended and assistants nobody let in. */
   'purge-connect': async () => {
     const gone = await connectUpkeep(db());
+    await schoolUpkeep(db());
     return { summary: `dropped ${gone.tokens} pass(es), ${gone.grants} ended connection(s) and ${gone.clients} assistant(s) nobody let in` };
   },
 

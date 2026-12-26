@@ -141,16 +141,16 @@ const [A_FEW, QUITE] = [3, 0.85];
 const YES = ['si', 'sip', 'claro', 'dale', 'ok', 'okay', 'va', 'yes', 'correcto', 'exacto', 'guardalo', 'guardala', 'hacelo', 'hazlo', 'perfecto', 'esta bien', 'por favor', 'de acuerdo'];
 /** Matches "👍" and "✅"; rejects "👎". Tester: https://regex101.com/?flavor=javascript&flags=u&regex=%5B%F0%9F%91%8D%F0%9F%91%8C%E2%9C%85%E2%9C%94%5D */
 const THUMBS = /[👍👌✅✔]/u;
-const NO = ['no', 'nop', 'nel', 'cancelar', 'cancela', 'dejalo', 'dejalo asi', 'mejor no', 'nada', 'olvidalo', 'ninguna', 'ninguno'];
+export const NO = ['no', 'nop', 'nel', 'cancelar', 'cancela', 'dejalo', 'dejalo asi', 'mejor no', 'nada', 'olvidalo', 'ninguna', 'ninguno'];
 const OTHER = ['otra cosa', 'something else', 'no es eso', 'no era eso', 'ninguna de esas', 'none of these'];
 /** What may go along with a yes or a no. Anything else is something else: "sí, pero a las 6" is not yet a yes, and "no sé" is not a no. */
 const ALONG = new Set('gracias muchas por favor porfa porfavor roxi esta bien claro dale asi ahora ya correcto perfecto exacto guardalo guardala hacelo hazlo eso es ok mejor gracias mismo todo please thanks thank you save it'.split(' '));
 /** The whole message is one of these, with or without a word of courtesy. */
-const only = (text: string, words: readonly string[]): boolean => {
+export const only = (text: string, words: readonly string[]): boolean => {
   const said = listen(text).map(({ letters }) => letters);
   return words.some((word) => { const parts = word.split(' '); return parts.every((part, i) => said[i] === part) && said.slice(parts.length).every((rest) => ALONG.has(rest)); });
 };
-const UNSURE = ['no se', 'no lo se', 'no me acuerdo', 'no recuerdo', 'ni idea', 'no estoy seguro', 'no estoy segura', 'no tengo idea', 'pues no se', 'i dont know', 'i don t know', 'not sure'];
+export const UNSURE = ['no se', 'no lo se', 'no me acuerdo', 'no recuerdo', 'ni idea', 'no estoy seguro', 'no estoy segura', 'no tengo idea', 'pues no se', 'i dont know', 'i don t know', 'not sure'];
 
 /** The sums that are what the guide is for. The rest of the guides offer theirs with a button. */
 const SUM_FIRST: readonly GuideId[] = ['year_end_pay', 'leaving_job', 'savings_goal', 'loan_cost', 'pricing', 'split_bill', 'unit_price'];

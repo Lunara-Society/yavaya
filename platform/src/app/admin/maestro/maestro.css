@@ -1,0 +1,16 @@
+.sc { padding-top: 24px; }
+.sc h1 { margin: 10px 0 8px; font: 600 clamp(1.9rem, 7vw, 2.6rem)/1.12 var(--serif); }
+.sc h2 { margin-bottom: 8px; font: 600 1.5rem/1.2 var(--serif); }
+.sc ol { margin: 8px 0 0; padding-left: 1.5em; list-style: decimal; }
+.sc li { margin: 8px 0; line-height: 1.5; }
+.sc li::marker { color: var(--gold); font-weight: 700; }
+.sc-message { margin-top: 18px; }
+.sc-message label { display: grid; gap: 10px; }
+.sc-message textarea { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface-base); color: var(--text); font: 400 0.95rem/1.5 ui-monospace, monospace; }
+.sc-close, .sc-all { margin-top: 16px; }
+.sc-lesson { border-top: 1px solid var(--line); }
+.sc-lesson summary { padding: 14px 0; min-height: 48px; cursor: pointer; line-height: 1.45; }
+.sc-lesson h4 { margin: 14px 0 4px; font: 600 1.1rem/1.2 var(--serif); }
+.sc-lesson pre { margin: 6px 0 0; padding: 14px; border-radius: 12px; background: var(--surface-base); border: 1px solid var(--line); font: inherit; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sc-do { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 0 20px; }
+.sc-foot { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 48px; }

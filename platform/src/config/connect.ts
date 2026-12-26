@@ -10,7 +10,12 @@ export const CONNECT_SCOPES = ['search', 'mine'] as const;
  * this one is given by the founder himself, on our own pages.
  */
 export const FOUNDER_SCOPE = 'studio';
-export type ConnectScope = (typeof CONNECT_SCOPES)[number] | typeof FOUNDER_SCOPE;
+/**
+ * Teaching Roxi (docs/roxi/SCHOOL.md): only of the key that the founder makes for a teacher on /admin/maestro. It ends by
+ * itself, and it can put lessons in and see nothing of anybody.
+ */
+export const TEACH_SCOPE = 'teach';
+export type ConnectScope = (typeof CONNECT_SCOPES)[number] | typeof FOUNDER_SCOPE | typeof TEACH_SCOPE;
 
 export const MCP_PATH = '/mcp';
 export const API_PATH = '/api/v1';

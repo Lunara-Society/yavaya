@@ -14,6 +14,8 @@ export type Tool = {
   scope: ConnectScope;
   /** It does something that cannot be undone, so the assistant has to ask its person first. The rest only look. */
   spends?: true;
+  /** It leaves something here, that can be handed in again and taken back. */
+  writes?: true;
   input: z.ZodObject;
   run: (args: never, context: Context) => Promise<Record<string, unknown>>;
 };

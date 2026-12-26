@@ -498,6 +498,14 @@ export const CAPABILITIES: readonly Capability[] = [
     blockedBy: 'A free Cloudflare Workers AI key, given by the founder on /admin/cerebro. See docs/roxi/BRAIN.md.',
   },
   {
+    key: 'roxi_school',
+    nameKey: 'capability.roxi_school.name',
+    detailKey: 'capability.roxi_school.detail',
+    /* The lessons and the door are real and tested. That the founder's own assistant can come in by it is not known until it does. */
+    state: 'REAL',
+    group: 'platform',
+  },
+  {
     // Arriving well, and "¿estás bien?" after an earthquake (docs/NEAR.md). Never an emergency service.
     key: 'near',
     nameKey: 'capability.near.name',

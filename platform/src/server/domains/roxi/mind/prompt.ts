@@ -117,12 +117,14 @@ export type Told = {
   about?: GuideId;
   /** What a member asked her to remember, when they allowed it. */
   remembers?: readonly string[];
+  /** What a teacher taught her that comes near. It was checked and published, but it is no fact. */
+  taught?: readonly string[];
   photo?: boolean;
   /** It already handed this over and the exact part could not: this time it answers. */
   alone?: boolean;
 };
 
-export function instructions({ locale, now, country, guides, about, remembers, photo, alone }: Told): string {
+export function instructions({ locale, now, country, guides, about, remembers, taught, photo, alone }: Told): string {
   const words = guidesContent(locale);
   return [
     WHO,
@@ -131,6 +133,7 @@ export function instructions({ locale, now, country, guides, about, remembers, p
     `Ahora es ${now}.${country && words.countries[country] ? ` La persona está en ${words.countries[country]}.` : ''}`,
     thinksAbout(about) ? `CON ESTO: ${HOW[about]}` : '',
     guides.length ? `DATOS REVISADOS (úsalos solo si vienen al caso)\n${guides.map((id) => `- ${block(id, country, locale)}`).join('\n')}` : '',
+    taught?.length ? `ASÍ LO HACES TÚ (síguelo si viene al caso, con las palabras y los datos de la persona)\n${taught.map((one) => `- ${one}`).join('\n')}` : '',
     remembers?.length ? `LO QUE LA PERSONA TE PIDIÓ RECORDAR (úsalo solo si viene al caso)\n${remembers.map((fact) => `- ${fact}`).join('\n')}` : '',
   ].filter(Boolean).join('\n\n');
 }

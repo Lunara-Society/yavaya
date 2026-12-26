@@ -1,0 +1,9 @@
+.cl { padding-top: 24px; padding-bottom: 64px; }
+.cl h1 { margin: 10px 0 8px; font: 600 clamp(1.9rem, 7vw, 2.6rem)/1.12 var(--serif); }
+.cl > p { margin-bottom: 20px; }
+.cl h2 { margin: 36px 0 12px; font: 600 1.5rem/1.2 var(--serif); }
+.cl pre { padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); font: 400 0.92rem/1.6 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cl-form { display: grid; gap: 14px; max-width: 860px; }
+.cl-form label { display: grid; gap: 6px; font-weight: 600; }
+.cl-form :is(input, textarea) { width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface-base); color: var(--text); font: 400 1rem/1.5 ui-monospace, monospace; }
+.cl-do { display: flex; flex-wrap: wrap; gap: 12px; }

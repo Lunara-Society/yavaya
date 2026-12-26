@@ -236,6 +236,7 @@ export function asText(said: Reply, base: string, locale: Locale = 'es'): string
     sum && [...(sum.used.length ? sum.used.map((line) => `· ${line}`) : []), ...sum.after].join('\n'),
     ...(factsFirst ? [...known, steps] : [steps, ...known]),
     ad && [`*${ad.title}*`, ad.price, ad.facts, ad.text].filter(Boolean).join('\n'),
+    said.made,
     rows?.map((row) => `${row.label}: *${row.amount}*`).join('\n'),
     said.list?.things.map((thing) => `${thing.done ? '✓' : '·'} ${thing.what}`).join('\n'),
     small,

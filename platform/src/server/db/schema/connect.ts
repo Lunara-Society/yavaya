@@ -21,6 +21,8 @@ export const connectKeys = pgTable(
     scopes: text('scopes').array().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+    /** Of a teacher's key (docs/roxi/SCHOOL.md): from here on it opens nothing. A member's has no end. */
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
   },
   (table) => [index('connect_keys_user_idx').on(table.userId)],

@@ -2,7 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import { BOARD_DISTRICT_KEYS, BOARD_KINDS, type BoardDistrict } from '@/config/boards';
 import { MERCADITO_RULES } from '@/config/business-rules';
-import { FOUNDER_SCOPE } from '@/config/connect';
+import { FOUNDER_SCOPE, TEACH_SCOPE, type ConnectScope } from '@/config/connect';
 import { WORK_FIELDS } from '@/config/work';
 import { money } from '@/app/api/mobile/v1/money';
 import { listAnimals } from '@/server/domains/animals/service';
@@ -15,6 +15,7 @@ import type { Caller } from './caller';
 import { define, link, ToolRefusal, type Context, type Tool } from './define';
 import { GUIDE_TOOLS } from './guides';
 import { STUDIO_TOOLS } from './studio';
+import { TEACH_TOOLS } from './teach';
 
 export { ToolRefusal };
 
@@ -195,8 +196,12 @@ export const TOOLS: readonly Tool[] = [
   ...GUIDE_TOOLS,
 ];
 
-/** What there is for somebody. The studio's are the founder's, and for everybody else they do not exist. */
-export const toolsFor = (caller: Caller | null): readonly Tool[] => (caller?.scopes.includes(FOUNDER_SCOPE) ? [...TOOLS, ...STUDIO_TOOLS] : TOOLS);
+/** What there is for somebody. The studio's are the founder's, and for everybody else they do not exist. A teacher's key has the class and nothing else. */
+export const toolsFor = (caller: Caller | null): readonly Tool[] => {
+  const has = (scope: ConnectScope) => caller?.scopes.includes(scope) ?? false;
+  if (has(TEACH_SCOPE) && !has('search')) return TEACH_TOOLS;
+  return has(FOUNDER_SCOPE) ? [...TOOLS, ...STUDIO_TOOLS, ...(has(TEACH_SCOPE) ? TEACH_TOOLS : [])] : TOOLS;
+};
 export const toolNamed = (name: unknown, caller: Caller | null): Tool | undefined => toolsFor(caller).find((tool) => tool.name === name);
 
 /** What a tool takes, as JSON Schema. */

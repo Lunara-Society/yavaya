@@ -139,6 +139,15 @@ export const writingEn: WritingWords = {
     lead: 'No signal, but I am here: emergencies, frauds, papers and sums.', note: 'No signal: I answered with what I carry on this telephone.', needs: 'I have to look that up, and there is no signal now. Press it again when it is back.', list: 'Your list is on its own page, and it works there without signal.',
     lost: 'Without signal I know fewer things. Try one of these:', keep: 'Use Roxi without signal', keepLead: 'It is kept on this telephone. It weighs less than a photo.', keeping: 'Keeping…', kept: 'Roxi works without signal on this telephone now.', drop: 'Remove', failed: 'It could not be kept. Try again with a good signal.',
   },
+  lesson: {
+    begin: (n) => (n === 1 ? "I'll write it for you. Just tell me one thing." : `I'll write it for you. ${n} short questions.`), step: (i, n) => `Question ${i} of ${n}`, example: (text) => `For example: ${text}`,
+    again: 'I do need that one to write it, even in a few words.', skip: 'Skip this one',
+    made: 'Here it is. Change whatever you like before you copy it.', another: 'Another version', restart: 'Start again', left: "Done, we'll leave it there. What else do you need?",
+    note: 'An artificial intelligence wrote it and the Yavaya team published it. Check anything important.', read: (day) => `Read on ${day}.`, which: "I'm not sure I understood you. Is it one of these?",
+    copy: 'Copy', copied: 'Copied', share: 'Send on WhatsApp', label: 'Your text',
+    page: { title: 'Ask Roxi', lead: 'Tap one and she writes it for you: a few short questions, and the text comes out ready to copy. Free, and no account needed. For now, in Spanish.', link: 'What Roxi writes for you', other: 'Need something else? Write to her.', talk: 'Talk to Roxi' },
+    groups: { selling: 'For selling', social: 'Social media and videos', work: 'Work', study: 'Studying', messages: 'Difficult messages', home: 'The house', family: 'The family', phone: 'The phone', creative: 'To create' },
+  },
   mind: {
     who: 'When there is something to think about, to write or a photo to look at, an artificial intelligence helps me. I say so under the answer.',
     note: 'An artificial intelligence wrote this and it can be wrong. Check what matters.', understood: (what) => `I understood: ${what}`,

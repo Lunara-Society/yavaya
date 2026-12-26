@@ -47,6 +47,11 @@ for him alone: `studio_library`, `studio_price`, `studio_price_ad`,
 - `CONNECT_RULES.filmsPerDay` (20) is a lock and not a price: a stolen key
   cannot empty his balance. His own page has no such limit.
 
+## The teacher of Roxi
+
+Since 26 December 2026 the founder can open a class (`teach.ts`, [roxi/SCHOOL.md](roxi/SCHOOL.md)). Its key has the permission
+`teach`, ends by itself and opens six `teach_` tools and none of the ones above. For anybody else they do not exist.
+
 ## How an assistant comes in
 
 OAuth 2.1 as the Model Context Protocol asks (`oauth.ts`):

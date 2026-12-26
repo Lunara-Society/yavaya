@@ -60,6 +60,7 @@ export function toSay(reply: Reply, speech: Speech): string[] {
     ...(sum ? [sum.answer.headline, ...sum.answer.details, ...sum.answer.lines.map((line) => `${line.label}: ${line.amount}`), ...sum.after] : []),
     ...(factsFirst ? [...known, ...steps] : [...steps, ...known]),
     ...(ad ? [ad.title, ad.price, ad.text] : []),
+    ...(reply.made?.split('\n').filter(Boolean) ?? []),
     ...(rows ?? []).map((row) => `${row.label}: ${row.amount}`),
     ...(small ? [small] : []),
     ...(found ?? []).slice(0, FOUND_READ).map((item) => `${item.title}, ${item.detail.split(' · ').join(', ')}`),

@@ -322,6 +322,32 @@ export const roxiMindDays = pgTable('roxi_mind_days', {
   failures: integer('failures').notNull().default(0),
 });
 
+/**
+ * What a teacher taught Roxi (docs/roxi/SCHOOL.md): answers and recipes that are for everybody, and a list of what the
+ * teacher can do. Nothing here is about a person, and nothing is said to anybody before the founder published it.
+ */
+export const roxiLessons = pgTable(
+  'roxi_lessons',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    slug: text('slug').notNull().unique(),
+    /** answer, recipe or ability. */
+    kind: text('kind').notNull(),
+    title: text('title').notNull(),
+    /** The lesson as it was checked (school/lesson.ts). */
+    body: jsonb('body').notNull(),
+    /** ready: it passed. look: somebody has to look at what `look` says. on: she uses it. noted: an ability, only to be read. */
+    state: text('state').notNull(),
+    look: text('look').array().notNull().default([]),
+    /** How many times she used it. Never who, nor what they wrote. */
+    uses: integer('uses').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    changedAt: timestamp('changed_at', { withTimezone: true }).notNull().defaultNow(),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+  },
+  (table) => [index('roxi_lessons_state_idx').on(table.state)],
+);
+
 /** What basic things cost, by official sources (docs/roxi/PRICES.md): one row for each thing, place and month. Nothing here comes from members. */
 export const foodPrices = pgTable(
   'food_prices',

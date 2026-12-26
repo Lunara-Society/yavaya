@@ -1,0 +1,124 @@
+import 'server-only';
+import { and, asc, count, desc, eq, inArray, max, ne, sql } from 'drizzle-orm';
+import { SCHOOL_RULES } from '@/config/business-rules';
+import type { Database, Executor } from '@/server/db/client';
+import { roxiLessons } from '@/server/db/schema';
+import type { AuthContext } from '@/server/domains/access/authorize';
+import { recordAudit } from '@/server/domains/audit/service';
+import { requireFounder } from '@/server/domains/film-studio/access';
+import { talk } from '../writing/talk';
+import { checkAbility, checkLesson, type Look } from './check';
+import type { Ability, Lesson } from './lesson';
+import { bookOf, type Book } from './match';
+import { OURS } from './ours';
+
+/**
+ * Where the lessons are kept (docs/roxi/SCHOOL.md). A teacher only hands them in; what is published, the founder publishes.
+ * With what is published she answers everybody, so it is read once and kept in memory until something of it changes.
+ */
+export type LessonState = 'ready' | 'look' | 'on' | 'noted';
+export type Kept = { id: string; slug: string; title: string; state: LessonState; look: Look[]; uses: number; lesson: Lesson };
+export type KeptAbility = Ability & { id: string };
+
+const OURS_ALONE = bookOf(OURS);
+let known: { mark: string; book: Book } = { mark: '', book: OURS_ALONE };
+
+/** Ours and the published ones. If the table cannot be read, she still has ours: a lesson never keeps anybody from being answered. */
+export async function whatSheWasTaught(executor: Executor): Promise<Book> {
+  try {
+    const [now] = await executor.select({ n: count(), last: max(roxiLessons.publishedAt) }).from(roxiLessons).where(eq(roxiLessons.state, 'on'));
+    if (!now?.n) return OURS_ALONE;
+    const mark = `${now.n} ${now.last?.toISOString()}`;
+    if (mark !== known.mark) {
+      const rows = await executor.select({ body: roxiLessons.body }).from(roxiLessons).where(eq(roxiLessons.state, 'on')).orderBy(asc(roxiLessons.createdAt));
+      known = { mark, book: bookOf([...OURS, ...rows.map(({ body }) => body as Lesson)]) };
+    }
+    return known.book;
+  } catch (error) {
+    console.error('roxi.school', error instanceof Error ? error.message : error);
+    return OURS_ALONE;
+  }
+}
+
+/** That it was of use. Not by whom, nor for what. */
+export async function countUse(executor: Executor, slug: string): Promise<void> {
+  try { await executor.update(roxiLessons).set({ uses: sql`${roxiLessons.uses} + 1` }).where(eq(roxiLessons.slug, slug)); } catch (error) { console.error('roxi.school.use', error instanceof Error ? error.message : error); }
+}
+
+const kept = (row: typeof roxiLessons.$inferSelect): Kept => ({ id: row.id, slug: row.slug, title: row.title, state: row.state as LessonState, look: row.look as Look[], uses: row.uses, lesson: row.body as Lesson });
+
+/** Everything that was handed in, the newest first. */
+export async function lessons(executor: Executor): Promise<Kept[]> {
+  return (await executor.select().from(roxiLessons).where(ne(roxiLessons.kind, 'ability')).orderBy(desc(roxiLessons.changedAt), asc(roxiLessons.slug))).map(kept);
+}
+export async function abilities(executor: Executor): Promise<KeptAbility[]> {
+  return (await executor.select({ id: roxiLessons.id, body: roxiLessons.body }).from(roxiLessons).where(eq(roxiLessons.kind, 'ability')).orderBy(asc(roxiLessons.title))).map(({ id, body }) => ({ id, ...(body as Ability) }));
+}
+
+/** Her exact part, asked one thing by somebody without an account. */
+export const saysAlone = (text: string) => talk([text], { locale: 'es', today: new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`), place: 'web' });
+
+export type HandedIn = { slug: string; kept: false; why: string[] } | { slug: string; kept: true; state: 'ready' | 'look'; look: Look[]; left_out: string[] };
+
+/** Checked one after another, since each one has to be different from those before it. `words`: what is private of the founder (class.ts). */
+export async function handIn(database: Database, given: readonly Lesson[], words: readonly string[]): Promise<HandedIn[]> {
+  const before = await lessons(database);
+  const all = new Map<string, Kept | null>([...OURS.map(({ slug }) => [slug, null] as const), ...before.map((one) => [one.slug, one] as const)]);
+  const taught = new Map<string, Lesson>([...OURS.map((one) => [one.slug, one] as const), ...before.map((one) => [one.slug, one.lesson] as const)]);
+  const out: HandedIn[] = [];
+  for (const raw of given) {
+    const { slug } = raw;
+    const refuse = (...why: string[]) => out.push({ slug, kept: false, why });
+    const same = all.get(slug);
+    if (same === null) { refuse('This name is of one of the first recipes. Use another one.'); continue; }
+    if (same?.state === 'on') { refuse('It is already published. For a better one, use another name and say so in its title.'); continue; }
+    if (!same && all.size - OURS.length >= SCHOOL_RULES.lessonsMax) { refuse(`There is room for ${SCHOOL_RULES.lessonsMax} lessons, and they are all there.`); continue; }
+    const { lesson, wrong, look, leftOut } = checkLesson(raw, { words, says: saysAlone, others: bookOf([...taught.values()].filter((one) => one.slug !== slug)) });
+    if (wrong.length) { refuse(...wrong); continue; }
+    const row = { kind: lesson.kind, title: lesson.title, body: lesson, state: look.length ? 'look' : 'ready', look, changedAt: new Date() };
+    const [saved] = await database.insert(roxiLessons).values({ slug, ...row }).onConflictDoUpdate({ target: roxiLessons.slug, set: row, setWhere: ne(roxiLessons.state, 'on') }).returning();
+    if (!saved) { refuse('It was published in the meantime.'); continue; }
+    all.set(slug, kept(saved));
+    taught.set(slug, lesson);
+    out.push({ slug, kept: true, state: row.state as 'ready' | 'look', look, left_out: leftOut });
+  }
+  return out;
+}
+
+const NOT_A_NAME = /[^a-z0-9]+/g;
+export async function handInAbilities(database: Database, given: readonly Ability[], words: readonly string[]): Promise<Array<{ name: string; kept: boolean; why?: string[] }>> {
+  const [there] = await database.select({ n: count() }).from(roxiLessons).where(eq(roxiLessons.kind, 'ability'));
+  let room = SCHOOL_RULES.abilitiesMax - (there?.n ?? 0);
+  const out: Array<{ name: string; kept: boolean; why?: string[] }> = [];
+  for (const ability of given) {
+    const why = checkAbility(ability, words);
+    if (!why.length && room <= 0) why.push(`There is room for ${SCHOOL_RULES.abilitiesMax}.`);
+    if (why.length) { out.push({ name: ability.name, kept: false, why }); continue; }
+    const slug = `ability:${ability.name.toLowerCase().normalize('NFD').replace(NOT_A_NAME, '-').slice(0, 60)}`;
+    const row = { kind: 'ability', title: ability.name, body: ability, state: 'noted', changedAt: new Date() };
+    await database.insert(roxiLessons).values({ slug, ...row }).onConflictDoUpdate({ target: roxiLessons.slug, set: row });
+    room -= 1;
+    out.push({ name: ability.name, kept: true });
+  }
+  return out;
+}
+
+/** The founder publishes. `ids`: those, whatever they say that somebody has to look at; without them, all that passed. */
+export async function publishLessons(database: Database, who: AuthContext | null, ids?: readonly string[]): Promise<number> {
+  const { userId } = await requireFounder(database, who);
+  return database.transaction(async (tx) => {
+    const now = new Date();
+    const done = await tx.update(roxiLessons).set({ state: 'on', publishedAt: now, changedAt: now }).where(ids ? and(inArray(roxiLessons.id, [...ids]), inArray(roxiLessons.state, ['ready', 'look'])) : eq(roxiLessons.state, 'ready')).returning({ slug: roxiLessons.slug });
+    if (done.length) await recordAudit(tx, { actorType: 'user', actorUserId: userId, action: 'roxi.lessons_published', subjectType: 'roxi_lesson', subjectId: null, metadata: { slugs: done.map(({ slug }) => slug) } });
+    return done.length;
+  });
+}
+
+/** Gone, and not hidden: a lesson that should not have been written is in no table. */
+export async function removeLesson(database: Database, who: AuthContext | null, id: string): Promise<void> {
+  const { userId } = await requireFounder(database, who);
+  await database.transaction(async (tx) => {
+    const [gone] = await tx.delete(roxiLessons).where(eq(roxiLessons.id, id)).returning({ kind: roxiLessons.kind });
+    if (gone) await recordAudit(tx, { actorType: 'user', actorUserId: userId, action: 'roxi.lesson_removed', subjectType: 'roxi_lesson', subjectId: id, metadata: { kind: gone.kind } });
+  });
+}

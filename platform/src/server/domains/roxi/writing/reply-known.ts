@@ -43,6 +43,8 @@ export type Reply = {
   found?: RoxiResultItem[];
   /** The ad she wrote with them, as it will be. */
   ad?: { title: string; price: string; facts: string; text: string };
+  /** A text of theirs, ready to copy and to change (reply-lesson.ts). */
+  made?: string;
   /** Amounts with their names: what somebody sold, or who owes them. */
   rows?: Array<{ label: string; amount: string; link?: Link }>;
   /** Their shopping list as it is now. `version`: only of a member's, who has it on the server; anybody else's stays on their telephone. */
@@ -53,7 +55,7 @@ export type Reply = {
   /** The numbers of every country, for whoever is in danger and did not say where. */
   everywhere?: string[];
   links: Link[];
-  /** What she asks after all of that, right above what to press. */
+  /** What she asks or advises after all of that, right above what to press. */
   asks?: string;
   /** What to press to answer: sent as if they had written it. */
   chips: string[];
@@ -215,7 +217,7 @@ export function known(say: Say & { country?: string }, who: Who): Reply | null {
       if (key === 'sorry' && !web) return { ...nothing, lines: [words.say.sorry[0]!, ...words.say.humanHere], handover: true };
       const chips = key === 'hello' || key === 'can_do' || key === 'other' ? STARTERS : key === 'weather' ? (['storm'] as Intent[]) : [];
       const links: Partial<Record<typeof key, Link[]>> = {
-        can_do: [{ label: words.ui.guides, href: '/roxi/guias' }], yavaya: [{ label: words.search.about, href: '/about' }], my_ads: [{ label: words.search.mine, href: '/mercadito/mine', strong: true }],
+        can_do: [{ label: words.lesson.page.link, href: '/roxi/pidele' }, { label: words.ui.guides, href: '/roxi/guias' }], yavaya: [{ label: words.search.about, href: '/about' }], my_ads: [{ label: words.search.mine, href: '/mercadito/mine', strong: true }],
         asks_seller: [{ label: words.search.button, href: '/mercadito' }], no_shop: [{ label: words.search.button, href: '/mercadito' }], legal: [{ label: words.search.lawyers, href: '/services/new', strong: true }],
         my_account: [{ label: words.search.account, href: '/account', strong: true }, { label: words.search.leave, href: '/account/delete' }], sorry: [{ label: 'WhatsApp', href: TEAM_WHATSAPP }],
         health: [{ label: words.search.care, href: '/salud' }, { label: guides.guides.emergency.title, href: '/roxi/guias/emergency' }],
@@ -230,7 +232,7 @@ export function known(say: Say & { country?: string }, who: Who): Reply | null {
       if (say.to) return { ...nothing, big: true, lines: [sumWords(locale).answers.days(Math.round((Date.parse(say.to) - Date.parse(today)) / 86_400_000)), longDay(say.to, locale)] };
       return { ...nothing, lines: [words.say.today(write({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), ...(say.hour ? [words.say.now(write({ hour: 'numeric', minute: '2-digit', hour12: true }))] : [])] };
     }
-    case 'lost': return { ...nothing, lines: [...words.say.lost], chips: AT_A_LOSS.map((what) => titleOf(what, locale)), links: [{ label: words.ui.guides, href: '/roxi/guias' }], pick: true };
+    case 'lost': return { ...nothing, lines: [...words.say.lost], chips: AT_A_LOSS.map((what) => titleOf(what, locale)), links: [{ label: words.lesson.page.link, href: '/roxi/pidele' }, { label: words.ui.guides, href: '/roxi/guias' }], pick: true };
     default: return null;
   }
 }

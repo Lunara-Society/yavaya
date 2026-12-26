@@ -141,6 +141,9 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
                   </Link>{' '}
                   <Link className="btn btn-line" href="/admin/cerebro">
                     {t('mind.title')}
+                  </Link>{' '}
+                  <Link className="btn btn-line" href="/admin/maestro">
+                    {t('school.title')}
                   </Link>
                 </>
               ) : null}

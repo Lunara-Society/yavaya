@@ -82,6 +82,8 @@ export type Thinker = {
   went?: string;
   /** It handed over something that the exact part does not do: this time it has to answer itself. */
   alone?: boolean;
+  /** What a teacher taught her that comes near (docs/roxi/SCHOOL.md). */
+  taught?: readonly string[];
   fetcher?: typeof fetch;
 };
 
@@ -110,7 +112,7 @@ export async function think(executor: Executor, who: Thinker): Promise<Thought |
   // The steps of the guides that were checked; how to help with the others is told by its own line.
   const guides = near.map(({ id }) => id).filter((id) => !thinksAbout(id)).slice(0, GUIDES_TOLD);
   const clock = new Intl.DateTimeFormat(intlLocale(locale), { timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(now);
-  const system = instructions({ locale, now: clock, guides, remembers: await remembers(executor, member, now, who.went), ...(country ? { country } : {}), ...(about ? { about } : {}), ...(photo ? { photo: true } : {}), ...(alone ? { alone: true } : {}) });
+  const system = instructions({ locale, now: clock, guides, remembers: await remembers(executor, member, now, who.went), ...(country ? { country } : {}), ...(about ? { about } : {}), ...(photo ? { photo: true } : {}), ...(alone ? { alone: true } : {}), ...(who.taught?.length ? { taught: who.taught } : {}) });
   const messages: Message[] = [
     { role: 'system', content: system },
     ...before.flatMap(({ text, said }): Message[] => [{ role: 'user', content: text.slice(0, MIND_RULES.turnChars) }, ...(said ? [{ role: 'assistant' as const, content: said.slice(0, MIND_RULES.turnChars) }] : [])]),

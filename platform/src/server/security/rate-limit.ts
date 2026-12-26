@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { rateLimitCounters } from '@/server/db/schema';
-import { BARRIO_SIGNAL_RULES, BUSINESS_PLANS, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIND_RULES, MIRADOR_RULES, NEAR_RULES, PROFILE_STUDIO_RULES, ROXI_MEMORY_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, SUNRISE_RULES, TODAY_RULES, TURN_RULES } from '@/config/business-rules';
+import { BARRIO_SIGNAL_RULES, BUSINESS_PLANS, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIND_RULES, MIRADOR_RULES, NEAR_RULES, PROFILE_STUDIO_RULES, ROXI_MEMORY_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, SCHOOL_RULES, SUNRISE_RULES, TODAY_RULES, TURN_RULES } from '@/config/business-rules';
 
 /**
  * Server-side rate limiting.
@@ -126,6 +126,7 @@ export const RATE_LIMITS = {
   playSignal: { bucket: 'play_signal', limit: 600, windowSeconds: 60 * 60 },
   /** A member's own AI (docs/CONNECT.md): what it asks, keys made, and assistants that introduce themselves. */
   connectCall: { bucket: 'connect_call', limit: CONNECT_RULES.callsPerHour, windowSeconds: 60 * 60 },
+  schoolTry: { bucket: 'school_try', limit: SCHOOL_RULES.triesPerHour, windowSeconds: 60 * 60 },
   connectKey: { bucket: 'connect_key', limit: 20, windowSeconds: 60 * 60 },
   connectRegister: { bucket: 'connect_register', limit: CONNECT_RULES.registrationsPerHour, windowSeconds: 60 * 60 },
   /** Prices asked for an ad: each one lends the photos to the provider. */

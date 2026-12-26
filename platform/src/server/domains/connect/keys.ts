@@ -20,8 +20,9 @@ const ENDING = 4;
 
 export type KeyView = { id: string; name: string; ending: string; mine: boolean; studio: boolean; createdAt: Date; lastUsedAt: Date | null };
 
+/** A teacher's key is not among them: it is on its own page (roxi/school/class.ts). */
 export async function listKeys(executor: Executor, userId: string): Promise<KeyView[]> {
-  const rows = await executor.select().from(connectKeys).where(and(eq(connectKeys.userId, userId), isNull(connectKeys.revokedAt))).orderBy(desc(connectKeys.createdAt));
+  const rows = await executor.select().from(connectKeys).where(and(eq(connectKeys.userId, userId), isNull(connectKeys.revokedAt), isNull(connectKeys.expiresAt))).orderBy(desc(connectKeys.createdAt));
   return rows.map(({ id, name, ending, scopes, createdAt, lastUsedAt }) => ({ id, name, ending, mine: scopes.includes('mine'), studio: scopes.includes(FOUNDER_SCOPE), createdAt, lastUsedAt }));
 }
 

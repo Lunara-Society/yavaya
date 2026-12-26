@@ -70,9 +70,9 @@ export async function POST(request: Request) {
   const went = member && turns.length === 1 && !photo ? (await askedAbout(db(), member.userId, now))?.title : undefined;
   const about = { locale, today, place: 'web' as const, ...(went === undefined ? {} : { went }), ...(said ?? lives ? { country: said ?? lives } : {}) };
   const whom = { locale, place: 'web' as const, now, timeZone, ...(member ? { member } : {}), ...(typeof sent?.id === 'string' ? { turn: sent.id } : {}), ...(sent?.list ? { list: readList(sent.list) } : {}) };
-  const { reply, say, country } = await answer(db(), turns, about, whom, { network: who, ...(photo ? { photo } : {}), ...(went ? { went } : {}) });
+  const { reply, say, country, taught } = await answer(db(), turns, about, whom, { network: who, ...(photo ? { photo } : {}), ...(went ? { went } : {}) });
   // Told to the brain, it is told: the exact part takes care of its own (reply-dates.ts).
   if (went !== undefined && member && reply.thought) await forgetAfter(db(), member.userId);
-  await countWritten(db(), say);
+  await countWritten(db(), say, taught);
   return json({ ok: true, ...reply, ...(country ? { country } : {}) });
 }
