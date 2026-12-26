@@ -7,7 +7,7 @@
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:3000';
 const TIMES = Number(process.env.TIMES || 10);
-const PAGES = ['/', '/login', '/mercadito', '/roxi/chat', '/roxi/guias', '/roxi/ayudas?pais=gt'];
+const PAGES = ['/', '/login', '/mercadito', '/roxi/chat', '/roxi/guias', '/roxi/ayudas?pais=gt', '/roxi/volvi?pais=hn'];
 let failed = 0;
 const check = (ok, what) => { if (!ok) failed += 1; console.log(ok ? 'ok  ' : 'FAIL', what); };
 

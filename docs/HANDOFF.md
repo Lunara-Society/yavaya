@@ -492,7 +492,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **"¿A cuánto está?"** (`platform/docs/roxi/PRICES.md`), **"Avísame cuando llegues"** and **"¿Estás bien?"** after an earthquake (`platform/docs/NEAR.md`), **what runs out** and **"¿Cómo te
   fue?"** (`platform/docs/roxi/DATES.md`), **Roxi without signal** (`platform/docs/roxi/AWAY.md`), **"Hoy cerca de ti"** (`platform/docs/TODAY.md`).
 - Corrected on the way: she keeps what they tell her in another order while she works out a sum.
-- Of the 25, still to do (7, 14 and 16 are in the fifth round, below): 11 more than one question, 12 "Volví a mi país", 13 "¿Qué bus me lleva?", 15 "Nuestra casa", 17
+- Of the 25, still to do (7, 12, 14 and 16 are in the fifth round, below): 11 more than one question, 13 "¿Qué bus me lleva?", 15 "Nuestra casa", 17
   "Roxi atiende tu puesto", 20 "Compremos juntos", 22 "Reservá tu turno", 23 "Roxi intérprete" (her brain translates already), 24 "Historias de la abuela", 25 "Roxi te felicita". 8 "El carné de tu
   bebé" needs a nurse to check it, and 9 "Se necesita sangre" needs the Red Cross.
 - **Never tried on real telephones:** none of the notices, nor the copy without signal.
@@ -515,3 +515,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **16, "El escudo de todos"** (`platform/docs/roxi/SHIELD.md`), on `/roxi/escudo` and in the conversation: when several people bring almost the same suspicious message, Roxi tells the next one, and what it
   asked them for. Of the message only sealed marks stay, for 30 days; who brought it cannot be read either, and nobody can use it to find out whether somebody asked. The privacy page says it. **It is quiet
   until between 4 and 7 people bring the same message.** New table, migration `0075_shield`; new job `shield-upkeep`. **Live since 25 December 2026, 23:58 UTC** (`e5e3951`), with the owner's yes. Checked on yavaya.lat with `tests/e2e/roxi-shield.cjs`; the server's log is clean.
+- **12, "Volví a mi país"** (`platform/docs/roxi/RETURN.md`), on `/roxi/volvi` and in the conversation, also without signal: who receives whoever was deported or came back to Guatemala, Honduras, El Salvador or Mexico,
+  their papers, work and school, step by step, and how to claim the wages, the things or the relative that stayed in the United States. Each step they tick lights a window of a street, and what they tick never leaves
+  the telephone. **For the owner to decide:** for Nicaragua no programme was found, and that is what it says; what the independent press tells about people held or watched on returning there was left out on purpose.
+  **To read again in January:** the bonus of Honduras (not being given on 15 December) and the decree of Mexico (ends on 31 December). On `mercadito`, **not published yet**.

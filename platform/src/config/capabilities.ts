@@ -432,6 +432,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.aid.evidence',
   },
   {
+    // The first day, week and month of whoever was deported or came back (docs/roxi/RETURN.md). Read by hand, with the day on it.
+    key: 'returning',
+    nameKey: 'capability.returning.name',
+    detailKey: 'capability.returning.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.returning.evidence',
+  },
+  {
     // The same suspicious message in several hands (docs/roxi/SHIELD.md). It speaks once enough people have brought it.
     key: 'shield',
     nameKey: 'capability.shield.name',

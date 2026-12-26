@@ -1,0 +1,63 @@
+/* "Volví a mi país": loaded by /roxi/volvi alone. A street at nightfall whose windows light up as the steps are done; each step has its own window to touch. */
+.vp { --lamp: #ffcb6b; --lamp-ink: #211503; --dusk: #17202c; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 6vw, 44px); max-width: 56rem; margin: 0 auto; }
+.vp h1 { margin: 0; font: 600 clamp(2.4rem, 11vw, 4.2rem)/1 var(--serif); letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
+.vp h2 { margin: 0; font: 600 clamp(1.45rem, 5.4vw, 1.9rem)/1.15 var(--serif); color: var(--text); text-wrap: balance; }
+.vp h3 { margin: 0; font: 600 1.28rem/1.2 var(--serif); color: var(--text); text-wrap: balance; }
+.vp p { margin: 0; line-height: 1.52; text-wrap: pretty; }
+.vp > header p { margin-top: 14px; max-width: 36rem; font-size: 1.16rem; color: var(--text-2); }
+.vp :is(a, summary):focus-visible, .vp-tick:has(:focus-visible) { outline: 3px solid var(--lamp); outline-offset: 3px; }
+:root[data-theme="light"] .vp :is(a, summary):focus-visible, :root[data-theme="light"] .vp-tick:has(:focus-visible) { outline-color: #8a5a00; }
+.vp :is(ul, ol) { margin: 0; padding: 0; list-style: none; }
+.vp-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(30px, 6vw, 46px); scroll-margin-top: 90px; }
+
+.vp-countries { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px !important; }
+.vp-countries a { display: inline-flex; align-items: center; min-height: 50px; padding: 0 18px; border: 1.5px solid var(--text-3); border-radius: 10px; color: var(--text); font: 600 1.05rem/1 var(--sans); text-decoration: none; }
+.vp-countries a[aria-current] { border-color: transparent; background: var(--lamp); color: var(--lamp-ink); }
+
+/* The street. Everything is flat colour: the only thing that changes is which windows have light. */
+.vp-scene { overflow: hidden; border-radius: 20px; background: var(--dusk); }
+.vp-street { display: block; width: 100%; height: clamp(210px, 52vw, 400px); }
+.vp-sky.is-1 { fill: #25344a; } .vp-sky.is-2 { fill: #4b4c62; } .vp-sky.is-3 { fill: #a4624f; } .vp-far { fill: #33394c; }
+.vp-wall.is-a { fill: #3f6a68; } .vp-wall.is-b { fill: #8a5240; } .vp-wall.is-own { fill: #c9bda6; } .vp-base { fill: #2f5f73; }
+.vp-roof.is-a { fill: #58332a; } .vp-roof.is-b { fill: #4a2c26; } .vp-roof.is-own { fill: #7d3f2c; } .vp-gable { fill: #b3a68e; } .vp-tiles { fill: none; stroke: #63301f; stroke-width: 3; }
+.vp-post { fill: #5b3b26; } .vp-door { fill: #2a1c14; } .vp-lintel { fill: #5b3b26; } .vp-leaf { fill: #7a4d2e; }
+.vp-path { fill: #2b303b; } .vp-kerb { fill: #575a63; } .vp-inside { fill: var(--lamp); } .vp-spill { fill: var(--lamp); opacity: 0.34; }
+.vp-frame { fill: #4a301f; } .vp-glass { fill: #141b26; transition: fill 0.5s ease; } .vp-bars { fill: none; stroke: #4a301f; stroke-width: 3; }
+:is(.vp-window[data-lit], li[data-done]) .vp-glass { fill: var(--lamp); }
+.vp-pack .is-body { fill: #1f5a66; } .vp-pack .is-pocket { fill: #17454f; } .vp-pack .is-strap { fill: none; stroke: #0f2f36; stroke-width: 3; stroke-linecap: round; }
+.vp .vp-count { padding: 15px 20px 18px; color: #dcd6ca; font-size: 1.05rem; }
+.vp-count b { display: block; color: #fff4dc; font: 600 1.35rem/1.25 var(--serif); font-variant-numeric: lining-nums; }
+
+/* The steps: a window for each one, on the same wall. */
+.vp-when ol { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; margin-top: 20px; }
+.vp-when ol::before { content: ''; position: absolute; top: 12px; bottom: 24px; left: 25px; width: 2px; background: var(--line-strong); }
+.vp-when li { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; scroll-margin-top: 100px; }
+.vp-tick { position: relative; align-self: start; display: block; width: 52px; height: 62px; border-radius: 3px; cursor: pointer; }
+.vp-tick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.vp-tick svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.vp-tick .vp-glass { fill: #26303f; }
+:root[data-theme="light"] .vp-tick .vp-glass { fill: #52606f; } :root[data-theme="light"] li[data-done] .vp-tick .vp-glass { fill: var(--lamp); }
+.vp :is(.vp-when, .vp-there) li p { margin-top: 8px; font-size: 1.08rem; color: var(--text-2); }
+.vp-when li[data-done] h3 { color: var(--text-2); }
+.vp .vp-know { padding-left: 14px; border-left: 3px solid var(--lamp); } .vp-know b { color: var(--text); }
+:root[data-theme="light"] .vp .vp-know { border-left-color: #a36a00; }
+.vp-do { display: flex; flex-wrap: wrap; gap: 10px; }
+.vp .vp-do { margin-top: 14px !important; }
+.vp-do a { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border: 1.5px solid var(--text-3); border-radius: 10px; color: var(--text); font: 700 1.05rem/1.15 var(--sans); text-align: center; text-decoration: none; }
+.vp-do a.is-main { border-color: transparent; background: var(--lamp); color: var(--lamp-ink); }
+.vp summary { display: inline-flex; align-items: center; min-height: 48px; color: var(--text-2); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.vp details li { display: block; padding: 5px 0; overflow-wrap: anywhere; } .vp details a { color: var(--text); }
+.vp .vp-small { font-size: 1rem; color: var(--text-2); }
+
+.vp-care { padding: 20px 22px 22px; border-radius: 16px; background: var(--surface); border: 1.5px solid var(--line-strong); }
+.vp-care h2 { font-size: 1.32rem; } .vp-care p { margin-top: 8px; font-size: 1.08rem; color: var(--text); }
+.vp-none { display: grid; gap: 4px; font-size: 1.12rem; color: var(--text); }
+.vp-there { padding-top: 30px; border-top: 1.5px solid var(--line-strong); }
+.vp-there > ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 20px; }
+.vp-there > ul > li { scroll-margin-top: 100px; }
+.vp > footer { padding-top: 28px; border-top: 1.5px solid var(--line-strong); }
+.vp > footer p { margin-top: 10px; font-size: 1.08rem; color: var(--text-2); max-width: 40rem; }
+@media (min-width: 760px) {
+  .vp-there > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .vp-glass { transition: none; } }

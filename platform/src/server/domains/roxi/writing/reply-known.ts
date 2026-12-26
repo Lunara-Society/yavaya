@@ -16,6 +16,7 @@ import type { RoxiResultItem } from '../service';
 import { guideOf, paperOf, type Intent } from './intents';
 import type { List } from './list';
 import { answerAid } from './reply-aid';
+import { answerReturn } from './reply-returning';
 import { answerScam } from './reply-scam';
 import type { Crowd } from '../shield';
 import { choices } from './sums-in-words';
@@ -151,6 +152,7 @@ export function known(say: Say & { country?: string }, who: Who): Reply | null {
       };
     }
     case 'aid': return answerAid(say, locale, now);
+    case 'return': return answerReturn(say, locale, now);
     case 'ask_country': return { ...nothing, lines: [say.again ? words.asked.again : '', words.guide.askCountry].filter(Boolean), chips: countryChips(countriesOf(guide(say.id))) };
     case 'guide': {
       const entry = guide(say.id);

@@ -2,6 +2,7 @@ import type { Locale } from '@/i18n/config';
 import { aidWords } from '@/i18n/aid';
 import { guidesContent } from '@/i18n/guides';
 import { letterWords } from '@/i18n/letters';
+import { returnWords } from '@/i18n/returning';
 import { writingWords } from '@/i18n/writing';
 import { listen, plain } from '../guides/listen';
 import { guide, type GuideId } from '../guides/library';
@@ -15,6 +16,7 @@ import { hear } from './hear';
 import { FIRST, guideOf, paperOf, type Alarm, type Intent } from './intents';
 import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn, type Again } from './read';
 import { reckon } from './math';
+import { homeIn, returnIn, type ReturnQuestion } from './returning';
 import { askedOfBook, coinOf, correct, lacks, noteIn, type BookQuestion, type Lacks, type Noted } from './notebook';
 import { missing, paidByDay, understand, type Slot } from './sums-in-words';
 import { todayIn, type TodaySaid } from './today';
@@ -48,6 +50,8 @@ export type Say =
   | ({ do: 'food' } & FoodQuestion)
   /** What a government gives (aid.ts). `again`: she did not understand for whom it is. */
   | ({ do: 'aid'; again?: true } & AidQuestion)
+  /** They came back to their country, or wait for somebody who does (returning.ts). */
+  | ({ do: 'return' } & ReturnQuestion)
   /** Arriving well (journey.ts). `sure`: they said yes to what she understood. */
   | { do: 'journey'; order: JourneyOrder; sure: boolean }
   | { do: 'ask_journey'; trip: Trip; what: 'where' | 'when'; again: boolean }
@@ -531,6 +535,18 @@ function next(before: State, text: string, about: About): State {
   delete state.asked;
   const answered = aboutTheMessage(before, state, text, about.locale);
   if (answered) return answered;
+  // "Me deportaron, ¿qué hago?" and, after it, "Honduras" or "¿y mis papeles?".
+  if (!order && !before.ad && !before.noted && !state.sum?.slot) {
+    const told = before.say.do === 'return' ? before.say : null;
+    const back = returnIn(text, told, returnWords(about.locale).ask);
+    const { home } = homeIn(text, told !== null);
+    if (back) {
+      const { of, ...asked } = back;
+      // Where they were sent back from is not where they are.
+      return { country: home ?? of ?? before.country, say: { do: 'return', ...asked } };
+    }
+    if (told && home && words(text).length <= A_FEW + 1) return { country: home, say: told };
+  }
   const went = order ? null : wentIn(text, before.asked === true);
   if (went && (before.asked || (words(text).length <= SHORT_TOLD && top.sure < CHANGED))) return { country: state.country, say: { do: 'went', how: went } };
   // "Apunta arroz y jabón en mi lista". A reminder about the list is a reminder.
