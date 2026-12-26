@@ -1,0 +1,116 @@
+/** "¿Qué bus me lleva?" (docs/BUS.md): the page, the page of each route, the warning on the bus, and what Roxi says. */
+export const busEs = {
+  'bus.title': '¿Qué bus me lleva?',
+  'bus.lead': 'Dime dónde estás y a dónde vas. Te digo qué ruta tomar, dónde subirte y dónde bajarte.',
+  'bus.description': 'Las rutas de bus de Managua y Ciudad Sandino: cuál tomar, dónde subirte, dónde bajarte, horario y pasaje. Funciona también sin internet.',
+  'bus.nav': 'Buses de Managua',
+  'bus.from': '¿Dónde estás?', 'bus.from_hint': 'Mercado Huembes', 'bus.to': '¿A dónde vas?', 'bus.to_hint': 'Metrocentro',
+  'bus.address': 'También entiendo direcciones: «de la rotonda Bello Horizonte, 2 cuadras al lago y 1 arriba».',
+  'bus.here': 'Usar donde estoy', 'bus.here_name': 'Donde estás', 'bus.finding': 'Buscando dónde estás…',
+  'bus.here_no': 'No pude saber dónde estás. Escribe un lugar que quede cerca.', 'bus.here_denied': 'Tu teléfono no dio permiso para ver la ubicación. Escribe un lugar que quede cerca.', 'bus.here_far': 'Por donde estás no pasa ningún bus de Managua. Escribe de dónde sales.',
+  'bus.swap': 'Cambiar: de allá para acá', 'bus.talk': 'Decirlo en voz alta', 'bus.listening': 'Te escucho…', 'bus.blocked': 'El micrófono está apagado para esta página. Escríbelo.', 'bus.unheard': 'No te escuché. Prueba otra vez o escríbelo.',
+  'bus.go': 'Buscar mi bus', 'bus.private': 'Todo se busca en tu teléfono. Tu ubicación no sale de él.',
+  'bus.need_from': 'Escribe dónde estás.', 'bus.need_to': 'Escribe a dónde vas.', 'bus.none': 'No encuentro «{place}». Prueba con algo conocido que quede cerca: un mercado, una rotonda o un hospital.',
+  'bus.loading': 'Abriendo el mapa de los buses…', 'bus.failed': 'No se pudo abrir el mapa. Revisa tu conexión.', 'bus.retry': 'Intentar otra vez',
+  'bus.kind.b': 'Barrio', 'bus.kind.r': 'Rotonda o semáforos', 'bus.kind.h': 'Salud', 'bus.kind.m': 'Mercado o centro comercial', 'bus.kind.e': 'Centro de estudios', 'bus.kind.i': 'Iglesia', 'bus.kind.g': 'Oficina', 'bus.kind.p': 'Lugar conocido', 'bus.kind.s': 'Parada de bus', 'bus.kind.o': 'Negocio',
+  'bus.near': 'por {barrio}', 'bus.recent': 'Los que ya usaste', 'bus.forget': 'Borrarlos',
+
+  'bus.no_trip': 'No encontré un bus que te lleve, ni cambiando una vez.', 'bus.no_trip_why': 'Aquí solo están los buses urbanos de Managua y Ciudad Sandino.',
+  'bus.walk_it': 'Queda cerca: a pie son unos {n} minutos.',
+  'bus.options': 'Maneras de llegar', 'bus.minutes': 'unos {n} min', 'bus.direct': 'un solo bus', 'bus.change': 'cambias una vez', 'bus.fare': 'Pasaje', 'bus.in_all': 'con la espera y lo que caminas', 'bus.or': ' o ', 'bus.and': ' y ',
+  'bus.stops': '{n} paradas', 'bus.stop_one': '1 parada', 'bus.see_stops': 'Ver las paradas', 'bus.route_name': 'ruta {route}', 'bus.the': 'la {route}',
+  'bus.first_comes': 'Sube a la que pase primero.',
+
+  'bus.block.lake': '{n} cuadras al lago', 'bus.block.south': '{n} cuadras al sur', 'bus.block.up': '{n} cuadras arriba', 'bus.block.down': '{n} cuadras abajo',
+  'bus.block_one.lake': 'una cuadra al lago', 'bus.block_one.south': 'una cuadra al sur', 'bus.block_one.up': 'una cuadra arriba', 'bus.block_one.down': 'una cuadra abajo',
+  'bus.way.lake': 'hacia el lago', 'bus.way.south': 'hacia el sur', 'bus.way.up': 'hacia arriba', 'bus.way.down': 'hacia abajo',
+  'bus.step.walk': 'Camina {blocks} hasta la parada «{stop}».', 'bus.step.walk_none': 'La parada «{stop}» está ahí mismo.', 'bus.step.change_none': 'Quédate en la misma parada.',
+  'bus.step.take': 'Toma {routes}.', 'bus.step.heads': 'Dice que va para {end}, y de la parada sale {way}.',
+  'bus.step.ride': 'Son {stops}, unos {minutes} minutos.', 'bus.step.before': 'La parada anterior a la tuya es «{stop}».',
+  'bus.step.off': 'Bájate en «{stop}».', 'bus.step.end': 'Camina {blocks} hasta {place}.', 'bus.step.end_none': '{place} queda ahí mismo.',
+
+  'bus.hours.open': 'Hoy sale de {from} entre las {first} y las {last}.', 'bus.hours.soon': 'Apúrate: hoy el último sale de {from} a las {last}.',
+  'bus.hours.late': 'A esta hora ya no pasa. Hoy el último salió de {from} a las {last}.', 'bus.hours.early': 'Todavía no pasa. El primero sale de {from} a las {first}.', 'bus.hours.none': 'El mapa no tiene el horario de esta ruta.',
+
+  'bus.warn': 'Avísame dónde bajarme', 'bus.share': 'Enviar por WhatsApp', 'bus.hear': 'Escuchar', 'bus.hush': 'Callar', 'bus.share_title': 'Para llegar a {place} en bus:',
+  'bus.map.label': 'Mapa del viaje. El lago queda arriba.', 'bus.map.route': 'Mapa de la ruta {route}. El lago queda arriba.', 'bus.map.all': 'Ver todo el viaje', 'bus.map.lake': 'al lago', 'bus.map.up': 'arriba',
+  'bus.about': 'Este mapa lo hacen vecinos voluntarios en OpenStreetMap. El nuestro es del {date}. Las rutas, los horarios y el pasaje cambian, y hay calles en obras: si dudas, pregúntale al chofer.', 'bus.about_link': '© colaboradores de OpenStreetMap',
+  'bus.kept': 'Ya quedó guardado en este teléfono. La próxima vez funciona aunque no tengas internet.',
+  'bus.all': 'Todas las rutas', 'bus.all_lead': 'Toca una para ver por dónde pasa, sus paradas y su horario.',
+
+  'bus.route.title': 'Ruta {route}', 'bus.route.meta': 'Ruta {route} de Managua: por dónde pasa, paradas y horario', 'bus.route.description': 'La ruta {route} va entre {from} y {to}. Mira sus {n} paradas, a qué hora sale, cuánto cuesta y su mapa.',
+  'bus.route.way': 'De {from} a {to}', 'bus.route.hours': 'A qué hora sale', 'bus.route.week': 'Lunes a viernes', 'bus.route.saturday': 'Sábado', 'bus.route.sunday': 'Domingo', 'bus.route.between': '{first} a {last}', 'bus.route.leaves': 'Desde {place}',
+  'bus.route.whole': 'De punta a punta son unos {n} minutos.', 'bus.route.also': 'También pasan {routes}', 'bus.route.count': '{n} paradas', 'bus.route.find': 'Buscar cómo llegar', 'bus.route.others': 'Otras rutas',
+
+  'bus.ride.on': 'Vas en {route}', 'bus.ride.left': 'paradas para bajarte', 'bus.ride.left_one': 'parada para bajarte', 'bus.ride.yours': 'Tu parada es «{stop}».', 'bus.ride.now': 'Ahora viene «{stop}».',
+  'bus.ride.soon': 'Prepárate', 'bus.ride.next': 'La próxima es la tuya', 'bus.ride.here': 'Bájate aquí', 'bus.ride.passed': 'Ya te pasaste. Bájate en la que sigue y regresa a pie.',
+  'bus.ride.wait': 'Buscando por dónde vas…', 'bus.ride.before': 'Cuando vayas en el bus, empiezo a contar.', 'bus.ride.weak': 'La ubicación llega débil. Fíjate tú también por la ventana.', 'bus.ride.away': 'No parece que vayas por el camino de esta ruta.', 'bus.ride.denied': 'Para avisarte necesito tu ubicación. Dale permiso a esta página en tu navegador y prueba otra vez.',
+  'bus.ride.keep_on': 'Deja esta pantalla encendida. Con el teléfono bloqueado no te puedo avisar.', 'bus.ride.off': 'Ya me bajé', 'bus.ride.close': 'Quitar el aviso', 'bus.ride.boarded': 'Ya me subí a {route}',
+  'bus.ride.say_start': 'Listo. Te aviso cuando falten {n} paradas.', 'bus.ride.say_soon': 'Prepárate. Faltan {n} paradas.', 'bus.ride.say_next': 'La próxima parada es la tuya. {stop}.', 'bus.ride.say_here': 'Bájate aquí. {stop}.', 'bus.ride.say_passed': 'Ya te pasaste. Bájate en la que sigue.',
+
+  'bus.say.trip': 'Para ir de {from} a {to} toma {routes}.', 'bus.say.get_on': 'Te subes en «{stop}» y te bajas en «{off}».', 'bus.say.change': 'Primero toma {first} en «{stop}» y bájate en «{off}». Ahí tomas {second} y te bajas en «{end}».', 'bus.say.takes': 'Con la espera son unos {n} minutos, y el pasaje es de {fare}.', 'bus.say.takes_two': 'Con la espera son unos {n} minutos. Pagas dos pasajes: {fare} en total.',
+  'bus.say.from': '¿Desde dónde sales? Escribe un lugar conocido o una dirección.', 'bus.say.to': '¿A dónde quieres ir? Escribe un lugar conocido o una dirección.', 'bus.say.passes': 'Por {place} pasan {routes}.', 'bus.say.none': 'No encuentro «{place}» en Managua. Dime algo conocido que quede cerca.',
+  'bus.say.route': 'La ruta {route} va entre {from} y {to}.', 'bus.say.route_by': 'Pasa por {stops}.', 'bus.say.no_route': 'No conozco la ruta {route} en Managua.', 'bus.say.last': 'De {from} sale hoy entre las {first} y las {last}.',
+  'bus.say.only': 'Por ahora solo conozco los buses urbanos de Managua y Ciudad Sandino.', 'bus.say.see': 'Verlo en el mapa', 'bus.say.see_route': 'Ver la ruta {route}', 'bus.say.page': 'Buscar mi bus', 'bus.say.note': 'El mapa lo hacen voluntarios y es del {date}. Si dudas, pregúntale al chofer.', 'bus.say.near_you': 'donde estás',
+
+  'capability.bus.name': 'Buses de Managua: «¿Qué bus me lleva?»', 'capability.bus.detail': 'Qué ruta tomar en Managua y Ciudad Sandino, dónde subirse y bajarse, con mapa, horario y pasaje, y un aviso al llegar a la parada. Funciona sin internet después de la primera vez.',
+  'capability.bus.evidence': 'Los datos son de OpenStreetMap, hechos por voluntarios. No sabemos por dónde va cada bus en este momento: los minutos son un cálculo nuestro.',
+} as const;
+
+export const busEn: Record<keyof typeof busEs, string> = {
+  'bus.title': 'Which bus do I take?',
+  'bus.lead': 'Tell me where you are and where you are going. I will tell you which route to take, where to get on and where to get off.',
+  'bus.description': 'The bus routes of Managua and Ciudad Sandino: which one to take, where to get on and off, hours and fare. It also works without internet.',
+  'bus.nav': 'Managua buses',
+  'bus.from': 'Where are you?', 'bus.from_hint': 'Mercado Huembes', 'bus.to': 'Where are you going?', 'bus.to_hint': 'Metrocentro',
+  'bus.address': 'I also understand directions as people give them here: “de la rotonda Bello Horizonte, 2 cuadras al lago y 1 arriba”.',
+  'bus.here': 'Use where I am', 'bus.here_name': 'Where you are', 'bus.finding': 'Finding where you are…',
+  'bus.here_no': 'I could not find where you are. Type a place that is near.', 'bus.here_denied': 'Your phone did not allow its location. Type a place that is near.', 'bus.here_far': 'No Managua bus passes where you are. Type where you are leaving from.',
+  'bus.swap': 'Swap: there to here', 'bus.talk': 'Say it out loud', 'bus.listening': 'Listening…', 'bus.blocked': 'The microphone is off for this page. Type it.', 'bus.unheard': 'I did not hear you. Try again or type it.',
+  'bus.go': 'Find my bus', 'bus.private': 'Everything is worked out on your phone. Your location does not leave it.',
+  'bus.need_from': 'Type where you are.', 'bus.need_to': 'Type where you are going.', 'bus.none': 'I cannot find “{place}”. Try something well known that is near: a market, a roundabout or a hospital.',
+  'bus.loading': 'Opening the bus map…', 'bus.failed': 'The map could not be opened. Check your connection.', 'bus.retry': 'Try again',
+  'bus.kind.b': 'Neighbourhood', 'bus.kind.r': 'Roundabout or traffic lights', 'bus.kind.h': 'Health', 'bus.kind.m': 'Market or shopping centre', 'bus.kind.e': 'School or university', 'bus.kind.i': 'Church', 'bus.kind.g': 'Office', 'bus.kind.p': 'Landmark', 'bus.kind.s': 'Bus stop', 'bus.kind.o': 'Business',
+  'bus.near': 'near {barrio}', 'bus.recent': 'The ones you used', 'bus.forget': 'Clear them',
+
+  'bus.no_trip': 'I found no bus that takes you there, not even changing once.', 'bus.no_trip_why': 'Only the city buses of Managua and Ciudad Sandino are here.',
+  'bus.walk_it': 'It is near: about {n} minutes on foot.',
+  'bus.options': 'Ways to get there', 'bus.minutes': 'about {n} min', 'bus.direct': 'one bus', 'bus.change': 'one change', 'bus.fare': 'Fare', 'bus.in_all': 'with the wait and the walk', 'bus.or': ' or ', 'bus.and': ' and ',
+  'bus.stops': '{n} stops', 'bus.stop_one': '1 stop', 'bus.see_stops': 'See the stops', 'bus.route_name': 'route {route}', 'bus.the': 'the {route}',
+  'bus.first_comes': 'Take whichever comes first.',
+
+  'bus.block.lake': '{n} blocks toward the lake (north)', 'bus.block.south': '{n} blocks south', 'bus.block.up': '{n} blocks “arriba” (east)', 'bus.block.down': '{n} blocks “abajo” (west)',
+  'bus.block_one.lake': 'one block toward the lake (north)', 'bus.block_one.south': 'one block south', 'bus.block_one.up': 'one block “arriba” (east)', 'bus.block_one.down': 'one block “abajo” (west)',
+  'bus.way.lake': 'toward the lake', 'bus.way.south': 'south', 'bus.way.up': 'east', 'bus.way.down': 'west',
+  'bus.step.walk': 'Walk {blocks} to the stop “{stop}”.', 'bus.step.walk_none': 'The stop “{stop}” is right there.', 'bus.step.change_none': 'Stay at the same stop.',
+  'bus.step.take': 'Take {routes}.', 'bus.step.heads': 'It says it goes to {end}, and it leaves the stop going {way}.',
+  'bus.step.ride': 'It is {stops}, about {minutes} minutes.', 'bus.step.before': 'The stop before yours is “{stop}”.',
+  'bus.step.off': 'Get off at “{stop}”.', 'bus.step.end': 'Walk {blocks} to {place}.', 'bus.step.end_none': '{place} is right there.',
+
+  'bus.hours.open': 'Today it leaves {from} between {first} and {last}.', 'bus.hours.soon': 'Hurry: today the last one leaves {from} at {last}.',
+  'bus.hours.late': 'It no longer runs at this time. Today the last one left {from} at {last}.', 'bus.hours.early': 'It does not run yet. The first one leaves {from} at {first}.', 'bus.hours.none': 'The map does not have the hours of this route.',
+
+  'bus.warn': 'Tell me where to get off', 'bus.share': 'Send on WhatsApp', 'bus.hear': 'Listen', 'bus.hush': 'Stop', 'bus.share_title': 'How to get to {place} by bus:',
+  'bus.map.label': 'Map of the trip. The lake is at the top.', 'bus.map.route': 'Map of route {route}. The lake is at the top.', 'bus.map.all': 'See the whole trip', 'bus.map.lake': 'to the lake', 'bus.map.up': 'east',
+  'bus.about': 'Volunteers make this map on OpenStreetMap. Ours is from {date}. Routes, hours and fares change, and some streets are being repaired: if in doubt, ask the driver.', 'bus.about_link': '© OpenStreetMap contributors',
+  'bus.kept': 'It is now kept on this phone. Next time it works even without internet.',
+  'bus.all': 'All the routes', 'bus.all_lead': 'Touch one to see where it passes, its stops and its hours.',
+
+  'bus.route.title': 'Route {route}', 'bus.route.meta': 'Managua route {route}: where it passes, stops and hours', 'bus.route.description': 'Route {route} runs between {from} and {to}. See its {n} stops, when it leaves, what it costs and its map.',
+  'bus.route.way': 'From {from} to {to}', 'bus.route.hours': 'When it leaves', 'bus.route.week': 'Monday to Friday', 'bus.route.saturday': 'Saturday', 'bus.route.sunday': 'Sunday', 'bus.route.between': '{first} to {last}', 'bus.route.leaves': 'From {place}',
+  'bus.route.whole': 'From end to end it takes about {n} minutes.', 'bus.route.also': 'Also {routes}', 'bus.route.count': '{n} stops', 'bus.route.find': 'Find my way', 'bus.route.others': 'Other routes',
+
+  'bus.ride.on': 'You are on {route}', 'bus.ride.left': 'stops until you get off', 'bus.ride.left_one': 'stop until you get off', 'bus.ride.yours': 'Your stop is “{stop}”.', 'bus.ride.now': 'Next comes “{stop}”.',
+  'bus.ride.soon': 'Get ready', 'bus.ride.next': 'The next one is yours', 'bus.ride.here': 'Get off here', 'bus.ride.passed': 'You have passed it. Get off at the next one and walk back.',
+  'bus.ride.wait': 'Finding where you are…', 'bus.ride.before': 'Once you are on the bus, I start counting.', 'bus.ride.weak': 'The location is weak. Look out of the window too.', 'bus.ride.away': 'You do not seem to be on the road of this route.', 'bus.ride.denied': 'To tell you I need your location. Allow it for this page in your browser and try again.',
+  'bus.ride.keep_on': 'Leave this screen on. With the phone locked I cannot tell you.', 'bus.ride.off': 'I got off', 'bus.ride.close': 'Stop telling me', 'bus.ride.boarded': 'I am on {route} now',
+  'bus.ride.say_start': 'Done. I will tell you when there are {n} stops left.', 'bus.ride.say_soon': 'Get ready. {n} stops left.', 'bus.ride.say_next': 'The next stop is yours. {stop}.', 'bus.ride.say_here': 'Get off here. {stop}.', 'bus.ride.say_passed': 'You have passed it. Get off at the next one.',
+
+  'bus.say.trip': 'To go from {from} to {to}, take {routes}.', 'bus.say.get_on': 'You get on at “{stop}” and get off at “{off}”.', 'bus.say.change': 'First take {first} at “{stop}” and get off at “{off}”. There you take {second} and get off at “{end}”.', 'bus.say.takes': 'With the waiting it is about {n} minutes, and the fare is {fare}.', 'bus.say.takes_two': 'With the waiting it is about {n} minutes. You pay two fares: {fare} in all.',
+  'bus.say.from': 'Where are you leaving from? Type a well known place or an address.', 'bus.say.to': 'Where do you want to go? Type a well known place or an address.', 'bus.say.passes': '{routes} pass by {place}.', 'bus.say.none': 'I cannot find “{place}” in Managua. Tell me something well known that is near.',
+  'bus.say.route': 'Route {route} runs between {from} and {to}.', 'bus.say.route_by': 'It passes by {stops}.', 'bus.say.no_route': 'I do not know a route {route} in Managua.', 'bus.say.last': 'From {from} it leaves today between {first} and {last}.',
+  'bus.say.only': 'For now I only know the city buses of Managua and Ciudad Sandino.', 'bus.say.see': 'See it on the map', 'bus.say.see_route': 'See route {route}', 'bus.say.page': 'Find my bus', 'bus.say.note': 'Volunteers make the map and it is from {date}. If in doubt, ask the driver.', 'bus.say.near_you': 'where you are',
+
+  'capability.bus.name': 'Managua buses: “Which bus do I take?”', 'capability.bus.detail': 'Which route to take in Managua and Ciudad Sandino, where to get on and off, with a map, hours and fare, and a warning at your stop. It works without internet after the first time.',
+  'capability.bus.evidence': 'The data comes from OpenStreetMap, made by volunteers. We do not know where each bus is right now: the minutes are our own estimate.',
+};

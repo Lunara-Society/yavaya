@@ -529,11 +529,12 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   Left out on purpose: health trades (an appointment with a doctor is health data; it needs the owner's word and a lawyer), several people attending in one agenda, and "take a number" queues.
   **No real shop has used it.** **Live since 26 December, 13:14 UTC** (`4ac05f3`), with the owner's yes. Checked on yavaya.lat signed out; the server's log is clean.
   Found on the live site and corrected on `mercadito`: Roxi did not understand "quiero cortarme el pelo mañana" nor "soy barbero, abro de 8 a 6 y cobro 150", because neither says "turno".
-- **13, "¿Qué bus me lleva?": looked into on 26 December, not begun.** It can be done with real data. OpenStreetMap (ODbL: say "© OpenStreetMap contributors") has the 46 routes of Managua in both directions, with 1,709 stops,
-  almost all named, fares and hours, and its volunteers edited nearly all of them during 2026. Ask Overpass for `relation["route"="bus"]["network"="IRTRAMMA"](11.9,-86.5,12.3,-86.0)` with its `platform` members;
-  `overpass.private.coffee` answers from here (it asks for a minute between large questions), `overpass-api.de` drops the connection. All of it packed is 28 KB, so it can work without signal. 11,500 named places (with
-  `alt_name`, `old_name`, `loc_name`) let her understand "de la rotonda Bello Horizonte, 2 cuadras al lago". The packaged file of MapaNica is from October 2020: do not use it. The avenue Héroes y Mártires is being rebuilt
-  all this year, so she has to say the date of the map and to ask the driver.
+- **13, "¿Qué bus me lleva?"** (`platform/docs/BUS.md`), on `/bus` (also inside the store's app), with a page for each of the 46 routes of Managua and Ciudad Sandino, and in the conversation. Somebody writes, or says, where they
+  are and where they are going, also "de la rotonda Bello Horizonte, 2 cuadras al lago y 1 arriba", and gets the bus, the stops, the minutes and the fare on a map with the lake on top. "Avísame dónde bajarme" rides with them
+  and rings two stops before. Everything is worked out on the telephone, which keeps the map for when there is no internet; no account, no table and no job.
+  The data is OpenStreetMap's (ODbL: the credit has to stay), made with `scripts/bus-data.mjs`, to be run again a few times a year; `overpass.private.coffee` answers from here, `overpass-api.de` drops the connection. The
+  packaged file of MapaNica is from October 2020: do not use it. The avenue Héroes y Mártires is being rebuilt all this year, so the pages say the date of the map and to ask the driver.
+  **Nobody has ridden a real bus with it yet.**
 
 ## 26 December 2026: the founder offer for businesses
 - The owner approved the prices of the first campaign in Nicaragua: **30 days free from the day the business is published, then C$490 a month** for the first 50 businesses, until 31 January 2027, fixed for 12 months from
@@ -543,6 +544,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - A person visits the businesses. The conditions sheet, the guide for the visits and the price card were made as files for the owner; they are not in this repository.
 - **On the site** (`platform/docs/PLANS-BUSINESS.md`): `/planes` (prices, almanac of the free days, form), `/planes/condiciones` (also the sheet to print and sign), `/planes/mi/<code>` (the page of each business) and
   `/admin/planes` (the team's list, with the role `business_host`). New tables, migration `0077_business_plans`; new job `plans-upkeep`. Closed in the store's app. **Live since 26 December, 14:55 UTC** (`091ba23`); checked on yavaya.lat signed out.
+  With the card since **26 December, 16:34 UTC** (`95f7a9f`), checked the same way. **No real card has been registered yet.**
   The bigger plan (C$1,490) was suggested to him and he has not approved it: it is closed in `BUSINESS_PLANS.plus.open`.
 - There is no registered company: the sheet carries the name and address of the person who gives the service, and the terms say so. An accountant has to be asked before the first payment (about 25 January at the earliest).
 - The pay of whoever visits the businesses: "I'll decide her pay later".

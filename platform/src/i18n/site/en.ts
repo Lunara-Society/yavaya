@@ -70,6 +70,7 @@ export const siteEn: SiteContent = {
     chat: 'Talk to Roxi',
     guides: 'Roxi’s guides',
     greeting: 'A video with their name',
+    bus: 'Managua buses',
     studio: '3D Studio',
     plans: 'Plans for businesses',
     help: 'Help',
@@ -1022,6 +1023,17 @@ export const siteEn: SiteContent = {
             'Whoever has the link of your slip can see that turn, change it or give it back: send it only to whom you want.',
             'Your slips, and your name and telephone so that you do not write them again, are also kept by your own telephone.',
             'If you take bookings, the name of your business, where it is, your hours, your prices and your WhatsApp are public.',
+          ],
+        },
+        {
+          id: 'buses',
+          title: 'If you look for a bus',
+          text: 'No account is needed. The map comes to your telephone, and everything is looked for right there.',
+          list: [
+            'The places that you write in “Which bus do I take?” and your location **do not leave your telephone**. Neither do they when we tell you where to get off.',
+            'Your telephone remembers the last **{places} places** that you chose, so that you do not write them again, and keeps the map for when you have no internet. The places can be erased right there.',
+            'If you say the place out loud, the browser of your telephone turns it into text, and it may do so on the servers of its company.',
+            'If you ask Roxi, what you write to her reaches Yavaya like any other question.',
           ],
         },
         {

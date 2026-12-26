@@ -1,3 +1,5 @@
+import { busNetwork, routePage } from '@/server/domains/bus/data';
+import { routes } from '@/ui/bus/network';
 import type { MetadataRoute } from 'next';
 import { sql } from 'drizzle-orm';
 import { db } from '@/server/db/client';
@@ -60,6 +62,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Roxi's guides answer what people search for ("cuánto me toca de aguinaldo"), so each has its own address.
   pages.push(...GUIDE_IDS.map((id) => ({ url: `${base}/roxi/guias/${id}`, changeFrequency: 'weekly' as const, priority: 0.6, alternates: withEnglish(`${base}/roxi/guias/${id}`) })));
   pages.push(...['/roxi/chat', '/roxi/lista', '/a-cuanto-esta', '/llego', '/hoy', '/turno', '/planes', '/planes/condiciones', '/felicita', '/roxi/ayudas', '/roxi/volvi', '/roxi/escudo', '/roxi/facil', '/roxi/cartas', ...LETTER_KINDS.map(letterPath)].map((path) => ({ url: `${base}${path}`, changeFrequency: 'monthly' as const, priority: 0.6, alternates: withEnglish(`${base}${path}`) })));
+  // "Ruta 110 Managua" is what people write: each one has its page.
+  pages.push(...routes(busNetwork()).map((ref) => ({ url: `${base}${routePage(ref)}`, changeFrequency: 'monthly' as const, priority: 0.6, alternates: withEnglish(`${base}${routePage(ref)}`) })));
   // Not the prayer wall: it is for members only and marked noindex, so listing it only contradicted itself.
   pages.push(
     ...['/mercadito/about', '/services/about', '/work/about', '/yavayago/about', '/yavayago/viajes', '/community/about', '/animals/about', '/animals/learn', '/animals/lost'].map((path) => ({

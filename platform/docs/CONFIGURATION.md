@@ -2146,3 +2146,6 @@ to pay, how long names and telephones stay (60 and 90 days) and the days of the 
 
 "Reserva tu turno" (docs/TURNS.md): how far ahead and how close to now somebody can book, how many turns one telephone may have, how many a shop may be given in a day, when each side is
 told, and that everything is erased a week later (`TURN_RULES`) are ours. So is that no health trade is offered: an appointment with a doctor says something about somebody's health.
+
+"¿Qué bus me lleva?" (docs/BUS.md): how far people walk to a stop, how long they wait, when changing buses is worth it, when they are told to get ready and how many places their telephone
+remembers (`BUS_RULES`) are ours. The routes, the hours and the fares are not: they come from OpenStreetMap, and `node scripts/bus-data.mjs` brings them again. Somebody has to run it a few times a year.

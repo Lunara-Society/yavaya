@@ -82,6 +82,7 @@ export const siteEs = {
     chat: 'Habla con Roxi',
     guides: 'Guías de Roxi',
     greeting: 'Un video con su nombre',
+    bus: 'Buses de Managua',
     studio: 'Estudio 3D',
     plans: 'Planes para negocios',
     help: 'Ayuda',
@@ -1035,6 +1036,17 @@ export const siteEs = {
             'Quien tenga el enlace de tu ficha puede ver ese turno, cambiarlo o devolverlo: mándalo solo a quien quieras.',
             'Tus fichas, y el nombre y el teléfono para no escribirlos otra vez, los guarda además tu propio teléfono.',
             'Si das turnos, son públicos el nombre de tu negocio, dónde queda, tus horas, tus precios y tu WhatsApp.',
+          ],
+        },
+        {
+          id: 'buses',
+          title: 'Si buscas un bus',
+          text: 'No hace falta cuenta. El mapa viene a tu teléfono y todo se busca ahí mismo.',
+          list: [
+            'Los lugares que escribes en «¿Qué bus me lleva?» y tu ubicación **no salen de tu teléfono**. Tampoco cuando te avisamos dónde bajarte.',
+            'Tu teléfono recuerda los últimos **{places} lugares** que elegiste, para no escribirlos otra vez, y guarda el mapa para cuando no tengas internet. Los lugares se borran ahí mismo.',
+            'Si dices el lugar en voz alta, el navegador de tu teléfono lo convierte en texto, y puede hacerlo en los servidores de su empresa.',
+            'Si se lo preguntas a Roxi, lo que le escribes llega a Yavaya como cualquier otra pregunta.',
           ],
         },
         {

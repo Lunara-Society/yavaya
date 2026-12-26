@@ -27,6 +27,7 @@ import { answerDates } from './reply-dates';
 import { answerJourney } from './reply-journey';
 import { answerList } from './reply-list';
 import { answerToday } from './reply-today';
+import { answerBus } from './reply-bus';
 import { answerPlans } from './reply-plans';
 import { answerTurn } from './reply-turns';
 import { guideLink, HERE, joinLinks, known, NOTHING, STARTERS, usedIn, type Link, type Reply, type Who } from './reply-known';
@@ -122,6 +123,7 @@ export async function reply(executor: Executor, say: Say & { country?: string },
     case 'expires': case 'ask_expires': case 'went': return answerDates(executor, say, who);
     case 'today': return answerToday(executor, say, who);
     case 'turn': return answerTurn(executor, say, who);
+    case 'bus': return answerBus(executor, say.said, who);
     case 'plans': return answerPlans(executor, say.country, who);
     case 'ask_remind': return { ...nothing, lines: [say.again ? words.asked.again : '', words.remind[say.what]].filter(Boolean) };
     case 'remind': {

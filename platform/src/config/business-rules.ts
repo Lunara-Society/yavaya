@@ -1897,3 +1897,41 @@ export const BUSINESS_PLANS = {
   townMaxLength: 60,
   noteMaxLength: 600,
 } as const;
+
+/**
+ * "¿Qué bus me lleva?" (docs/BUS.md). All of these are our own estimates: how fast somebody walks, how long they wait, and when a change
+ * of bus is worth it.
+ */
+export const BUS_RULES = {
+  walkPerMinute: 70,
+  /** Streets are not straight lines. */
+  detour: 1.3,
+  waitMinutes: 8,
+  /** What changing costs, besides the waiting. */
+  changeMinutes: 4,
+  changeWalk: 230,
+  /** How far they walk to a stop, in metres: the next one only when nothing is found with the one before. */
+  reach: [600, 1_000, 1_600],
+  /** Two buses are the same to them when they leave from here to there and arrive with this difference. */
+  sameStop: 120,
+  sameMinutes: 6,
+  options: 3,
+  /** A way that is this much longer than the best is not shown. */
+  worseMinutes: 25,
+  worthChanging: 12,
+  onFoot: 900,
+  /** A cuadra: a hundred varas. */
+  blockMetres: 84,
+  /** Riding: how far from the road is still on the bus, what accuracy is of use, and with how many stops to go they are told. */
+  offRoad: 220,
+  accuracy: 150,
+  warnStops: 2,
+  /** So near a stop that the bus is at it, how far beyond theirs is too far, and how much road is looked at before and after their ride. */
+  atStop: 60,
+  passed: 150,
+  slack: 1_500,
+  /** The last buses of the day: they are warned from this many minutes before. */
+  lastMinutes: 45,
+  /** Places that the telephone remembers. */
+  remembers: 5,
+} as const;

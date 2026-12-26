@@ -432,6 +432,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.business_plans.evidence',
   },
   {
+    // The buses of Managua (docs/BUS.md). Worked out on the telephone, from a map that volunteers make.
+    key: 'bus',
+    nameKey: 'capability.bus.name',
+    detailKey: 'capability.bus.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.bus.evidence',
+  },
+  {
     // Work and food for today (docs/TODAY.md).
     key: 'today',
     nameKey: 'capability.today.name',

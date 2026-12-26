@@ -12,6 +12,7 @@ import { mindEs } from './mind';
 import { nearEs } from './near';
 import { todayEs } from './today';
 import { turnsEs } from './turns';
+import { busEs } from './bus';
 import { plansEs } from './plans';
 import { datesEs } from './dates';
 import { identityAssetsEs } from './identity-assets';
@@ -5840,6 +5841,7 @@ export const es = {
   ...todayEs,
   ...turnsEs,
   ...plansEs,
+  ...busEs,
   ...datesEs,
   // --- "Buenos días" (docs/SUNRISE.md) ---
   'sunrise.title': 'Buenos días',

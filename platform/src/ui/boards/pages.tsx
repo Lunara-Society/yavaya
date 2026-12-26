@@ -19,6 +19,7 @@ import { signInPath } from '@/server/auth/sign-in-path';
 import { ANY_PLACE, browsePlace, widenWhenEmpty } from '@/server/place-choice';
 import { WidenedNote } from '@/ui/site/widened-note';
 import { utilityReports } from '@/server/domains/boards/service';
+import { BUS_PAGE } from '@/server/domains/bus/data';
 import { alertHref, BOARD_REPORT_CATEGORIES, getBoardPost, listBoardPosts, markBoardAlertSeen, myBoardAlerts, myBoardPosts, subdistrictCounts, type BoardPostView } from '@/server/domains/boards/service';
 import { closeBoardPostAction, deleteBoardAlertAction, reportBoardPostAction, saveBoardAlertAction } from '@/app/boards/actions';
 import { mediaStorage } from '@/server/domains/media/storage';
@@ -221,6 +222,8 @@ export async function BoardHome({ district, searchParams }: { district: BoardDis
                   fallbackHref={publish}
                 />
               ) : null}
+              {/* A ready answer that needs no post: the buses of a city (docs/BUS.md). */}
+              {district === 'movilidad' ? <Link className="btn btn-line" href={BUS_PAGE}>{t('bus.nav')}</Link> : null}
               {userId ? (
                 <Link className="btn btn-line" href={mine ? base : `${base}?mine=1`}>
                   {mine ? t('board.all') : t('board.mine')}

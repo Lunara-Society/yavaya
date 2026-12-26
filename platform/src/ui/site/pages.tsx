@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { BUSINESS_PLANS, GO_PLAN_RULES, packageSavingPercent, ROXI_CREDIT_PACKS, ROXI_PLANS, SITE_STATS_RULES, TOKEN_PACKAGES, TOKEN_RULES } from '@/config/business-rules';
+import { BUS_RULES, BUSINESS_PLANS, GO_PLAN_RULES, packageSavingPercent, ROXI_CREDIT_PACKS, ROXI_PLANS, SITE_STATS_RULES, TOKEN_PACKAGES, TOKEN_RULES } from '@/config/business-rules';
 import { STUDIO_3D } from '@/config/studio-3d';
 import { TokenPack } from '@/ui/tokens/pack';
 import { fillTokenRow, type TokenFacts } from '@/ui/tokens/facts';
@@ -1091,7 +1091,7 @@ export function TermsBody({ c }: { c: SiteContent }) {
 }
 
 /** Numbers the privacy text quotes from the rules, so the page and the scheduler can never disagree. */
-const PRIVACY_NUMBERS: Record<string, number> = { keepDays: SITE_STATS_RULES.keepDays, asked: BUSINESS_PLANS.keepAskedDays, ended: BUSINESS_PLANS.keepEndedDays };
+const PRIVACY_NUMBERS: Record<string, number> = { keepDays: SITE_STATS_RULES.keepDays, asked: BUSINESS_PLANS.keepAskedDays, ended: BUSINESS_PLANS.keepEndedDays, places: BUS_RULES.remembers };
 const withNumbers = (text: string) => text.replace(/\{(\w+)\}/g, (match, name: string) => (name in PRIVACY_NUMBERS ? String(PRIVACY_NUMBERS[name]) : match));
 
 export function PrivacyBody({ c }: { c: SiteContent }) {

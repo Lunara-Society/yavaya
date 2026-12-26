@@ -126,7 +126,7 @@ export async function SiteShell({
   const groups: Array<[string, PageId[]]> = [
     [c.ui.menu.districts, ['districts', ...DISTRICT_IDS]],
     [c.ui.menu.platform, open(['trust', 'reputation', 'tokens', 'pricing', 'transparency'])],
-    [c.ui.menu.yavaya, ['chat', 'guides', 'greeting', 'studio', 'plans', 'about', 'guide', 'roadmap', 'status', 'help', 'privacy', 'terms']],
+    [c.ui.menu.yavaya, ['chat', 'guides', 'bus', 'greeting', 'studio', 'plans', 'about', 'guide', 'roadmap', 'status', 'help', 'privacy', 'terms']],
   ];
 
   return (
