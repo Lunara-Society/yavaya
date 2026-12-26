@@ -5,7 +5,8 @@ import { ROXI_MEMORY_RULES } from '@/config/business-rules';
 import { closeDb, db } from '@/server/db/client';
 import { locations, mercaditoListings, roxiHelpDaily, roxiItems, roxiLists, userProfiles, users } from '@/server/db/schema';
 import { register } from '@/server/domains/identity/service';
-import { recentEntries } from '@/server/domains/roxi/business';
+import { memberClock } from '@/server/domains/roxi/world';
+import { recordEntry, voidEntry, recentEntries } from '@/server/domains/roxi/business';
 import { addPerson, fiadoBook } from '@/server/domains/roxi/fiado';
 import { memberList } from '@/server/domains/roxi/list';
 import { addItem, listItems } from '@/server/domains/roxi/items';
@@ -351,5 +352,48 @@ describe('on WhatsApp, when ElevenLabs is silent', () => {
   it('keeps nothing', async () => {
     expect((await answer([came('acordate que mi hija se llama Sofía')]))?.text).toContain('no guardo nada');
     expect(await db().select().from(roxiItems)).toEqual([]);
+  });
+});
+
+
+describe('Roxi workbench through member entry points', () => {
+  it('offers local draft tools to all and requires an account for CSV', async () => {
+    expect((await write(['Crear documento profesional'])).links[0]?.href).toBe('/roxi/taller#document');
+    expect((await write(['Crear pieza gráfica'])).links[0]?.href).toBe('/roxi/taller#media');
+    const guest = await write(['Descargar informe de negocio']);
+    expect(guest.lines.join(' ')).toContain('sesión');
+    const { GET } = await import('@/app/api/roxi/business/report/route');
+    expect((await GET(new Request('https://yavaya.lat/api/roxi/business/report?period=day'))).status).toBe(401);
+    await member();
+    expect((await write(['Descargar informe de negocio'])).links[0]?.href).toBe('/roxi/taller#business');
+  });
+  it('reports only the signed-in member, by currency and excluding voids', async () => {
+    const first = await member();
+    const other = await person('Otro');
+    await db().update(userProfiles).set({ locationId: managua }).where(eq(userProfiles.userId, other));
+    const { today } = await memberClock(db(), first);
+    await recordEntry(db(), first, { kind: 'sale', amount: 100, cost: 30, currency: 'NIO', day: today });
+    await recordEntry(db(), first, { kind: 'expense', amount: 120, currency: 'NIO', day: today });
+    await recordEntry(db(), first, { kind: 'sale', amount: 25, currency: 'USD', day: today });
+    const mistaken = await recordEntry(db(), first, { kind: 'sale', amount: 654321, currency: 'USD', day: today });
+    await voidEntry(db(), first, mistaken.id);
+    await recordEntry(db(), other, { kind: 'sale', amount: 987654, currency: 'NIO', day: today });
+    const { GET } = await import('@/app/api/roxi/business/report/route');
+    const url = 'https://yavaya.lat/api/roxi/business/report?period=';
+    expect((await GET(new Request(url + 'wrong'))).status).toBe(400);
+    // An attacker-chosen id is ignored.
+    const response = await GET(new Request(url + 'day&userId=' + other));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toContain('no-store');
+    expect(response.headers.get('content-disposition')).toContain('.csv');
+    const csv = await response.text();
+    expect(csv).toContain('"NIO",100.00,1,100.00,30.00,70.00,0.00,120.00,-20.00');
+    expect(csv).toContain('"USD",25.00,1,0.00');
+    expect(csv).not.toContain('987654');
+    expect(csv).not.toContain('654321');
+    signedIn = { ...session, user: { userId: other } };
+    const theirs = await (await GET(new Request(url + 'day'))).text();
+    expect(theirs).toContain('987654.00');
+    expect(theirs).not.toContain('"USD"');
   });
 });
