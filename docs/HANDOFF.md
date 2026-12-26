@@ -7,7 +7,7 @@ Read this first. It replaces the earlier chat's memory.
 - The owner's email and phone are private: never repeat them. Never print secrets or ask for them in chat.
 
 ## Standing rules (from the owner)
-1. Publish nothing publicly without the owner's approval.
+1. The website: publish as soon as something is built and every check passes, look at it live, and tell the owner afterwards (his words of 26 December 2026: "Always publish when you build, dobt build and then ask about publishing"). This is about yavaya.lat. Google Play, social networks and anything that costs money still wait for his yes.
 2. Never commit secrets or expose credentials.
 3. If Expo sign-in is needed, say exactly what the owner must do.
 4. Keep all existing Yavaya features, backend integrations, the cinematic holographic design and the Roxi systems.
@@ -541,7 +541,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   charged by itself: on day 25 they are asked, and silence is a no. Prices are always in córdobas.
 - A person visits the businesses. The conditions sheet, the guide for the visits and the price card were made as files for the owner; they are not in this repository.
 - **On the site** (`platform/docs/PLANS-BUSINESS.md`): `/planes` (prices, almanac of the free days, form), `/planes/condiciones` (also the sheet to print and sign), `/planes/mi/<code>` (the page of each business) and
-  `/admin/planes` (the team's list, with the role `business_host`). New tables, migration `0077_business_plans`; new job `plans-upkeep`. Closed in the store's app. **Not live until the owner says yes.**
+  `/admin/planes` (the team's list, with the role `business_host`). New tables, migration `0077_business_plans`; new job `plans-upkeep`. Closed in the store's app. **Live since 26 December, 14:55 UTC** (`091ba23`); checked on yavaya.lat signed out.
   The bigger plan (C$1,490) was suggested to him and he has not approved it: it is closed in `BUSINESS_PLANS.plus.open`.
 - There is no registered company: the sheet carries the name and address of the person who gives the service, and the terms say so. An accountant has to be asked before the first payment (about 25 January at the earliest).
 - The pay of whoever visits the businesses: "I'll decide her pay later".

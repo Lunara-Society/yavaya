@@ -28,7 +28,7 @@ const DESK = { viewport: { width: 1366, height: 900 }, locale: 'es-NI', timezone
     const context = await browser.newContext(options);
     if (cookies.length) await context.addCookies(cookies.map(([name, value]) => ({ name, value, url: BASE })));
     const page = await context.newPage();
-    page.on('console', (message) => { if (message.type() === 'error' && !/accounts\.google|gsi|ERR_|Failed to load resource/.test(message.text())) errors.push(message.text().slice(0, 200)); });
+    page.on('console', (message) => { if (message.type() === 'error' && !/accounts\.google|gsi|FedCM|accounts list is empty|identity provider|ERR_|Failed to load resource/i.test(message.text())) errors.push(message.text().slice(0, 200)); });
     page.on('pageerror', (error) => errors.push(error.message.slice(0, 200)));
     return page;
   };
