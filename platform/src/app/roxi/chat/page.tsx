@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { guidesContent } from '@/i18n/guides';
 import { shieldWords } from '@/i18n/shield';
-import { workflowWords } from '@/i18n/workflows';
 import { writingWords } from '@/i18n/writing';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
@@ -51,7 +50,7 @@ export default async function ChatPage() {
         {...(userId && alertsAvailable() ? { alerts: alertWords(t) } : {})}
         examples={say.aloud}
         {...(thinks ? { mind: { note: mind.note, photo: mind.photo, photoSent: mind.photoSent, photoFailed: mind.photoFailed, private: mind.private, understood: mind.understood('%') } } : {})}
-        starters={[...(userId && businessAvailable() ? [book.goes] : []), ...Object.values(workflowWords(locale).commands), list.title, ...STARTERS.map((what) => guides.guides[what].title)]}
+        starters={[...(userId && businessAvailable() ? [book.goes] : []), list.title, ...STARTERS.map((what) => guides.guides[what].title)]}
       />
       <noscript><p><a href="/roxi/guias">{ui.guides}</a></p></noscript>
     </AppShell>
