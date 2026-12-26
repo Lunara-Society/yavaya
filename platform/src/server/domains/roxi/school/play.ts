@@ -58,7 +58,8 @@ const HEALTH = 0.5;
  * guessed, when they asked almost word by word for the lesson ("comunicado para la colonia" sounded to her like health).
  */
 export function yields(say: Say, text: string, score: number): boolean {
-  if (say.do === 'lost' || say.do === 'choose' || (say.do === 'guide' && thinksAbout(say.id))) return true;
+  // The guide of letters says how one is written. A recipe writes it.
+  if (say.do === 'lost' || say.do === 'choose' || (say.do === 'guide' && (thinksAbout(say.id) || say.id === 'write_letter'))) return true;
   if (score < ALMOST_SAME) return false;
   const sure = hear(text, 1)[0]?.sure ?? 0;
   return (GUESSED.has(say.do) && (sure < NO_DOUBT || listen(text).some((word) => !everHeard(word)))) || (say.do === 'words' && say.key === 'health' && sure < HEALTH);

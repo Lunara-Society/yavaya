@@ -172,7 +172,7 @@ describe('what a lesson has to pass', () => {
   });
 
   it('refuses everything private, wherever it is', () => {
-    const secrets = ['escribe a ana@example.com', 'llama al 8888 7777', 'mi número es 88-88-77-77', 'entra a https://drive.google.com/abc', 'la clave es sk-proj4f8a7d6e5c4b3a2', 'pregunta por Quintanilla', 'sígueme en @lapulpe.ni', 'la tarjeta 4111 1111 1111 1111', 'la contraseña es gato', 'yvk_abcdefghijklmnop1234567890'];
+    const secrets = ['escribe a ana@example.com', 'llama al 8888 7777', 'mi número es 88-88-77-77', 'entra a https://drive.google.com/abc', 'la clave es sk-proj4f8a7d6e5c4b3a2', 'pregunta por Quintanilla', 'sígueme en @lapulpe.ni', 'la tarjeta 4111 1111 1111 1111', 'la contraseña es gato2024', 'yvk_abcdefghijklmnop1234567890'];
     for (const secret of secrets) {
       expect(isPrivate(secret, ['quintanilla']), secret).toBe(true);
       expect(passes({ ...photo, lines: [secret] }).wrong[0], secret).toContain('private');
@@ -203,6 +203,10 @@ describe('what a lesson has to pass', () => {
     expect(passes({ ...photo, lines: ['La ley dice que puedes.'], ...read })).toMatchObject({ wrong: [], look: ['link', 'law'] });
     expect(passes({ ...photo, lines: ['También lo hace ChatGPT.'] })).toMatchObject({ wrong: [], look: ['brand'] });
     expect(passes({ ...recipe, results: ['Vi {pelicula} cuando estuve enfermo.\nLo mejor: {gusto}.'] })).toMatchObject({ wrong: [], look: ['health'] });
+    // Advice on passwords is welcome. One of somebody's is not, and only a person can tell "gato" from "larga".
+    expect(passes({ ...photo, title: 'Una contraseña que recuerdes', lines: ['La mejor contraseña es larga.'] })).toMatchObject({ wrong: [], look: ['secret'] });
+    // "Mancha" sounded a little like health to her, and is not.
+    expect(passes({ ...photo, title: 'Quitar una mancha de aceite', asks: ['cómo quito una mancha de aceite', 'se me manchó la camisa con grasa', 'quitar grasa de la ropa', 'mancha de aceite en el pantalón', 'sacar manchas de comida'], lines: ['Pon maicena encima.'] }).wrong).toEqual([]);
     expect(passes({ ...photo, sources: [{ name: 'x y', url: 'https://bit.ly/3abc' }] }).wrong.join(' ')).toMatch(/short link/);
   });
 

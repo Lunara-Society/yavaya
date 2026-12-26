@@ -35,7 +35,7 @@ of its owner can come out, and nobody uses his subscription.
 - A lesson never takes a danger, a sum, a note, a reminder or anything else that she reads by exact words. It may take what she only
   guessed (a guide, a search) when they asked almost word by word for the lesson (`yields` in `play.ts`).
 - Measured on 26 December: of 20 new ways of asking, 14 begin the right recipe, 5 are offered it with a button and one begins an ad; of the 2,382 phrases she was
-  taught, 17 go to a recipe, all of them to write something, and none that she did herself.
+  taught, 18 go to a recipe, all of them to write something, and none that she did herself.
 - `play.ts` goes over the messages again each time, as talk.ts does, so what somebody answers to a recipe is on no server. The
   answers are kept away from her exact part: "vendo tortillas" was an answer and begins no ad. A danger or another question leaves
   the recipe.

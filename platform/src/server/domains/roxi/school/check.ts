@@ -16,8 +16,11 @@ import { yields } from './play';
  * she cannot do is promised, and no fact comes in without where it was read. What a rule cannot know is left to a person's eyes.
  */
 
+/** Under this, she only suspects that it is about somebody's health: "quitar una mancha". */
+const SHE_IS_SURE = 0.5;
+
 /** Why somebody has to look at it before it is published. Each has its words on the founder's page. */
-export const LOOKS = ['facts', 'health', 'law', 'brand', 'link'] as const;
+export const LOOKS = ['facts', 'health', 'law', 'brand', 'link', 'secret'] as const;
 export type Look = (typeof LOOKS)[number];
 export type Checked = {
   /** The lesson, tidied. */
@@ -59,13 +62,20 @@ const BRANDS = anyOf('chatgpt|openai|gpt|claude|anthropic|gemini|copilot|deepsee
 /** Addresses that hide where they lead. Tester: https://regex101.com/?flavor=javascript&flags=i&regex=%5Ehttps%3A%5C%2F%5C%2F%28%3F%3Abit%5C.ly%7Ctinyurl%5C.com%7Ct%5C.co%7Cgoo%5C.gl%7Ccutt%5C.ly%7Cis%5C.gd%7Cow%5C.ly%7Cwa%5C.me%7Ct%5C.me%29%5C%2F */
 const SHORTENERS = /^https:\/\/(?:bit\.ly|tinyurl\.com|t\.co|goo\.gl|cutt\.ly|is\.gd|ow\.ly|wa\.me|t\.me)\//i;
 
+/** A password with its value. Matches "la clave es gato2024"; rejects "la mejor contrasena es larga". Without accents. Tester: https://regex101.com/?flavor=javascript&flags=i&regex=%28%3F%3Acontrasena%7Cclave%7Cpassword%29%5B%5E.%5Cn%5D%7B0%2C30%7D%3F%28%3F%3A%5Cbes%5Cb%7C%3A%7C%3D%29%5Cs%2A%5B%5C%22%C2%AB%27%5D%3F%28%3F%3D%5CS%2A%5Cd%29%5CS%7B4%2C%7D */
+const A_PASSWORD = /(?:contrasena|clave|password)[^.\n]{0,30}?(?:\bes\b|:|=)\s*[\"«']?(?=\S*\d)\S{4,}/i;
+/** She talks of passwords: it may be advice, or one of somebody's. Tester: https://regex101.com/?flavor=javascript&flags=gi&regex=contrasena%7Cpassword */
+const PASSWORDS = /contrasena|password/gi;
+/** What is never kept of anybody (never-keep.ts), but for its first rule: "la mejor contraseña es larga" is advice. */
+const secret = (text: string): boolean => { const said = plain(text); return A_PASSWORD.test(said) || neverKept(said.replace(PASSWORDS, '')) !== null; };
+
 const found = (text: string, pattern: RegExp): boolean => text.search(pattern) >= 0;
 const digitsOf = (text: string): boolean => [...text.matchAll(LONG_DIGITS)].some(([run]) => !A_DAY.test(run));
 
 /** Words of the founder's own: their name, their mail. `words`: in small letters and without accents (class.ts). */
 export function isPrivate(text: string, words: readonly string[]): boolean {
   const said = plain(text);
-  return neverKept(text) !== null || found(text, ADDRESS) || found(text, TELEPHONE) || digitsOf(text) || PROGRAM_KEY.test(text) || HANDLE.test(text) || words.some((word) => said.includes(word));
+  return secret(text) || found(text, ADDRESS) || found(text, TELEPHONE) || digitsOf(text) || PROGRAM_KEY.test(text) || HANDLE.test(text) || words.some((word) => said.includes(word));
 }
 
 const PRIVATE = 'It has something private or an address in it (a mail, a telephone, a link, a name, a key or a number of an account). Take it out: a lesson is for everybody. A web page goes in "sources".';
@@ -104,7 +114,8 @@ export function checkLesson(raw: Lesson, { words, says, others }: { words: reado
 
   if (PROMISES.test(mine)) wrong.push('Roxi cannot do this. She only explains and writes, in the conversation: she does not open pages or accounts, and she publishes, sends, books, buys and calls nothing. Say what the person can do.');
   if (VOS.test(mine)) wrong.push('Speak to the person as "tú" (tienes, puedes, escribe), and not as "vos".');
-  if (DOSE.test(all) || [lesson.title, ...lesson.asks].some((text) => topicOf(text, undefined) === 'health' || ['health', ...Object.keys(FIRST)].includes(hear(text, 1)[0]?.what ?? '')) || (lesson.kind === 'answer' && topicOf(mine, undefined) === 'health')) wrong.push('Health, medicines, emergencies and violence are not taught here: each sentence about them is checked with an official source by the team.');
+  const ofCare = (text: string): boolean => { const [first] = hear(text, 1); return topicOf(text, undefined) === 'health' || Boolean(first && first.sure >= SHE_IS_SURE && (first.what === 'health' || first.what in FIRST)); };
+  if (DOSE.test(all) || [lesson.title, ...lesson.asks].some(ofCare) || (lesson.kind === 'answer' && topicOf(mine, undefined) === 'health')) wrong.push('Health, medicines, emergencies and violence are not taught here: each sentence about them is checked with an official source by the team.');
   else if (topicOf(all, undefined) === 'health') look.add('health');
   if (MONEY_ADVICE.test(plain(all))) wrong.push('No loans, investments or coins: Roxi works those out with her own exact sums, and gives no advice on them.');
   const sources = lesson.kind === 'answer' ? lesson.sources ?? [] : [];
@@ -116,6 +127,7 @@ export function checkLesson(raw: Lesson, { words, says, others }: { words: reado
   }
   if (FIGURES.test(copied)) wrong.push('A text of the person\'s has a price, a percentage or a year that they did not give. Ask for it in a question.');
   if (BRANDS.test(plain(mine))) look.add('brand');
+  if (found(plain(all), PASSWORDS)) look.add('secret');
 
   if (lesson.kind === 'recipe') {
     const keys = lesson.questions.map(({ key }) => key);
@@ -150,5 +162,5 @@ export function checkLesson(raw: Lesson, { words, says, others }: { words: reado
 export function checkAbility({ name, what, how }: Ability, words: readonly string[]): string[] {
   const text = [name, what, how ?? ''].join('\n');
   const said = plain(text);
-  return neverKept(text) !== null || found(text, TELEPHONE) || digitsOf(text) || PROGRAM_KEY.test(text) || HANDLE.test(text) || /[\w.+-]+@[\w-]+\.\w/.test(text) || words.some((word) => said.includes(word)) ? [PRIVATE] : [];
+  return secret(text) || found(text, TELEPHONE) || digitsOf(text) || PROGRAM_KEY.test(text) || HANDLE.test(text) || /[\w.+-]+@[\w-]+\.\w/.test(text) || words.some((word) => said.includes(word)) ? [PRIVATE] : [];
 }
