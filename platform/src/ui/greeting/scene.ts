@@ -15,6 +15,8 @@ type Hung = { flag: Flag; x: number; y: number; row: number; order: number; ofNa
 const clamp = (v: number): number => Math.min(1, Math.max(0, v));
 const smooth = (from: number, to: number, v: number): number => { const k = clamp((v - from) / (to - from)); return k * k * (3 - 2 * k); };
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
+/** From the first string to under the last one. */
+const TALL = 760;
 type Rgb = readonly [number, number, number];
 const rgb = (a: Rgb, b: Rgb, k: number, alpha = 1): string => `rgb(${Math.round(mix(a[0], b[0], k))} ${Math.round(mix(a[1], b[1], k))} ${Math.round(mix(a[2], b[2], k))} / ${alpha})`;
 
@@ -124,8 +126,16 @@ export class Scene {
     const lit = this.hung.some((one) => one.ofName) ? this.hung.filter((one) => one.ofName) : this.hung;
     this.high = lit.reduce((sum, one) => sum + one.y + one.flag.height / 2, 0) / Math.max(1, lit.length);
     this.picture = greeting.photo ? { flag: photograph(greeting.photo, 286, 330, scale), y: this.strings[this.strings.length - 1]!.y } : null;
-    // What the paper lets through onto the stones, drawn once and lying down.
-    this.shade = sheet(WIDTH * scale * 0.5, 760 * scale * 0.5, (pen) => { pen.scale(scale * 0.5, scale * 0.5); this.hung.forEach(({ flag: one, x, y }) => pen.drawImage(one.day, x, y, one.width, one.height)); });
+    // What the paper lets through onto the stones, laid down once, row by row: what hangs higher falls nearer to us.
+    const flat = sheet(WIDTH * scale, TALL * scale, (pen) => { pen.scale(scale, scale); this.hung.forEach(({ flag: one, x, y }) => pen.drawImage(one.day, x, y, one.width, one.height)); });
+    const [far, near] = [(VY + 34) * scale, (HEIGHT + 60) * scale];
+    this.shade = sheet(WIDTH * scale, HEIGHT * scale, (pen, width, height) => {
+      for (let y = Math.ceil(far); y < height; y += 1) {
+        const from = (1 - ((y - far) / (near - far)) ** (1 / 1.5)) * flat.height;
+        const wide = ((y / scale - VY) / GROUND) * 0.62 * width;
+        pen.drawImage(flat, 0, Math.max(0, from - 1), flat.width, 1, VX * scale - wide / 2, y, wide, 1);
+      }
+    });
     // The grain of the paper that everything here is cut from.
     this.grain = sheet(256, 256, (pen) => { const image = pen.createImageData(256, 256); let seed = 41; for (let i = 0; i < image.data.length; i += 4) { seed = (seed * 16807) % 2147483647; const v = 214 + (seed % 42); image.data.set([v, v, v, 255], i); } pen.putImageData(image, 0, 0); });
   }
@@ -267,14 +277,8 @@ export class Scene {
     const glow = pen.createLinearGradient(0, VY + 20, 0, HEIGHT);
     glow.addColorStop(0, `rgb(255 232 170 / ${0.75 * p})`); glow.addColorStop(1, `rgb(255 214 140 / ${0.1 * p})`);
     path(pen, [[VX - 34, VY + 20], [VX + 34, VY + 20], [VX + 250, HEIGHT], [VX - 250, HEIGHT]]); pen.fillStyle = glow; pen.fill();
-    const strips = 190;
-    const { width, height } = this.shade;
     pen.globalAlpha = 0.5 * smooth(0.35, 1, p);
-    for (let i = 0; i < strips; i += 1) {
-      const y = mix(VY + 34, HEIGHT + 60, (i / strips) ** 1.5); const next = mix(VY + 34, HEIGHT + 60, ((i + 1) / strips) ** 1.5);
-      const wide = WIDTH * ((y - VY) / GROUND) * 0.62;
-      pen.drawImage(this.shade, 0, height * (1 - (i + 1) / strips), width, height / strips, VX - wide / 2, y, wide, next - y + 0.6);
-    }
+    pen.drawImage(this.shade, 0, 0, WIDTH, HEIGHT);
     pen.restore();
   }
 
