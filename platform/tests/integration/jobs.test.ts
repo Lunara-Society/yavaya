@@ -75,6 +75,7 @@ describe('scheduled jobs', () => {
       'sunrise-watch',
       'tick',
       'today-upkeep',
+      'turns-upkeep',
       'verify-audit-chain',
     ]);
   });

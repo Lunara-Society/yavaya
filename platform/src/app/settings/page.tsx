@@ -412,6 +412,12 @@ const NOTIFICATION_ROWS: Array<{
     detailKey: 'settings.notify.today_detail',
   },
   {
+    category: 'turns',
+    channel: 'in_app',
+    labelKey: 'settings.notify.turns',
+    detailKey: 'settings.notify.turns_detail',
+  },
+  {
     category: 'near',
     channel: 'in_app',
     labelKey: 'settings.notify.near',

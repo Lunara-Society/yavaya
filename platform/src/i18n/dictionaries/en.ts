@@ -5,6 +5,7 @@ import { filmStudioEn } from './film-studio';
 import { mindEn } from './mind';
 import { nearEn } from './near';
 import { todayEn } from './today';
+import { turnsEn } from './turns';
 import { datesEn } from './dates';
 import { identityAssetsEn } from './identity-assets';
 
@@ -6071,5 +6072,6 @@ export const en: Dictionary = {
   ...mindEn,
   ...nearEn,
   ...todayEn,
+  ...turnsEn,
   ...datesEn,
 };

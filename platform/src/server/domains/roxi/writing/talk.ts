@@ -18,6 +18,7 @@ import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn, type Again } from
 import { reckon } from './math';
 import { homeIn, returnIn, type ReturnQuestion } from './returning';
 import { birthdayTold, greetIn, type GreetOrder } from './greet';
+import { turnIn, type TurnSaid } from './turns';
 import { askedOfBook, coinOf, correct, lacks, noteIn, type BookQuestion, type Lacks, type Noted } from './notebook';
 import { missing, paidByDay, understand, type Slot } from './sums-in-words';
 import { todayIn, type TodaySaid } from './today';
@@ -53,6 +54,8 @@ export type Say =
   | ({ do: 'aid'; again?: true } & AidQuestion)
   /** They came back to their country, or wait for somebody who does (returning.ts). */
   | ({ do: 'return' } & ReturnQuestion)
+  /** A time by appointment (turns.ts). `said`: their own words, for the sheet. */
+  | ({ do: 'turn'; said: string } & TurnSaid)
   /** A video with somebody's name (greet.ts). */
   | ({ do: 'greet' } & GreetOrder)
   /** Arriving well (journey.ts). `sure`: they said yes to what she understood. */
@@ -555,6 +558,8 @@ function next(before: State, text: string, about: About): State {
   if (birthday) return remind(birthday, { ...state, reminder: undefined }, about);
   const greet = order || before.ad || before.noted || state.sum?.slot ? null : greetIn(text);
   if (greet) return { country: state.country, say: { do: 'greet', ...greet } };
+  const turn = order || before.ad || before.noted || state.sum?.slot ? null : turnIn(text);
+  if (turn) return { country: state.country, say: { do: 'turn', said: text.trim().slice(0, 600), ...turn } };
   const went = order ? null : wentIn(text, before.asked === true);
   if (went && (before.asked || (words(text).length <= SHORT_TOLD && top.sure < CHANGED))) return { country: state.country, say: { do: 'went', how: went } };
   // "Apunta arroz y jabón en mi lista". A reminder about the list is a reminder.

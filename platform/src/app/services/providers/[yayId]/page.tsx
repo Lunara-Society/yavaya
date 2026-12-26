@@ -11,6 +11,7 @@ import { parseYayId } from '@/server/domains/identity/yay-id';
 import { providerPage, SERVICES_REPORT_CATEGORIES } from '@/server/domains/services/service';
 import { reportServicesAction } from '../../actions';
 import { signInPath } from '@/server/auth/sign-in-path';
+import { agendaLinkOf } from '@/server/domains/turns/customer';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { robots: { index: false } };
@@ -25,6 +26,7 @@ export default async function ProviderPublicPage({ params, searchParams }: { par
   const found = await providerPage(db(), { yayDigits: digits, locale });
   if (!found) notFound();
   const { summary, bio, reviews } = found;
+  const turns = await agendaLinkOf(db(), summary.userId);
   const page = `/services/providers/${summary.yayId}`;
   const error = query.error && /^[a-z_.]+$/.test(query.error) ? query.error : null;
 
@@ -46,6 +48,7 @@ export default async function ProviderPublicPage({ params, searchParams }: { par
           </p>
         ) : null}
         <p className="cm-body">{bio}</p>
+        {turns ? <p><Link className="btn btn-gold" href={`/turno/${turns}`}>{t('turns.title')}</Link></p> : null}
 
         <section className="sc-section">
           <h2 className="sc-h">{t('services.provider.reviews')}</h2>

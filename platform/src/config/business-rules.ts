@@ -1747,6 +1747,44 @@ export const TODAY_RULES = {
 } as const;
 
 /**
+ * "Reserva tu turno" (docs/TURNS.md): times by appointment, with or without an account. The owner asked for it (25 December
+ * 2026); the numbers are Yavaya's own, flagged in CONFIGURATION.md.
+ */
+export const TURN_RULES = {
+  nameMinLength: 3,
+  nameMaxLength: 60,
+  cornerMaxLength: 120,
+  noteMaxLength: 200,
+  services: 12,
+  serviceMaxLength: 40,
+  shortestMinutes: 5,
+  longestMinutes: 480,
+  /** How many days ahead can be booked, and how close to now. */
+  daysAhead: 14,
+  leadMinutes: 30,
+  /** Between one time and the next that is offered, in minutes: the length of the service, inside these two. */
+  step: { from: 15, to: 60 },
+  whoMaxLength: 40,
+  askMaxLength: 120,
+  /** Turns to come that one telephone may have: with one shop (a mother brings three), and with all of them. */
+  openPerPhone: 3,
+  openPerPhoneAnywhere: 8,
+  /** Many telephones of one company go out by the same address: this is for a script, not for a barrio. */
+  perNetworkHour: 30,
+  /** Turns that one shop may be given in a day by whoever books. */
+  perAgendaDay: 100,
+  codeLength: 10,
+  /** "Voy atrasado", in minutes. */
+  late: [10, 20, 30, 45, 60],
+  /** Before the turn, for whoever has an account. And before the first of the day, for the shop. */
+  tellDayHours: 24,
+  tellSoonMinutes: 60,
+  /** After its day, names and telephones stay this long, in case somebody has to be called. Then nothing is left. */
+  keepDays: 7,
+  shown: 40,
+} as const;
+
+/**
  * "El escudo de todos" (docs/roxi/SHIELD.md): the same suspicious message brought to Roxi by several people. The owner asked
  * for it; the numbers are Yavaya's own, flagged in CONFIGURATION.md.
  */

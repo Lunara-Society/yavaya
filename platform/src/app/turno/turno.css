@@ -1,0 +1,128 @@
+/* "Reserva tu turno": loaded by /turno alone. The clock is enamel and brass, the slip is paper, and what is free is always the same green. */
+.tn { --free: #2f8f6b; --brass: #e0b35f; --ink: #1b1206; --paper: #fbf3e1; display: grid; gap: 26px; max-width: 46rem; margin: 0 auto; }
+.tn > * { min-width: 0; }
+.tn h1 { margin: 0; font: 600 clamp(2.1rem, 9vw, 3.2rem)/1.05 var(--serif); letter-spacing: -0.015em; color: var(--text); text-wrap: balance; overflow-wrap: anywhere; }
+.tn h2 { margin: 0; font: 600 clamp(1.35rem, 5.2vw, 1.7rem)/1.2 var(--serif); color: var(--text); text-wrap: balance; }
+.tn h3 { margin: 0; font: 700 1.2rem/1.25 var(--sans); color: var(--text); overflow-wrap: anywhere; }
+.tn p { margin: 0; font-size: 1.06rem; line-height: 1.5; color: var(--text-2); text-wrap: pretty; overflow-wrap: anywhere; }
+.tn.is-day h1::first-letter { text-transform: uppercase; }
+.tn header p { margin-top: 10px; font-size: 1.15rem; }
+.tn header .tn-trade { margin: 0 0 6px; font-size: 1.02rem; font-weight: 700; color: var(--text); }
+.tn form, .tn fieldset { margin: 0; min-width: 0; }
+.tn fieldset { display: grid; gap: 14px; padding: 0; border: 0; }
+.tn legend { padding: 0 0 12px; font: 600 clamp(1.35rem, 5.2vw, 1.7rem)/1.2 var(--serif); color: var(--text); }
+.tn :is(button, .tn-do > a, .tn-tools > a) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 20px; border-radius: 14px; border: 1.5px solid var(--text-3); background: none; color: var(--text); font: 700 1.05rem/1.2 var(--sans); text-align: center; text-decoration: none; cursor: pointer; }
+.tn :is(button, .tn-do > a).is-main { border-color: transparent; background: var(--brass); color: var(--ink); }
+.tn button:disabled { opacity: 0.7; cursor: default; }
+.tn button.is-quiet { min-height: 44px; padding: 0 6px; border-color: transparent; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.tn :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.tn-do { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tn .tn-say { padding: 14px 18px; border-radius: 14px; background: var(--surface); color: var(--text); font-weight: 600; }
+.tn .tn-say a { color: inherit; }
+.tn .is-wrong { border: 1.5px solid #c8583a; }
+.tn .tn-small, .tn small { font-size: 0.97rem; color: var(--text-2); }
+.tn .tn-note { padding-left: 14px; border-left: 3px solid var(--brass); color: var(--text); }
+.tn summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.tn label > span { display: block; margin-bottom: 7px; font-weight: 650; color: var(--text); }
+.tn label em { font-style: normal; font-weight: 500; color: var(--text-2); }
+.tn label small { display: block; margin-top: 6px; }
+.tn :is(input:not([type='radio'], [type='checkbox'], [type='hidden'], .place-picker *), select, textarea) { width: 100%; min-width: 0; min-height: 54px; padding: 12px 14px; border: 1.5px solid var(--text-3); border-radius: 14px; background: var(--surface); color: var(--text); font: 500 1.08rem/1.35 var(--sans); }
+.tn input:disabled { opacity: 0.45; }
+.tn-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* The clock. */
+.tn-dial { display: block; width: min(100%, 340px); height: auto; margin: 0 auto; }
+.tn-dial.is-loose { touch-action: none; cursor: grab; } .tn-dial.is-loose:active { cursor: grabbing; }
+.tn-under { fill: #000; opacity: 0.28; } .tn-lip { fill: #5a3a17; }
+.tn-arc { fill: none; stroke-width: 13; }
+.tn-arc.is-open { stroke: #d3c3a0; } .tn-arc.is-free { stroke: var(--free); } .tn-arc.is-booked { stroke: #a4502f; } .tn-arc.is-mine { stroke: #e9a93a; }
+.tn-tick { fill: none; stroke: #6d5a3c; stroke-width: 1; } .tn-tick.is-long { stroke: #3a2a16; stroke-width: 2.6; }
+.tn-number { fill: #2a1c0c; font: 600 23px/1 var(--serif); } .tn-name { fill: #7a3320; font: 600 10.5px/1 var(--serif); letter-spacing: 0.03em; }
+.tn-hand { transform-origin: 150px 150px; transition: transform 0.55s cubic-bezier(0.22, 0.9, 0.24, 1); } .tn-hand path { fill: #20160b; }
+.tn-pin { fill: #b98a3c; stroke: #20160b; stroke-width: 2.4; }
+@media (prefers-reduced-motion: reduce) { .tn-hand { transition: none; } }
+
+.tn-door { display: grid; gap: 22px; }
+@media (min-width: 620px) { .tn-door { grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 34px; } }
+@media (max-width: 619px) { .tn-door .tn-dial { width: min(64vw, 250px); } }
+.tn ul, .tn ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tn-near, .tn-mine, .tn-offer, .tn > section { display: grid; gap: 14px; justify-items: stretch; }
+.tn-near details form { display: grid; gap: 10px; margin-top: 8px; }
+.tn-near li a, .tn-mine li a { display: grid; gap: 4px; padding: 18px 20px; border-radius: 18px; background: var(--surface); color: var(--text); text-decoration: none; }
+.tn-near li b, .tn-mine li b { font: 600 1.35rem/1.2 var(--serif); } .tn-mine li b::first-letter { text-transform: uppercase; }
+.tn-near li em { margin-top: 6px; font-style: normal; font-weight: 700; color: var(--text); } .tn-near li em::before { content: ''; display: inline-block; width: 26px; height: 9px; margin-right: 9px; border-radius: 3px; background: var(--free); }
+.tn-near li em.is-full { font-weight: 500; color: var(--text-2); } .tn-near li em.is-full::before { background: var(--text-3); }
+.tn-mine li small { text-decoration: underline; text-underline-offset: 4px; }
+.tn-none { display: grid; gap: 14px; justify-items: start; }
+.tn-offer { padding: 24px 22px; border-radius: 20px; background: var(--brass); }
+.tn .tn-offer :is(h2, p) { color: var(--ink); } .tn .tn-offer .tn-do > a.is-main { background: var(--ink); color: #fff3d8; }
+
+/* Choosing. */
+.tn-pick { display: grid; gap: 30px; }
+.tn-pick input[type='radio'] { position: absolute; opacity: 0; pointer-events: none; }
+.tn-pick label { position: relative; }
+.tn-pick :is(.tn-services, .tn-days, .tn-hours) label > span { margin: 0; border: 1.5px solid var(--text-3); border-radius: 14px; cursor: pointer; }
+.tn-pick :is(.tn-services, .tn-days, .tn-hours) input:checked + span { border-color: var(--brass); background: var(--brass); color: var(--ink); }
+.tn-pick :is(.tn-services, .tn-days, .tn-hours) input:checked + span :is(small, em) { color: #4a3411; }
+.tn-pick :is(.tn-services, .tn-days, .tn-hours) input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 3px; }
+.tn-services { gap: 10px; }
+.tn-services label > span { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 14px; padding: 15px 18px; }
+.tn-services b { font-size: 1.12rem; overflow-wrap: anywhere; } .tn .tn-services small { grid-row: 2; margin: 0; } .tn-services em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-weight: 700; color: var(--text); white-space: nowrap; }
+.tn-days > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(82px, 1fr); gap: 8px; overflow-x: auto; padding: 3px 3px 10px; scroll-snap-type: x proximity; }
+.tn-days label { scroll-snap-align: start; } .tn-days label > span { display: grid; gap: 2px; padding: 11px 8px; text-align: center; }
+.tn-days b { text-transform: capitalize; } .tn .tn-days small { margin: 0; }
+.tn-days input:disabled + span { cursor: default; border-style: dashed; } .tn-days input:disabled + span b { font-weight: 500; color: var(--text-2); }
+.tn-hours { gap: 16px; } .tn .tn-hint { text-align: center; }
+@media (min-width: 700px) { .tn-hours { grid-template-columns: 280px minmax(0, 1fr); column-gap: 34px; align-items: start; } .tn-hours .tn-dial { grid-column: 1; } .tn-hours .tn-hint { grid-column: 1; } .tn-hours .tn-list { grid-column: 2; grid-row: 1 / 3; } }
+.tn-list { display: grid; gap: 18px; } .tn-list > div { display: grid; gap: 9px; } .tn-list > div > p { font-weight: 650; color: var(--text); }
+.tn-list > div > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
+.tn-list label > span { display: flex; align-items: center; justify-content: center; min-height: 50px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tn-end { display: grid; gap: 18px; }
+.tn .tn-chosen { padding-top: 18px; border-top: 1.5px dashed var(--text-3); font: 600 1.35rem/1.3 var(--serif); color: var(--text); } .tn-chosen::first-letter { text-transform: uppercase; }
+.tn-report form { display: grid; gap: 12px; margin-top: 8px; }
+
+/* The machine at the counter, and the slip that comes out of it. */
+.tn-machine { --slip: min(100%, 330px); position: relative; padding-top: 15px; justify-self: center; width: var(--slip); }
+.tn-slot { position: absolute; inset: 0 -14px auto; height: 30px; border-radius: 10px; background: linear-gradient(#5b6068, #2c3036 55%, #1c1f24); } .tn-slot::after { content: ''; position: absolute; inset: 12px 10px auto; height: 7px; border-radius: 4px; background: #08090b; }
+.tn-paper { position: relative; display: grid; gap: 7px; padding: 34px 22px 38px; background: var(--paper); text-align: center; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 97.5% 100%, 95% calc(100% - 8px), 92.5% 100%, 90% calc(100% - 8px), 87.5% 100%, 85% calc(100% - 8px), 82.5% 100%, 80% calc(100% - 8px), 77.5% 100%, 75% calc(100% - 8px), 72.5% 100%, 70% calc(100% - 8px), 67.5% 100%, 65% calc(100% - 8px), 62.5% 100%, 60% calc(100% - 8px), 57.5% 100%, 55% calc(100% - 8px), 52.5% 100%, 50% calc(100% - 8px), 47.5% 100%, 45% calc(100% - 8px), 42.5% 100%, 40% calc(100% - 8px), 37.5% 100%, 35% calc(100% - 8px), 32.5% 100%, 30% calc(100% - 8px), 27.5% 100%, 25% calc(100% - 8px), 22.5% 100%, 20% calc(100% - 8px), 17.5% 100%, 15% calc(100% - 8px), 12.5% 100%, 10% calc(100% - 8px), 7.5% 100%, 5% calc(100% - 8px), 2.5% 100%, 0 calc(100% - 8px)); }
+.tn .tn-paper p { color: #3a2a16; } .tn .tn-shop { font: 600 1.45rem/1.2 var(--serif); color: var(--ink); } .tn .tn-line { font-size: 1.04rem; } .tn .tn-line.is-where { padding-top: 9px; border-top: 1.5px dashed #b9a67f; }
+.tn .tn-paper .tn-word { margin-top: 8px; font: 700 1.02rem/1 var(--sans); letter-spacing: 0.2em; color: #a4502f; }
+.tn .tn-when { display: grid; gap: 2px; padding-bottom: 9px; border-bottom: 1.5px dashed #b9a67f; color: var(--ink); }
+.tn-when b { font: 600 clamp(4rem, 21vw, 5.2rem)/0.95 var(--serif); letter-spacing: -0.03em; font-variant-numeric: lining-nums; } .tn .tn-when b small { margin-left: 5px; font: 600 1.5rem/1 var(--serif); letter-spacing: 0; color: inherit; } .tn-when span { font: 600 1.4rem/1.2 var(--serif); } .tn-when span::first-letter { text-transform: uppercase; }
+.tn .tn-paper .tn-stamp { position: absolute; top: 42%; left: 50%; padding: 6px 16px; border: 4px solid #b23a2a; border-radius: 8px; font: 800 1.8rem/1.1 var(--sans); letter-spacing: 0.06em; color: #b23a2a; background: rgb(251 243 225 / 0.72); transform: translate(-50%, -50%) rotate(-11deg); white-space: nowrap; }
+.tn-machine.is-new { overflow: hidden; padding-inline: 0; } .tn-machine.is-new .tn-slot { inset-inline: 0; z-index: 1; }
+.tn-machine.is-new .tn-paper { animation: tn-print 1.5s steps(17) both; }
+@keyframes tn-print { from { transform: translateY(-101%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tn-machine.is-new .tn-paper { animation: none; } }
+.tn.is-slip { justify-items: center; } .tn.is-slip > :not(.tn-machine) { width: 100%; max-width: 34rem; } .tn.is-slip header { text-align: center; } .tn.is-slip > .tn-do { justify-content: center; } .tn.is-slip > .wa-share { width: auto; }
+.tn.is-slip .tn-say { text-align: center; }
+.tn.is-slip .tn-drop, .tn.is-slip .tn-small { text-align: center; } .tn-drop form { display: grid; gap: 12px; justify-items: center; margin-top: 8px; }
+
+/* The sheet that they fill in. */
+.tn-setup { display: grid; gap: 30px; } .tn-tell { display: grid; gap: 14px; justify-items: start; padding: 22px; border-radius: 20px; background: var(--surface); } .tn-tell > * { max-width: 100%; } .tn-tell > label { width: 100%; } .tn-tell .dictate { display: grid; gap: 8px; justify-items: start; } .tn-tell label > span { font: 600 1.35rem/1.25 var(--serif); } .tn-tell textarea { background: var(--surface-base); }
+.tn-sheet { display: grid; gap: 22px; }
+.tn-week { gap: 8px; } .tn-week > div { display: grid; grid-template-columns: minmax(0, 1fr) 104px 104px; align-items: center; gap: 8px; } .tn-week > div:last-child { margin-top: 10px; padding-top: 16px; border-top: 1.5px dashed var(--text-3); }
+.tn-week label { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; } .tn-week label > span { margin: 0; } .tn-week .is-shut label > span { font-weight: 500; color: var(--text-2); }
+.tn-week input[type='checkbox'] { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--free); } .tn .tn-week input[type='time'] { min-height: 48px; padding: 8px 4px; font-size: 1rem; text-align: center; } .tn-week input[type='time']::-webkit-calendar-picker-indicator { display: none; } .tn-week input[type='time']::-webkit-date-and-time-value { text-align: center; } .tn-week input[type='time']::-webkit-datetime-edit { display: inline-flex; justify-content: center; width: 100%; }
+.tn-offers { gap: 16px; } .tn-offers > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 12px; padding: 18px; border-radius: 18px; background: var(--surface); } .tn-offers .is-wide { grid-column: 1 / -1; } .tn-offers :is(input, select) { background: var(--surface-base) !important; } .tn-offers button { justify-self: start; }
+
+/* The day of the shop: its slips on the rail. */
+.tn-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(70px, 1fr); gap: 6px; overflow-x: auto; padding: 3px 3px 10px; }
+.tn-strip a { display: grid; gap: 1px; padding: 9px 6px; border-radius: 12px; border: 1.5px solid var(--text-3); color: var(--text); text-align: center; text-decoration: none; } .tn-strip b { font-size: 1rem; text-transform: capitalize; white-space: nowrap; } .tn-strip a[aria-current] { border-color: var(--brass); background: var(--brass); color: var(--ink); } .tn .tn-strip a[aria-current] small { color: #4a3411; }
+.tn-board { display: grid; gap: 26px; }
+@media (min-width: 760px) { .tn.is-day { max-width: 60rem; } .tn-board:has(.tn-rail) { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } .tn-board .tn-dial { position: sticky; top: 110px; } }
+.tn-rail { position: relative; padding-top: 22px !important; } .tn-rail::before { content: ''; position: absolute; inset: 0 0 auto; height: 14px; border-radius: 7px; background: linear-gradient(#e7eaee, #8f979f 45%, #5d646c); }
+.tn-ticket { display: grid; grid-template-columns: 94px minmax(0, 1fr); gap: 10px 14px; padding: 18px; border-radius: 4px 4px 14px 14px; background: var(--paper); scroll-margin-top: 110px; }
+.tn .tn-ticket :is(h3, p, span, summary, a, button) { color: var(--ink); } .tn-ticket .tn-time { display: grid; align-content: start; } .tn-ticket .tn-time b { font: 600 1.22rem/1.25 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap; } .tn .tn-ticket .tn-time span { font-size: 0.97rem; color: #5b4727; }
+.tn-ticket > .tn-do { grid-column: 1 / -1; } .tn-ticket :is(button, .tn-do > a) { min-height: 46px; border-color: #a8946b; } .tn-ticket details > div { display: grid; gap: 6px; justify-items: start; padding-top: 6px; } .tn-ticket details a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; } .tn-ticket details details { width: 100%; } .tn-ticket details details form { padding: 6px 0; }
+.tn .tn-ticket .tn-ask { font-style: italic; } .tn-ticket.is-now { outline: 3px solid var(--brass); outline-offset: 3px; } .tn-ticket:target { outline: 3px solid var(--free); outline-offset: 3px; }
+.tn-ticket:is(.is-came, .is-missed) { padding-block: 12px; background: #e9dfc8; } .tn-ticket.is-missed h3 { text-decoration: line-through; }
+.tn-block { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 18px; border-radius: 14px; border: 1.5px dashed var(--text-3); color: var(--text-2); } .tn-block b { color: var(--text); } .tn-block form { margin-left: auto; }
+.tn-late button[aria-pressed='true'] { border-color: transparent; background: #a4502f; color: #fff; }
+.tn-link { justify-items: start !important; } .tn-code { width: 190px; padding: 10px; border-radius: 14px; background: #fffaf0; } .tn-code svg { display: block; width: 100%; height: auto; } .tn .tn-url { font-weight: 700; color: var(--text); }
+.tn-link .wa-share { min-height: 52px; border-radius: 14px; background: var(--brass); border-color: transparent; color: var(--ink); font-weight: 700; }
+.tn-tools { gap: 4px !important; } .tn-tools > details > form { display: grid; gap: 14px; padding: 12px 0 18px; } .tn .tn-tools > a { justify-self: start; min-height: 44px; padding: 0; border: 0; font: 600 1rem/1.4 var(--sans); text-decoration: underline; text-underline-offset: 4px; }
+
+/* The sign for the wall. */
+.tn-poster { display: grid; gap: 16px; justify-items: center; padding: 40px 26px; border-radius: 20px; background: var(--paper); text-align: center; } .tn .tn-poster :is(h1, p) { color: var(--ink); } .tn .tn-poster p { font: 600 1.6rem/1.25 var(--serif); } .tn-poster > div { width: min(78%, 420px); } .tn-poster svg { display: block; width: 100%; height: auto; } .tn .tn-poster .tn-url { font: 700 1.15rem/1.3 var(--sans); }
+@media print { body:has(.is-sign) :is(header, footer, nav, aside, .tn-do):not(.tn-poster *) { display: none !important; } body:has(.is-sign) { background: #fff; } .tn-poster { min-height: 92vh; align-content: center; border-radius: 0; background: #fff; } }

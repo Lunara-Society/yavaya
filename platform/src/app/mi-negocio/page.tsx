@@ -14,6 +14,8 @@ import { myStore } from '@/server/domains/go/service';
 import { businessAvailable, businessSummary, periodOf } from '@/server/domains/roxi/business';
 import { memberClock } from '@/server/domains/roxi/world';
 import { openListingCount } from '@/server/domains/mercadito/service';
+import { todayOf } from '@/server/domains/turns/customer';
+import { agendaOf } from '@/server/domains/turns/shop';
 import { formatYayId } from '@/server/domains/identity/yay-id';
 import { ShareOnWhatsApp } from '@/ui/site/share-whatsapp';
 import { BOARD_DISTRICTS, BOARD_DISTRICT_KEYS, type BoardDistrict } from '@/config/boards';
@@ -50,6 +52,8 @@ export default async function MyBusinessPage() {
       .groupBy(boardPosts.district),
     db().select({ yayId: users.yayId }).from(users).where(eq(users.id, userId)).limit(1),
   ]);
+  const turns = await agendaOf(db(), userId);
+  const waiting = turns ? (await todayOf(db(), turns.agenda, turns.timeZone, new Date())).length : 0;
   const base = serverEnv().APP_URL.replace(/\/+$/, '');
   const storeUrl = store ? `${base}/yavayago/stores/${store.id}` : null;
   // Our own data, drawn by the qrcode library: an SVG with no script.
@@ -137,6 +141,17 @@ export default async function MyBusinessPage() {
               </Link>
             </p>
           ) : null}
+        </section>
+
+        <section className="card ng-card">
+          <h2 className="h-sm">{t('negocio.turns.title')}</h2>
+          <p className="muted">{t('negocio.turns.lead')}</p>
+          {turns ? <p><strong>{t('negocio.turns.today', { n: waiting })}</strong></p> : null}
+          <p className="mt">
+            <Link className={turns ? 'btn btn-line' : 'btn btn-gold'} href="/turno/agenda">
+              {t(turns ? 'turns.offer_open' : 'turns.offer_go')}
+            </Link>
+          </p>
         </section>
 
         <section className="card ng-card">

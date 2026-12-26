@@ -414,6 +414,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.app_evidence.tests',
   },
   {
+    // Times by appointment (docs/TURNS.md).
+    key: 'turns',
+    nameKey: 'capability.turns.name',
+    detailKey: 'capability.turns.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.turns.evidence',
+  },
+  {
     // Work and food for today (docs/TODAY.md).
     key: 'today',
     nameKey: 'capability.today.name',

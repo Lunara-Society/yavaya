@@ -1023,6 +1023,19 @@ export const siteEs = {
           ],
         },
         {
+          id: 'turnos',
+          title: 'Si reservas o das un turno',
+          text: 'Para reservar no hace falta cuenta: basta un nombre y un teléfono.',
+          list: [
+            'Tu nombre, tu teléfono y la nota que escribas se guardan **cifrados**, y los ve solo quien te va a atender. Los demás ven únicamente que esa hora está ocupada.',
+            'Todo se borra **una semana después** del día del turno.',
+            'Si alguien que da turnos no quiere recibir más de tu número, queda de él solo una marca cifrada. Sirve nada más con esa persona, y se borra cuando te vuelve a recibir o cierra su cuenta.',
+            'Quien tenga el enlace de tu ficha puede ver ese turno, cambiarlo o devolverlo: mándalo solo a quien quieras.',
+            'Tus fichas, y el nombre y el teléfono para no escribirlos otra vez, los guarda además tu propio teléfono.',
+            'Si das turnos, son públicos el nombre de tu negocio, dónde queda, tus horas, tus precios y tu WhatsApp.',
+          ],
+        },
+        {
           title: 'Si publicas en Mercadito',
           text: 'Tus publicaciones son públicas: título, descripción, precio, ciudad, fotos, tu nombre para mostrar, tu YAY ID y tu Escudo de Confianza.',
           list: [

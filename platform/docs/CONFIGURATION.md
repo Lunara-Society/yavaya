@@ -2139,3 +2139,6 @@ Dates that Roxi remembers by herself (docs/roxi/DATES.md): two months before is 
 "Hoy cerca de ti" (docs/TODAY.md): how long a notice may live, how many each person may have and how many times a neighbour is told in a day (`TODAY_RULES`) are ours.
 
 "El escudo de todos" (docs/roxi/SHIELD.md): from how many people on she speaks of a message, how many make it "many", what goes around and for how long the marks are kept (`SHIELD_RULES`) are ours.
+
+"Reserva tu turno" (docs/TURNS.md): how far ahead and how close to now somebody can book, how many turns one telephone may have, how many a shop may be given in a day, when each side is
+told, and that everything is erased a week later (`TURN_RULES`) are ours. So is that no health trade is offered: an appointment with a doctor says something about somebody's health.

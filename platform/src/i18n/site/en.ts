@@ -1010,6 +1010,19 @@ export const siteEn: SiteContent = {
           ],
         },
         {
+          id: 'turnos',
+          title: 'If you book a turn, or take bookings',
+          text: 'Booking needs no account: a name and a telephone are enough.',
+          list: [
+            'Your name, your telephone and the note you write are stored **encrypted**, and only the person who will see you reads them. Others only see that the time is taken.',
+            'All of it is erased **one week after** the day of the turn.',
+            'If somebody who takes bookings does not want any more from your number, only an encrypted mark of it stays. It works with that person and nobody else, and it is erased when they take you back or close their account.',
+            'Whoever has the link of your slip can see that turn, change it or give it back: send it only to whom you want.',
+            'Your slips, and your name and telephone so that you do not write them again, are also kept by your own telephone.',
+            'If you take bookings, the name of your business, where it is, your hours, your prices and your WhatsApp are public.',
+          ],
+        },
+        {
           title: 'If you publish on Mercadito',
           text: 'Your listings are public: title, description, price, city, photos, your display name, your YAY ID and your Trust Shield.',
           list: [

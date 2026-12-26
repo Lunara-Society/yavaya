@@ -492,8 +492,8 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **"¿A cuánto está?"** (`platform/docs/roxi/PRICES.md`), **"Avísame cuando llegues"** and **"¿Estás bien?"** after an earthquake (`platform/docs/NEAR.md`), **what runs out** and **"¿Cómo te
   fue?"** (`platform/docs/roxi/DATES.md`), **Roxi without signal** (`platform/docs/roxi/AWAY.md`), **"Hoy cerca de ti"** (`platform/docs/TODAY.md`).
 - Corrected on the way: she keeps what they tell her in another order while she works out a sum.
-- Of the 25, still to do (7, 12, 14, 16 and 25 are in the fifth round, below): 11 more than one question, 13 "¿Qué bus me lleva?", 15 "Nuestra casa", 17
-  "Roxi atiende tu puesto", 20 "Compremos juntos", 22 "Reservá tu turno", 23 "Roxi intérprete" (her brain translates already), 24 "Historias de la abuela". 8 "El carné de tu
+- Of the 25, still to do (7, 12, 14, 16, 22 and 25 are in the fifth round, below): 11 more than one question, 13 "¿Qué bus me lleva?", 15 "Nuestra casa", 17
+  "Roxi atiende tu puesto", 20 "Compremos juntos", 23 "Roxi intérprete" (her brain translates already), 24 "Historias de la abuela". 8 "El carné de tu
   bebé" needs a nurse to check it, and 9 "Se necesita sangre" needs the Red Cross.
 - **Never tried on real telephones:** none of the notices, nor the copy without signal.
 - **Live since 25 December 2026, 17:59 UTC** (`e18aac8`), with the owner's yes. Checked on yavaya.lat signed out: Roxi in writing, Roxi without signal, the prices (read by the job in its first
@@ -522,4 +522,9 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **25, "Roxi te felicita"** (`platform/docs/roxi/GREETING.md`), on `/felicita` (also inside the store's app) and in the conversation: a video of 17 seconds with somebody's name cut out of papel picado, the sun coming up
   behind it and marimba, with their own voice and a photo if they like. For birthdays, the new year (15 December to 15 January) and good news. It is made on the telephone, costs nothing and nothing of it reaches us; or it is sent
   as a link, with the names after the "#". The file is H.264 Baseline with AAC because WhatsApp takes no other. Roxi also remembers birthdays now, and offers the video on the day. New dependency: `@mediabunny/aac-encoder`
-  (MPL-2.0), only for browsers without AAC. **Not tried on a real telephone.** On `mercadito`, **not published yet**.
+  (MPL-2.0), only for browsers without AAC. **Not tried on a real telephone.** **Live since 26 December, 04:29 UTC** (`6b139f1`); a whole video made on the real site.
+- **22, "Reserva tu turno"** (`platform/docs/TURNS.md`), on `/turno` (also inside the store's app), in "Mi negocio" and in the conversation: whoever attends people by the hour (barber, nails, mechanic…) puts their week and
+  prices, and gets a link, a QR and a sign to print. Whoever wants a turn picks a free time on a wall clock whose hand turns, leaves a name and a telephone, and gets a paper slip: **no account needed**. The shop sees its day,
+  writes down who calls, closes a while, says "voy atrasado" and refuses a number. Names, telephones and notes are sealed and erased a week later. New tables, migration `0076_turns`; new job `turns-upkeep`.
+  Left out on purpose: health trades (an appointment with a doctor is health data; it needs the owner's word and a lawyer), several people attending in one agenda, and "take a number" queues.
+  **No real shop has used it.** On `mercadito`, waiting for the owner's yes.

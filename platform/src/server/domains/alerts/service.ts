@@ -99,7 +99,7 @@ type Rings = { title: string; body: string; url: string; tag: string; silent?: t
 
 const REMINDER = 'roxi.reminder';
 /** What somebody asked for at that hour, or waits for: it sounds at night too. */
-const AWAITED: readonly string[] = [REMINDER, 'sunrise', 'go', 'company', 'near'];
+const AWAITED: readonly string[] = [REMINDER, 'sunrise', 'go', 'company', 'near', 'turns.soon', 'turns.morning', 'turns.cancelled'];
 /** A journey that begins is good to know, and wakes nobody up. */
 const CALM: readonly string[] = ['near.started', 'near.joined', 'near.ended'];
 /** What may be answered on the notice itself, without opening anything (near/service.ts). `help` opens the page, where the telephones are. */
