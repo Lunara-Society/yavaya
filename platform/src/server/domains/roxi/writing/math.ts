@@ -1,21 +1,22 @@
 import type { Locale } from '@/i18n/config';
 import { intlLocale } from '@/ui/mercadito/format';
 import { read, type Quantity } from './read';
+import { table } from './table';
 
 /**
  * "¿Cuánto es 25 por 14?", "el 15 por ciento de 800", "1200 entre 5": the sums of every day, written as they are said. Only
  * when the message is nothing but a sum: with anything else in it, it is a story, and its numbers mean something.
  */
 type Sign = '×' | '÷' | '+' | '−';
-const SAID: Readonly<Record<string, Sign>> = {
+const SAID: Readonly<Record<string, Sign>> = table({
   por: '×', 'multiplicado por': '×', x: '×', times: '×', de: '×', del: '×', of: '×', entre: '÷', 'dividido entre': '÷', 'dividido por': '÷', dividido: '÷', 'divided by': '÷',
   mas: '+', y: '+', plus: '+', and: '+', menos: '−', minus: '−',
-};
+});
 const AROUND = new Set('hola roxi cuanto cuantos es son da dan sale el la los un una calcula calculame calcular haceme hazme cuenta suma resta me por favor porfa seria serian igual a what is how much calculate the please dolares cordobas lempiras quetzales colones pesos'.split(' '));
 
 /** The signs on a keyboard, between two numbers. Matches "25*14" and "350 + 80"; rejects the date "5/3/2027" and "2-3 años". Tester: https://regex101.com/?flavor=javascript&flags=gu&regex=%28%3F%3C%3D%5E%7C%5Cs%7C%5E%5B%5E%5Cp%7BL%7D%5D*%29%28%5Cd%5B%5Cd.%2C%5D*%25%3F%29%5Cs*%28%5B%C3%97*%2B%C3%B7%5D%7C%5Cs%5B-%2F%E2%88%92x%5D%5Cs%29%5Cs*%28%3F%3D%5Cd%29 */
 const TYPED = /(\d[\d.,]*%?)\s*([×*+÷]|\s[-/−x]\s)\s*(?=\d)/gu;
-const WORDS: Readonly<Record<string, string>> = { '×': 'por', '*': 'por', x: 'por', '+': 'mas', '÷': 'entre', '/': 'entre', '-': 'menos', '−': 'menos' };
+const WORDS: Readonly<Record<string, string>> = table({ '×': 'por', '*': 'por', x: 'por', '+': 'mas', '÷': 'entre', '/': 'entre', '-': 'menos', '−': 'menos' });
 
 export function reckon(message: string, locale: Locale): string | null {
   const { pieces, quantities } = read(message.replace(TYPED, (_, number: string, sign: string) => `${number} ${WORDS[sign.trim()] ?? ''} `));

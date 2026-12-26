@@ -283,3 +283,15 @@ describe('her words', () => {
     expect(called('')).toEqual([]);
   });
 });
+
+describe('words that the language keeps for itself', () => {
+  // "Constructor" is what people call a builder: "recuérdame llamar al constructor mañana a las 3" broke her on the real site.
+  const phrases = ['X', 'busco un X', 'soy X', 'vendo X a 200', 'anota X en mi lista', 'recuérdame llamar al X mañana a las 3', 'el X me debe 500', 'gasté 300 en X', 'turno con el X el lunes a las 3', 'qué bus va a X', 'a cuánto está X', 'dos libras de X', 'felicita a mi X', 'una carta para X', 'mi X se vence el 3 de marzo', 'cobro 150 por X y dura X', '5 X más 3', 'X me escribió que gané un premio'];
+  it.each(['constructor', 'toString', 'valueOf', '__proto__', 'hasOwnProperty'])('"%s" is only a word', (word) => {
+    for (const phrase of phrases) for (const before of [[], ['quiero vender algo'], ['me despidieron'], ['haceme un recibo']]) {
+      const said = JSON.stringify(says([...before, phrase.replaceAll('X', word)]));
+      expect(said, phrase).not.toMatch(/native code|\[object/);
+    }
+  });
+  it('and the reminder is kept', () => { expect(JSON.stringify(says(['recuérdame llamar al constructor mañana a las 3']))).toMatch(/constructor/); });
+});

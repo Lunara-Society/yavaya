@@ -1,5 +1,6 @@
 import { parseAmount } from '../amount';
 import { plain } from '../guides/listen';
+import { table } from './table';
 
 /**
  * The facts in a sentence: how much, how many, when, for how long and where. "Trabajé cuatro años y ganaba 9 mil" has
@@ -13,34 +14,34 @@ const TAIL = /[.,:/]+$/;
 const DIGIT = '0123456789';
 const isNumber = (piece: string | undefined): boolean => piece !== undefined && DIGIT.includes(piece[0]!);
 
-const ONES: Readonly<Record<string, number>> = {
+const ONES: Readonly<Record<string, number>> = table({
   un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17,
   dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintiun: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29,
   treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100, doscientos: 200, trescientos: 300, cuatrocientos: 400, quinientos: 500,
   seiscientos: 600, setecientos: 700, ochocientos: 800, novecientos: 900, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
-};
-const TIMES: Readonly<Record<string, number>> = { mil: 1_000, thousand: 1_000, millon: 1_000_000, millones: 1_000_000 };
+});
+const TIMES: Readonly<Record<string, number>> = table({ mil: 1_000, thousand: 1_000, millon: 1_000_000, millones: 1_000_000 });
 /** "un", "una" and "uno" are mostly not numbers: "una moto". */
 const WEAK = ['un', 'una', 'uno', 'one'];
 /** "Quince" is also the party of a daughter. */
 const PARTY = ['los quince', 'sus quince', 'de quince', 'mis quince'];
 
-const UNITS: Readonly<Record<string, Unit>> = {
+const UNITS: Readonly<Record<string, Unit>> = table({
   ano: 'year', anos: 'year', year: 'year', years: 'year', mes: 'month', meses: 'month', month: 'month', months: 'month', semana: 'week', semanas: 'week', week: 'week', weeks: 'week',
   quincena: 'fortnight', quincenas: 'fortnight', dia: 'day', dias: 'day', day: 'day', days: 'day', hora: 'hour', horas: 'hour', hour: 'hour', hours: 'hour', minuto: 'minute', minutos: 'minute', minutes: 'minute',
-};
+});
 export type Unit = 'year' | 'month' | 'fortnight' | 'week' | 'day' | 'hour' | 'minute';
-const MONEY: Readonly<Record<string, string | null>> = {
+const MONEY: Readonly<Record<string, string | null>> = table({
   cordoba: 'ni', cordobas: 'ni', quetzal: 'gt', quetzales: 'gt', lempira: 'hn', lempiras: 'hn', lps: 'hn', colon: 'cr', colones: 'cr', balboa: 'pa', balboas: 'pa',
   peso: null, pesos: null, dolar: null, dolares: null, dollars: null, usd: null, $: null, varos: null, reales: null, pisto: null, plata: null,
-};
+});
 const PEOPLE = ['personas', 'persona', 'invitados', 'amigos', 'hermanos', 'hermanas', 'companeros', 'primos', 'people', 'gentes', 'adultos', 'ninos'];
 /** To grams, millilitres or units, so that two sizes can be compared. */
-const SIZES: Readonly<Record<string, readonly [of: 'weight' | 'liquid' | 'count', by: number]>> = {
+const SIZES: Readonly<Record<string, readonly [of: 'weight' | 'liquid' | 'count', by: number]>> = table({
   gramo: ['weight', 1], gramos: ['weight', 1], g: ['weight', 1], gr: ['weight', 1], grs: ['weight', 1], kilo: ['weight', 1_000], kilos: ['weight', 1_000], kg: ['weight', 1_000], libra: ['weight', 453.592], libras: ['weight', 453.592], lb: ['weight', 453.592], lbs: ['weight', 453.592],
   onza: ['weight', 28.3495], onzas: ['weight', 28.3495], oz: ['weight', 28.3495], quintal: ['weight', 45_359.2], quintales: ['weight', 45_359.2], ml: ['liquid', 1], mililitros: ['liquid', 1], litro: ['liquid', 1_000], litros: ['liquid', 1_000], l: ['liquid', 1_000], galon: ['liquid', 3_785.41], galones: ['liquid', 3_785.41],
   rollo: ['count', 1], rollos: ['count', 1], unidad: ['count', 1], unidades: ['count', 1], piezas: ['count', 1], paquetes: ['count', 1], bolsas: ['count', 1], sobres: ['count', 1], latas: ['count', 1], docena: ['count', 12], docenas: ['count', 12],
-};
+});
 
 export type Quantity = {
   value: number; at: number; end: number;
@@ -116,8 +117,8 @@ function numberAt(pieces: readonly string[], start: number): { value: number; en
 }
 
 // Time ------------------------------------------------------------------------
-const MONTHS: Readonly<Record<string, number>> = { enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, setiembre: 8, octubre: 9, noviembre: 10, diciembre: 11, january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11 };
-const WEEKDAYS: Readonly<Record<string, number>> = { domingo: 0, lunes: 1, martes: 2, miercoles: 3, jueves: 4, viernes: 5, sabado: 6, sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 };
+const MONTHS: Readonly<Record<string, number>> = table({ enero: 0, febrero: 1, marzo: 2, abril: 3, mayo: 4, junio: 5, julio: 6, agosto: 7, septiembre: 8, setiembre: 8, octubre: 9, noviembre: 10, diciembre: 11, january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11 });
+const WEEKDAYS: Readonly<Record<string, number>> = table({ domingo: 0, lunes: 1, martes: 2, miercoles: 3, jueves: 4, viernes: 5, sabado: 6, sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6 });
 const DAY = 86_400_000;
 /** Days are counted at midnight in UTC: "today" is given by whoever knows where the person is. */
 const day = (year: number, month: number, date: number): Date => new Date(Date.UTC(year, month, date));
@@ -277,7 +278,7 @@ export function againIn(text: string): Again | null {
 
 // Places -----------------------------------------------------------------------
 /** The countries by their names, their people and the towns that are only theirs. */
-const LANDS: Readonly<Record<string, string>> = {
+const LANDS: Readonly<Record<string, string>> = table({
   ni: 'nicaragua|nica|nicas|nicaraguense|nicaraguenses|nicaraguan|managua|masaya|matagalpa|esteli|jinotega|chinandega|rivas|bluefields|juigalpa|jinotepe|ocotal|boaco',
   gt: 'guatemala|guatemalteco|guatemalteca|guatemalan|chapin|chapina|xela|quetzaltenango|escuintla|mixco|coban|huehuetenango|villa nueva',
   sv: 'el salvador|san salvador|salvadoran|salvadoreno|salvadorena|soyapango|sonsonate|usulutan|ahuachapan|mejicanos|guanaco',
@@ -286,7 +287,7 @@ const LANDS: Readonly<Record<string, string>> = {
   pa: 'panama|panamanian|panameno|panamena|chiriqui|chitre|veraguas|arraijan',
   mx: 'mexico|mexican|mexicano|mexicana|tapachula|chiapas|cdmx|guadalajara|monterrey|oaxaca|veracruz',
   bz: 'belice|belize|beliceno', us: 'estados unidos|eeuu|usa|miami|houston|los angeles|nueva york', es: 'espana|madrid|barcelona|sevilla',
-};
+});
 const NAMES = Object.entries(LANDS).flatMap(([code, names]) => names.split('|').map((name) => [code, name.split(' ')] as const));
 /** Before the name of a country they are going to, which is not where they are. */
 const GOING = ['a', 'para', 'hacia', 'visitar', 'to', 'conocer'];

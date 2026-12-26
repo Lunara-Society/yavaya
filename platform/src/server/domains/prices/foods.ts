@@ -1,5 +1,6 @@
 import { plain } from '../roxi/guides/listen';
 import { words } from '../roxi/writing/text';
+import { table } from '@/server/domains/roxi/writing/table';
 
 /**
  * The basic things whose official price Yavaya knows (docs/roxi/PRICES.md), how people call them, and how much of one a
@@ -105,8 +106,8 @@ export function foodAsked(text: string, place: { from: number; end: number } | n
   return found.length ? { foods: found.map(({ foods }) => foods) } : null;
 }
 
-const NUMBERS: Readonly<Record<string, number>> = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, doce: 12, quince: 15, veinte: 20, medio: 0.5, media: 0.5, half: 0.5, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
-const MEASURES: Readonly<Record<string, Unit | 'carton' | 'ounce' | 'gram' | 'gallon'>> = { libra: 'lb', libras: 'lb', lb: 'lb', lbs: 'lb', pound: 'lb', pounds: 'lb', kilo: 'kg', kilos: 'kg', kg: 'kg', quintal: 'quintal', quintales: 'quintal', litro: 'l', litros: 'l', galon: 'gallon', galones: 'gallon', docena: 'dozen', docenas: 'dozen', dozen: 'dozen', cajilla: 'carton', cajillas: 'carton', carton: 'carton', cartones: 'carton', onza: 'ounce', onzas: 'ounce', gramos: 'gram' };
+const NUMBERS: Readonly<Record<string, number>> = table({ un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, doce: 12, quince: 15, veinte: 20, medio: 0.5, media: 0.5, half: 0.5, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 });
+const MEASURES: Readonly<Record<string, Unit | 'carton' | 'ounce' | 'gram' | 'gallon'>> = table({ libra: 'lb', libras: 'lb', lb: 'lb', lbs: 'lb', pound: 'lb', pounds: 'lb', kilo: 'kg', kilos: 'kg', kg: 'kg', quintal: 'quintal', quintales: 'quintal', litro: 'l', litros: 'l', galon: 'gallon', galones: 'gallon', docena: 'dozen', docenas: 'dozen', dozen: 'dozen', cajilla: 'carton', cajillas: 'carton', carton: 'carton', cartones: 'carton', onza: 'ounce', onzas: 'ounce', gramos: 'gram' });
 const [IN_CARTON, IN_DOZEN, OUNCE, GALLON] = [30, 12, 28.349523125, 3.785411784];
 
 /**

@@ -2,6 +2,7 @@ import { heard, knowing, listen, readCues, scoreOf, type Cue, type Heard, type T
 import { cuesOf, GUIDE_IDS } from '../guides/library';
 import { A_PERSON, A_THING, FIRST, GAP, HINTS, INTENTS, JOKES, LONG_AGO, type Alarm, type Intent } from './intents';
 import learned from './learned.json';
+import { table } from './table';
 
 /**
  * Understanding what somebody writes, on our own server and without a language model: nothing is sent anywhere, it costs
@@ -14,7 +15,7 @@ import learned from './learned.json';
  */
 
 /** What people call the same thing from Mexico to Panama. */
-const SAME: Readonly<Record<string, string>> = {
+const SAME: Readonly<Record<string, string>> = table({
   money: 'dinero plata pisto lana reales billete billetes feria efectivo varos cash money dolares cordobas lempiras quetzales colones pesos sueldo salario',
   job: 'trabajo trabajos empleo chamba brete camaron laburo jale job work puesto trabajar trabajando trabaje',
   child: 'hijo hija hijos hijas nino nina ninos ninas cipote cipota cipotes chavalo chavala chavalos guila guilas patojo patoja patojos pelao pelaito bebe nene nena criatura kids son daughter',
@@ -43,7 +44,7 @@ const SAME: Readonly<Record<string, string>> = {
   write: 'escribir escribime redactar redactame carta nota documento papel letter write haceme',
   learn: 'aprender ensename curso clases estudiar practicar learn practice',
   howmuch: 'cuanto cuanta cuantos cuantas how much precio cuesta vale costo',
-};
+});
 const STANDS_FOR = new Map<string, string[]>();
 for (const [thing, words] of Object.entries(SAME)) for (const word of words.split(' ')) STANDS_FOR.set(word, [...(STANDS_FOR.get(word) ?? []), thing]);
 

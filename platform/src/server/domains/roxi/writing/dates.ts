@@ -1,6 +1,7 @@
 import { plain } from '../guides/listen';
 import { dayIn } from './read';
 import { DIGITS, findWords, firstOf, words } from './text';
+import { table } from './table';
 
 /**
  * "Mi licencia se vence el 3 de marzo", "¿cuándo se me vence la cédula?", and "me fue bien" the day after
@@ -16,7 +17,7 @@ const PAPERS = ['cedula', 'dpi', 'dui', 'dni', 'identidad', 'pasaporte', 'licenc
 const OTHERWISE = ['que hago', 'que pasa', 'si se me', 'si se', 'cuanto cuesta', 'cuanto vale', 'cuanto cobran', 'donde', 'como', 'puedo', 'multa', 'me debe', 'me deben', 'le debo', 'debo', 'what happens', 'how much', 'where', 'how do'];
 const WHEN = ['cuando', 'que dia', 'que fecha', 'cuanto falta', 'cuanto me falta', 'when'];
 const ALL = ['que papeles', 'que se me vence', 'que cosas', 'cuales papeles', 'que documentos', 'what expires', 'what papers', 'which papers'];
-const OWN: Readonly<Record<string, string>> = { mi: 'tu', mis: 'tus', my: 'your' };
+const OWN: Readonly<Record<string, string>> = table({ mi: 'tu', mis: 'tus', my: 'your' });
 const DETERMINERS = new Set(['mi', 'mis', 'el', 'la', 'los', 'las', 'my', 'the']);
 const MANY = new Set(['mis', 'los', 'las']);
 /** Where the name of the thing cannot go on, on either side. */

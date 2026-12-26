@@ -2,6 +2,7 @@ import { plain, sound } from '../guides/listen';
 import type { EntryKind } from '../business';
 import { dayIn, iso, read, type Quantity } from './read';
 import { capital, findWords, firstOf, words } from './text';
+import { table } from './table';
 
 /**
  * The notebook of whoever sells: "hoy vendí 1800", "doña María me debe 200", "¿cuánto llevo esta semana?". Read by exact
@@ -56,7 +57,7 @@ const [LONGEST_NAME, LONGEST_NOTE, LONGEST_STORY] = [6, 8, 20];
 const COINS: Readonly<Record<string, string>> = { ni: 'NIO', gt: 'GTQ', hn: 'HNL', cr: 'CRC' };
 const DOLLARS = ['dolar', 'dolares', 'dollars', 'usd'];
 /** What letter goes before the "$" or the number, at home: "C$ 300", "Q100". */
-const LETTERS: Readonly<Record<string, string>> = { c: 'NIO', q: 'GTQ', l: 'HNL', lps: 'HNL' };
+const LETTERS: Readonly<Record<string, string>> = table({ c: 'NIO', q: 'GTQ', l: 'HNL', lps: 'HNL' });
 /** The money that was said with an amount, or none. "Pesos" is what many call the money of wherever they are, and a lone "$" depends on the country (ready.ts, `moneyFor`). */
 export function coinOf({ before, after, country }: Quantity): string | undefined {
   if (DOLLARS.includes(after[0] ?? '')) return 'USD';

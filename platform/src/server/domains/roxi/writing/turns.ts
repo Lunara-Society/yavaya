@@ -3,6 +3,7 @@ import type { TurnTrade } from '@/server/domains/turns/base';
 import type { Span, Week } from '@/ui/turns/times';
 import { parseAmount } from '../amount';
 import { capital, firstOf, placeIn, words } from './text';
+import { table } from './table';
 
 /**
  * "Reserva tu turno" (docs/TURNS.md), in the words of whoever asks: "quiero apartar un turno en la barbería", "atiendo de
@@ -20,22 +21,22 @@ const LETTER_DAY = /(?<![\p{L}$])([lmxjvsd])(?=:?\s+(?:\d|a\s+[lmxjvsd](?!\p{L})
 const LAST_LETTER = /(?<=(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo)\s+a\s+)([lmxjvsd])(?!\p{L})/giu;
 /** Matches "medio día" and "medio dia"; rejects "mediodía". Tester: https://regex101.com/?flavor=javascript&flags=giu&regex=medio%5Cs%2Bd%5B%C3%ADi%5Da */
 const HALF_DAY = /medio\s+d[íi]a/giu;
-const LETTERS: Readonly<Record<string, string>> = { l: 'lunes', m: 'martes', x: 'miercoles', j: 'jueves', v: 'viernes', s: 'sabado', d: 'domingo' };
+const LETTERS: Readonly<Record<string, string>> = table({ l: 'lunes', m: 'martes', x: 'miercoles', j: 'jueves', v: 'viernes', s: 'sabado', d: 'domingo' });
 /** "L-V 8am-6pm" and "de lunes a viernes de 8am a 6pm" say the same. */
 const regular = (text: string): string => text.replace(DASH, ' a ').replace(HALF_DAY, 'mediodía').replace(LETTER_DAY, (letter: string) => LETTERS[letter.toLowerCase()]!).replace(LAST_LETTER, (letter: string) => LETTERS[letter.toLowerCase()]!);
 
 const NOON = 720;
 const DAY_END = 1440;
-const DAYS: Readonly<Record<string, number>> = {
+const DAYS: Readonly<Record<string, number>> = table({
   domingo: 0, domingos: 0, lunes: 1, martes: 2, miercoles: 3, jueves: 4, viernes: 5, sabado: 6, sabados: 6,
   dom: 0, lun: 1, mar: 2, mie: 3, mier: 3, jue: 4, vie: 5, sab: 6,
   sunday: 0, sundays: 0, monday: 1, mondays: 1, tuesday: 2, tuesdays: 2, wednesday: 3, wednesdays: 3, thursday: 4, thursdays: 4, friday: 5, fridays: 5, saturday: 6, saturdays: 6,
-};
+});
 const MANY_DAYS: ReadonlyArray<readonly [phrase: string, days: readonly number[]]> = [
   ['todos los dias', [0, 1, 2, 3, 4, 5, 6]], ['toda la semana', [0, 1, 2, 3, 4, 5, 6]], ['every day', [0, 1, 2, 3, 4, 5, 6]], ['entre semana', [1, 2, 3, 4, 5]], ['weekdays', [1, 2, 3, 4, 5]],
   ['fines de semana', [6, 0]], ['fin de semana', [6, 0]], ['weekends', [6, 0]],
 ];
-const HOURS: Readonly<Record<string, number>> = { una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+const HOURS: Readonly<Record<string, number>> = table({ una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 });
 /** "8", "8:30", "17:00". Matches those; rejects "150" and "8,5". Tester: https://regex101.com/?flavor=javascript&regex=%5E%28%5Cd%7B1%2C2%7D%29%28%3F%3A%3A%28%5B0-5%5D%5Cd%29%29%3F%24 */
 const CLOCK = /^(\d{1,2})(?::([0-5]\d))?$/;
 /** Whatever ends a sentence stuck to a number. Matches the "," of "150,"; rejects "1,500". Tester: https://regex101.com/?flavor=javascript&regex=%5B.%2C%3A%2F%5D%2B%24 */
@@ -181,8 +182,8 @@ function tidy(spans: readonly Span[], rest: Span | null): Span[] {
 const LASTS: ReadonlyArray<readonly [beginning: string, minutes: number]> = [['acrilic', 120], ['tinte', 120], ['mecha', 150], ['alisad', 150], ['pedicur', 60], ['manicur', 60], ['maquillaj', 60], ['corte', 40], ['barba', 20], ['ceja', 15], ['aceite', 30], ['freno', 60], ['llanta', 30], ['clase', 60], ['foto', 60]];
 const HALF_HOUR = 30;
 const COINS = new Set(['$', 'c', 'q', 'l', 'pesos', 'peso', 'cordobas', 'cordoba', 'quetzales', 'quetzal', 'lempiras', 'lempira', 'dolares', 'dolar', 'colones', 'balboas', 'bolas', 'varos', 'dollars', 'usd']);
-const UNITS: Readonly<Record<string, number>> = { minuto: 1, minutos: 1, min: 1, mins: 1, minutes: 1, hora: 60, horas: 60, hour: 60, hours: 60, h: 60 };
-const NUMBERS: Readonly<Record<string, number>> = { una: 1, un: 1, media: 0.5, dos: 2, tres: 3, cuatro: 4, half: 0.5, an: 1, one: 1, two: 2, three: 3 };
+const UNITS: Readonly<Record<string, number>> = table({ minuto: 1, minutos: 1, min: 1, mins: 1, minutes: 1, hora: 60, horas: 60, hour: 60, hours: 60, h: 60 });
+const NUMBERS: Readonly<Record<string, number>> = table({ una: 1, un: 1, media: 0.5, dos: 2, tres: 3, cuatro: 4, half: 0.5, an: 1, one: 1, two: 2, three: 3 });
 /** Words that carry a price or join two things, and are no part of a name. */
 const GLUE = new Set(['el', 'la', 'los', 'las', 'a', 'al', 'por', 'en', 'cobro', 'cobramos', 'cuesta', 'cuestan', 'vale', 'valen', 'sale', 'son', 'es', 'precio', 'dura', 'duran', 'tarda', 'tardo', 'demora', 'demoro', 'hago', 'hacemos', 'ofrezco', 'ofrecemos', 'tambien', 'y', 'e', 'atiendo', 'atendemos', 'abro', 'abrimos', 'trabajo', 'desde', 'como', 'unos', 'unas', 'de', 'the', 'and', 'for', 'takes', 'costs', 'i', 'do', 'at', 'cada', 'uno', 'cierro', 'cerramos', 'closed', 'open', 'con', 'cita', 'que', 'mi', 'tengo', 'una', 'un', 'barberia', 'salon', 'taller', 'se', 'llama', 'mas', 'menos', 'servicio', 'servicios', 'su', 'mis', 'precios', 'almuerzo', 'almorzar', 'para', 'del', 'dia', 'dias', 'hola', 'roxi', 'horario', 'demas', 'los', 'no', 'ni', 'soy', 'yo', 'todo', 'toda', 'hora', 'am', 'pm', 'm', 'p', 'manana', 'tarde', 'noche', 'pero', 'solo', 'mecanico', 'barbero', 'estilista']);
 /** "Unas" is glue, and "uñas" is what somebody paints: without the accents they are the same word. */

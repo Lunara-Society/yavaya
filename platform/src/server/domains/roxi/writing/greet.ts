@@ -1,6 +1,7 @@
 import type { Occasion } from '@/config/greeting';
 import { plain } from '../guides/listen';
 import { capital, firstOf, words } from './text';
+import { table } from './table';
 
 /**
  * "Hazme un video de cumpleaños para mi mamá", "quiero felicitar a Carlos porque se graduó" (docs/roxi/GREETING.md): what is
@@ -21,7 +22,7 @@ const GLAD = ['felicidades', 'graduo', 'graduacion', 'se gradua', 'boda', 'se ca
 const NOT_IT = ['carta', 'mensaje', 'poema', 'verso', 'versos', 'escribeme', 'escribe', 'texto', 'palabras', 'discurso', 'te felicito', 'felicitarte', 'letter', 'message', 'poem', 'write', 'recuerda', 'recuerdame', 'vendo', 'comprar', 'cuanto cuesta', 'precio', 'pastel', 'queque', 'pinata', 'invitar', 'invitacion', 'invitaciones', 'invitation', 'invite'];
 
 /** Said of whom it is for. Those that are also what one calls them are cut in paper as they are: "MAMÁ". */
-const CALLED: Readonly<Record<string, string>> = { mama: 'Mamá', papa: 'Papá', abuela: 'Abuela', abuelo: 'Abuelo', abuelita: 'Abuelita', abuelito: 'Abuelito', mamita: 'Mamita', papito: 'Papito', tia: 'Tía', tio: 'Tío', hermana: 'Hermana', hermano: 'Hermano', hija: 'Hija', hijo: 'Hijo', madrina: 'Madrina', padrino: 'Padrino', mom: 'Mom', dad: 'Dad', grandma: 'Grandma', grandpa: 'Grandpa' };
+const CALLED: Readonly<Record<string, string>> = table({ mama: 'Mamá', papa: 'Papá', abuela: 'Abuela', abuelo: 'Abuelo', abuelita: 'Abuelita', abuelito: 'Abuelito', mamita: 'Mamita', papito: 'Papito', tia: 'Tía', tio: 'Tío', hermana: 'Hermana', hermano: 'Hermano', hija: 'Hija', hijo: 'Hijo', madrina: 'Madrina', padrino: 'Padrino', mom: 'Mom', dad: 'Dad', grandma: 'Grandma', grandpa: 'Grandpa' });
 const THEIRS = new Set([...Object.keys(CALLED), 'mi', 'mis', 'nuestra', 'nuestro', 'my', 'la', 'el', 'una', 'un', 'the', 'a', 'esposa', 'esposo', 'marido', 'mujer', 'novia', 'novio', 'amiga', 'amigo', 'prima', 'primo', 'sobrina', 'sobrino', 'jefe', 'jefa', 'vecina', 'vecino', 'cunada', 'cunado', 'suegra', 'suegro', 'comadre', 'compadre', 'nieta', 'nieto', 'senora', 'don', 'dona', 'wife', 'husband', 'friend', 'sister', 'brother', 'daughter', 'son', 'se', 'llama', 'es', 'called']);
 const BEFORE = ['para', 'a', 'de', 'for', 'to'];
 /** Where a name ends. */
