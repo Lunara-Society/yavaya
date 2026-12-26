@@ -527,4 +527,9 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   prices, and gets a link, a QR and a sign to print. Whoever wants a turn picks a free time on a wall clock whose hand turns, leaves a name and a telephone, and gets a paper slip: **no account needed**. The shop sees its day,
   writes down who calls, closes a while, says "voy atrasado" and refuses a number. Names, telephones and notes are sealed and erased a week later. New tables, migration `0076_turns`; new job `turns-upkeep`.
   Left out on purpose: health trades (an appointment with a doctor is health data; it needs the owner's word and a lawyer), several people attending in one agenda, and "take a number" queues.
-  **No real shop has used it.** On `mercadito`, waiting for the owner's yes.
+  **No real shop has used it.** `4ac05f3` passed GitHub's checks on 26 December; waiting for the owner's yes.
+- **13, "¿Qué bus me lleva?": looked into on 26 December, not begun.** It can be done with real data. OpenStreetMap (ODbL: say "© OpenStreetMap contributors") has the 46 routes of Managua in both directions, with 1,709 stops,
+  almost all named, fares and hours, and its volunteers edited nearly all of them during 2026. Ask Overpass for `relation["route"="bus"]["network"="IRTRAMMA"](11.9,-86.5,12.3,-86.0)` with its `platform` members;
+  `overpass.private.coffee` answers from here (it asks for a minute between large questions), `overpass-api.de` drops the connection. All of it packed is 28 KB, so it can work without signal. 11,500 named places (with
+  `alt_name`, `old_name`, `loc_name`) let her understand "de la rotonda Bello Horizonte, 2 cuadras al lago". The packaged file of MapaNica is from October 2020: do not use it. The avenue Héroes y Mártires is being rebuilt
+  all this year, so she has to say the date of the map and to ask the driver.
