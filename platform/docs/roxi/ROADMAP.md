@@ -37,6 +37,7 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
 | **What runs out** (cédula, licence, a warranty), told two months before, and **"¿Cómo te fue?"** the day after (DATES.md) | REAL (25 Dec) |
 | **Roxi without signal**: emergencies, frauds, guides and sums worked out on the telephone itself (AWAY.md) | REAL (25 Dec); to try on a real telephone |
 | **"¿Qué ayuda me toca?"**: what the government gives in seven countries, who can ask, what to take and where (AID.md) | REAL (25 Dec); to read again every January |
+| **"Planes para negocios"**: whoever asks how to promote their business hears the free way first, and then what Yavaya does for them and its price (docs/PLANS-BUSINESS.md) | REAL (26 Dec); no real business yet |
 | **"Reserva tu turno"**: a barber, nails, a mechanic… put their hours in two minutes, and whoever wants one takes a free time without calling and without an account (docs/TURNS.md) | REAL (26 Dec); no real shop has used it yet |
 | **"Roxi te felicita"**: a video with somebody's name in papel picado, with marimba, their voice and a photo, made on their own telephone for WhatsApp; and she remembers birthdays (GREETING.md) | REAL (26 Dec); to try on real telephones |
 | **"Volví a mi país"**: the first day, week and month of whoever was deported or came back, and the wages and things they left in the United States (RETURN.md) | REAL (26 Dec); to read again in January; nobody who has just come back has used it |

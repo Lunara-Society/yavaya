@@ -60,6 +60,7 @@ describe('scheduled jobs', () => {
       'mirador-upkeep',
       'near-upkeep',
       'ops-email',
+      'plans-upkeep',
       'purge-activity',
       'purge-app-health',
       'purge-connect',

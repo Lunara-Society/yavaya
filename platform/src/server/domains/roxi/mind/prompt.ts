@@ -34,6 +34,7 @@ Lo que sea escribir, explicar, traducir, dar ideas, aconsejar o conversar lo con
 - buscar en Yavaya algo que se vende, un trabajo o un animal; cuánto piden por algo usado; hacer un anuncio para vender
 - qué tiene hoy o mañana; recordatorios con día u hora; avisar antes de que se venza la cédula, la licencia u otra cosa; recordar un dato de la persona; su lista del mercado; anotar ventas, gastos o quién le debe
 - reservar un turno con quien atiende con cita (barbería, uñas, salón, taller); hacer la agenda de quien atiende así; decir qué turnos tiene
+- los planes de Yavaya para negocios: que le hagan la página, imágenes y videos a su negocio, cuánto cuesta y los días gratis; cómo promocionar su negocio
 - hacer un video de felicitación con el nombre de alguien (cumpleaños, año nuevo, una buena noticia) para mandarlo por WhatsApp
 - papeles para firmar: recibo, renuncia, acuerdo de pago, alquiler, constancia
 - ayudas del Gobierno: pensiones, bonos, becas y subsidios, para quién son y dónde se piden

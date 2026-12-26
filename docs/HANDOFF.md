@@ -540,5 +540,9 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   the first payment; C$790 for whoever comes later. It pays for **work done for them** (their page, 4 images and 1 video a month, 5 changes, one featured week), never for what Yavaya gives for free. No card, nothing is
   charged by itself: on day 25 they are asked, and silence is a no. Prices are always in córdobas.
 - A person visits the businesses. The conditions sheet, the guide for the visits and the price card were made as files for the owner; they are not in this repository.
-- **Not on the site yet:** `/pricing` does not mention the offer, and the terms still say that the responsible legal entity is not defined. Both have to be settled before the first payment (about 25 January at the earliest).
+- **On the site** (`platform/docs/PLANS-BUSINESS.md`): `/planes` (prices, almanac of the free days, form), `/planes/condiciones` (also the sheet to print and sign), `/planes/mi/<code>` (the page of each business) and
+  `/admin/planes` (the team's list, with the role `business_host`). New tables, migration `0077_business_plans`; new job `plans-upkeep`. Closed in the store's app. **Not live until the owner says yes.**
+  The bigger plan (C$1,490) was suggested to him and he has not approved it: it is closed in `BUSINESS_PLANS.plus.open`.
+- There is no registered company: the sheet carries the name and address of the person who gives the service, and the terms say so. An accountant has to be asked before the first payment (about 25 January at the earliest).
+- The pay of whoever visits the businesses: "I'll decide her pay later".
 - Featuring costs 3 tokens a week and a new member starts with 14: from the fifth month somebody has to give them tokens for the featured week, and there is no button for that.

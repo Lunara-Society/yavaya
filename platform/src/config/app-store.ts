@@ -19,7 +19,7 @@ export const STORE_MAX_AGE = 60 * 60 * 2;
 export const STORE_HEADER = 'x-yavaya-store';
 /** Where a closed page leads. */
 export const STORE_CLOSED_PATH = '/fuera-de-la-app';
-const SHOPS = ['/tokens', '/pricing', '/account/tokens', '/roxi', '/play', '/estudio'];
+const SHOPS = ['/tokens', '/pricing', '/planes', '/account/tokens', '/roxi', '/play', '/estudio'];
 /**
  * Not a shop, but not in that app either: inviting a friend is thanked in tokens, and Google counts "rewards, points … and other
  * incentives" as a financial feature. The app declares that it has none (docs/PLAY-FORMS.md, 8;

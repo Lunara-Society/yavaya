@@ -48,6 +48,8 @@ export const PERMISSIONS = {
   'work.review': 'work',
   'safe_space.review': 'community',
   'whatsapp.inbox': 'support',
+  /** The businesses with a plan: their telephones, what was done for them and what they paid. */
+  'business.plans': 'services',
   /** Turning Roxi's WhatsApp answers on or off for everyone: the owner's call, so admin only. */
   'whatsapp.roxi': 'platform',
 
@@ -153,6 +155,12 @@ export const SYSTEM_ROLES: Record<
     name: 'Espacio Violeta guardian',
     description: 'Reads and decides reports inside Espacio Violeta. Nothing else.',
     permissions: ['safe_space.review'],
+  },
+  /** Whoever visits businesses and looks after them (docs/PLANS-BUSINESS.md). Sees nothing else of the team's. */
+  business_host: {
+    name: 'Business host',
+    description: 'Registers businesses, notes what was done for them and what they paid. Nothing else.',
+    permissions: ['business.plans'],
   },
   support: {
     name: 'Support',

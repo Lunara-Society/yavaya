@@ -72,7 +72,7 @@ export async function sendOpsEmails(database: Database, now = new Date(), delive
     .selectDistinct({ id: users.id, email: users.email, locale: users.locale, displayName: users.displayName })
     .from(userRoles)
     .innerJoin(users, eq(users.id, userRoles.userId))
-    .where(and(isNull(userRoles.revokedAt), inArray(userRoles.roleKey, ['admin', 'moderator', 'district_reviewer', 'safe_space_guardian']), eq(users.status, 'active')));
+    .where(and(isNull(userRoles.revokedAt), inArray(userRoles.roleKey, ['admin', 'moderator', 'district_reviewer', 'safe_space_guardian', 'business_host']), eq(users.status, 'active')));
   const health = await jobHealth(database, now);
   const base = (() => {
     try {

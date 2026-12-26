@@ -423,6 +423,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.turns.evidence',
   },
   {
+    // What Yavaya does for a business every month, and what it costs (docs/PLANS-BUSINESS.md). Nobody pays online.
+    key: 'business_plans',
+    nameKey: 'capability.business_plans.name',
+    detailKey: 'capability.business_plans.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.business_plans.evidence',
+  },
+  {
     // Work and food for today (docs/TODAY.md).
     key: 'today',
     nameKey: 'capability.today.name',

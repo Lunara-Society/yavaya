@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { GO_PLAN_RULES, packageSavingPercent, ROXI_CREDIT_PACKS, ROXI_PLANS, SITE_STATS_RULES, TOKEN_PACKAGES, TOKEN_RULES } from '@/config/business-rules';
+import { BUSINESS_PLANS, GO_PLAN_RULES, packageSavingPercent, ROXI_CREDIT_PACKS, ROXI_PLANS, SITE_STATS_RULES, TOKEN_PACKAGES, TOKEN_RULES } from '@/config/business-rules';
 import { STUDIO_3D } from '@/config/studio-3d';
 import { TokenPack } from '@/ui/tokens/pack';
 import { fillTokenRow, type TokenFacts } from '@/ui/tokens/facts';
@@ -704,6 +704,8 @@ const PRICE_FACTS: Record<string, string> = {
   roxi_max: dollars(ROXI_PLANS.max.priceMinor),
   roxi_pack: dollars(Math.min(...ROXI_CREDIT_PACKS.map((pack) => pack.priceMinor))),
   studio_3d: dollars(STUDIO_3D.priceMinor),
+  // Only for Nicaragua, so with the sign that people use there.
+  business: `C$${BUSINESS_PLANS.normal.priceMinor / 100}`,
   go_plan: dollars(GO_PLAN_RULES.planPriceUsdCents),
   go_free: String(GO_PLAN_RULES.freeOrdersPerMonth),
   go_founding: String(GO_PLAN_RULES.foundingMonths),
@@ -745,6 +747,9 @@ export function PricingBody({ c }: { c: SiteContent }) {
             </Link>
             <Link className="btn btn-line" href={PAGE_PATHS.studio}>
               {c.nav.studio}
+            </Link>
+            <Link className="btn btn-line" href={PAGE_PATHS.plans}>
+              {c.nav.plans}
             </Link>
           </div>
         </div>
@@ -1086,7 +1091,7 @@ export function TermsBody({ c }: { c: SiteContent }) {
 }
 
 /** Numbers the privacy text quotes from the rules, so the page and the scheduler can never disagree. */
-const PRIVACY_NUMBERS: Record<string, number> = { keepDays: SITE_STATS_RULES.keepDays };
+const PRIVACY_NUMBERS: Record<string, number> = { keepDays: SITE_STATS_RULES.keepDays, asked: BUSINESS_PLANS.keepAskedDays, ended: BUSINESS_PLANS.keepEndedDays };
 const withNumbers = (text: string) => text.replace(/\{(\w+)\}/g, (match, name: string) => (name in PRIVACY_NUMBERS ? String(PRIVACY_NUMBERS[name]) : match));
 
 export function PrivacyBody({ c }: { c: SiteContent }) {

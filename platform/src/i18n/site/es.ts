@@ -83,6 +83,7 @@ export const siteEs = {
     guides: 'Guías de Roxi',
     greeting: 'Un video con su nombre',
     studio: 'Estudio 3D',
+    plans: 'Planes para negocios',
     help: 'Ayuda',
     privacy: 'Privacidad',
     terms: 'Términos',
@@ -661,12 +662,13 @@ export const siteEs = {
           ['Roxi · Max', '{roxi_max} por mes', 'Ya disponible'],
           ['Créditos extra de Roxi', 'Desde {roxi_pack}', 'Ya disponible'],
           ['Estudio 3D: videos y fotos de tu negocio', '{studio_3d} por mes', 'Ya disponible'],
+          ['Plan para negocios de Nicaragua: hacemos tu página, tus imágenes y tu video', '{business} por mes', 'Con promoción de lanzamiento: ver Planes para negocios'],
           ['YavayaGo · Plan Negocio, para un negocio con más de {go_free} pedidos entregados al mes', '{go_plan} por mes', 'Todavía no se cobra; los negocios fundadores no pagan sus primeros {go_founding} meses'],
           ['Verificación premium (negocio, profesional, organización)', 'Por anunciar', 'Más adelante'],
           ['Herramientas para negocios y restaurantes', 'Por anunciar', 'Más adelante'],
         ],
       },
-      paidNote: '**Hoy se pagan con tarjeta los tokens, los planes y créditos de Roxi y el Estudio 3D**, y siempre son opcionales. Lo demás de esta tabla todavía no se puede pagar. YavayaGo no cobra comisión por pedido. La publicidad, si llega, será solo promoción local relevante. Nunca un infierno de banners.',
+      paidNote: '**Hoy se pagan con tarjeta los tokens, los planes y créditos de Roxi y el Estudio 3D**, y siempre son opcionales. El plan para negocios se paga en efectivo o por transferencia, con recibo. Lo demás de esta tabla todavía no se puede pagar. YavayaGo no cobra comisión por pedido. La publicidad, si llega, será solo promoción local relevante. Nunca un infierno de banners.',
       founderHead: { eyebrow: 'La regla del fundador', title: 'Toda decisión de cobro pasa tres pruebas' },
       founder: [
         { title: '¿Aumenta la confianza?', text: 'Si la daña, no se construye.' },
@@ -830,7 +832,7 @@ export const siteEs = {
       title: 'Las reglas de Yavaya',
       description: 'Los términos de uso de Yavaya: tu cuenta, cómo nos tratamos, reputación, tokens, moderación y lo que Yavaya todavía no hace.',
       lead: 'Yavaya funciona porque la gente confía en la gente. Estas reglas existen para proteger esa confianza. Están escritas para que se entiendan.',
-      version: 'Versión del 24 de diciembre de 2026.',
+      version: 'Versión del 26 de diciembre de 2026.',
       sections: [
         {
           title: '1. Qué es Yavaya hoy',
@@ -910,7 +912,7 @@ export const siteEs = {
         },
         {
           title: '12. Lo que falta definir',
-          text: 'La entidad legal responsable de Yavaya, la ley aplicable y la forma de resolver disputas todavía no están definidas. Las publicaremos aquí en cuanto estén definidas.',
+          text: 'La entidad legal responsable de Yavaya, la ley aplicable y la forma de resolver disputas todavía no están definidas. Las publicaremos aquí en cuanto estén definidas. Por eso, quien toma un plan para negocios firma antes una hoja con el nombre y la dirección de la persona que le da el servicio; las condiciones están en yavaya.lat/planes/condiciones.',
         },
         {
           title: '13. Contacto',
@@ -1033,6 +1035,18 @@ export const siteEs = {
             'Quien tenga el enlace de tu ficha puede ver ese turno, cambiarlo o devolverlo: mándalo solo a quien quieras.',
             'Tus fichas, y el nombre y el teléfono para no escribirlos otra vez, los guarda además tu propio teléfono.',
             'Si das turnos, son públicos el nombre de tu negocio, dónde queda, tus horas, tus precios y tu WhatsApp.',
+          ],
+        },
+        {
+          id: 'planes',
+          title: 'Si pides un plan para tu negocio',
+          text: 'Para pedirlo no hace falta cuenta. Con los datos que dejas, una persona del equipo te escribe por WhatsApp.',
+          list: [
+            'Tu nombre, tu teléfono y las notas del equipo se guardan **cifrados**. Los ve solo quien atiende a los negocios.',
+            'El nombre de tu negocio, lo que vendes y tu ciudad los ve también solo el equipo, hasta que tú apruebes tu página.',
+            'Si no llegas a empezar, todo se borra **{asked} días** después. Si tuviste un plan, tu nombre, tu teléfono y las notas se borran **{ended} días** después de que termine.',
+            'De los pagos queda el nombre del negocio, la cantidad, la fecha y el número de recibo, porque son cuentas.',
+            'Quien tenga el enlace de tu plan puede ver cómo va y responder por ti: mándalo solo a quien quieras.',
           ],
         },
         {

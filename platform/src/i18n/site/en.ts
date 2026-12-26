@@ -71,6 +71,7 @@ export const siteEn: SiteContent = {
     guides: 'Roxi’s guides',
     greeting: 'A video with their name',
     studio: '3D Studio',
+    plans: 'Plans for businesses',
     help: 'Help',
     privacy: 'Privacy',
     terms: 'Terms',
@@ -648,12 +649,13 @@ export const siteEn: SiteContent = {
           ['Roxi · Max', '{roxi_max} per month', 'Available now'],
           ['Extra Roxi credits', 'From {roxi_pack}', 'Available now'],
           ['3D Studio: videos and photos of your business', '{studio_3d} per month', 'Available now'],
+          ['Plan for businesses in Nicaragua: we make your page, your images and your video', '{business} per month', 'With a launch promotion: see Plans for businesses'],
           ['YavayaGo · Business Plan, for a business with more than {go_free} delivered orders a month', '{go_plan} per month', 'Not charged yet; founding businesses pay nothing for their first {go_founding} months'],
           ['Premium verification (business, professional, organization)', 'To be announced', 'Later'],
           ['Tools for businesses and restaurants', 'To be announced', 'Later'],
         ],
       },
-      paidNote: '**Today tokens, Roxi plans and credits, and the 3D Studio are paid for by card**, and they are always optional. Nothing else in this table can be paid for yet. YavayaGo takes no commission on orders. Advertising, if it ever comes, will only be relevant local promotion. Never banner-ad hell.',
+      paidNote: '**Today tokens, Roxi plans and credits, and the 3D Studio are paid for by card**, and they are always optional. The plan for businesses is paid in cash or by transfer, with a receipt. Nothing else in this table can be paid for yet. YavayaGo takes no commission on orders. Advertising, if it ever comes, will only be relevant local promotion. Never banner-ad hell.',
       founderHead: { eyebrow: 'The founder rule', title: 'Every pricing decision passes three tests' },
       founder: [
         { title: 'Does it increase trust?', text: 'If it damages trust, it is not built.' },
@@ -817,7 +819,7 @@ export const siteEn: SiteContent = {
       title: 'The rules of Yavaya',
       description: 'The Yavaya terms of use: your account, how we treat each other, reputation, tokens, moderation, and what Yavaya does not do yet.',
       lead: 'Yavaya works because people trust people. These rules exist to protect that trust. They are written to be understood.',
-      version: 'Version of 24 December 2026.',
+      version: 'Version of 26 December 2026.',
       sections: [
         {
           title: '1. What Yavaya is today',
@@ -897,7 +899,7 @@ export const siteEn: SiteContent = {
         },
         {
           title: '12. Still to be defined',
-          text: 'The legal entity responsible for Yavaya, the governing law and how disputes are resolved are not defined yet. We will publish them here as soon as they are defined.',
+          text: 'The legal entity responsible for Yavaya, the governing law and how disputes are resolved are not defined yet. We will publish them here as soon as they are defined. That is why whoever takes a plan for businesses first signs a sheet with the name and address of the person who gives the service; the conditions are at yavaya.lat/planes/condiciones.',
         },
         {
           title: '13. Contact',
@@ -1020,6 +1022,18 @@ export const siteEn: SiteContent = {
             'Whoever has the link of your slip can see that turn, change it or give it back: send it only to whom you want.',
             'Your slips, and your name and telephone so that you do not write them again, are also kept by your own telephone.',
             'If you take bookings, the name of your business, where it is, your hours, your prices and your WhatsApp are public.',
+          ],
+        },
+        {
+          id: 'planes',
+          title: 'If you ask for a plan for your business',
+          text: 'Asking needs no account. With the details that you leave, a person of the team writes to you on WhatsApp.',
+          list: [
+            'Your name, your telephone and the notes of the team are stored **encrypted**. Only whoever looks after the businesses reads them.',
+            'The name of your business, what you sell and your city are also seen only by the team, until you approve your page.',
+            'If you never begin, everything is erased **{asked} days** later. If you had a plan, your name, your telephone and the notes are erased **{ended} days** after it ends.',
+            'Of the payments stay the name of the business, the amount, the date and the number of the receipt, because they are accounts.',
+            'Whoever has the link of your plan can see how it goes and answer for you: send it only to whom you want.',
           ],
         },
         {

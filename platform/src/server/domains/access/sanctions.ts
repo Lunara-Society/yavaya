@@ -154,7 +154,7 @@ async function target(tx: Executor, actor: AuthContext, userId: string) {
   const [staff] = await tx
     .select({ roleKey: userRoles.roleKey })
     .from(userRoles)
-    .where(and(eq(userRoles.userId, userId), isNull(userRoles.revokedAt), inArray(userRoles.roleKey, ['admin', 'moderator', 'district_reviewer', 'community_manager', 'safe_space_guardian', 'support'])))
+    .where(and(eq(userRoles.userId, userId), isNull(userRoles.revokedAt), inArray(userRoles.roleKey, ['admin', 'moderator', 'district_reviewer', 'community_manager', 'safe_space_guardian', 'business_host', 'support'])))
     .limit(1);
   // Staff answer to an admin, not to a colleague.
   if (staff && !(await hasPermission(tx, actor.userId, 'roles.manage'))) throw errors.forbidden('roles.manage');

@@ -1859,3 +1859,38 @@ export const NEAR_RULES = {
     keepDays: 30,
   },
 } as const;
+
+/**
+ * "Planes para negocios" (docs/PLANS-BUSINESS.md): what Yavaya's people do each month for a business in Nicaragua, and what it costs.
+ * The owner's prices, 26 December 2026. It pays for work, never for what is free. No card: cash or a transfer, and nothing is charged
+ * by itself. Prices are in córdobas because the Central Bank asks for it.
+ */
+export const BUSINESS_PLANS = {
+  currency: 'NIO',
+  /** Where it is offered. */
+  country: 'NI',
+  timeZone: 'America/Managua',
+  phonePrefix: '505',
+  founder: { priceMinor: 49_000, freeDays: 30, places: 50, /** The last day to take a place. */ until: '2027-01-31', keepsMonths: 12 },
+  normal: { priceMinor: 79_000 },
+  /** Suggested to the owner and not approved by him: while it is not open nobody sees it, and nobody can be given it. */
+  plus: { priceMinor: 149_000, open: false as boolean },
+  /** On this day of the free ones they are asked. Whoever does not answer owes nothing. */
+  askOnDay: 25,
+  /** What comes on which day of the free ones; the images of the month in two halves. */
+  almanac: { firstImages: 3, video: 10, otherImages: 17 },
+  /** What each month brings. */
+  gives: { normal: { image: 4, video: 1, change: 5, feature: 1 }, plus: { image: 12, video: 3, change: 5, feature: 1 } },
+  /** Our own: how long after its last paid day a business waits before it stops, and how long names and telephones stay. */
+  graceDays: 10,
+  /** Before any change of the conditions, in writing. */
+  noticeDays: 30,
+  keepAskedDays: 60,
+  keepEndedDays: 90,
+  codeLength: 10,
+  perNetworkHour: 10,
+  nameMaxLength: 60,
+  whatMaxLength: 120,
+  townMaxLength: 60,
+  noteMaxLength: 600,
+} as const;

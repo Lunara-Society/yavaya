@@ -14,8 +14,10 @@ import { myStore } from '@/server/domains/go/service';
 import { businessAvailable, businessSummary, periodOf } from '@/server/domains/roxi/business';
 import { memberClock } from '@/server/domains/roxi/world';
 import { openListingCount } from '@/server/domains/mercadito/service';
+import { planOf } from '@/server/domains/plans/public';
 import { todayOf } from '@/server/domains/turns/customer';
 import { agendaOf } from '@/server/domains/turns/shop';
+import { fromStoreApp } from '@/server/store-visit';
 import { formatYayId } from '@/server/domains/identity/yay-id';
 import { ShareOnWhatsApp } from '@/ui/site/share-whatsapp';
 import { BOARD_DISTRICTS, BOARD_DISTRICT_KEYS, type BoardDistrict } from '@/config/boards';
@@ -53,6 +55,8 @@ export default async function MyBusinessPage() {
     db().select({ yayId: users.yayId }).from(users).where(eq(users.id, userId)).limit(1),
   ]);
   const turns = await agendaOf(db(), userId);
+  // Nothing is sold inside Google Play's app.
+  const plan = (await fromStoreApp()) ? null : { mine: await planOf(db(), userId) };
   const waiting = turns ? (await todayOf(db(), turns.agenda, turns.timeZone, new Date())).length : 0;
   const base = serverEnv().APP_URL.replace(/\/+$/, '');
   const storeUrl = store ? `${base}/yavayago/stores/${store.id}` : null;
@@ -153,6 +157,18 @@ export default async function MyBusinessPage() {
             </Link>
           </p>
         </section>
+
+        {plan ? (
+          <section className="card ng-card">
+            <h2 className="h-sm">{t('negocio.plans.title')}</h2>
+            <p className="muted">{t('negocio.plans.lead')}</p>
+            <p className="mt">
+              <Link className="btn btn-line" href={plan.mine ? `/planes/mi/${plan.mine.code}` : '/planes'}>
+                {t(plan.mine ? 'negocio.plans.mine' : 'negocio.plans.go')}
+              </Link>
+            </p>
+          </section>
+        ) : null}
 
         <section className="card ng-card">
           <h2 className="h-sm">{t('negocio.posts.title')}</h2>

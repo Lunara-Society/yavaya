@@ -1,5 +1,6 @@
 import 'server-only';
 import { sql } from 'drizzle-orm';
+import { BUSINESS_PLANS } from '@/config/business-rules';
 import type { Executor } from '@/server/db/client';
 import { listPermissions } from '@/server/domains/access/authorize';
 import type { PermissionKey } from '@/server/domains/access/permissions';
@@ -32,7 +33,9 @@ export type QueueKey =
   | 'go_stores'
   | 'go_drivers'
   | 'sanction_appeals'
-  | 'whatsapp_unread';
+  | 'whatsapp_unread'
+  | 'business_asked'
+  | 'business_day';
 
 export type QueueStatus = { key: QueueKey; href: string; permission: PermissionKey; count: number; oldestAt: Date | null };
 
@@ -68,6 +71,9 @@ QUEUES.push(
   { key: 'safe_space_reports', href: '/admin/violeta', permission: 'safe_space.review', query: pending('safe_space_reports', 'open', 'status', 'created_at') },
   // Conversations on Yavaya's WhatsApp with messages nobody has opened yet.
   { key: 'whatsapp_unread', href: '/admin/whatsapp', permission: 'whatsapp.inbox', query: sql`select count(*)::int as n, min(last_message_at) as oldest from whatsapp_contacts where unread > 0` },
+  // Businesses that want a plan, and those that have to be asked whether they go on.
+  { key: 'business_asked', href: '/admin/planes', permission: 'business.plans', query: pending('business_clients', 'asked', 'state', 'created_at') },
+  { key: 'business_day', href: '/admin/planes', permission: 'business.plans', query: sql`select count(*)::int as n, min(updated_at) as oldest from business_clients where state = 'free' and answer is null and asked_on is null and ask_on <= (now() at time zone ${BUSINESS_PLANS.timeZone})::date` },
   // Appeals on a sanction still in force; one whose sanction ended is closed by `lift`.
   {
     key: 'sanction_appeals',

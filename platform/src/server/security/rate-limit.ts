@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { rateLimitCounters } from '@/server/db/schema';
-import { BARRIO_SIGNAL_RULES, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIND_RULES, MIRADOR_RULES, PROFILE_STUDIO_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, ROXI_MEMORY_RULES, SUNRISE_RULES, NEAR_RULES, TODAY_RULES, TURN_RULES } from '@/config/business-rules';
+import { BARRIO_SIGNAL_RULES, BUSINESS_PLANS, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIND_RULES, MIRADOR_RULES, NEAR_RULES, PROFILE_STUDIO_RULES, ROXI_MEMORY_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, SUNRISE_RULES, TODAY_RULES, TURN_RULES } from '@/config/business-rules';
 
 /**
  * Server-side rate limiting.
@@ -35,6 +35,8 @@ export const RATE_LIMITS = {
   todayTold: { bucket: 'today_told', limit: TODAY_RULES.toldPerNeighbour, windowSeconds: 24 * 60 * 60 },
   /** "Reserva tu turno": turns taken from one network with one shop. */
   turnNetwork: { bucket: 'turn_network', limit: TURN_RULES.perNetworkHour, windowSeconds: 60 * 60 },
+  /** "Planes para negocios": somebody who asks for one. */
+  planNetwork: { bucket: 'plan_network', limit: BUSINESS_PLANS.perNetworkHour, windowSeconds: 60 * 60 },
   nearCode: { bucket: 'near_code', limit: NEAR_RULES.codeTriesPerHour, windowSeconds: 60 * 60 },
   login: { bucket: 'login', limit: 8, windowSeconds: 15 * 60 },
   register: { bucket: 'register', limit: 5, windowSeconds: 60 * 60 },

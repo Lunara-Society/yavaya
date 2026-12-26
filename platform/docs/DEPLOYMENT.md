@@ -61,6 +61,7 @@ missed tick costs nothing and an overlapping one is harmless:
 | "Mi gente": who said at what time they would arrive and has not said so, and who has to be asked after an earthquake (`NEAR_RULES`) | `jobs.cjs near-upkeep` | the server does it by itself every 20 seconds; this is the net under it, every 15 min |
 | "Hoy cerca de ti": erase the notices of two days ago (`TODAY_RULES`) | `jobs.cjs today-upkeep` | every 15 min |
 | "El escudo de todos": erase the marks of messages of a month ago (`SHIELD_RULES`) | `jobs.cjs shield-upkeep` | every 15 min |
+| "Planes para negocios": tell the team who has to be asked today, end the plans that nobody went on with, erase names and telephones (`BUSINESS_PLANS`) | `jobs.cjs plans-upkeep` | every 15 min; without it nobody is told and no plan ends |
 | "Reserva tu turno": tell whoever has a turn the day before and an hour before, tell the shop before its first, erase what is a week old (`TURN_RULES`) | `jobs.cjs turns-upkeep` | every 15 min; without it nobody is told and nothing is erased |
 | "¿A cuánto está?": read the official prices, once a day (`FOOD_PRICE_RULES`) | `jobs.cjs food-prices` | every 15 min; it reads only when it has been a day |
 | Adoption follow-ups (30 days) | `jobs.cjs adoption-follow-ups` | hourly |

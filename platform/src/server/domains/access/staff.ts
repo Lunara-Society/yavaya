@@ -16,7 +16,7 @@ import { grantRole, requirePermission, revokeRole, type AuthContext } from './au
  * or by hand, never by a form that a stolen admin session could use to make
  * a second admin.
  */
-export const APPOINTABLE_ROLES = ['community_manager', 'moderator', 'district_reviewer', 'safe_space_guardian', 'support'] as const;
+export const APPOINTABLE_ROLES = ['community_manager', 'moderator', 'district_reviewer', 'safe_space_guardian', 'business_host', 'support'] as const;
 
 /**
  * Roles shown on the holder's public profile as a team badge. The others stay

@@ -2140,5 +2140,8 @@ Dates that Roxi remembers by herself (docs/roxi/DATES.md): two months before is 
 
 "El escudo de todos" (docs/roxi/SHIELD.md): from how many people on she speaks of a message, how many make it "many", what goes around and for how long the marks are kept (`SHIELD_RULES`) are ours.
 
+"Planes para negocios" (docs/PLANS-BUSINESS.md): the prices, the 30 free days, the 50 places, 31 January 2027, the 12 months and what each month brings are the owner's (26 December 2026). The ten days
+to pay, how long names and telephones stay (60 and 90 days) and the days of the almanac are ours (`BUSINESS_PLANS`). `BUSINESS_PLANS.plus` is **not approved by him** and is closed: he opens it.
+
 "Reserva tu turno" (docs/TURNS.md): how far ahead and how close to now somebody can book, how many turns one telephone may have, how many a shop may be given in a day, when each side is
 told, and that everything is erased a week later (`TURN_RULES`) are ours. So is that no health trade is offered: an appointment with a doctor says something about somebody's health.
