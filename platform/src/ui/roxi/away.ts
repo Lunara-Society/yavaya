@@ -25,6 +25,8 @@ export function answerAway(messages: readonly Sent[], { locale, country, timeZon
   const where = say.country ? { country: say.country } : {};
   if (say.do === 'list') return { reply: { ...NOTHING, lines: [away.list], links: [{ label: list.open, href: LIST, strong: true }] }, ...where };
   if (say.do === 'lost') return { reply: { ...NOTHING, lines: [away.lost], chips: DOORS.map((id) => titleOf(id, locale)) }, ...where };
+  // The video needs its page.
+  if (say.do === 'greet') return { ...later, ...where };
   const reply = known(say, { locale, place: 'web', now, timeZone });
   // The pages behind the buttons are not on the telephone.
   return reply ? { reply: { ...reply, links: reply.links.filter(({ href }) => href === LIST) }, ...where } : { ...later, ...where };

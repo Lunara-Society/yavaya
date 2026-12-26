@@ -2,6 +2,8 @@ import { guidesContent } from '@/i18n/guides';
 import type { Locale } from '@/i18n/config';
 import { sumWords } from '@/i18n/guides/sums';
 import { writingWords } from '@/i18n/writing';
+import { greetingWords, put } from '@/i18n/greeting';
+import { startAt } from '@/ui/greeting/link';
 import { instantToWallTime } from '@/server/time/zoned';
 import { formatLocalPrice, intlLocale } from '@/ui/mercadito/format';
 import { countriesOf, factsOf, type FactBlock } from '../guides/answer';
@@ -153,6 +155,7 @@ export function known(say: Say & { country?: string }, who: Who): Reply | null {
     }
     case 'aid': return answerAid(say, locale, now);
     case 'return': return answerReturn(say, locale, now);
+    case 'greet': { const { chat } = greetingWords(locale); return { ...nothing, lines: [say.name ? put(chat.ready, { name: say.name }) : chat.plain], links: [{ label: chat.button, href: startAt(say.occasion, say.name), strong: true }] }; }
     case 'ask_country': return { ...nothing, lines: [say.again ? words.asked.again : '', words.guide.askCountry].filter(Boolean), chips: countryChips(countriesOf(guide(say.id))) };
     case 'guide': {
       const entry = guide(say.id);

@@ -10,10 +10,10 @@ export type Tune = (typeof TUNES)[number];
 export const RATE = 48_000;
 
 const note = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
-type Hit = { at: number; midi: number; loud: number; long?: number };
+export type Hit = { at: number; midi: number; loud: number; long?: number };
 
 /** A bar of wood over a tube: the note, and two overtones that die at once. */
-function marimba(ctx: BaseAudioContext, out: AudioNode, { at, midi, loud }: Hit, pan: number): void {
+export function marimba(ctx: BaseAudioContext, out: AudioNode, { at, midi, loud }: Hit, pan: number): void {
   const side = ctx.createStereoPanner();
   side.pan.value = pan;
   side.connect(out);
@@ -69,7 +69,7 @@ function pluck(ctx: BaseAudioContext, out: AudioNode, { at, midi, loud, long = 1
   source.connect(gain).connect(side).connect(out);
   source.start(at);
 }
-function bass(ctx: BaseAudioContext, out: AudioNode, { at, midi, loud, long = 0.5 }: Hit): void {
+export function bass(ctx: BaseAudioContext, out: AudioNode, { at, midi, loud, long = 0.5 }: Hit): void {
   const [wave, over, gain, soft] = [ctx.createOscillator(), ctx.createOscillator(), ctx.createGain(), ctx.createBiquadFilter()];
   wave.frequency.value = note(midi);
   over.type = 'triangle';
@@ -178,7 +178,7 @@ function play(ctx: BaseAudioContext, out: AudioNode, tune: Exclude<Tune, 'none'>
 }
 
 /** Everything that is heard, from the first picture to the last. */
-export async function mixSound({ tune, seconds, cues, voice, voiceAt = 0.35 }: { tune: Tune; seconds: number; cues: NonNullable<Stage['cues']>; voice: AudioBuffer | null; voiceAt?: number }): Promise<AudioBuffer> {
+export async function mixSound({ tune, score, seconds, cues, voice, voiceAt = 0.35 }: { tune: Tune; /** A tune of somebody else's (ui/greeting/tune.ts), with or without one of ours under it. */ score?: (ctx: BaseAudioContext, out: AudioNode) => void; seconds: number; cues: NonNullable<Stage['cues']>; voice: AudioBuffer | null; voiceAt?: number }): Promise<AudioBuffer> {
   const ctx = new OfflineAudioContext(2, Math.round(seconds * RATE), RATE);
   const master = ctx.createGain();
   const limit = ctx.createDynamicsCompressor();
@@ -194,6 +194,7 @@ export async function mixSound({ tune, seconds, cues, voice, voiceAt = 0.35 }: {
   band.connect(master);
   band.connect(room).connect(wet).connect(master);
   if (tune !== 'none') play(ctx, band, tune, seconds);
+  score?.(ctx, band);
   // The last note is not cut: it goes away.
   band.gain.setValueAtTime(1, 0);
   if (voice) {

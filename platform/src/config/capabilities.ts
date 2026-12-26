@@ -432,6 +432,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.aid.evidence',
   },
   {
+    // A video with somebody's name, made on the telephone of whoever sends it (docs/roxi/GREETING.md).
+    key: 'greeting',
+    nameKey: 'capability.greeting.name',
+    detailKey: 'capability.greeting.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.greeting.evidence',
+  },
+  {
     // The first day, week and month of whoever was deported or came back (docs/roxi/RETURN.md). Read by hand, with the day on it.
     key: 'returning',
     nameKey: 'capability.returning.name',

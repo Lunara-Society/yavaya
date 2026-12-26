@@ -81,6 +81,7 @@ export const siteEs = {
     guide: 'Guía en video',
     chat: 'Habla con Roxi',
     guides: 'Guías de Roxi',
+    greeting: 'Un video con su nombre',
     studio: 'Estudio 3D',
     help: 'Ayuda',
     privacy: 'Privacidad',

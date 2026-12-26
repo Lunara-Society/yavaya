@@ -37,6 +37,7 @@ PLANNED (designed below, not built), NEEDS OWNER (a decision, an account or mone
 | **What runs out** (cédula, licence, a warranty), told two months before, and **"¿Cómo te fue?"** the day after (DATES.md) | REAL (25 Dec) |
 | **Roxi without signal**: emergencies, frauds, guides and sums worked out on the telephone itself (AWAY.md) | REAL (25 Dec); to try on a real telephone |
 | **"¿Qué ayuda me toca?"**: what the government gives in seven countries, who can ask, what to take and where (AID.md) | REAL (25 Dec); to read again every January |
+| **"Roxi te felicita"**: a video with somebody's name in papel picado, with marimba, their voice and a photo, made on their own telephone for WhatsApp; and she remembers birthdays (GREETING.md) | REAL (26 Dec); to try on real telephones |
 | **"Volví a mi país"**: the first day, week and month of whoever was deported or came back, and the wages and things they left in the United States (RETURN.md) | REAL (26 Dec); to read again in January; nobody who has just come back has used it |
 | **"El escudo de todos"**: when several people bring the same suspicious message, she warns the next one; ten traps with what gives each away (SHIELD.md) | REAL (25 Dec); quiet until several people bring the same one |
 | **"Modo fácil"**: one screen with a few very large buttons for whoever finds a telephone hard, prepared by a daughter and sent by WhatsApp (EASY.md) | REAL (25 Dec); to try with an older person |

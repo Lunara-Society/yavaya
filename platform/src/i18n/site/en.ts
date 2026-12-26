@@ -69,6 +69,7 @@ export const siteEn: SiteContent = {
     guide: 'Video guide',
     chat: 'Talk to Roxi',
     guides: 'Roxi’s guides',
+    greeting: 'A video with their name',
     studio: '3D Studio',
     help: 'Help',
     privacy: 'Privacy',

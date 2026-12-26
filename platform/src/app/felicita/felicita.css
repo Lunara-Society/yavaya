@@ -1,0 +1,58 @@
+/* "Roxi te felicita": loaded by /felicita alone. The greeting is what is looked at; around it, one name and one button. The colours are those of the tissue paper. */
+.fe, .fe-open { --rosa: #d6246d; --sol: #ffc53a; --ink: #241204; display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; max-width: 62rem; margin: 0 auto; }
+:is(.fe, .fe-open) h1 { margin: 0; font: 600 clamp(2.3rem, 10.5vw, 3.9rem)/1.02 var(--serif); letter-spacing: -0.02em; color: var(--text); text-wrap: balance; overflow-wrap: anywhere; }
+:is(.fe, .fe-open) p { margin: 0; line-height: 1.5; text-wrap: pretty; }
+:is(.fe, .fe-open) header p { margin-top: 12px; max-width: 34rem; font-size: 1.14rem; color: var(--text-2); }
+.fe :is(button, input, textarea, .fe-file):focus-visible, .fe-open button:focus-visible, .fe label:has(:focus-visible) > span { outline: 3px solid var(--sol); outline-offset: 3px; }
+:root[data-theme="light"] .fe :is(button, input, textarea):focus-visible, :root[data-theme="light"] .fe label:has(:focus-visible) > span { outline-color: #8a5a00; }
+
+/* The glass: as tall as it can be without hiding what comes next. */
+.fe-screen { display: grid; gap: 18px; justify-items: center; align-content: start; scroll-margin: 90px; }
+.fe-glass { position: relative; width: fit-content; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #10204a; }
+.fe-glass canvas, .fe-screen video { display: block; width: auto; height: clamp(340px, 52svh, 640px); max-width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+.fe-screen video { border-radius: 22px; background: #10204a; }
+.fe-glass button { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: rgb(20 12 6 / 0.78); color: #fff6e2; font: 700 1.02rem/1.1 var(--sans); white-space: nowrap; cursor: pointer; }
+.fe-glass[data-waits] button { bottom: 50%; transform: translate(-50%, 50%); min-height: 76px; padding: 0 46px; border-radius: 18px; background: var(--sol); color: var(--ink); font-size: 1.5rem; }
+.fe-open { justify-items: center; text-align: center; } .fe-open header p { margin-inline: auto; }
+.fe-open .fe-glass canvas { height: clamp(380px, 62svh, 760px); }
+.fe-glass canvas { scroll-margin: 70px; }
+
+.fe-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; min-width: 0; }
+.fe fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fe :is(legend, .fe-field b) { display: block; padding: 0; margin-bottom: 10px; font: 600 1.28rem/1.2 var(--serif); color: var(--text); }
+.fe-chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.fe input[type="radio"], .fe-file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.fe :is(.fe-chips, .fe-messages) label { position: relative; display: block; cursor: pointer; }
+.fe-chips span { display: inline-flex; align-items: center; min-height: 50px; padding: 0 18px; border: 1.5px solid var(--text-3); border-radius: 12px; color: var(--text); font: 700 1.06rem/1.1 var(--sans); }
+.fe-messages { display: grid; gap: 8px; }
+.fe-messages span { display: flex; align-items: center; min-height: 52px; padding: 11px 16px; border: 1.5px solid var(--line-strong); border-radius: 12px; color: var(--text); font: 500 1.06rem/1.35 var(--sans); }
+.fe :checked + span { border-color: transparent; background: var(--sol); color: var(--ink); }
+.fe :is(input[type="text"], textarea) { width: 100%; min-height: 60px; padding: 14px 18px; border: 1.5px solid var(--text-3); border-radius: 12px; background: var(--surface); color: var(--text); font: 600 1.28rem/1.3 var(--sans); }
+.fe textarea { font-size: 1.12rem; font-weight: 500; resize: vertical; }
+.fe ::placeholder { color: var(--text-3); opacity: 1; font-weight: 500; }
+
+.fe-more { display: grid; gap: 18px; padding: 20px; border-radius: 16px; background: var(--surface); border: 1.5px solid var(--line-strong); }
+.fe-more h2 { margin: 0; font: 600 1.28rem/1.2 var(--serif); color: var(--text); }
+.fe-more h3 { margin: 0; font: 700 1.1rem/1.2 var(--sans); color: var(--text); }
+.fe-more > div { display: grid; gap: 10px; } .fe-more p { font-size: 1.02rem; color: var(--text-2); }
+.fe-do, .fe-more .fe-do { display: flex; flex-wrap: wrap; gap: 10px; }
+.fe-do button, .fe-file span, .fe-making button, .fe-link button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 18px; border: 1.5px solid var(--text-3); border-radius: 12px; background: none; color: var(--text); font: 700 1.05rem/1.15 var(--sans); cursor: pointer; }
+.fe-do button.is-main { border-color: transparent; background: var(--sol); color: var(--ink); }
+.fe-file { position: relative; }
+.fe-make { min-height: 68px; padding: 0 26px; border: 0; border-radius: 16px; background: var(--rosa); color: #fff; font: 700 1.36rem/1.1 var(--sans); cursor: pointer; }
+.fe-make:disabled { opacity: 0.55; cursor: default; }
+.fe-link { display: grid; gap: 10px; justify-items: start; } .fe-link p { font-size: 1.02rem; color: var(--text-2); }
+.fe .fe-small { font-size: 1rem; color: var(--text-2); }
+.fe-said { padding: 14px 18px; border-left: 4px solid var(--rosa); background: var(--surface); color: var(--text); font-size: 1.08rem; }
+.fe :is(.fe-making, .fe-ready) { display: grid; gap: 12px; width: 100%; max-width: 26rem; color: var(--text-2); }
+.fe :is(.fe-making, .fe-ready) b { font: 600 1.4rem/1.2 var(--serif); color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
+.fe-making progress { width: 100%; height: 12px; border: 0; border-radius: 6px; overflow: hidden; background: var(--line-strong); accent-color: var(--rosa); }
+.fe-making progress::-webkit-progress-bar { background: var(--line-strong); } .fe-making progress::-webkit-progress-value { background: var(--rosa); }
+.fe-making button { justify-self: start; }
+
+@media (min-width: 860px) {
+  .fe { grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr); column-gap: 56px; }
+  .fe > header { grid-column: 1 / -1; }
+  .fe-screen { position: sticky; top: 100px; align-self: start; }
+  .fe-glass canvas, .fe-screen video { height: clamp(480px, 72svh, 720px); }
+}

@@ -38,6 +38,7 @@ export const PAGE_PATHS: Record<PageId, string> = {
   guide: '/guia',
   chat: '/roxi/chat',
   guides: '/roxi/guias',
+  greeting: '/felicita',
   studio: '/estudio/3d',
   help: '/help',
   privacy: '/privacy',

@@ -17,6 +17,7 @@ import { FIRST, guideOf, paperOf, type Alarm, type Intent } from './intents';
 import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn, type Again } from './read';
 import { reckon } from './math';
 import { homeIn, returnIn, type ReturnQuestion } from './returning';
+import { birthdayTold, greetIn, type GreetOrder } from './greet';
 import { askedOfBook, coinOf, correct, lacks, noteIn, type BookQuestion, type Lacks, type Noted } from './notebook';
 import { missing, paidByDay, understand, type Slot } from './sums-in-words';
 import { todayIn, type TodaySaid } from './today';
@@ -52,6 +53,8 @@ export type Say =
   | ({ do: 'aid'; again?: true } & AidQuestion)
   /** They came back to their country, or wait for somebody who does (returning.ts). */
   | ({ do: 'return' } & ReturnQuestion)
+  /** A video with somebody's name (greet.ts). */
+  | ({ do: 'greet' } & GreetOrder)
   /** Arriving well (journey.ts). `sure`: they said yes to what she understood. */
   | { do: 'journey'; order: JourneyOrder; sure: boolean }
   | { do: 'ask_journey'; trip: Trip; what: 'where' | 'when'; again: boolean }
@@ -547,6 +550,11 @@ function next(before: State, text: string, about: About): State {
     }
     if (told && home && words(text).length <= A_FEW + 1) return { country: home, say: told };
   }
+  // "Anota el cumpleaños de Ana el 3 de mayo." On a list it would be forgotten with the rice.
+  const birthday = order === 'remind' || order === 'stop' || before.ad || before.noted || state.sum?.slot ? null : birthdayTold(text);
+  if (birthday) return remind(birthday, { ...state, reminder: undefined }, about);
+  const greet = order || before.ad || before.noted || state.sum?.slot ? null : greetIn(text);
+  if (greet) return { country: state.country, say: { do: 'greet', ...greet } };
   const went = order ? null : wentIn(text, before.asked === true);
   if (went && (before.asked || (words(text).length <= SHORT_TOLD && top.sure < CHANGED))) return { country: state.country, say: { do: 'went', how: went } };
   // "Apunta arroz y jabón en mi lista". A reminder about the list is a reminder.

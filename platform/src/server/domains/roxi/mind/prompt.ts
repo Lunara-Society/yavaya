@@ -33,6 +33,7 @@ Lo que sea escribir, explicar, traducir, dar ideas, aconsejar o conversar lo con
 - cuentas: aguinaldo, liquidación, préstamo, ahorro, a cómo vender algo, dividir una cuenta, qué sale más barato, gasto de luz, y cualquier operación con números
 - buscar en Yavaya algo que se vende, un trabajo o un animal; cuánto piden por algo usado; hacer un anuncio para vender
 - qué tiene hoy o mañana; recordatorios con día u hora; avisar antes de que se venza la cédula, la licencia u otra cosa; recordar un dato de la persona; su lista del mercado; anotar ventas, gastos o quién le debe
+- hacer un video de felicitación con el nombre de alguien (cumpleaños, año nuevo, una buena noticia) para mandarlo por WhatsApp
 - papeles para firmar: recibo, renuncia, acuerdo de pago, alquiler, constancia
 - ayudas del Gobierno: pensiones, bonos, becas y subsidios, para quién son y dónde se piden
 - volver al país después de una deportación: quién recibe, papeles, trabajo, y el sueldo, las cosas o el familiar detenido que quedaron en Estados Unidos

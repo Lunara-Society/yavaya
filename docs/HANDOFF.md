@@ -492,8 +492,8 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **"¿A cuánto está?"** (`platform/docs/roxi/PRICES.md`), **"Avísame cuando llegues"** and **"¿Estás bien?"** after an earthquake (`platform/docs/NEAR.md`), **what runs out** and **"¿Cómo te
   fue?"** (`platform/docs/roxi/DATES.md`), **Roxi without signal** (`platform/docs/roxi/AWAY.md`), **"Hoy cerca de ti"** (`platform/docs/TODAY.md`).
 - Corrected on the way: she keeps what they tell her in another order while she works out a sum.
-- Of the 25, still to do (7, 12, 14 and 16 are in the fifth round, below): 11 more than one question, 13 "¿Qué bus me lleva?", 15 "Nuestra casa", 17
-  "Roxi atiende tu puesto", 20 "Compremos juntos", 22 "Reservá tu turno", 23 "Roxi intérprete" (her brain translates already), 24 "Historias de la abuela", 25 "Roxi te felicita". 8 "El carné de tu
+- Of the 25, still to do (7, 12, 14, 16 and 25 are in the fifth round, below): 11 more than one question, 13 "¿Qué bus me lleva?", 15 "Nuestra casa", 17
+  "Roxi atiende tu puesto", 20 "Compremos juntos", 22 "Reservá tu turno", 23 "Roxi intérprete" (her brain translates already), 24 "Historias de la abuela". 8 "El carné de tu
   bebé" needs a nurse to check it, and 9 "Se necesita sangre" needs the Red Cross.
 - **Never tried on real telephones:** none of the notices, nor the copy without signal.
 - **Live since 25 December 2026, 17:59 UTC** (`e18aac8`), with the owner's yes. Checked on yavaya.lat signed out: Roxi in writing, Roxi without signal, the prices (read by the job in its first
@@ -519,3 +519,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   their papers, work and school, step by step, and how to claim the wages, the things or the relative that stayed in the United States. Each step they tick lights a window of a street, and what they tick never leaves
   the telephone. **For the owner to decide:** for Nicaragua no programme was found, and that is what it says; what the independent press tells about people held or watched on returning there was left out on purpose.
   **To read again in January:** the bonus of Honduras (not being given on 15 December) and the decree of Mexico (ends on 31 December). **Live since 26 December 2026, 01:30 UTC** (`f84489b`), with the owner's yes. Checked on yavaya.lat with `tests/e2e/roxi-return.cjs`; nothing new in the server's log. Costa Rica and Panama have not been read.
+- **25, "Roxi te felicita"** (`platform/docs/roxi/GREETING.md`), on `/felicita` (also inside the store's app) and in the conversation: a video of 17 seconds with somebody's name cut out of papel picado, the sun coming up
+  behind it and marimba, with their own voice and a photo if they like. For birthdays, the new year (15 December to 15 January) and good news. It is made on the telephone, costs nothing and nothing of it reaches us; or it is sent
+  as a link, with the names after the "#". The file is H.264 Baseline with AAC because WhatsApp takes no other. Roxi also remembers birthdays now, and offers the video on the day. New dependency: `@mediabunny/aac-encoder`
+  (MPL-2.0), only for browsers without AAC. **Not tried on a real telephone.** On `mercadito`, **not published yet**.

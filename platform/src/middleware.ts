@@ -176,9 +176,10 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
 
   // Yavaya Play's character files (Genesis, docs/GENESIS.md) are compressed and decoded by a
   // WebAssembly module: compiling WebAssembly is allowed there and nowhere else. It does not
-  // allow `eval` of scripts.
+  // allow `eval` of scripts. The greetings (docs/roxi/GREETING.md) need it too, in a browser that cannot write AAC sound:
+  // WhatsApp takes no other, and the encoder that is brought instead is a WebAssembly module.
   const play = request.nextUrl.pathname.startsWith('/play');
-  const wasm = play ? " 'wasm-unsafe-eval'" : '';
+  const wasm = play || request.nextUrl.pathname === '/felicita' ? " 'wasm-unsafe-eval'" : '';
   // Their textures are unpacked through blob: URLs the page itself makes (GLTFLoader), on /play only.
   const blobs = play ? ' blob:' : '';
   const csp = [
