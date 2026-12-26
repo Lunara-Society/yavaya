@@ -28,6 +28,10 @@ import {
  * Amounts: Stripe already speaks in minor units, like Yavaya.
  */
 
+/** Matches "cs_live_a1B2c3D4e5F6"; rejects "sub_1abc". Tester: https://regex101.com/?flavor=javascript&regex=%5Ecs_%28live%7Ctest%29_%5BA-Za-z0-9%5D%7B10%2C200%7D%24 */
+const SESSION_ID = /^cs_(live|test)_[A-Za-z0-9]{10,200}$/;
+/** Matches "sub_1Nv0FG2eZvKY"; rejects "cs_live_a1B2c3D4e5F6". Tester: https://regex101.com/?flavor=javascript&regex=%5Esub_%5BA-Za-z0-9%5D%7B6%2C200%7D%24 */
+const SUBSCRIPTION_ID = /^sub_[A-Za-z0-9]{6,200}$/;
 const API = 'https://api.stripe.com/v1';
 const TIMEOUT_MS = 15_000;
 
@@ -177,6 +181,62 @@ export class StripeProvider implements PaymentProvider {
     });
     if (!session.id || !session.url) throw new Error('Stripe returned a checkout session without id or url');
     return { providerTransactionId: session.id, redirectUrl: session.url, expiresAt: new Date(Date.now() + 24 * 3_600_000) };
+  }
+
+  /**
+   * A card is registered and nothing is charged: a subscription whose first days are free (docs/PLANS-BUSINESS.md). The hosted page says
+   * itself "30 días gratis" and what comes after. The day of the first charge can be moved later (`moveFirstCharge`).
+   */
+  async createFreeStart(request: CheckoutRequest & { freeDays: number; note: string }): Promise<{ id: string; url: string }> {
+    const about = { reference: request.reference };
+    const session = await this.call('/checkout/sessions', {
+      method: 'POST',
+      idempotencyKey: `checkout-${request.reference}`,
+      body: {
+        mode: 'subscription',
+        client_reference_id: request.reference,
+        metadata: about,
+        payment_method_collection: 'always',
+        subscription_data: { metadata: about, description: request.description.slice(0, 200), trial_period_days: request.freeDays },
+        line_items: { 0: { quantity: 1, price_data: { currency: request.money.currency.toLowerCase(), unit_amount: request.money.amountMinor, recurring: { interval: 'month' }, product_data: { name: request.description.slice(0, 120) } } } },
+        custom_text: { submit: { message: request.note.slice(0, 1_200) } },
+        success_url: request.returnUrl,
+        cancel_url: request.cancelUrl,
+        locale: 'es-419',
+      },
+    });
+    if (!session.id || !session.url) throw new Error('Stripe returned a checkout session without id or url');
+    return { id: session.id, url: session.url };
+  }
+
+  /** How that page ended. `subscription` only when it is finished. */
+  async readFreeStart(id: string): Promise<{ status: 'open' | 'complete' | 'expired'; subscription: string | null; email: string | null }> {
+    if (!SESSION_ID.test(id)) throw new Error('not a Stripe checkout session id');
+    const session = await this.call(`/checkout/sessions/${id}`, { method: 'GET' });
+    const details = session.customer_details as { email?: string | null } | null | undefined;
+    const status = session.status === 'complete' || session.status === 'expired' ? session.status : 'open';
+    return { status, subscription: status === 'complete' && typeof session.subscription === 'string' ? session.subscription : null, email: details?.email ?? null };
+  }
+  async closeFreeStart(id: string): Promise<void> {
+    if (!SESSION_ID.test(id)) throw new Error('not a Stripe checkout session id');
+    await this.call(`/checkout/sessions/${id}/expire`, { method: 'POST' });
+  }
+
+  /** The free days last until then. A card that pays a late month is the one that is charged from there on. */
+  async moveFirstCharge(id: string, on: Date): Promise<void> {
+    if (!SUBSCRIPTION_ID.test(id)) throw new Error('not a Stripe subscription id');
+    await this.call(`/subscriptions/${id}`, { method: 'POST', body: { trial_end: Math.floor(on.getTime() / 1000), proration_behavior: 'none', payment_settings: { save_default_payment_method: 'on_subscription' } } });
+  }
+
+  /** The last bill of a subscription. When the free days end the subscription is "active" at once and is charged an hour later: only the bill says that it was paid. */
+  async lastBill(id: string): Promise<{ paid: boolean; amountMinor: number; from: Date | null; until: Date | null; payUrl: string | null } | null> {
+    if (!SUBSCRIPTION_ID.test(id)) throw new Error('not a Stripe subscription id');
+    const { data } = (await this.call(`/invoices?subscription=${id}&limit=1`, { method: 'GET' })) as { data?: Array<Record<string, unknown>> };
+    const bill = data?.[0];
+    if (!bill) return null;
+    const line = ((bill.lines as { data?: Array<{ period?: { start?: number; end?: number } }> } | undefined)?.data ?? [])[0]?.period;
+    const date = (at?: number) => (typeof at === 'number' ? new Date(at * 1000) : null);
+    return { paid: bill.status === 'paid', amountMinor: Number(bill.amount_paid ?? 0), from: date(line?.start), until: date(line?.end), payUrl: bill.status === 'open' && typeof bill.hosted_invoice_url === 'string' ? bill.hosted_invoice_url : null };
   }
 
   /** A subscription as Stripe has it now. The period sits on the item in newer API versions and on the subscription in older ones. */

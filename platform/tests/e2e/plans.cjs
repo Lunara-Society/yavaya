@@ -1,11 +1,11 @@
 /**
- * Browser check of "Planes para negocios" (docs/PLANS-BUSINESS.md): a business without an account reads the prices and asks; whoever
- * looks after the businesses writes it down as signed, publishes it, notes what was delivered and receives a month; and the business
- * sees all of it on its own page, and says that it goes on.
+ * Browser check of "Planes para negocios" (docs/PLANS-BUSINESS.md): a business without an account reads the prices, agrees and registers
+ * its card; whoever looks after the businesses publishes its page and notes what was delivered; and the business sees when it is
+ * charged, its receipt, a card that did not go through, and cancels by itself.
  *
  *   npx tsx --conditions=react-server tests/e2e/roxi-fourth-setup.ts > /tmp/roxi-fourth.json
- *   npx next start &
- *   WHO=/tmp/roxi-fourth.json SHOTS=/tmp/shots node tests/e2e/plans.cjs
+ *   (the server with tests/e2e/fake-stripe.cjs, as its first lines say)
+ *   WHO=/tmp/roxi-fourth.json FAKE_STRIPE=/tmp/fake-stripe.json SHOTS=/tmp/shots node tests/e2e/plans.cjs
  *
  * The founder of WHO may see the list. Without WHO nothing is sent, which is what can be done on the live site.
  */
@@ -42,6 +42,8 @@ const DESK = { viewport: { width: 1366, height: 900 }, locale: 'es-NI', timezone
   check(/30 días gratis/.test(said) && /C\$\s?490/.test(said), 'the promotion and its price are the first thing');
   check(/Quedan \d+ de 50 lugares/.test(said), 'how many places are left is the real number');
   check(/C\$\s?790/.test(said) && !/1,490/.test(said), 'the normal price is there, and no plan that is not approved');
+  check(/Hoy pagas C\$\s?0/.test(said) && /a tu tarjeta, hasta que canceles/.test(said), 'that a card is charged by itself later is said beside the price');
+  check(!/Nada se cobra solo|sin tarjeta y|no das tarjeta/i.test(said), 'and nothing says the opposite');
   check((await wide(shop)) <= 0, 'it fits on a telephone');
   await shot(shop, 'planes');
   const leaf = shop.locator('.pl-leaf.is-now');
@@ -78,20 +80,37 @@ const DESK = { viewport: { width: 1366, height: 900 }, locale: 'es-NI', timezone
   await store.goto(`${BASE}/planes?tienda=google`, { waitUntil: 'networkidle' }).catch(() => {});
 
   if (who) {
+    const FAKE = process.env.FAKE_STRIPE;
+    const fake = (change) => { const all = JSON.parse(fs.readFileSync(FAKE, 'utf8')); change(all); fs.writeFileSync(FAKE, JSON.stringify(all)); return all; };
     const name = `Comedor Doña Mirna ${Date.now() % 10000}`;
     await shop.goto(`${BASE}/planes#empezar`, { waitUntil: 'networkidle' });
     const fields = { name, what: 'Almuerzos, y nacatamales los sábados', town: 'Masaya', person: 'Mirna Ruiz', phone: '123' };
     for (const [field, value] of Object.entries(fields)) await shop.fill(`.pl-form [name="${field}"]`, value);
     await shop.click('.pl-form button[type="submit"]');
+    check((await shop.locator('.pl-form [name="agree"]').evaluate((box) => box.validity.valueMissing)) && shop.url().includes('/planes#'), 'without agreeing nothing is sent');
+    check(/se cobrarán C\$\s?490 cada mes a mi tarjeta, hasta que yo cancele/.test(await shop.locator('.pl-form').innerText()), 'what they agree to is written there');
+    await shop.check('.pl-form [name="agree"]');
+    await shop.locator('.pl-start').screenshot({ path: `${SHOTS}/planes-acuerdo.png` });
+    await shop.click('.pl-form button[type="submit"]');
     await shop.waitForSelector('.pl-form [role="alert"]');
     check(/8 números/.test(await shop.locator('.pl-form [role="alert"]').innerText()), 'a telephone that is wrong is said');
     check((await shop.inputValue('.pl-form [name="name"]')) === name, 'and what was typed stays');
     await shop.fill('.pl-form [name="phone"]', `8${String(Date.now()).slice(-7)}`);
+    if (!(await shop.isChecked('.pl-form [name="agree"]'))) await shop.check('.pl-form [name="agree"]');
     await shop.click('.pl-form button[type="submit"]');
-    await shop.waitForURL(/\/planes\/mi\//);
-    const mine = shop.url().split('?')[0];
-    check(/Ya tenemos tus datos/.test(await first(shop)) && (await shop.locator('.pl-who').innerText()) === name, 'the business gets its own page');
-    await shot(shop, 'plan-pedido');
+    await shop.waitForURL(/stripe=cs_live_/);
+    const session = new URL(shop.url()).searchParams.get('stripe');
+    check(true, 'and it goes on to the page of the card');
+    const { back } = fake(() => {}).sessions[session];
+    const mine = back.split('?')[0];
+    await shop.goto(mine, { waitUntil: 'networkidle' });
+    check(/Falta un paso/.test(await first(shop)) && (await shop.locator('.pl-who').innerText()) === name, 'who went away half way finds the step that is left');
+    await shot(shop, 'plan-falta');
+    const sub = `sub_${session.slice(8)}`;
+    fake((all) => { Object.assign(all.sessions[session], { status: 'complete', subscription: sub }); all.subs[sub] = { status: 'trialing', cancel_at_period_end: false }; });
+    await shop.goto(back, { waitUntil: 'networkidle' });
+    check(/haciendo tu página/.test(await first(shop)) && /quedó registrada y hoy no se cobró nada/.test(await shop.locator('article').innerText()), 'the card is registered, and nothing was charged');
+    await shot(shop, 'plan-registrado');
 
     const host = await fresh();
     await host.goto(`${BASE}/login`);
@@ -99,48 +118,54 @@ const DESK = { viewport: { width: 1366, height: 900 }, locale: 'es-NI', timezone
     await Promise.all([host.waitForURL((url) => !url.pathname.startsWith('/login')), host.click('form:has(input[name="password"]) button[type="submit"]')]);
     await host.goto(`${BASE}/admin/planes`, { waitUntil: 'networkidle' });
     const card = () => host.locator('.pl-client', { has: host.locator('h3', { hasText: name }) });
-    check((await card().count()) === 1 && /Mirna Ruiz/.test(await card().innerText()), 'the team sees who asked, with the name');
-    await shot(host, 'lista-pide');
+    check((await card().count()) === 1 && /Mirna Ruiz/.test(await card().innerText()) && /Hacer su página/.test(await card().innerText()), 'the team sees who it is, and that its page has to be made');
+    await shot(host, 'lista-registrado');
     const press = async (selector) => { await Promise.all([host.waitForNavigation({ waitUntil: 'networkidle' }).catch(() => {}), card().locator(selector).first().click()]); await host.waitForTimeout(300); };
-    await press('form:has(select[name="plan"]) button[type="submit"]');
-    check(/precio quedó fijo/.test(await card().locator('.pl-say').innerText()), 'signed: the price is fixed');
     await card().locator('[name="link"]').fill(`${BASE}/mercadito`);
     await press('form:has([name="link"]) button[type="submit"]');
-    check(/Día 1 de 30/.test(await card().innerText()), 'published: the thirty days begin');
+    check(/Día 1 de 30/.test(await card().innerText()) && /Se cobra solo el/.test(await card().innerText()), 'published: the thirty days begin, and the day of the charge is there');
+    check(fake(() => {}).subs[sub].trial_end > Date.now() / 1000 + 29 * 86_400, 'and the first charge was moved to the day after them');
     const message = decodeURIComponent(await card().locator('.pl-do a.is-main').getAttribute('href'));
-    check(/gratis, hasta el/.test(message) && message.includes(mine) && !/undefined|\{/.test(message), 'the message of that day has their dates and their page');
+    check(/gratis, hasta el/.test(message) && /se cobran C\$\s?490/.test(message) && message.includes(mine) && !/undefined|\{/.test(message), 'the message of that day has their dates, the charge and their page');
     for (const kind of ['image', 'image', 'video']) await press(`.pl-work form:has(input[value="${kind}"]) button:not(.is-quiet)`);
     check(/2 de 4/.test(await card().innerText()), 'what was delivered is counted');
     await shot(host, 'lista');
 
     await shop.goto(mine, { waitUntil: 'networkidle' });
-    check(/Día 1 de 30/.test(await first(shop)) && /2 de 4/.test(await shop.locator('article').innerText()), 'and the business sees the same');
+    check(/Día 1 de 30/.test(await first(shop)) && /se cobra tu primer mes/.test(await shop.locator('header').last().innerText()), 'the business sees the day of its first charge');
     check((await wide(shop)) <= 0, 'its page fits');
     await shot(shop, 'plan-gratis');
-    check((await shop.locator('.pl-ask .is-main').isVisible()) === false, 'nobody is pressed for an answer on the first day');
     await shop.locator('.pl-leave > summary').first().click();
-    await shop.click('.pl-ask .is-main');
+    await shop.locator('.pl-leave button').click();
     await shop.waitForSelector('.pl-said');
-    check(/Dijiste que sí/.test(await shop.locator('.pl-said').innerText()), 'it says that it goes on');
+    check(/No se va a cobrar nada/.test(await shop.locator('.pl-said').innerText()) && fake(() => {}).subs[sub].cancel_at_period_end === true, 'it cancels by itself, and the charge is stopped where it is made');
+    await shot(shop, 'plan-cancelado');
+    await Promise.all([shop.waitForNavigation({ waitUntil: 'networkidle' }).catch(() => {}), shop.locator('.pl-ask button').first().click()]);
+    await shop.waitForTimeout(400);
+    check(fake(() => {}).subs[sub].cancel_at_period_end === false, 'and it can go back on it');
 
-    await host.goto(`${BASE}/admin/planes`, { waitUntil: 'networkidle' });
-    check(/Dijo que sí/.test(await card().innerText()), 'the team sees the yes');
-    await card().locator('details > summary').last().scrollIntoViewIfNeeded();
-    await card().locator(':scope > details > summary').last().click();
-    await shot(host, 'lista-mas');
-    await press('form:has(select[name="method"]) button[type="submit"]');
-    check(/Recibo \d+ hecho/.test(await card().locator('.pl-say').innerText()), 'a month is received, with the number of its receipt');
-    await shop.goto(mine, { waitUntil: 'networkidle' });
-    check(/al día/.test(await first(shop)) && /Recibo \d+/.test(await shop.locator('.pl-receipts').innerText()), 'and the business has its receipt');
-    await shot(shop, 'plan-pagado');
+    // The month is charged, and the next one does not go through: what the clock does, done here by hand.
+    const { execSync } = require('node:child_process');
+    const at = (days) => Math.floor(Date.now() / 1000) + days * 86_400;
+    const clock = () => execSync('npx tsx --conditions=react-server src/server/jobs/run.ts plans-upkeep', { stdio: 'pipe', env: { ...process.env, NODE_OPTIONS: `--require ${process.cwd()}/tests/e2e/fake-stripe.cjs`, STRIPE_SECRET_KEY: 'sk_live_standin' } }).toString();
+    const due = () => execSync(`psql "${process.env.DATABASE_URL}" -c "update business_clients set charge_on = current_date - 1 where card_subscription = '${sub}'"`);
+    const bill = (status) => fake((all) => { all.subs[sub].status = status === 'paid' ? 'active' : 'past_due'; all.bills[sub] = { status, amount_paid: status === 'paid' ? 49_000 : 0, hosted_invoice_url: 'https://invoice.stripe.com/i/standin', lines: { data: [{ period: { start: at(status === 'paid' ? 0 : 31), end: at(status === 'paid' ? 31 : 61) } }] } }; });
+    if (process.env.DATABASE_URL) {
+      due(); bill('paid'); console.log(`     ${clock().trim().split('\n').at(-1)}`);
+      await shop.goto(mine, { waitUntil: 'networkidle' });
+      check(/al día/.test(await first(shop)) && /Recibo \d+[\s\S]*Con tarjeta/.test(await shop.locator('.pl-receipts').innerText()), 'a month that was charged has its receipt');
+      await shot(shop, 'plan-pagado');
+      due(); bill('open'); console.log(`     ${clock().trim().split('\n').at(-1)}`);
+      await shop.goto(mine, { waitUntil: 'networkidle' });
+      check(/no pasó/.test(await first(shop)) && (await shop.locator('a[href="https://invoice.stripe.com/i/standin"]').count()) === 1, 'one that did not go through says so, and can be paid with another card');
+      await shot(shop, 'plan-no-paso');
+      await host.goto(`${BASE}/admin/planes`, { waitUntil: 'networkidle' });
+      check(/Su tarjeta no pasó/.test(await card().innerText()), 'and the team knows it');
+      await shot(host, 'lista-no-paso');
+    }
     const desk = await fresh(DESK, [['yav_theme', 'light']]);
     await desk.goto(mine, { waitUntil: 'networkidle' });
     await shot(desk, 'plan-compu');
-    await shop.click('.pl-leave summary'); await shop.click('.pl-leave button');
-    await shop.waitForSelector('.pl-said');
-    check(/Pediste cancelar/.test(await shop.locator('.pl-said').innerText()), 'it can cancel by itself');
-    await host.goto(`${BASE}/admin/planes`, { waitUntil: 'networkidle' });
-    check(/Quiere cancelar/.test(await card().innerText()), 'and the team is told to give back what is missing');
     await host.goto(`${BASE}/mi-negocio`, { waitUntil: 'networkidle' });
     check((await host.locator('main a[href="/planes"]').count()) === 1, 'Mi negocio leads to the plans');
     await host.goto(`${BASE}/admin`, { waitUntil: 'networkidle' });

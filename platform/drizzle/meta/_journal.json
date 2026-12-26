@@ -547,6 +547,13 @@
       "when": 1798292101265,
       "tag": "0077_business_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1798299374269,
+      "tag": "0078_business_plan_card",
+      "breakpoints": true
     }
   ]
 }

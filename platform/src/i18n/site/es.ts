@@ -668,7 +668,7 @@ export const siteEs = {
           ['Herramientas para negocios y restaurantes', 'Por anunciar', 'Más adelante'],
         ],
       },
-      paidNote: '**Hoy se pagan con tarjeta los tokens, los planes y créditos de Roxi y el Estudio 3D**, y siempre son opcionales. El plan para negocios se paga en efectivo o por transferencia, con recibo. Lo demás de esta tabla todavía no se puede pagar. YavayaGo no cobra comisión por pedido. La publicidad, si llega, será solo promoción local relevante. Nunca un infierno de banners.',
+      paidNote: '**Hoy se pagan con tarjeta los tokens, los planes y créditos de Roxi y el Estudio 3D**, y siempre son opcionales. El plan para negocios también: la tarjeta se registra al empezar, ese día no se cobra nada, y cuando terminan los días gratis se cobra cada mes hasta que se cancela. Lo demás de esta tabla todavía no se puede pagar. YavayaGo no cobra comisión por pedido. La publicidad, si llega, será solo promoción local relevante. Nunca un infierno de banners.',
       founderHead: { eyebrow: 'La regla del fundador', title: 'Toda decisión de cobro pasa tres pruebas' },
       founder: [
         { title: '¿Aumenta la confianza?', text: 'Si la daña, no se construye.' },
@@ -912,7 +912,7 @@ export const siteEs = {
         },
         {
           title: '12. Lo que falta definir',
-          text: 'La entidad legal responsable de Yavaya, la ley aplicable y la forma de resolver disputas todavía no están definidas. Las publicaremos aquí en cuanto estén definidas. Por eso, quien toma un plan para negocios firma antes una hoja con el nombre y la dirección de la persona que le da el servicio; las condiciones están en yavaya.lat/planes/condiciones.',
+          text: 'La entidad legal responsable de Yavaya, la ley aplicable y la forma de resolver disputas todavía no están definidas. Las publicaremos aquí en cuanto estén definidas. Por eso, quien toma un plan para negocios puede pedir una hoja firmada con el nombre y la dirección de la persona que le da el servicio. La tarjeta de ese plan se cobra cada mes después de los días gratis, hasta que se cancela; las condiciones están en yavaya.lat/planes/condiciones.',
         },
         {
           title: '13. Contacto',
@@ -1046,7 +1046,8 @@ export const siteEs = {
             'El nombre de tu negocio, lo que vendes y tu ciudad los ve también solo el equipo, hasta que tú apruebes tu página.',
             'Si no llegas a empezar, todo se borra **{asked} días** después. Si tuviste un plan, tu nombre, tu teléfono y las notas se borran **{ended} días** después de que termine.',
             'De los pagos queda el nombre del negocio, la cantidad, la fecha y el número de recibo, porque son cuentas.',
-            'Quien tenga el enlace de tu plan puede ver cómo va y responder por ti: mándalo solo a quien quieras.',
+            'El número de tu tarjeta lo escribes en la página de **Stripe** y no llega a Yavaya. De ahí recibimos tu correo, que guardamos cifrado para mandarte la fecha del cobro, y si cada mes pasó. Stripe recibe el nombre de tu negocio.',
+            'Quien tenga el enlace de tu plan puede ver cómo va, responder por ti y cancelarlo: mándalo solo a quien quieras.',
           ],
         },
         {

@@ -537,8 +537,9 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 
 ## 26 December 2026: the founder offer for businesses
 - The owner approved the prices of the first campaign in Nicaragua: **30 days free from the day the business is published, then C$490 a month** for the first 50 businesses, until 31 January 2027, fixed for 12 months from
-  the first payment; C$790 for whoever comes later. It pays for **work done for them** (their page, 4 images and 1 video a month, 5 changes, one featured week), never for what Yavaya gives for free. No card, nothing is
-  charged by itself: on day 25 they are asked, and silence is a no. Prices are always in córdobas.
+  the first payment; C$790 for whoever comes later. It pays for **work done for them** (their page, 4 images and 1 video a month, 5 changes, one featured week), never for what Yavaya gives for free. Prices are always in
+  córdobas. **Changed by him the same afternoon:** the card is registered when they join, for C$0, and the month charges itself after the 30 days until they cancel; remembering it is theirs. (For some hours it had said "no
+  card, silence is a no". No business had joined.) One reminder goes 8 days before the first charge, because Visa and Mastercard demand one: do not take it away. After the promotion it is still by hand: to be decided before 31 January.
 - A person visits the businesses. The conditions sheet, the guide for the visits and the price card were made as files for the owner; they are not in this repository.
 - **On the site** (`platform/docs/PLANS-BUSINESS.md`): `/planes` (prices, almanac of the free days, form), `/planes/condiciones` (also the sheet to print and sign), `/planes/mi/<code>` (the page of each business) and
   `/admin/planes` (the team's list, with the role `business_host`). New tables, migration `0077_business_plans`; new job `plans-upkeep`. Closed in the store's app. **Live since 26 December, 14:55 UTC** (`091ba23`); checked on yavaya.lat signed out.

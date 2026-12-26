@@ -9,7 +9,7 @@ import { AppShell } from '@/ui/components/app-shell';
 import { sayFull } from '@/ui/plans/say';
 import { siteContext } from '@/ui/site/context';
 import { PrintIt } from '@/ui/turns/slips';
-import { ADS, money, sayPhone } from '../words';
+import { ADS, cardValues, money, sayPhone } from '../words';
 import '../planes.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,13 +25,15 @@ export default async function TermsPage() {
   const gives = givesOf('normal');
   const { founder } = P;
   const values = {
+    ...cardValues(locale),
     days: founder.freeDays, day: P.askOnDay, ads: ADS, n: founder.keepsMonths, places: founder.places, date: sayFull(founder.until, locale), phone: sayPhone(c.ui.footer.whatsappHref),
     price: money(offer.open ? founder.priceMinor : P.normal.priceMinor, locale), image: gives.image, video: gives.video, change: gives.change,
   };
   const free = offer.open;
+  const byCard = free && founder.card;
   const parts: Array<[string, string[]]> = [
-    ['who', ['who']], ['start', ['start']], ['month', ['month', ...(free ? ['month_free'] : [])]], ...(free ? [['free', ['free']] as [string, string[]]] : []), ['price', [free ? 'price' : 'price_normal']], ['pay', ['pay', ...(free ? ['pay_free'] : [])]],
-    ['leave', ['leave']], ['keep', ['keep']], ['no', ['no']], ['photos', ['photos']], ['change', ['change']], ...(free ? [['promo', ['promo']] as [string, string[]]] : []),
+    ['who', ['who']], ['start', ['start']], ['month', ['month', ...(free ? ['month_free'] : [])]], ...(free ? [['free', ['free']] as [string, string[]]] : []), ['price', [free ? 'price' : 'price_normal']], ['pay', byCard ? ['pay', 'pay_free'] : ['pay_normal']],
+    ['leave', [byCard ? 'leave' : 'leave_normal']], ['keep', ['keep']], ['no', ['no']], ['photos', ['photos']], ['change', ['change']], ...(free ? [['promo', ['promo']] as [string, string[]]] : []),
   ];
   return (
     <AppShell t={t} language={language} theme={theme} member={member}>

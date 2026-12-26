@@ -28,11 +28,13 @@ export const TEAM_PAGE = '/admin/planes';
 
 const keys = () => { const env = serverEnv(); return [usableKey(env.ROXI_KEY), usableKey(env.ROXI_KEY_PREVIOUS)] as const; };
 export const plansAvailable = (): boolean => keys()[0] !== null;
-const [PERSON, CODE, PHONE] = ['plans.person', 'plans.code', 'plans.phone'];
+const [PERSON, CODE, PHONE, EMAIL] = ['plans.person', 'plans.code', 'plans.phone', 'plans.email'];
 const put = (purpose: string, text: string): string => { const [key] = keys(); if (!key) throw new DomainError('integration_unconfigured', 'plans.error.unavailable'); return seal(key, purpose, text); };
 const take = (purpose: string, text: string | null): string => { if (!text) return ''; try { return unsealAny([...keys()], purpose, text); } catch { return ''; } };
 export const sealPerson = (text: string): string => put(PERSON, text);
 export const openPerson = (text: string | null): string => take(PERSON, text);
+export const sealEmail = (text: string): string => put(EMAIL, text);
+export const openEmail = (text: string | null): string => take(EMAIL, text);
 export const sealCode = (code: string): string => put(CODE, code);
 export const openCode = (text: string | null): string => take(CODE, text);
 /** What people put in the middle of a code. Matches the "-" of "K7MT-R4QX"; rejects "K7". Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5B%5EA-Z0-9%5D%2B */
@@ -60,8 +62,8 @@ export async function offerOf(executor: Executor, now: Date): Promise<Offer> {
 export const priceOf = (plan: PlanKey): number => P[plan].priceMinor;
 export const givesOf = (plan: string): Readonly<Record<WorkKind, number>> => (plan === 'plus' ? P.gives.plus : P.gives.normal);
 
-/** The free days that begin the day it is published, which is the first of them. */
-export const freeDays = (publishedOn: string) => ({ freeUntil: addDays(publishedOn, P.founder.freeDays - 1), askOn: addDays(publishedOn, P.askOnDay - 1) });
+/** The free days that begin the day it is published, which is the first of them. With a card nobody asks: it is charged the day after the last one. */
+export const freeDays = (publishedOn: string) => ({ freeUntil: addDays(publishedOn, P.founder.freeDays - 1), askOn: addDays(publishedOn, P.askOnDay - 1), chargeOn: addDays(publishedOn, P.founder.freeDays) });
 /** A month begins where the last one ended, unless they come back after a while. */
 export function nextMonth(client: Pick<Client, 'freeUntil' | 'paidUntil'>, today: string): { from: string; until: string } {
   const last = client.paidUntil ?? client.freeUntil;
@@ -76,7 +78,7 @@ export async function workOf(executor: Executor, clientId: string, since: string
   const rows = await executor.select({ kind: businessWork.kind, n: count() }).from(businessWork).where(and(eq(businessWork.clientId, clientId), since ? gte(businessWork.doneOn, since) : undefined)).groupBy(businessWork.kind);
   return Object.fromEntries(WORK_KINDS.map((kind) => [kind, Number(rows.find((row) => row.kind === kind)?.n ?? 0)])) as Done;
 }
-export type Receipt = { id: string; number: number; amountMinor: number; currency: string; method: 'cash' | 'transfer'; receivedOn: string; from: string; until: string };
+export type Receipt = { id: string; number: number; amountMinor: number; currency: string; method: 'card' | 'cash' | 'transfer'; receivedOn: string; from: string; until: string };
 export async function receiptsOf(executor: Executor, clientId: string): Promise<Receipt[]> {
   const rows = await executor.select().from(businessPayments).where(and(eq(businessPayments.clientId, clientId), isNull(businessPayments.voidedAt))).orderBy(businessPayments.coversFrom);
   return rows.map((row) => ({ id: row.id, number: row.number, amountMinor: row.amountMinor, currency: row.currencyCode, method: row.method as Receipt['method'], receivedOn: row.receivedOn, from: row.coversFrom, until: row.coversUntil }));

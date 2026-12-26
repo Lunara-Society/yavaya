@@ -16,7 +16,7 @@ export async function answerPlans(executor: Executor, country: string | undefine
     ...NOTHING,
     lines: [
       t('plans.say.free', { ads: MERCADITO_RULES.freeOpenListings }),
-      `${t('plans.say.done', { image, video })} ${offer.open ? t('plans.say.founder', { days: P.founder.freeDays, price: money(P.founder.priceMinor) }) : t('plans.say.normal', { price: money(P.normal.priceMinor) })}`,
+      `${t('plans.say.done', { image, video })} ${offer.open ? t('plans.say.founder', { days: P.founder.freeDays, price: money(P.founder.priceMinor), zero: money(0) }) : t('plans.say.normal', { price: money(P.normal.priceMinor) })}`,
       ...(country && country !== P.country ? [t('plans.say.nicaragua')] : []),
     ],
     links: [{ label: t('plans.say.see'), href: PLANS_PAGE, strong: true }, { label: t('plans.say.self'), href: member ? '/mi-negocio' : '/register?next=/mi-negocio' }],

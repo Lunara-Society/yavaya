@@ -16,7 +16,7 @@ import { AppShell } from '@/ui/components/app-shell';
 import { BusinessForm } from '@/ui/plans/form';
 import { sayDate, sayFull } from '@/ui/plans/say';
 import { siteContext } from '@/ui/site/context';
-import { formWords, money, MOST } from '../../planes/words';
+import { cardValues, formWords, money, MOST } from '../../planes/words';
 import { acceptAction, addAction, answeredAction, askedAction, endAction, noteAction, paidAction, publishAction, voidAction, workAction } from './actions';
 import '../../planes/planes.css';
 
@@ -38,8 +38,8 @@ export default async function TeamPlansPage({ searchParams }: { searchParams: Pr
   const groups = [['today', rows.filter((one) => one.state !== 'ended' && one.todo !== 'none')], ['rest', rows.filter((one) => one.state !== 'ended' && one.todo === 'none')], ['ended', rows.filter((one) => one.state === 'ended')]] as const;
 
   const message = (one: ClientRow, about: Todo): string => {
-    const values = { person: one.person, name: one.name, url: one.url, days, link: one.link ? `${siteUrl()}${one.link}` : '', date: full(one.freeUntil), price: money(one.priceMinor ?? P[one.plan].priceMinor, locale) };
-    if (one.publishedOn === today) return t(one.freeUntil ? 'plans.msg.publish' : 'plans.msg.publish_normal', values);
+    const values = { person: one.person, name: one.name, url: one.url, days, link: one.link ? `${siteUrl()}${one.link}` : '', date: full(one.freeUntil), price: money(one.priceMinor ?? P[one.plan].priceMinor, locale), next: full(one.chargeOn), zero: cardValues(locale).zero };
+    if (one.publishedOn === today) return t(one.byCard ? 'plans.msg.publish_card' : one.freeUntil ? 'plans.msg.publish' : 'plans.msg.publish_normal', values);
     if (one.state === 'ended') return t('plans.msg.bye', values);
     return t(about === 'publish' || about === 'work' || about === 'none' ? 'plans.msg.hello' : `plans.msg.${about}`, values);
   };
@@ -55,11 +55,12 @@ export default async function TeamPlansPage({ searchParams }: { searchParams: Pr
     return (
       <li key={one.id} id={`c-${one.id}`} className={`pl-client is-${one.todo}`}>
         {one.id === de ? told : null}
-        <header><h3>{one.name}</h3><p>{one.what}. {one.town}.</p><p className="pl-state"><b>{stateOf(one)}</b>{one.answer ? <span>{t(one.answer === 'yes' ? 'plans.team.said_yes' : 'plans.team.said_no')}</span> : null}{one.priceMinor === null ? null : <span>{price} {t('plans.prices.month')}</span>}</p></header>
+        <header><h3>{one.name}</h3><p>{one.what}. {one.town}.</p><p className="pl-state"><b>{stateOf(one)}</b>{one.answer && !(one.byCard && one.answer === 'yes') ? <span>{t(one.answer === 'yes' ? 'plans.team.said_yes' : 'plans.team.said_no')}</span> : null}{one.priceMinor === null ? null : <span>{price} {t('plans.prices.month')}</span>}{one.byCard && one.chargeOn && one.todo !== 'trouble' && one.answer !== 'no' && (one.state === 'free' || one.state === 'paying') ? <span>{t('plans.team.by_card', { date: full(one.chargeOn) })}</span> : null}</p></header>
         {one.todo === 'none' || one.state === 'ended' ? null : <p className="pl-todo">{t(`plans.todo.${one.todo}`)}</p>}
         {one.phone ? <p className="pl-do"><a className="is-main" href={whatsappLink(one.phone, message(one, one.todo))} target="_blank" rel="noopener">{t('plans.team.write')}: {one.person}</a>{one.link ? <a href={one.link}>{t('plans.team.their_page')}</a> : null}<a href={one.url} target="_blank" rel="noopener">{t('plans.team.their_plan')}</a></p> : <p className="pl-small">{t('plans.team.erased')}</p>}
 
-        {one.state === 'asked' ? (
+        {one.todo === 'card' ? <p className="pl-small">{t('plans.team.card_note')}</p> : null}
+        {one.state === 'asked' && one.todo !== 'card' ? (
           <details open><summary>{t('plans.team.accept')}</summary><form action={acceptAction}>{id(one)}
             <label><span>{t('plans.team.accept_plan')}</span><select name="plan" defaultValue={offer.open ? 'founder' : 'normal'}>{offer.open ? <option value="founder">{t('plans.founder.name')}: {money(P.founder.priceMinor, locale)}</option> : null}<option value="normal">{t('plans.normal.name')}: {money(P.normal.priceMinor, locale)}</option>{P.plus.open ? <option value="plus">{t('plans.plus.name')}: {money(P.plus.priceMinor, locale)}</option> : null}</select></label>
             <label className="is-tick"><input type="checkbox" name="show" value="yes" /><span>{t('plans.team.accept_show')}</span></label>
@@ -72,7 +73,7 @@ export default async function TeamPlansPage({ searchParams }: { searchParams: Pr
             <button type="submit">{t('plans.team.publish_go')}</button>
           </form></details>
         ) : null}
-        {one.todo === 'ask' || (one.state === 'free' && !one.answer) ? (
+        {one.todo === 'ask' || (!one.byCard && one.state === 'free' && !one.answer) ? (
           <div className="pl-do">
             {one.todo === 'ask' ? <form action={askedAction}>{id(one)}<button type="submit">{t('plans.team.asked')}</button></form> : null}
             {one.askedOn || one.todo === 'ask' ? <><form action={answeredAction}>{id(one)}<input type="hidden" name="answer" value="yes" /><button type="submit">{t('plans.team.answer_yes')}</button></form><form action={answeredAction}>{id(one)}<input type="hidden" name="answer" value="no" /><button type="submit">{t('plans.team.answer_no')}</button></form></> : null}
@@ -89,10 +90,11 @@ export default async function TeamPlansPage({ searchParams }: { searchParams: Pr
         {one.state === 'ended' && !one.phone ? null : (
           <details><summary>{t('plans.team.more')}</summary>
             <p className="pl-small">{t('plans.team.since', { date: sayFull(todayOf(one.createdAt), locale) })}. {one.state === 'asked' ? '' : `${t(one.mayShow ? 'plans.team.show_yes' : 'plans.team.show_no')}.`}</p>
-            {alive ? <form action={paidAction} className="is-row">{id(one)}<select name="method" aria-label={t('plans.team.paid', { price })}><option value="cash">{t('plans.method.cash')}</option><option value="transfer">{t('plans.method.transfer')}</option></select><button type="submit">{t('plans.team.paid', { price })}</button><small>{t('plans.team.paid_note')}</small></form> : null}
+            {one.byCard ? <p className="pl-small">{t('plans.team.card_back')}</p> : null}
+            {alive && !one.byCard ? <form action={paidAction} className="is-row">{id(one)}<select name="method" aria-label={t('plans.team.paid', { price })}><option value="cash">{t('plans.method.cash')}</option><option value="transfer">{t('plans.method.transfer')}</option></select><button type="submit">{t('plans.team.paid', { price })}</button><small>{t('plans.team.paid_note')}</small></form> : null}
             {one.receipts.length ? <ul className="pl-list">{one.receipts.map((paid) => <li key={paid.id}>{t('plans.mine.receipt', { n: paid.number })}: {money(paid.amountMinor, locale)}, {t(`plans.method.${paid.method}`).toLocaleLowerCase(locale)}. {t('plans.mine.covers', { from: sayDate(paid.from, locale), until: full(paid.until) })}</li>)}</ul> : null}
             {lastReceipt && one.phone ? <p><a href={whatsappLink(one.phone, t('plans.msg.receipt', { n: lastReceipt.number, name: one.name, person: one.person, price: money(lastReceipt.amountMinor, locale), from: sayDate(lastReceipt.from, locale), until: full(lastReceipt.until), url: one.url }))} target="_blank" rel="noopener">{t('plans.team.receipt_send')} {lastReceipt.number}</a></p> : null}
-            {one.state === 'paying' && lastReceipt ? <details><summary>{t('plans.team.void')}</summary><form action={voidAction}>{id(one)}<p>{t('plans.team.void_sure')}</p><button type="submit">{t('plans.team.sure')}</button></form></details> : null}
+            {one.state === 'paying' && lastReceipt && lastReceipt.method !== 'card' ? <details><summary>{t('plans.team.void')}</summary><form action={voidAction}>{id(one)}<p>{t('plans.team.void_sure')}</p><button type="submit">{t('plans.team.sure')}</button></form></details> : null}
             <form action={noteAction}>{id(one)}<label><span>{t('plans.team.note')}</span><textarea name="note" rows={3} maxLength={P.noteMaxLength} defaultValue={one.note} /></label><button type="submit">{t('plans.team.note_save')}</button></form>
             {one.state === 'ended' ? null : <details><summary>{t(one.state === 'asked' ? 'plans.team.discard' : 'plans.team.end')}</summary><form action={endAction}>{id(one)}<button type="submit">{t('plans.team.sure')}</button></form></details>}
           </details>

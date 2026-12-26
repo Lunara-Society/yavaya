@@ -223,3 +223,6 @@ export async function sendSanctionNotice(params: {
   lines.push('', t('brand.name'));
   return sendAccountEmail({ to: params.to, subject: t(`email.sanction.${params.kind}.subject`), text: lines.join('\n') }, 'sanction notice');
 }
+
+/** A message whose words were already made, to somebody who may have no account (the card of a business). Returns whether it went out, and never throws. */
+export const sendPlainEmail = (message: EmailMessage, what: string): Promise<boolean> => sendAccountEmail(message, what);

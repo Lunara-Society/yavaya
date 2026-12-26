@@ -18,8 +18,8 @@ describe('the days', () => {
     expect(addMonths('2026-12-15', 12)).toBe('2027-12-15');
     expect(['2026-12-28', '2026-02-30', '28/12/2026', '', '2026-13-01'].map(isDay)).toEqual([true, false, false, false, false]);
   });
-  it('that are free are thirty, with the first, and they are asked with five to go', () => {
-    expect(freeDays('2026-12-28')).toEqual({ freeUntil: '2027-01-26', askOn: '2027-01-21' });
+  it('that are free are thirty, with the first, and the first charge is the day after the last one', () => {
+    expect(freeDays('2026-12-28')).toEqual({ freeUntil: '2027-01-26', askOn: '2027-01-21', chargeOn: '2027-01-27' });
   });
   it('that are paid begin where the last ones ended', () => {
     expect(nextMonth({ freeUntil: '2027-01-26', paidUntil: null }, '2027-01-22')).toEqual({ from: '2027-01-27', until: '2027-02-26' });
@@ -31,7 +31,7 @@ describe('the days', () => {
   });
   it('are on the almanac with their name', () => {
     const leaves = leavesFrom('2026-12-26', createTranslator('es'), 'es');
-    expect(leaves.map(({ n }) => n)).toEqual([1, P.almanac.firstImages, P.almanac.video, P.almanac.otherImages, P.askOnDay, P.founder.freeDays]);
+    expect(leaves.map(({ n }) => n)).toEqual([1, P.almanac.firstImages, P.almanac.video, P.almanac.otherImages, P.founder.freeDays + 1 - P.warnDaysBefore, P.founder.freeDays]);
     expect(leaves[0]).toMatchObject({ number: '26', month: 'diciembre', weekday: 'sábado', sunday: false });
     expect(leaves[5]).toMatchObject({ number: '24', month: 'enero', weekday: 'domingo', sunday: true });
   });

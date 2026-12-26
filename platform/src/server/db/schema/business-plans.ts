@@ -50,6 +50,19 @@ export const businessClients = pgTable(
     /** Until when their price does not go up. */
     priceUntil: date('price_until', { mode: 'string' }),
     endedOn: date('ended_on', { mode: 'string' }),
+    /** The page of the payment company where they are registering their card, while it is not finished. */
+    cardSession: text('card_session'),
+    /** What charges them each month. It is taken away when nothing can be charged any more. */
+    cardSubscription: text('card_subscription'),
+    cardOn: timestamp('card_on', { withTimezone: true }),
+    /** The day of the next charge. Until their page is published it moves, so that no free day is lost. */
+    chargeOn: date('charge_on', { mode: 'string' }),
+    /** The last charge did not go through. */
+    cardTrouble: boolean('card_trouble').notNull().default(false),
+    /** The e-mail that they gave with the card: for the date of the first charge, and what was charged. */
+    emailSealed: text('email_sealed'),
+    /** The day of the charge that they were already told of. */
+    warnedFor: date('warned_for', { mode: 'string' }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -72,7 +85,7 @@ export const businessWork = pgTable(
   (table) => [index('business_work_client_idx').on(table.clientId, table.doneOn)],
 );
 
-/** Money that a person received by hand or by transfer. Yavaya moves none of it: this is the receipt. */
+/** What was paid: with the card, or received by a person by hand or by transfer. This is the receipt. */
 export const businessPayments = pgTable(
   'business_payments',
   {
@@ -84,7 +97,7 @@ export const businessPayments = pgTable(
       .references(() => businessClients.id, { onDelete: 'restrict' }),
     amountMinor: bigint('amount_minor', { mode: 'number' }).notNull(),
     currencyCode: text('currency_code').notNull(),
-    /** 'cash' | 'transfer' */
+    /** 'card' | 'cash' | 'transfer' */
     method: text('method').notNull(),
     receivedOn: date('received_on', { mode: 'string' }).notNull(),
     coversFrom: date('covers_from', { mode: 'string' }).notNull(),

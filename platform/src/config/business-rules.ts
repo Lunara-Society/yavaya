@@ -1871,12 +1871,15 @@ export const BUSINESS_PLANS = {
   country: 'NI',
   timeZone: 'America/Managua',
   phonePrefix: '505',
-  founder: { priceMinor: 49_000, freeDays: 30, places: 50, /** The last day to take a place. */ until: '2027-01-31', keepsMonths: 12 },
+  /** `card`: the owner's order of 26 December 2026. A place is taken with a card, C$0 that day, and the month is charged by itself when the free days end. */
+  founder: { priceMinor: 49_000, freeDays: 30, places: 50, /** The last day to take a place. */ until: '2027-01-31', keepsMonths: 12, card: true as boolean },
   normal: { priceMinor: 79_000 },
   /** Suggested to the owner and not approved by him: while it is not open nobody sees it, and nobody can be given it. */
   plus: { priceMinor: 149_000, open: false as boolean },
-  /** On this day of the free ones they are asked. Whoever does not answer owes nothing. */
+  /** Without a card: on this day of the free ones they are asked, and whoever does not answer owes nothing. */
   askOnDay: 25,
+  /** With a card: the one e-mail before the first charge goes this many days before. Visa and Mastercard ask for seven at least. */
+  warnDaysBefore: 8,
   /** What comes on which day of the free ones; the images of the month in two halves. */
   almanac: { firstImages: 3, video: 10, otherImages: 17 },
   /** What each month brings. */

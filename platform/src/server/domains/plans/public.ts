@@ -8,6 +8,7 @@ import { recordAudit } from '@/server/domains/audit/service';
 import { normalizePhone } from '@/server/domains/roxi/fiado';
 import { generateReadableCode } from '@/server/security/crypto';
 import { cleanCode, codeHash, givesOf, line, monthStart, offerOf, openCode, phoneMark, plansAvailable, receiptsOf, sealCode, sealPerson, todayOf, workOf, type Client, type Done, type PlanKey, type PlanState, type Receipt } from './base';
+import { cardsReady, setRenewal } from './billing';
 import { tellTeam } from './team';
 
 /** What anybody can do: ask for a plan, and look at their own with the address that they were given. */
@@ -52,6 +53,7 @@ const byCode = async (executor: Executor, code: string, lock = false): Promise<C
   return row && row.state !== 'discarded' ? row : null;
 };
 export type MyPlan = {
+  /** What is known of their card: nothing of it but that it is there. `missing`: the place is taken with it, and it is not registered. */ card: { state: 'missing' | 'on' | 'trouble' | 'none'; chargeOn: string | null; subscription: string | null }; /** Somebody's account has it. */ owned: boolean;
   code: string; name: string; state: PlanState; plan: PlanKey; priceMinor: number; currency: string; link: string | null; publishedOn: string | null; freeUntil: string | null; askOn: string | null; answer: 'yes' | 'no' | null;
   paidUntil: string | null; priceUntil: string | null; endedOn: string | null; done: Done; gives: Done; receipts: Receipt[]; today: string;
 };
@@ -62,7 +64,9 @@ export async function readMyPlan(executor: Executor, code: string, now = new Dat
   const receipts = await receiptsOf(executor, row.id);
   const offer = row.priceMinor === null ? await offerOf(executor, now) : null;
   const plan = (row.priceMinor === null && row.plan === 'founder' && !offer?.open ? 'normal' : row.plan) as PlanKey;
+  const card = row.cardSubscription ? (row.cardTrouble ? 'trouble' : 'on') : row.state === 'asked' && plan === 'founder' && cardsReady() ? 'missing' : 'none';
   return {
+    card: { state: card, chargeOn: row.chargeOn, subscription: row.cardSubscription }, owned: row.ownerUserId !== null,
     code: openCode(row.codeSealed), name: row.name, state: row.state as PlanState, plan, priceMinor: row.priceMinor ?? P[plan].priceMinor, currency: row.currencyCode, link: row.link, publishedOn: row.publishedOn, freeUntil: row.freeUntil, askOn: row.askOn,
     answer: row.answer as MyPlan['answer'], paidUntil: row.paidUntil, priceUntil: row.priceUntil, endedOn: row.endedOn, done: await workOf(executor, row.id, monthStart(row, receipts, todayOf(now))), gives: givesOf(row.plan), receipts, today: todayOf(now),
   };
@@ -74,13 +78,25 @@ export async function planOf(executor: Executor, userId: string): Promise<{ code
   const code = row ? openCode(row.code) : '';
   return code ? { code } : null;
 }
-/** "Sí, sigamos" and "No, gracias". A no while they are paying is a cancellation: the team gives back what was not delivered. */
+/** Whoever has the address and an account keeps the plan in it. The first one who does. */
+export async function keepPlan(tx: Executor, code: string, userId: string, now = new Date()): Promise<void> {
+  const row = await byCode(tx, code, true);
+  if (!row) throw errors.notFound('plan');
+  if (row.ownerUserId) return;
+  await tx.update(businessClients).set({ ownerUserId: userId, updatedAt: now }).where(eq(businessClients.id, row.id));
+  await recordAudit(tx, { actorType: 'user', actorUserId: userId, action: 'plans.kept', subjectType: 'business_client', subjectId: row.id, metadata: {} });
+}
+/** "Sí, sigamos" and "No, gracias". A no while they are paying is a cancellation: the team gives back what was not delivered. With a card, a no is what stops the charge. */
 export async function answerPlan(tx: Executor, code: string, answer: 'yes' | 'no', now = new Date()): Promise<void> {
   const row = await byCode(tx, code, true);
   if (!row) throw errors.notFound('plan');
-  if (!['free', 'paying'].includes(row.state)) throw errors.conflict('plans.error.changed');
+  const early = row.state === 'accepted' && row.cardSubscription !== null && answer === 'no';
+  if (!early && !['free', 'paying'].includes(row.state)) throw errors.conflict('plans.error.changed');
   if (row.answer === answer) return;
-  await tx.update(businessClients).set({ answer, answeredAt: now, updatedAt: now }).where(eq(businessClients.id, row.id));
+  // First where the money is: if that does not work, they are told, and nothing says that it is cancelled.
+  if (row.cardSubscription) await setRenewal(row.cardSubscription, answer === 'yes');
+  // Before their page is published there is nothing to wait for: it ends now and the place is free again.
+  await tx.update(businessClients).set({ answer, answeredAt: now, updatedAt: now, ...(early ? { state: 'ended', endedOn: todayOf(now) } : {}) }).where(eq(businessClients.id, row.id));
   await recordAudit(tx, { actorType: 'system', action: `plans.answered_${answer}`, subjectType: 'business_client', subjectId: row.id, metadata: { state: row.state } });
   await tellTeam(tx, row.id, answer === 'yes' ? 'yes' : row.state === 'paying' ? 'cancels' : 'no', { name: row.name, town: row.town });
 }

@@ -2140,7 +2140,8 @@ Dates that Roxi remembers by herself (docs/roxi/DATES.md): two months before is 
 
 "El escudo de todos" (docs/roxi/SHIELD.md): from how many people on she speaks of a message, how many make it "many", what goes around and for how long the marks are kept (`SHIELD_RULES`) are ours.
 
-"Planes para negocios" (docs/PLANS-BUSINESS.md): the prices, the 30 free days, the 50 places, 31 January 2027, the 12 months and what each month brings are the owner's (26 December 2026). The ten days
+"Planes para negocios" (docs/PLANS-BUSINESS.md): the prices, the 30 free days, the 50 places, 31 January 2027, the 12 months and what each month brings are the owner's (26 December 2026), and so is the card: C$0 when they join and the month charged by itself after the free days (`founder.card`). The e-mail 8 days before the first charge
+(`warnDaysBefore`) is ours, and Visa and Mastercard ask for 7 at least: do not take it away. The ten days
 to pay, how long names and telephones stay (60 and 90 days) and the days of the almanac are ours (`BUSINESS_PLANS`). `BUSINESS_PLANS.plus` is **not approved by him** and is closed: he opens it.
 
 "Reserva tu turno" (docs/TURNS.md): how far ahead and how close to now somebody can book, how many turns one telephone may have, how many a shop may be given in a day, when each side is

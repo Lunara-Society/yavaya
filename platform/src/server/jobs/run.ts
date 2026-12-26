@@ -288,7 +288,7 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
   'shield-upkeep': async () => ({ summary: `erased ${(await shieldUpkeep(db())).erased}` }),
 
   /** Businesses with a plan: who has to be asked today, whose plan ended, and what is erased (docs/PLANS-BUSINESS.md). */
-  'plans-upkeep': async () => { const { told, ended, erased } = await businessUpkeep(db()); return { summary: `told ${told}, ended ${ended}, erased ${erased}` }; },
+  'plans-upkeep': async () => { const { told, ended, erased, registered, moved, warned, charged, troubled, stopped } = await businessUpkeep(db()); return { summary: `told ${told}, ended ${ended}, erased ${erased}; cards: registered ${registered}, moved ${moved}, warned ${warned}, charged ${charged}, troubled ${troubled}, stopped ${stopped}` }; },
   /** Notices of "Hoy cerca de ti" whose day has passed (docs/TODAY.md). */
   'turns-upkeep': async () => { const { told, erased } = await turnsUpkeep(db()); return { summary: `told ${told}, erased ${erased}` }; },
   'today-upkeep': async () => ({ summary: `erased ${(await todayUpkeep(db())).erased}` }),

@@ -15,7 +15,7 @@ import { acceptClient, addClient, clientsOf, endClient, markAsked, noteClient, n
 import { reply } from '@/server/domains/roxi/writing/reply';
 import { resetTransactionalData } from '../helpers/database';
 
-/** "Planes para negocios" (docs/PLANS-BUSINESS.md). */
+/** "Planes para negocios" (docs/PLANS-BUSINESS.md), when a person receives the money: after the promotion, or if the card is switched off. The card has its own file (plans-card.test.ts). */
 const context = { networkHash: null, addressHash: 'plans-test', deviceFingerprint: null, userAgent: 'vitest' };
 /** Noon in Managua. */
 const on = (day: string) => new Date(`${day}T12:00:00-06:00`);
@@ -46,10 +46,11 @@ async function published(host: string, day = NOW, plan: 'founder' | 'normal' = '
 const see = async (host: string, id: string, now = NOW) => (await clientsOf(db(), as(host), now)).rows.find((one) => one.id === id)!;
 
 beforeEach(async () => {
+  (P.founder as { card: boolean }).card = false;
   process.env.ROXI_KEY = 'plans-test-key-with-more-than-32-letters-01'; resetServerEnvCache();
   await db().delete(businessPayments); await db().delete(businessWork); await db().delete(businessClients); await resetTransactionalData();
 });
-afterAll(async () => { await db().delete(businessPayments); await db().delete(businessClients); delete process.env.ROXI_KEY; resetServerEnvCache(); await closeDb(); });
+afterAll(async () => { (P.founder as { card: boolean }).card = true; await db().delete(businessPayments); await db().delete(businessClients); delete process.env.ROXI_KEY; resetServerEnvCache(); await closeDb(); });
 
 describe('asking', () => {
   it('needs no account, tells the team, and keeps the name and the telephone sealed', async () => {
@@ -159,7 +160,7 @@ describe('the free days', () => {
     const host = await member('Host', 'business_host');
     const { id, code } = await published(host);
     await db().delete(notifications);
-    expect(await businessUpkeep(db(), on('2027-01-20'))).toEqual({ told: 0, ended: 0, erased: 0 });
+    expect(await businessUpkeep(db(), on('2027-01-20'))).toMatchObject({ told: 0, ended: 0, erased: 0 });
     expect((await businessUpkeep(db(), on('2027-01-21'))).told).toBe(1);
     expect((await businessUpkeep(db(), on('2027-01-21'))).told).toBe(0);
     expect((await see(host, id, on('2027-01-21'))).todo).toBe('ask');

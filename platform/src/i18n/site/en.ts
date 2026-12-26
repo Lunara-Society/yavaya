@@ -655,7 +655,7 @@ export const siteEn: SiteContent = {
           ['Tools for businesses and restaurants', 'To be announced', 'Later'],
         ],
       },
-      paidNote: '**Today tokens, Roxi plans and credits, and the 3D Studio are paid for by card**, and they are always optional. The plan for businesses is paid in cash or by transfer, with a receipt. Nothing else in this table can be paid for yet. YavayaGo takes no commission on orders. Advertising, if it ever comes, will only be relevant local promotion. Never banner-ad hell.',
+      paidNote: '**Today tokens, Roxi plans and credits, and the 3D Studio are paid for by card**, and they are always optional. So is the plan for businesses: the card is registered at the start, nothing is charged that day, and when the free days end it is charged every month until it is cancelled. Nothing else in this table can be paid for yet. YavayaGo takes no commission on orders. Advertising, if it ever comes, will only be relevant local promotion. Never banner-ad hell.',
       founderHead: { eyebrow: 'The founder rule', title: 'Every pricing decision passes three tests' },
       founder: [
         { title: 'Does it increase trust?', text: 'If it damages trust, it is not built.' },
@@ -899,7 +899,7 @@ export const siteEn: SiteContent = {
         },
         {
           title: '12. Still to be defined',
-          text: 'The legal entity responsible for Yavaya, the governing law and how disputes are resolved are not defined yet. We will publish them here as soon as they are defined. That is why whoever takes a plan for businesses first signs a sheet with the name and address of the person who gives the service; the conditions are at yavaya.lat/planes/condiciones.',
+          text: 'The legal entity responsible for Yavaya, the governing law and how disputes are resolved are not defined yet. We will publish them here as soon as they are defined. That is why whoever takes a plan for businesses can ask for a signed sheet with the name and address of the person who gives the service. The card of that plan is charged every month after the free days, until it is cancelled; the conditions are at yavaya.lat/planes/condiciones.',
         },
         {
           title: '13. Contact',
@@ -1033,7 +1033,8 @@ export const siteEn: SiteContent = {
             'The name of your business, what you sell and your city are also seen only by the team, until you approve your page.',
             'If you never begin, everything is erased **{asked} days** later. If you had a plan, your name, your telephone and the notes are erased **{ended} days** after it ends.',
             'Of the payments stay the name of the business, the amount, the date and the number of the receipt, because they are accounts.',
-            'Whoever has the link of your plan can see how it goes and answer for you: send it only to whom you want.',
+            'You write the number of your card on the page of **Stripe** and it does not reach Yavaya. From there we receive your e-mail, which we store encrypted to send you the date of the charge, and whether each month went through. Stripe receives the name of your business.',
+            'Whoever has the link of your plan can see how it goes, answer for you and cancel it: send it only to whom you want.',
           ],
         },
         {
