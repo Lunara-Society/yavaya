@@ -1,4 +1,5 @@
 import 'server-only';
+import { workflowCommand, workflowWords } from '@/i18n/workflows';
 import { writingWords } from '@/i18n/writing';
 import type { Executor } from '@/server/db/client';
 import { mindLine } from '../mind/key';
@@ -34,6 +35,12 @@ export async function answer(executor: Executor, turns: readonly Turn[], about: 
   const who: Who = { ...asker, from: asked.network };
   const words = writingWords(who.locale).mind;
   const last = turns[turns.length - 1]!;
+  // Explicit workbench requests are fulfilled by a real tool, not school text or model guesses.
+  const workflow = !asked.photo && workflowCommand(last.text);
+  if (workflow) {
+    const copy = workflowWords(who.locale);
+    return { reply: { ...NOTHING, lines: [workflow === 'business' && !who.member ? copy.account : copy.replies[workflow]], links: [{ label: copy.commands[workflow], href: '/roxi/taller#' + workflow, strong: true }] }, say: null };
+  }
   const before = turns.slice(0, -1).filter(({ said }) => !said).map(({ text, as }) => as ?? text);
   const spoken = [...turns.slice(0, -1).map(({ text, said, told }) => ({ text, ...(said ?? told ? { said: said ?? told } : {}) })), { text: last.text }];
   let near: ReturnType<Awaited<ReturnType<typeof whatSheWasTaught>>['find']> = [];

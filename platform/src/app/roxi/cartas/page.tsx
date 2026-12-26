@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
+import { workflowWords } from '@/i18n/workflows';
 import { letterWords } from '@/i18n/letters';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
@@ -26,6 +27,7 @@ export default async function LettersPage() {
         <h1 className="rx-title">{ui.heading}</h1>
         <p className="rx-lead">{ui.lead}</p>
       </header>
+      <p><a className="rx-door-btn" href="/roxi/taller#document">{workflowWords(locale).document}</a></p>
       <ul className="lt-table">
         {LETTER_KINDS.map((kind) => (
           <li key={kind}>

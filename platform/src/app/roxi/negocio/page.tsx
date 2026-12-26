@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { workflowWords } from '@/i18n/workflows';
 import { getTranslator } from '@/i18n/server';
 import type { MessageKey } from '@/i18n';
 import { db } from '@/server/db/client';
@@ -92,6 +93,7 @@ export default async function RoxiBusinessPage({ searchParams }: { searchParams:
         <p className="rx-lead">{t('roxi.business.lead')}</p>
       </section>
       {!available ? <p className="rx-banner is-warn">{t('roxi.memory.unavailable')}</p> : null}
+      {available ? <p><a className="rx-door-btn" href="/roxi/taller#business">{workflowWords(locale).report}</a></p> : null}
       {query.done ? <p className="rx-banner is-good" role="status">{t('roxi.business.saved')}</p> : null}
       {errorKey ? <p className="rx-banner is-warn" role="alert">{t(errorKey, { limit: 0 })}</p> : null}
 
