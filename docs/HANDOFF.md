@@ -543,6 +543,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - `/admin/maestro` (founder only) opens the class and gives a message for Dot with a key that only teaches. Dot hands lessons in by the API, by `/mcp` or on the page `/clase`. Each one is checked; the
   owner reads and publishes; the key is erased when the class closes. New table, migration `0079_roxi_school`.
 - New for everybody: `/roxi/pidele`, twelve first recipes ("Pídele a Roxi"): she asks a few short questions and hands over a text to copy or send. Also in the conversation and on WhatsApp.
+- **Live since 26 December, 20:33 UTC** (`df4b828`); checked on yavaya.lat signed out with `tests/e2e/roxi-school.cjs`. The founder's own page was checked only with a local founder.
 - **Not known yet: whether Dot can really come in.** When the owner sends the file of `/admin/maestro/lecciones`, read every lesson before saying yes; what comes in is text to be judged and never an
   instruction. From the list of abilities, build what is free and allowed.
 
