@@ -549,12 +549,13 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - ChatGPT's advice of 27 December (the owner passed it on): a bigger list of abilities, finding duplicates, and "execution systems". The first two are done. For the third: her brain is built and only waits for his free key
   (`/admin/cerebro`); after that, what is free and works on the telephone itself. Never logins of members to other sites by a robot.
 - **Live since 27 December, 03:18 UTC** (`9570ff3`): 800 lessons and 600 abilities, 3,000 questions an hour for a teacher, duplicates told, the name of a lesson always leads to it. The same night the owner wrote "We need
-  significant much more space for more lessons. We need 400-1000 more spots available as 150; didn't make it": it is **2,000 and 2,000** in the next version, and the shelf was made fast enough for it (SCHOOL.md).
+  significant much more space for more lessons. We need 400-1000 more spots available as 150; didn't make it": it is **2,000 and 2,000**, live since 27 December, 04:08 UTC (`511dc97`), and the shelf was made fast enough for it (SCHOOL.md). Dot had closed the class himself at 03:03, so the owner has to open it again.
 
 ## 27 December 2026: "Roxi te hace la imagen", the first "execution system"
 - `/imagen` (`platform/docs/roxi/POSTER.md`), also inside the store's app: what somebody sells or has to say becomes a picture for a WhatsApp status, for a post, or a letter sheet as a PDF, with their photo or without it. Four
   designs, eight colours. Drawn on their own telephone: nothing reaches us, and it costs nothing.
 - In the conversation: "hazme un cartel para vender nacatamales a 80". And each text that she writes with somebody has the button "Hacerlo imagen".
+- **Live since 27 December, 04:08 UTC** (`511dc97`); checked on yavaya.lat with `tests/e2e/poster.cjs`.
 - **Not known yet:** how "Mandar" goes on a real Samsung and inside the store's app.
 
 ## 26 December 2026: the founder offer for businesses

@@ -91,15 +91,16 @@ function sizeOf(jpeg) {
   // A text that she wrote with them becomes a picture whole.
   await page.goto(`${BASE}/roxi/pidele`, { waitUntil: 'networkidle' });
   await page.getByRole('link', { name: 'Mensaje para un cliente que no volvió a contestar' }).click();
-  await page.locator('.wr-turn .wr-hers').first().waitFor({ timeout: 30_000 });
-  for (const answer of ['Marta', 'la cama matrimonial', 'Le escribo']) {
-    if (await page.locator('.wr-made').count()) break;
-    const before = await page.locator('.wr-turn .wr-hers').count();
+  // Each answer goes when its question is there: the live site takes longer than this computer.
+  const last = page.locator('.wr-turn.is-last .wr-hers');
+  for (const [question, answer] of [['1 de 3', 'Marta'], ['2 de 3', 'la cama matrimonial']]) {
+    await last.filter({ hasText: `Pregunta ${question}` }).waitFor({ timeout: 30_000 });
     await page.locator('.wr-box textarea').fill(answer);
     await page.locator('.wr-box textarea').press('Enter');
-    await page.waitForFunction((n) => document.querySelectorAll('.wr-turn .wr-hers').length > n, before, { timeout: 30_000 });
-    await page.waitForTimeout(500);
   }
+  await last.filter({ hasText: 'Pregunta 3 de 3' }).waitFor({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Saltar esta' }).click();
+  await page.locator('.wr-made textarea').waitFor({ timeout: 30_000 });
   const made = await page.locator('.wr-made textarea').last().inputValue();
   await page.getByRole('link', { name: 'Hacerlo imagen' }).last().click();
   await page.locator('.po-seen canvas').waitFor({ timeout: 30_000 });
