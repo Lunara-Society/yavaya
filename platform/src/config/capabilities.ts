@@ -468,6 +468,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.greeting.evidence',
   },
   {
+    // How many rods, pipes or boards to buy and where to cut them, worked out on their own telephone (docs/CUTS.md).
+    key: 'cuts',
+    nameKey: 'capability.cuts.name',
+    detailKey: 'capability.cuts.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.cuts.evidence',
+  },
+  {
     // One search for the market, the boards and Roxi: names, spelling, prices and what it must not be (docs/SEARCH.md).
     key: 'search',
     nameKey: 'capability.search.name',

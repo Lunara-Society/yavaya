@@ -2,6 +2,7 @@
 .pd { display: grid; gap: 34px; margin-top: 32px; }
 /* What she makes and does not only write goes first, and is filled in. */
 .pd-picture { display: grid; gap: 6px; margin-top: 24px; padding: 20px 22px; border-radius: 18px; background: var(--gold); color: #1a1206; text-decoration: none; }
+.pd-picture.is-second { margin-top: 12px; background: var(--surface); border: 1.5px solid var(--gold); color: var(--text); }
 .pd-picture b { font: 600 1.45rem/1.2 var(--serif); }
 .pd-picture span { font-size: 1.04rem; line-height: 1.45; text-wrap: pretty; }
 .pd-picture:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }

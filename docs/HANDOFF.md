@@ -563,6 +563,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   sells tamales would ask for them. What people can use and costs nothing is built, the best first.
 - `teach_read` and `teach_hold` (`platform/docs/roxi/SCHOOL.md`): with the key of the class, whoever helps the founder reads everything that waits and holds back what is not good. **Live since 27 December, 13:21 UTC** (`01d0d1f`). Only he publishes.
 - **The search that understands** (`platform/docs/SEARCH.md`): names of each country, spelling, prices, "que no sea usada", and it says what it understood. Market, boards, Roxi, alerts, the phone app and the connector.
+- **"¿Cómo lo corto?"** (`/cortes`, `platform/docs/CUTS.md`): how many rods, pipes or boards to buy and where to cut them so that little is left over, drawn to scale. Also by writing to Roxi: "tengo varillas de 6 metros y necesito 8 de 1.20 y 5 de 85 cm".
 - On the way, two mistakes of Roxi's put right: "vender mi moto en menos de 500 dólares" broke her, and she dropped the price from what people asked her to look for.
 
 ## 26 December 2026: the founder offer for businesses

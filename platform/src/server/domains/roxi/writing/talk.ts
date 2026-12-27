@@ -19,6 +19,7 @@ import { reckon } from './math';
 import { homeIn, returnIn, type ReturnQuestion } from './returning';
 import { birthdayTold, greetIn, type GreetOrder } from './greet';
 import { posterIn, type PosterOrder } from './poster';
+import { cutsIn, type CutsOrder } from './cuts';
 import { busIn, type BusSaid } from './bus';
 import { planIn } from './plans';
 import { turnIn, type TurnSaid } from './turns';
@@ -68,6 +69,8 @@ export type Say =
   | ({ do: 'greet' } & GreetOrder)
   /** A picture ready to post or to print (poster.ts). */
   | ({ do: 'poster' } & PosterOrder)
+  /** How to cut rods, pipes or wood (cuts.ts). */
+  | ({ do: 'cuts' } & CutsOrder)
   /** Arriving well (journey.ts). `sure`: they said yes to what she understood. */
   | { do: 'journey'; order: JourneyOrder; sure: boolean }
   | { do: 'ask_journey'; trip: Trip; what: 'where' | 'when'; again: boolean }
@@ -592,6 +595,8 @@ function next(before: State, text: string, about: About): State {
   // In the middle of an ad too: whoever asks for a picture knows what they want.
   const poster = order || before.noted ? null : posterIn(text);
   if (poster) return { country: state.country, say: { do: 'poster', ...poster } };
+  const cuts = order || before.ad || before.noted || state.sum?.slot ? null : cutsIn(text, before.say.do === 'cuts' && before.say.how === 'ask');
+  if (cuts) return { country: state.country, say: { do: 'cuts', ...cuts } };
   const turn = order || before.ad || before.noted || state.sum?.slot ? null : turnIn(text);
   if (turn) return { country: state.country, say: { do: 'turn', said: text.trim().slice(0, 600), ...turn } };
   if (!order && !before.ad && !before.noted && !state.sum?.slot) {

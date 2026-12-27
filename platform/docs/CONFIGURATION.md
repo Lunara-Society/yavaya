@@ -2150,6 +2150,10 @@ told, and that everything is erased a week later (`TURN_RULES`) are ours. So is 
 "¿Qué bus me lleva?" (docs/BUS.md): how far people walk to a stop, how long they wait, when changing buses is worth it, when they are told to get ready and how many places their telephone
 remembers (`BUS_RULES`) are ours. The routes, the hours and the fares are not: they come from OpenStreetMap, and `node scripts/bus-data.mjs` brings them again. Somebody has to run it a few times a year.
 
+### "¿Cómo lo corto?" (`CUT_RULES`)
+
+What each blade takes, how many lengths and pieces one job may have and how long it looks for a better way (docs/CUTS.md) are ours. What a blade takes is the usual thickness of each one, and people choose theirs.
+
 ### The search that understands (`SEARCH_RULES`)
 
 How many things one search may ask for, how many letters may be wrong, from what number on it is a price and how many other names the page says (docs/SEARCH.md) are ours. So are the

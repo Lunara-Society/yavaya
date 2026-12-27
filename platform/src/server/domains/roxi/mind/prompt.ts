@@ -38,6 +38,7 @@ Lo que sea escribir, explicar, traducir, dar ideas, aconsejar o conversar lo con
 - los planes de Yavaya para negocios: que le hagan la página, imágenes y videos a su negocio, cuánto cuesta y los días gratis; cómo promocionar su negocio
 - hacer un video de felicitación con el nombre de alguien (cumpleaños, año nuevo, una buena noticia) para mandarlo por WhatsApp
 - hacer una imagen, cartel, afiche o volante para vender, avisar, invitar o poner una lista de precios, con su foto o sin ella
+- cuántas varillas, tubos o tablas comprar para sacar unas piezas, y dónde cortar para que sobre poco
 - papeles para firmar: recibo, renuncia, acuerdo de pago, alquiler, constancia
 - ayudas del Gobierno: pensiones, bonos, becas y subsidios, para quién son y dónde se piden
 - volver al país después de una deportación: quién recibe, papeles, trabajo, y el sueldo, las cosas o el familiar detenido que quedaron en Estados Unidos

@@ -6,6 +6,12 @@ import { greetingWords, put } from '@/i18n/greeting';
 import { startAt } from '@/ui/greeting/link';
 import { posterWords } from '@/i18n/poster';
 import { posterAt } from '@/ui/poster/link';
+import { cutsWords } from '@/i18n/cuts';
+import { CUT_RULES } from '@/config/cuts';
+import { CUTS_PAGE, jobAt } from '@/ui/cuts/link';
+import { outOfOne, planCuts } from '@/ui/cuts/plan';
+import { sayPlan, withUnit } from '@/ui/cuts/say';
+import { bladeOf } from './cuts';
 import { instantToWallTime } from '@/server/time/zoned';
 import { formatLocalPrice, intlLocale } from '@/ui/mercadito/format';
 import { countriesOf, factsOf, type FactBlock } from '../guides/answer';
@@ -165,6 +171,24 @@ export function known(say: Say & { country?: string }, who: Who): Reply | null {
       const { kind, title, price, currency } = say;
       const cost = price && currency ? formatLocalPrice(Math.round(Number(price) * 100), currency, locale) : price;
       return { ...nothing, lines: [title ? put(chat.ready, { title }) : chat.plain], links: [{ label: chat.button, href: posterAt({ kind, title, ...(cost ? { price: cost } : {}) }), strong: true }] };
+    }
+    case 'cuts': {
+      const all = cutsWords(locale);
+      const { chat } = all;
+      if (say.how === 'ask') return { ...nothing, lines: [chat.askPieces], links: [{ label: all.page.h1, href: CUTS_PAGE }] };
+      const { job } = say;
+      const blade = CUT_RULES.blades[job.blade];
+      const seen = { label: chat.button, href: jobAt(job), strong: true as const };
+      const counted = put(chat.blade, { mm: bladeOf(job) });
+      if (say.how === 'one') {
+        const n = outOfOne(job.bar, blade, say.length);
+        return { ...nothing, lines: [put(chat.outOf, { bar: withUnit(job.bar, job, all), n, length: withUnit(say.length, job, all), left: withUnit(Math.max(0, job.bar - n * (say.length + blade)), job, all) }), counted], links: [n && n <= CUT_RULES.pieces ? { ...seen, href: jobAt({ ...job, pieces: [{ length: say.length, count: n }] }) } : { label: all.page.h1, href: CUTS_PAGE }] };
+      }
+      const plan = planCuts(job.bar, blade, job.pieces);
+      const longest = Math.max(...job.pieces.map(({ length }) => length));
+      if (!plan) return { ...nothing, lines: [put(all.tooLong, { length: withUnit(longest, job, all), bar: withUnit(job.bar, job, all) })], links: [seen] };
+      const told = sayPlan(job, plan, all);
+      return { ...nothing, lines: [`${told.buy}. ${told.sure}`, ...told.bars.map(({ title, pieces, left }) => `${title}: ${pieces} (${left}).`), [told.apart, counted].filter(Boolean).join(' '), all.page.check], links: [seen] };
     }
     case 'ask_country': return { ...nothing, lines: [say.again ? words.asked.again : '', words.guide.askCountry].filter(Boolean), chips: countryChips(countriesOf(guide(say.id))) };
     case 'guide': {
