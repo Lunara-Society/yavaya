@@ -577,11 +577,11 @@ describe('reserving, similar listings and saved searches', () => {
     const { listNotifications } = await import('@/server/domains/notifications/service');
     const buyer = await createMember();
     const seller = await createMember({ tokens: 6 });
-    await db().transaction((tx) => saveSearch(tx, { userId: buyer, query: 'bici%' }));
+    await db().transaction((tx) => saveSearch(tx, { userId: buyer, query: 'rut%' }));
     await db().transaction((tx) => saveSearch(tx, { userId: seller, query: 'bicicleta' }));
     await db().transaction((tx) => saveSearch(tx, { userId: buyer, category: 'home' }));
 
-    // "%" is literal: the search is for "bici%", which no title contains.
+    // "%" is only a sign, and never "anything": no title has the word "rut".
     await publish(seller, 1, { title: 'Bicicleta de ruta' });
     expect(await listNotifications(db(), buyer)).toHaveLength(0);
 

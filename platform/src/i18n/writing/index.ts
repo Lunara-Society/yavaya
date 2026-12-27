@@ -22,7 +22,7 @@ export type WritingWords = {
   danger: Record<'self_harm' | 'violence' | 'emergency', Lines> & Record<'police' | 'ambulance' | 'violeta' | 'professionals', string>;
   guide: Record<'askCountry' | 'more' | 'calculate', string> & { noFacts: (country: string) => string };
   paper: { ready: (title: string) => string; how: string; amount: (amount: string) => string };
-  search: Record<'button' | 'care' | 'lawyers' | 'account' | 'leave' | 'mine' | 'about' | 'noAnimals' | 'noneNext' | 'see' | 'noWork' | 'services' | 'openServices' | 'what', string> & { found: (n: number, place: string | null) => string; foundAll: (place: string | null) => string; none: (query: string, place: string | null) => string };
+  search: Record<'button' | 'care' | 'lawyers' | 'account' | 'leave' | 'mine' | 'about' | 'noAnimals' | 'noneNext' | 'see' | 'noWork' | 'services' | 'openServices' | 'what' | 'elsewhere', string> & { respelled: (from: string, to: string) => string; anyPrice: (place: string | null) => string; closest: (place: string | null) => string; found: (n: number, place: string | null) => string; foundAll: (place: string | null) => string; none: (query: string, place: string | null) => string };
   price: { range: (low: string, high: string, n: number) => string; middle: (median: string) => string; few: string };
   /** What they have on a day (reply-agenda.ts). */
   agenda: Record<'today' | 'tomorrow' | 'all' | 'next' | 'how', string> & { none: Record<'today' | 'tomorrow' | 'all', string> };

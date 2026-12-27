@@ -13,10 +13,10 @@ import { getScore } from '@/server/domains/reputation/service';
 import { listNotifications, unreadCount } from '@/server/domains/notifications/service';
 import { searchPlaces, placeById } from '@/server/domains/geography/places';
 import { subtreeIds } from '@/server/domains/geography/service';
-import { browseListings, getWhatsapp, openListingCount, priceCheck, pricingRules, sellerListings, sellerStanding } from '@/server/domains/mercadito/service';
+import { browseListings, getWhatsapp, marketWords, openListingCount, priceCheck, pricingRules, sellerListings, sellerStanding } from '@/server/domains/mercadito/service';
 import { LISTING_CATEGORIES, type ListingCategory } from '@/server/domains/mercadito/rules';
 import { browseStores } from '@/server/domains/go/service';
-import { listPosts } from '@/server/domains/work/service';
+import { listPosts, workWords } from '@/server/domains/work/service';
 import { listAnimals } from '@/server/domains/animals/service';
 import { listChurches } from '@/server/domains/sanctuary/service';
 import { listBoard } from '@/server/domains/services/service';
@@ -25,8 +25,10 @@ import { GO_CATEGORIES } from '@/config/go';
 import { SPECIES } from '@/config/animals';
 import { WORK_FIELDS } from '@/config/work';
 import { BOARD_DISTRICTS, BOARD_DISTRICT_KEYS, BOARD_KINDS, isBoardDistrict } from '@/config/boards';
-import { listBoardPosts } from '@/server/domains/boards/service';
-import { plain } from './guides/listen';
+import { boardWords, listBoardPosts } from '@/server/domains/boards/service';
+import { isFor } from '@/server/search/fit';
+import { seek, type Respelled, type Step } from '@/server/search/seek';
+import { anyPrice, mainOf, understand } from '@/server/search/understand';
 
 /**
  * Roxi, the assistant members talk to.
@@ -108,6 +110,9 @@ export type RoxiSearchResult = {
   place: string | null;
   items: RoxiResultItem[];
   more: boolean;
+  /** When they are not just what was asked for: how near they are, and which word was read as another (docs/SEARCH.md). She has to say so. */
+  step?: Exclude<Step, 'all'>;
+  respelled?: readonly Respelled[];
 };
 
 /**
@@ -142,7 +147,12 @@ export async function roxiPriceCheck(
 ): Promise<RoxiPriceAnswer> {
   const place = await placeCode(executor, params.place, params.locale);
   const category = (LISTING_CATEGORIES as readonly string[]).includes(params.category ?? '') ? (params.category as ListingCategory) : undefined;
-  const check = await priceCheck(executor, { query: params.query?.trim().slice(0, 80) || undefined, category, placeCode: place?.code });
+  const query = params.query?.trim().slice(0, 80);
+  const look = query ? anyPrice(understand(query)) : undefined;
+  const main = look && mainOf(look);
+  // Like it in everything, and when there are too few, just the same thing.
+  let check = await priceCheck(executor, { look, category, placeCode: place?.code });
+  if (!check.enough && look && main && look.groups.length > 1) check = await priceCheck(executor, { look: { ...look, groups: [main] }, category, placeCode: place?.code });
   const where = place?.name ?? null;
   if (!check.enough) return { found: check.found, enough: false, place: where };
   const money = (minor: number) => formatPrice(minor, check.currencyCode, params.locale);
@@ -160,24 +170,23 @@ export async function roxiSearch(
   const { locale, t } = params;
   const place = await placeCode(executor, params.place, locale);
   const query = params.query?.trim().slice(0, 80) || undefined;
-  const matches = (text: string) => !query || plain(text).includes(plain(query));
-  const done = (items: RoxiSearchResult['items'], more: boolean): RoxiSearchResult => ({
+  const look = query ? understand(query) : undefined;
+  const matches = (title: string, text?: string) => !look || isFor(look, { title, text });
+  const done = (items: RoxiSearchResult['items'], more: boolean, near?: { step: Step; respelled: readonly Respelled[] }): RoxiSearchResult => ({
     scope: params.scope,
     place: place?.name ?? null,
     items: items.slice(0, RESULTS),
     more: more || items.length > RESULTS,
+    ...(near && near.step !== 'all' ? { step: near.step, ...(near.respelled.length ? { respelled: near.respelled } : {}) } : {}),
   });
 
   // The board districts share one engine: `category` is a subdistrict, or 'offer' / 'request'.
   if (isBoardDistrict(params.scope)) {
     const district = params.scope;
-    const result = await listBoardPosts(executor, {
-      district,
-      subdistrict: params.category,
-      kind: pick(BOARD_KINDS, params.category),
-      query,
-      placeCode: place?.code,
-      locale,
+    const { found: result, ...near } = await seek(query, {
+      run: (asked, how) => listBoardPosts(executor, { district, subdistrict: params.category, kind: pick(BOARD_KINDS, params.category), look: asked, how, placeCode: place?.code, locale }),
+      any: ({ items }) => items.length > 0,
+      words: () => boardWords(executor, district),
     });
     return done(
       result.items.map((post) => ({
@@ -186,15 +195,15 @@ export async function roxiSearch(
         url: `/${BOARD_DISTRICTS[district].slug}/${post.id}`,
       })),
       result.hasMore,
+      near,
     );
   }
   switch (params.scope) {
     case 'mercadito': {
-      const result = await browseListings(executor, {
-        query,
-        category: pick<ListingCategory>(LISTING_CATEGORIES, params.category),
-        placeCode: place?.code,
-        locale,
+      const { found: result, ...near } = await seek(query, {
+        run: (asked, how) => browseListings(executor, { look: asked, how, category: pick<ListingCategory>(LISTING_CATEGORIES, params.category), placeCode: place?.code, locale }),
+        any: ({ items }) => items.length > 0,
+        words: () => marketWords(executor),
       });
       return done(
         result.items.map((item) => ({
@@ -208,6 +217,7 @@ export async function roxiSearch(
           place: item.placeName,
         })),
         result.hasMore,
+        near,
       );
     }
     case 'yavayago': {
@@ -217,7 +227,7 @@ export async function roxiSearch(
       });
       return done(
         stores
-          .filter((store) => matches(`${store.name} ${store.about}`))
+          .filter((store) => matches(store.name, store.about))
           .map((store) => ({
             title: store.name,
             detail: [t(`go.category.${store.category}` as MessageKey), store.placeName, t(store.isOpen ? 'roxi.result.open' : 'roxi.result.closed')].join(' · '),
@@ -227,12 +237,15 @@ export async function roxiSearch(
       );
     }
     case 'work': {
-      const result = await listPosts(executor, { locale, field: pick(WORK_FIELDS, params.category), placeCode: place?.code });
+      const { found: result, ...near } = await seek(query, {
+        run: (asked, how) => listPosts(executor, { locale, field: pick(WORK_FIELDS, params.category), placeCode: place?.code, look: asked, how }),
+        any: ({ items }) => items.length > 0,
+        words: () => workWords(executor),
+      });
       return done(
-        result.items
-          .filter((post) => matches(`${post.title} ${post.description}`))
-          .map((post) => ({ title: post.title, detail: [post.payText, post.placeName, post.companyName ?? post.employerName].join(' · '), url: `/work/posts/${post.id}`, place: post.placeName })),
+        result.items.map((post) => ({ title: post.title, detail: [post.payText, post.placeName, post.companyName ?? post.employerName].join(' · '), url: `/work/posts/${post.id}`, place: post.placeName })),
         result.hasMore,
+        near,
       );
     }
     case 'animals': {
@@ -270,7 +283,7 @@ export async function roxiSearch(
       });
       return done(
         result.items
-          .filter((request) => matches(`${request.title} ${request.body}`) && (!place || request.placeName === place.name))
+          .filter((request) => matches(request.title, request.body) && (!place || request.placeName === place.name))
           .map((request) => ({
             title: request.title,
             detail: [t(`services.category.${request.category}` as MessageKey), request.placeName, request.urgent ? t('roxi.result.urgent') : null]

@@ -42,8 +42,8 @@ price and telephone comes from the same places as on the pages.
    correction of a finished sum. Sure (≥ 0.5) she goes ahead; doubtful, she asks "¿es alguna de estas?"; otherwise she says
    that she did not understand.
 5. **`reply-known.ts`: what she carries with her** (guides, sums, emergencies, frauds), without a database: it also runs on a telephone without signal (AWAY.md).
-   **`reply.ts`: the rest of the answers.** The only part that touches the database: looks for ads (`called.ts` has the other names of a
-   thing: refri, nevera), works out the sum and always says with which numbers, prepares the paper with the amount in it,
+   **`reply.ts`: the rest of the answers.** The only part that touches the database: looks for ads (docs/SEARCH.md: by any
+   name of the thing, with the price and the "que no sea"), works out the sum and always says with which numbers, prepares the paper with the amount in it,
    keeps a reminder. `asText` writes the same answer for WhatsApp.
 
 6. **What a teacher taught her** (SCHOOL.md): recipes and answers for what the exact part does not do.
@@ -147,9 +147,8 @@ The home page ("¿No sabes por dónde empezar?"), her button on every page for w
 the shortcuts and the share menu of an installed telephone, `/roxi`, the guides page (what its search does not find goes on with her), and her own
 panel: when her voice does not start, it offers to go on in writing with what they had asked.
 
-The search of Mercadito and of the boards also changed for this: each word counts, in any order and with or without its
-accents (`src/server/db/folded.ts`), so "colchon" finds "Colchón" and "casa alquiler" finds "Casa en alquiler". The saved
-searches follow the same rule.
+The search of Mercadito and of the boards is the same one that she uses (docs/SEARCH.md). For a room or a house she looks on the board of Hogar as
+well, and when there is nothing in the town that they said, she looks in the others and says so.
 
 ## Checked by
 

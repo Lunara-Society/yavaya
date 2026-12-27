@@ -8,7 +8,7 @@ import { table } from './table';
  */
 
 /** A number with its separators, a word, or one of the marks that say what a number is. Matches "1,350", "12:30", "pesos", "$" and "%"; rejects "!" and spaces. Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5Cd%5B%5Cd.%2C%3A%2F%5D*%7C%5Ba-z%5D%2B%7C%5B%24%25%5D */
-const PIECE = /\d[\d.,:/]*|[a-z]+|[$%]/g;
+export const PIECE = /\d[\d.,:/]*|[a-z]+|[$%]/g;
 /** What ends a sentence, stuck to a number. Matches the "." of "300."; rejects "3.5". Tester: https://regex101.com/?flavor=javascript&regex=%5B.%2C%3A%2F%5D%2B%24 */
 const TAIL = /[.,:/]+$/;
 const DIGIT = '0123456789';

@@ -1,0 +1,8 @@
+/* What a search understood, over its results (docs/SEARCH.md). */
+.sn { margin: 4px 0 18px; display: grid; gap: 8px; color: var(--text); }
+.sn p { margin: 0; line-height: 1.5; }
+.sn .sn-also { color: var(--text-2); font-size: 0.92rem; }
+.sn-parts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.sn-part { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 600; text-decoration: none; }
+.sn-part span { color: var(--text-2); font-size: 0.85em; }
+.sn-part:hover, .sn-part:focus-visible { border-color: var(--accent); }

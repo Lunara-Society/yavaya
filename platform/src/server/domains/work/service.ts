@@ -2,6 +2,9 @@ import 'server-only';
 import { and, asc, desc, eq, inArray, lte, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Database, Executor } from '@/server/db/client';
+import { fits, nearness, type How } from '@/server/search/fit';
+import { placeNames, wordsOf } from '@/server/search/shelf';
+import type { Look } from '@/server/search/understand';
 import { locations, moderationActions, reports, tickets, users, workApplications, workEmployers, workPosts, workProfiles } from '@/server/db/schema';
 import { WORK_RULES as R } from '@/config/business-rules';
 import { EMPLOYMENT_TYPES, PLACE_MODES, WORK_FIELDS, type WorkField } from '@/config/work';
@@ -678,9 +681,15 @@ const toCard = (row: CardRow, locale: string): PostCard => {
   return { ...rest, placeName: localized(row.placeName, placeNames, locale) };
 };
 
+/** An offer, as the search reads it. Its pay is whatever the employer wrote, so no amount is compared (docs/SEARCH.md). */
+export const OFFER_SOUGHT = { title: workPosts.title, text: workPosts.description, place: placeNames() };
+/** The words of the newest offers, for a typing mistake to be compared with. */
+export const workWords = (executor: Executor): Promise<string[]> =>
+  wordsOf(executor, sql`select concat_ws(' ', ${workPosts.title}, ${workPosts.description}) as said from ${workPosts} where ${workPosts.status} = 'open' order by ${workPosts.createdAt} desc`);
+
 export async function listPosts(
   executor: Executor,
-  params: { locale: string; field?: string; kind?: string; placeCode?: string; remoteOnly?: boolean; page?: number },
+  params: { locale: string; field?: string; kind?: string; placeCode?: string; remoteOnly?: boolean; page?: number; look?: Look; how?: How },
 ): Promise<{ items: PostCard[]; hasMore: boolean; page: number }> {
   const page = Math.max(1, Math.min(params.page ?? 1, 200));
   const conditions = [eq(workPosts.status, 'open')];
@@ -688,13 +697,14 @@ export async function listPosts(
   if (params.kind === 'job' || params.kind === 'project') conditions.push(eq(workPosts.kind, params.kind));
   if (params.remoteOnly) conditions.push(eq(workPosts.placeMode, 'remote'));
   if (params.placeCode) conditions.push(sql`(${locations.code} = ${params.placeCode} or ${params.placeCode} = any(${locations.path}))`);
+  if (params.look) conditions.push(fits(OFFER_SOUGHT, params.look, { how: params.how }));
   const rows = await executor
     .select(cardColumns)
     .from(workPosts)
     .innerJoin(locations, eq(locations.id, workPosts.locationId))
     .innerJoin(users, eq(users.id, workPosts.employerUserId))
     .where(and(...conditions))
-    .orderBy(featuredFirst(workPosts.featuredUntil), desc(workPosts.createdAt))
+    .orderBy(featuredFirst(workPosts.featuredUntil), ...(params.look?.groups.length ? [desc(nearness(OFFER_SOUGHT, params.look, params.how))] : []), desc(workPosts.createdAt))
     .limit(R.pageSize + 1)
     .offset((page - 1) * R.pageSize);
   return { items: rows.slice(0, R.pageSize).map((row) => toCard(row as CardRow, params.locale)), hasMore: rows.length > R.pageSize, page };

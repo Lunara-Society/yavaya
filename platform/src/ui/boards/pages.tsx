@@ -20,7 +20,9 @@ import { ANY_PLACE, browsePlace, widenWhenEmpty } from '@/server/place-choice';
 import { WidenedNote } from '@/ui/site/widened-note';
 import { utilityReports } from '@/server/domains/boards/service';
 import { BUS_PAGE } from '@/server/domains/bus/data';
-import { alertHref, BOARD_REPORT_CATEGORIES, getBoardPost, listBoardPosts, markBoardAlertSeen, myBoardAlerts, myBoardPosts, subdistrictCounts, type BoardPostView } from '@/server/domains/boards/service';
+import { seek } from '@/server/search/seek';
+import { SearchNote } from '@/ui/search/note';
+import { alertHref, boardWords, BOARD_REPORT_CATEGORIES, getBoardPost, listBoardPosts, markBoardAlertSeen, myBoardAlerts, myBoardPosts, subdistrictCounts, type BoardPostView } from '@/server/domains/boards/service';
 import { closeBoardPostAction, deleteBoardAlertAction, reportBoardPostAction, saveBoardAlertAction } from '@/app/boards/actions';
 import { mediaStorage } from '@/server/domains/media/storage';
 import { MEDIA_RULES } from '@/config/business-rules';
@@ -175,11 +177,19 @@ export async function BoardHome({ district, searchParams }: { district: BoardDis
   if (userId && params.alert && /^[0-9a-f-]{36}$/i.test(params.alert)) await markBoardAlertSeen(db(), { userId, id: params.alert });
   const alerts = mine ? await myBoardAlerts(db(), { userId: userId!, district }) : null;
   const error = safeKey(params.error);
-  const [found, counts, own] = await Promise.all([
-    mine ? null : widenWhenEmpty(placeCode, page, locale, (code) => listBoardPosts(db(), { district, subdistrict, kind, query, placeCode: code, viewerId: userId, page, locale })),
+  const [sought, counts, own] = await Promise.all([
+    mine
+      ? null
+      : seek(query, {
+          page,
+          run: (look, how, at) => widenWhenEmpty(placeCode, at, locale, (code) => listBoardPosts(db(), { district, subdistrict, kind, look, how, placeCode: code, viewerId: userId, page: at, locale })),
+          any: ({ result }) => result.items.length > 0,
+          words: () => boardWords(db(), district),
+        }),
     subdistrictCounts(db(), district),
     mine ? myBoardPosts(db(), { district, userId: userId!, locale }) : null,
   ]);
+  const found = sought?.found ?? null;
   const feed = found?.result ?? null;
   const href = (given: { sub?: string; kind?: string; q?: string; page?: number }) => {
     const next = { ...given, place: placeLink };
@@ -317,6 +327,7 @@ export async function BoardHome({ district, searchParams }: { district: BoardDis
                   </details>
                 </form>
                 <WidenedNote t={t} chosen={found!.chosen} widenedTo={found!.widenedTo} />
+                <SearchNote look={sought!.look} step={sought!.step} respelled={sought!.respelled} any={feed!.items.length > 0} href={(q) => href({ sub: subdistrict, kind, q })} t={t} locale={locale} prices={false} />
                 <nav className="bd-kinds" aria-label={t('board.form.kind')}>
                   <Link href={href({ sub: subdistrict, q: query })} aria-current={kind ? undefined : 'true'}>
                     {t('board.kind.all')}

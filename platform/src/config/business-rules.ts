@@ -540,6 +540,28 @@ export const PROFILE_STUDIO_RULES = {
  * limited categories". The Bible does not say which, so it ships empty and
  * the decision is flagged in CONFIGURATION.md rather than guessed.
  */
+/**
+ * The search that understands (docs/SEARCH.md). Yavaya's own defaults, not
+ * rules from a specification.
+ */
+export const SEARCH_RULES = {
+  /** Letters of a search that are read: what the box takes. */
+  maxLetters: 80,
+  /** More things than this in one search say how, not what: the rest is not asked for. */
+  maxWords: 8,
+  /** Letters a word needs before one of them may be wrong, and before two may. Shorter words turn into other words. */
+  oneWrongFrom: 5,
+  twoWrongFrom: 8,
+  /** Letters after which a word that was only begun finds the whole one: "refrig". */
+  begunFrom: 4,
+  /** When nothing fits, the words of this many of the newest ads are what a word with a mistake is compared with. */
+  wordsFromNewest: 2_000,
+  /** A number without a currency is a price from here up: "hasta 3" is not money. */
+  priceFrom: 10,
+  /** Other names of the same thing that the page says it looked for. */
+  namesShown: 3,
+} as const;
+
 export const MERCADITO_RULES = {
   /**
    * Roxi's fair-price check (docs/roxi/ROADMAP.md, owner's request 18 December

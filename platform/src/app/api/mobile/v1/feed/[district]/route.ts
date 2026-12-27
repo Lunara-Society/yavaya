@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { db } from '@/server/db/client';
 import { getTranslator } from '@/i18n/server';
 import { currentSession } from '@/server/auth/context';
-import { browseListings } from '@/server/domains/mercadito/service';
+import { browseListings, marketWords } from '@/server/domains/mercadito/service';
+import { seek } from '@/server/search/seek';
 import { listPosts as listWorkPosts } from '@/server/domains/work/service';
 import { listAnimals } from '@/server/domains/animals/service';
 import { listPosts as listCommunityPosts, NEIGHBOUR_KINDS } from '@/server/domains/community/service';
@@ -51,7 +52,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ dist
     const viewerId = (await currentSession())?.user.userId ?? null;
     // `place` is a town's code: what is for sale there, for a gift that has to be delivered nearby.
     const placeCode = url.searchParams.get('place')?.trim().slice(0, 80) || undefined;
-    const result = await browseListings(db(), { query, page, locale, viewerId, placeCode });
+    // The app shows a list and no note, so it only gets what was asked for, with a typing mistake put right: never "the closest".
+    const { found: result, respelled } = await seek(query, {
+      page,
+      run: (look, how, at) => browseListings(db(), { look, how, page: at, locale, viewerId, placeCode }),
+      any: ({ items }) => items.length > 0,
+      words: () => marketWords(db()),
+      last: 'respelled',
+    });
     const items: FeedItem[] = result.items.map((item) => ({
       id: item.id,
       title: item.title,
@@ -63,7 +71,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ dist
       at: item.publishedAt.toISOString(),
       seller: item.seller,
     }));
-    return NextResponse.json({ items, hasMore: result.hasMore, page: result.page }, { headers });
+    return NextResponse.json({ items, hasMore: result.hasMore, page: result.page, ...(respelled.length ? { respelled } : {}) }, { headers });
   }
   if (district === 'work') {
     const result = await listWorkPosts(db(), { locale, page });

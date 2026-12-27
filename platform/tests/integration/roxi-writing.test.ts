@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { resetServerEnvCache } from '@/config/env';
 import { ROXI_MEMORY_RULES } from '@/config/business-rules';
 import { closeDb, db } from '@/server/db/client';
-import { locations, mercaditoListings, roxiHelpDaily, roxiItems, roxiLists, userProfiles, users } from '@/server/db/schema';
+import { boardPosts, locations, mercaditoListings, roxiHelpDaily, roxiItems, roxiLists, userProfiles, users } from '@/server/db/schema';
 import { register } from '@/server/domains/identity/service';
 import { recentEntries } from '@/server/domains/roxi/business';
 import { addPerson, fiadoBook } from '@/server/domains/roxi/fiado';
@@ -351,5 +351,35 @@ describe('on WhatsApp, when ElevenLabs is silent', () => {
   it('keeps nothing', async () => {
     expect((await answer([came('acordate que mi hija se llama Sofía')]))?.text).toContain('no guardo nada');
     expect(await db().select().from(roxiItems)).toEqual([]);
+  });
+});
+
+describe('looking for things as people ask', () => {
+  it('understands how it has to be, and says when it is only close', async () => {
+    await ad('Refrigeradora Mabe', 450_000);
+    await ad('Lavadora blanca', 600_000);
+    const exact = await write(['busco una refri de menos de 5 mil córdobas']);
+    expect(exact.found?.map(({ title }) => title)).toEqual(['Refrigeradora Mabe']);
+    expect(exact.lines.join(' ')).toContain('Encontré esto');
+    const dear = await write(['busco una refri de menos de 1000 córdobas']);
+    expect(dear.found?.map(({ title }) => title)).toEqual(['Refrigeradora Mabe']);
+    expect(dear.lines.join(' ')).toContain('A ese precio no hay');
+    const near = await write(['busco una lavadora samsung']);
+    expect(near.found?.map(({ title }) => title)).toEqual(['Lavadora blanca']);
+    expect(near.lines.join(' ')).toContain('Justo eso no hay');
+    const unlike = await write(['busco una refri que no sea usada']);
+    expect(unlike.found ?? []).toEqual([]);
+  });
+  it('looks for a room on the board of Hogar too', async () => {
+    await db().insert(boardPosts).values({ authorUserId: await person('Alquila'), district: 'hogar', subdistrict: 'rentals', kind: 'offer', title: 'Habitación con baño', body: 'Se alquila a persona sola.', locationId: managua, expiresAt: new Date(Date.now() + 86_400_000) });
+    const room = await write(['busco un cuarto en alquiler']);
+    expect(room.found?.map(({ title }) => title)).toEqual(['Habitación con baño']);
+    expect(room.links?.[0]?.href).toBe('/hogar?q=cuarto%20alquiler');
+  });
+  it('says when there is something, but in another town', async () => {
+    await ad('Refrigeradora Mabe', 450_000);
+    const far = await write(['busco una refri en Masaya']);
+    expect(far.found?.map(({ title }) => title)).toEqual(['Refrigeradora Mabe']);
+    expect(far.lines).toEqual(['Ahora mismo no hay «refri» publicado en Masaya.', 'En otros lugares sí:']);
   });
 });

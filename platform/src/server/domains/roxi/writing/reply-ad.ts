@@ -8,7 +8,6 @@ import { formatLocalPrice, intlLocale } from '@/ui/mercadito/format';
 import { isPayCountry, PAY_CURRENCY } from '../guides/pay';
 import { roxiPriceCheck } from '../service';
 import { categoryOf } from './ad';
-import { called } from './called';
 import { moneyOf } from './money';
 import { NOTHING, type Reply, type Who } from './reply';
 import type { Say } from './talk';
@@ -35,11 +34,9 @@ export async function answerAd(executor: Executor, say: Extract<Say, { do: 'ask_
   const price = amount && `${amount}${ad.per ? ` ${ad.per}` : ''}`;
   const named = (condition: ListingCondition) => t(`mercadito.condition.${condition}`);
   const similar = async (): Promise<string | null> => {
-    for (const query of called(ad.what ?? '')) {
-      const answer = await roxiPriceCheck(executor, { locale, query, place: ad.place });
-      if (answer.enough) return words.similar(answer.low, answer.high);
-    }
-    return null;
+    if (!ad.what) return null;
+    const answer = await roxiPriceCheck(executor, { locale, query: ad.what, place: ad.place });
+    return answer.enough ? words.similar(answer.low, answer.high) : null;
   };
 
   if (say.do === 'ask_ad') {

@@ -15,10 +15,10 @@ const NOWHERE = new Set(['venta', 'linea', 'oferta', 'alquiler', 'yavaya', 'la',
 const AFTER_PLACE = new Set(['por', 'para', 'que', 'a', 'con', 'de', 'menos', 'hasta', 'cerca', 'y', 'o', 'pero', 'barato', 'barata', 'usado', 'usada', 'for', 'under']);
 const LONGEST_PLACE = 4;
 
-/** "En León", "soy de Estelí": from which word to which other, and the name. `not`: what else is no place here. */
+/** "En León", "soy de Estelí", and not "en menos de 500 dólares": from which word to which other, and the name. `not`: what else is no place here. */
 export function placeIn(raw: readonly string[], not: ReadonlySet<string> = new Set()): { from: number; end: number; name: string } | null {
   const said = raw.map((word) => plain(word));
-  const from = said.reduce((last, word, i) => ((word === 'en' || (word === 'de' && said[i - 1] === 'soy')) && said[i + 1] !== undefined && !NOWHERE.has(said[i + 1]!) && !not.has(said[i + 1]!) && !DIGITS.test(said[i + 1]!) ? i : last), -1);
+  const from = said.reduce((last, word, i) => ((word === 'en' || (word === 'de' && said[i - 1] === 'soy')) && said[i + 1] !== undefined && !NOWHERE.has(said[i + 1]!) && !AFTER_PLACE.has(said[i + 1]!) && !not.has(said[i + 1]!) && !DIGITS.test(said[i + 1]!) ? i : last), -1);
   if (from < 0) return null;
   let end = from + 1;
   while (end < said.length && end - from <= LONGEST_PLACE && !AFTER_PLACE.has(said[end]!) && !DIGITS.test(said[end]!)) end += 1;

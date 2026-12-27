@@ -8,7 +8,6 @@ import { guide, GUIDE_IDS, isGuide } from '@/server/domains/roxi/guides/library'
 import { listen } from '@/server/domains/roxi/guides/listen';
 import { ENDINGS, PAY_COUNTRIES } from '@/server/domains/roxi/guides/pay';
 import { LETTER_KINDS } from '@/server/domains/roxi/letters/kinds';
-import { called } from '@/server/domains/roxi/writing/called';
 import { hear } from '@/server/domains/roxi/writing/hear';
 import { FIRST, INTENTS, paperOf, PHRASES, taught, untaught, type Intent } from '@/server/domains/roxi/writing/intents';
 import { countryIn, dayIn, hourIn, read, soonIn } from '@/server/domains/roxi/writing/read';
@@ -276,11 +275,21 @@ describe('her words', () => {
     // Matches "querés" and "decime"; rejects "quieres". Tester: https://regex101.com/?flavor=javascript&flags=iu&regex=%28%3F%3C%21%5Cp%7BL%7D%29%28querés%7Cpodés%7Ctenés%7Csabés%7Cdecime%7Ccontame%7Cescribime%7Cvos%29%28%3F%21%5Cp%7BL%7D%29
     expect(JSON.stringify(writingEs)).not.toMatch(/(?<!\p{L})(querés|podés|tenés|sabés|decime|contame|escribime|vos)(?!\p{L})/iu);
   });
-  it('look for a thing by its other names too', () => {
-    expect(called('nevera')).toEqual(expect.arrayContaining(['nevera', 'refri']));
-    expect(called('camas')).toEqual(['camas', 'cama']);
-    expect(called('celular samsung')[0]).toBe('celular samsung');
-    expect(called('')).toEqual([]);
+  it('keep how it has to be when she looks for something', () => {
+    expect(says(['busco una refri usada hasta 5 mil córdobas'])).toMatchObject({ do: 'search', scope: 'mercadito', query: 'refri usada hasta 5 mil córdobas' });
+    expect(says(['¿hay motos de menos de 1500 dólares?'])).toMatchObject({ do: 'search', query: 'motos menos de 1500 dólares' });
+    expect(says(['necesito una lavadora de menos de C$8000'])).toMatchObject({ do: 'search', query: 'lavadora menos de C$8000' });
+    expect(says(['busco casa en alquiler que no sea usada en Masaya'])).toMatchObject({ do: 'search', query: 'casa alquiler que no sea usada', place: 'Masaya' });
+    // Money that they need or owe is not the price of a thing.
+    expect(says(['necesito un préstamo de menos de 5000']).do).not.toBe('search');
+    expect(says(['necesito ganar más de 500 dólares']).do).not.toBe('search');
+  });
+  it('keep it in what they wait for as well', () => {
+    expect(says(['avísame cuando haya una refri que no sea usada de menos de 5000 córdobas'])).toMatchObject({ do: 'watch', query: 'refri que no sea usada', most: '5000', currency: 'NIO' });
+    expect(says(['avísame cuando haya una moto usada'])).toMatchObject({ do: 'watch', query: 'moto usada' });
+  });
+  it('are there too when no town follows the "en"', () => {
+    expect(says(['necesito vender mi moto en menos de 500 dólares'])).toMatchObject({ do: expect.stringMatching(/^(ad|ask_ad)$/) });
   });
 });
 

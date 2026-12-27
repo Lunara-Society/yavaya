@@ -18,5 +18,3 @@ export const holds = (columns: readonly SQLWrapper[], words: string): SQL<boolea
   const each = strip(words).split(' ').filter(Boolean).slice(0, MOST_WORDS).map((word) => sql`${text} like ${`%${word.replace(SIGNS, (sign) => `\\${sign}`)}%`}`);
   return each.length ? sql<boolean>`(${sql.join(each, sql` and `)})` : sql<boolean>`true`;
 };
-/** The same, for words that a row of the database holds: somebody's saved search. */
-export const holdsSaved = (columns: readonly SQLWrapper[], saved: SQLWrapper): SQL<boolean> => sql<boolean>`not exists (select 1 from unnest((string_to_array(btrim(${folded(saved)}), ' '))[1:${sql.raw(String(MOST_WORDS))}]) as asked(word) where asked.word <> '' and position(asked.word in ${folded(sql`concat_ws(' ', ${sql.join([...columns], sql`, `)})`)}) = 0)`;

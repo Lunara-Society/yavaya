@@ -1,4 +1,5 @@
 import 'server-only';
+import { isPlace, understand as lookInto } from '@/server/search/understand';
 import { ROXI_PLANS } from '@/config/business-rules';
 import { createTranslator, type Locale } from '@/i18n';
 import type { MessageKey } from '@/i18n';
@@ -17,7 +18,6 @@ import { OPEN_STATUSES } from '@/server/domains/mercadito/rules';
 import { sellerListings } from '@/server/domains/mercadito/service';
 import { placeCode, roxiPriceCheck, roxiSearch } from '../service';
 import { memberClock } from '../world';
-import { called } from './called';
 import { moneyOf } from './money';
 import { answerAd } from './reply-ad';
 import { answerAgenda } from './reply-agenda';
@@ -86,36 +86,41 @@ export async function reply(executor: Executor, say: Say & { country?: string },
       if (!say.query && say.scope === 'mercadito') return { ...nothing, lines: [words.search.what] };
       const page = { mercadito: '/mercadito', animals: '/animals', work: '/work' }[say.scope];
       const look = (query: string | undefined) => roxiSearch(executor, { userId: member?.userId ?? '', locale, t, scope: say.scope, query, place: say.place });
-      // Animals have a name, not a description, and offers of work are few: when the words find nothing, all of them are shown.
-      const tries: Array<string | undefined> = [...(say.scope === 'animals' ? [] : called(say.query)), ...(say.scope === 'mercadito' ? [] : [undefined])];
-      let result: Awaited<ReturnType<typeof look>> | null = null;
-      let asked = false;
-      for (const query of tries) {
-        result = await look(query);
-        asked = query !== undefined;
-        if (result.items.length) break;
+      let result = await look(say.query || undefined);
+      // A room or a house may be on the board of Hogar as well: what fits there goes first, and is where the link leads.
+      const board = say.scope === 'mercadito' && isPlace(lookInto(say.query)) ? await roxiSearch(executor, { userId: member?.userId ?? '', locale, t, scope: 'hogar', query: say.query, place: say.place }) : null;
+      const onBoard = board !== null && board.items.length > 0 && (!board.step || !result.items.length || result.step !== undefined);
+      if (onBoard) result = { ...board, items: [...board.items, ...(board.step || result.step ? [] : result.items)] };
+      const asked = result.items.length > 0;
+      const lines: string[] = [];
+      if (!asked && say.query && say.place) {
+        // Nothing there, and something in another town.
+        const elsewhere = await roxiSearch(executor, { userId: member?.userId ?? '', locale, t, scope: say.scope, query: say.query });
+        if (elsewhere.items.length) { lines.push(words.search.none(say.query, result.place), words.search.elsewhere); result = elsewhere; }
       }
-      const href = `${page}${say.scope === 'mercadito' && say.query ? `?q=${encodeURIComponent(say.query)}` : ''}`;
-      if (!result?.items.length) {
+      // Animals have a name, not a description, and offers of work are few: when the words find nothing, all of them are shown.
+      if (!result.items.length && say.query && say.scope !== 'mercadito') { result = await look(undefined); if (result.items.length && say.scope === 'work') lines.push(words.search.none(say.query, result.place)); }
+      const href = `${onBoard ? '/hogar' : page}${say.scope === 'mercadito' && say.query ? `?q=${encodeURIComponent(say.query)}` : ''}`;
+      if (!result.items.length) {
         return {
           ...nothing,
           // On WhatsApp she cannot tell them herself, so she does not offer it.
-          lines: [say.scope === 'work' ? words.search.noWork : say.scope === 'animals' ? words.search.noAnimals : words.search.none(say.query, result?.place ?? null), say.scope === 'animals' ? '' : web ? words.watch.offer : say.scope === 'work' ? '' : words.search.noneNext].filter(Boolean),
+          lines: [say.scope === 'work' ? words.search.noWork : say.scope === 'animals' ? words.search.noAnimals : words.search.none(say.query, result.place), say.scope === 'animals' ? '' : web ? words.watch.offer : say.scope === 'work' ? '' : words.search.noneNext].filter(Boolean),
           chips: web && say.scope !== 'animals' ? [words.watch.yes] : [],
           links: [{ label: words.search.see, href, ...(web && say.scope !== 'animals' ? {} : { strong: true as const }) }, ...(say.scope === 'work' ? [guideLink('find_work', locale)] : [])],
         };
       }
-      const missed = !asked && say.query && say.scope === 'work' ? [words.search.none(say.query, result.place)] : [];
-      return { ...nothing, lines: [...missed, result.more ? words.search.found(result.items.length, result.place) : asked ? words.search.found(1, result.place) : words.search.foundAll(result.place)], found: result.items, links: [{ label: words.search.see, href }] };
+      // What is only near is never handed over as what they asked for.
+      for (const { from, to } of result.respelled ?? []) lines.push(words.search.respelled(from, to));
+      if (result.step === 'any_price') lines.push(words.search.anyPrice(result.place));
+      else if (result.step === 'closest') lines.push(words.search.closest(result.place));
+      else if (!lines.includes(words.search.elsewhere)) lines.push(result.more ? words.search.found(result.items.length, result.place) : asked ? words.search.found(1, result.place) : words.search.foundAll(result.place));
+      return { ...nothing, lines, found: result.items, links: [{ label: words.search.see, href }] };
     }
     case 'price': {
-      let answer = null;
-      for (const query of called(say.query)) {
-        answer = await roxiPriceCheck(executor, { locale, query, place: say.place });
-        if (answer.enough) break;
-      }
+      const answer = await roxiPriceCheck(executor, { locale, query: say.query, place: say.place });
       const links = [guideLink('fair_price', locale)];
-      return answer?.enough ? { ...nothing, lines: [words.price.range(answer.low, answer.high, answer.found), words.price.middle(answer.median)], links } : { ...nothing, lines: [words.price.few], links };
+      return answer.enough ? { ...nothing, lines: [words.price.range(answer.low, answer.high, answer.found), words.price.middle(answer.median)], links } : { ...nothing, lines: [words.price.few], links };
     }
     case 'food': return answerFood(executor, say, who);
     case 'agenda': return answerAgenda(executor, say.day, who);

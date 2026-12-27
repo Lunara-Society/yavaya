@@ -6,10 +6,11 @@ import { FOUNDER_SCOPE, TEACH_SCOPE, type ConnectScope } from '@/config/connect'
 import { WORK_FIELDS } from '@/config/work';
 import { money } from '@/app/api/mobile/v1/money';
 import { listAnimals } from '@/server/domains/animals/service';
-import { listBoardPosts } from '@/server/domains/boards/service';
+import { boardWords, listBoardPosts } from '@/server/domains/boards/service';
 import { searchPlaces } from '@/server/domains/geography/places';
 import { LISTING_CATEGORIES, LISTING_CONDITIONS, PUBLIC_STATUSES } from '@/server/domains/mercadito/rules';
-import { browseListings, getListing, priceCheck, sellerListings, type ListingCard } from '@/server/domains/mercadito/service';
+import { browseListings, marketWords, getListing, priceCheck, sellerListings, type ListingCard } from '@/server/domains/mercadito/service';
+import { seek, type Sought, type Step } from '@/server/search/seek';
 import { listPosts } from '@/server/domains/work/service';
 import type { Caller } from './caller';
 import { define, link, ToolRefusal, type Context, type Tool } from './define';
@@ -57,18 +58,31 @@ const listing = (item: ListingCard, locale: string) => ({
   url: link(`/mercadito/${item.id}`),
 });
 
+/** When the results are not just what was asked for, the assistant is told, so that it can tell the person. */
+const NEARLY: Readonly<Record<Exclude<Step, 'all'>, string>> = {
+  respelled: 'A word was read as another one.',
+  any_price: 'Nothing at that price: these have another price.',
+  closest: 'Nothing has all of it: these are the closest.',
+};
+const nearly = ({ step, respelled }: Pick<Sought<unknown>, 'step' | 'respelled'>) => (step === 'all' ? {} : { note: NEARLY[step], ...(respelled.length ? { read_as: respelled } : {}) });
+
 export const TOOLS: readonly Tool[] = [
   define({
     name: 'search_listings',
     title: 'Search things for sale',
     description: 'Searches what people are selling right now on Mercadito, the market of Yavaya for Central America. Returns title, price, place and the page of each one.',
     scope: 'search',
-    input: z.object({ query: query.optional().describe('Words that the title or description has. One or two work best, in Spanish: "bicicleta".'), category: z.enum(LISTING_CATEGORIES).optional(), place, page }),
+    input: z.object({ query: query.optional().describe('What it is, as a person would write it, in Spanish or English. Regional names, a price and what it must not be are understood: "refri que no sea usada hasta 5000 cordobas".'), category: z.enum(LISTING_CATEGORIES).optional(), place, page }),
     run: async (args, context) => {
       const { code, said } = await found(context, args.place);
       const { caller, database } = context;
-      const result = await browseListings(database, { query: args.query, category: args.category, placeCode: code, page: args.page, locale: caller.locale, viewerId: caller.userId });
-      return { place: said, items: result.items.map((item) => listing(item, caller.locale)), page: result.page, has_more: result.hasMore };
+      const { found: result, ...near } = await seek(args.query, {
+        page: args.page,
+        run: (look, how, at) => browseListings(database, { look, how, category: args.category, placeCode: code, page: at, locale: caller.locale, viewerId: caller.userId }),
+        any: ({ items }) => items.length > 0,
+        words: () => marketWords(database),
+      });
+      return { place: said, ...nearly(near), items: result.items.map((item) => listing(item, caller.locale)), page: result.page, has_more: result.hasMore };
     },
   }),
   define({
@@ -133,9 +147,14 @@ export const TOOLS: readonly Tool[] = [
     run: async (args, context) => {
       const { code, said } = await found(context, args.place);
       const { caller, database } = context;
-      const result = await listBoardPosts(database, { district: args.district, query: args.query, kind: args.kind, placeCode: code, viewerId: caller.userId, page: args.page, locale: caller.locale });
+      const { found: result, ...near } = await seek(args.query, {
+        page: args.page,
+        run: (look, how, at) => listBoardPosts(database, { district: args.district, look, how, kind: args.kind, placeCode: code, viewerId: caller.userId, page: at, locale: caller.locale }),
+        any: ({ items }) => items.length > 0,
+        words: () => boardWords(database, args.district),
+      });
       const items = result.items.map((item) => ({ id: item.id, title: item.title, text: item.body, about: item.subdistrict, kind: item.kind, price: item.priceText, place: item.placeName, by: item.author.displayName, published: item.createdAt.toISOString().slice(0, 10), url: link(`/${args.district}/${item.id}`) }));
-      return { place: said, items, page: result.page, has_more: result.hasMore };
+      return { place: said, ...nearly(near), items, page: result.page, has_more: result.hasMore };
     },
   }),
   define({

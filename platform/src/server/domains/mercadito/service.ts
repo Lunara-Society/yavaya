@@ -2,7 +2,9 @@ import 'server-only';
 import { dayKey, notify } from '@/server/domains/notifications/service';
 import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, ne, notInArray, sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
-import { holds, holdsSaved } from '@/server/db/folded';
+import { fits, hasPrice, isFor, nearness, type How } from '@/server/search/fit';
+import { localCoin, placeNames, wordsOf } from '@/server/search/shelf';
+import { understand, type Look } from '@/server/search/understand';
 import {
   auditEvents,
   locations,
@@ -442,11 +444,12 @@ export async function publishReceipt(
 /**
  * Tells members whose saved search this new listing matches — at most once
  * a day per search, and never the seller. The match is the same as the
- * market's own filters: category, place (or any place within it), and the
- * words in the title or description.
+ * market's own filters: category, place (or any place within it), and what
+ * was understood of the words (docs/SEARCH.md).
  */
+const MOST_TOLD = 500;
 async function notifySavedSearchMatches(tx: Executor, params: { listingId: string; sellerUserId: string }): Promise<void> {
-  const matches = await tx
+  const candidates = await tx
     .select({
       id: mercaditoSavedSearches.id,
       userId: mercaditoSavedSearches.userId,
@@ -462,10 +465,22 @@ async function notifySavedSearchMatches(tx: Executor, params: { listingId: strin
         ne(mercaditoSavedSearches.userId, params.sellerUserId),
         sql`(${mercaditoSavedSearches.category} is null or ${mercaditoSavedSearches.category} = ${mercaditoListings.category})`,
         sql`(${mercaditoSavedSearches.placeCode} is null or ${locations.code} = ${mercaditoSavedSearches.placeCode} or ${mercaditoSavedSearches.placeCode} = any(${locations.path}))`,
-        sql`(${mercaditoSavedSearches.query} is null or ${holdsSaved([mercaditoListings.title, mercaditoListings.description], mercaditoSavedSearches.query)})`,
       ),
-    )
-    .limit(500);
+    );
+  if (!candidates.length) return;
+  const [listing] = await tx
+    .select({ title: mercaditoListings.title, text: mercaditoListings.description, place: placeNames(), priceMinor: mercaditoListings.priceMinor, currency: mercaditoListings.currencyCode, condition: mercaditoListings.condition })
+    .from(mercaditoListings)
+    .innerJoin(locations, eq(locations.id, mercaditoListings.locationId))
+    .where(eq(mercaditoListings.id, params.listingId));
+  const coins = new Map<string | null, string | undefined>();
+  const matches: typeof candidates = [];
+  for (const search of candidates) {
+    const look = search.query ? understand(search.query) : null;
+    if (look && hasPrice(look) && !coins.has(search.placeCode)) coins.set(search.placeCode, await localCoin(tx, search.placeCode));
+    if (!look || isFor(look, listing!, coins.get(search.placeCode))) matches.push(search);
+    if (matches.length >= MOST_TOLD) break;
+  }
   const day = dayKey();
   await notify(
     tx,
@@ -739,20 +754,37 @@ function localized(name: string, names: unknown, locale: string): string {
 }
 
 export type SearchFilters = { query?: string | null; category?: ListingCategory | null; placeCode?: string | null };
+/** `look` and `how`: a search that was already understood, and how much of it has to be there (docs/SEARCH.md). Without them it is all of `query`. */
+type Sought = SearchFilters & { look?: Look; how?: How };
+
+const lookOf = (params: Sought): Look | undefined => {
+  const query = params.query?.trim().slice(0, 80);
+  return params.look ?? (query ? understand(query) : undefined);
+};
+/** A listing, as the search reads it. */
+export const LISTING_SOUGHT = {
+  title: mercaditoListings.title,
+  text: mercaditoListings.description,
+  place: placeNames(),
+  price: { minor: mercaditoListings.priceMinor, currency: mercaditoListings.currencyCode },
+  condition: mercaditoListings.condition,
+};
 
 /** The market's search rules, shared by browsing and by saved searches. */
-function listingFilters(params: SearchFilters) {
+async function listingFilters(executor: Executor, params: Sought) {
   const conditions = [inArray(mercaditoListings.status, [...OPEN_STATUSES])];
   if (params.category) conditions.push(eq(mercaditoListings.category, params.category));
   if (params.placeCode) {
     conditions.push(sql`(${locations.code} = ${params.placeCode} or ${params.placeCode} = any(${locations.path}))`);
   }
-  const query = params.query?.trim().slice(0, 80);
-  if (query) {
-    conditions.push(holds([mercaditoListings.title, mercaditoListings.description], query));
-  }
+  const look = lookOf(params);
+  if (look) conditions.push(fits(LISTING_SOUGHT, look, { how: params.how, local: hasPrice(look) ? await localCoin(executor, params.placeCode) : undefined }));
   return conditions;
 }
+
+/** The words of the newest listings, for a typing mistake to be compared with. */
+export const marketWords = (executor: Executor): Promise<string[]> =>
+  wordsOf(executor, sql`select concat_ws(' ', ${mercaditoListings.title}, ${mercaditoListings.description}) as said from ${mercaditoListings} where ${inArray(mercaditoListings.status, [...OPEN_STATUSES])} order by ${mercaditoListings.publishedAt} desc`);
 
 /** The quartiles Roxi gives: the middle price and the usual range around it. */
 const LOW_QUARTILE = 0.25;
@@ -771,13 +803,13 @@ export type PriceCheck =
  */
 export async function priceCheck(
   executor: Executor,
-  params: { query?: string; category?: ListingCategory; placeCode?: string; now?: Date },
+  params: { query?: string; look?: Look; category?: ListingCategory; placeCode?: string; now?: Date },
 ): Promise<PriceCheck> {
   const since = new Date((params.now ?? new Date()).getTime() - MERCADITO_RULES.priceCheckDays * 86_400_000);
   const conditions = [
     inArray(mercaditoListings.status, ['published', 'reserved', 'sold']),
     gte(mercaditoListings.publishedAt, since),
-    ...listingFilters(params).slice(1),
+    ...(await listingFilters(executor, params)).slice(1),
   ];
   const quartile = (share: number) => sql<number>`percentile_cont(${share}) within group (order by ${mercaditoListings.priceMinor})`;
   const [row] = await executor
@@ -809,11 +841,13 @@ export async function priceCheck(
 export async function browseListings(
   executor: Executor,
   /** `viewerId` leaves out members the viewer blocked, or who blocked them. */
-  params: { query?: string; category?: ListingCategory; placeCode?: string; page?: number; locale: string; viewerId?: string | null },
+  params: { query?: string; look?: Look; how?: How; category?: ListingCategory; placeCode?: string; page?: number; locale: string; viewerId?: string | null },
 ): Promise<{ items: ListingCard[]; hasMore: boolean; page: number }> {
   const page = Math.max(1, Math.min(params.page ?? 1, 500));
   const size = MERCADITO_RULES.pageSize;
-  const conditions = listingFilters(params);
+  const conditions = await listingFilters(executor, params);
+  const look = lookOf(params);
+  const near = look?.groups.length ? [desc(nearness(LISTING_SOUGHT, look, params.how))] : [];
 
   const rows = await executor
     .select({ ...cardColumns, coverMediaId })
@@ -826,7 +860,16 @@ export async function browseListings(
     // "Listings with no phone: reduced visibility" (Master Bible): a seller
     // buyers cannot reach sorts after those they can, never out of sight.
     // A renewed listing sorts by its renewal; its "published" date stays the real one.
-    .orderBy(featuredFirst, sql`(${userProfiles.whatsappE164} is null)`, desc(sql`coalesce(${mercaditoListings.renewedAt}, ${mercaditoListings.publishedAt})`))
+    .orderBy(
+      // What is only close is shown the closest first, and nobody pays to be before it.
+      ...(params.how === 'closest' ? near : []),
+      featuredFirst,
+      // "Barato": the cheapest first, in the currency that most of them use. Prices in two currencies are not compared.
+      ...(look?.cheapest ? [desc(sql`count(*) over (partition by ${mercaditoListings.currencyCode})`), mercaditoListings.currencyCode, mercaditoListings.priceMinor] : []),
+      sql`(${userProfiles.whatsappE164} is null)`,
+      ...(params.how === 'closest' ? [] : near),
+      desc(sql`coalesce(${mercaditoListings.renewedAt}, ${mercaditoListings.publishedAt})`),
+    )
     .limit(size + 1)
     .offset((page - 1) * size);
 
@@ -1228,7 +1271,7 @@ export async function listSavedSearches(executor: Executor, userId: string): Pro
       .select({ total: count() })
       .from(mercaditoListings)
       .innerJoin(locations, eq(locations.id, mercaditoListings.locationId))
-      .where(and(...listingFilters(row), gt(mercaditoListings.publishedAt, row.lastSeenAt)));
+      .where(and(...(await listingFilters(executor, row)), gt(mercaditoListings.publishedAt, row.lastSeenAt)));
     out.push({
       id: row.id,
       query: row.query,

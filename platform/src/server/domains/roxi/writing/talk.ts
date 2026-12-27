@@ -31,6 +31,7 @@ import { listIn, type ListOrder } from './list';
 import { check, messageIn, speaksOfHarm, type Checked } from './scam';
 import { capital, DIGITS, firstOf, placeIn, words } from './text';
 import { foodAsked, type FoodQuestion } from '../../prices/foods';
+import { mainOf, understand as lookInto } from '@/server/search/understand';
 
 /**
  * A conversation with Roxi in writing: what to say next, given what was said. It decides and does nothing (reply.ts looks
@@ -180,6 +181,18 @@ const ASIDE = new Set('hola buenas buenos dias tardes noches roxi por favor busc
 const MONEY = new Set(['dolares', 'dolar', 'cordobas', 'cordoba', 'lempiras', 'lempira', 'quetzales', 'quetzal', 'colones', 'pesos', 'balboas', 'usd', 'mil', 'varos', 'pisto', 'menos', 'hasta', 'maximo', 'dollars']);
 const SEEK = new Set(['busco', 'buscando', 'busca', 'venden', 'vende', 'vendan', 'comprar', 'compro', 'hay', 'consigo', 'conseguir', 'encuentro', 'encontrar', 'tienen', 'quiero', 'necesito', 'ocupo', 'adoptar', 'buscame', 'mostrame', 'muestrame']);
 
+const ASKS_FOR = ['busco', 'buscame', 'ando buscando', 'estoy buscando', 'quiero comprar', 'quiero una', 'quiero un', 'necesito', 'ocupo', 'hay', 'venden', 'tienen', 'quien vende', 'donde venden', 'donde hay', 'mostrame', 'muestrame', 'looking for', 'i need', 'i want'].map((said) => said.split(' '));
+const NOT_TO_BUY = new Set(['vender', 'vendo', 'vendi', 'reparar', 'arreglar', 'pagar', 'prestado', 'prestada', 'prestamo', 'avisame', 'deuda', 'sell']);
+/** "Necesito una lavadora de menos de C$8,000": a thing that has a name, and how it has to be. Said so, it is a search and nothing else. */
+function seeksWithLimits(text: string): boolean {
+  const said = words(text).map((word) => plain(word)).filter((word) => !MANNERLY.has(word));
+  if (!ASKS_FOR.some((cue) => cue.every((word, i) => said[i] === word)) || said.some((word) => NOT_TO_BUY.has(word))) return false;
+  const look = lookInto(text);
+  const main = mainOf(look);
+  return main !== undefined && main.thing && !main.deed && look.parts.some(({ kind }) => kind !== 'cheapest');
+}
+const MANNERLY = new Set(['hola', 'buenas', 'buenos', 'dias', 'tardes', 'noches', 'roxi', 'y', 'oye', 'hello', 'hi', 'por', 'favor']);
+
 /** "busco una refri usada en León" → what, and where. */
 export function lookedFor(text: string, seek = true): { query: string; place?: string } {
   const all = words(text);
@@ -322,7 +335,10 @@ function begin(what: Intent, text: string, state: State, about: About): State {
   }
   switch (what) {
     case 'search': {
-      const { query, place } = lookedFor(text);
+      // The price and the "que no sea usada" go with it, in their own words: the search reads them (server/search).
+      const { bare, limits } = lookInto(text);
+      const { query: thing, place } = lookedFor(bare);
+      const query = thing && limits ? `${thing} ${limits}` : thing;
       const said = listen(text).map(({ letters }) => letters);
       const scope: SearchScope = said.some((word) => pets.includes(word)) ? 'animals' : said.some((word) => helpers.includes(word)) ? 'services' : 'mercadito';
       return { ...clean, say: { do: 'search', scope, query, ...(place ? { place } : {}) } };
@@ -439,7 +455,11 @@ function wantedIn(text: string): Wanted | null {
 function wanted(text: string): Wanted {
   const said = words(text).map((word) => plain(word));
   const job = said.some((word) => JOBS.includes(word));
-  const { query, place } = job ? lookedForWork(text) : lookedFor(text, false);
+  const look = lookInto(text);
+  const { query: thing, place } = job ? lookedForWork(text) : lookedFor(look.bare, false);
+  // The price has a place of its own in what she keeps; "usada" and "que no sea usada" stay with the thing.
+  const how = job || !thing ? [] : [...look.groups.filter(({ conditions }) => conditions).map(({ said: state }) => state), ...look.without.map(({ said: not }) => `que no sea ${not}`)];
+  const query = [thing, ...how].join(' ');
   const most = read(text).quantities.find(({ money, before, size, unit }) => !size && !unit && (money || ['de', 'hasta', 'maximo', 'por', 'under'].includes(before[0] ?? '')));
   const coin = most ? coinOf(most) : undefined;
   return { query, scope: job ? 'work' : 'mercadito', ...(place ? { place } : {}), ...(most && !job ? { most: String(most.value), ...(coin ? { currency: coin } : {}) } : {}) };
@@ -579,6 +599,7 @@ function next(before: State, text: string, about: About): State {
     if (bus) return { country: state.country, say: { do: 'bus', said: bus } };
   }
   if (!order && !before.ad && !before.noted && !state.sum?.slot && planIn(text)) return { country: state.country, say: { do: 'plans' } };
+  if (!order && !before.ad && !before.noted && !state.sum?.slot && seeksWithLimits(text)) return begin('search', text, state, about);
   const went = order ? null : wentIn(text, before.asked === true);
   if (went && (before.asked || (words(text).length <= SHORT_TOLD && top.sure < CHANGED))) return { country: state.country, say: { do: 'went', how: went } };
   // "Apunta arroz y jabón en mi lista". A reminder about the list is a reminder.

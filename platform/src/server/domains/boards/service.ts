@@ -2,7 +2,9 @@ import 'server-only';
 import { and, desc, eq, gt, gte, inArray, ne, or, sql, isNotNull } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Executor } from '@/server/db/client';
-import { holds, holdsSaved } from '@/server/db/folded';
+import { fits, isFor, nearness, type How } from '@/server/search/fit';
+import { placeNames, wordsOf } from '@/server/search/shelf';
+import { understand, type Look } from '@/server/search/understand';
 import { boardAlerts, boardPostPhotos, boardPosts, locations, moderationActions, reports, tickets, userProfiles, users } from '@/server/db/schema';
 import { BOARD_RULES } from '@/config/business-rules';
 import { BOARD_DISTRICTS, BOARD_DISTRICT_KEYS, BOARD_KINDS, isSubdistrict, type BoardDistrict, type BoardKind } from '@/config/boards';
@@ -70,6 +72,8 @@ async function activeMember(executor: Executor, userId: string): Promise<void> {
 }
 
 /** Open and still inside its time: what the public pages show. */
+/** A post, as the search reads it. Its price is whatever its author wrote, so no price is compared (docs/SEARCH.md). */
+const SOUGHT = { title: boardPosts.title, text: boardPosts.body, place: placeNames() };
 const live = () => and(eq(boardPosts.status, 'open'), gt(boardPosts.expiresAt, sql`now()`));
 
 export async function createBoardPost(tx: Executor, params: { authorUserId: string; input: BoardInput; images?: StoredImage[]; audit?: AuditContext }): Promise<string> {
@@ -139,9 +143,10 @@ export function alertHref(alert: BoardAlertFilters & { id?: string }): string {
   return `/${BOARD_DISTRICTS[alert.district].slug}?${search.toString()}`;
 }
 
+const MOST_TOLD = 500;
 /** Tells the members whose alert a new post matches: never its author, and once a day per alert. */
 async function notifyAlertMatches(tx: Executor, params: { postId: string; authorUserId: string }): Promise<void> {
-  const matches = await tx
+  const candidates = await tx
     .select({ id: boardAlerts.id, userId: boardAlerts.userId, district: boardAlerts.district, subdistrict: boardAlerts.subdistrict, kind: boardAlerts.kind, query: boardAlerts.query, placeCode: boardAlerts.placeCode })
     .from(boardAlerts)
     .innerJoin(boardPosts, eq(boardPosts.id, params.postId))
@@ -153,10 +158,11 @@ async function notifyAlertMatches(tx: Executor, params: { postId: string; author
         sql`(${boardAlerts.subdistrict} is null or ${boardAlerts.subdistrict} = ${boardPosts.subdistrict})`,
         sql`(${boardAlerts.kind} is null or ${boardAlerts.kind} = ${boardPosts.kind})`,
         sql`(${boardAlerts.placeCode} is null or ${locations.code} = ${boardAlerts.placeCode} or ${boardAlerts.placeCode} = any(${locations.path}))`,
-        sql`(${boardAlerts.query} is null or ${holdsSaved([boardPosts.title, boardPosts.body], boardAlerts.query)})`,
       ),
-    )
-    .limit(500);
+    );
+  if (!candidates.length) return;
+  const [post] = await tx.select({ title: boardPosts.title, text: boardPosts.body, place: placeNames() }).from(boardPosts).innerJoin(locations, eq(locations.id, boardPosts.locationId)).where(eq(boardPosts.id, params.postId));
+  const matches = candidates.filter(({ query }) => !query || isFor(understand(query), post!)).slice(0, MOST_TOLD);
   const day = dayKey();
   await notify(
     tx,
@@ -202,27 +208,33 @@ export async function markBoardAlertSeen(executor: Executor, params: { userId: s
 
 /** A member's alerts in a district, each with how many open posts matched since they last opened it. */
 export async function myBoardAlerts(executor: Executor, params: { userId: string; district: BoardDistrict }): Promise<BoardAlert[]> {
-  const rows = await executor
-    .select({
-      id: boardAlerts.id,
-      subdistrict: boardAlerts.subdistrict,
-      kind: boardAlerts.kind,
-      query: boardAlerts.query,
-      placeCode: boardAlerts.placeCode,
-      newCount: sql<number>`(
-        select count(*)::int from board_posts p join locations l on l.id = p.location_id
-        where p.district = ${boardAlerts.district} and p.status = 'open' and p.expires_at > now()
-          and p.created_at > ${boardAlerts.lastSeenAt} and p.author_user_id <> ${boardAlerts.userId}
-          and (${boardAlerts.subdistrict} is null or p.subdistrict = ${boardAlerts.subdistrict})
-          and (${boardAlerts.kind} is null or p.kind = ${boardAlerts.kind})
-          and (${boardAlerts.placeCode} is null or l.code = ${boardAlerts.placeCode} or ${boardAlerts.placeCode} = any(l.path))
-          and (${boardAlerts.query} is null or ${holdsSaved([sql`p.title`, sql`p.body`], boardAlerts.query)})
-      )`,
-    })
+  const alerts = await executor
+    .select({ id: boardAlerts.id, subdistrict: boardAlerts.subdistrict, kind: boardAlerts.kind, query: boardAlerts.query, placeCode: boardAlerts.placeCode, lastSeenAt: boardAlerts.lastSeenAt })
     .from(boardAlerts)
     .where(and(eq(boardAlerts.userId, params.userId), eq(boardAlerts.district, params.district)))
     .orderBy(desc(boardAlerts.createdAt));
-  return rows.map((row) => ({ ...row, district: params.district, kind: row.kind as BoardKind | null }));
+  // A few at most (BOARD_RULES.maxAlertsPerDistrict), each with its own words.
+  return Promise.all(
+    alerts.map(async ({ lastSeenAt, ...alert }) => {
+      const [counted] = await executor
+        .select({ total: sql<number>`count(*)::int` })
+        .from(boardPosts)
+        .innerJoin(locations, eq(locations.id, boardPosts.locationId))
+        .where(
+          and(
+            eq(boardPosts.district, params.district),
+            live(),
+            gt(boardPosts.createdAt, lastSeenAt),
+            ne(boardPosts.authorUserId, params.userId),
+            alert.subdistrict ? eq(boardPosts.subdistrict, alert.subdistrict) : undefined,
+            alert.kind ? eq(boardPosts.kind, alert.kind) : undefined,
+            alert.placeCode ? sql`(${locations.code} = ${alert.placeCode} or ${alert.placeCode} = any(${locations.path}))` : undefined,
+            alert.query ? fits(SOUGHT, understand(alert.query)) : undefined,
+          ),
+        );
+      return { ...alert, district: params.district, kind: alert.kind as BoardKind | null, newCount: counted?.total ?? 0 };
+    }),
+  );
 }
 
 export type BoardPostView = {
@@ -284,10 +296,14 @@ function view(row: Record<keyof typeof columns, unknown>, viewerId: string | nul
   };
 }
 
-/** A district's open posts, newest first. Public: no viewer is needed to read. */
+/** The words of a district's newest posts, for a typing mistake to be compared with. */
+export const boardWords = (executor: Executor, district: BoardDistrict): Promise<string[]> =>
+  wordsOf(executor, sql`select concat_ws(' ', ${boardPosts.title}, ${boardPosts.body}) as said from ${boardPosts} where ${and(eq(boardPosts.district, district), live())} order by ${boardPosts.createdAt} desc`);
+
+/** A district's open posts: what is searched for first, and then the newest. Public: no viewer is needed to read. */
 export async function listBoardPosts(
   executor: Executor,
-  params: { district: BoardDistrict; subdistrict?: string; kind?: BoardKind; query?: string; placeCode?: string; viewerId?: string | null; page?: number; locale: string },
+  params: { district: BoardDistrict; subdistrict?: string; kind?: BoardKind; query?: string; look?: Look; how?: How; placeCode?: string; viewerId?: string | null; page?: number; locale: string },
 ): Promise<{ items: BoardPostView[]; hasMore: boolean; page: number }> {
   const page = Math.max(1, Math.min(params.page ?? 1, 200));
   const size = BOARD_RULES.pageSize;
@@ -296,9 +312,8 @@ export async function listBoardPosts(
   if (params.kind) conditions.push(eq(boardPosts.kind, params.kind));
   if (params.viewerId) conditions.push(apart(params.viewerId, boardPosts.authorUserId));
   const query = params.query?.trim().slice(0, 80);
-  if (query) {
-    conditions.push(holds([boardPosts.title, boardPosts.body], query));
-  }
+  const look = params.look ?? (query ? understand(query) : undefined);
+  if (look) conditions.push(fits(SOUGHT, look, { how: params.how }));
   if (params.placeCode) {
     // A place includes everything inside it: a department shows its towns' posts.
     const ids = await subtreeIds(executor, params.placeCode);
@@ -311,7 +326,7 @@ export async function listBoardPosts(
     .innerJoin(users, eq(users.id, boardPosts.authorUserId))
     .innerJoin(locations, eq(locations.id, boardPosts.locationId))
     .where(and(...conditions))
-    .orderBy(desc(boardPosts.createdAt))
+    .orderBy(...(look?.groups.length ? [desc(nearness(SOUGHT, look, params.how))] : []), desc(boardPosts.createdAt))
     .limit(size + 1)
     .offset((page - 1) * size);
   return { items: rows.slice(0, size).map((row) => view(row, params.viewerId ?? null, params.locale)), hasMore: rows.length > size, page };

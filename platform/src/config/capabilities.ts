@@ -468,6 +468,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.greeting.evidence',
   },
   {
+    // One search for the market, the boards and Roxi: names, spelling, prices and what it must not be (docs/SEARCH.md).
+    key: 'search',
+    nameKey: 'capability.search.name',
+    detailKey: 'capability.search.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.search.evidence',
+  },
+  {
     // What somebody sells or has to say, as a picture, drawn on their own telephone (docs/roxi/POSTER.md).
     key: 'poster',
     nameKey: 'capability.poster.name',

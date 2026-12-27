@@ -9,7 +9,9 @@ import { ListingCard } from '@/ui/mercadito/listing-card';
 import { DistrictScene } from '@/ui/site/art';
 import { Icon, type IconName } from '@/ui/site/icons';
 import type { MessageKey } from '@/i18n';
-import { browseListings, markSavedSearchSeen } from '@/server/domains/mercadito/service';
+import { browseListings, marketWords, markSavedSearchSeen } from '@/server/domains/mercadito/service';
+import { seek } from '@/server/search/seek';
+import { SearchNote } from '@/ui/search/note';
 import { saveSearchAction } from './actions';
 import { LISTING_CATEGORIES, type ListingCategory } from '@/server/domains/mercadito/rules';
 import { PlacePicker } from '@/ui/components/place-picker';
@@ -61,8 +63,14 @@ export default async function MercaditoPage({ searchParams }: { searchParams: Pr
   const query = params.q?.trim() || undefined;
   const page = Math.max(1, Number.parseInt(params.page ?? '1', 10) || 1);
 
-  const [{ result, chosen, widenedTo }, focus] = await Promise.all([
-    widenWhenEmpty(placeCode, page, locale, (code) => browseListings(db(), { query, category, placeCode: code, page, locale })),
+  const [{ found: { result, chosen, widenedTo }, ...sought }, focus] = await Promise.all([
+    // First all of it, here and then further away; and only then what is close to it (docs/SEARCH.md).
+    seek(query, {
+      page,
+      run: (look, how, at) => widenWhenEmpty(placeCode, at, locale, (code) => browseListings(db(), { look, how, category, placeCode: code, page: at, locale })),
+      any: ({ result }) => result.items.length > 0,
+      words: () => marketWords(db()),
+    }),
     lookEnabled(db(), 'focus'),
   ]);
   if (userId && params.saved && /^[0-9a-f-]{36}$/i.test(params.saved)) {
@@ -155,6 +163,7 @@ export default async function MercaditoPage({ searchParams }: { searchParams: Pr
 
       <section className="wrap mc-market" aria-label={t('mercadito.browse.results_label')}>
         <WidenedNote t={t} chosen={chosen} widenedTo={widenedTo} />
+        <SearchNote {...sought} any={result.items.length > 0} href={(q) => href({ q, page: undefined })} t={t} locale={locale} />
         {result.items.length > 0 ? (
           <div className="mk-grid mc-grid">
             {result.items.map((listing) => (

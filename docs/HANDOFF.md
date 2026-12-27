@@ -558,6 +558,13 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **Live since 27 December, 04:08 UTC** (`511dc97`); checked on yavaya.lat with `tests/e2e/poster.cjs`.
 - **Not known yet:** how "Mandar" goes on a real Samsung and inside the store's app.
 
+## 27 December 2026: "Install everything that still needs to be installed"
+- The owner passed on Dot's list of the session: 100 more lessons and 175 proposals of abilities (463 lessons and 325 abilities in all, 63 of the lessons published). Many are methods for engineers who test search engines and AI programs, and nobody who
+  sells tamales would ask for them. What people can use and costs nothing is built, the best first.
+- `teach_read` and `teach_hold` (`platform/docs/roxi/SCHOOL.md`): with the key of the class, whoever helps the founder reads everything that waits and holds back what is not good. **Live since 27 December, 13:21 UTC** (`01d0d1f`). Only he publishes.
+- **The search that understands** (`platform/docs/SEARCH.md`): names of each country, spelling, prices, "que no sea usada", and it says what it understood. Market, boards, Roxi, alerts, the phone app and the connector.
+- On the way, two mistakes of Roxi's put right: "vender mi moto en menos de 500 dólares" broke her, and she dropped the price from what people asked her to look for.
+
 ## 26 December 2026: the founder offer for businesses
 - The owner approved the prices of the first campaign in Nicaragua: **30 days free from the day the business is published, then C$490 a month** for the first 50 businesses, until 31 January 2027, fixed for 12 months from
   the first payment; C$790 for whoever comes later. It pays for **work done for them** (their page, 4 images and 1 video a month, 5 changes, one featured week), never for what Yavaya gives for free. Prices are always in
