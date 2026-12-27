@@ -3,10 +3,9 @@ export type Entrance = 'guardian' | 'obsidiana' | 'opening';
 export type Arrival = 'pending' | Entrance | 'blackout' | 'open';
 export type Mode = 'starting' | 'live' | 'idle' | 'unsupported';
 
-// The whole opening, 23 seconds, plays the first time the app is opened each day (owner, 21 Dec 2026). Later the
-// same day somebody is coming back to do something, and the stage is simply there. Both films stay in Options.
-export function entrance(reduced:boolean, reader:boolean, quality:string|null, seenToday=false):Arrival {
-  return reduced || reader || quality==='direct' || seenToday ? 'open' : 'opening';
+// Shared by cold starts and a new start after Android cached an explicit Back exit.
+export function entrance(reduced:boolean, reader:boolean, quality:string|null, withinWindow=false):Arrival {
+  return reduced || reader || quality==='direct' || withinWindow ? 'open' : 'opening';
 }
 
 // Each callback owns exactly one transition. A late callback cannot advance the next film.

@@ -1,21 +1,34 @@
 /** Mirador's geometry is in viewer coordinates. The tracked right index is on screen left. */
 export type StageBox = {width: number; height: number; y: number};
 export function blocking(width: number, height: number) {
-  const plate = Math.min(width * .678, height * 9 / 16 / 1.065);
+  const plate = Math.min(width * .61, height * 9 / 16 / 1.065);
   const h = plate * 16 / 9;
-  const left = Math.min(width * .99 - plate, width * .648 - plate * .42);
+  const left = Math.min(width * .99 - plate, width * .689 - plate * .42);
   return {plate, height: h, left, top: (height - h) / 2};
 }
 
-export function glassBox(stage: StageBox, aspect: number, product: boolean) {
+// Dedicated rows for playback, seller details and a listing link. On short
+// screens the details move to fullscreen before the button loses its hit area.
+export function reelFooter(height:number, link:boolean) {
+  const info = height >= (link ? 242 : 170);
+  const controls = height >= (link ? 162 : 110);
+  return {info, controls, height: (controls ? 44 : 0) + (info ? 42 : 0) + (link ? 48 : 0)};
+}
+
+export function glassBox(stage: StageBox, aspect: number, product: boolean, footer=76) {
   const body = blocking(stage.width,stage.height);
   const floor = stage.y + body.top + body.height * .94;
   const tip = stage.y + body.top + body.height * .321;
-  const width = Math.floor(Math.min(stage.width * (product ? .388 : .402), body.left + body.plate * .16));
-  const height = Math.min(Math.max(54,stage.height - 106), Math.round(width / Math.max(.55,Math.min(1.85,aspect))));
-  const left = Math.round(stage.width * .026);
-  const top = Math.max(stage.y+3, Math.min(floor - height - 74,tip - height * (aspect > 1.2 ? .39 : .28)));
+  const left = Math.round(stage.width * .022);
+  const width = Math.floor(Math.min(stage.width * (product ? .475 : .49), body.left + body.plate * .18 - left));
+  const height = Math.max(1, Math.min(stage.height - footer - 12, Math.round(width / Math.max(.55, Math.min(1.85,aspect)))));
+  const top = Math.max(stage.y+5, Math.min(floor - height - footer, tip - height * (aspect > 1.2 ? .39 : .28)));
   return {left, top, width, height, floor, tip, body};
+}
+
+export function perchSize(width: number, y: number, ceiling: number) {
+  // Keep the wings inside the stage throughout the full departure arc.
+  return Math.max(0, Math.min(104, width * .245, (y - ceiling - 4) / 1.84));
 }
 
 export type Link = {kind: string; label: string; page: string; whatsapp: string | null; signIn: boolean};

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
   Animated, useWindowDimensions, BackHandler, Easing, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View,
 } from 'react-native';
@@ -40,7 +40,7 @@ import { ROXI_WHATSAPP } from '../roxi/whatsapp';
 import {protectedPlayback,type Viewing} from './audience';
 import { useIdle, type Scene } from './useIdle';
 import { useReturn } from './useReturn';
-import { stageSound } from './playback';
+import { handoffMs, stageSound } from './playback';
 import {ObsidianGlass,type Pane} from './ObsidianGlass';
 import { Mirador } from './Mirador';
 import { useScreenChoice } from './useScreenChoice';
@@ -60,7 +60,8 @@ type Props = {
   interrupt: () => void;
   /** Roxi's daily greeting is playing: the screen waits to speak. */
   speaking: boolean;
-  replay: (film: Entrance) => void;
+  restart: () => void;
+  replay: (film: Exclude<Entrance, 'opening'>) => void;
   browse: () => void;
 };
 
@@ -98,7 +99,7 @@ const scenes:[Scene,string][]=[
   ['rain','Bajo la lluvia'],['orbit','Órbita'],['world','En su mano'],['quill','La pluma'],
   ['eclipse','Eclipse'],['stars','Estrellas'],['thanks','Latido'],['clock','La hora'],
 ];
-export function Districts({ reader, sound, setSound, arrival, reduced, foreground, google, greet, finish, interrupt, replay, browse, speaking }: Props) {
+export function Districts({ reader, sound, setSound, arrival, reduced, foreground, google, greet, finish, interrupt, restart, replay, browse, speaking }: Props) {
   const [panel,setPanel]=useState<'atlas'|'options'|'presencia'|'vitrina'|'exhibit'|null>(null);
   const [feature,offer]=useState<{account:string;request:Exhibit}|null>(null);
   const profile=usePlace();
@@ -143,6 +144,18 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const [sceneChoice,chooseScene]=useState<Scene>('bond');
   const [encounter,requestEncounter]=useState(0);
   const [watching,setWatching]=useState<Viewing>('off');
+  // Keep the previous decoder alive just long enough to fade. A new tap
+  // replaces the pending destination. A backgrounded film is never held.
+  const [reel, setReel] = useState({id:selected, general:all});
+  const leaving = reel.id !== selected || reel.general !== all;
+  const fading = leaving && reel.id !== null && watching === 'playing' && foreground && !calling && !screen;
+  useLayoutEffect(() => {
+    if (!leaving) return;
+    const commit = () => setReel({id:selected, general:all});
+    if (!fading) { commit(); return; }
+    const wait = setTimeout(commit, handoffMs);
+    return () => clearTimeout(wait);
+  }, [leaving, fading, selected, all]);
   const screenChoice = useScreenChoice();
   // Not shown until the phone has said whether the member turned the screen off: no reach that is then taken back.
   const mounted = !opening && !hidden && screenChoice.off === false && selected !== null && !expanded;
@@ -235,12 +248,16 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   // A final Android Back can leave the Activity cached. Replay only on
   // returning from that explicit exit, never on a lock, call or app switch.
   const exiting=useRef(false);
-  // Cover the cached activity as it leaves, before it can show a stale home frame on re-entry.
-  useEffect(()=>{
-    if (foreground || !exiting.current) return;
-    exiting.current = false;
-    if (!reader && !still && !opening && !calling && !expanded) replay('opening');
-  },[foreground,reader,still,opening,calling,expanded,replay]);
+  const cachedExit=useRef(false);
+  useLayoutEffect(() => {
+    if (!foreground && exiting.current) {
+      exiting.current = false;
+      cachedExit.current = true;
+    } else if (foreground && cachedExit.current) {
+      cachedExit.current = false;
+      if (!reader && !still && !opening && !calling && !expanded) restart();
+    }
+  }, [foreground, reader, still, opening, calling, expanded, restart]);
   const back = useCallback(() => {
     if (arrival === 'pending' || arrival === 'blackout') return true;
     if (arrival === 'opening') { interrupt(); return true; }
@@ -342,15 +359,19 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     setGrid(true);
   };
   const {width:windowWidth,height:windowHeight,fontScale}=useWindowDimensions();
-  const rows=homeBar(stage.width || Math.min(windowWidth,640),fontScale,selected!==null,hidden || screenChoice.off===true);
+  const rows=homeBar(stage.width || Math.min(windowWidth,640),fontScale,selected!==null);
+  const screenOn = !hidden && screenChoice.off === false;
   const shortcuts:Record<Shortcut,{title:string;brief:string;press:()=>void}>={
     districts:{title:S.districts,brief:S.districts,press:()=>{interrupt();cancel();setGrid(true);}},
     atlas:{title:S.atlas,brief:S.atlas,press:()=>present('atlas')},
     fiado:{title:TOOLS.fiado!.title,brief:H.fiadoShort,press:()=>{interrupt();driver.show({kind:'fiado'});}},
-    screen:{title:S.miradorOpen,brief:S.screenShort,press:()=>{if (obsidiana) interrupt();turnOn();}},
+    screen:{title:screenOn ? S.miradorHide : S.miradorOpen,brief:'Mirador',press:()=>{
+      if (obsidiana) interrupt();
+      if (screenOn) turnOff(); else turnOn();
+    }},
     film:{title:S.cinema,brief:S.cinemaShort,press:()=>{if(selected!==null)choose(selected, null, true);}},
   };
-  const label = opening ? S.skip : expanded ? S.backToDistricts : selected === null ? S.districts : S.openDistrict;
+  const label = opening ? S.skip : expanded ? S.backToDistricts : selected === null ? S.districts : S.openNamed(S.districtNames[selected]!);
 
   return (
     <View style={styles.scene} {...touches} onLayout={e => setTotal(e.nativeEvent.layout.height)}
@@ -364,7 +385,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
             <Icon name="plus" size={17} weight={2.2} tint="#1A1206" /><Text style={styles.sellText} maxFontSizeMultiplier={1.15}>{H.sellShort}</Text>
           </Pressable>}
           {!google && <View pointerEvents="none" style={styles.title}>
-            <Text style={styles.brand} maxFontSizeMultiplier={1.1}>YAVAYA</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={styles.brand} maxFontSizeMultiplier={1.1}>YAVAYA</Text>
           </View>}
           <Pressable accessibilityRole="switch" accessibilityLabel={sound ? S.soundOff : S.soundOn}
             accessibilityState={{ checked: sound }} style={styles.sound} onPress={toggleSound}>
@@ -372,11 +393,17 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
             <Text style={styles.label}>{S.sound}</Text>
           </Pressable>
         </View>
-        {/* Without an account the name stands under the header, and the question under the name, beside Roxi. */}
-        {!panel && !notice && !calling && !opening && !expanded && windowHeight>=560 && <Animated.View pointerEvents={railEnabled ? 'box-none' : 'none'} style={[styles.ask,(!!google||windowHeight<720)&&styles.askShort,!!google&&styles.askUnder,!!google&&windowHeight<720&&styles.askEdge,{opacity:controls}]}
-          accessibilityElementsHidden={!railEnabled} importantForAccessibility={railEnabled ? 'auto' : 'no-hide-descendants'}>
-          <AskLine short={!!google||windowHeight<720} onPress={()=>{interrupt();driver.show({kind:'tool',district:'mercado',tool:'ask'});}} />
-        </Animated.View>}
+        {google && !opening && windowHeight >= 650 && <View pointerEvents="none" style={styles.guestTitle}>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.brand} maxFontSizeMultiplier={1.1}>YAVAYA</Text>
+        </View>}
+        {!opening && !calling && !notice && <View style={styles.ask} pointerEvents={expanded?'none':'auto'}
+          importantForAccessibility={expanded?'no-hide-descendants':'auto'}>
+          <AskLine short={windowWidth < 340 || windowHeight < 650 || fontScale > 1.25 || reader}
+            onPress={suggestion => {
+              interrupt();
+              driver.show({kind:'tool',district:'mercado',tool:'ask',...(suggestion ? {with:suggestion} : {})});
+            }} />
+        </View>}
         {panel==='presencia'||panel==='vitrina'||panel==='exhibit' ? <View style={{flex:1}}/> : <Presenter sharing={visible && !immersive && watching==='playing' && !reader && !speaking && !notice} storm={!!weather.sample?.storm} rain={weather.rain} key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} holding={holding} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
           selected={opening || quiet ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
@@ -387,9 +414,6 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
           portrait={arrival === 'guardian' ? <Guardian active={available} sound={sound} greet={greet} finish={finish} />
             : arrival === 'pending' ? <View style={[StyleSheet.absoluteFill, styles.black]} /> : undefined}
         />}
-        {google && !opening && stage.height > 300 && <View pointerEvents="none" style={[styles.title,{top:stage.y,height:33}]}>
-          <Text style={styles.brand} maxFontSizeMultiplier={1.1}>YAVAYA</Text>
-        </View>}
         <View style={styles.space}>
           {calling ? <VoiceStatus reduced={reduced} /> :
           notice ? <View style={styles.feedback}>
@@ -412,12 +436,14 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
             {rows.map(row=><View key={row[0].key} style={styles.shortcuts}>
               {row.map(({key,weight,short},index)=>{
                 const {title,brief,press}=shortcuts[key];
-                return <Pressable key={key} accessibilityRole="button" accessibilityLabel={title} onPress={press}
+                return <Pressable key={key} accessibilityRole={key==='screen'?'switch':'button'}
+                  accessibilityState={key==='screen'?{checked:screenOn}:undefined}
+                  accessibilityLabel={title} onPress={press}
                   style={({pressed})=>[styles.shortcut,{flex:weight},pressed&&styles.down]}>
                   {index>0&&<View pointerEvents="none" style={styles.separator}/>}
-                  {key==='screen'&&<View pointerEvents="none" style={styles.power}><View style={styles.stem}/></View>}
+                  {key==='screen'&&<View pointerEvents="none" style={[styles.power,!screenOn && styles.off]}><View style={styles.stem}/></View>}
                   {key==='film'&&<View pointerEvents="none" style={styles.play}/>}
-                  <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit>{short||key==='fiado'?brief:title}</Text>
+                  <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit>{short||key==='fiado'||key==='screen'?brief:title}</Text>
                 </Pressable>;
               })}
             </View>)}
@@ -440,7 +466,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
               <Text style={styles.navigation}>{S.roxiName}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" style={styles.action} onPress={primary}
-              accessibilityLabel={!opening && !expanded && selected !== null ? S.openNamed(S.districtNames[selected]!) : undefined}>
+              accessibilityLabel={label}>
               <Text adjustsFontSizeToFit numberOfLines={1} style={styles.actionText}>{label}  ›</Text>
             </Pressable>
             {opening && <Pressable accessibilityRole="button" style={styles.listButton} onPress={() => { interrupt(); browse(); }}>
@@ -449,16 +475,16 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
           </>}
         </View>
       </View>
-      {mounted && selected !== null && stage.height>0 && total>0 && <Animated.View
+      {mounted && reel.id !== null && stage.height>0 && total>0 && <Animated.View
         style={[StyleSheet.absoluteFill,{opacity:showScreen?screenLight:0,zIndex:dock?14:6}]}
-        importantForAccessibility={showScreen&&!quiet?'auto':'no-hide-descendants'} accessibilityElementsHidden={!showScreen||quiet}
-        pointerEvents={showScreen&&!quiet?'box-none':'none'}>
-        <Mirador rememberPane={rememberPane} atmosphere={!reader&&quality.ambient} exhibit={showExhibit} key={selected + '-' + all + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
+        importantForAccessibility={showScreen&&!quiet&&!leaving?'auto':'no-hide-descendants'} accessibilityElementsHidden={!showScreen||quiet||leaving}
+        pointerEvents={showScreen&&!quiet&&!leaving?'box-none':'none'}>
+        <Mirador rememberPane={rememberPane} atmosphere={!reader&&quality.ambient} exhibit={showExhibit} leaving={leaving} key={reel.id + '-' + reel.general + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
         place={profile.place?.code} dock={dock} undock={()=>setGrid(false)}
-        id={selected} general={all} ready={settled === selected || wide} full={wide} expand={setWide}
+        id={reel.id} general={reel.general} ready={settled === reel.id || wide} full={wide} expand={setWide}
         active={foreground && showScreen && !quiet} onWatch={setWatching} reduced={still} sound={sound} quiet={toggleSound} interrupt={interrupt}
         reserveAudio={reserveScreenAudio} muted={screenMuted} setMuted={setScreenMuted} speaking={speaking}
-        quick={performed} performed={performedOnce} dismiss={turnOff} />
+        quick={performed} performed={performedOnce} />
       </Animated.View>}
       {/* Keep the entire stage responsive while the paused glass recedes, including its old controls. */}
       {quiet&&stage.height>0&&<View accessible={false} pointerEvents="box-only"
@@ -486,7 +512,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
         <View style={styles.actions}>
           <Pressable accessibilityRole="button" style={styles.action} onPress={() => open(selected)}
             accessibilityLabel={S.openNamed(S.districtNames[selected]!)}>
-            <Text style={styles.actionText}>{S.openDistrict}  ›</Text>
+            <Text style={styles.actionText} numberOfLines={1} adjustsFontSizeToFit>{S.openNamed(S.districtNames[selected]!)}  ›</Text>
           </Pressable>
         </View>
       </View>}
@@ -600,13 +626,11 @@ const styles = StyleSheet.create({
   feedback: { alignItems:'center', justifyContent:'center', paddingHorizontal:20 },
   status: { textAlign:'center', color:color.text, fontSize:16, lineHeight:22 },
   header: { zIndex: 2, height:50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
-  title: { position:'absolute',left:0,right:0,top:0,height:50,alignItems:'center',justifyContent:'center',zIndex:3 },
+  title: { position:'absolute',left:'28%',right:'28%',top:0,height:50,alignItems:'center',justifyContent:'center',zIndex:3 },
   brand: { fontFamily:'serif',color:'#F2CF8D',fontSize:24,letterSpacing:4,textShadowColor:'#67411A',textShadowRadius:6 },
-  // Above Roxi where there is room; on a small phone, beside her. She is never covered.
-  ask: { position:'absolute', zIndex:3, top:54, left:16, right:16 },
-  askShort: { right:'auto' },
-  askUnder: { top:92 },
-  askEdge: { left:8 },
+  // The measured stage begins below these rows. No film can displace the search field.
+  ask: { marginHorizontal:14, marginTop:2, marginBottom:4, zIndex:3 },
+  guestTitle: {height:32,alignItems:'center',justifyContent:'center'},
   sell: { zIndex:4, flexDirection:'row', alignItems:'center', gap:5, height:36, marginVertical:6, paddingLeft:9, paddingRight:13, borderRadius:12,
     backgroundColor:'#CFA861', backgroundImage:'linear-gradient(176deg, #F8E8BF 0%, #E2BF7C 26%, #C2954A 58%, #A97C36 80%, #D2AC67 100%)',
     boxShadow:'inset 0 1px 0 rgba(255,250,232,0.85), inset 0 -1px 0 rgba(84,54,12,0.65), 0 5px 10px rgba(0,0,0,0.6)' },
@@ -624,6 +648,7 @@ const styles = StyleSheet.create({
   shortcut: {minHeight:buttonHeight,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5},
   shortcutText: {color:'#F6D79E',fontSize:14,letterSpacing:.25,flexShrink:1,textAlign:'center'},
   separator: {position:'absolute',left:0,width:StyleSheet.hairlineWidth,height:14,backgroundColor:color.metalSoft},
+  off: {opacity:.5},
   power: {width:12,height:12,borderWidth:1.4,borderRadius:6,borderColor:'#EACB91',borderTopColor:'transparent',alignItems:'center'},
   stem: {width:1.5,height:6,borderRadius:1,backgroundColor:'#EACB91',marginTop:-3},
   play: {width:0,height:0,borderLeftWidth:8,borderLeftColor:'#EACB91',borderTopWidth:5,borderBottomWidth:5,borderColor:'transparent'},

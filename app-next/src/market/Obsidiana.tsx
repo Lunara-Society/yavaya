@@ -1,8 +1,8 @@
 import { useEventListener } from 'expo';
 import { VideoView } from 'expo-video';
 import { useEntranceFilm } from './useEntranceFilm';
-import { useLayoutEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet } from 'react-native';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 const FILM = require('../../assets/districts/nexus/obsidiana.mp4');
 
@@ -17,6 +17,8 @@ type Props = {
 /** The player clock drives the rail and the dip to black, even after a screen lock. */
 export function Obsidiana({active, sound, awaken, finish, skip}: Props) {
   const {player, firstFrame} = useEntranceFilm(FILM, active, sound, finish);
+  const [bounds, measure] = useState({width:0, height:0});
+  const width = Math.min(bounds.width, bounds.height * 9 / 16);
   const lit = useRef(false);
   const fading = useRef(false);
   const light = useRef(new Animated.Value(1)).current;
@@ -35,13 +37,24 @@ export function Obsidiana({active, sound, awaken, finish, skip}: Props) {
       Animated.timing(light, {toValue: 0, duration: 180, useNativeDriver: true}).start();
     }
   });
-  return <Pressable style={[StyleSheet.absoluteFill, styles.studio]} accessible={false} onPress={skip}>
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, {opacity: light}]}>
+  return <Pressable style={[StyleSheet.absoluteFill, styles.studio]} onLayout={({nativeEvent:{layout}})=>measure({width:layout.width, height:layout.height})}
+    accessible={false} onPress={skip}>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center, {opacity: light}]}>
       <VideoView player={player} nativeControls={false} surfaceType="textureView"
         contentFit="contain" onFirstFrameRender={firstFrame}
         style={StyleSheet.absoluteFill} />
+      {width>0 && <View style={[styles.frame,{width,height:width*16/9}]}>
+        <View style={[styles.edge,styles.left]}/><View style={[styles.edge,styles.right]}/>
+      </View>}
     </Animated.View>
   </Pressable>;
 }
 
-const styles = StyleSheet.create({studio: {backgroundColor: '#000'}});
+const styles = StyleSheet.create({
+  studio:{backgroundColor:'#000'},
+  center:{alignItems:'center',justifyContent:'center'},
+  frame:{flexDirection:'row',justifyContent:'space-between'},
+  edge:{width:'9%'},
+  left:{backgroundImage:'linear-gradient(90deg, #000000 0%, rgba(0,0,0,0) 100%)'},
+  right:{backgroundImage:'linear-gradient(270deg, #000000 0%, rgba(0,0,0,0) 100%)'},
+});

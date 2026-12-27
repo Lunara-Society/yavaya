@@ -42,3 +42,20 @@ export function screenPlayback(state: ScreenAudio) {
 export function stageSound(sound: boolean, calling: boolean, reserved: boolean, visible: boolean) {
   return sound && !calling && !(visible && reserved);
 }
+
+// The square film contains intentional detail shots. Establish the whole
+// bike first and return to the same rider before the final exhaust close-up.
+// Both dissolves follow the playhead, so pausing also freezes the dissolve.
+export function courierOpacity(seconds:number, duration:number) {
+  const start = (1.6 - seconds) / .52;
+  const end = duration > 4 ? (seconds - duration + 2.2) / .55 : 0;
+  return Math.max(0, Math.min(1, Math.max(start, end)));
+}
+
+// Let an outgoing sentence fade before the new district owns the speaker.
+// An explicit mute, call, background or lock still silences it immediately.
+export const handoffMs = 160;
+export function outgoingVolume(elapsed:number) {
+  const left = Math.max(0, Math.min(1, 1 - elapsed / handoffMs));
+  return left * left;
+}

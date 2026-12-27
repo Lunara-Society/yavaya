@@ -10,13 +10,13 @@ import { speakFirst } from './aloud';
 
 /**
  * The question on the home. Between one time and the next that it asks, it shows something people can say.
- * `short` is for small phones, where it stands beside Roxi instead of above her: only the question.
+ * On smaller screens keep a single, stable question. A suggestion opens as editable text.
  */
 const STAY_MS = 3400;
 const FADE_MS = 420;
-const LINES: readonly string[] = ASK.examples.flatMap(({ said }) => [ASK.title, `«${said}»`]);
+const LINES: readonly string[] = ASK.examples.flatMap(({ said }) => [ASK.title, said]);
 
-export function AskLine({ onPress, short = false }: { onPress: () => void; short?: boolean }) {
+export function AskLine({ onPress, short = false }: { onPress: (suggestion?: string) => void; short?: boolean }) {
   const calm = useStill();
   const still = calm || short;
   const [at, setAt] = useState(0);
@@ -34,12 +34,12 @@ export function AskLine({ onPress, short = false }: { onPress: () => void; short
   const line = LINES[still ? 0 : at]!;
   return (
     <View style={[recess, styles.line, short && styles.short]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={ASK.title} onPressIn={tap} onPress={onPress} style={({ pressed }) => [styles.ask, short ? styles.askShort : styles.grow, pressed && styles.down]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={line} onPressIn={tap} onPress={() => onPress(line === ASK.title ? undefined : line)} style={({ pressed }) => [styles.ask, styles.grow, short && styles.askShort, pressed && styles.down]}>
         <Icon name="search" size={19} tint={ink.gold} weight={1.9} />
-        <Animated.View style={[!short && styles.grow, { opacity: shown }]}><Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[styles.text, short && styles.small, line === ASK.title && styles.asked]}>{line}</Text></Animated.View>
+        <Animated.View style={[styles.grow, { opacity: shown }]}><Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2} style={[styles.text, short && styles.small, line === ASK.title && styles.asked]}>{line}</Text></Animated.View>
       </Pressable>
       {canHear() ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={H.speak} hitSlop={6} onPressIn={tap} onPress={() => { speakFirst(); onPress(); }} style={({ pressed }) => [gold, styles.mic, pressed && styles.down]}><Icon name="mic" size={19} tint={ink.onGold} weight={2} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={H.speak} hitSlop={4} onPressIn={tap} onPress={() => { speakFirst(); onPress(); }} style={({ pressed }) => [gold, styles.mic, pressed && styles.down]}><Icon name="mic" size={19} tint={ink.onGold} weight={2} /></Pressable>
       ) : null}
       {canHear() || short ? null : <View pointerEvents="none" style={styles.end}><Icon name="next" size={17} tint={ink.soft} /></View>}
     </View>
@@ -48,7 +48,7 @@ export function AskLine({ onPress, short = false }: { onPress: () => void; short
 
 const styles = StyleSheet.create({
   line: { height: 48, flexDirection: 'row', alignItems: 'center', paddingRight: 6, borderRadius: 24 },
-  short: { height: 44, paddingRight: 4 },
+  short: { height: 46, paddingRight: 5 },
   ask: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 11, paddingLeft: 16, paddingRight: 8 },
   askShort: { height: 44, gap: 6, paddingLeft: 11, paddingRight: 7 },
   mic: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },

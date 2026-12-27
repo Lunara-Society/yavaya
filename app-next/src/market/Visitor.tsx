@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Animated,Easing,StyleSheet,View} from 'react-native';
 import {useAudioPlayer} from 'expo-audio';
+import {perchSize} from './glass';
 import {Frames} from './Contact';
 
 const atlas=require('../../assets/districts/eco/atalaya.webp');
@@ -33,7 +34,7 @@ function Bird({size,roost,sound}:{size:number;roost:boolean;sound:boolean}){
   return <Frames side={6} source={atlas} time={frame} size={size}/>;
 }
 
-export function Perch({play,x,y,width,sound}:{play:boolean;x:number;y:number;width:number;sound:boolean}){
+export function Perch({play,x,y,width,sound,ceiling}:{ceiling:number;play:boolean;x:number;y:number;width:number;sound:boolean}){
   const [show,set]=useState(false);
   const played=useRef(false);
   const t=useRef(new Animated.Value(0)).current;
@@ -47,7 +48,8 @@ export function Perch({play,x,y,width,sound}:{play:boolean;x:number;y:number;wid
     return ()=>{clearTimeout(timer);move.stop();};
   },[play,t]);
   if(!show||!play)return null;
-  const size=Math.min(128,width*.319,y*1.38);
+  const size=perchSize(width,y,ceiling);
+  if (size<32) return null;
   const curve=(range:number[])=>t.interpolate({
     inputRange:[0,.79,1.46,1.99,2.34,2.49,3.27,3.66,4.36,5.6],outputRange:range,extrapolate:'clamp'});
   return <Animated.View pointerEvents="none" style={{position:'absolute',width:size,height:size,

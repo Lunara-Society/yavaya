@@ -29,7 +29,7 @@ Before you start: fetch, and build on top of the latest `preview/mercadito-v2`. 
 
 ## District stage and Android preview
 
-Obsidiana plays on each eligible cold start. The daily welcome is still controlled by
+The launch policy below applies to both opening films. The daily spoken welcome is controlled by
 roxi/greeting.ts. Replay the Guardian from Distritos.
 The 960 × 1280 entrance keeps the 720 × 1280 portrait centered. Render its extra 120px of
 wing movement on either side without clipping to the portrait or scaling the body. The presentation,
@@ -198,11 +198,21 @@ The native module changed. This release needs a matching APK. Verify physical-de
 
 ## Nexus 2 on Android
 
-Every eligible cold start plays Roxi's 12-second Obsidiana entrance. The former installation
-marker is ignored. The final Android Back also arms replay if the Activity stays cached.
-A lock or app switch resumes the existing session. Directo, reduced motion and an active
-screen reader bypass automatic playback. Distritos offers Obsidiana and El Guardián as
-separate replays. The signed-in state, preference keys and call entry point are unchanged.
+The automatic opening plays once every 24 elapsed hours per member on this device. Guests
+have their own clock. The primary administrator sees it on every eligible launch. The phone
+recognizes the existing owner-only flag from the account response and keeps that preference
+bound to the signed-in session. No network request blocks the opening. The first eligible
+launch after upgrading starts the timer because the old version only recorded a calendar date.
+
+A final Android Back followed by reopening uses the same policy as a cold start. A lock or
+app switch resumes the existing session. Directo, reduced motion, a screen reader and direct
+links bypass automatic playback. Distritos still offers Obsidiana and El Guardián as separate
+replays. The spoken greeting retains its independent daily limit.
+
+Mirador now has a fixed power switch next to Cine. Tap the picture for fullscreen. On small
+screens, the controls and listing link take precedence over the description. District switches
+fade the outgoing audio over 160 ms. Test with a narrated clip, rapid taps, mute and lock.
+Check the whole YavayaGo rider at the start, near the end, and on the replay screen.
 
 The H.264 portrait at `assets/districts/nexus/obsidiana.mp4` is bundled for offline playback.
 The rail accepts touches immediately. At 7.6 seconds the tiles brighten and begin to move. The

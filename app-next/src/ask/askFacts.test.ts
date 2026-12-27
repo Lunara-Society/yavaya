@@ -41,7 +41,7 @@ const SAID: Record<string, readonly string[]> = {
   quote: ['hacer un presupuesto', 'una cotización para un cliente', 'proforma'],
   inside: ['huele a gas', 'el inodoro no deja de correr', 'gotea la llave', 'se me va el agua del inodoro', 'cómo cambio el empaque', 'cuánto gas me queda', 'la llave del baño gotea', 'el recibo del agua vino caro'],
   power: ['qué gasta tanta luz', 'el recibo de la luz vino muy caro', 'cómo ahorrar luz', 'cuánto gasta el aire acondicionado', 'creo que tengo una fuga de luz'],
-  cv: ['busco trabajo', 'quiero hacer mi hoja de vida', 'necesito trabajo de cocinera', 'curriculum', 'busco chamba'],
+  cv: ['quiero hacer mi hoja de vida', 'curriculum', 'hacer mi CV'],
   interview: ['tengo una entrevista mañana', 'tengo una entrevista de trabajo mañana', 'qué digo en la entrevista', 'me pueden pedir prueba de embarazo para un trabajo'],
   letters: ['quiero aprender a leer', 'aprender a escribir', 'enseñarle a leer a mi mamá', 'no sé escribir mi nombre', 'quiero aprender a firmar', 'el abecedario'],
   english: ['quiero aprender inglés', 'quiero hablar inglés', 'practicar inglés para un call center', 'cómo se pronuncia'],
@@ -56,7 +56,7 @@ const SAID: Record<string, readonly string[]> = {
   rescue: ['me quiero ir de aquí', 'que me llamen para irme', 'un hombre me sigue', 'me siento incómoda en esta cita', 'tengo miedo'],
   safety: ['me estafaron', 'bloquear a alguien', 'borrar mi cuenta'],
   board: ['busco cuarto en alquiler', 'alquilo una casa', 'clases de guitarra', 'raid a Managua', 'busco apartamento'],
-  room: ['necesito un plomero', 'adoptar un gatito', 'mandar un paquete a Granada', 'busco electricista', 'donar ropa', 'mi vaca está enferma'],
+  room: ['busco trabajo', 'necesito trabajo de cocinera', 'busco chamba', 'necesito un plomero', 'adoptar un gatito', 'mandar un paquete a Granada', 'busco electricista', 'donar ropa', 'mi vaca está enferma'],
 };
 
 test('what people say leads to what helps, also when it is misspelled', () => {
@@ -103,4 +103,20 @@ test('words are compared by how they sound', () => {
 test('everything it can lead to exists, and every example shown is understood', () => {
   Object.keys(CUES).forEach((id) => { const [kind, where] = id.split(':'); assert.ok(where ? ROOMS[where] && ['board', 'room'].includes(kind!) : TOOLS[id], id); });
   ASK.examples.forEach(({ said, district }) => assert.equal(districtOf(understand(said)[0]!), district, said));
+});
+
+test('home suggestions fit and lead to the advertised task from Mercadito', () => {
+  for (const {said, district} of ASK.examples) {
+    assert.ok(said.length <= 20);
+    assert.equal(districtOf(understand(said, 'mercado')[0]!), district, said);
+  }
+  assert.deepEqual(understand('Busco una moto')[0]!.screen, {kind:'shop', query:'moto'});
+  assert.deepEqual(understand('Vendo mi bici')[0]!.screen, {kind:'sell', fields:{title:'Bici'}});
+  for (const said of ['Busco trabajo', 'Busco empleo', 'Busco chamba']) {
+    assert.deepEqual(understand(said)[0]!.screen, {kind:'hub', district:'trabajo'});
+  }
+  assert.equal(understand('Hacer mi CV')[0]!.id,'cv');
+  for (const said of ['Enviar un paquete', 'Necesito un envío', 'Necesito transporte']) {
+    assert.deepEqual(understand(said)[0]!.screen, {kind:'hub', district:'yavayago'});
+  }
 });

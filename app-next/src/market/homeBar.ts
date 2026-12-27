@@ -5,15 +5,16 @@ type Button = { key:Shortcut; weight:number; short:boolean };
 // Prefer the long Spanish actions. If the short forms cannot fit, keep the
 // navigation buttons together on top and the playback controls together below.
 const full:Record<Shortcut,number>={districts:72,atlas:52,fiado:54,screen:148,film:121};
-const compact:Record<Shortcut,number>={districts:72,atlas:52,fiado:54,screen:84,film:58};
+const compact:Record<Shortcut,number>={districts:68,atlas:49,fiado:50,screen:76,film:56};
 export const edgeInset=10;
 export const buttonHeight=48;
-export function homeBar(width:number,fontScale:number,selected:boolean,screenOff:boolean):Button[][] {
+export function homeBar(width:number,fontScale:number,selected:boolean):Button[][] {
   const scale=Math.max(1,fontScale);
   const budget=(width-2*edgeInset)/scale;
   // The credit notebook is opened many times a day, often without signal: it stays one tap away.
   const navigation:Shortcut[]=['districts','atlas','fiado'];
-  const media:Shortcut[]=!selected?[]:screenOff?['screen','film']:['film'];
+  // Power is a switch in a stable slot, including when Mirador is on.
+  const media:Shortcut[]=selected?['screen','film']:[];
   const keys=navigation.concat(media);
   const cost=(row:Shortcut[],sizes:Record<Shortcut,number>)=>row.reduce((sum,k)=>sum+sizes[k],0);
   const rows=media.length && cost(keys,compact)>budget?[navigation,media]:[keys];

@@ -10,8 +10,8 @@ import { playable } from '../films/library';
 import { driver } from '../roxi/driver';
 import { S } from '../strings';
 import {cinemaRequest,type Exhibit} from './roomLogic';
-import { cues, type Clip } from './glass';
-import { screenPlayback } from './playback';
+import { cues, type Clip, type reelFooter } from './glass';
+import { handoffMs, outgoingVolume, screenPlayback } from './playback';
 import { report } from './useReel';
 import { Miniature } from './Light';
 
@@ -25,15 +25,16 @@ export function FilmCover({poster,district}:{poster:string|null;district:number}
     style={[StyleSheet.absoluteFill,{alignItems:'center',justifyContent:'center',backgroundColor:'#060709'}]}>
     {size>0 && (!poster || ready!==poster) && <Miniature id={district} size={size} palm/>}
     {!!poster && <Image source={{uri:SERVER_URL+poster}} resizeMode="contain" onLoad={()=>show(poster)}
-      fadeDuration={0} style={StyleSheet.absoluteFill}/>}
+      fadeDuration={0} style={{width:'100%',height:'100%'}}/>}
   </View>;
 }
 
 type Props = {
+  leaving:boolean; footer:ReturnType<typeof reelFooter>; narrow:boolean;
   reflect?:(seconds:number)=>void;
   exhibit?:(request:Exhibit)=>void;
   dock:boolean; undock:()=>void;
-  manual:()=>void; district:number; clip:Clip; active:boolean; full:boolean; expand:(value:boolean)=>void; reduced:boolean; dismiss:()=>void;
+  manual:()=>void; district:number; clip:Clip; active:boolean; full:boolean; expand:(value:boolean)=>void; reduced:boolean;
   sound:boolean; quiet:()=>void; interrupt:()=>void; failed:()=>void; playing:(value:boolean,intended:boolean)=>void;
   step:(delta:number)=>void; count:number; index:number; offline:boolean; retry:()=>void;
   muted:boolean; setMuted:(value:boolean)=>void; speaking:boolean;
@@ -51,11 +52,6 @@ function Mark({icon}:{icon:string}) {
       borderBottomWidth:6,borderTopColor:'transparent',borderBottomColor:'transparent'}} />
     {icon === 'mute' ? <Text maxFontSizeMultiplier={1} style={{position:'absolute',right:0,color:'#FFF7E6',fontSize:12}}>×</Text> :
       <View style={{position:'absolute',left:8,width:8,height:12,borderRadius:6,borderRightWidth:1.5,borderColor:'#FFF7E6'}}/>}
-  </View>;
-  // The power mark: a ring open at the top with a stroke through the gap, drawn so every phone's font shows it.
-  if (icon === 'power') return <View style={{width:16,height:16,alignItems:'center',justifyContent:'center'}}>
-    <View style={{position:'absolute',width:13,height:13,borderRadius:7,borderWidth:1.5,borderColor:'#FFF7E6',borderTopColor:'transparent'}} />
-    <View style={{position:'absolute',top:0,width:1.5,height:8,backgroundColor:'#FFF7E6'}} />
   </View>;
   return <Text maxFontSizeMultiplier={1.15} style={s.glyph}>{icon}</Text>;
 }
@@ -78,7 +74,7 @@ export function Film(props:Props) {
   return <Playback key={String(src)} {...props} src={src} failed={next} />;
 }
 
-function Playback({reflect,exhibit,manual,district,clip,src,active,dock,undock,full,expand,reduced,dismiss,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
+function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,src,active,dock,undock,full,expand,reduced,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
   Props & {src:string|number}) {
   const auth = useAuth();
   const token = useRef(sessionToken()).current;
@@ -129,6 +125,17 @@ function Playback({reflect,exhibit,manual,district,clip,src,active,dock,undock,f
     p.loop = false; p.muted = !audible; p.audioMixingMode = 'auto'; p.timeUpdateEventInterval = .16;
   });
 
+  useLayoutEffect(() => {
+    if (!leaving || !audible) { player.volume = 1; return; }
+    const start = performance.now();
+    const fade = setInterval(() => {
+      const elapsed = performance.now() - start;
+      player.volume = outgoingVolume(elapsed);
+      if (elapsed >= handoffMs) clearInterval(fade);
+    }, 20);
+    return () => clearInterval(fade);
+  }, [player, leaving, audible]);
+
   const flush = useCallback(()=>{
     const state = watched.current;
     if (clip.id && state.seconds > .1) report(clip.id,token,'view',Math.round(state.seconds*1000),state.replay);
@@ -150,7 +157,7 @@ function Playback({reflect,exhibit,manual,district,clip,src,active,dock,undock,f
     if (cc) subtitle(lines.find(c=>c.from<=currentTime && currentTime<c.to)?.text ?? '');
   });
   useEventListener(player,'playToEnd',()=>{
-    if (!active || ended || broken.current) return;
+    if (!active || leaving || ended || broken.current) return;
     if (count > 1 && !reduced && !screenReader && index+1 < count) advance(1);
     else {end(true);reveal();flush();}
   });
@@ -253,10 +260,11 @@ function Playback({reflect,exhibit,manual,district,clip,src,active,dock,undock,f
   const art=cinemaRequest(clip);
   const button = action?.label ?? (clip.page ? S.miradorProfile : null);
   const transport = ended ? S.marketReplay : paused ? S.marketStart : S.marketPause;
+  const floating = !full && !dock;
   return <>
-    <View style={[s.video,{bottom:full || dock ? 0 : 76,borderRadius:full ? 0 : 7}]} {...swipe.panHandlers}>
-      {!painted && <FilmCover poster={clip.poster} district={district}/>}
-      <Animated.View testID="mirador-film" collapsable={false} pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:alpha}]}>
+    <View style={[s.video,{bottom:floating ? footer.height : 0,borderRadius:full ? 0 : 7}]} {...swipe.panHandlers}>
+      {(!painted || ended) && <FilmCover poster={clip.poster} district={district}/>}
+      <Animated.View testID="mirador-film" collapsable={false} pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:ended ? 0 : alpha}]}>
         <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain"
           onFirstFrameRender={()=>paint(true)} style={StyleSheet.absoluteFill} />
       </Animated.View>
@@ -266,13 +274,13 @@ function Playback({reflect,exhibit,manual,district,clip,src,active,dock,undock,f
         onPress={()=>dock ? undock() : full ? show ? controls(false) : reveal() : size()} onLongPress={full ? undefined : reveal} style={StyleSheet.absoluteFill} />
       {full && cc && !!line && <Text style={[s.sub,{bottom:show ? 184 : 110}]}>{line}</Text>}
       {clip.ai && <Text style={[s.ai,{bottom:full ? 152 : 5}]}>{S.miradorAI}</Text>}
-      <Animated.View pointerEvents={show ? 'box-none' : 'none'} importantForAccessibility={show ? 'auto':'no-hide-descendants'}
+      {!floating && <Animated.View pointerEvents={show ? 'box-none' : 'none'} importantForAccessibility={show ? 'auto':'no-hide-descendants'}
         style={[s.toolbar,{opacity:buttons}]}>
         <Control name={soundOn ? S.soundOff : S.soundOn} icon={soundOn ? 'audio' : 'mute'} press={volume} on={soundOn} />
         {!error && <Control name={transport} icon={ended ? '↻' : paused ? '▷' : 'Ⅱ'} press={toggle} />}
         {full && clip.captions && <Control name={S.miradorCC} icon="CC" press={()=>{reveal();caption(!cc);}} on={cc} />}
         <Control name={dock ? S.docked : full ? S.miradorShrink : S.miradorExpand} icon={full ? '×' : 'expand'} press={dock?undock:size} />
-      </Animated.View>
+      </Animated.View>}
       {full && show && count > 1 && <View style={s.arrows}>
         <Control name={S.miradorPrev} icon="‹" press={()=>{manual();advance(-1);}} />
         <Text style={s.meta}>{index+1} / {count}</Text>
@@ -285,28 +293,36 @@ function Playback({reflect,exhibit,manual,district,clip,src,active,dock,undock,f
         <Animated.View style={[s.time,{transform:[{scaleX:progress}]}]}/>
       </Animated.View>
     </View>
-    {!dock && <View pointerEvents="box-none" style={[s.footer,full && s.large]}>
+    {!dock && <View pointerEvents="box-none" style={[s.footer,{height:footer.height},full && s.large]}>
+      {floating && footer.controls && <View style={s.inline}>
+        <Control name={soundOn ? S.soundOff : S.soundOn} icon={soundOn ? 'audio' : 'mute'} press={volume} on={soundOn} />
+        {!error && <Control name={transport} icon={ended ? '↻' : paused ? '▷' : 'Ⅱ'} press={toggle} />}
+        {!narrow && (count > 1
+          ? <Control name={S.miradorNext} icon="›" press={()=>{manual();advance(1);}} />
+          : <Control name={S.miradorExpand} icon="expand" press={size} />)}
+      </View>}
       {full&&show&&art&&exhibit&&<Pressable accessibilityRole="button" style={{alignSelf:'flex-start',minHeight:44,justifyContent:'center',paddingHorizontal:15,borderRadius:23,backgroundColor:'#18150FF2'}}
         onPress={()=>{interrupt();exhibit(art);}}><Text style={{fontSize:15,color:'#F5D59D'}}>Ver con Roxi  ›</Text></Pressable>}
-      {(show || !!button) && <View style={s.words} pointerEvents="none">
-        <Text style={[s.title,full && s.head]} numberOfLines={full ? 2 : 1} adjustsFontSizeToFit={!full}>{clip.title}</Text>
-        {!!clip.byline && <Text style={s.meta} numberOfLines={1}>{clip.byline}</Text>}
+      {(full ? show || !!button : footer.info) && <View style={full ? s.words : s.details} pointerEvents="none">
+        {actionError && floating ? <Text accessibilityLiveRegion="polite" style={s.meta} numberOfLines={2} adjustsFontSizeToFit>{S.miradorFailure}</Text> : <>
+          <Text style={[s.title,full ? s.head : s.name]} numberOfLines={full ? 2 : 1} adjustsFontSizeToFit={!full} maxFontSizeMultiplier={full ? undefined : 1.15}>{clip.title}</Text>
+          {!!clip.byline && <Text style={[s.meta,!full && s.byline]} numberOfLines={1} maxFontSizeMultiplier={full ? undefined : 1.15}>{clip.byline}</Text>}
+        </>}
       </View>}
-      <View style={s.row} pointerEvents="box-none">
+      {(full || !!button) && <View style={s.row} pointerEvents="box-none">
         {button ? <Pressable accessibilityRole="link" accessibilityHint={action?.whatsapp ? S.miradorMessage : undefined}
           style={({pressed})=>[s.cta,pressed && s.down]} onPress={()=>void act()}>
           <Text adjustsFontSizeToFit numberOfLines={1} style={s.ctaText}>{button}  ›</Text>
-        </Pressable> : !full && show && count>1 ? <Control name={S.miradorNext} icon="›" press={()=>{manual();advance(1);}} /> : null}
-        {!full && show && <Control name={S.miradorHide} icon="power" press={dismiss} />}
+        </Pressable> : null}
         {full && show && offline && <Pressable accessibilityRole="button" onPress={retry} style={s.extra}>
           <Text style={s.meta}>{S.miradorRefresh}</Text></Pressable>}
         {full && show && action && clip.page && <Pressable accessibilityRole="link" style={s.extra} onPress={()=>void act(true)}>
           <Text style={s.meta}>{S.miradorProfile}</Text></Pressable>}
-      </View>
+      </View>}
       {full && show && action?.signIn && auth.status === 'signed_out' && <Pressable accessibilityRole="button"
         style={s.extra} onPress={()=>{pause(true);interrupt();void auth.signIn('any');}}>
         <Text style={s.meta}>{S.miradorAccess}</Text></Pressable>}
-      {actionError && <Text accessibilityLiveRegion="polite" style={s.meta}>{S.miradorFailure}</Text>}
+      {full && actionError && <Text accessibilityLiveRegion="polite" style={s.meta}>{S.miradorFailure}</Text>}
     </View>}
   </>;
 }
@@ -314,7 +330,7 @@ function Playback({reflect,exhibit,manual,district,clip,src,active,dock,undock,f
 const s = StyleSheet.create({
   video:{position:'absolute',top:0,left:0,right:0,overflow:'hidden',backgroundColor:'#030408'},
   toolbar:{position:'absolute',top:0,left:0,right:0,flexDirection:'row',justifyContent:'space-between'},
-  hit:{minHeight:44,minWidth:38,width:44,flexShrink:1,alignItems:'center',justifyContent:'center'},
+  hit:{minHeight:44,minWidth:42,width:44,flexShrink:1,alignItems:'center',justifyContent:'center'},
   dot:{backgroundColor:'#060A10B0',height:29,minWidth:29,borderRadius:16,alignItems:'center',justifyContent:'center'},
   chosen:{backgroundColor:'#79511C'},
   glyph:{fontSize:16,fontWeight:'600',color:'#FFF7E6'},
@@ -322,7 +338,11 @@ const s = StyleSheet.create({
   track:{position:'absolute',left:5,right:5,height:1.5,backgroundColor:'#FFFFFF44'},
   time:{flex:1,backgroundColor:'#FED696',transformOrigin:'left center'},
   sub:{position:'absolute',alignSelf:'center',maxWidth:'94%',backgroundColor:'#000C',color:'#fff',fontSize:17,padding:5,textAlign:'center'},
-  footer:{position:'absolute',bottom:0,left:0,right:0,height:76,justifyContent:'flex-end'},
+  footer:{position:'absolute',bottom:0,left:0,right:0,justifyContent:'flex-end'},
+  inline:{height:44,flexDirection:'row',justifyContent:'space-evenly',alignItems:'center'},
+  details:{height:42,justifyContent:'center',paddingHorizontal:5,overflow:'hidden'},
+  name:{lineHeight:17,includeFontPadding:false},
+  byline:{lineHeight:15,includeFontPadding:false,color:'#D0C3AE'},
   large:{height:'auto',bottom:16,paddingHorizontal:14},
   title:{fontSize:13,fontWeight:'600',color:'#FFF9EA',textShadowColor:'#000',textShadowRadius:4},
   words:{paddingHorizontal:4,marginTop:3,flexShrink:1},

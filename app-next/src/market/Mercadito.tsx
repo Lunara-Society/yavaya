@@ -6,7 +6,7 @@ import { AccessibilityInfo, Animated, AppState, BackHandler, Easing, Pressable, 
 import { color, space, type } from '../design/tokens';
 import { filmOf, playable } from '../films/library';
 import { S } from '../strings';
-import { changeFilm, shouldPlay } from './playback';
+import { changeFilm, courierOpacity, shouldPlay } from './playback';
 import { courier, Miniature } from './Light';
 import { marketId, showcases } from './showcase';
 
@@ -26,6 +26,7 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   const [options, setOptions] = useState(false);
   const [reduced, setReduced] = useState(true);
   const [landing, setLanding] = useState(false);
+  const rider = useRef(new Animated.Value(1)).current;
   const drift = useRef(new Animated.Value(0)).current;
   const [bounds, setBounds] = useState({width: 0, height: 0});
   const width = Math.min(bounds.width, bounds.height * exhibit.aspect);
@@ -46,6 +47,7 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   });
   useEventListener(player, 'playToEnd', () => send('ended'));
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
+    if (portrait) rider.setValue(courierOpacity(currentTime, player.duration));
     // Meet the matching poster at the fade, without ever exposing the next district.
     if (!shop) return;
     if (player.duration > 1 && currentTime >= player.duration - .78) setLanding(true);
@@ -100,6 +102,7 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   function toggle() {
     if (!visible) {
       setLanding(false);
+      rider.setValue(1);
       player.currentTime = 0;
     }
     send('toggle');
@@ -125,11 +128,16 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
             <VideoView player={player} contentFit="contain" surfaceType="textureView"
               onFirstFrameRender={() => setReady(true)} nativeControls={false} style={StyleSheet.absoluteFill} />
           </View>
-          {(!visible || !ready || landing) && (
-            <Animated.View pointerEvents={shop || portrait ? 'none' : 'box-none'} style={styles.poster}>
+          {/* Always keep the full rider decoded. Explicit dimensions override
+              the original JPEG dimensions on Android, even on a replay. */}
+          {portrait && <Animated.View pointerEvents="none" style={[styles.poster,{opacity:visible && ready ? rider : 1}]}>
+            <Animated.Image resizeMode="contain" fadeDuration={0} source={courier} style={styles.rider} />
+          </Animated.View>}
+          {!portrait && (!visible || !ready || landing) && (
+            <Animated.View pointerEvents={shop ? 'none' : 'box-none'} style={styles.poster}>
               <Animated.View style={[styles.art, {transform: [{translateY: drift}]}]}>
-                {shop || portrait ? <Animated.Image resizeMode="contain" fadeDuration={0} source={portrait ? courier : POSTER}
-                  style={StyleSheet.absoluteFill} /> :
+                {shop ? <Animated.Image resizeMode="contain" fadeDuration={0} source={POSTER}
+                  style={styles.art} /> :
                   width > 0 && <Miniature id={id} size={width * .87} interactive={!visible} />}
               </Animated.View>
             </Animated.View>
@@ -164,7 +172,8 @@ const styles = StyleSheet.create({
   frame: { overflow: 'hidden', backgroundColor: color.void },
   row: { width: '100%', minHeight: 52, alignItems: 'center', justifyContent: 'center' },
   art: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
-  poster: { width: '100%', height: '100%', backgroundColor: color.void },
+  poster: { position:'absolute',left:0,right:0,top:0,bottom:0, alignItems: 'center', justifyContent: 'center', backgroundColor: color.void },
+  rider: {width:'94%',height:'94%' },
   transport: { width: '100%', paddingHorizontal: space[5], flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly', gap: space[3] },
   control: { minWidth: 48, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2] },
   copy: { fontSize: type.pill, color: color.text },

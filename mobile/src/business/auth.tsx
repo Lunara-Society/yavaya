@@ -79,6 +79,12 @@ async function readStored(): Promise<string | null> {
   }
 }
 
+/** Local cache binding only. A movie preference must never contain the bearer token. */
+export async function sessionTag(token?: string): Promise<string | null> {
+  const value = token ?? await readStored();
+  return value ? Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, 'opening:' + value) : null;
+}
+
 async function store(token: string | null): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
