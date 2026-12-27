@@ -328,7 +328,7 @@ test('the Guardian, feather and three distinct offline reaches use the measured 
   }
 });
 
-import { glassBox, readReel, localPath, cues, reachOpacity } from './glass.ts';
+import { glassBox, readReel, localPath, cues, reachOpacity, reachWindow } from './glass.ts';
 
 test('Mirador stays on viewer left with the head, jacket, feet and all 16 palm objects clear',()=>{
   for (const [width,height] of [[290,184],[320,295],[360,452],[384,520],[412,582],[480,690],[640,965]]) {
@@ -389,11 +389,25 @@ test('screen captions accept WebVTT identifiers, CRLF and cue positions',()=>{
   assert.deepEqual(cues(sheet),[{from:1,to:3.22,text:'Hola'},{from:3.5,to:4,text:'Otra vez'}]);
 });
 
-test('the live pose covers the reach decoder startup and its tail, with a full gesture at contact', () => {
-  for (let i = 0; i <= 12; i++) assert.equal(reachOpacity(i), 0);
-  for (let i = 22; i <= 125; i++) assert.equal(reachOpacity(i), 1);
-  for (let i = 137; i < 150; i++) assert.equal(reachOpacity(i), 0);
-  for (let i = 1; i < 150; i++) assert.ok(Math.abs(reachOpacity(i) - reachOpacity(i-1)) <= .101);
+test('Mirador switches between opaque takes only on matching poses, never fading Roxi', () => {
+  for(let tick=0; tick<=600; tick++) {
+    const frame=tick/4;
+    assert.equal(reachOpacity(frame,false),0);
+    const visible=reachOpacity(frame,true);
+    assert(visible===0 || visible===1);
+    if(frame<1 || frame>=137) assert.equal(visible,0);
+    if(frame>=5 && frame<=133) assert.equal(visible,1);
+  }
+  assert.equal(reachOpacity(NaN,true),0);
+});
+
+test('the Mirador window covers the moving arm without replacing the face, zipper, far hand or boots', () => {
+  for(const scale of [.15,.25,.333,.5,1,1.5]) {
+    const crop=reachWindow(720*scale,1280*scale);
+    const covers=(x:number,y:number)=>x*scale<crop.width && y*scale>=crop.top && y*scale<crop.top+crop.height;
+    for(const [x,y] of [[182,342],[40,411],[208,474],[180,762]]) assert(covers(x,y));
+    for(const [x,y] of [[290,236],[325,533],[590,454],[180,1140]]) assert(!covers(x,y));
+  }
 });
 
 test('the separate Mirador performance includes picture, sound and a matching lighting pass',()=>{

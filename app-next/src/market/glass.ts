@@ -7,11 +7,19 @@ export function blocking(width: number, height: number) {
   return {plate, height: h, left, top: (height - h) / 2};
 }
 
-// Start on the already visible hold pose, well past the decoder's blank lead-in.
-// Both takes share a body plate. The second hand keeps its live district object.
-export function reachOpacity(frame: number) {
+// The 720 × 1280 take starts and ends in the same hold pose. Keep the
+// underlying face, zipper, boots and raised palm live throughout the gesture.
+// Include the hanging fingertips (y=762) as well as the extended arm.
+export function reachWindow(width: number, height: number) {
+  const top = height * 304 / 1280;
+  return {top, width: width * 240 / 720, height: height * 496 / 1280};
+}
+
+// Fractional opacity on the Android texture darkens the presenter underneath.
+// Switch only on matching poses, after the first decoded picture is available.
+export function reachOpacity(frame: number, painted: boolean) {
   'worklet';
-  return Math.max(0, Math.min(1, (frame - 12) / 10, (137 - frame) / 12));
+  return painted && frame >= 2 && frame < 136 ? 1 : 0;
 }
 
 // Dedicated rows for playback, seller details and a listing link. On short

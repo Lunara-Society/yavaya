@@ -3,7 +3,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import A, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import { glassBox, reachOpacity } from './glass';
+import { glassBox, reachOpacity, reachWindow } from './glass';
 
 const take = require('../../assets/districts/nexus/mirador-reach.mp4');
 const star = require('../../assets/districts/nexus/star.png');
@@ -49,13 +49,12 @@ export function Hand({width,height,sound,frame,finish}: Reach & {
     const timeout = setTimeout(end,4300);
     return () => clearTimeout(timeout);
   },[end,player]);
-  // Clip only the side reaching towards the pane. Both video plates now sit
-  // below the same floor, reflections, room lights, rim and held miniature.
-  const shade = useAnimatedStyle(() => ({opacity:painted ? reachOpacity(frame.value) : 0}));
-  return <A.View pointerEvents="none" style={[{position:'absolute',top:0,left:0,
-      width:width*.664,height,overflow:'hidden'},shade]}>
+  const crop = reachWindow(width,height);
+  const gate = useAnimatedStyle(() => ({opacity:reachOpacity(frame.value,painted)}));
+  return <A.View pointerEvents="none" style={[{position:'absolute',left:0,overflow:'hidden'},crop,gate]}>
     <VideoView player={player} onFirstFrameRender={() => paint(true)} surfaceType="textureView"
-      nativeControls={false} contentFit="contain" style={{width,height}} />
+      nativeControls={false} contentFit="contain"
+      style={{position:'absolute',left:0,top:-crop.top,width,height}} />
   </A.View>;
 }
 

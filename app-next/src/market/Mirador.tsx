@@ -179,6 +179,10 @@ function Glass(props: Props & Pick<ReturnType<typeof useOpening>, 'frame'|'phase
   const lens = useAnimatedStyle(()=>({
     opacity:interpolate(frame.value,[52,75,111,139],[0,.54,.94,1],'clamp'),
   }));
+  // Wait for the panel to settle before laying readable text over it.
+  const caption = useAnimatedStyle(()=>({
+    opacity:reduced ? 1 : interpolate(frame.value,[114,127],[0,1],'clamp'),
+  }));
   const floor = box.floor;
   const ready = live && !reel.loading;
   return <View style={[StyleSheet.absoluteFill,{zIndex:6}]} pointerEvents={live ? 'box-none':'none'}
@@ -208,7 +212,7 @@ function Glass(props: Props & Pick<ReturnType<typeof useOpening>, 'frame'|'phase
         <FilmCover poster={clip.poster} district={id}/>
       </A.View>}
       {!ready && !reel.loading && reserved > 0 && footer.info &&
-        <A.View pointerEvents="none" style={[{position:'absolute',bottom:0,left:0,right:0,height:reserved},lens]}>
+        <A.View pointerEvents="none" style={[{position:'absolute',bottom:0,left:0,right:0,height:reserved},caption]}>
           <FilmIdentity clip={clip}/>
         </A.View>}
       {ready && <Film footer={footer} narrow={box.width < 132} reflect={reflect} key={String(clip.src)+'-'+reel.cycle} {...props} district={id} clip={clip} count={reel.count} index={reel.index}
