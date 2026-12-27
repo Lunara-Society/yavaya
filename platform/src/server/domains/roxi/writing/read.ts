@@ -7,12 +7,18 @@ import { table } from './table';
  * two, and Roxi must not ask for what she was just told. Nothing is guessed: what cannot be read is asked.
  */
 
-/** A number with its separators, a word, or one of the marks that say what a number is. Matches "1,350", "12:30", "pesos", "$" and "%"; rejects "!" and spaces. Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5Cd%5B%5Cd.%2C%3A%2F%5D*%7C%5Ba-z%5D%2B%7C%5B%24%25%5D */
-export const PIECE = /\d[\d.,:/]*|[a-z]+|[$%]/g;
+/** A number with its separators, a word, or one of the marks that say what a number is. Matches "1,350", "12:30", "7½", "pesos", "$" and "%"; rejects "!" and spaces. Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5Cd%5B%5Cd.%2C%3A%2F%5D%2A%5B%C2%BC%C2%BD%C2%BE%5D%3F%7C%5B%C2%BC%C2%BD%C2%BE%5D%7C%5Ba-z%5D%2B%7C%5B%24%25%5D */
+export const PIECE = /\d[\d.,:/]*[¼½¾]?|[¼½¾]|[a-z]+|[$%]/g;
 /** What ends a sentence, stuck to a number. Matches the "." of "300."; rejects "3.5". Tester: https://regex101.com/?flavor=javascript&regex=%5B.%2C%3A%2F%5D%2B%24 */
 const TAIL = /[.,:/]+$/;
 const DIGIT = '0123456789';
 const isNumber = (piece: string | undefined): boolean => piece !== undefined && DIGIT.includes(piece[0]!);
+/** Parts of one, as telephones write them, and with a bar: "7½ libras", "1/2 libra". */
+const SIGNS: Readonly<Record<string, number>> = table({ '¼': 0.25, '½': 0.5, '¾': 0.75 });
+const BARS: Readonly<Record<string, number>> = table({ '1/4': 0.25, '1/2': 0.5, '3/4': 0.75, '1/3': 1 / 3, '2/3': 2 / 3 });
+/** Only before one of these: alone, "1/2" is the first of February. */
+const MEASURED = new Set(['libra', 'libras', 'lb', 'lbs', 'kilo', 'kilos', 'kg', 'onza', 'onzas', 'taza', 'tazas', 'cup', 'cups', 'litro', 'litros', 'galon', 'galones', 'cucharada', 'cucharadas', 'cucharadita', 'cucharaditas', 'pound', 'pounds', 'metro', 'metros', 'manzana', 'manzanas', 'docena', 'quintal', 'pulgada', 'pulgadas']);
+const partAt = (pieces: readonly string[], at: number): number | undefined => SIGNS[pieces[at] ?? ''] ?? (MEASURED.has(pieces[at + 1] === 'de' ? pieces[at + 2] ?? '' : pieces[at + 1] ?? '') ? BARS[pieces[at] ?? ''] : undefined);
 
 const ONES: Readonly<Record<string, number>> = table({
   un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17,
@@ -91,11 +97,17 @@ export function read(text: string): Reading {
 /** "9 mil", "nueve mil quinientos", "1,350": the number that starts here, and where it ends. */
 function numberAt(pieces: readonly string[], start: number): { value: number; end: number } | null {
   const first = pieces[start]!;
+  const share = partAt(pieces, start);
+  if (share !== undefined) return { value: share, end: start + 1 };
   if (isNumber(first)) {
+    const sign = SIGNS[first.at(-1)!];
+    if (sign) return { value: parseAmount(first.slice(0, -1)) + sign, end: start + 1 };
     // An hour or a date is read somewhere else.
     if (first.includes(':') || first.includes('/')) return null;
     const value = parseAmount(first);
     if (!Number.isFinite(value)) return null;
+    const more = partAt(pieces, start + 1);
+    if (more !== undefined) return { value: value + more, end: start + 2 };
     const by = TIMES[pieces[start + 1] ?? ''];
     if (!by) return { value, end: start + 1 };
     // "2 mil 500".

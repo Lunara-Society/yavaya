@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { batchWords } from '@/i18n/batch';
 import { cutsWords } from '@/i18n/cuts';
 import { studyWords } from '@/i18n/study';
 import { posterWords } from '@/i18n/poster';
@@ -8,6 +9,7 @@ import { db } from '@/server/db/client';
 import { GROUPS, type Lesson } from '@/server/domains/roxi/school/lesson';
 import { whatSheWasTaught } from '@/server/domains/roxi/school/store';
 import { AppShell } from '@/ui/components/app-shell';
+import { BATCH_PAGE } from '@/ui/batch/link';
 import { CUTS_PAGE } from '@/ui/cuts/link';
 import { STUDY_PAGE } from '@/ui/study/link';
 import { POSTER_PAGE } from '@/ui/poster/link';
@@ -32,6 +34,7 @@ export default async function AskHerPage() {
   const { lessons } = await whatSheWasTaught(db());
   const picture = posterWords(locale).page;
   const cuts = cutsWords(locale);
+  const batch = batchWords(locale);
   const study = studyWords(locale);
   return (
     <AppShell t={t} language={language} theme={theme} member={member}>
@@ -41,6 +44,7 @@ export default async function AskHerPage() {
       </section>
       <a className="pd-picture" href={POSTER_PAGE}><b>{picture.h1}</b><span>{picture.description}</span></a>
       <div className="pd-tools">
+        <a className="pd-picture" href={BATCH_PAGE}><b>{batch.page.h1}</b><span>{batch.door}</span></a>
         <a className="pd-picture" href={CUTS_PAGE}><b>{cuts.page.h1}</b><span>{cuts.door}</span></a>
         <a className="pd-picture" href={STUDY_PAGE}><b>{study.h1}</b><span>{study.door}</span></a>
       </div>

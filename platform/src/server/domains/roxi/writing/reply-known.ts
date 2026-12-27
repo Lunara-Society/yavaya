@@ -6,8 +6,11 @@ import { greetingWords, put } from '@/i18n/greeting';
 import { startAt } from '@/ui/greeting/link';
 import { posterWords } from '@/i18n/poster';
 import { posterAt } from '@/ui/poster/link';
+import { batchWords } from '@/i18n/batch';
 import { cutsWords } from '@/i18n/cuts';
 import { CUT_RULES } from '@/config/cuts';
+import { BATCH_PAGE, batchAt } from '@/ui/batch/link';
+import { sayBatch } from '@/ui/batch/say';
 import { CUTS_PAGE, jobAt } from '@/ui/cuts/link';
 import { outOfOne, planCuts } from '@/ui/cuts/plan';
 import { sayPlan, withUnit } from '@/ui/cuts/say';
@@ -171,6 +174,12 @@ export function known(say: Say & { country?: string }, who: Who): Reply | null {
       const { kind, title, price, currency } = say;
       const cost = price && currency ? formatLocalPrice(Math.round(Number(price) * 100), currency, locale) : price;
       return { ...nothing, lines: [title ? put(chat.ready, { title }) : chat.plain], links: [{ label: chat.button, href: posterAt({ kind, title, ...(cost ? { price: cost } : {}) }), strong: true }] };
+    }
+    case 'batch': {
+      const all = batchWords(locale);
+      if (say.how === 'ask') return { ...nothing, lines: [all.chat.ask], links: [{ label: all.page.h1, href: BATCH_PAGE }] };
+      const told = sayBatch(say.batch, all, locale);
+      return { ...nothing, lines: [[told.reach ? `${told.reach}.` : '', told.first].filter(Boolean).join(' '), told.want ? `${told.want} ${told.buy.join(', ')}.` : told.enough, told.unknown].filter(Boolean), links: [{ label: all.chat.button, href: batchAt(say.batch), strong: true }] };
     }
     case 'cuts': {
       const all = cutsWords(locale);

@@ -477,6 +477,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.study.evidence',
   },
   {
+    // How many come out of what there is, what runs out first and what to buy for more, worked out on their own telephone (docs/BATCH.md).
+    key: 'batch',
+    nameKey: 'capability.batch.name',
+    detailKey: 'capability.batch.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.batch.evidence',
+  },
+  {
     // How many rods, pipes or boards to buy and where to cut them, worked out on their own telephone (docs/CUTS.md).
     key: 'cuts',
     nameKey: 'capability.cuts.name',

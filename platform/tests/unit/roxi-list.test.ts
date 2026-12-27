@@ -13,6 +13,8 @@ describe('the shopping list, as people say it', () => {
   it('writes down what is said, with its measure and its price', () => {
     expect(things('apunta arroz, dos libras de queso y jabón en mi lista')).toEqual(['add', 'Arroz', 'Dos libras de queso', 'Jabón']);
     expect(things('ponme en la lista media libra de mantequilla a C$45')).toEqual(['add', 'Media libra de mantequilla = 45']);
+    // A half is not lost: with its sign, with a bar or in words.
+    expect(things('apunta 7½ libras de cerdo, 1/2 libra de queso y 2 libras y media de arroz en mi lista')).toEqual(['add', '7½ libras de cerdo', '1/2 libra de queso', '2 libras y media de arroz']);
     expect(things('lista del súper: leche, pan, café y azúcar')).toEqual(['add', 'Leche', 'Pan', 'Café', 'Azúcar']);
     expect(things('anota en la lista que hay que comprar gas')).toEqual(['add', 'Gas']);
     expect(things('add milk and bread to my shopping list')).toEqual(['add', 'Milk', 'Bread']);

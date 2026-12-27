@@ -1,0 +1,58 @@
+/* "¿Para cuántos me alcanza?" (docs/BATCH.md): loaded by /alcanza alone. What is looked at is the answer, and the one thing that runs out first. */
+.bt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; max-width: 66rem; margin: 0 auto; }
+.bt :is(h1, h2, h3, p) { margin: 0; text-wrap: pretty; }
+.bt h1 { font: 600 clamp(2.3rem, 10.5vw, 3.9rem)/1.02 var(--serif); letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
+.bt p { line-height: 1.5; color: var(--text); }
+.bt header p { margin-top: 12px; max-width: 34rem; font-size: 1.14rem; color: var(--text-2); }
+.bt header .bt-example { color: var(--text); font-weight: 600; }
+.bt :is(button, input, select, a):focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+.bt-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-width: 0; align-content: start; }
+.bt fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.bt :is(legend, .bt-field label) { display: block; padding: 0; margin-bottom: 10px; font: 600 1.2rem/1.2 var(--serif); color: var(--text); }
+.bt :is(input, select) { width: 100%; min-height: 56px; padding: 0 16px; border: 1.5px solid var(--text-3); border-radius: 12px; background: var(--surface-base); color: var(--text); font: 600 1.2rem/1.2 var(--sans); font-variant-numeric: tabular-nums; }
+.bt ::placeholder { color: var(--text-3); font-weight: 500; }
+.bt-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: end; }
+.bt-rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.bt-rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 14px; padding: 18px 0; border-top: 1px solid var(--line-strong); }
+.bt-rows li:first-child { padding-top: 0; border-top: 0; }
+.bt-rows li > input { grid-column: 1; width: calc(200% + 14px - 58px); }
+.bt-rows li > button { grid-column: 2; justify-self: end; width: 48px; height: 56px; border: 0; background: none; color: var(--text-2); font-size: 1.1rem; cursor: pointer; }
+.bt-rows li > button:disabled { opacity: 0.3; cursor: default; }
+.bt-measure label { display: block; margin-bottom: 6px; font-size: 1rem; color: var(--text-2); }
+.bt-measure > div { display: grid; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); }
+.bt-measure input { padding: 0 10px; border-right: 0; border-radius: 12px 0 0 12px; }
+.bt-measure select { padding: 0 2px 0 8px; border-radius: 0 12px 12px 0; font-size: 1rem; font-weight: 500; text-overflow: ellipsis; }
+.bt-measure :focus-visible { position: relative; z-index: 1; }
+.bt-add { min-height: 50px; margin-top: 4px; padding: 0 18px; border: 1.5px dashed var(--text-3); border-radius: 12px; background: none; color: var(--text); font: 700 1.06rem/1.1 var(--sans); cursor: pointer; }
+
+.bt-said { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.bt-said h2 { font: 600 clamp(1.9rem, 8vw, 2.7rem)/1.06 var(--serif); letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
+.bt-said h3 { margin-top: 14px; font: 600 1.4rem/1.2 var(--serif); color: var(--text); text-wrap: balance; }
+.bt-said > p { font-size: 1.12rem; }
+.bt-staves, .bt-buy { list-style: none; margin: 0; padding: 0; }
+.bt-staves { display: grid; gap: 18px; margin: 8px 0 4px; }
+.bt-staves li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: baseline; color: var(--text); }
+.bt-staves b { font: 700 1.1rem/1.2 var(--sans); }
+.bt-staves b::first-letter { text-transform: uppercase; }
+.bt-staves span { text-align: right; font-size: 1.04rem; line-height: 1.3; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.bt-staves i { grid-column: 1 / -1; position: relative; display: block; height: 16px; border-radius: 4px; background: var(--surface-base); }
+.bt-staves u { display: block; height: 100%; min-width: 4px; border-radius: 4px; background: var(--text-3); }
+.bt-staves [data-first] u { background: var(--gold); }
+.bt-staves [data-first] b { color: var(--text); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 5px; }
+/* How far it reaches, the same for all of them. */
+.bt-staves s { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -2px; background: var(--text); }
+.bt-buy { display: grid; }
+.bt-buy li { padding: 13px 0; border-top: 1px solid var(--line-strong); font-size: 1.16rem; line-height: 1.35; color: var(--text); font-variant-numeric: tabular-nums; }
+.bt-buy li:first-child { border-top: 0; }
+.bt .bt-small { font-size: 1rem; color: var(--text-2); }
+.bt-trouble { padding: 18px; border-radius: 12px; border: 1.5px solid var(--gold); }
+.bt-do { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.bt-do > * { flex: 1 1 12rem; min-height: 60px; justify-content: center; font-size: 1.12rem; }
+.bt-do .is-main { border-color: transparent; background: var(--gold); color: #1a1206; }
+
+@media (min-width: 860px) {
+  .bt { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); column-gap: 56px; }
+  .bt header { grid-column: 1 / -1; }
+  .bt-said { position: sticky; top: 96px; }
+}

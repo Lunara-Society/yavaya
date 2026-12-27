@@ -19,6 +19,7 @@ import { reckon } from './math';
 import { homeIn, returnIn, type ReturnQuestion } from './returning';
 import { birthdayTold, greetIn, type GreetOrder } from './greet';
 import { posterIn, type PosterOrder } from './poster';
+import { batchIn, type BatchOrder } from './batch';
 import { cutsIn, type CutsOrder } from './cuts';
 import { busIn, type BusSaid } from './bus';
 import { planIn } from './plans';
@@ -71,6 +72,8 @@ export type Say =
   | ({ do: 'poster' } & PosterOrder)
   /** How to cut rods, pipes or wood (cuts.ts). */
   | ({ do: 'cuts' } & CutsOrder)
+  /** How many come out of what there is, and what to buy for more (batch.ts). */
+  | ({ do: 'batch' } & BatchOrder)
   /** Arriving well (journey.ts). `sure`: they said yes to what she understood. */
   | { do: 'journey'; order: JourneyOrder; sure: boolean }
   | { do: 'ask_journey'; trip: Trip; what: 'where' | 'when'; again: boolean }
@@ -597,6 +600,8 @@ function next(before: State, text: string, about: About): State {
   if (poster) return { country: state.country, say: { do: 'poster', ...poster } };
   const cuts = order || before.ad || before.noted || state.sum?.slot ? null : cutsIn(text, before.say.do === 'cuts' && before.say.how === 'ask');
   if (cuts) return { country: state.country, say: { do: 'cuts', ...cuts } };
+  const batch = order || before.ad || before.noted || state.sum?.slot ? null : batchIn(text) ?? (before.say.do === 'batch' && before.say.how === 'ask' ? batchIn(text, before.say.said) : null);
+  if (batch) return { country: state.country, say: { do: 'batch', ...batch } };
   const turn = order || before.ad || before.noted || state.sum?.slot ? null : turnIn(text);
   if (turn) return { country: state.country, say: { do: 'turn', said: text.trim().slice(0, 600), ...turn } };
   if (!order && !before.ad && !before.noted && !state.sum?.slot) {

@@ -2,8 +2,8 @@ import { plain } from '../guides/listen';
 
 /** A sentence as its own words: what talk.ts, ad.ts and notebook.ts cut names, places and things out of. */
 
-/** Words as they were written, accents and all, one for each piece of read.ts. Matches "mañana", "5:30" and "%"; rejects "¿". Tester: https://regex101.com/?flavor=javascript&flags=gu&regex=%5Cd%5B%5Cd.%2C%3A%2F%5D*%7C%5B%5Cp%7BL%7D%5D%2B%7C%5B%24%25%5D */
-const WORD = /\d[\d.,:/]*|\p{L}+|[$%]/gu;
+/** Words as they were written, accents and all, one for each piece of read.ts. Matches "mañana", "5:30", "7½" and "%"; rejects "¿". Tester: https://regex101.com/?flavor=javascript&flags=gu&regex=%5Cd%5B%5Cd.%2C%3A%2F%5D%2A%5B%C2%BC%C2%BD%C2%BE%5D%3F%7C%5B%C2%BC%C2%BD%C2%BE%5D%7C%5Cp%7BL%7D%2B%7C%5B%24%25%5D */
+const WORD = /\d[\d.,:/]*[¼½¾]?|[¼½¾]|\p{L}+|[$%]/gu;
 export const words = (text: string): string[] => text.normalize('NFC').match(WORD) ?? [];
 /** Only digits. Matches "2015"; rejects "32a". Tester: https://regex101.com/?flavor=javascript&regex=%5E%5Cd%2B%24 */
 export const DIGITS = /^\d+$/;
