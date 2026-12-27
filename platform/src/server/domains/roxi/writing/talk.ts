@@ -18,6 +18,7 @@ import { againIn, countryIn, dayIn, hourIn, iso, read, soonIn, type Again } from
 import { reckon } from './math';
 import { homeIn, returnIn, type ReturnQuestion } from './returning';
 import { birthdayTold, greetIn, type GreetOrder } from './greet';
+import { posterIn, type PosterOrder } from './poster';
 import { busIn, type BusSaid } from './bus';
 import { planIn } from './plans';
 import { turnIn, type TurnSaid } from './turns';
@@ -64,6 +65,8 @@ export type Say =
   | { do: 'plans' }
   /** A video with somebody's name (greet.ts). */
   | ({ do: 'greet' } & GreetOrder)
+  /** A picture ready to post or to print (poster.ts). */
+  | ({ do: 'poster' } & PosterOrder)
   /** Arriving well (journey.ts). `sure`: they said yes to what she understood. */
   | { do: 'journey'; order: JourneyOrder; sure: boolean }
   | { do: 'ask_journey'; trip: Trip; what: 'where' | 'when'; again: boolean }
@@ -564,6 +567,9 @@ function next(before: State, text: string, about: About): State {
   if (birthday) return remind(birthday, { ...state, reminder: undefined }, about);
   const greet = order || before.ad || before.noted || state.sum?.slot ? null : greetIn(text);
   if (greet) return { country: state.country, say: { do: 'greet', ...greet } };
+  // In the middle of an ad too: whoever asks for a picture knows what they want.
+  const poster = order || before.noted ? null : posterIn(text);
+  if (poster) return { country: state.country, say: { do: 'poster', ...poster } };
   const turn = order || before.ad || before.noted || state.sum?.slot ? null : turnIn(text);
   if (turn) return { country: state.country, say: { do: 'turn', said: text.trim().slice(0, 600), ...turn } };
   if (!order && !before.ad && !before.noted && !state.sum?.slot) {

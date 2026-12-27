@@ -42,6 +42,20 @@ const wordsOf = (text: string): Array<Word & { token: Token }> => {
   const seen = new Set<string>();
   return listen(text).flatMap((token) => { const word = wordOf(token); if (seen.has(word.sound)) return []; seen.add(word.sound); return [{ ...word, token }]; });
 };
+/**
+ * The words of the ways of asking, kept from one book to the next. A teacher hands in ten lessons at a time and each time the
+ * book is made again: with two thousand of them, listening to every one again kept the whole site waiting for a second.
+ */
+const listened = new Map<string, Word[]>();
+const LISTENED_MOST = 60_000;
+function wordsKept(text: string): Word[] {
+  const there = listened.get(text);
+  if (there) return there;
+  if (listened.size >= LISTENED_MOST) listened.clear();
+  const words = wordsOf(text).map(({ token: _, ...word }) => word);
+  listened.set(text, words);
+  return words;
+}
 
 type Ask = { lesson: number; words: Word[]; total: number };
 /** What can be looked for: a lesson, or anything else with a name and ways of saying it. */
@@ -49,13 +63,16 @@ type Named = { title: string; asks: readonly string[] };
 export type Hit<T extends Named = Lesson> = { lesson: T; score: number };
 export type Book<T extends Named = Lesson> = {
   lessons: readonly T[];
-  find: (text: string, limit?: number) => Hit<T>[];
+  /** `skip`: as if these were not in it. */
+  find: (text: string, limit?: number, skip?: (one: T) => boolean) => Hit<T>[];
   /** The one with exactly this name: what a button sends. */
   named: (text: string) => T | undefined;
 };
 
 /** Words shorter than this are not mended (listen.ts): among short ones, one letter makes another word. */
 const MENDED = 7;
+
+const into = (all: Map<string, Set<number>>, key: string, at: number): void => { const there = all.get(key); if (there) there.add(at); else all.set(key, new Set([at])); };
 
 export function bookOf<T extends Named = Lesson>(lessons: readonly T[]): Book<T> {
   const asks: Ask[] = [];
@@ -66,9 +83,11 @@ export function bookOf<T extends Named = Lesson>(lessons: readonly T[]): Book<T>
   const inLessons = new Map<string, Set<number>>();
   lessons.forEach((lesson, i) => {
     for (const text of [lesson.title, ...lesson.asks]) {
-      const words = wordsOf(text);
-      for (const { sound } of words) inLessons.set(sound, (inLessons.get(sound) ?? new Set()).add(i));
-      for (const word of words) if (!word.light) for (const key of keysOf(word)) where.set(key, (where.get(key) ?? new Set()).add(asks.length));
+      const words = wordsKept(text);
+      for (const word of words) {
+        into(inLessons, word.sound, i);
+        if (!word.light) for (const key of keysOf(word)) into(where, key, asks.length);
+      }
       asks.push({ lesson: i, words, total: 0 });
     }
   });
@@ -78,11 +97,13 @@ export function bookOf<T extends Named = Lesson>(lessons: readonly T[]): Book<T>
   /** Ways of asking with nothing but light words. */
   const plainOnes = asks.flatMap(({ words }, i) => (words.every(({ light }) => light) ? [i] : []));
   for (const ask of asks) ask.total = ask.words.reduce((sum, word) => sum + weight(word), 0);
-  const vocabulary: Array<{ sound: string; word: Heard }> = [...inLessons.keys()].filter((sound) => sound.length >= MENDED - 1).map((sound) => ({ sound, word: { ...heard(sound), sound } }));
+  let vocabulary: Array<{ sound: string; word: Heard }> | null = null;
 
   /** A slip of the thumb: "publicasion" is the word that a lesson has. */
   const mended = (word: Word & { token: Token }): Word => {
     if (word.light || inLessons.has(word.sound)) return word;
+    // Only for a word that nobody has: many books are made and never asked one.
+    vocabulary ??= [...inLessons.keys()].filter((sound) => sound.length >= MENDED - 1).map((sound) => ({ sound, word: { ...heard(sound), sound } }));
     const near = vocabulary.find((one) => isWord(word.token, one.word));
     return near ? { ...word, sound: near.sound, root: near.sound.slice(0, ROOT) } : word;
   };
@@ -91,7 +112,7 @@ export function bookOf<T extends Named = Lesson>(lessons: readonly T[]): Book<T>
   return {
     lessons,
     named: (text) => names.get(plain(text).trim()),
-    find(text, limit = 3) {
+    find(text, limit = 3, skip = () => false) {
       const theirs = wordsOf(text).map(mended);
       if (!theirs.length || !lessons.length) return [];
       const all = theirs.reduce((sum, word) => sum + weight(word), 0);
@@ -107,7 +128,7 @@ export function bookOf<T extends Named = Lesson>(lessons: readonly T[]): Book<T>
         const score = (asked / total) ** (1 - THEIRS) * (given / all) ** THEIRS;
         if (score > (best.get(lesson) ?? 0)) best.set(lesson, score);
       }
-      return [...best].map(([i, score]) => ({ lesson: lessons[i]!, score })).filter(({ score }) => score >= NEAR).sort((a, b) => b.score - a.score).slice(0, limit);
+      return [...best].map(([i, score]) => ({ lesson: lessons[i]!, score })).filter(({ lesson, score }) => score >= NEAR && !skip(lesson)).sort((a, b) => b.score - a.score).slice(0, limit);
     },
   };
 }

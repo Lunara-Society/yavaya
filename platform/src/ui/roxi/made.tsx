@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
+import { leaveText, POSTER_PAGE } from '@/ui/poster/link';
 import type { ChatWords } from './chat';
 
 /** A text that she wrote with somebody (docs/roxi/SCHOOL.md): theirs to change, copy and send. What they change stays in this box, and goes when they leave. */
@@ -23,6 +24,7 @@ export default function Made({ text, words }: { text: string; words: ChatWords }
       <p>
         <button type="button" className="rx-cta" onClick={copy}><span aria-live="polite">{copied ? words.copied : words.copy}</span></button>
         <a href={`https://wa.me/?text=${encodeURIComponent(now)}`} target="_blank" rel="noopener">{words.shareText}</a>
+        <a href={POSTER_PAGE} onClick={() => leaveText(now)}>{words.makePicture}</a>
       </p>
     </section>
   );

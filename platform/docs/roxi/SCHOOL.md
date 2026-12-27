@@ -59,9 +59,12 @@ published the first 63. All 63 were read on the live site as a visitor gets them
 
 - Four of them led somewhere else from their own button ("Guardar versiones de un archivo" began a sum of saving). The name of a
   lesson now always leads to it, unless it is a danger.
-- It ran into three walls of ours: 300 questions an hour (a teacher has its own count now), room for 150 abilities (600), and the
-  same ability kept twice under two names (now it is told which one is already there).
-- With hundreds of lessons the shelf is looked up by its words and not one by one: a millisecond with 800 of them.
+- It ran into three walls of ours: 300 questions an hour (a teacher has its own count now), room for 150 abilities, and the same
+  ability kept twice under two names (now it is told which one is already there). The owner asked for much more room: **2,000
+  lessons and 2,000 abilities** (`SCHOOL_RULES`).
+- So many weigh, and the class shares its machine with everybody who is on the site. The words of each way of asking are kept
+  (`wordsKept`), the whole shelf is made into a book once for each change and not once for each lesson (`wholeShelf`), and a lesson
+  is looked up by its words. Measured with 2,000: to find one, 2 ms; to make the book again, 0.3 s instead of 1.1 s for each of ten.
 
 ## What a lesson has to pass (`school/check.ts`)
 

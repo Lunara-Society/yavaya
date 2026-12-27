@@ -102,7 +102,7 @@ export function tidied(lesson: Lesson): Lesson {
 }
 
 /** `says`: what her exact part answers to one message. `others`: what she was already taught, without this lesson. */
-export function checkLesson(raw: Lesson, { words, says, others }: { words: readonly string[]; says: (text: string) => Say; others: Book }): Checked {
+export function checkLesson(raw: Lesson, { words, says, others }: { words: readonly string[]; says: (text: string) => Say; others: Pick<Book, 'find'> }): Checked {
   const lesson = tidied(raw);
   const hers = [lesson.title, ...(lesson.kind === 'answer' ? [...lesson.lines, ...(lesson.steps ?? [])] : [...lesson.questions.flatMap(({ ask, example, options }) => [ask, example ?? '', ...(options ?? [])]), lesson.tip ?? ''])].filter(Boolean);
   const theirs = lesson.kind === 'recipe' ? lesson.results : [];

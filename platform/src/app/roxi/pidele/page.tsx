@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { posterWords } from '@/i18n/poster';
 import { getTranslator } from '@/i18n/server';
 import { writingWords } from '@/i18n/writing';
 import { db } from '@/server/db/client';
 import { GROUPS, type Lesson } from '@/server/domains/roxi/school/lesson';
 import { whatSheWasTaught } from '@/server/domains/roxi/school/store';
 import { AppShell } from '@/ui/components/app-shell';
+import { POSTER_PAGE } from '@/ui/poster/link';
 import { shellContext } from '@/ui/shell-context';
 import './pidele.css';
 
@@ -24,12 +26,14 @@ export default async function AskHerPage() {
   const { t, locale, language, theme, member } = await shellContext();
   const { page, groups } = writingWords(locale).lesson;
   const { lessons } = await whatSheWasTaught(db());
+  const picture = posterWords(locale).page;
   return (
     <AppShell t={t} language={language} theme={theme} member={member}>
       <section className="rx-hero">
         <h1 className="rx-title">{page.title}</h1>
         <p className="rx-lead">{page.lead}</p>
       </section>
+      <a className="pd-picture" href={POSTER_PAGE}><b>{picture.h1}</b><span>{picture.description}</span></a>
       <div className="pd">
         {GROUPS.map((group) => ({ group, ours: lessons.filter((lesson) => lesson.group === group) })).filter(({ ours }) => ours.length).map(({ group, ours }) => (
           <section key={group} aria-labelledby={`pd-${group}`}>

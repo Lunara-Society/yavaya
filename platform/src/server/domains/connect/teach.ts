@@ -6,10 +6,9 @@ import { siteUrl } from '@/server/seo';
 import { classNow, closeClass, privateWords } from '@/server/domains/roxi/school/class';
 import { howToTeach } from '@/server/domains/roxi/school/how';
 import { abilitySchema, lessonSchema } from '@/server/domains/roxi/school/lesson';
-import { bookOf } from '@/server/domains/roxi/school/match';
 import { OURS } from '@/server/domains/roxi/school/ours';
 import { play } from '@/server/domains/roxi/school/play';
-import { abilities, handIn, handInAbilities, lessons } from '@/server/domains/roxi/school/store';
+import { abilities, handIn, handInAbilities, lessons, wholeShelf } from '@/server/domains/roxi/school/store';
 import { asText, reply } from '@/server/domains/roxi/writing/reply';
 import { answerLesson } from '@/server/domains/roxi/writing/reply-lesson';
 import { talk, type About } from '@/server/domains/roxi/writing/talk';
@@ -43,7 +42,7 @@ export const TEACH_TOOLS: readonly Tool[] = [
     input: z.object({ messages: z.array(z.string().trim().min(1).max(600)).min(1).max(12).describe('What the person writes, in Spanish, from the first message to the last.') }),
     run: async ({ messages }, { database }) => {
       const now = new Date();
-      const book = bookOf([...OURS, ...(await lessons(database)).map(({ lesson }) => lesson)]);
+      const { book } = await wholeShelf(database);
       const { now: lesson, mine } = play(book, messages, (upTo) => talk(upTo, about(now)));
       if (lesson) return { with: 'lesson', ...(lesson.is === 'left' ? {} : { slug: lesson.lesson.slug }), answer: asText(answerLesson(lesson, 'es'), siteUrl()) };
       const say = talk(messages.filter((_, i) => !mine.has(i)), about(now));

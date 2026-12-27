@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { guidesContent } from '@/i18n/guides';
 import { shieldWords } from '@/i18n/shield';
+import { posterWords } from '@/i18n/poster';
 import { writingWords } from '@/i18n/writing';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
@@ -41,7 +42,7 @@ export default async function ChatPage() {
   return (
     <AppShell t={t} language={language} theme={theme} member={member}>
       <Chat
-        words={{ ...ui, madeLabel: lesson.label, copy: lesson.copy, copied: lesson.copied, shareText: lesson.share, official: guides.ui.official, sources: guides.ui.sources, office: guides.ui.office }}
+        words={{ ...ui, madeLabel: lesson.label, copy: lesson.copy, copied: lesson.copied, shareText: lesson.share, makePicture: posterWords(locale).door, official: guides.ui.official, sources: guides.ui.sources, office: guides.ui.office }}
         away={away}
         locale={locale}
         {...(country ? { home: country } : {})}

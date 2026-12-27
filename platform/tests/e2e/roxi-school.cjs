@@ -68,7 +68,7 @@ const LESSON = {
   await box.fill(`${await box.inputValue()}\nSaludos.`);
   await visitor.getByRole('button', { name: 'Copiar' }).click();
   check((await visitor.evaluate(() => navigator.clipboard.readText())).endsWith('Saludos.'), 'what is copied is what they changed');
-  check(/wa\.me\/\?text=Hola%2C%20Marta/.test(await visitor.locator('.wr-made a').getAttribute('href')), 'and it can go on WhatsApp');
+  check(/wa\.me\/\?text=Hola%2C%20Marta/.test(await visitor.locator('.wr-made a[href*="wa.me"]').getAttribute('href')), 'and it can go on WhatsApp');
   check(/inteligencia artificial/.test(await last(visitor).innerText()), 'who wrote it is said');
   await shot(visitor, 'receta-hecha');
   const one = await box.inputValue();

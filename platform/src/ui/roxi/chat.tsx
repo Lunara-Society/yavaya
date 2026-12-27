@@ -20,7 +20,7 @@ const Made = dynamic(() => import('./made'), { ssr: false });
  * Writing to Roxi. What the person writes stays in this tab (sessionStorage), so that they can open a guide and come
  * back to where they were, and it goes when they close it. The server is sent their last messages each time and keeps none.
  */
-export type ChatWords = Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'happens' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'official' | 'sources' | 'office' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices' | 'free' | 'freeLead' | 'example' | 'press' | 'close' | 'see' | 'install' | 'installApple' | 'madeLabel' | 'copy' | 'copied' | 'shareText', string>;
+export type ChatWords = Record<'title' | 'lead' | 'placeholder' | 'send' | 'you' | 'thinking' | 'clear' | 'private' | 'happens' | 'failed' | 'again' | 'tooMany' | 'program' | 'guides' | 'openPaper' | 'call' | 'official' | 'sources' | 'office' | 'talk' | 'listening' | 'stop' | 'hear' | 'quiet' | 'blocked' | 'unheard' | 'voices' | 'free' | 'freeLead' | 'example' | 'press' | 'close' | 'see' | 'install' | 'installApple' | 'madeLabel' | 'makePicture' | 'copy' | 'copied' | 'shareText', string>;
 /** With a brain (docs/roxi/BRAIN.md): what is said around it. Without one there is nowhere to send a photo. */
 export type MindWords = Record<'note' | 'photo' | 'photoSent' | 'photoFailed' | 'private', string> & { /** "Entendí: %". */ understood: string };
 /** `id` names the message: sent twice by a bad connection, it is written once in their notebook. */

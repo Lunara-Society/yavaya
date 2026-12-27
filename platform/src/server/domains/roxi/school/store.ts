@@ -60,11 +60,23 @@ export const saysAlone = (text: string) => talk([text], { locale: 'es', today: n
 
 export type HandedIn = { slug: string; kept: false; why: string[] } | { slug: string; kept: true; state: 'ready' | 'look'; look: Look[]; left_out: string[] };
 
+let drawer: { mark: string; kept: Kept[]; book: Book } | null = null;
+/** Everything that was handed in, published or not, with ours, as a book: made again only when something in it changed. For whoever is teaching. */
+export async function wholeShelf(executor: Executor): Promise<{ kept: Kept[]; book: Book }> {
+  const [now] = await executor.select({ n: count(), changed: max(roxiLessons.changedAt), on: max(roxiLessons.publishedAt) }).from(roxiLessons).where(ne(roxiLessons.kind, 'ability'));
+  const mark = `${now?.n} ${now?.changed?.toISOString()} ${now?.on?.toISOString()}`;
+  if (drawer?.mark !== mark) { const all = await lessons(executor); drawer = { mark, kept: all, book: bookOf([...OURS, ...all.map(({ lesson }) => lesson)]) }; }
+  return drawer;
+}
+/** Two books asked as one. */
+const together = <T extends { title: string; asks: readonly string[] }>(a: Book<T>, b: Book<T>, skip: (one: T) => boolean): Pick<Book<T>, 'find'> => ({ find: (text, limit = 3) => [...a.find(text, limit, skip), ...b.find(text, limit, skip)].sort((x, y) => y.score - x.score).slice(0, limit) });
+
 /** Checked one after another, since each one has to be different from those before it. `words`: what is private of the founder (class.ts). */
 export async function handIn(database: Database, given: readonly Lesson[], words: readonly string[]): Promise<HandedIn[]> {
-  const before = await lessons(database);
+  const { kept: before, book } = await wholeShelf(database);
   const all = new Map<string, Kept | null>([...OURS.map(({ slug }) => [slug, null] as const), ...before.map((one) => [one.slug, one] as const)]);
-  const taught = new Map<string, Lesson>([...OURS.map((one) => [one.slug, one] as const), ...before.map((one) => [one.slug, one.lesson] as const)]);
+  /** Those of this time. The book has the ones before, and what they said until now does not count for them. */
+  const fresh = new Map<string, Lesson>();
   const out: HandedIn[] = [];
   for (const raw of given) {
     const { slug } = raw;
@@ -73,13 +85,13 @@ export async function handIn(database: Database, given: readonly Lesson[], words
     if (same === null) { refuse('This name is of one of the first recipes. Use another one.'); continue; }
     if (same?.state === 'on') { refuse('It is already published. For a better one, use another name and say so in its title.'); continue; }
     if (!same && all.size - OURS.length >= SCHOOL_RULES.lessonsMax) { refuse(`There is room for ${SCHOOL_RULES.lessonsMax} lessons, and they are all there.`); continue; }
-    const { lesson, wrong, look, leftOut } = checkLesson(raw, { words, says: saysAlone, others: bookOf([...taught.values()].filter((one) => one.slug !== slug)) });
+    const { lesson, wrong, look, leftOut } = checkLesson(raw, { words, says: saysAlone, others: together(book, bookOf([...fresh.values()]), (one) => one.slug === slug || (fresh.has(one.slug) && fresh.get(one.slug) !== one)) });
     if (wrong.length) { refuse(...wrong); continue; }
     const row = { kind: lesson.kind, title: lesson.title, body: lesson, state: look.length ? 'look' : 'ready', look, changedAt: new Date() };
     const [saved] = await database.insert(roxiLessons).values({ slug, ...row }).onConflictDoUpdate({ target: roxiLessons.slug, set: row, setWhere: ne(roxiLessons.state, 'on') }).returning();
     if (!saved) { refuse('It was published in the meantime.'); continue; }
     all.set(slug, kept(saved));
-    taught.set(slug, lesson);
+    fresh.set(slug, lesson);
     out.push({ slug, kept: true, state: row.state as 'ready' | 'look', look, left_out: leftOut });
   }
   return out;
@@ -91,20 +103,27 @@ const slugOf = (name: string): string => `ability:${name.toLowerCase().normalize
 /** The same name again puts it right; another name for the same thing is told, and not kept twice. */
 export async function handInAbilities(database: Database, given: readonly Ability[], words: readonly string[]): Promise<Array<{ name: string; kept: boolean; why?: string[] }>> {
   const there = new Map((await abilities(database)).map((one) => [slugOf(one.name), { name: one.name, what: one.what }]));
+  type Known = { title: string; asks: readonly string[]; slug: string; name: string };
+  const known = (all: Iterable<[string, { name: string; what: string }]>) => { const list = [...all]; return { names: bookOf<Known>(list.map(([slug, { name }]) => ({ title: name, asks: [], slug, name }))), whats: bookOf<Known>(list.map(([slug, { name, what }]) => ({ title: what, asks: [], slug, name }))) }; };
+  const before = known(there);
+  const fresh = new Map<string, { name: string; what: string }>();
   const out: Array<{ name: string; kept: boolean; why?: string[] }> = [];
   for (const ability of given) {
     const slug = slugOf(ability.name);
-    const others = [...there].filter(([one]) => one !== slug).map(([, one]) => one);
-    const twin = [bookOf(others.map(({ name }) => ({ title: name, asks: [] }))).find(ability.name, 1)[0], bookOf(others.map(({ name, what }) => ({ title: what, asks: [], name }))).find(ability.what, 1)[0]].find((hit) => hit && hit.score >= SCHOOL_RULES.sameAbility)?.lesson;
+    const now = known(fresh);
+    // Itself, and what the ones of this time said before they were put right.
+    const not = (list: { names: Book<Known>; whats: Book<Known> }) => (one: Known) => one.slug === slug || (list === before && fresh.has(one.slug));
+    const twin = [before, now].flatMap((list) => [list.names.find(ability.name, 1, not(list))[0], list.whats.find(ability.what, 1, not(list))[0]]).find((hit) => hit && hit.score >= SCHOOL_RULES.sameAbility)?.lesson;
     const why = [
       ...checkAbility(ability, words),
-      ...(twin ? [`It is already there as "${'name' in twin ? twin.name : twin.title}". To say more of it, hand it in with that name.`] : []),
+      ...(twin ? [`It is already there as "${twin.name}". To say more of it, hand it in with that name.`] : []),
       ...(!there.has(slug) && there.size >= SCHOOL_RULES.abilitiesMax ? [`There is room for ${SCHOOL_RULES.abilitiesMax}.`] : []),
     ];
     if (why.length) { out.push({ name: ability.name, kept: false, why }); continue; }
     const row = { kind: 'ability', title: ability.name, body: ability, state: 'noted', changedAt: new Date() };
     await database.insert(roxiLessons).values({ slug, ...row }).onConflictDoUpdate({ target: roxiLessons.slug, set: row });
     there.set(slug, { name: ability.name, what: ability.what });
+    fresh.set(slug, { name: ability.name, what: ability.what });
     out.push({ name: ability.name, kept: true });
   }
   return out;
