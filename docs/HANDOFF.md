@@ -562,8 +562,9 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - The owner passed on Dot's list of the session: 100 more lessons and 175 proposals of abilities (463 lessons and 325 abilities in all, 63 of the lessons published). Many are methods for engineers who test search engines and AI programs, and nobody who
   sells tamales would ask for them. What people can use and costs nothing is built, the best first.
 - `teach_read` and `teach_hold` (`platform/docs/roxi/SCHOOL.md`): with the key of the class, whoever helps the founder reads everything that waits and holds back what is not good. **Live since 27 December, 13:21 UTC** (`01d0d1f`). Only he publishes.
-- **The search that understands** (`platform/docs/SEARCH.md`): names of each country, spelling, prices, "que no sea usada", and it says what it understood. Market, boards, Roxi, alerts, the phone app and the connector.
+- **The search that understands** (`platform/docs/SEARCH.md`): names of each country, spelling, prices, "que no sea usada", and it says what it understood. Market, boards, Roxi, alerts, the phone app and the connector. **Live since 13:58 UTC** (`f99b3f5`).
 - **"¿Cómo lo corto?"** (`/cortes`, `platform/docs/CUTS.md`): how many rods, pipes or boards to buy and where to cut them so that little is left over, drawn to scale. Also by writing to Roxi: "tengo varillas de 6 metros y necesito 8 de 1.20 y 5 de 85 cm".
+- **"Repasa para tu examen"** (`/repaso`, `platform/docs/STUDY.md`): notes as question and answer, asked back until they are known, on the days they are needed. On their telephone, and with a link for a classmate.
 - On the way, two mistakes of Roxi's put right: "vender mi moto en menos de 500 dólares" broke her, and she dropped the price from what people asked her to look for.
 
 ## 26 December 2026: the founder offer for businesses

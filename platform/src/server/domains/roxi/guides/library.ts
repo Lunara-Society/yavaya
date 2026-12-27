@@ -450,6 +450,7 @@ const guides = {
     ask: 'The subject, the day, and what will be in it.',
     make: 'A plan by days, short sessions, the hardest first and sleep the night before. Then ask questions one at a time without the notes, and go back to the ones missed: remembering is what teaches.',
     keep: 'The date, and a study time each day.',
+    open: '/repaso',
   },
   english: {
     group: 'learning', open: '/aprender',

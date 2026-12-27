@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { cutsWords } from '@/i18n/cuts';
+import { studyWords } from '@/i18n/study';
 import { posterWords } from '@/i18n/poster';
 import { getTranslator } from '@/i18n/server';
 import { writingWords } from '@/i18n/writing';
@@ -8,6 +9,7 @@ import { GROUPS, type Lesson } from '@/server/domains/roxi/school/lesson';
 import { whatSheWasTaught } from '@/server/domains/roxi/school/store';
 import { AppShell } from '@/ui/components/app-shell';
 import { CUTS_PAGE } from '@/ui/cuts/link';
+import { STUDY_PAGE } from '@/ui/study/link';
 import { POSTER_PAGE } from '@/ui/poster/link';
 import { shellContext } from '@/ui/shell-context';
 import './pidele.css';
@@ -30,6 +32,7 @@ export default async function AskHerPage() {
   const { lessons } = await whatSheWasTaught(db());
   const picture = posterWords(locale).page;
   const cuts = cutsWords(locale);
+  const study = studyWords(locale);
   return (
     <AppShell t={t} language={language} theme={theme} member={member}>
       <section className="rx-hero">
@@ -37,7 +40,10 @@ export default async function AskHerPage() {
         <p className="rx-lead">{page.lead}</p>
       </section>
       <a className="pd-picture" href={POSTER_PAGE}><b>{picture.h1}</b><span>{picture.description}</span></a>
-      <a className="pd-picture is-second" href={CUTS_PAGE}><b>{cuts.page.h1}</b><span>{cuts.door}</span></a>
+      <div className="pd-tools">
+        <a className="pd-picture" href={CUTS_PAGE}><b>{cuts.page.h1}</b><span>{cuts.door}</span></a>
+        <a className="pd-picture" href={STUDY_PAGE}><b>{study.h1}</b><span>{study.door}</span></a>
+      </div>
       <div className="pd">
         {GROUPS.map((group) => ({ group, ours: lessons.filter((lesson) => lesson.group === group) })).filter(({ ours }) => ours.length).map(({ group, ours }) => (
           <section key={group} aria-labelledby={`pd-${group}`}>

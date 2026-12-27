@@ -468,6 +468,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.greeting.evidence',
   },
   {
+    // Their own notes, asked back to them on the days they need it (docs/STUDY.md).
+    key: 'study',
+    nameKey: 'capability.study.name',
+    detailKey: 'capability.study.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.study.evidence',
+  },
+  {
     // How many rods, pipes or boards to buy and where to cut them, worked out on their own telephone (docs/CUTS.md).
     key: 'cuts',
     nameKey: 'capability.cuts.name',

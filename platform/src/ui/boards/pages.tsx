@@ -20,6 +20,8 @@ import { ANY_PLACE, browsePlace, widenWhenEmpty } from '@/server/place-choice';
 import { WidenedNote } from '@/ui/site/widened-note';
 import { utilityReports } from '@/server/domains/boards/service';
 import { BUS_PAGE } from '@/server/domains/bus/data';
+import { studyWords } from '@/i18n/study';
+import { STUDY_PAGE } from '@/ui/study/link';
 import { seek } from '@/server/search/seek';
 import { SearchNote } from '@/ui/search/note';
 import { alertHref, boardWords, BOARD_REPORT_CATEGORIES, getBoardPost, listBoardPosts, markBoardAlertSeen, myBoardAlerts, myBoardPosts, subdistrictCounts, type BoardPostView } from '@/server/domains/boards/service';
@@ -234,6 +236,7 @@ export async function BoardHome({ district, searchParams }: { district: BoardDis
               ) : null}
               {/* A ready answer that needs no post: the buses of a city (docs/BUS.md). */}
               {district === 'movilidad' ? <Link className="btn btn-line" href={BUS_PAGE}>{t('bus.nav')}</Link> : null}
+              {district === 'aprender' ? <Link className="btn btn-line" href={STUDY_PAGE}>{studyWords(locale).h1}</Link> : null}
               {userId ? (
                 <Link className="btn btn-line" href={mine ? base : `${base}?mine=1`}>
                   {mine ? t('board.all') : t('board.mine')}
