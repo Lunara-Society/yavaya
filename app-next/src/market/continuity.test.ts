@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceArrival, blackInterval, entrance, framing, scaleOf, scene, signature } from './continuity.ts';
+import { advanceArrival, homeLayout, entrance, framing, scaleOf, scene, signature } from './continuity.ts';
 import { after, attention, families, retarget, takes, type Pose } from './gesture.ts';
 
 test('an eligible cold start outside the playback window begins with the full-screen Roxi opening', () => {
@@ -26,53 +26,24 @@ test('the opening cuts on frame 228 with a 9.5-second stereo master and a fast-s
   assert.equal(clip.readUInt16BE(clip.indexOf('mp4a') + 20), 2);
 });
 
-test('the tap leads to black, then Obsidiana, and stale events cannot bypass either', () => {
-  const black = advanceArrival('opening', 'opening');
-  assert.equal(black, 'blackout');
-  assert.equal(advanceArrival(black, 'opening'), black);
-  const film = advanceArrival(black, 'blackout');
-  assert.equal(film, 'obsidiana');
-  assert.equal(advanceArrival(film, 'blackout'), film);
-  assert.equal(advanceArrival('opening', 'blackout'), 'opening');
-  for (const state of ['open','guardian','pending'] as const) {
-    assert.equal(advanceArrival(state, 'blackout'), state);
-    assert.equal(advanceArrival(state, 'opening'), state);
-  }
+test('the final pulse hands control directly to the measured home with no second film', () => {
+  const initial = entrance(false, false, 'full');
+  assert.deepEqual(homeLayout(initial), {covered:true, replaying:false, live:false});
+  const next = advanceArrival(initial, 'opening');
+  assert.equal(next, 'open');
+  assert.deepEqual(homeLayout(next), {covered:false, replaying:false, live:true});
+  assert.deepEqual(scene('idle', 0), {calling:false, hand:0, action:'products'});
 });
 
-test('the blackout ends once at 1500 ms, with no time counted during a lock', context => {
-  context.mock.timers.enable({apis:['setTimeout']});
-  let now = 0;
-  context.mock.method(performance, 'now', () => now);
-  const schedule = (done: () => void) => blackInterval(ms => {
-    const timer = setTimeout(done, ms);
-    return () => clearTimeout(timer);
-  });
-  for (const lock of [false, true]) {
-    let opens = 0;
-    const hold = schedule(() => { opens++; });
-    hold.resume();
-    context.mock.timers.tick(250);
-    now += 250;
-    if (lock) {
-      hold.pause();
-      context.mock.timers.tick(9000);
-      now += 9000;
-      assert.equal(opens, 0);
-      hold.resume();
+test('manual replays stay available and stale callbacks cannot interrupt another scene', () => {
+  for (const film of ['opening','guardian','obsidiana'] as const) {
+    for (const state of ['pending','open','opening','guardian','obsidiana'] as const) {
+      assert.equal(advanceArrival(state, film), state === film ? 'open' : state);
     }
-    hold.resume();
-    context.mock.timers.tick(1249);
-    assert.equal(opens, 0);
-    context.mock.timers.tick(1);
-    assert.equal(opens, 1);
-    context.mock.timers.tick(5000);
-    assert.equal(opens, 1);
+    if (film !== 'opening') {
+      assert.deepEqual(homeLayout(film), {covered:false, replaying:true, live:false});
+    }
   }
-  const cancelled = schedule(() => assert.fail('unmounted stage opened'));
-  cancelled.resume();
-  cancelled.pause();
-  context.mock.timers.tick(5000);
 });
 
 test('the offline Obsidiana clip has 720 video samples, stereo audio and a streaming header', () => {
@@ -357,7 +328,7 @@ test('the Guardian, feather and three distinct offline reaches use the measured 
   }
 });
 
-import { glassBox, readReel, localPath, cues } from './glass.ts';
+import { glassBox, readReel, localPath, cues, reachOpacity } from './glass.ts';
 
 test('Mirador stays on viewer left with the head, jacket, feet and all 16 palm objects clear',()=>{
   for (const [width,height] of [[290,184],[320,295],[360,452],[384,520],[412,582],[480,690],[640,965]]) {
@@ -385,6 +356,11 @@ test('home keeps server order, a different district or expired switch never supp
   const home=readReel(payload,null,true);
   assert.deepEqual(home.map(c=>c.id),['a-1',null]);
   assert.equal(home[0].ai,true);
+  assert.equal(home[0].title, 'A');
+  assert.equal(home[0].byline, 'N');
+  const withoutCaption=readReel({...payload,items:[{...offer,caption:'',place:'Granada'}]},null,false)[0];
+  assert.equal(withoutCaption.title,'N');
+  assert.equal(withoutCaption.byline,'Granada');
   assert.equal(home[0].aspect,9/16);
   assert.equal(home[1].aspect,16/9);
   assert.equal(home[0].action?.whatsapp,offer.action.whatsapp);
@@ -411,6 +387,13 @@ test('the player accepts only local media and action pages and ignores malformed
 test('screen captions accept WebVTT identifiers, CRLF and cue positions',()=>{
   const sheet='WEBVTT\r\n\r\n1\r\n00:00:01.000 --> 00:00:03.220 align:center\r\n<b>Hola</b>\r\n\r\n00:03.500 --> 00:04.000\r\nOtra vez';
   assert.deepEqual(cues(sheet),[{from:1,to:3.22,text:'Hola'},{from:3.5,to:4,text:'Otra vez'}]);
+});
+
+test('the live pose covers the reach decoder startup and its tail, with a full gesture at contact', () => {
+  for (let i = 0; i <= 12; i++) assert.equal(reachOpacity(i), 0);
+  for (let i = 22; i <= 125; i++) assert.equal(reachOpacity(i), 1);
+  for (let i = 137; i < 150; i++) assert.equal(reachOpacity(i), 0);
+  for (let i = 1; i < 150; i++) assert.ok(Math.abs(reachOpacity(i) - reachOpacity(i-1)) <= .101);
 });
 
 test('the separate Mirador performance includes picture, sound and a matching lighting pass',()=>{
@@ -517,7 +500,7 @@ test('place and district are independent and local time follows the phone',()=>{
   assert.deepEqual([4,5,11,12,18,19].map(daylight),['night','morning','morning','afternoon','afternoon','night']);
 });
 
-import { buttonHeight, edgeInset, homeBar, railHeight } from './homeBar.ts';
+import { buttonHeight, edgeInset, homeBar, railArt, railHeight } from './homeBar.ts';
 test('the home bar keeps all actions reachable as the screen turns off or selection changes',()=>{
   assert.deepEqual(homeBar(360,1,true).map(r=>r.map(b=>b.key)),[['districts','atlas','fiado','screen','film']]);
   assert.deepEqual(homeBar(320,1,true).map(r=>r.map(b=>b.key)),[['districts','atlas','fiado','screen','film']]);
@@ -526,6 +509,21 @@ test('the home bar keeps all actions reachable as the screen turns off or select
   assert.ok(homeBar(480,1,true)[0].every(b=>!b.short));
   assert.deepEqual(homeBar(320,1.5,true).map(r=>r.map(b=>b.key)),[['districts','atlas','fiado'],['screen','film']]);
 });
+test('larger district artwork fits the three tiles and gives height back on compact phones',()=>{
+  assert.equal(railArt(360,780,1), 76);
+  assert.equal(railArt(360,640,1), 63);
+  assert.equal(railArt(412,860,1.5), 63);
+  for (const width of [280,320,360,384,412,480,640]) for (const height of [568,640,720,780,820,900]) {
+    for (const scale of [1,1.15,1.3,1.5,2]) {
+      const art=railArt(width,height,scale);
+      assert(art+8 < width / 3);
+      const stage = height-64-50-56-66-buttonHeight*homeBar(width,scale,true).length-railHeight(scale,art);
+      const frame=framing(width,stage);
+      assert(stage>0 && frame.top+frame.height*.944<stage);
+    }
+  }
+});
+
 test('all shortcuts have full touch targets and the label row clears the stage at larger text sizes',()=>{
   for(const w of [280,320,360,384,412,480,640])for(const scale of [.85,1,1.15,1.3,1.5,2]){
     for(const selected of [true,false]){

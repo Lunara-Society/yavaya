@@ -25,7 +25,20 @@ export function FilmCover({poster,district}:{poster:string|null;district:number}
     style={[StyleSheet.absoluteFill,{alignItems:'center',justifyContent:'center',backgroundColor:'#060709'}]}>
     {size>0 && (!poster || ready!==poster) && <Miniature id={district} size={size} palm/>}
     {!!poster && <Image source={{uri:SERVER_URL+poster}} resizeMode="contain" onLoad={()=>show(poster)}
-      fadeDuration={0} style={{width:'100%',height:'100%'}}/>}
+      fadeDuration={0} style={[StyleSheet.absoluteFill,{width:'100%',height:'100%'}]}/>}
+  </View>;
+}
+
+// Render the same identity under the poster and the live clip. Never put a
+// search suggestion, price estimate or an unrelated district in this slot.
+export function FilmIdentity({clip,full=false,failed=false}:{clip:Clip; full?:boolean; failed?:boolean}) {
+  return <View style={full ? s.words : s.details} pointerEvents="none">
+    {failed ? <Text accessibilityLiveRegion="polite" style={s.meta} numberOfLines={2} adjustsFontSizeToFit>{S.miradorFailure}</Text> : <>
+      {!!clip.title && <Text style={[s.title,full ? s.head : s.name]} numberOfLines={full ? 2 : 1}
+        maxFontSizeMultiplier={full ? undefined : 1.15}>{clip.title}</Text>}
+      {!!clip.byline && <Text style={[s.meta,!full && s.byline]} numberOfLines={1}
+        maxFontSizeMultiplier={full ? undefined : 1.15}>{clip.byline}</Text>}
+    </>}
   </View>;
 }
 
@@ -85,6 +98,7 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
   const [error,setError] = useState(false);
   const [actionError,setActionError] = useState(false);
   const [painted,paint] = useState(false);
+  const [revealed, revealFilm] = useState(false);
   const [buffering,buffer] = useState(false);
   const [show,controls] = useState(true);
   const [screenReader,assist] = useState<boolean | null>(null);
@@ -187,8 +201,8 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
   useEffect(()=>()=>flush(),[flush]);
   useEffect(()=>{
     if (!painted) return;
-    const fade = Animated.timing(alpha,{toValue:1,duration:reduced ? 0 : 310,useNativeDriver:true});
-    fade.start();
+    const fade = Animated.timing(alpha,{toValue:1,duration:reduced ? 0 : 210,useNativeDriver:true});
+    fade.start(({finished}) => { if (finished) revealFilm(true); });
     return ()=>fade.stop();
   },[painted,reduced,alpha]);
   useEffect(()=>{
@@ -263,7 +277,7 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
   const floating = !full && !dock;
   return <>
     <View style={[s.video,{bottom:floating ? footer.height : 0,borderRadius:full ? 0 : 7}]} {...swipe.panHandlers}>
-      {(!painted || ended) && <FilmCover poster={clip.poster} district={district}/>}
+      {(!revealed || ended) && <FilmCover poster={clip.poster} district={district}/>}
       <Animated.View testID="mirador-film" collapsable={false} pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:ended ? 0 : alpha}]}>
         <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="contain"
           onFirstFrameRender={()=>paint(true)} style={StyleSheet.absoluteFill} />
@@ -294,6 +308,8 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
       </Animated.View>
     </View>
     {!dock && <View pointerEvents="box-none" style={[s.footer,{height:footer.height},full && s.large]}>
+      {(full ? show || !!button : footer.info) &&
+        <FilmIdentity clip={clip} full={full} failed={actionError && floating}/>}
       {floating && footer.controls && <View style={s.inline}>
         <Control name={soundOn ? S.soundOff : S.soundOn} icon={soundOn ? 'audio' : 'mute'} press={volume} on={soundOn} />
         {!error && <Control name={transport} icon={ended ? '↻' : paused ? '▷' : 'Ⅱ'} press={toggle} />}
@@ -303,12 +319,6 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
       </View>}
       {full&&show&&art&&exhibit&&<Pressable accessibilityRole="button" style={{alignSelf:'flex-start',minHeight:44,justifyContent:'center',paddingHorizontal:15,borderRadius:23,backgroundColor:'#18150FF2'}}
         onPress={()=>{interrupt();exhibit(art);}}><Text style={{fontSize:15,color:'#F5D59D'}}>Ver con Roxi  ›</Text></Pressable>}
-      {(full ? show || !!button : footer.info) && <View style={full ? s.words : s.details} pointerEvents="none">
-        {actionError && floating ? <Text accessibilityLiveRegion="polite" style={s.meta} numberOfLines={2} adjustsFontSizeToFit>{S.miradorFailure}</Text> : <>
-          <Text style={[s.title,full ? s.head : s.name]} numberOfLines={full ? 2 : 1} adjustsFontSizeToFit={!full} maxFontSizeMultiplier={full ? undefined : 1.15}>{clip.title}</Text>
-          {!!clip.byline && <Text style={[s.meta,!full && s.byline]} numberOfLines={1} maxFontSizeMultiplier={full ? undefined : 1.15}>{clip.byline}</Text>}
-        </>}
-      </View>}
       {(full || !!button) && <View style={s.row} pointerEvents="box-none">
         {button ? <Pressable accessibilityRole="link" accessibilityHint={action?.whatsapp ? S.miradorMessage : undefined}
           style={({pressed})=>[s.cta,pressed && s.down]} onPress={()=>void act()}>
@@ -340,7 +350,7 @@ const s = StyleSheet.create({
   sub:{position:'absolute',alignSelf:'center',maxWidth:'94%',backgroundColor:'#000C',color:'#fff',fontSize:17,padding:5,textAlign:'center'},
   footer:{position:'absolute',bottom:0,left:0,right:0,justifyContent:'flex-end'},
   inline:{height:44,flexDirection:'row',justifyContent:'space-evenly',alignItems:'center'},
-  details:{height:42,justifyContent:'center',paddingHorizontal:5,overflow:'hidden'},
+  details:{height:42,backgroundColor:'#0C1016EB',borderBottomLeftRadius:8,borderBottomRightRadius:8,justifyContent:'center',paddingHorizontal:5,overflow:'hidden'},
   name:{lineHeight:17,includeFontPadding:false},
   byline:{lineHeight:15,includeFontPadding:false,color:'#D0C3AE'},
   large:{height:'auto',bottom:16,paddingHorizontal:14},

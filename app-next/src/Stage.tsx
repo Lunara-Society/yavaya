@@ -1,12 +1,12 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as SecureStore from 'expo-secure-store';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, AppState, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../mobile/src/business/auth';
 import { useRoxi } from '../../mobile/src/roxi/voice-context';
 import { GoogleButton } from './GoogleButton';
-import { advanceArrival, blackInterval, entrance, type Arrival } from './market/continuity';
+import { advanceArrival, homeLayout, entrance, type Arrival } from './market/continuity';
 import { useLaunch } from './market/useLaunch';
 import { RoxiOpening } from './market/RoxiOpening';
 import { Districts } from './market/Districts';
@@ -99,28 +99,27 @@ export function Stage() {
     if (screen || readerEnabled || reduced !== false || recent()) return;
     setArrival(previous => previous === 'open' ? 'opening' : previous);
   }, [readerEnabled, reduced, recent, screen]);
-  const finish = useCallback(() => setArrival('open'), []);
+  const finish = useCallback(() => {
+    if (arrival === 'guardian' || arrival === 'obsidiana') {
+      setArrival(previous => advanceArrival(previous, arrival));
+    }
+  }, [arrival]);
   // Somebody who came for something, from an alert, a link or a shared photo, is not made to watch the opening.
   useEffect(() => {
     if (!screen || arrival === 'open') return;
     maySpeak.current = false;
-    finish();
-  }, [screen, arrival, finish]);
+    setArrival('open');
+  }, [screen, arrival]);
 
   const cut = useCallback(() => {
     setArrival(previous => advanceArrival(previous, 'opening'));
   }, []);
-  const reveal = useCallback(() => {
-    setArrival(previous => advanceArrival(previous, 'blackout'));
-  }, []);
-  const covered = arrival === 'pending' || arrival === 'opening' || arrival === 'blackout';
+  const {covered} = homeLayout(arrival);
   const interrupt = useCallback(() => {
-    if (arrival === 'blackout') return;
-    if (arrival === 'opening') { cut(); return; }
     maySpeak.current = false;
     greeting.pause();
-    if (arrival !== 'open') finish();
-  }, [arrival, finish, greeting, cut]);
+    if (arrival !== 'open') setArrival('open');
+  }, [arrival, greeting]);
 
   useEffect(() => {
     if (!foreground || !sound) greeting.pause();
@@ -130,18 +129,18 @@ export function Stage() {
       if (voice.phase === 'idle') speak();
     }, 350);
     return () => clearTimeout(timer);
-  }, [arrival, foreground, sound, finish, speak, greeting, voice.phase]);
+  }, [arrival, foreground, sound, speak, greeting, voice.phase]);
 
   // Keep the stage warm but inert. The launch film owns the whole window, outside the safe insets.
   return (
     <View style={styles.root}>
-      <View style={[styles.root, {paddingTop: insets.top, paddingBottom: insets.bottom}, covered && arrival !== 'blackout' && styles.hidden]}
+      <View style={[styles.root, {paddingTop: insets.top, paddingBottom: insets.bottom}, covered && styles.hidden]}
         pointerEvents={covered ? 'none' : 'auto'} accessibilityElementsHidden={covered}
         importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
         <Shop />
         <HubHost />
         <Arrivals />
-        <Districts reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground && arrival !== 'blackout'}
+        <Districts reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
           greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
           restart={restart} replay={film => { interrupt(); setArrival(film); }}
           google={auth.status === 'signed_out' ?
@@ -149,27 +148,11 @@ export function Stage() {
           browse={() => { interrupt(); driver.show({kind: 'shop', query: ''}); }} />
       </View>
       {covered && <StatusBar hidden animated={false} />}
-      {covered && (arrival === 'blackout'
-        ? <Blackout active={foreground} finish={reveal} />
-        : <View style={[StyleSheet.absoluteFill, styles.cover]} testID="roxi-launch">
-            {arrival === 'opening' && <RoxiOpening active={foreground} sound={sound} cut={cut} />}
-          </View>)}
+      {covered && <View style={[StyleSheet.absoluteFill, styles.cover]} testID="roxi-launch">
+        {arrival === 'opening' && <RoxiOpening active={foreground} sound={sound} cut={cut} />}
+      </View>}
     </View>
   );
-}
-
-// Keep the cover opaque until the same commit that activates Obsidiana.
-function Blackout({active, finish}: {active: boolean; finish: () => void}) {
-  const [hold] = useState(() => blackInterval(ms => {
-    const timer = setTimeout(finish, ms);
-    return () => clearTimeout(timer);
-  }));
-  useLayoutEffect(() => {
-    if (!active) return;
-    const frame = requestAnimationFrame(hold.resume);
-    return () => { cancelAnimationFrame(frame); hold.pause(); };
-  }, [hold, active]);
-  return <View testID="roxi-launch" style={[StyleSheet.absoluteFill, styles.cover]} />;
 }
 
 const styles = StyleSheet.create({

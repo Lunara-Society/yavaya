@@ -3,6 +3,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, View } from 'react-native';
 import { framing, scaleOf, signature } from './continuity';
+import { Hand, type Reach } from './GlassEntrance';
 import { blocking, type StageBox } from './glass';
 import { Reflection,type Mirror } from './Reflection';
 import { Floor, Room, Surface } from './Floor';
@@ -31,6 +32,7 @@ const track: number[][] = require('./palm.json');
 const palm = anchor(track, takes.hold[0].start);
 
 type Props = {
+  reach: Reach | null;
   sharing:boolean;
   selected: Selection;
   origin: number | null;
@@ -60,7 +62,7 @@ type Props = {
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ sharing, ambient, selected, origin, pick, idle, district, idleSound, rain, storm, holding, done, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
+export function Presenter({ reach, sharing, ambient, selected, origin, pick, idle, district, idleSound, rain, storm, holding, done, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
   const player = useVideoPlayer(reduced ? null : STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -93,20 +95,9 @@ export function Presenter({ sharing, ambient, selected, origin, pick, idle, dist
   const checking = idle === 'check';
   const action = checking ? 'check' : moment;
   const moving = active && !still && !moment && !sleep;
-  const presentingIntro = !!intro;
-  const welcoming = !!portrait || presentingIntro;
-  // Keep the existing presenter primed behind the film. Its stance differs from the final
-  // still, so bring it up from black instead of superimposing two versions of Roxi.
-  const stageLight = useRef(new Animated.Value(1)).current;
-  useLayoutEffect(() => {
-    if (presentingIntro) { stageLight.setValue(0); return; }
-    if (reduced) { stageLight.setValue(1); return; }
-    const revealStage = Animated.timing(stageLight, {
-      toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true,
-    });
-    revealStage.start();
-    return () => revealStage.stop();
-  }, [presentingIntro, reduced, stageLight]);
+  // The replay owns its opaque backing. Its last frames dissolve onto
+  // the ready pose without fading the whole presenter through black.
+  const welcoming = !!portrait || !!intro;
   const source = useRef({origin, pick});
   useEffect(() => { source.current = {origin, pick}; }, [origin, pick]);
   useIgnition(flight, moving && sound && !expanded && flight?.id === selected);
@@ -321,7 +312,7 @@ export function Presenter({ sharing, ambient, selected, origin, pick, idle, dist
       setBounds({ width, height: h });
       onStage({ width, height: h, y: e.nativeEvent.layout.y });
     }}>
-      <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, {opacity: stageLight, transform:[
+      <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, {transform:[
         { translateX: Animated.multiply(slide, offset) },
         { translateY: Animated.multiply(inset,-margin*.49) },
         { scale: inset.interpolate({inputRange:[0,1],outputRange:[1,1-margin/Math.max(120,height*.865)]}) },
@@ -332,6 +323,8 @@ export function Presenter({ sharing, ambient, selected, origin, pick, idle, dist
           onFirstFrameRender={() => setFirstFrame(true)} style={StyleSheet.absoluteFill} />}
         {(!firstFrame || !inMotion || still) && <Image source={still && selected !== null ? HELD : READY}
           resizeMode="contain" fadeDuration={0} style={styles.fill} />}
+        {reach && plate > 0 && active && !welcoming && !expanded && !idle && !talking &&
+          <Hand {...reach} width={plate} height={height} sound={sound} />}
         {!action&&ambient&&active&&!welcoming&&!sleep&&firstFrame&&!still&&<Reflection ref={mirror} layer="soles"
           clip="presentation" width={plate} top={height*.936}/>}
         {action && active && plate>0 && <Moment paused={holding} reflect={ambient} key={action} cue={action} width={plate}

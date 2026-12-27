@@ -24,7 +24,13 @@ export function homeBar(width:number,fontScale:number,selected:boolean):Button[]
   });
 }
 
-// Each tile has a 65 dp miniature, a 2 dp reflection and a 4 dp inset.
-export function railHeight(scale:number) {
-  return 71+Math.ceil(24*Math.max(1,scale));
+// Taller phones give the three objects more space. On shorter screens or
+// with large text keep that height for the presenter, Mirador and the labels.
+export function railArt(width:number, height:number, scale:number) {
+  const extra = Math.min((width - 288) / 5, (height - 640) / 8, 13);
+  return 63 + (scale > 1.25 ? 0 : Math.max(0, Math.floor(extra)));
+}
+
+export function railHeight(scale:number, art=63) {
+  return art + 8 + Math.ceil(24*Math.max(1,scale));
 }

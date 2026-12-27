@@ -22,6 +22,7 @@ const drawings = {
   body: 'M12 6.6a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4M6 9.4c4 1 8 1 12 0M12 10.2v4.3M12 14.5L9 22M12 14.5L15 22',
   /** A loudspeaker: something is said out loud. `voice` is a message. */
   hear: 'M4 9.600h3.600L12 6v12l-4.400-3.600H4zM15.300 9.300a4 4 0 0 1 0 5.400M17.800 6.800a7.500 7.500 0 0 1 0 10.400',
+  silent: 'M4 9.600h3.600L12 6v12l-4.400-3.600H4zM16 10l4 4M20 10l-4 4',
   voice: 'M4 5h16v11.5H10L5.5 20.5v-4H4zM8 9.2h8M8 12.4h5',
   /** A first-aid box, with its handle. Never the Red Cross's own sign, which is theirs. */
   aid: 'M4 8h16v11.500H4zM9 8V5.500h6V8M12 10.800v6M9 13.800h6',

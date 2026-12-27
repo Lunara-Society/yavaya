@@ -1,5 +1,5 @@
 import { type ComponentRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { railHeight } from './homeBar';
+import { railArt, railHeight } from './homeBar';
 import { Animated, useWindowDimensions, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, Vibration, View,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { color } from '../design/tokens';
@@ -18,9 +18,10 @@ type Props = {
 
 /** A horizontal drag browses only. A tap sends the district's original ID to Roxi. */
 export function DistrictRail({ selected, live, choose, open, activity }: Props) {
-  const {fontScale}=useWindowDimensions();
+  const {fontScale,height}=useWindowDimensions();
   const [width, setWidth] = useState(0);
   const item = width / slots;
+  const art = railArt(width, height, fontScale);
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const initial = useRef(revealDistrict(slots, selected));
   const start = useRef<number>(initial.current);
@@ -81,7 +82,7 @@ export function DistrictRail({ selected, live, choose, open, activity }: Props) 
   }
 
   return (
-    <View style={[styles.rail,{height:railHeight(fontScale)}]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+    <View style={[styles.rail,{height:railHeight(fontScale,art)}]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
       {item > 0 && <Animated.ScrollView ref={list} horizontal showsHorizontalScrollIndicator={false}
         contentOffset={offset} bounces={false} overScrollMode="never"
         snapToOffsets={offsets} decelerationRate="fast" disableIntervalMomentum
@@ -108,15 +109,17 @@ export function DistrictRail({ selected, live, choose, open, activity }: Props) 
               onPress={() => { if (!dragging.current) choose(id, flightOrigin(index, position.current)); }}
               delayLongPress={430} onLongPress={() => { if (!dragging.current) open(id); }}
               style={({pressed}) => [styles.tile, {width: item}, pressed && styles.down]}>
-              <Animated.View pointerEvents="none" style={{height: 65, justifyContent: 'flex-end',
+              <Animated.View pointerEvents="none" style={{height: art + 2, justifyContent: 'flex-end',
                 opacity: live ? distance([.34,.97,1,.97,.34]) : 1,
                 transform: live ? [{perspective: 440}, {rotateY: angle}, {translateY: lift},
                   {scale: distance([.78,.94,1,.94,.78])}] : undefined}}>
-                <Miniature id={id} size={63} live={live && active && !clone} />
+                <View style={key === 'yavayago' ? styles.rider : undefined}>
+                  <Miniature id={id} size={art} live={live && active && !clone} />
+                </View>
               </Animated.View>
               <Animated.Image pointerEvents="none" source={gleam} fadeDuration={0} resizeMode="stretch"
-                style={[styles.gleam, { tintColor: colors[id], opacity: active ? .63 : .19 }]} />
-              <View style={[styles.reflection, active && {backgroundColor: colors[id]}]} />
+                style={[styles.gleam, {top:art-7, tintColor: colors[id], opacity: active ? .68 : .28 }]} />
+              <View style={[styles.reflection, active && {backgroundColor: colors[id],width:54}]} />
               <Text style={[styles.title, active && {color: colors[id]}]} numberOfLines={1} adjustsFontSizeToFit>
                 {key === 'salud' ? S.healthShort : title}
               </Text>
@@ -133,6 +136,8 @@ const styles = StyleSheet.create({
   tile: {alignItems: 'center', paddingHorizontal: 4},
   down: {opacity: .65, transform: [{scale: .96}]},
   title: {fontFamily: 'serif', fontSize: 16, color: color.text, maxWidth: '100%'},
-  gleam: {position: 'absolute', top: 56, width: '89%', height: 19},
-  reflection: {height: 2, width: 48, borderRadius: 24, backgroundColor: color.hairline, marginBottom: 4},
+  // Local contrast on the dark rider photograph only. Never change the film or the palm atlas.
+  rider: {filter: [{brightness: 1.48}]},
+  gleam: {position: 'absolute', width: '89%', height: 19},
+  reflection: {height: 2, width: 34, borderRadius: 24, backgroundColor: color.hairline, marginBottom: 4},
 });

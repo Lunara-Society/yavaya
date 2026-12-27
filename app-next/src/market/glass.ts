@@ -7,6 +7,13 @@ export function blocking(width: number, height: number) {
   return {plate, height: h, left, top: (height - h) / 2};
 }
 
+// Start on the already visible hold pose, well past the decoder's blank lead-in.
+// Both takes share a body plate. The second hand keeps its live district object.
+export function reachOpacity(frame: number) {
+  'worklet';
+  return Math.max(0, Math.min(1, (frame - 12) / 10, (137 - frame) / 12));
+}
+
 // Dedicated rows for playback, seller details and a listing link. On short
 // screens the details move to fullscreen before the button loses its hit area.
 export function reelFooter(height:number, link:boolean) {
@@ -76,6 +83,7 @@ export function readReel(payload: unknown, district: string | null, signed: bool
     const alternate = localPath(film ? media.hd : media.low);
     const action = bag(item.action), page = localPath(action.page), kind = label(action.kind);
     const name = label(bag(item.creator).name,75);
+    const caption = label(item.caption);
     const raw = action.whatsapp;
     const whatsapp = signed && !action.signIn && typeof raw === 'string' &&
       /^https:\/\/wa\.me\/\d{7,15}\?text=[^\s#]+$/.test(raw) ? raw : null;
@@ -84,8 +92,8 @@ export function readReel(payload: unknown, district: string | null, signed: bool
       id: film ? null : id, src, alternate: alternate?.startsWith(folder) ? alternate : undefined,
       poster: localPath(media.poster), captions: localPath(film ? media.captions : item.captions),
       aspect: film ? 16/9 : Number.isFinite(ratio) && ratio > 0 ? ratio : 9/16,
-      title: film ? label(item.title) : label(item.caption) || name,
-      byline: film ? '' : [name,label(item.place,85)].filter(Boolean).join(' · '),
+      title: film ? label(item.title) : caption || name,
+      byline: film ? '' : [caption && caption !== name ? name : '',label(item.place,85)].filter(Boolean).join(' · '),
       ai: !film && item.ai === true, district: key, page: film ? null : localPath(item.page),
       action: !film && page && label(action.label) && ['want','order','interest','service','help'].includes(kind) ?
         { kind, label: label(action.label,48), page, whatsapp, signIn: action.signIn === true } : null,

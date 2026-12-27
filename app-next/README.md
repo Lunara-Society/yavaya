@@ -29,7 +29,7 @@ Before you start: fetch, and build on top of the latest `preview/mercadito-v2`. 
 
 ## District stage and Android preview
 
-The launch policy below applies to both opening films. The daily spoken welcome is controlled by
+Only Roxi’s full-screen film starts automatically. The daily spoken welcome is controlled by
 roxi/greeting.ts. Replay the Guardian from Distritos.
 The 960 × 1280 entrance keeps the 720 × 1280 portrait centered. Render its extra 120px of
 wing movement on either side without clipping to the portrait or scaling the body. The presentation,
@@ -196,7 +196,7 @@ Saving a search is optional for signed-in members. The current query and a times
 
 The native module changed. This release needs a matching APK. Verify physical-device voice availability, mute and background interruption, back navigation, account switching and real listings before any production release.
 
-## Nexus 2 on Android
+## Nexus 8 on Android
 
 The automatic opening plays once every 24 elapsed hours per member on this device. Guests
 have their own clock. The primary administrator sees it on every eligible launch. The phone
@@ -214,11 +214,17 @@ screens, the controls and listing link take precedence over the description. Dis
 fade the outgoing audio over 160 ms. Test with a narrated clip, rapid taps, mute and lock.
 Check the whole YavayaGo rider at the start, near the end, and on the replay screen.
 
-The H.264 portrait at `assets/districts/nexus/obsidiana.mp4` is bundled for offline playback.
-The rail accepts touches immediately. At 7.6 seconds the tiles brighten and begin to move. The
-picture dips briefly to black to bridge the two standing poses. The home presenter is paused
-behind the film. Mirador and the once-daily voice wait for the opening to finish. A skip cancels
-the voice for this launch. The normal account, place, district and Mirador preferences still apply.
+The opening video, its sound, framing and playback clock are unchanged. Its last pulse
+reveals home directly. Search, the header and the rail are laid out under the cover. Mirador,
+gestures and the daily spoken greeting wait for home. Back during the film skips the greeting.
+Obsidiana is a local replay only. It dissolves onto the ready pose. Search stays still on home.
+Examples appear inside the search tool.
+
+The left-side reach plays inside the presenter's body plate, below the room, floor and lighting.
+Keep the second hand clear. The poster and its live video share the same caption and byline.
+Try opening the grid and switching districts during the reach, muting during the greeting,
+entering search as soon as the film ends, and watching a post with and without a caption.
+Check the illuminated rider and text at small widths and large font sizes.
 
 Check with `npm run check`. On a phone, verify first launch after updating Alma, a later cold start,
 early district taps, sound and mute, background and return, Android Back, both replays, Directo and

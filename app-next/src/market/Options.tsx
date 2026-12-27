@@ -97,7 +97,7 @@ function UpdatesPanel(){
       available?'Hay una actualización disponible.':'Al iniciar, Yavaya busca novedades en segundo plano.');
   return <View style={s.section}>
     <Text style={s.heading}>Actualizaciones</Text>
-    <Text style={s.version}>Nexus 7  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
+    <Text style={s.version}>Nexus 8  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
     <Text style={s.body} accessibilityLiveRegion="polite">{status}</Text>
     {enabled&&<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy}
       onPress={()=>void act()} style={[s.download,busy&&{opacity:.55}]}>
@@ -132,7 +132,7 @@ export function Options({quality,reduced,exit,weather}:{weather:ReturnType<typeo
       <Text style={s.help}>En Distritos, elegí Moto 360°, Granada 360° o Managua 360°. También podés decirle a Roxi «Mostrame la moto en 3D» o «Quiero ver casas en Granada». Las miniaturas son ilustrativas. Los anuncios usan las fotos de quienes publican.</Text>
       <UpdatesPanel/>
       <Climate weather={weather}/>
-      <Text style={s.help}>En Automático o Nexus, abrí Distritos para repetir Obsidiana, ver El Guardián o entrar a Alma. Tocá la luz y mové el dedo. Con Buscar podés dictar o escribir lo que necesitás en Mercadito. Tocá la miniatura para entrar en Vitrina.</Text>
+      <Text style={s.help}>En Automático o Nexus, abrí Distritos para ver Obsidiana o El Guardián, o para entrar a Alma. Tocá la luz y mové el dedo. Para buscar, tocá la pregunta o el micrófono. Tocá la miniatura para ver la película. Para explorar productos, abrí Vitrina desde Distritos.</Text>
     </ScrollView>
   </View>;
 }

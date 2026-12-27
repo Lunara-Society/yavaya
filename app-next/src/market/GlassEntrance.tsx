@@ -1,9 +1,9 @@
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import A, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
-import { glassBox, type StageBox } from './glass';
+import { glassBox, reachOpacity } from './glass';
 
 const take = require('../../assets/districts/nexus/mirador-reach.mp4');
 const star = require('../../assets/districts/nexus/star.png');
@@ -11,8 +11,9 @@ type Box = ReturnType<typeof glassBox>;
 type Frame = SharedValue<number>;
 
 /** The opening animation uses the decoded performance clock, never the time since mount. */
-export function Hand({box,stage,sound,frame,finish}: {
-  box: Box; stage: StageBox; sound: boolean; frame: Frame; finish: () => void;
+export type Reach = {frame: Frame; finish: () => void};
+export function Hand({width,height,sound,frame,finish}: Reach & {
+  width: number; height: number; sound: boolean;
 }) {
   const player = useVideoPlayer(take,p => {
     p.muted = !sound;
@@ -22,15 +23,25 @@ export function Hand({box,stage,sound,frame,finish}: {
   });
   const [painted,paint] = useState(false);
   const previous = useRef(0);
-  const end = useCallback(() => { frame.value = withTiming(139,{duration:160}); finish(); },[finish,frame]);
+  const ended = useRef(false);
+  const end = useCallback(() => {
+    if (ended.current) return;
+    ended.current = true;
+    frame.value = withTiming(139,{duration:160});
+    finish();
+  },[finish,frame]);
   useEventListener(player,'timeUpdate',({currentTime}) => {
     const next = currentTime * 60;
-    if (!painted || !Number.isFinite(next) || next < previous.current) return;
+    if (ended.current || !painted || !Number.isFinite(next) || next < previous.current) return;
     previous.current = next;
     frame.value = withTiming(Math.min(139,next+1),{duration:22,easing:Easing.linear});
   });
   useEventListener(player,'playToEnd',end);
   useEventListener(player,'statusChange',({status}) => { if (status === 'error') end(); });
+  useLayoutEffect(() => {
+    ended.current = false;
+    return () => { ended.current = true; player.muted = true; player.pause(); };
+  }, [player]);
   useEffect(() => {player.muted = !sound;},[player,sound]);
   useEffect(() => {
     if (player.status === 'error') { end(); return; }
@@ -38,15 +49,13 @@ export function Hand({box,stage,sound,frame,finish}: {
     const timeout = setTimeout(end,4300);
     return () => clearTimeout(timeout);
   },[end,player]);
-  const {body} = box;
-  const shade = useAnimatedStyle(() => ({
-    opacity:interpolate(frame.value,[0,7,126,138],[0,1,1,0],'clamp'),
-  }));
-  // Leave the other hand and its live district atlas visible above the presentation take.
-  return <A.View pointerEvents="none" style={[{position:'absolute', top:stage.y+body.top, left:body.left,
-      width:body.plate*.664,height:body.height, overflow:'hidden'},shade]}>
+  // Clip only the side reaching towards the pane. Both video plates now sit
+  // below the same floor, reflections, room lights, rim and held miniature.
+  const shade = useAnimatedStyle(() => ({opacity:painted ? reachOpacity(frame.value) : 0}));
+  return <A.View pointerEvents="none" style={[{position:'absolute',top:0,left:0,
+      width:width*.664,height,overflow:'hidden'},shade]}>
     <VideoView player={player} onFirstFrameRender={() => paint(true)} surfaceType="textureView"
-      nativeControls={false} contentFit="contain" style={{width:body.plate,height:body.height}} />
+      nativeControls={false} contentFit="contain" style={{width,height}} />
   </A.View>;
 }
 
@@ -110,7 +119,7 @@ export function useOpening({active,ready,reduced,quick,performed}: {
       return;
     }
     if (phase === 'waiting') setPhase(quick || reduced ? 'short' : 'reach');
-    if (phase === 'reach' && reduced) setPhase('short');
+    if (phase === 'reach' && (quick || reduced)) setPhase('short');
     if (phase !== 'short') return;
     const duration = reduced ? 240 : 630;
     frame.value = reduced ? 0 : 38;

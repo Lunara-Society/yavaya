@@ -1,6 +1,6 @@
 /** Voice only changes the performance. It never replaces the stage or its selected district. */
 export type Entrance = 'guardian' | 'obsidiana' | 'opening';
-export type Arrival = 'pending' | Entrance | 'blackout' | 'open';
+export type Arrival = 'pending' | Entrance | 'open';
 export type Mode = 'starting' | 'live' | 'idle' | 'unsupported';
 
 // Shared by cold starts and a new start after Android cached an explicit Back exit.
@@ -8,29 +8,17 @@ export function entrance(reduced:boolean, reader:boolean, quality:string|null, w
   return reduced || reader || quality==='direct' || withinWindow ? 'open' : 'opening';
 }
 
-// Each callback owns exactly one transition. A late callback cannot advance the next film.
-export function advanceArrival(current: Arrival, completed: 'opening' | 'blackout'): Arrival {
-  if (current !== completed) return current;
-  return completed === 'opening' ? 'blackout' : 'obsidiana';
+// An automatic launch has one film. Both other films are deliberate replays.
+// A late player event can only dismiss its own film.
+export function advanceArrival(current: Arrival, completed: Entrance): Arrival {
+  return current === completed ? 'open' : current;
 }
 
-// Only visible time counts toward the silent pause between films.
-export function blackInterval(startHold: (ms: number) => () => void) {
-  let remaining = 1500;
-  let start = 0;
-  let stop: (() => void) | undefined;
-  const pause = () => {
-    if (!stop) return;
-    stop();
-    stop = undefined;
-    remaining = Math.max(0, remaining - (performance.now() - start));
-  };
-  const resume = () => {
-    if (stop) return;
-    start = performance.now();
-    stop = startHold(remaining);
-  };
-  return {pause, resume};
+export function homeLayout(arrival: Arrival) {
+  const covered = arrival === 'pending' || arrival === 'opening';
+  const replaying = arrival === 'obsidiana' || arrival === 'guardian';
+  // Measure the same header, search and action row under the cover as on the first live frame.
+  return {covered, replaying, live: arrival === 'open'};
 }
 
 export function scene(phase: Mode, selected: number | null) {

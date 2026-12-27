@@ -28,7 +28,7 @@ import { Report } from '../hub/Report';
 import { H, TOOLS } from '../words/hubs';
 import { SAFETY } from '../words/safety';
 import { districtPath } from './pages';
-import { scene, type Arrival, type Entrance } from './continuity';
+import { homeLayout, scene, type Arrival, type Entrance } from './continuity';
 import { Miniature } from './Light';
 import { DistrictRail } from './DistrictRail';
 import { DistrictCinema } from './Mercadito';
@@ -44,6 +44,7 @@ import { handoffMs, stageSound } from './playback';
 import {ObsidianGlass,type Pane} from './ObsidianGlass';
 import { Mirador } from './Mirador';
 import { useScreenChoice } from './useScreenChoice';
+import type { Reach } from './GlassEntrance';
 import type { StageBox } from './glass';
 import { Presenter } from './Presenter';
 
@@ -119,12 +120,12 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const [screenAudio, reserveScreenAudio] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const {calling, hand} = scene(voice.phase, selected);
-  // Prime the next film at frame zero under the black cover. Home stays asleep until it ends.
-  const opening = arrival !== 'open';
-  const obsidiana = arrival === 'blackout' || arrival === 'obsidiana';
+  const {replaying, live: homeReady} = homeLayout(arrival);
+  const opening = !homeReady;
+  const obsidiana = arrival === 'obsidiana';
   const [awake, setAwake] = useState(false);
-  const railEnabled = !opening || obsidiana;
-  const railLit = !opening || (obsidiana && awake);
+  const railEnabled = !replaying || obsidiana;
+  const railLit = !replaying || (obsidiana && awake);
   const mode=stageMode(panel,foreground,!!screen||grid||cinema);
   const available=mode.home;
   const quality=useQuality(reduced,available&&!opening&&!calling&&!expanded);
@@ -135,6 +136,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
   const live = available && !opening && quality.ambient && !calling;
   const [stage,setStage] = useState<StageBox>({width:0,height:0,y:0});
   const [total,setTotal] = useState(0);
+  const [reach,setReach] = useState<Reach | null>(null);
   const [settled,setSettled] = useState<number | null>(null);
   const [hidden,setHidden] = useState(false);
   const [wide,setWide] = useState(false);
@@ -210,7 +212,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     dispatch({type: 'resume', id});
   }, []);
   const remember = useReturn(restore);
-  const controls = useRef(new Animated.Value(0)).current;
+  const controls = useRef(new Animated.Value(1)).current;
   const toggleSound = () => { if (sound && !opening) interrupt(); setSound(!sound); };
   const present=(target:'atlas'|'roxi'|'options'|'presencia'|'vitrina'|'exhibit')=>{
     if(target==='presencia'&&!canEnter)target='roxi';
@@ -259,7 +261,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     }
   }, [foreground, reader, still, opening, calling, expanded, restart]);
   const back = useCallback(() => {
-    if (arrival === 'pending' || arrival === 'blackout') return true;
+    if (arrival === 'pending') return true;
     if (arrival === 'opening') { interrupt(); return true; }
     if (screen || cinema || panel==='presencia' || panel==='vitrina') return false;
     if (panel) {leave();return true;}
@@ -371,7 +373,7 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
     }},
     film:{title:S.cinema,brief:S.cinemaShort,press:()=>{if(selected!==null)choose(selected, null, true);}},
   };
-  const label = opening ? S.skip : expanded ? S.backToDistricts : selected === null ? S.districts : S.openNamed(S.districtNames[selected]!);
+  const label = replaying ? S.skip : expanded ? S.backToDistricts : selected === null ? S.districts : S.openNamed(S.districtNames[selected]!);
 
   return (
     <View style={styles.scene} {...touches} onLayout={e => setTotal(e.nativeEvent.layout.height)}
@@ -382,30 +384,31 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
         <View style={styles.header}>
           {google ?? <Pressable accessibilityRole="button" accessibilityLabel={TOOLS.sell!.title} hitSlop={6} style={({pressed})=>[styles.sell,pressed&&styles.down]}
             onPress={()=>{interrupt();driver.show({kind:'sell',fields:{}});}}>
-            <Icon name="plus" size={17} weight={2.2} tint="#1A1206" /><Text style={styles.sellText} maxFontSizeMultiplier={1.15}>{H.sellShort}</Text>
+            <Icon name="plus" size={17} weight={2.2} tint="#1A1206" /><Text style={styles.sellText} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.15}>{H.sellShort}</Text>
           </Pressable>}
           {!google && <View pointerEvents="none" style={styles.title}>
             <Text numberOfLines={1} adjustsFontSizeToFit style={styles.brand} maxFontSizeMultiplier={1.1}>YAVAYA</Text>
           </View>}
-          <Pressable accessibilityRole="switch" accessibilityLabel={sound ? S.soundOff : S.soundOn}
-            accessibilityState={{ checked: sound }} style={styles.sound} onPress={toggleSound}>
-            <View style={[styles.dot, sound && styles.lit]} />
-            <Text style={styles.label}>{S.sound}</Text>
+          <Pressable accessibilityRole="switch" accessibilityLabel={S.sound}
+            accessibilityState={{ checked: sound }} style={({pressed}) => [styles.sound, pressed && styles.down]} onPress={toggleSound}>
+            <View style={[styles.speaker, sound && styles.audible]}>
+              <Icon name={sound ? 'hear' : 'silent'} size={24} weight={1.8} tint={sound ? '#F7D59A' : '#C2C7D0'}/>
+            </View>
           </Pressable>
         </View>
-        {google && !opening && windowHeight >= 650 && <View pointerEvents="none" style={styles.guestTitle}>
+        {google && windowHeight >= 650 && <View pointerEvents="none" style={styles.guestTitle}>
           <Text numberOfLines={1} adjustsFontSizeToFit style={styles.brand} maxFontSizeMultiplier={1.1}>YAVAYA</Text>
         </View>}
-        {!opening && !calling && !notice && <View style={styles.ask} pointerEvents={expanded?'none':'auto'}
+        {!calling && !notice && <View style={styles.ask} pointerEvents={expanded?'none':'auto'}
           importantForAccessibility={expanded?'no-hide-descendants':'auto'}>
           <AskLine short={windowWidth < 340 || windowHeight < 650 || fontScale > 1.25 || reader}
-            onPress={suggestion => {
+            onPress={() => {
               interrupt();
-              driver.show({kind:'tool',district:'mercado',tool:'ask',...(suggestion ? {with:suggestion} : {})});
+              driver.show({kind:'tool',district:'mercado',tool:'ask'});
             }} />
         </View>}
-        {panel==='presencia'||panel==='vitrina'||panel==='exhibit' ? <View style={{flex:1}}/> : <Presenter sharing={visible && !immersive && watching==='playing' && !reader && !speaking && !notice} storm={!!weather.sample?.storm} rain={weather.rain} key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} holding={holding} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
-          selected={opening || quiet ? null : hand} sound={stageSound(sound,calling,screenAudio,visible)} reduced={still}
+        {panel==='presencia'||panel==='vitrina'||panel==='exhibit' ? <View style={{flex:1}}/> : <Presenter reach={visible && !immersive && !leaving && !still ? reach : null} sharing={visible && !immersive && watching==='playing' && !reader && !speaking && !notice} storm={!!weather.sample?.storm} rain={weather.rain} key={still?'still':'animated'} ambient={quality.ambient} alongside={alongside} onStage={setStage} settled={setSettled} direct={direct} holding={holding} idle={idle} district={selected} idleSound={sound} done={done} origin={origin} pick={pick} active={available && !opening && !immersive}
+          selected={opening || quiet ? null : hand} sound={stageSound(sound && !speaking,calling,screenAudio,visible)} reduced={still}
           talking={calling} response={voice.lines.at(-1)?.id ?? 0} expanded={expanded}
           onExpanded={enlarged}
           onObject={() => { if (selected !== null) choose(selected); }}
@@ -438,12 +441,12 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
                 const {title,brief,press}=shortcuts[key];
                 return <Pressable key={key} accessibilityRole={key==='screen'?'switch':'button'}
                   accessibilityState={key==='screen'?{checked:screenOn}:undefined}
-                  accessibilityLabel={title} onPress={press}
+                  accessibilityLabel={key==='screen'?brief:title} onPress={press}
                   style={({pressed})=>[styles.shortcut,{flex:weight},pressed&&styles.down]}>
                   {index>0&&<View pointerEvents="none" style={styles.separator}/>}
-                  {key==='screen'&&<View pointerEvents="none" style={[styles.power,!screenOn && styles.off]}><View style={styles.stem}/></View>}
+                  {key==='screen'&&<View pointerEvents="none" style={[styles.power,!screenOn && styles.off]}><View style={[styles.stem,!screenOn && styles.offStem]}/></View>}
                   {key==='film'&&<View pointerEvents="none" style={styles.play}/>}
-                  <Text style={styles.shortcutText} numberOfLines={1} adjustsFontSizeToFit>{short||key==='fiado'||key==='screen'?brief:title}</Text>
+                  <Text style={[styles.shortcutText,key==='screen' && screenOn && styles.enabled]} numberOfLines={1} adjustsFontSizeToFit>{short||key==='fiado'||key==='screen'?brief:title}</Text>
                 </Pressable>;
               })}
             </View>)}
@@ -462,16 +465,15 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
               <Text style={styles.actionText}>{S.endCall}</Text>
             </Pressable>
           </> : <>
-            <Pressable onPress={call} accessibilityRole="button" accessibilityLabel={S.roxiCall} style={styles.call}>
-              <Text style={styles.navigation}>{S.roxiName}</Text>
+            <Pressable onPress={call} accessibilityRole="button" accessibilityLabel={S.roxiCall} style={({pressed}) => [styles.call, pressed && styles.down]}>
+              <Icon name="phone" size={17} tint="#F6D79E" weight={1.9}/>
+              <Text style={styles.navigation} adjustsFontSizeToFit numberOfLines={1} maxFontSizeMultiplier={1.2}>{S.roxiName}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" style={styles.action} onPress={primary}
+            <Pressable accessibilityRole="button" style={({pressed})=>[styles.action,styles.primary,pressed && styles.down]} onPress={primary}
               accessibilityLabel={label}>
-              <Text adjustsFontSizeToFit numberOfLines={1} style={styles.actionText}>{label}  ›</Text>
+              <Text adjustsFontSizeToFit numberOfLines={1} style={[styles.actionText,{flexShrink:1}]}>{label}</Text>
+              <Icon name="next" size={18} weight={2.2} tint="#211607"/>
             </Pressable>
-            {opening && <Pressable accessibilityRole="button" style={styles.listButton} onPress={() => { interrupt(); browse(); }}>
-              <Text style={styles.navigation}>{S.market}</Text>
-            </Pressable>}
           </>}
         </View>
       </View>
@@ -479,12 +481,12 @@ export function Districts({ reader, sound, setSound, arrival, reduced, foregroun
         style={[StyleSheet.absoluteFill,{opacity:showScreen?screenLight:0,zIndex:dock?14:6}]}
         importantForAccessibility={showScreen&&!quiet&&!leaving?'auto':'no-hide-descendants'} accessibilityElementsHidden={!showScreen||quiet||leaving}
         pointerEvents={showScreen&&!quiet&&!leaving?'box-none':'none'}>
-        <Mirador rememberPane={rememberPane} atmosphere={!reader&&quality.ambient} exhibit={showExhibit} leaving={leaving} key={reel.id + '-' + reel.general + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
+        <Mirador onReach={setReach} rememberPane={rememberPane} atmosphere={!reader&&quality.ambient} exhibit={showExhibit} leaving={leaving} key={reel.id + '-' + reel.general + '-' + (profile.place?.code??'')+'-'+quality.direct} stage={stage} total={total}
         place={profile.place?.code} dock={dock} undock={()=>setGrid(false)}
         id={reel.id} general={reel.general} ready={settled === reel.id || wide} full={wide} expand={setWide}
         active={foreground && showScreen && !quiet} onWatch={setWatching} reduced={still} sound={sound} quiet={toggleSound} interrupt={interrupt}
         reserveAudio={reserveScreenAudio} muted={screenMuted} setMuted={setScreenMuted} speaking={speaking}
-        quick={performed} performed={performedOnce} />
+        quick={performed || !quality.ambient || reader} performed={performedOnce} />
       </Animated.View>}
       {/* Keep the entire stage responsive while the paused glass recedes, including its old controls. */}
       {quiet&&stage.height>0&&<View accessible={false} pointerEvents="box-only"
@@ -617,29 +619,34 @@ const styles = StyleSheet.create({
   entrances: { flexDirection: 'row', paddingHorizontal: 8, gap: 6 },
   replay: { flex: 1, minHeight:48, alignItems:'center', justifyContent:'center' },
   actions: { alignItems:'center', flexDirection:'row', gap:12, height:66, justifyContent:'center', paddingHorizontal:16 },
-  call: { height:52, width:58, borderRadius:28, borderColor:color.metalSoft, borderWidth:1, justifyContent:'center', alignItems:'center' },
+  call: { height:52, minWidth:58, paddingHorizontal:12, gap:6, flexDirection:'row', backgroundColor:'#100F0C',
+    borderRadius:28, borderColor:'#796546', borderWidth:1, justifyContent:'center', alignItems:'center' },
   mic: {flexShrink:1, minHeight:52, justifyContent:'center', paddingHorizontal:12},
   action: { borderRadius:28, flexShrink:1, paddingHorizontal:24, backgroundColor:'#EACB91',
     height:52, justifyContent:'center', alignItems:'center' },
+  primary: {flexGrow:1,maxWidth:284,flexDirection:'row',gap:7,paddingHorizontal:12,
+    backgroundImage:'linear-gradient(172deg, #FBE7BC 0%, #ECC986 48%, #DBB16B 100%)',
+    boxShadow:'inset 0 1px 0 rgba(255,255,245,.88), inset 0 -1px 0 rgba(92,57,4,.58)'},
   actionText: { fontSize:16, fontWeight:'600', color:'#0A0908' },
   signal: { height:2, width:57, borderRadius:2, marginBottom:18 },
   feedback: { alignItems:'center', justifyContent:'center', paddingHorizontal:20 },
   status: { textAlign:'center', color:color.text, fontSize:16, lineHeight:22 },
   header: { zIndex: 2, height:50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
-  title: { position:'absolute',left:'28%',right:'28%',top:0,height:50,alignItems:'center',justifyContent:'center',zIndex:3 },
+  title: { position:'absolute',left:108,right:108,top:0,height:50,alignItems:'center',justifyContent:'center',zIndex:3 },
   brand: { fontFamily:'serif',color:'#F2CF8D',fontSize:24,letterSpacing:4,textShadowColor:'#67411A',textShadowRadius:6 },
   // The measured stage begins below these rows. No film can displace the search field.
   ask: { marginHorizontal:14, marginTop:2, marginBottom:4, zIndex:3 },
   guestTitle: {height:32,alignItems:'center',justifyContent:'center'},
-  sell: { zIndex:4, flexDirection:'row', alignItems:'center', gap:5, height:36, marginVertical:6, paddingLeft:9, paddingRight:13, borderRadius:12,
+  sell: { zIndex:4, maxWidth:88, flexDirection:'row', alignItems:'center', gap:5, height:38, marginVertical:5, paddingLeft:9, paddingRight:12, borderRadius:19,
     backgroundColor:'#CFA861', backgroundImage:'linear-gradient(176deg, #F8E8BF 0%, #E2BF7C 26%, #C2954A 58%, #A97C36 80%, #D2AC67 100%)',
     boxShadow:'inset 0 1px 0 rgba(255,250,232,0.85), inset 0 -1px 0 rgba(84,54,12,0.65), 0 5px 10px rgba(0,0,0,0.6)' },
-  sellText: { fontSize:15, fontWeight:'700', color:'#1A1206' },
+  sellText: { flexShrink:1, fontSize:15, fontWeight:'700', color:'#1A1206' },
   flag: { flexDirection:'row', alignItems:'center', gap:6, marginTop:8, minHeight:34 },
-  sound: { flexDirection: 'row', alignItems: 'center', minHeight: 44, gap: space[2] },
+  sound: { width:48, height:48, justifyContent:'center', alignItems:'center' },
+  speaker: { width:38,height:38,borderRadius:19,alignItems:'center',justifyContent:'center',borderWidth:1,
+    backgroundColor:'#0D1016',borderColor:'#34363B' },
+  audible: { backgroundColor:'#17140E',borderColor:'#6C5530' },
   label: { color: color.textSecondary, fontSize: 13 },
-  dot: { width: 8, height: 8, borderRadius: 4, borderWidth: 1, borderColor: color.metal },
-  lit: { backgroundColor: color.metal },
   divider: { flexDirection: 'row', alignItems: 'center', gap: space[3], paddingHorizontal: space[5] },
   listButton: { minHeight: 44, justifyContent: 'center', flexShrink: 1 },
   navigation: { color: '#F6D79E', fontSize: 14, letterSpacing: .55 },
@@ -648,8 +655,10 @@ const styles = StyleSheet.create({
   shortcut: {minHeight:buttonHeight,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5},
   shortcutText: {color:'#F6D79E',fontSize:14,letterSpacing:.25,flexShrink:1,textAlign:'center'},
   separator: {position:'absolute',left:0,width:StyleSheet.hairlineWidth,height:14,backgroundColor:color.metalSoft},
-  off: {opacity:.5},
-  power: {width:12,height:12,borderWidth:1.4,borderRadius:6,borderColor:'#EACB91',borderTopColor:'transparent',alignItems:'center'},
+  enabled: {color:'#98E9EB'},
+  off: {borderColor:'#AFA595',borderTopColor:'transparent'},
+  offStem: {backgroundColor:'#AFA595'},
+  power: {width:12,height:12,borderWidth:1.4,borderRadius:6,borderColor:'#98E9EB',borderTopColor:'transparent',alignItems:'center'},
   stem: {width:1.5,height:6,borderRadius:1,backgroundColor:'#EACB91',marginTop:-3},
   play: {width:0,height:0,borderLeftWidth:8,borderLeftColor:'#EACB91',borderTopWidth:5,borderBottomWidth:5,borderColor:'transparent'},
   down: { opacity: .65, transform: [{scale: .96}] },
