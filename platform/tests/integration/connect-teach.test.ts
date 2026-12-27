@@ -71,7 +71,7 @@ describe('the class', () => {
     for (const { name } of TOOLS) await expect(ask(caller, name, {}), name).rejects.toThrow('Unknown tool');
     expect((await speak(caller, 'initialize')).result!.instructions).toContain('teach_start');
     const listed = (await speak(caller, 'tools/list')).result!.tools as Array<{ name: string; annotations: { readOnlyHint: boolean; destructiveHint: boolean } }>;
-    expect(listed.filter(({ annotations }) => !annotations.readOnlyHint).map(({ name }) => name)).toEqual(['teach_lessons', 'teach_abilities', 'teach_finish']);
+    expect(listed.filter(({ annotations }) => !annotations.readOnlyHint).map(({ name }) => name)).toEqual(['teach_lessons', 'teach_abilities', 'teach_hold', 'teach_finish']);
     expect(listed.some(({ annotations }) => annotations.destructiveHint)).toBe(false);
     // Neither his name nor his mail is in anything that a teacher can ask for.
     const all = JSON.stringify([await ask(caller, 'teach_start', {}), await ask(caller, 'teach_list', {}), await ask(caller, 'teach_try', { messages: ['mis anuncios'] }), await ask(caller, 'teach_try', { messages: ['quién me debe'] })]);
@@ -175,6 +175,25 @@ describe('what comes in', () => {
     expect(await hand('Comparar vuelos en internet', 'Busca vuelos en varias páginas, con maleta, y hace una tabla.')).toMatchObject({ kept: true });
     expect(await hand('Comparar hoteles en internet', 'Busca dónde dormir y lee las opiniones.')).toMatchObject({ kept: true });
     expect(await ask(caller, 'teach_list', {})).toMatchObject({ abilities: ['Comparar hoteles en internet', 'Comparar vuelos en internet'] });
+  });
+
+  it('is read back whole by whoever reads it for him, who may hold one back and never publish', async () => {
+    const him = await founder();
+    const caller = (await callerOf(db(), bearer(await openClass(db(), him))))!;
+    await ask(caller, 'teach_lessons', { lessons: [lesson] });
+    await ask(caller, 'teach_abilities', { abilities: [{ name: 'Comparar vuelos', what: 'Busca vuelos en varias páginas y hace una tabla.', needs: ['internet'], how: '1. Abre tres buscadores.' }] });
+    expect(await ask(caller, 'teach_read', {})).toMatchObject({ total: 1, lessons: [{ slug: lesson.slug, state: 'ready', lines: lesson.lines, asks: lesson.asks }] });
+    expect(await ask(caller, 'teach_read', { what: 'abilities' })).toEqual({ total: 1, abilities: [{ name: 'Comparar vuelos', what: 'Busca vuelos en varias páginas y hace una tabla.', needs: ['internet'], how: '1. Abre tres buscadores.' }] });
+    expect(await ask(caller, 'teach_read', { from: 40 })).toEqual({ total: 1, lessons: [] });
+
+    expect(await ask(caller, 'teach_hold', { slugs: [lesson.slug, 'no-existe'] })).toEqual({ held: [lesson.slug], not_held: ['no-existe'] });
+    expect(await publishLessons(db(), him)).toBe(0);
+    expect(await ask(caller, 'teach_list', {})).toMatchObject({ lessons: [{ state: 'look', look: ['held'] }] });
+    // Handed in again and put right, it is ready again.
+    await ask(caller, 'teach_lessons', { lessons: [lesson] });
+    expect(await publishLessons(db(), him)).toBe(1);
+    expect(await ask(caller, 'teach_hold', { slugs: [lesson.slug] })).toEqual({ held: [], not_held: [lesson.slug] });
+    expect(await ask(caller, 'teach_read', { what: 'published' })).toMatchObject({ total: 1, lessons: [{ state: 'on' }] });
   });
 
   it('waits for his eyes, one by one, when a rule cannot know', async () => {

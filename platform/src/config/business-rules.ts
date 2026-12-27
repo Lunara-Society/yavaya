@@ -1709,6 +1709,8 @@ export const SCHOOL_RULES = {
   openDays: 7,
   /** In one go: ten lessons fit in what the connector reads at once (CONNECT_RULES.bodyMaxBytes). */
   perCall: 10,
+  /** Read back in pages: this many whole lessons weigh less than a photo. */
+  perPage: 40,
   /** The first teacher filled the shelf in an evening (27 December 2026), and the owner asked for much more of it. With all of them there, finding one takes less than a millisecond. */
   lessonsMax: 2_000,
   abilitiesMax: 2_000,

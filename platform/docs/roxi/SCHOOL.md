@@ -45,8 +45,8 @@ of its owner can come out, and nobody uses his subscription.
 ## The class (`school/class.ts`, `connect/teach.ts`)
 
 1. The founder opens it on **`/admin/maestro`** and gets a message to paste to his assistant. In it is a key (`yvk_…`, scope `teach`).
-2. The key opens six tools and nothing else: `teach_start`, `teach_try`, `teach_lessons`, `teach_abilities`, `teach_list`,
-   `teach_finish`. No listing, no name and no word of his or of anybody's.
+2. The key opens eight tools and nothing else: `teach_start`, `teach_try`, `teach_lessons`, `teach_abilities`, `teach_list`,
+   `teach_read`, `teach_hold`, `teach_finish`. No listing, no name and no word of his or of anybody's.
 3. Three ways in with the same key: `POST /api/v1/<tool>`, the connector at `/mcp`, and the page **`/clase`** for an assistant that
    only has a browser. The assistants he let into his studio (CONNECT.md) get the tools too, only while the class is open.
 4. It ends when he closes it, when the teacher calls `teach_finish`, or after `SCHOOL_RULES.openDays`. The key is erased, and not
@@ -67,6 +67,13 @@ published the first 63. All 63 were read on the live site as a visitor gets them
   is looked up by adding only the words that match, which gives the same answers as comparing them all (checked with 5,000 questions)
   35 times faster. Between one lesson and the next, whoever else is on the site is attended (`breathe`). Measured on 27 December with
   2,000 lessons and 2,000 abilities there: a visitor's question, under 1 ms; ten lessons handed in, 2 s (before, 19 s without a pause).
+
+## Reading hundreds of them for the founder
+
+Dot ended the class of 27 December with 463 lessons (63 published) and 325 abilities: nobody reads that one by one on a telephone. So whoever
+has the key of the class can also read back what came in, whole (`teach_read`, in pages), and hold back what is better not published
+(`teach_hold`: it goes to the ones that he has to look at, and nothing is erased). To put one right, it is handed in again with the same slug.
+Publishing is still only his: no tool does it.
 
 ## What a lesson has to pass (`school/check.ts`)
 

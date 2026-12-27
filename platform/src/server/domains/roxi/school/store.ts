@@ -133,6 +133,12 @@ export async function handInAbilities(database: Database, given: readonly Abilit
   return out;
 }
 
+/** Whoever reads for the founder takes these from the ones that are ready, for him to look at them one by one. Nothing is erased, and what is published is not touched. */
+export async function holdLessons(database: Database, slugs: readonly string[]): Promise<string[]> {
+  const held = await database.update(roxiLessons).set({ state: 'look', look: sql`array_append(array_remove(${roxiLessons.look}, 'held'), 'held')`, changedAt: new Date() }).where(and(inArray(roxiLessons.slug, [...slugs]), inArray(roxiLessons.state, ['ready', 'look']), ne(roxiLessons.kind, 'ability'))).returning({ slug: roxiLessons.slug });
+  return held.map(({ slug }) => slug);
+}
+
 /** The founder publishes. `ids`: those, whatever they say that somebody has to look at; without them, all that passed. */
 export async function publishLessons(database: Database, who: AuthContext | null, ids?: readonly string[]): Promise<number> {
   const { userId } = await requireFounder(database, who);

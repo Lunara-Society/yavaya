@@ -20,7 +20,8 @@ import { yields } from './play';
 const SHE_IS_SURE = 0.5;
 
 /** Why somebody has to look at it before it is published. Each has its words on the founder's page. */
-export const LOOKS = ['facts', 'health', 'law', 'brand', 'link', 'secret'] as const;
+/** `held`: whoever read it for the founder said that it is better not published as it is. */
+export const LOOKS = ['facts', 'health', 'law', 'brand', 'link', 'secret', 'held'] as const;
 export type Look = (typeof LOOKS)[number];
 export type Checked = {
   /** The lesson, tidied. */
