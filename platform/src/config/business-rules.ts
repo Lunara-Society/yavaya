@@ -547,6 +547,8 @@ export const PROFILE_STUDIO_RULES = {
 export const SEARCH_RULES = {
   /** Letters of a search that are read: what the box takes. */
   maxLetters: 80,
+  /** And of a message to Roxi, who hears whole sentences. */
+  maxMessage: 1_000,
   /** More things than this in one search say how, not what: the rest is not asked for. */
   maxWords: 8,
   /** Letters a word needs before one of them may be wrong, and before two may. Shorter words turn into other words. */

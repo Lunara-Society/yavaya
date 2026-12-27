@@ -284,6 +284,10 @@ describe('her words', () => {
     expect(says(['necesito un préstamo de menos de 5000']).do).not.toBe('search');
     expect(says(['necesito ganar más de 500 dólares']).do).not.toBe('search');
   });
+  it('hear it at the end of a long message too', () => {
+    const long = 'Hola buenas tardes, mire que me acabo de pasar a vivir a una casa nueva con mi familia y todavía no tenemos casi nada, entonces busco una refri usada hasta 5 mil córdobas';
+    expect(says([long])).toMatchObject({ do: 'search', query: expect.stringMatching(/refri.*hasta 5 mil córdobas$/) });
+  });
   it('keep it in what they wait for as well', () => {
     expect(says(['avísame cuando haya una refri que no sea usada de menos de 5000 córdobas'])).toMatchObject({ do: 'watch', query: 'refri que no sea usada', most: '5000', currency: 'NIO' });
     expect(says(['avísame cuando haya una moto usada'])).toMatchObject({ do: 'watch', query: 'moto usada' });

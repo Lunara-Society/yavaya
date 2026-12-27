@@ -215,6 +215,9 @@ export function understand(said: string): Look {
   return look;
 }
 
+/** The same for a whole message to Roxi, which may be long: what it asks for may come at its end. */
+export const inMessage = (message: string): Look => lookOf(message.slice(0, SEARCH_RULES.maxMessage));
+
 function lookOf(query: string): Look {
   const text = query.normalize('NFC').trim();
   const letters = fold(text);
