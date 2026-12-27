@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { writingWords } from '@/i18n/writing';
 import { db } from '@/server/db/client';
-import { GROUPS } from '@/server/domains/roxi/school/lesson';
+import { GROUPS, type Lesson } from '@/server/domains/roxi/school/lesson';
 import { whatSheWasTaught } from '@/server/domains/roxi/school/store';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
@@ -14,6 +14,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: page.title, description: page.lead, alternates: { canonical: '/roxi/pidele' } };
 }
 export const dynamic = 'force-dynamic';
+
+/** As many of each kind as somebody looks over at a glance. The rest is one touch away. */
+const AT_A_GLANCE = 6;
+const Plates = ({ lessons }: { lessons: readonly Lesson[] }) => <ul lang="es">{lessons.map(({ slug, title }) => <li key={slug}><a href={`/roxi/chat#di=${encodeURIComponent(title)}`}>{title}</a></li>)}</ul>;
 
 /** What Roxi was taught to write with somebody (docs/roxi/SCHOOL.md). Nobody asks for what they do not know that there is. Each one opens the conversation already asking for it, after the "#": no server sees it. */
 export default async function AskHerPage() {
@@ -30,7 +34,8 @@ export default async function AskHerPage() {
         {GROUPS.map((group) => ({ group, ours: lessons.filter((lesson) => lesson.group === group) })).filter(({ ours }) => ours.length).map(({ group, ours }) => (
           <section key={group} aria-labelledby={`pd-${group}`}>
             <h2 id={`pd-${group}`}>{groups[group]}</h2>
-            <ul lang="es">{ours.map(({ slug, title }) => <li key={slug}><a href={`/roxi/chat#di=${encodeURIComponent(title)}`}>{title}</a></li>)}</ul>
+            <Plates lessons={ours.slice(0, AT_A_GLANCE)} />
+            {ours.length > AT_A_GLANCE ? <details><summary>{page.more(ours.length - AT_A_GLANCE)}</summary><Plates lessons={ours.slice(AT_A_GLANCE)} /></details> : null}
           </section>
         ))}
       </div>

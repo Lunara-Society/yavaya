@@ -126,6 +126,7 @@ export const RATE_LIMITS = {
   playSignal: { bucket: 'play_signal', limit: 600, windowSeconds: 60 * 60 },
   /** A member's own AI (docs/CONNECT.md): what it asks, keys made, and assistants that introduce themselves. */
   connectCall: { bucket: 'connect_call', limit: CONNECT_RULES.callsPerHour, windowSeconds: 60 * 60 },
+  teachCall: { bucket: 'teach_call', limit: SCHOOL_RULES.callsPerHour, windowSeconds: 60 * 60 },
   schoolTry: { bucket: 'school_try', limit: SCHOOL_RULES.triesPerHour, windowSeconds: 60 * 60 },
   connectKey: { bucket: 'connect_key', limit: 20, windowSeconds: 60 * 60 },
   connectRegister: { bucket: 'connect_register', limit: CONNECT_RULES.registrationsPerHour, windowSeconds: 60 * 60 },

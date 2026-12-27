@@ -1,6 +1,6 @@
 import 'server-only';
 import { CONNECT_RULES } from '@/config/business-rules';
-import { CONNECT_SCOPES, MCP_PATH } from '@/config/connect';
+import { CONNECT_SCOPES, MCP_PATH, TEACH_SCOPE } from '@/config/connect';
 import { db } from '@/server/db/client';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { siteUrl } from '@/server/seo';
@@ -23,7 +23,7 @@ export const challenge = (known: boolean, path: string) => `Bearer resource_meta
 export async function ask(caller: Caller, name: string, args: unknown): Promise<Record<string, unknown>> {
   const tool = toolNamed(name, caller);
   if (!tool) throw new ToolRefusal('Unknown tool');
-  const limit = await consumeRateLimit(db(), RATE_LIMITS.connectCall, caller.userId);
+  const limit = await consumeRateLimit(db(), tool.scope === TEACH_SCOPE ? RATE_LIMITS.teachCall : RATE_LIMITS.connectCall, caller.userId);
   if (!limit.allowed) throw new ToolRefusal(`Too many questions this hour. Try again in ${Math.ceil(limit.retryAfterSeconds / 60)} minutes.`, 429);
   return runTool(tool, args, { database: db(), caller });
 }

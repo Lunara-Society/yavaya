@@ -1,4 +1,4 @@
-import { heard, isWord, listen, type Heard, type Token } from '../guides/listen';
+import { heard, isWord, listen, plain, type Heard, type Token } from '../guides/listen';
 import { howRare, standsFor } from '../writing/hear';
 import { table } from '../writing/table';
 import type { Lesson } from './lesson';
@@ -44,24 +44,41 @@ const wordsOf = (text: string): Array<Word & { token: Token }> => {
 };
 
 type Ask = { lesson: number; words: Word[]; total: number };
-export type Hit = { lesson: Lesson; score: number };
-export type Book = { lessons: readonly Lesson[]; find: (text: string, limit?: number) => Hit[] };
+/** What can be looked for: a lesson, or anything else with a name and ways of saying it. */
+type Named = { title: string; asks: readonly string[] };
+export type Hit<T extends Named = Lesson> = { lesson: T; score: number };
+export type Book<T extends Named = Lesson> = {
+  lessons: readonly T[];
+  find: (text: string, limit?: number) => Hit<T>[];
+  /** The one with exactly this name: what a button sends. */
+  named: (text: string) => T | undefined;
+};
 
-export function bookOf(lessons: readonly Lesson[]): Book {
+/** Words shorter than this are not mended (listen.ts): among short ones, one letter makes another word. */
+const MENDED = 7;
+
+export function bookOf<T extends Named = Lesson>(lessons: readonly T[]): Book<T> {
   const asks: Ask[] = [];
+  const names = new Map(lessons.map((lesson) => [plain(lesson.title).trim(), lesson]));
+  /** By each sound, root and thing, the ways of asking that have it: with hundreds of lessons, only those are looked at. */
+  const where = new Map<string, Set<number>>();
+  const keysOf = ({ sound, root, things }: Word): string[] => [`s ${sound}`, ...(root.length >= ROOT ? [`r ${root}`] : []), ...things.map((thing) => `t ${thing}`)];
   const inLessons = new Map<string, Set<number>>();
   lessons.forEach((lesson, i) => {
     for (const text of [lesson.title, ...lesson.asks]) {
       const words = wordsOf(text);
       for (const { sound } of words) inLessons.set(sound, (inLessons.get(sound) ?? new Set()).add(i));
+      for (const word of words) if (!word.light) for (const key of keysOf(word)) where.set(key, (where.get(key) ?? new Set()).add(asks.length));
       asks.push({ lesson: i, words, total: 0 });
     }
   });
   const most = Math.log(1 + lessons.length) || 1;
   const own = (sound: string): number => OF_MANY + (1 - OF_MANY) * (Math.log(1 + lessons.length / inLessons.get(sound)!.size) / most);
   const weight = ({ sound, light, rare }: Word): number => (light ? LIGHT : rare * (inLessons.has(sound) ? own(sound) : UNKNOWN));
+  /** Ways of asking with nothing but light words. */
+  const plainOnes = asks.flatMap(({ words }, i) => (words.every(({ light }) => light) ? [i] : []));
   for (const ask of asks) ask.total = ask.words.reduce((sum, word) => sum + weight(word), 0);
-  const vocabulary: Array<{ sound: string; word: Heard }> = [...inLessons.keys()].map((sound) => ({ sound, word: { ...heard(sound), sound } }));
+  const vocabulary: Array<{ sound: string; word: Heard }> = [...inLessons.keys()].filter((sound) => sound.length >= MENDED - 1).map((sound) => ({ sound, word: { ...heard(sound), sound } }));
 
   /** A slip of the thumb: "publicasion" is the word that a lesson has. */
   const mended = (word: Word & { token: Token }): Word => {
@@ -73,12 +90,16 @@ export function bookOf(lessons: readonly Lesson[]): Book {
 
   return {
     lessons,
+    named: (text) => names.get(plain(text).trim()),
     find(text, limit = 3) {
       const theirs = wordsOf(text).map(mended);
       if (!theirs.length || !lessons.length) return [];
       const all = theirs.reduce((sum, word) => sum + weight(word), 0);
       const best = new Map<number, number>();
-      for (const { lesson, words, total } of asks) {
+      const near = new Set(plainOnes);
+      for (const word of theirs) if (!word.light) for (const key of keysOf(word)) for (const at of where.get(key) ?? []) near.add(at);
+      for (const at of near) {
+        const { lesson, words, total } = asks[at]!;
         let [given, asked, solid] = [0, 0, 0];
         for (const word of words) { const like = Math.max(0, ...theirs.map((one) => alike(word, one))); asked += weight(word) * like; if (!word.light) solid += weight(word) * like; }
         if (solid < LEAST && asked < total * ALMOST_SAME) continue;

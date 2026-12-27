@@ -86,18 +86,25 @@ export async function handIn(database: Database, given: readonly Lesson[], words
 }
 
 const NOT_A_NAME = /[^a-z0-9]+/g;
+const slugOf = (name: string): string => `ability:${name.toLowerCase().normalize('NFD').replace(NOT_A_NAME, '-').slice(0, 60)}`;
+
+/** The same name again puts it right; another name for the same thing is told, and not kept twice. */
 export async function handInAbilities(database: Database, given: readonly Ability[], words: readonly string[]): Promise<Array<{ name: string; kept: boolean; why?: string[] }>> {
-  const [there] = await database.select({ n: count() }).from(roxiLessons).where(eq(roxiLessons.kind, 'ability'));
-  let room = SCHOOL_RULES.abilitiesMax - (there?.n ?? 0);
+  const there = new Map((await abilities(database)).map((one) => [slugOf(one.name), { name: one.name, what: one.what }]));
   const out: Array<{ name: string; kept: boolean; why?: string[] }> = [];
   for (const ability of given) {
-    const why = checkAbility(ability, words);
-    if (!why.length && room <= 0) why.push(`There is room for ${SCHOOL_RULES.abilitiesMax}.`);
+    const slug = slugOf(ability.name);
+    const others = [...there].filter(([one]) => one !== slug).map(([, one]) => one);
+    const twin = [bookOf(others.map(({ name }) => ({ title: name, asks: [] }))).find(ability.name, 1)[0], bookOf(others.map(({ name, what }) => ({ title: what, asks: [], name }))).find(ability.what, 1)[0]].find((hit) => hit && hit.score >= SCHOOL_RULES.sameAbility)?.lesson;
+    const why = [
+      ...checkAbility(ability, words),
+      ...(twin ? [`It is already there as "${'name' in twin ? twin.name : twin.title}". To say more of it, hand it in with that name.`] : []),
+      ...(!there.has(slug) && there.size >= SCHOOL_RULES.abilitiesMax ? [`There is room for ${SCHOOL_RULES.abilitiesMax}.`] : []),
+    ];
     if (why.length) { out.push({ name: ability.name, kept: false, why }); continue; }
-    const slug = `ability:${ability.name.toLowerCase().normalize('NFD').replace(NOT_A_NAME, '-').slice(0, 60)}`;
     const row = { kind: 'ability', title: ability.name, body: ability, state: 'noted', changedAt: new Date() };
     await database.insert(roxiLessons).values({ slug, ...row }).onConflictDoUpdate({ target: roxiLessons.slug, set: row });
-    room -= 1;
+    there.set(slug, { name: ability.name, what: ability.what });
     out.push({ name: ability.name, kept: true });
   }
   return out;

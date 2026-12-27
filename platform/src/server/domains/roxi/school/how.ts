@@ -54,11 +54,12 @@ HOW TO WRITE
 - "slug": a name of its own, in small letters with dashes. The same slug again replaces a lesson that is not published yet.
 
 HOW TO GO ON
-1. teach_try with what people might say, to see what she answers today. Teach what she does not know.
-2. teach_lessons, up to ${SCHOOL_RULES.perCall} at a time. Read what comes back: it says what was refused and why. Put it right and send it again.
-3. teach_try again, as a person would, through all the questions of a recipe.
-4. teach_abilities, up to ${SCHOOL_RULES.perCall * 3} at a time. "needs": any of ${NEEDS.join(', ')}.
-5. When there is nothing good left to teach, teach_finish. It closes this door for good.
+1. teach_list, to see what is already there. What is there already is refused, also with other words.
+2. teach_try with what people might say, to see what she answers today. Teach what she does not know.
+3. teach_lessons, up to ${SCHOOL_RULES.perCall} at a time. Read what comes back: it says what was refused and why. Put it right and send it again.
+4. teach_try again, as a person would, through all the questions of a recipe.
+5. teach_abilities, up to ${SCHOOL_RULES.perCall * 3} at a time. "needs": any of ${NEEDS.join(', ')}.
+6. When there is nothing good left to teach, teach_finish. It closes this door for good.
 Better fifty lessons that somebody needs than four hundred that nobody asks for. Nothing is shown to anybody until the founder reads it and publishes it.
 
 A RECIPE

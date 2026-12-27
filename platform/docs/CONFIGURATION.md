@@ -2153,5 +2153,5 @@ remembers (`BUS_RULES`) are ours. The routes, the hours and the fares are not: t
 ### Roxi's school (`SCHOOL_RULES`)
 
 That only the founder opens it and that it closes when it is done are the owner's (26 December 2026). The rest is ours, until he says
-otherwise: seven days for it to close by itself, ten lessons at a time, 400 lessons and 150 abilities at most, sixty tries an hour on
-`/clase`, and that a lesson is refused when Roxi already does two fifths of what it is for (docs/roxi/SCHOOL.md).
+otherwise: seven days for it to close by itself, ten lessons at a time, 800 lessons and 600 abilities at most, 3,000 questions of a
+teacher's in an hour, sixty tries an hour on `/clase`, when two abilities are the same one, and that a lesson is refused when Roxi already does two fifths of what it is for (docs/roxi/SCHOOL.md).

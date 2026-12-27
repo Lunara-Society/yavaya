@@ -145,7 +145,7 @@ export const writingEn: WritingWords = {
     made: 'Here it is. Change whatever you like before you copy it.', another: 'Another version', restart: 'Start again', left: "Done, we'll leave it there. What else do you need?",
     note: 'An artificial intelligence wrote it and the Yavaya team published it. Check anything important.', read: (day) => `Read on ${day}.`, which: "I'm not sure I understood you. Is it one of these?",
     copy: 'Copy', copied: 'Copied', share: 'Send on WhatsApp', label: 'Your text',
-    page: { title: 'Ask Roxi', lead: 'Tap one and she writes it for you: a few short questions, and the text comes out ready to copy. Free, and no account needed. For now, in Spanish.', link: 'What Roxi writes for you', other: 'Need something else? Write to her.', talk: 'Talk to Roxi' },
+    page: { title: 'Ask Roxi', lead: 'Tap one and she writes it for you: a few short questions, and the text comes out ready to copy. Free, and no account needed. For now, in Spanish.', link: 'What Roxi writes for you', other: 'Need something else? Write to her.', talk: 'Talk to Roxi', more: (n) => `See ${n} more` },
     groups: { selling: 'For selling', social: 'Social media and videos', work: 'Work', study: 'Studying', messages: 'Difficult messages', home: 'The house', family: 'The family', phone: 'The phone', creative: 'To create' },
   },
   mind: {

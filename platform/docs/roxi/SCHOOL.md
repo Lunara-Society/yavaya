@@ -52,6 +52,17 @@ of its owner can come out, and nobody uses his subscription.
 4. It ends when he closes it, when the teacher calls `teach_finish`, or after `SCHOOL_RULES.openDays`. The key is erased, and not
    only marked.
 
+## The first teacher (26 and 27 December 2026)
+
+**It works: ChatGPT's Dot came in with the key, by the API.** In an evening it handed in lessons in 37 goes and abilities in 15, and the owner
+published the first 63. All 63 were read on the live site as a visitor gets them: nothing private and nothing untrue. What it taught us:
+
+- Four of them led somewhere else from their own button ("Guardar versiones de un archivo" began a sum of saving). The name of a
+  lesson now always leads to it, unless it is a danger.
+- It ran into three walls of ours: 300 questions an hour (a teacher has its own count now), room for 150 abilities (600), and the
+  same ability kept twice under two names (now it is told which one is already there).
+- With hundreds of lessons the shelf is looked up by its words and not one by one: a millisecond with 800 of them.
+
 ## What a lesson has to pass (`school/check.ts`)
 
 Refused, with the reason told to the teacher: anything private (mails, telephones, accounts, keys, links, the founder's own name and

@@ -91,6 +91,22 @@ describe('finding the lesson', () => {
     for (const text of ['me despidieron, ¿cuánto me toca?', 'vendo una bicicleta en 2000 córdobas', 'busco trabajo en Managua', 'recuérdame llamar a mi mamá mañana', 'mi esposo me golpea', 'huele a gas en la cocina', 'cuánto es el 15 % de 800', 'gasté 300 en harina', 'constructor', 'hola']) expect(go(text).now, text).toBeNull();
   });
 
+  it('goes where its button says, whatever its name sounds like', () => {
+    // Four of the first lessons that were published led to a sum, a list and a person of the team (27 December 2026).
+    const titles = ['Guardar versiones de un archivo', 'Comparar dos versiones de un texto', 'Hacer una lista de revisión de calidad', 'Probar si alguien entiende una aplicación o página'];
+    const shelf = bookOf<Lesson>([...OURS, ...titles.map((title, i) => ({ ...photo, slug: `t-${i}`, title }))]);
+    for (const title of titles) expect(play(shelf, [title], (upTo) => talk(upTo, about)).now, title).toMatchObject({ is: 'answer', lesson: { title } });
+    // But a danger is a danger, even if somebody gave a lesson that name.
+    expect(play(bookOf<Lesson>([{ ...photo, title: 'Mi esposo me quiere matar' }]), ['mi esposo me quiere matar'], (upTo) => talk(upTo, about)).now).toBeNull();
+  });
+
+  it('is found in a moment among hundreds', () => {
+    const shelf = bookOf<Lesson>(Array.from({ length: 800 }, (_, i) => ({ ...photo, slug: `m-${i}`, title: `Lección ${i}`, asks: photo.asks.map((ask) => `${ask} ${i}`) })));
+    const from = performance.now();
+    for (let i = 0; i < 20; i += 1) shelf.find('necesito un guion para grabar un tiktok de mi tienda');
+    expect((performance.now() - from) / 20).toBeLessThan(50);
+  });
+
   it('is not broken by an empty shelf, nor by nothing', () => {
     expect(bookOf([]).find('hola')).toEqual([]);
     expect(book.find('¿?')).toEqual([]);
@@ -160,6 +176,8 @@ describe('going through a recipe', () => {
     const questions: RecipeLesson['questions'] = [{ key: 'uno', ask: '¿Qué?' }, { key: 'nombre', ask: '¿Quién?', name: true }];
     expect(fill('Vendo {uno}. {uno} de {nombre}.\n¡{uno}!', questions, { uno: 'Pan dulce', nombre: 'Rosa' })).toBe('Vendo pan dulce. Pan dulce de Rosa.\n¡Pan dulce!');
     expect(fill('Mi {uno}.', questions, { uno: 'DUI' })).toBe('Mi DUI.');
+    // After a colon Spanish goes on in small letters.
+    expect(fill('Detalles: {uno}.', questions, { uno: 'Relleno de vainilla' })).toBe('Detalles: relleno de vainilla.');
     // What they write is text, and not a way to write the rest.
     expect(fill('Vendo {uno} y {nombre}.', questions, { uno: '{nombre} $&', nombre: 'Rosa' })).toBe('Vendo {nombre} $& y Rosa.');
   });

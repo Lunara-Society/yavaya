@@ -1709,9 +1709,13 @@ export const SCHOOL_RULES = {
   openDays: 7,
   /** In one go: ten lessons fit in what the connector reads at once (CONNECT_RULES.bodyMaxBytes). */
   perCall: 10,
-  /** Enough for everything that somebody asks for in a day, and few enough for one person to look at. */
-  lessonsMax: 400,
-  abilitiesMax: 150,
+  /** The first teacher filled the shelf in an evening (27 December 2026), so there is more of it. What is not asked for by anybody can go: she counts the uses. */
+  lessonsMax: 800,
+  abilitiesMax: 600,
+  /** What a teacher may ask in an hour. It tries everything as a person would, so it is not counted with a member's questions. */
+  callsPerHour: 3_000,
+  /** From here on, two abilities are the same one with another name. */
+  sameAbility: 0.85,
   /** Tries of the page where a teacher without a program hands lessons in, from one address: nobody guesses a key. */
   triesPerHour: 60,
   /** What she would do by herself with a lesson's ways of asking. Past this share of them, she does not need it. */

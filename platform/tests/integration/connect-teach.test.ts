@@ -165,6 +165,18 @@ describe('what comes in', () => {
     expect(await ask(caller, 'teach_list', {})).toEqual({ lessons: [], abilities: ['Comparar vuelos'] });
   });
 
+  it('keeps an ability once, whatever it is called, and lets the same one be put right', async () => {
+    const him = await founder();
+    const caller = (await callerOf(db(), bearer(await openClass(db(), him))))!;
+    const hand = async (name: string, what: string) => ((await ask(caller, 'teach_abilities', { abilities: [{ name, what, needs: ['internet'] }] })) as { results: Array<{ kept: boolean; why?: string[] }> }).results[0]!;
+    expect(await hand('Comparar vuelos en internet', 'Busca vuelos en varias páginas y hace una tabla.')).toMatchObject({ kept: true });
+    expect(await hand('Comparar los vuelos por internet', 'Otra manera de decirlo.')).toMatchObject({ kept: false, why: [expect.stringContaining('Comparar vuelos en internet')] });
+    expect(await hand('Tabla de viajes en avión', 'Busca vuelos en varias páginas y hace una tabla.')).toMatchObject({ kept: false, why: [expect.stringContaining('Comparar vuelos en internet')] });
+    expect(await hand('Comparar vuelos en internet', 'Busca vuelos en varias páginas, con maleta, y hace una tabla.')).toMatchObject({ kept: true });
+    expect(await hand('Comparar hoteles en internet', 'Busca dónde dormir y lee las opiniones.')).toMatchObject({ kept: true });
+    expect(await ask(caller, 'teach_list', {})).toMatchObject({ abilities: ['Comparar hoteles en internet', 'Comparar vuelos en internet'] });
+  });
+
   it('waits for his eyes, one by one, when a rule cannot know', async () => {
     const him = await founder();
     const caller = (await callerOf(db(), bearer(await openClass(db(), him))))!;

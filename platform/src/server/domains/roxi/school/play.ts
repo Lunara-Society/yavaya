@@ -113,9 +113,11 @@ export function play(book: Book, said: readonly string[], opens: (upTo: readonly
       going = null;
     }
     now = null;
-    const [hit] = book.find(text, 1);
+    // The name of a lesson is what its button sends: it is that one, whatever it sounds like ("Guardar versiones de un archivo" is no saving).
+    const named = isAlarm(text) ? undefined : book.named(text);
+    const [hit] = named ? [{ lesson: named, score: 1 }] : book.find(text, 1);
     if (!hit || hit.score < TAKE) return;
-    if (!yields(opens(said.slice(0, i + 1).filter((_, at) => !mine.has(at))), text, hit.score)) return;
+    if (!named && !yields(opens(said.slice(0, i + 1).filter((_, at) => !mine.has(at))), text, hit.score)) return;
     mine.add(i);
     begins = true;
     if (hit.lesson.kind === 'answer') { now = { is: 'answer', lesson: hit.lesson }; return; }

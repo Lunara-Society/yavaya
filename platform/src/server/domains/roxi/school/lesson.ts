@@ -64,8 +64,8 @@ export type Ability = z.infer<typeof abilitySchema>;
 export const PLACE = /\{([a-z][a-z_]{1,19})\}/g;
 export const placesIn = (text: string): string[] => [...text.matchAll(PLACE)].map(([, key]) => key!);
 
-/** Before a word that begins a sentence: the start, a new line, or ". ", "¡", "¿", ": ". Matches "Vendo pan. " and "¡"; rejects "Vendo ". Tester: https://regex101.com/?flavor=javascript&regex=%28%3F%3A%5E%7C%5B%5Cn%C2%A1%C2%BF%5D%7C%5B.%21%3F%3A%5D%5Cs%2B%29%5B%22%C2%AB%5D%3F%24 */
-const BEGINS = /(?:^|[\n¡¿]|[.!?:]\s+)["«]?$/;
+/** Before a word that begins a sentence: the start, a new line, or ". ", "¡", "¿". Not after ":", where Spanish goes on in small letters. Matches "Vendo pan. " and "¡"; rejects "Precio: ". Tester: https://regex101.com/?flavor=javascript&regex=%28%3F%3A%5E%7C%5B%5Cn%C2%A1%C2%BF%5D%7C%5B.%21%3F%5D%5Cs%2B%29%5B%22%C2%AB%5D%3F%24 */
+const BEGINS = /(?:^|[\n¡¿]|[.!?]\s+)["«]?$/;
 /** Only its first letter is a capital, as a telephone writes it: "Nacatamales". Rejects "DUI" and "iPhone". Tester: https://regex101.com/?flavor=javascript&flags=u&regex=%5E%5Cp%7BLu%7D%28%3F%3D%5Cp%7BLl%7D%7C%5Cs%7C%24%29 */
 const CAPITAL = /^\p{Lu}(?=\p{Ll}|\s|$)/u;
 /** More than two empty lines together, after some of them went. Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5Cn%7B3%2C%7D */

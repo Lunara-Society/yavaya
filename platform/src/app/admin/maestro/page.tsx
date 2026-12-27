@@ -19,15 +19,18 @@ import './maestro.css';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { robots: { index: false } };
 
+/** So many whole lessons at once are read on a telephone; past that the page weighs more than what is read of it. */
+const AT_ONCE = 20;
+
 const DONE = ['closed', 'published', 'nothing', 'removed'];
 
 /** Roxi's class (docs/roxi/SCHOOL.md): the founder opens it, reads what came in, publishes it and closes it. */
-export default async function SchoolPage({ searchParams }: { searchParams: Promise<{ hecho?: string }> }) {
+export default async function SchoolPage({ searchParams }: { searchParams: Promise<{ hecho?: string; todas?: string }> }) {
   const { c, t, locale, language, theme, member, userId } = await siteContext();
   if (!userId) redirect(await signInPath());
   const session = await currentSession();
   if (!(await isFounder(db(), session ? { userId: session.user.userId, status: session.user.status } : null))) notFound();
-  const { hecho } = await searchParams;
+  const { hecho, todas } = await searchParams;
   const [open, all, can] = await Promise.all([classNow(db(), userId), lessons(db()), abilities(db())]);
   const at = (date: Date) => new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Managua' }).format(date);
   const of = (state: Kept['state']) => all.filter((one) => one.state === state);
@@ -63,6 +66,14 @@ export default async function SchoolPage({ searchParams }: { searchParams: Promi
     </details>
   );
 
+  const cards = (some: readonly Kept[]) => (
+    <>
+      {(todas ? some : some.slice(0, AT_ONCE)).map(card)}
+      {!todas && some.length > AT_ONCE ? <p><Link className="btn btn-line" href="/admin/maestro?todas=si" prefetch={false}>{t('school.all', { n: some.length })}</Link></p> : null}
+    </>
+  );
+  const download = <a className="btn btn-line" href="/admin/maestro/lecciones" download>{t('school.download')}</a>;
+
   return (
     <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
       <div className="wrap sc">
@@ -90,17 +101,18 @@ export default async function SchoolPage({ searchParams }: { searchParams: Promi
           <section className="card ops-section">
             <h2>{t('school.ready', { n: ready.length })}</h2>
             <p>{t('school.privacy')}</p>
-            {ready.map(card)}
+            {ready.length > AT_ONCE ? <><p><strong>{t('school.many')}</strong></p><p>{download}</p></> : null}
+            {cards(ready)}
             {ready.length > 1 ? <form action={publishAction} className="sc-all"><button type="submit" className="btn btn-gold">{t('school.ready.do', { n: ready.length })}</button></form> : null}
           </section>
         ) : null}
-        {look.length ? <section className="card ops-section"><h2>{t('school.look', { n: look.length })}</h2><p>{t('school.look.lead')}</p>{look.map(card)}</section> : null}
-        {on.length ? <section className="card ops-section"><h2>{t('school.on', { n: on.length })}</h2>{on.map(card)}</section> : null}
+        {look.length ? <section className="card ops-section"><h2>{t('school.look', { n: look.length })}</h2><p>{t('school.look.lead')}</p>{cards(look)}</section> : null}
+        {on.length ? <section className="card ops-section"><h2>{t('school.on', { n: on.length })}</h2>{cards(on)}</section> : null}
         {can.length ? (
           <section className="card ops-section">
             <h2>{t('school.can', { n: can.length })}</h2>
             <p>{t('school.can.lead')}</p>
-            {can.map(({ id, name, what, how, needs }) => (
+            {(todas ? can : can.slice(0, AT_ONCE)).map(({ id, name, what, how, needs }) => (
               <details key={id} className="sc-lesson">
                 <summary><strong>{name}</strong></summary>
                 <p>{what}</p>
@@ -109,11 +121,12 @@ export default async function SchoolPage({ searchParams }: { searchParams: Promi
                 <div className="sc-do"><form action={removeAction}><input type="hidden" name="id" value={id} /><button type="submit" className="btn btn-line" aria-label={`${t('school.remove')}: ${name}`}>{t('school.remove')}</button></form></div>
               </details>
             ))}
+            {!todas && can.length > AT_ONCE ? <p><Link className="btn btn-line" href="/admin/maestro?todas=si" prefetch={false}>{t('school.all', { n: can.length })}</Link></p> : null}
           </section>
         ) : null}
 
         <p className="sc-foot">
-          {all.length || can.length ? <a className="btn btn-line" href="/admin/maestro/lecciones" download>{t('school.download')}</a> : null}
+          {all.length || can.length ? download : null}
           <Link className="btn btn-line" href="/roxi/pidele">{t('school.see')}</Link>
         </p>
       </div>
