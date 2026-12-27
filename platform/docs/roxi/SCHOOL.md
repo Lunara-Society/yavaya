@@ -64,7 +64,9 @@ published the first 63. All 63 were read on the live site as a visitor gets them
   lessons and 2,000 abilities** (`SCHOOL_RULES`).
 - So many weigh, and the class shares its machine with everybody who is on the site. The words of each way of asking are kept
   (`wordsKept`), the whole shelf is made into a book once for each change and not once for each lesson (`wholeShelf`), and a lesson
-  is looked up by its words. Measured with 2,000: to find one, 2 ms; to make the book again, 0.3 s instead of 1.1 s for each of ten.
+  is looked up by adding only the words that match, which gives the same answers as comparing them all (checked with 5,000 questions)
+  35 times faster. Between one lesson and the next, whoever else is on the site is attended (`breathe`). Measured on 27 December with
+  2,000 lessons and 2,000 abilities there: a visitor's question, under 1 ms; ten lessons handed in, 2 s (before, 19 s without a pause).
 
 ## What a lesson has to pass (`school/check.ts`)
 

@@ -57,7 +57,9 @@ function wordsKept(text: string): Word[] {
   return words;
 }
 
-type Ask = { lesson: number; words: Word[]; total: number };
+type Ask = { lesson: number; words: Word[]; total: number; /** What its light words weigh, all together. */ light: number };
+/** A word in a way of asking: `at` which one, and what it weighs there. */
+type Place = { at: number; weight: number; like: number };
 /** What can be looked for: a lesson, or anything else with a name and ways of saying it. */
 type Named = { title: string; asks: readonly string[] };
 export type Hit<T extends Named = Lesson> = { lesson: T; score: number };
@@ -71,24 +73,22 @@ export type Book<T extends Named = Lesson> = {
 
 /** Words shorter than this are not mended (listen.ts): among short ones, one letter makes another word. */
 const MENDED = 7;
+const UNTOUCHED = 3;
 
 const into = (all: Map<string, Set<number>>, key: string, at: number): void => { const there = all.get(key); if (there) there.add(at); else all.set(key, new Set([at])); };
 
 export function bookOf<T extends Named = Lesson>(lessons: readonly T[]): Book<T> {
   const asks: Ask[] = [];
   const names = new Map(lessons.map((lesson) => [plain(lesson.title).trim(), lesson]));
-  /** By each sound, root and thing, the ways of asking that have it: with hundreds of lessons, only those are looked at. */
-  const where = new Map<string, Set<number>>();
-  const keysOf = ({ sound, root, things }: Word): string[] => [`s ${sound}`, ...(root.length >= ROOT ? [`r ${root}`] : []), ...things.map((thing) => `t ${thing}`)];
+  /** By each sound, root and thing, the words that have it: with thousands of lessons, only those are looked at. */
+  const where = new Map<string, Place[]>();
+  const keysOf = ({ sound, root, things }: Word): Array<readonly [string, number]> => [[`s ${sound}`, 1], ...(root.length >= ROOT ? [[`r ${root}`, SAME_ROOT] as const] : []), ...things.map((thing) => [`t ${thing}`, SAME_THING] as const)];
   const inLessons = new Map<string, Set<number>>();
   lessons.forEach((lesson, i) => {
     for (const text of [lesson.title, ...lesson.asks]) {
       const words = wordsKept(text);
-      for (const word of words) {
-        into(inLessons, word.sound, i);
-        if (!word.light) for (const key of keysOf(word)) into(where, key, asks.length);
-      }
-      asks.push({ lesson: i, words, total: 0 });
+      for (const word of words) into(inLessons, word.sound, i);
+      asks.push({ lesson: i, words, total: 0, light: 0 });
     }
   });
   const most = Math.log(1 + lessons.length) || 1;
@@ -96,15 +96,33 @@ export function bookOf<T extends Named = Lesson>(lessons: readonly T[]): Book<T>
   const weight = ({ sound, light, rare }: Word): number => (light ? LIGHT : rare * (inLessons.has(sound) ? own(sound) : UNKNOWN));
   /** Ways of asking with nothing but light words. */
   const plainOnes = asks.flatMap(({ words }, i) => (words.every(({ light }) => light) ? [i] : []));
-  for (const ask of asks) ask.total = ask.words.reduce((sum, word) => sum + weight(word), 0);
-  let vocabulary: Array<{ sound: string; word: Heard }> | null = null;
+  asks.forEach((ask, at) => {
+    for (const word of ask.words) {
+      const heavy = weight(word);
+      ask.total += heavy;
+      if (word.light) { ask.light += heavy; continue; }
+      const place: Place = { at, weight: heavy, like: 0 };
+      for (const [key] of keysOf(word)) { const there = where.get(key); if (there) there.push(place); else where.set(key, [place]); }
+    }
+  });
+  /** How much of what each way of asking says is in the message, not counting the light words. Written over at every question. */
+  const solids = new Float64Array(asks.length);
+  /** By how each word begins and by how it ends: one slip of the thumb leaves one of the two as it was. */
+  let vocabulary: Map<string, Array<{ sound: string; word: Heard }>> | null = null;
+  const ends = (word: string): string[] => [`^${word.slice(0, UNTOUCHED)}`, `${word.slice(-UNTOUCHED)}$`];
+  const allWords = () => {
+    const all = new Map<string, Array<{ sound: string; word: Heard }>>();
+    for (const sound of inLessons.keys()) if (sound.length >= MENDED - 1) { const one = { sound, word: { ...heard(sound), sound } }; for (const key of ends(sound)) { const there = all.get(key); if (there) there.push(one); else all.set(key, [one]); } }
+    return all;
+  };
 
   /** A slip of the thumb: "publicasion" is the word that a lesson has. */
   const mended = (word: Word & { token: Token }): Word => {
     if (word.light || inLessons.has(word.sound)) return word;
     // Only for a word that nobody has: many books are made and never asked one.
-    vocabulary ??= [...inLessons.keys()].filter((sound) => sound.length >= MENDED - 1).map((sound) => ({ sound, word: { ...heard(sound), sound } }));
-    const near = vocabulary.find((one) => isWord(word.token, one.word));
+    vocabulary ??= allWords();
+    const { sound, letters } = word.token;
+    const near = [...new Set([sound, letters, word.sound].flatMap(ends))].flatMap((key) => vocabulary!.get(key) ?? []).find((one) => isWord(word.token, one.word));
     return near ? { ...word, sound: near.sound, root: near.sound.slice(0, ROOT) } : word;
   };
   const alike = (a: Word, b: Word): number => (a.sound === b.sound ? 1 : a.root.length >= ROOT && a.root === b.root ? SAME_ROOT : a.things.some((thing) => b.things.includes(thing)) ? SAME_THING : 0);
@@ -118,16 +136,28 @@ export function bookOf<T extends Named = Lesson>(lessons: readonly T[]): Book<T>
       const all = theirs.reduce((sum, word) => sum + weight(word), 0);
       const best = new Map<number, number>();
       const near = new Set(plainOnes);
-      for (const word of theirs) if (!word.light) for (const key of keysOf(word)) for (const at of where.get(key) ?? []) near.add(at);
+      // Added up word by word, from the words to the ways of asking: "cuidar" may be in thousands of them, and few have anything else in common.
+      const touched: Place[] = [];
+      for (const word of theirs) for (const [key, like] of keysOf(word)) for (const place of where.get(key) ?? []) {
+        near.add(place.at);
+        if (place.like >= like) continue;
+        if (!place.like) touched.push(place);
+        solids[place.at]! += place.weight * (like - place.like);
+        place.like = like;
+      }
       for (const at of near) {
-        const { lesson, words, total } = asks[at]!;
-        let [given, asked, solid] = [0, 0, 0];
-        for (const word of words) { const like = Math.max(0, ...theirs.map((one) => alike(word, one))); asked += weight(word) * like; if (!word.light) solid += weight(word) * like; }
+        const { lesson, words, total, light } = asks[at]!;
+        const solid = solids[at]!;
+        // Even with all of its light words, it would not be near enough.
+        if (((solid + light) / total) ** (1 - THEIRS) < NEAR || (solid < LEAST && solid + light < total * ALMOST_SAME)) continue;
+        let [given, asked] = [0, solid];
+        for (const word of words) if (word.light) asked += weight(word) * Math.max(0, ...theirs.map((one) => alike(word, one)));
         if (solid < LEAST && asked < total * ALMOST_SAME) continue;
         for (const word of theirs) given += weight(word) * Math.max(0, ...words.map((one) => alike(one, word)));
         const score = (asked / total) ** (1 - THEIRS) * (given / all) ** THEIRS;
         if (score > (best.get(lesson) ?? 0)) best.set(lesson, score);
       }
+      for (const place of touched) { solids[place.at] = 0; place.like = 0; }
       return [...best].map(([i, score]) => ({ lesson: lessons[i]!, score })).filter(({ lesson, score }) => score >= NEAR && !skip(lesson)).sort((a, b) => b.score - a.score).slice(0, limit);
     },
   };

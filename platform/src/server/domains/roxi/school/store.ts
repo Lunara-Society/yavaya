@@ -68,6 +68,7 @@ export async function wholeShelf(executor: Executor): Promise<{ kept: Kept[]; bo
   if (drawer?.mark !== mark) { const all = await lessons(executor); drawer = { mark, kept: all, book: bookOf([...OURS, ...all.map(({ lesson }) => lesson)]) }; }
   return drawer;
 }
+const breathe = (): Promise<void> => new Promise((next) => setImmediate(next));
 /** Two books asked as one. */
 const together = <T extends { title: string; asks: readonly string[] }>(a: Book<T>, b: Book<T>, skip: (one: T) => boolean): Pick<Book<T>, 'find'> => ({ find: (text, limit = 3) => [...a.find(text, limit, skip), ...b.find(text, limit, skip)].sort((x, y) => y.score - x.score).slice(0, limit) });
 
@@ -79,6 +80,8 @@ export async function handIn(database: Database, given: readonly Lesson[], words
   const fresh = new Map<string, Lesson>();
   const out: HandedIn[] = [];
   for (const raw of given) {
+    // Each one takes a moment of thinking, and whoever else is on the site goes in between.
+    await breathe();
     const { slug } = raw;
     const refuse = (...why: string[]) => out.push({ slug, kept: false, why });
     const same = all.get(slug);
@@ -109,6 +112,7 @@ export async function handInAbilities(database: Database, given: readonly Abilit
   const fresh = new Map<string, { name: string; what: string }>();
   const out: Array<{ name: string; kept: boolean; why?: string[] }> = [];
   for (const ability of given) {
+    await breathe();
     const slug = slugOf(ability.name);
     const now = known(fresh);
     // Itself, and what the ones of this time said before they were put right.
