@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { getTranslator } from '@/i18n/server';
 import { guidesContent } from '@/i18n/guides';
 import { letterWords } from '@/i18n/letters';
+import { studyWords } from '@/i18n/study';
+import { STUDY_PAGE } from '@/ui/study/link';
 import { AppShell } from '@/ui/components/app-shell';
 import { shellContext } from '@/ui/shell-context';
 import { Calculator } from '@/ui/roxi/calculator';
@@ -80,7 +82,7 @@ export default async function GuidePage({ params, searchParams }: Params) {
         <section className="gd-steps" id="pasos">
           <h2>{ui.steps}</h2>
           <Steps id={id} steps={steps} words={{ keepsPlace: ui.keepsPlace, finished: ui.finished, again: ui.again, progress: steps.map((_, i) => ui.progress(i, steps.length)) }} />
-          {entry.open ? <p><a className="rx-cta" href={entry.open}>{ui.openPage}</a></p> : null}
+          {entry.open ? <p><a className="rx-cta" href={entry.open}>{entry.open === STUDY_PAGE ? studyWords(locale).make : ui.openPage}</a></p> : null}
           <Remind title={title} page={`https://yavaya.lat/roxi/guias/${id}`} member={userId !== null} action={addItemAction} words={{ remind: ui.remind, when: ui.remindWhen, roxi: ui.remindRoxi, calendar: ui.remindCalendar }} />
         </section>
         <section className="gd-say">

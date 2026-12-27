@@ -8,10 +8,12 @@ import { posterWords } from '@/i18n/poster';
 import { posterAt } from '@/ui/poster/link';
 import { batchWords } from '@/i18n/batch';
 import { cutsWords } from '@/i18n/cuts';
+import { studyWords } from '@/i18n/study';
 import { CUT_RULES } from '@/config/cuts';
 import { BATCH_PAGE, batchAt } from '@/ui/batch/link';
 import { sayBatch } from '@/ui/batch/say';
 import { CUTS_PAGE, jobAt } from '@/ui/cuts/link';
+import { STUDY_PAGE } from '@/ui/study/link';
 import { outOfOne, planCuts } from '@/ui/cuts/plan';
 import { sayPlan, withUnit } from '@/ui/cuts/say';
 import { bladeOf } from './cuts';
@@ -215,7 +217,8 @@ export function known(say: Say & { country?: string }, who: Who): Reply | null {
         links: [
           ...(entry.sum ? [{ label: words.guide.calculate, href: `/roxi/guias/${say.id}#calcular` }] : []),
           ...(entry.letter ? [paperLink(entry.letter, {}, locale)] : []),
-          ...(entry.open ? [{ label: guides.ui.openPage, href: entry.open }] : []),
+          // A tool made for this very thing is called by its name, and comes first.
+          ...(entry.open === STUDY_PAGE ? [{ label: studyWords(locale).make, href: entry.open, strong: true as const }] : entry.open ? [{ label: guides.ui.openPage, href: entry.open }] : []),
           guideLink(say.id, locale, say.country),
         ],
       };
