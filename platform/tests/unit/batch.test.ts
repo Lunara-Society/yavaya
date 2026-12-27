@@ -83,6 +83,9 @@ describe('Roxi hears it', () => {
     ['uso 10 libras de masa y 5 de cerdo para 20 nacatamales, quiero hacer 100', 'Para 100 nacatamales necesitas:\n• 50 libras de masa\n• 25 libras de cerdo'],
     ['uso 1/2 libra de queso para 4 quesillos y tengo 2½ libras, cuántos salen', 'Te alcanza para 20 quesillos'],
     ['uso 1 1/2 taza de azúcar para 10 panes y tengo 7 ½ tazas, cuántos salen', 'Te alcanza para 50 panes'],
+    ['para 8 personas uso 1 pollo de 4 libras, somos 20', 'Para 20 personas necesitas:\n• 3 pollos'],
+    ['cada hijo lleva 2 mudas y tengo 3 hijos, cuánto ocupo', 'Para 3 hijos necesitas:\n• 6 mudas'],
+    ['cada persona lleva 2 tacos, somos 30', 'Para 30 personas necesitas:\n• 60 tacos'],
     ['how many pies can I make if one takes 2 cups of flour and I have 11 cups', 'Te alcanza para 5 pies'],
   ])('%s', (text, answer) => { expect(said(text)).toBe(answer); });
   it('asks what it takes, and puts both together', () => {
@@ -95,6 +98,7 @@ describe('Roxi hears it', () => {
   it.each([
     'gasto 350 en ingredientes y me salen 20 porciones', 'tengo huevos y frijoles, qué hago', 'vendo 20 nacatamales a 80 córdobas', 'tengo 5 libras de queso para vender', 'hoy vendí 12 tortillas y gasté 3 libras de masa',
     'recuérdame comprar 5 libras de masa y 2 de cerdo para 20 nacatamales', 'apunta 5 libras de queso en mi lista', 'cuántos litros salen de un galón', 'cuántas pastillas tomo si uso 2 por día y tengo 20', 'tengo 2 hijos y uso lentes, cuántos años tengo',
-    'me alcanza para 3 meses?', 'el constructor lleva 3 días y tengo 2 cuartos', 'cuántas horas hago si salgo a las 5', 'para 2 personas cuánto arroz uso', '',
+    'un bus lleva 40 personas y somos 120', 'cada mesa lleva 8 personas, somos 120', 'una señora lleva 3 horas esperando y hay 2 cajas, cuántas salen', 'mi hijo lleva 3 días con fiebre y tengo 2 hijos más',
+    'hay 3 rutas y cada una lleva 50 pasajeros, cuántos salen', 'para 5 personas uso el bus 110, cuánto pago', 'me alcanza para 3 meses?', 'el constructor lleva 3 días y tengo 2 cuartos', 'cuántas horas hago si salgo a las 5', 'para 2 personas cuánto arroz uso', '',
   ])('leaves alone: %s', (text) => { expect(batchIn(text)).toBeNull(); });
 });

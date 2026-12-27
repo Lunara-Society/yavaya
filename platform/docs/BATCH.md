@@ -19,6 +19,7 @@ It is worked out by the telephone (`src/ui/batch/sum.ts`). The link carries it a
 - **What is bought is never short, and what is left over is never said to be more than it is**: the first goes up and the second goes down, to the next quarter of a pound, a kilo, a litre or a cup, and to whole ones of the rest.
 - Cups are not turned into pounds: a cup of flour and a cup of sugar do not weigh the same. What there is can only be written in the same kind of measure.
 - Whatever has no "Tienes" is not counted for how many come out, and she says so.
+- How many buses or tables are needed for so many people is another sum (`PEOPLE`): that one goes up where this one goes down, and it is not answered here.
 - Never for medicines: "pastillas", "jarabe" and "dosis" are not read as a sum (`NOT_IT`).
 
 ## Checked by

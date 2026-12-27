@@ -1,6 +1,7 @@
 import { BATCH_RULES, type BatchUnit } from '@/config/batch';
 import { cleanName } from '@/ui/batch/link';
 import { sameKind, type Amount, type Batch, type Part } from '@/ui/batch/sum';
+import { plain } from '../guides/listen';
 import { read } from './read';
 import { table } from './table';
 import { words } from './text';
@@ -32,6 +33,8 @@ const NOT_IT = new Set(['vendo', 'vendi', 'vender', 'vendemos', 'cuesta', 'cuest
 /** Where the name of a thing ends. */
 const ENDS = new Set([...TAKES, ...THERE_IS, ...COMES_OUT, ...WANTS, ...HOW_MANY, ...HOW_MUCH, ...EACH, 'y', 'e', 'o', 'con', 'para', 'si', 'pero', 'que', 'me', 'nos', 'en', 'es', 'son', 'solo', 'ya', 'and', 'for', 'if', 'but', 'i', 'can', 'do', 'does', 'mas', 'entonces', 'and']);
 const NAME_WORDS = 3;
+/** "Un bus lleva 40 personas y somos 120": how many buses is another sum, that goes up where this one goes down. */
+const PEOPLE = new Set(['persona', 'personas', 'pasajero', 'pasajeros', 'nino', 'ninos', 'alumnos', 'estudiantes', 'invitados', 'gente', 'adultos', 'people', 'passengers', 'guests', 'kids']);
 /** Between "quiero" and the number: "quiero hacer para 35". */
 const BETWEEN = new Set(['hacer', 'para', 'sacar', 'me', 'to', 'make', 'for']);
 const ENGLISH = new Set(['use', 'uses', 'take', 'takes', 'have', 'got', 'make', 'makes']);
@@ -49,7 +52,7 @@ function several(name: string, english: boolean): string {
 
 
 type Side = 'takes' | 'there_is' | null;
-type Told = Amount & { name: string; key: string; side: Side; at: number };
+type Told = Amount & { name: string; key: string; side: Side; at: number; end: number };
 type Target = { value: number; what: string; at: number; kind?: 'makes' | 'want' };
 
 /** `before`: what they had said when she asked for what was missing. */
@@ -111,6 +114,8 @@ export function batchIn(text: string, before = ''): BatchOrder | null {
     const unit = UNITS[pieces[end] ?? ''];
     if (unit) {
       end += 1;
+      // "Un pollo de 4 libras" is one chicken, and how big it is.
+      if (previous === 'de' && told.at(-1)?.unit === 'one' && told.at(-1)!.end === at - 1) continue;
       // "Me salen 20 tazas", "para un galón de fresco uso": what comes out is measured too.
       if (number && (out || forSome)) {
         const inside = pieces[end] === 'de' || pieces[end] === 'of' ? nameAt(end + 1) : null;
@@ -129,7 +134,7 @@ export function batchIn(text: string, before = ''): BatchOrder | null {
     // "Si una lleva", "una tortilla lleva".
     if (single) {
       const { name, end: to } = nameAt(end);
-      if (TAKES.has(pieces[to] ?? '')) { targets.push({ value: 1, what: name, at, kind: 'makes' }); at = to - 1; } else if (side && name) { told.push({ value: 1, unit: 'one', name, key: pieces.slice(end, to).join(' '), side, at }); at = to - 1; }
+      if (TAKES.has(pieces[to] ?? '')) { targets.push({ value: 1, what: name, at, kind: 'makes' }); at = to - 1; } else if (side && name) { told.push({ value: 1, unit: 'one', name, key: pieces.slice(end, to).join(' '), side, at, end: to }); at = to - 1; }
       continue;
     }
     // "5 de cerdo", after "10 libras de masa": in what was said last.
@@ -155,12 +160,16 @@ export function batchIn(text: string, before = ''): BatchOrder | null {
   if (!isTold()) { const after = free.find((target) => told.filter(({ at }) => at < target.at).at(-1)?.side === 'takes'); if (after) after.kind = 'makes'; }
   for (const target of free) target.kind ??= 'want';
   const makes = counted.find(({ kind }) => kind === 'makes');
-  const want = counted.find((target) => target.kind === 'want' && target !== makes);
   const loose = told.filter(({ side: where }) => where === null);
   // "Con una libra de queso hago 8 quesillos": nobody said "uso", and it is what it takes.
   if (makes) for (const one of loose) one.side = 'takes'; else for (const one of loose) one.side = 'there_is';
   const takes = told.filter(({ side: where }) => where === 'takes');
   const thereIs = told.filter(({ side: where }) => where === 'there_is');
+  if (takes.some(({ key }) => PEOPLE.has(key.split(' ')[0]!))) return null;
+  // "Cada hijo lleva 2 mudas y tengo 3 hijos": three of what it is told for are the ones that they want.
+  const same = (one: string, other: string): boolean => one !== '' && other !== '' && (one.startsWith(other) || other.startsWith(one));
+  const theirs = makes?.value === 1 ? thereIs.find(({ unit, key }) => unit === 'one' && same(key, plain(makes.what))) : undefined;
+  const want = counted.find((target) => target.kind === 'want' && target !== makes) ?? (theirs ? { value: theirs.value, what: theirs.name } : undefined);
   const english = pieces.some((piece) => ENGLISH.has(piece));
   // Said for several, before for one.
   const called = targets.filter(({ what: name }) => name).sort((a, b) => Number(a.value === 1) - Number(b.value === 1))[0];
@@ -169,9 +178,10 @@ export function batchIn(text: string, before = ''): BatchOrder | null {
   const comes = pieces.some((piece) => COMES_OUT.has(piece));
   if (!takes.length || !makes) return asked && comes && thereIs.length > 0 && told.some(({ unit }) => unit !== 'one') && !before ? { how: 'ask', said: text.trim().slice(0, 300) } : null;
   const parts = takes.slice(0, BATCH_RULES.parts).map(({ value, unit, name, key }): Part => {
-    const same = thereIs.find((one) => sameKind(one.unit, unit) && ((key !== '' && one.key !== '' && (one.key.startsWith(key) || key.startsWith(one.key))) || (takes.length === 1 && thereIs.length === 1)));
-    const thing = name || same?.name || (takes.length === 1 ? asksWhat : '');
-    return { name: unit === 'one' && value === 1 ? several(thing, english) : thing, use: { value, unit }, ...(same ? { have: { value: same.value, unit: same.unit } } : {}) };
+    // Without its name it is the same thing only when there is one of each.
+    const stock = thereIs.find((one) => sameKind(one.unit, unit) && (same(one.key, key) || (takes.length === 1 && thereIs.length === 1 && (key === '' || one.key === ''))));
+    const thing = name || stock?.name || (takes.length === 1 ? asksWhat : '');
+    return { name: unit === 'one' && value === 1 ? several(thing, english) : thing, use: { value, unit }, ...(stock ? { have: { value: stock.value, unit: stock.unit } } : {}) };
   });
   const isKnown = parts.some(({ have }) => have);
   if (!isKnown && !want) return null;
