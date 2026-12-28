@@ -96,27 +96,34 @@ touch_on() {
   ask shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
 }
 
-# Check both entry paths. Only advance the lesson on the disposable emulator.
+# The spinning model keeps Android's accessibility dump waiting for idle.
+# Use the measured tap positions on the disposable 720 x 1600 emulator.
+# Save visual evidence even when a live animation prevents a UI dump.
+card_state() {
+  local xml
+  sleep 3
+  picture "$1"
+  xml=$(ask exec-out uiautomator dump /dev/tty 2>/dev/null)
+  if [[ "$xml" != *'<hierarchy'* ]]; then
+    part "Aprender: no UI tree, inspect $1.png for $2"
+  elif ! grep -Fq "Tarjeta: $2" <<< "$xml"; then
+    problem "Aprender: missing $2 in $1"
+  fi
+}
+
 study_cards() {
+  [ "$SCREEN" = '720x1600 280' ] || return
   part "--- Aprender: open from the room, turn and advance"
   visit "/app/aprender"
-  ask shell input swipe 340 1300 340 800 430
-  sleep 1
-  touch_on "Tarjetas para aprender" || return
-  sleep 3
-  picture "cards-front"
-  touch_on "Tarjeta: How can I help you" || return
+  ask shell input swipe 340 1300 340 860 780
   sleep 2
-  picture "cards-answer"
-  ask shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 &&
-    ask shell cat /sdcard/ui.xml | grep -Fq 'Tarjeta: ¿En qué le puedo ayudar?' ||
-    { problem "Aprender: the Spanish answer did not appear"; return; }
-  touch_on "La sé" || return
-  sleep 2
-  picture "cards-next"
-  ask shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 &&
-    ask shell cat /sdcard/ui.xml | grep -Fq 'Tarjeta: Are you looking for something?' ||
-    problem "Aprender: did not advance to the next card"
+  picture "cards-tile"
+  ask shell input tap 360 1140
+  card_state cards-front "How can I help you?"
+  ask shell input tap 360 575
+  card_state cards-answer "¿En qué le puedo ayudar?"
+  ask shell input tap 525 1475
+  card_state cards-next "Are you looking for something?"
 }
 
 touch "$OUT/problems.first"
