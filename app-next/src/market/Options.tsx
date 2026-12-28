@@ -1,9 +1,10 @@
 import {useEffect, useRef, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, Switch, Text, View} from 'react-native';
 import * as Updates from 'expo-updates';
 import * as SecureStore from 'expo-secure-store';
 import {renderPolicy,slowFrames} from './aurora';
 import {S} from '../strings';
+import {mobileMotor,readVibration,vibrationKey} from './openingHaptics';
 import {Climate,type useWeather} from './Weather';
 
 const modes=['auto','full','direct'] as const;
@@ -97,7 +98,7 @@ function UpdatesPanel(){
       available?'Hay una actualización disponible.':'Al iniciar, Yavaya busca novedades en segundo plano.');
   return <View style={s.section}>
     <Text style={s.heading}>Actualizaciones</Text>
-    <Text style={s.version}>Nexus 8  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
+    <Text style={s.version}>Nexus 8.2  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
     <Text style={s.body} accessibilityLiveRegion="polite">{status}</Text>
     {enabled&&<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy}
       onPress={()=>void act()} style={[s.download,busy&&{opacity:.55}]}>
@@ -105,6 +106,37 @@ function UpdatesPanel(){
     </Pressable>}
   </View>;
 }
+function OpeningSwitch() {
+  const [enabled,setEnabled] = useState<boolean|null>(null);
+  const [busy,setBusy] = useState(false);
+  const [failed,setFailed] = useState(false);
+  useEffect(()=>{
+    let alive=true;
+    void readVibration().then(value=>{if(alive)setEnabled(value);})
+      .catch(()=>{if(alive){setEnabled(false);setFailed(true);}});
+    return ()=>{alive=false;};
+  },[]);
+  async function save(next:boolean) {
+    if(busy || enabled===null)return;
+    setBusy(true);
+    try {
+      await SecureStore.setItemAsync(vibrationKey,next?'on':'off');
+      setEnabled(next);setFailed(false);
+    } catch {setFailed(true);}
+    finally {setBusy(false);}
+  }
+  return <View style={s.row}>
+    <View style={{flex:1}}>
+      <Text style={s.name}>Vibración de la intro</Text>
+      <Text style={s.body}>Sentí el temblor y los pasos de Roxi al abrir Yavaya.</Text>
+      {failed && <Text style={s.body} accessibilityLiveRegion="polite">No se pudo acceder al ajuste. Volvé a intentarlo.</Text>}
+    </View>
+    <Switch accessibilityLabel="Vibración de la intro" value={enabled===true} disabled={enabled===null||busy}
+      trackColor={{false:'#45413B',true:'#966D29'}} thumbColor={enabled?'#FFE2A8':'#DBD8D3'}
+      onValueChange={next=>void save(next)} />
+  </View>;
+}
+
 export function Options({quality,reduced,exit,weather}:{weather:ReturnType<typeof useWeather>;quality:ReturnType<typeof useQuality>;reduced:boolean;exit:()=>void}){
   return <View style={s.root} accessibilityViewIsModal>
     <View style={s.head}>
@@ -124,6 +156,7 @@ export function Options({quality,reduced,exit,weather}:{weather:ReturnType<typeo
           <View style={[s.radio,active&&s.chosen]}>{active&&<View style={s.point}/>}</View>
         </Pressable>;
       })}
+      {mobileMotor && <OpeningSwitch/>}
       {reduced&&<Text style={s.body}>Tu teléfono tiene activada la reducción de movimiento.</Text>}
       {quality.slow&&<Text style={s.body}>Se redujeron los efectos para esta visita.</Text>}
       {quality.warning&&<Text style={s.body}>El cambio funciona ahora, pero no se pudo guardar.</Text>}

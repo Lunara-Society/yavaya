@@ -14,19 +14,19 @@ test('an eligible cold start outside the playback window begins with the full-sc
   assert.equal(entrance(false,false,null,true),'open');
 });
 
-test('the opening cuts on frame 228 with a 9.5-second stereo master and a fast-start header', () => {
+test('the opening plays the full 240-frame ten-second stereo master and a fast-start header', () => {
   const clip = readFileSync('assets/districts/nexus/roxi-opening.mp4');
   const size = clip.indexOf('stsz');
   const header = clip.indexOf('mvhd');
   assert.ok(size > 0 && header > 0 && header < clip.indexOf('mdat'));
-  assert.equal(clip.readUInt32BE(size + 12), 228);
-  assert.equal(clip.readUInt32BE(header + 20) / clip.readUInt32BE(header + 16), 9.5);
+  assert.equal(clip.readUInt32BE(size + 12), 240);
+  assert.equal(clip.readUInt32BE(header + 20) / clip.readUInt32BE(header + 16), 10);
   const avc = clip.indexOf('avc1', clip.indexOf('stsd'));
   assert.deepEqual([clip.readUInt16BE(avc + 28), clip.readUInt16BE(avc + 30)], [720, 1280]);
   assert.equal(clip.readUInt16BE(clip.indexOf('mp4a') + 20), 2);
 });
 
-test('the final pulse hands control directly to the measured home with no second film', () => {
+test('the closing shutter hands control directly to the measured home with no second film', () => {
   const initial = entrance(false, false, 'full');
   assert.deepEqual(homeLayout(initial), {covered:true, replaying:false, live:false});
   const next = advanceArrival(initial, 'opening');

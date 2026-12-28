@@ -88,5 +88,5 @@ export function useEntranceFilm(source: number, active: boolean, sound: boolean,
     };
   }, [active, player, painted, failed, select, end]);
 
-  return {player, firstFrame};
+  return {player, firstFrame, painted};
 }
