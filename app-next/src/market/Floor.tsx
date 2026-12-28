@@ -10,7 +10,7 @@ const silk=require('../../assets/districts/umbral/silk.png');
 const drops=require('../../assets/districts/umbral/drizzle.png');
 const star=require('../../assets/districts/nexus/star.png');
 
-const hall=require('../../assets/districts/nocturna/room.png');
+const hall=require('../../assets/districts/home/hall.webp');
 const rays=require('../../assets/districts/nocturna/rays.png');
 const surface=require('../../assets/districts/nocturna/pool.png');
 const ripple=require('../../assets/districts/nocturna/tide.png');
@@ -40,12 +40,12 @@ export const Room=memo(function Room({id,live,sleep,rain=false,storm,sound}:{id:
     const tick=()=>set(lightAt(new Date()));
     tick();const timer=setInterval(tick,60000);return ()=>clearInterval(timer);
   },[live]);
-  return <View pointerEvents="none" style={[StyleSheet.absoluteFill,{opacity:sleep ? .39 : 1}]}>
-    <Image source={hall} resizeMode="stretch" fadeDuration={0} style={fill}/>
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill,{mixBlendMode:"screen",opacity:sleep ? .39 : 1}]}>
+    <Image source={hall} resizeMode="stretch" fadeDuration={0} style={[fill,{opacity:.89}]}/>
     {live&&<><Animated.Image source={rays} resizeMode="stretch" fadeDuration={0}
-      style={[fill,{opacity:light(.18,.39),tintColor:sky.tint}]}/>
+      style={[fill,{opacity:light(.04,.12),tintColor:sky.tint}]}/>
       <Animated.Image source={cast} resizeMode="stretch" fadeDuration={0}
-        style={[fill,{top:'78%',height:'22%',opacity:light(.21,.46),tintColor:sky.tint}]}/>
+        style={[fill,{top:'78%',height:'22%',opacity:light(.10,.23),tintColor:sky.tint}]}/>
       {rain&&<Rain/>}
       {storm&&<Thunder sound={sound}/>}
       {sky.holiday&&!rain&&<Winter/>}
@@ -53,7 +53,7 @@ export const Room=memo(function Room({id,live,sleep,rain=false,storm,sound}:{id:
         position:'absolute',left:'82%',top:'11%',width:'12%',height:'8%',opacity:light(.05,.64),tintColor:'#FFC675'}}/>}
     </>}
     {live&&<Animated.Image source={rays} resizeMode="stretch" fadeDuration={0}
-      style={[fill,{opacity:light(.04,.19),tintColor:id===null?'#E9B975':colors[id]}]}/>}
+      style={[fill,{opacity:light(.018,.054),tintColor:id===null?'#E9B975':colors[id]}]}/>}
   </View>;
 });
 

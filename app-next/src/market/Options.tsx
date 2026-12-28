@@ -13,16 +13,18 @@ const setting='nexus.render.v1';
 
 export function useQuality(reduced:boolean,monitor:boolean){
   const [mode,select]=useState<Mode>('auto');
+  const [loaded,ready]=useState(false);
   const [slow,lower]=useState(false);
   const [warning,warn]=useState(false);
   const changed=useRef(false);
   const queue=useRef(Promise.resolve());
   useEffect(()=>{
     let valid=true;
+    const fallback=setTimeout(()=>{if(valid) ready(true);},1600);
     void SecureStore.getItemAsync(setting).then(value=>{
       if(valid&&!changed.current&&(value==='full'||value==='direct'))select(value);
-    }).catch(()=>undefined);
-    return ()=>{valid=false;};
+    }).catch(()=>undefined).finally(()=>{clearTimeout(fallback);if(valid)ready(true);});
+    return ()=>{valid=false;clearTimeout(fallback);};
   },[]);
   function change(next:Mode){
     changed.current=true;
@@ -53,13 +55,13 @@ export function useQuality(reduced:boolean,monitor:boolean){
     const timer=setTimeout(()=>{frame=requestAnimationFrame(watch);},1900);
     return ()=>{clearTimeout(timer);clearTimeout(again);cancelAnimationFrame(frame);};
   },[monitor,slow,mode,reduced]);
-  return {mode,change,slow,warning,...renderPolicy(mode,reduced,slow)};
+  return {mode,change,loaded,slow,warning,...renderPolicy(mode,reduced,slow)};
 }
 
 const copy={
   auto:['Automático','Reduce los efectos si el teléfono pierde fluidez.'],
   full:['Nexus','Movimiento completo, luz y miniaturas animadas.'],
-  direct:['Directo','Roxi en reposo. Los videos y las escenas esperan a que toqués reproducir.'],
+  direct:['Directo','Accesos rápidos, sin animaciones ni reproducción automática.'],
 };
 function UpdatesPanel(){
   const {isUpdatePending,isUpdateAvailable,isChecking,isDownloading}=Updates.useUpdates();
@@ -165,7 +167,7 @@ export function Options({quality,reduced,exit,weather}:{weather:ReturnType<typeo
       <Text style={s.help}>En Distritos, elegí Moto 360°, Granada 360° o Managua 360°. También podés decirle a Roxi «Mostrame la moto en 3D» o «Quiero ver casas en Granada». Las miniaturas son ilustrativas. Los anuncios usan las fotos de quienes publican.</Text>
       <UpdatesPanel/>
       <Climate weather={weather}/>
-      <Text style={s.help}>En Automático o Nexus, abrí Distritos para ver Obsidiana o El Guardián, o para entrar a Alma. Tocá la luz y mové el dedo. Para buscar, tocá la pregunta o el micrófono. Tocá la miniatura para ver la película. Para explorar productos, abrí Vitrina desde Distritos.</Text>
+      <Text style={s.help}>En Automático o Nexus, abrí Distritos para ver Obsidiana o El Guardián, o para entrar a Alma. Tocá la luz y mové el dedo. Para buscar, tocá la pregunta o el micrófono. Tocá la miniatura para abrir el distrito. Para ver la película, elegí Cine en el menú. Para explorar productos, abrí Vitrina desde Distritos.</Text>
     </ScrollView>
   </View>;
 }

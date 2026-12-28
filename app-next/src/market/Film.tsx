@@ -43,6 +43,7 @@ export function FilmIdentity({clip,full=false,failed=false}:{clip:Clip; full?:bo
 }
 
 type Props = {
+  resume?:{time:number;paused:boolean};
   leaving:boolean; footer:ReturnType<typeof reelFooter>; narrow:boolean;
   reflect?:(seconds:number)=>void;
   exhibit?:(request:Exhibit)=>void;
@@ -87,11 +88,11 @@ export function Film(props:Props) {
   return <Playback key={String(src)} {...props} src={src} failed={next} />;
 }
 
-function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,src,active,dock,undock,full,expand,reduced,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
+function Playback({resume,leaving,footer,narrow,reflect,exhibit,manual,district,clip,src,active,dock,undock,full,expand,reduced,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
   Props & {src:string|number}) {
   const auth = useAuth();
   const token = useRef(sessionToken()).current;
-  const [paused,pause] = useState(reduced);
+  const [paused,pause] = useState(reduced || !!resume?.paused);
   // A screen reader talks over a video, so with one on the sound waits for the member's tap.
   const [readerChose,choose] = useState(false);
   const [ended,end] = useState(false);
@@ -109,7 +110,7 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
   const progress = useRef(new Animated.Value(0)).current;
   const alpha = useRef(new Animated.Value(0)).current;
   const buttons = useRef(new Animated.Value(1)).current;
-  const watched = useRef({seconds:0,replay:false,last:0});
+  const watched = useRef({seconds:0,replay:false,last:resume?.time??0});
   const broken = useRef(false);
   const navigating = useRef(false);
   const changing=useRef(false);
@@ -136,6 +137,7 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
   const source = useMemo(()=>!clip.id ? playable(src) : {uri:SERVER_URL+src,
     ...(token ? {headers:{Authorization:'Bearer '+token}} : {})},[src,clip.id,token]);
   const player = useVideoPlayer(source,p=>{
+    if (resume && resume.time>0) p.currentTime=resume.time;
     p.loop = false; p.muted = !audible; p.audioMixingMode = 'auto'; p.timeUpdateEventInterval = .16;
   });
 
@@ -157,12 +159,13 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
   const problem = useCallback(()=>{
     if (broken.current) return;
     broken.current = true;
-    if (typeof src === 'number') setError(true);
+    if (!clip.id && offline || typeof src === 'number') setError(true);
     else failed();
-  },[failed,src]);
+  },[failed,src,clip.id,offline]);
   const reveal = useCallback(()=>{ controls(true); touch(n=>n+1); },[]);
   useEventListener(player,'statusChange',({status}) => { buffer(status === 'loading'); if (status === 'error') problem(); });
   useEventListener(player,'timeUpdate',({currentTime})=>{
+    if (resume && !ended && currentTime>0) resume.time=currentTime;
     reflect?.(currentTime);
     const state = watched.current;
     if (live) state.seconds += Math.min(.65,Math.max(0,currentTime-state.last));
@@ -173,7 +176,7 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
   useEventListener(player,'playToEnd',()=>{
     if (!active || leaving || ended || broken.current) return;
     if (count > 1 && !reduced && !screenReader && index+1 < count) advance(1);
-    else {end(true);reveal();flush();}
+    else {if(resume){resume.time=0;resume.paused=true;}end(true);reveal();flush();}
   });
   useLayoutEffect(()=>{
     if (player.status === 'error') { problem();return; }
@@ -240,6 +243,7 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
     onMoveShouldSetPanResponderCapture:(_,g)=>count>1 && Math.abs(g.dy)>10 && Math.abs(g.dy)>Math.abs(g.dx)*1.4,
     onPanResponderRelease:(_,g)=>{ if (Math.abs(g.dy)>31) {manual();advance(g.dy<0 ? 1 : -1);} },
   }),[count,advance,manual]);
+  useEffect(()=>{ if(resume && !ended) resume.paused=paused; },[resume,paused,ended]);
   const toggle = ()=>{
     reveal();
     if (ended) {
@@ -259,7 +263,7 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
     const path = action?.page ?? clip.page;
     if (!path || navigating.current || sessionToken() !== token) return;
     navigating.current = true;
-    pause(true);interrupt();setActionError(false);
+    pause(true);if(resume)resume.paused=true;interrupt();setActionError(false);
     try {
       if (clip.id && action) report(clip.id,token,'link');
       if (action?.whatsapp && auth.status === 'signed_in') {
@@ -307,7 +311,7 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
         <Animated.View style={[s.time,{transform:[{scaleX:progress}]}]}/>
       </Animated.View>
     </View>
-    {!dock && <View pointerEvents="box-none" style={[s.footer,{height:footer.height},full && s.large]}>
+    {!dock && <View pointerEvents="box-none" style={[s.footer,{height:footer.height},full && (show || !!button) && s.large]}>
       {(full ? show || !!button : footer.info) &&
         <FilmIdentity clip={clip} full={full} failed={actionError && floating}/>}
       {floating && footer.controls && <View style={s.inline}>
@@ -340,7 +344,7 @@ function Playback({leaving,footer,narrow,reflect,exhibit,manual,district,clip,sr
 const s = StyleSheet.create({
   video:{position:'absolute',top:0,left:0,right:0,overflow:'hidden',backgroundColor:'#030408'},
   toolbar:{position:'absolute',top:0,left:0,right:0,flexDirection:'row',justifyContent:'space-between'},
-  hit:{minHeight:44,minWidth:42,width:44,flexShrink:1,alignItems:'center',justifyContent:'center'},
+  hit:{minHeight:48,minWidth:48,width:48,flexShrink:1,alignItems:'center',justifyContent:'center'},
   dot:{backgroundColor:'#060A10B0',height:29,minWidth:29,borderRadius:16,alignItems:'center',justifyContent:'center'},
   chosen:{backgroundColor:'#79511C'},
   glyph:{fontSize:16,fontWeight:'600',color:'#FFF7E6'},
@@ -353,16 +357,17 @@ const s = StyleSheet.create({
   details:{height:42,backgroundColor:'#0C1016EB',borderBottomLeftRadius:8,borderBottomRightRadius:8,justifyContent:'center',paddingHorizontal:5,overflow:'hidden'},
   name:{lineHeight:17,includeFontPadding:false},
   byline:{lineHeight:15,includeFontPadding:false,color:'#D0C3AE'},
-  large:{height:'auto',bottom:16,paddingHorizontal:14},
+  large:{height:'auto',bottom:0,paddingHorizontal:14,paddingTop:32,paddingBottom:14,
+    backgroundImage:'linear-gradient(180deg, transparent 0%, rgba(5,5,7,.86) 28%, #08080A 95%)'},
   title:{fontSize:13,fontWeight:'600',color:'#FFF9EA',textShadowColor:'#000',textShadowRadius:4},
   words:{paddingHorizontal:4,marginTop:3,flexShrink:1},
-  head:{fontSize:20,marginBottom:3},
+  head:{fontFamily:'serif',fontSize:25,marginBottom:4},
   meta:{color:'#F4E4C8',fontSize:12,textShadowColor:'#000',textShadowRadius:4},
-  row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44},
-  cta:{height:44,flex:1,backgroundColor:'#ECCB8C',justifyContent:'center',alignItems:'center',paddingHorizontal:6,borderRadius:22,
+  row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:48,marginTop:8},
+  cta:{minHeight:50,flex:1,backgroundColor:'#ECCB8C',justifyContent:'center',alignItems:'center',paddingHorizontal:6,borderRadius:25,backgroundImage:'linear-gradient(165deg, #FCE7B9 0%, #EBC889 57%, #D9B06C 100%)',
     borderColor:'#FBE5B8',borderWidth:1},
   ctaText:{fontSize:15,fontWeight:'600',color:'#171005'},
-  extra:{minHeight:44,paddingHorizontal:10,alignItems:'center',justifyContent:'center',backgroundColor:'#0009'},
+  extra:{minHeight:48,paddingHorizontal:10,alignItems:'center',justifyContent:'center',backgroundColor:'#0009'},
   down:{opacity:.75},
   arrows:{position:'absolute',right:0,top:'38%',alignItems:'center',backgroundColor:'#0005'},
   error:{position:'absolute',left:4,right:4,bottom:5,minHeight:34,justifyContent:'center',backgroundColor:'#090D12EE'},

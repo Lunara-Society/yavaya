@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Modal, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { count } from '../alerts/health';
+import { Passage } from '../market/Passage';
 import { driver } from '../roxi/driver';
 import { useDriver } from '../roxi/useDriver';
 import { H } from '../words/hubs';
@@ -58,6 +59,7 @@ export function HubHost() {
           {asking ? null : <Safe key={place} place={place} onBack={driver.back}><Hub district={place} active={shown !== null && !tool} open={open} onBack={driver.back} /></Safe>}
           {tool ? <Grown key={`${tool.tool}:${tool.with ?? ''}`} from={from.current} onFolded={toRoom}>{(fold) => <Safe place={tool.tool} onBack={fold}><Tool id={tool.tool} district={place} with={tool.with} open={open} onBack={fold} /></Safe>}</Grown> : null}
         </View>
+        {shown?.kind==='hub' && <Passage screen={shown}/>}
       </View>
     </Modal>
   );

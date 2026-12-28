@@ -15,6 +15,7 @@ import { Arrivals } from './links/Arrivals';
 import { driver } from './roxi/driver';
 import { useDriver } from './roxi/useDriver';
 import { GREETED_ON_KEY, localDay, shouldGreet } from './roxi/greeting';
+import { useBookmarks } from './market/SavedPins';
 import { Shop } from './shop/Shop';
 
 const GREETING = require('../assets/roxi/roxi-greeting.mp3');
@@ -23,6 +24,7 @@ const GREETING = require('../assets/roxi/roxi-greeting.mp3');
 export function Stage() {
   const insets = useSafeAreaInsets();
   const auth = useAuth();
+  const pins = useBookmarks();
   const voice = useRoxi();
   const {loadLaunch, recent, mark} = useLaunch(auth);
   const [sound, setSound] = useState(true);
@@ -137,10 +139,10 @@ export function Stage() {
       <View style={[styles.root, {paddingTop: insets.top, paddingBottom: insets.bottom}, covered && styles.hidden]}
         pointerEvents={covered ? 'none' : 'auto'} accessibilityElementsHidden={covered}
         importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
-        <Shop />
+        <Shop pins={pins} />
         <HubHost />
         <Arrivals />
-        <Districts reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
+        <Districts pins={pins} reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
           greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
           restart={restart} replay={film => { interrupt(); setArrival(film); }}
           google={auth.status === 'signed_out' ?

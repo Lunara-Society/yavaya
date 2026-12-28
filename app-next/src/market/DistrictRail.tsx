@@ -4,11 +4,11 @@ import { Animated, useWindowDimensions, Easing, Platform, Pressable, ScrollView,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { color } from '../design/tokens';
 import { S } from '../strings';
-import { colors, Miniature } from './Light';
+import { Sculpture } from './Sculpture';
 import { flightOrigin, order, revealDistrict, slots, strip, wrapStart } from './rail';
 import { showcases } from './showcase';
 
-const gleam = require('../../assets/districts/nexus/star.png');
+
 type Props = {
   selected: number | null; live: boolean;
   choose: (id: number, origin: number) => void;
@@ -16,7 +16,7 @@ type Props = {
   activity: () => void;
 };
 
-/** A horizontal drag browses only. A tap sends the district's original ID to Roxi. */
+/** A horizontal drag browses only. Tap to enter, hold for a presentation. */
 export function DistrictRail({ selected, live, choose, open, activity }: Props) {
   const {fontScale,height}=useWindowDimensions();
   const [width, setWidth] = useState(0);
@@ -106,21 +106,16 @@ export function DistrictRail({ selected, live, choose, open, activity }: Props) 
             <Pressable key={index} accessibilityRole="button" accessibilityLabel={title}
               accessibilityHint={S.browseDistricts + ' ' + S.quickDistrict} accessibilityState={{selected: active}}
               importantForAccessibility={clone ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={clone}
-              onPress={() => { if (!dragging.current) choose(id, flightOrigin(index, position.current)); }}
-              delayLongPress={430} onLongPress={() => { if (!dragging.current) open(id); }}
+              onPress={() => { if (!dragging.current) open(id); }}
+              delayLongPress={430} onLongPress={() => { if (!dragging.current) choose(id, flightOrigin(index, position.current)); }}
               style={({pressed}) => [styles.tile, {width: item}, pressed && styles.down]}>
               <Animated.View pointerEvents="none" style={{height: art + 2, justifyContent: 'flex-end',
                 opacity: live ? distance([.34,.97,1,.97,.34]) : 1,
                 transform: live ? [{perspective: 440}, {rotateY: angle}, {translateY: lift},
                   {scale: distance([.78,.94,1,.94,.78])}] : undefined}}>
-                <View style={key === 'yavayago' ? styles.rider : undefined}>
-                  <Miniature id={id} size={art} live={live && active && !clone} />
-                </View>
+                <Sculpture id={id} size={art}/>
               </Animated.View>
-              <Animated.Image pointerEvents="none" source={gleam} fadeDuration={0} resizeMode="stretch"
-                style={[styles.gleam, {top:art-7, tintColor: colors[id], opacity: active ? .68 : .28 }]} />
-              <View style={[styles.reflection, active && {backgroundColor: colors[id],width:54}]} />
-              <Text style={[styles.title, active && {color: colors[id]}]} numberOfLines={1} adjustsFontSizeToFit>
+              <Text style={[styles.title, active && {color:'#9CE4DB'}]} numberOfLines={1} adjustsFontSizeToFit>
                 {key === 'salud' ? S.healthShort : title}
               </Text>
             </Pressable>
@@ -135,9 +130,5 @@ const styles = StyleSheet.create({
   rail: {width: '100%'},
   tile: {alignItems: 'center', paddingHorizontal: 4},
   down: {opacity: .65, transform: [{scale: .96}]},
-  title: {fontFamily: 'serif', fontSize: 16, color: color.text, maxWidth: '100%'},
-  // Local contrast on the dark rider photograph only. Never change the film or the palm atlas.
-  rider: {filter: [{brightness: 1.48}]},
-  gleam: {position: 'absolute', width: '89%', height: 19},
-  reflection: {height: 2, width: 34, borderRadius: 24, backgroundColor: color.hairline, marginBottom: 4},
+  title: {fontSize: 15, color: color.text, maxWidth: '100%',fontWeight:'500'},
 });

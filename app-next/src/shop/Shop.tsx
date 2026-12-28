@@ -5,7 +5,8 @@ import { useRoxi } from '../../../mobile/src/roxi/voice-context';
 import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { color, space, type } from '../design/tokens';
-import { useBookmarks, SaveMark, SavedRow } from '../market/SavedPins';
+import { Passage } from '../market/Passage';
+import { type useBookmarks, SaveMark, SavedRow } from '../market/SavedPins';
 import { markListing, markQuery } from '../market/bookmarks';
 import { S } from '../strings';
 import { H, TOOLS } from '../words/hubs';
@@ -41,9 +42,8 @@ const LOAD_AHEAD = 0.6;
  * happens on the website for now ("Vender algo"), with the same rules and costs.
  */
 const FRAMED = { top: 0, right: 0, bottom: 0, left: 0 };
-export function Shop() {
+export function Shop({pins}:{pins:ReturnType<typeof useBookmarks>}) {
   const insets = useSafeAreaInsets();
-  const pins = useBookmarks();
   const voice = useRoxi();
   const [items, setItems] = useState<ShopItem[]>([]);
   const [page, setPage] = useState(1);
@@ -155,6 +155,7 @@ export function Shop() {
               <SaveMark mark={markQuery(query)} pins={pins} />
             </View>
             <SavedRow pins={pins} open={pin => {
+              if (pin.kind === 'video') return pins.openVideo(pin);
               if (pin.kind === 'query') setQuery(pin.value);
               else driver.show({kind:'listing', id:pin.value});
             }} />
@@ -179,6 +180,7 @@ export function Shop() {
             />
           </>
         ) : null}
+        {screen?.kind==='shop' && <Passage screen={screen}/>}
         </SafeAreaInsetsContext.Provider>
       </View>
     </Modal>

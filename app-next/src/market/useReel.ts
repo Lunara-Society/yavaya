@@ -6,13 +6,20 @@ import { filmOf } from '../films/library';
 import { S } from '../strings';
 import { districtPath } from './pages';
 import { readReel, type Clip } from './glass';
+import { reelKey } from './home';
 import { showcases } from './showcase';
 
-export function useReel(id:number,general:boolean,checking:boolean,place?:string) {
+export function useReel(id:number,general:boolean,account:string,enabled:boolean,place?:string) {
+  const scope=reelKey(account,id,general,place);
+  const [previous,setPrevious]=useState(scope);
   const [items,setItems] = useState<Clip[]>([]);
   const [index,setIndex] = useState(0);
   const [cycle,setCycle] = useState(0);
   const [offline,setOffline] = useState(false);
+  // Clear the old account's poster and links before any children render.
+  if (previous!==scope) {
+    setPrevious(scope);setItems([]);setIndex(0);setOffline(false);setCycle(0);
+  }
   const fallback = useMemo<Clip>(() => {
     const entry = showcases[id];
     return {src:filmOf(entry),poster:null,id:null,byline:'',title:S.districtNames[id],ai:false,
@@ -20,7 +27,7 @@ export function useReel(id:number,general:boolean,checking:boolean,place?:string
   },[id]);
 
   useEffect(() => {
-    if (checking) return;
+    if (!enabled || !account || items.length || offline) return;
     const district = general ? null : fallback.district;
     const token = sessionToken();
     let stale = false;
@@ -34,7 +41,7 @@ export function useReel(id:number,general:boolean,checking:boolean,place?:string
       else setOffline(true);
     },120);
     return () => { stale = true; clearTimeout(timer); };
-  },[fallback,general,checking,cycle,place]);
+  },[fallback,general,account,enabled,cycle,place,offline,items.length]);
 
   // Any failure leaves a playable, local film. No synthetic posts or offers.
   const failed = useCallback(() => {
@@ -46,7 +53,11 @@ export function useReel(id:number,general:boolean,checking:boolean,place?:string
   const step = useCallback((delta:number) => {
     if (items.length > 1) setIndex(n=>(n+delta+items.length)%items.length);
   },[items.length]);
-  return {clip:items[index] ?? fallback,loading:!items.length && !offline,offline:!items.length && offline,
+  const clip=items[index] ?? fallback;
+  // An unopened card owns metadata only. The last playhead lives in memory,
+  // scoped to this exact clip, so closing releases the decoder.
+  const resume=useMemo(()=>({time:0,paused:false}),[clip,cycle,scope]);
+  return {clip,resume,scope,loading:!items.length && !offline,offline:!items.length && offline,
     count:items.length,index,step,failed,retry,cycle};
 }
 

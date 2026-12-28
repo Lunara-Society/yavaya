@@ -49,7 +49,8 @@ type Props = {
   reduced: boolean;
   ambient: boolean;
   direct: ReturnType<typeof createDirector>;
-  onObject: () => void;
+  onObject: (at:{x:number;y:number}) => void;
+  call:()=>void;
   portrait?: ReactNode;
   intro?: ReactNode;
   alongside: boolean;
@@ -62,7 +63,7 @@ type Props = {
 };
 
 /** One decoder for all the takes. Wait for the seek before starting the light and reveal. */
-export function Presenter({ reach, sharing, ambient, selected, origin, pick, idle, district, idleSound, rain, storm, holding, done, active, sound, reduced, direct, onObject, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
+export function Presenter({ reach, sharing, ambient, selected, origin, pick, idle, district, idleSound, rain, storm, holding, done, active, sound, reduced, direct, onObject, call, expanded, talking, response, onExpanded, portrait, intro, alongside, onStage, settled }: Props) {
   const player = useVideoPlayer(reduced ? null : STRIP, p => {
     p.muted = true;
     p.loop = false;
@@ -306,6 +307,17 @@ export function Presenter({ reach, sharing, ambient, selected, origin, pick, idl
   const glow = still ? .64 : reveal.interpolate({inputRange:[0,.34,.67,1],outputRange:[0,.52,1,.64]});
   const tint = colors[visible ?? 0];
 
+  // The original full-body take already includes a glance toward the palm.
+  // Start it on touch-down. A quick release still opens the destination immediately.
+  const glance=()=>{
+    if (!ready || !moving || !ambient || expanded || pose.current!=='hold' || seeking.current) return;
+    const section=takes.hold[1];
+    take.current=section;
+    lastFrame.current=section.start+61;
+    seeking.current=true;
+    player.currentTime=seekTime(lastFrame.current);
+  };
+
   return (
     <View style={styles.container} onLayout={e => {
       const { width, height: h } = e.nativeEvent.layout;
@@ -333,10 +345,10 @@ export function Presenter({ reach, sharing, ambient, selected, origin, pick, idl
           live={active && !sleep && ambient} amber={idle!==null} />
         {(visible !== null && !viewing) && <Animated.View style={[StyleSheet.absoluteFill,{opacity:glow}]}>
           <Animated.Image source={RIM} fadeDuration={0} resizeMode="stretch"
-            style={{position:'absolute',width:plate,height,tintColor:tint}} />
+            style={{position:'absolute',width:plate,height,tintColor:"#FFD493",opacity:.58}} />
           <Image source={require('../../assets/districts/nexus/star.png')} fadeDuration={0}
             style={{position:'absolute',left:plate*.325,top:height*.107,width:plate*.326,height:plate*.326,
-              opacity:.122,tintColor:tint}} />
+              opacity:.047,tintColor:"#FFDCAE"}} />
         </Animated.View>}
       </Animated.View>
       {visible !== null && plate > 0 && ambient && !alongside && featherVisible({ moving, firstFrame, ready, expanded,
@@ -345,6 +357,9 @@ export function Presenter({ reach, sharing, ambient, selected, origin, pick, idl
             <Feather key={visible + '-' + plate} plate={plate} size={size} sound={sound} id={visible} />
           </View>
         )}
+      {!welcoming && !talking && !expanded && !idle && plate>0 && <Pressable
+        accessibilityRole="button" accessibilityLabel={S.roxiCall} onPress={call}
+        style={{position:'absolute',left:left+plate*.27,top:top+height*.08,width:plate*.36,height:height*.72}}/>}
       {portrait && (
         // The 960 × 1280 entrance extends the 720 × 1280 body plate by 120px on each side.
         // Keep this layer outside the original portrait so Android cannot clip the wings.
@@ -367,7 +382,10 @@ export function Presenter({ reach, sharing, ambient, selected, origin, pick, idl
         }}>
           <PalmLight id={visible ?? 0} size={size} gold={false} />
           {visible !== null && <Pressable accessibilityRole="button"
-            accessibilityLabel={expanded ? S.backToDistricts : S.showDistrict(S.districtNames[visible])}
+            accessibilityLabel={expanded ? S.backToDistricts : S.openNamed(S.districtNames[visible])}
+            style={({pressed})=>pressed?{borderRadius:size/2,backgroundColor:'#FFC96B1C',
+              boxShadow:'0 1px 16px rgba(250,196,111,.78)'}:undefined}
+            onPressIn={glance}
             onPress={({nativeEvent}) => {
               if (ready && moving && !expanded) {
                 const p = anchor(track, lastFrame.current);
@@ -375,9 +393,12 @@ export function Presenter({ reach, sharing, ambient, selected, origin, pick, idl
                   size, nativeEvent.locationX, nativeEvent.locationY);
                 setContact({...hit, id: visible});
               }
-              onObject();
+              onObject({x:nativeEvent.pageX-nativeEvent.locationX+size/2,y:nativeEvent.pageY-nativeEvent.locationY+size});
             }} hitSlop={10}>
               <Miniature palm key={visible} size={size} id={visible} live={moving && ambient} interactive={expanded} />
+            {!expanded && ready && size>40 && <View pointerEvents="none" style={styles.arrow}>
+              <View style={styles.diagonal}/><View style={styles.tip}/>
+            </View>}
           </Pressable>}
           {flight && visible === flight.id &&
             <Contact key={flight.seq} size={size} flight={flight} active={moving && !expanded} />}
@@ -389,7 +410,7 @@ export function Presenter({ reach, sharing, ambient, selected, origin, pick, idl
           <TapResponse size={size} tint={tint} tactile={sound} />
         </View>}
       </Animated.View>
-      {!welcoming && !expanded && !reduced &&
+      {!welcoming && !expanded &&
         <Room id={idle ? null : district} rain={rain} storm={storm} sound={idleSound&&!talking&&!idle} live={active && !sleep && ambient} sleep={sleep}/>}
       {!welcoming&&!expanded&&active&&!reduced&&ambient&&!talking&&<Surface width={bounds.width} height={bounds.height}/>}
       {checking&&!holding&&<CheckIn/>}
@@ -401,6 +422,10 @@ export function Presenter({ reach, sharing, ambient, selected, origin, pick, idl
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, width: '100%', overflow: 'visible', zIndex: 1 },
+  container: { flex: 1, width: '100%', overflow: 'hidden', isolation: 'isolate', zIndex: 1 },
+  arrow:{position:'absolute',right:-2,top:-4,width:21,height:21,borderRadius:11,
+    backgroundColor:'#071A1B',borderColor:'#9CE4DB',borderWidth:1,alignItems:'center',justifyContent:'center'},
+  diagonal:{width:10,height:1.3,backgroundColor:'#B6F7EF',transform:[{rotate:'-45deg'}]},
+  tip:{position:'absolute',right:5,top:5,width:7,height:7,borderTopWidth:1.3,borderRightWidth:1.3,borderColor:'#B6F7EF'},
   fill: { width: '100%', height: '100%', backgroundColor: '#000000' },
 });

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import * as WebBrowser from 'expo-web-browser';
+import { SERVER_URL } from '../../../mobile/src/core/env';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { color, type } from '../design/tokens';
 import { S } from '../strings';
@@ -42,7 +44,14 @@ export function useBookmarks() {
       if (token === serial.current) busy.current = false;
     }
   };
-  return {key,ready,items,toggle,error};
+  const openVideo = (pin:Bookmark) => {
+    if(!ready || pin.kind!=='video' || !items.some(mark=>sameMark(mark,pin)))return;
+    const turn=serial.current;
+    setError('');
+    void WebBrowser.openBrowserAsync(SERVER_URL+'/mirador/v/'+encodeURIComponent(pin.value))
+      .catch(()=>{if(turn===serial.current)setError(S.miradorFailure);});
+  };
+  return {key,ready,items,toggle,error,openVideo};
 }
 
 type Pins = ReturnType<typeof useBookmarks>;
@@ -67,7 +76,7 @@ export function SavedRow({pins,open}: {pins:Pins;open:(item:Bookmark)=>void}) {
         <View style={styles.chip} key={item.kind+item.value}>
           <Pressable accessibilityRole="button" onPress={() => open(item)} style={styles.entry}>
             <Text numberOfLines={1} style={styles.name}>
-              {item.kind === 'query' ? S.pinSearch : S.pinListing}  {item.title}
+              {item.kind === 'query' ? S.pinSearch : item.kind==='video'?'Mirador':S.pinListing}  {item.title}
             </Text>
           </Pressable>
           <Pressable accessibilityLabel={S.forgetPin+' '+item.title} accessibilityRole="button"
@@ -81,7 +90,7 @@ export function SavedRow({pins,open}: {pins:Pins;open:(item:Bookmark)=>void}) {
 }
 
 const styles = StyleSheet.create({
-  star: {position:'absolute',top:3,right:4,width:43,height:43,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:'#08090DCC'},
+  star: {position:'absolute',top:3,right:4,width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'#08090DCC'},
   row:{paddingHorizontal:16,marginBottom:11,gap:8},
   warning:{color:color.metal,paddingHorizontal:20,paddingBottom:8},
   chip:{flexDirection:'row',alignItems:'center',borderWidth:StyleSheet.hairlineWidth,borderColor:color.metalSoft,borderRadius:22},
