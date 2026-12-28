@@ -98,7 +98,7 @@ function UpdatesPanel(){
       available?'Hay una actualización disponible.':'Al iniciar, Yavaya busca novedades en segundo plano.');
   return <View style={s.section}>
     <Text style={s.heading}>Actualizaciones</Text>
-    <Text style={s.version}>Nexus 8.2  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
+    <Text style={s.version}>Nexus 8.3  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
     <Text style={s.body} accessibilityLiveRegion="polite">{status}</Text>
     {enabled&&<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy}
       onPress={()=>void act()} style={[s.download,busy&&{opacity:.55}]}>
@@ -128,7 +128,7 @@ function OpeningSwitch() {
   return <View style={s.row}>
     <View style={{flex:1}}>
       <Text style={s.name}>Vibración de la intro</Text>
-      <Text style={s.body}>Sentí el temblor y los pasos de Roxi al abrir Yavaya.</Text>
+      <Text style={s.body}>Sentí un toque suave cuando Roxi cubre la cámara.</Text>
       {failed && <Text style={s.body} accessibilityLiveRegion="polite">No se pudo acceder al ajuste. Volvé a intentarlo.</Text>}
     </View>
     <Switch accessibilityLabel="Vibración de la intro" value={enabled===true} disabled={enabled===null||busy}

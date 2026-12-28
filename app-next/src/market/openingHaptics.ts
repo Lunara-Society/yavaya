@@ -12,13 +12,9 @@ export function readVibration() {
   return SecureStore.getItemAsync(vibrationKey).then(value => value !== 'off');
 }
 
-function playBeat([, impact, burst]: Beat) {
+function playBeat([, impact]: Beat) {
   try {
-    if (Platform.OS === 'android' && burst) {
-      Vibration.vibrate(burst);
-    } else {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle[impact]).catch(() => undefined);
-    }
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle[impact]).catch(() => undefined);
   } catch {
     // Motor support is optional. Never interrupt the film.
   }
@@ -45,7 +41,7 @@ export function useOpeningHaptics(player: VideoPlayer, visible: boolean) {
   useLayoutEffect(() => {
     if (!visible || !enabled) return;
     armed.current = true;
-    player.timeUpdateEventInterval = .02;
+    player.timeUpdateEventInterval = .04;
     return () => {
       armed.current = false;
       stop();

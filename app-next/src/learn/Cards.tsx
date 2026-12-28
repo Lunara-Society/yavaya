@@ -30,7 +30,7 @@ export function Cards({ onBack }: ToolProps) {
   const today = dayOf(new Date());
   const cards = useMemo(() => (mode.deck === OWN ? own : ENGLISH.find((deck) => deck.key === mode.deck)?.cards ?? []), [mode.deck, own]);
   const newLeft = Math.max(0, NEW_A_DAY - (fresh.day === today ? fresh.count : 0));
-  const deal = useCallback((extra: number) => ({ queue: pile(cards, memories, today, extra), done: 0 }), [cards, memories, today]);
+  const deal = useCallback((extra: number) => ({ queue: pile(cards, memories, today, extra), done: 0, dealt: 0 }), [cards, memories, today]);
   const [table, setTable] = useState(() => deal(newLeft));
   const [turned, setTurned] = useState(false);
   const card = table.queue[0];
@@ -38,7 +38,7 @@ export function Cards({ onBack }: ToolProps) {
   const open = (deck: string) => {
     const chosen = deck === OWN ? own : ENGLISH.find((item) => item.key === deck)?.cards ?? [];
     setMode((before) => ({ ...before, deck }));
-    setTable({ queue: pile(chosen, memories, today, newLeft), done: 0 });
+    setTable({ queue: pile(chosen, memories, today, newLeft), done: 0, dealt: 0 });
     setTurned(false);
     hush();
   };
@@ -49,7 +49,12 @@ export function Cards({ onBack }: ToolProps) {
     setMemories((before) => ({ ...before, [card.id]: remember(before[card.id], knew, today) }));
     setTurned(false);
     // A card that was missed comes round again before the pile is put away.
-    setTable(({ queue: [first, ...rest], done: count }) => ({ queue: knew || !first ? rest : [...rest, first], done: knew ? count + 1 : count }));
+    // Even the last missed card needs a fresh view after it has slid offscreen.
+    setTable(({ queue: [first, ...rest], done: count, dealt }) => ({
+      dealt: dealt + 1,
+      queue: knew || !first ? rest : [...rest, first],
+      done: knew ? count + 1 : count,
+    }));
     if (knew && table.queue.length === 1) done();
   };
 
@@ -61,7 +66,7 @@ export function Cards({ onBack }: ToolProps) {
   return (
     <Room title={W.title} line={card ? W.left(table.queue.length) : W.line} onBack={onBack}
       stage={card ? (
-        <FlipCard key={`${card.id}-${table.queue.length}-${table.done}`} front={flipped ? card.back : card.front} back={flipped ? card.front : card.back} turned={turned} waiting={table.queue.length - 1}
+        <FlipCard key={`${card.id}-${table.dealt}`} front={flipped ? card.back : card.front} back={flipped ? card.front : card.back} turned={turned} waiting={table.queue.length - 1}
           width={side} height={Math.round(side * 0.72)} still={still} onTurn={() => setTurned((before) => !before)} onDeal={answer} />
       ) : undefined}
       footer={card ? (

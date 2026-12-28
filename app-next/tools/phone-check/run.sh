@@ -96,6 +96,29 @@ touch_on() {
   ask shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
 }
 
+# Check both entry paths. Only advance the lesson on the disposable emulator.
+study_cards() {
+  part "--- Aprender: open from the room, turn and advance"
+  visit "/app/aprender"
+  ask shell input swipe 340 1300 340 800 430
+  sleep 1
+  touch_on "Tarjetas para aprender" || return
+  sleep 3
+  picture "cards-front"
+  touch_on "Tarjeta: How can I help you" || return
+  sleep 2
+  picture "cards-answer"
+  ask shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 &&
+    ask shell cat /sdcard/ui.xml | grep -Fq 'Tarjeta: ¿En qué le puedo ayudar?' ||
+    { problem "Aprender: the Spanish answer did not appear"; return; }
+  touch_on "La sé" || return
+  sleep 2
+  picture "cards-next"
+  ask shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 &&
+    ask shell cat /sdcard/ui.xml | grep -Fq 'Tarjeta: Are you looking for something?' ||
+    problem "Aprender: did not advance to the next card"
+}
+
 touch "$OUT/problems.first"
 part "installing"
 prepare
@@ -112,6 +135,10 @@ while read -r address <&3; do
   name="$number-$(echo "$address" | sed 's#^/app/##; s#?with=#-#; s#%20#-#g; s#[^A-Za-z0-9-]#-#g' | cut -c1-60)"
   look "$name" "$address"
   [ -s "$OUT/$name.png" ] || echo "$name $address" >> "$OUT/missed.txt"
+  if [ "$address" = /app/aprender/cards ] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
+    study_cards
+    alive "Aprender: study cards"
+  fi
   number=$((number + 1))
 done 3< <(node "$HERE/addresses.mjs" 2> /dev/null)
 # A phone that stopped took some screens with it. Those get a second chance, on a smaller screen: one that fails twice is really broken.

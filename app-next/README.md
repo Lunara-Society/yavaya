@@ -196,7 +196,7 @@ Saving a search is optional for signed-in members. The current query and a times
 
 The native module changed. This release needs a matching APK. Verify physical-device voice availability, mute and background interruption, back navigation, account switching and real listings before any production release.
 
-## Nexus 8.2 on Android
+## Nexus 8.3 on Android
 
 The automatic opening plays once every 24 elapsed hours per member on this device. Guests
 have their own clock. The primary administrator sees it on every eligible launch. The phone
@@ -214,16 +214,15 @@ screens, the controls and listing link take precedence over the description. Dis
 fade the outgoing audio over 160 ms. Test with a narrated clip, rapid taps, mute and lock.
 Check the whole YavayaGo rider at the start, near the end, and on the replay screen.
 
-The 240-frame, 24 fps local opening ("Yavaya ha despertado") fills tall phone screens.
-Keep the original stereo track and shutter through playToEnd. The home screen is already
-laid out below it. For this cut only, openingScore.ts maps decoded frames to tactile cues.
-Review the first fracture at frame 36, the burst at 69, the landing at 91 and the final
-touch at 223. Keep frames 132–188 quiet for speech. On Android, test Back, lock and resume
-during the earthquake. Check that Ajustes → Vibración de la intro persists independently
-of sound after restart, and test reduced motion and an unavailable motor. A replacement
-film needs its own cue sheet and timing tests.
+The 240-frame, 24 fps studio opening fills tall phone screens. Keep the original stereo
+track and final fade through playToEnd. The home screen is already laid out below it.
+The only haptic is a light impact as Roxi covers the lens at frame 225 (9.375 s).
+Leave the footsteps and speech quiet. On Android, test Back, lock and resume just before
+contact. Check that Ajustes → Vibración de la intro persists independently of sound
+after restart, and test reduced motion and an unavailable motor. A replacement film
+needs its own timing tests.
 
-The closing shutter reveals home directly. Search, the header and the rail are laid out under the cover. Mirador,
+The fade to black reveals home directly. Search, the header and the rail are laid out under the cover. Mirador,
 gestures and the daily spoken greeting wait for home. Back during the film skips the greeting.
 Obsidiana is a local replay only. It dissolves onto the ready pose. Search stays still on home.
 Examples appear inside the search tool.
