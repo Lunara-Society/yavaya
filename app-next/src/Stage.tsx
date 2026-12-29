@@ -90,24 +90,16 @@ export function Stage() {
     void SecureStore.setItemAsync(GREETED_ON_KEY, day).catch(() => undefined);
   }, [greeting, sound]);
 
-  // Only a foreground automatic opening starts a window. A cached Activity
-  // may wait in the background for hours after a deliberate Android exit.
-  const marked = useRef(false);
   const { screen } = useDriver();
   const sanctuary = screen?.kind === 'hub' && screen.district === 'santuario';
   const view = screen?.kind === 'hub' ? screen.district : screen?.kind ?? 'home';
   const quality = useQuality(reduced !== false, foreground && arrival === 'open' && !readerEnabled && voice.phase === 'idle',view);
   const motion = foreground && quality.loaded && quality.ambient && !readerEnabled;
-  useEffect(() => {
-    if (arrival !== 'opening') { marked.current = false; return; }
-    if (!foreground || screen || marked.current) return;
-    marked.current = true;
-    mark();
-  }, [arrival, foreground, screen, mark]);
   const restart = useCallback(() => {
-    if (screen || readerEnabled || reduced !== false || recent()) return;
-    setArrival(previous => previous === 'open' ? 'opening' : previous);
-  }, [readerEnabled, reduced, recent, screen]);
+    if (screen) return;
+    const next = entrance(reduced !== false, readerEnabled, quality.mode, recent());
+    setArrival(previous => previous === 'open' ? next : previous);
+  }, [readerEnabled, reduced, quality.mode, recent, screen]);
   const finish = useCallback(() => {
     if (arrival === 'guardian' || arrival === 'obsidiana') {
       setArrival(previous => advanceArrival(previous, arrival));
@@ -168,7 +160,7 @@ export function Stage() {
       </View>
       {covered && <StatusBar hidden animated={false} />}
       {covered && <View style={[StyleSheet.absoluteFill, styles.cover]} testID="roxi-launch">
-        {arrival === 'opening' && <RoxiOpening active={foreground} sound={sound} cut={cut} />}
+        {arrival === 'opening' && <RoxiOpening active={foreground && !screen} sound={sound} cut={cut} mark={mark} />}
       </View>}
     </View>
   );

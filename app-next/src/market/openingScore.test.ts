@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openingBeats, openingClock, openingFit, type Beat } from './openingScore.ts';
 
-test('the studio monologue stays quiet until the palm fills the lens', () => {
-  assert.deepEqual(openingBeats, [[225, 'Light']]);
+test('the Panama Canal studio film has one light pulse at the fingertip sound', () => {
+  assert.deepEqual(openingBeats, [[221, 'Light']]);
   const tick = openingClock();
-  for (let frame = 0; frame < 225; frame++) assert.equal(tick(frame / 24), undefined);
-  assert.deepEqual(tick(9.375), [225, 'Light']);
+  for (let frame = 0; frame < 221; frame++) assert.equal(tick(frame / 24), undefined);
+  assert.deepEqual(tick(221 / 24), [221, 'Light']);
   assert.equal(tick(9.4), undefined);
   assert.equal(tick(10), undefined);
 });
@@ -30,14 +30,14 @@ test('decoded playback hits each beat once at multiple update rates, including s
 test('late, duplicate, invalid and reordered progress never dump old effects',()=>{
   const tick=openingClock();
   for (const invalid of [NaN,Infinity,-1]) assert.equal(tick(invalid),undefined);
-  assert.equal(tick(9.35),undefined);
+  assert.equal(tick(9.18),undefined);
   assert.equal(tick(9.6),undefined);
-  assert.equal(tick(9.375),undefined);
+  assert.equal(tick(9.21),undefined);
   assert.equal(tick(10),undefined);
   const replay = openingClock();
-  assert.deepEqual(replay(9.38),[225,'Light']);
-  assert.equal(replay(9.2),undefined);
-  assert.equal(replay(9.38),undefined);
+  assert.deepEqual(replay(9.21),[221,'Light']);
+  assert.equal(replay(9.1),undefined);
+  assert.equal(replay(9.21),undefined);
 });
 
 test('fill common phone portraits without cropping the head on wider displays',()=>{

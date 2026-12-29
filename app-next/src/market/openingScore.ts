@@ -1,7 +1,7 @@
-// The 24 fps studio film has one tactile cue. Roxi finishes speaking,
-// then her palm fills the lens at 9.375 s, just before the fade to black.
+// Panama Canal studio film, 24 fps. Match the sound of Roxi's fingertip
+// touching the lens at 9.21 s, before the picture fades to black.
 export type Beat = readonly [frame: number, impact: 'Light'];
-export const openingBeats: readonly Beat[] = [[225, 'Light']];
+export const openingBeats: readonly Beat[] = [[221, 'Light']];
 
 // Advance from decoded media time only. A stall, lock, duplicated event or
 // forward jump must never replay old impacts or release a backlog at once.

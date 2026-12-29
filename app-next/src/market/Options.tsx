@@ -130,7 +130,7 @@ function OpeningSwitch() {
   return <View style={s.row}>
     <View style={{flex:1}}>
       <Text style={s.name}>Vibración de la intro</Text>
-      <Text style={s.body}>Sentí un toque suave cuando Roxi cubre la cámara.</Text>
+      <Text style={s.body}>Sentí un toque suave cuando Roxi toca la cámara.</Text>
       {failed && <Text style={s.body} accessibilityLiveRegion="polite">No se pudo acceder al ajuste. Volvé a intentarlo.</Text>}
     </View>
     <Switch accessibilityLabel="Vibración de la intro" value={enabled===true} disabled={enabled===null||busy}

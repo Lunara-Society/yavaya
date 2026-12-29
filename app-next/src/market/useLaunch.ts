@@ -2,7 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useRef } from 'react';
 import { apiRequest, sessionToken } from '../../../mobile/src/business/api';
 import { sessionTag, type AuthState } from '../../../mobile/src/business/auth';
-import { launchKey, ownerFor, readAudience, recentlyOpened } from './launch';
+import { audienceFresh, launchKey, ownerFor, readAudience, recentlyOpened } from './launch';
 
 const audienceKey = 'stage.audience.v1';
 const read = (key: string) => SecureStore.getItemAsync(key).catch(() => null);
@@ -49,7 +49,7 @@ export function useLaunch({ status, member, token }: AuthState) {
         void SecureStore.deleteItemAsync(audienceKey).catch(() => undefined);
         return;
       }
-      if (known && recentlyOpened(String(known.checked), Date.now(), false)) return;
+      if (known && audienceFresh(known.checked, Date.now())) return;
       await save(audienceKey, JSON.stringify({tag, id, owner: known?.owner ?? false, checked: 0}));
       if (stale || token !== sessionToken()) return;
       const reply = await apiRequest('/api/roxi/me', {timeoutMs: 4500});

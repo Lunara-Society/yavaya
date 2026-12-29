@@ -198,11 +198,12 @@ The native module changed. This release needs a matching APK. Verify physical-de
 
 ## Nexus 8.3 on Android
 
-The automatic opening plays once every 24 elapsed hours per member on this device. Guests
+The automatic opening plays once every 12 elapsed hours per member on this device. Guests
 have their own clock. The primary administrator sees it on every eligible launch. The phone
 recognizes the existing owner-only flag from the account response and keeps that preference
-bound to the signed-in session. No network request blocks the opening. The first eligible
-launch after upgrading starts the timer because the old version only recorded a calendar date.
+bound to the signed-in session. No network request blocks the opening. The timer starts
+when the first frame appears in the foreground and keeps the previous timestamp on upgrade.
+Reopening early or resuming a paused film leaves the timestamp unchanged.
 
 A final Android Back followed by reopening uses the same policy as a cold start. A lock or
 app switch resumes the existing session. Directo, reduced motion, a screen reader and direct
@@ -214,9 +215,9 @@ screens, the controls and listing link take precedence over the description. Dis
 fade the outgoing audio over 160 ms. Test with a narrated clip, rapid taps, mute and lock.
 Check the whole YavayaGo rider at the start, near the end, and on the replay screen.
 
-The 240-frame, 24 fps studio opening fills tall phone screens. Keep the original stereo
+The 240-frame, 24 fps Panama Canal studio opening fills tall phone screens. Keep the original stereo
 track and final fade through playToEnd. The home screen is already laid out below it.
-The only haptic is a light impact as Roxi covers the lens at frame 225 (9.375 s).
+The only haptic is a light impact at the sound of Roxi tapping the lens at frame 221 (9.21 s).
 Leave the footsteps and speech quiet. On Android, test Back, lock and resume just before
 contact. Check that Ajustes → Vibración de la intro persists independently of sound
 after restart, and test reduced motion and an unavailable motor. A replacement film

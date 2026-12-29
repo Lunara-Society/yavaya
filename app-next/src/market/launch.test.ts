@@ -1,21 +1,41 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {dayMs, launchKey, ownerFor, readAudience, recentlyOpened} from './launch.ts';
+import {audienceFresh, launchKey, ownerFor, readAudience, recentlyOpened} from './launch.ts';
 import {entrance} from './continuity.ts';
 import {glassBox, perchSize, reelFooter} from './glass.ts';
 import {courierOpacity, handoffMs, outgoingVolume} from './playback.ts';
 
-test('midnight is not a new opening and the exact 24-hour boundary is eligible', () => {
+test('the intro becomes eligible exactly 12 hours after playback, even across midnight', () => {
   const start = Date.parse('2026-12-26T23:58:00-06:00');
   const last = String(start);
-  for (const elapsed of [0, 120000, dayMs - 1]) {
+  for (const elapsed of [0, 120000, 43_199_999]) {
     assert.ok(recentlyOpened(last, start + elapsed, false));
     assert.equal(recentlyOpened(last, start + elapsed, true), false);
   }
-  assert.equal(recentlyOpened(last, start + 86400000, false), false);
+  for (const elapsed of [43_200_000, 43_200_001, 86_400_000]) {
+    assert.equal(recentlyOpened(last, start + elapsed, false), false);
+  }
   for (const bad of [null, '', '0', '2026-12-26', 'oops', String(start + 1)]) {
     assert.equal(recentlyOpened(bad, start, false), false);
   }
+});
+
+test('repeated launches always play for the owner and skipped starts do not extend the member window', () => {
+  const start = Date.parse('2026-12-29T06:30:00-06:00');
+  const launches = [0, 20_000, 43_199_999, 43_200_000, 43_200_001, 86_400_000];
+  for (const owner of [true, false]) {
+    let last: string | null = null;
+    const shown = launches.filter(elapsed => {
+      const now = start + elapsed;
+      if (entrance(false, false, 'auto', recentlyOpened(last, now, owner)) !== 'opening') return false;
+      last = String(now);
+      return true;
+    });
+    assert.deepEqual(shown, owner ? launches : [0, 43_200_000, 86_400_000]);
+  }
+  assert.ok(audienceFresh(start, start + 43_200_000));
+  assert.equal(audienceFresh(start, start + 86_400_000), false);
+  assert.equal(audienceFresh(0, start), false);
 });
 
 test('only the signed-in primary account gets the exception, respecting accessibility', () => {

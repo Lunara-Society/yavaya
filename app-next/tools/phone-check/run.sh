@@ -73,7 +73,7 @@ clear_the_way() {
   ask shell am force-stop $LAUNCHER; sleep 2
 }
 picture() { clear_the_way; ask exec-out screencap -p > "$OUT/$1.png" && [ -s "$OUT/$1.png" ] || { STUCK=1; rm -f "$OUT/$1.png"; }; }
-begin() { ask shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"; sleep 10; }
+begin() { ask shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"; sleep "${1:-10}"; }
 again() { ask shell am force-stop "$PKG"; begin; }
 # Something that breaks inside the app may close it, or leave it black and deaf: then it is begun again for the next screen.
 DEAD=0
@@ -145,8 +145,12 @@ alive opening
 # problems returning to the saved app. Keep the original result either way.
 if [ -n "${PHONE:-}" ]; then
   part "opening again"
-  again
-  sleep 7
+  # Compare both cold starts during the 10 s film. By 17 s even an unwanted
+  # replay on the second start would have already returned to the studio.
+  ask shell am force-stop "$PKG"
+  begin 4
+  picture "00-reopened-04"
+  sleep 13
   picture "00-reopened"
   alive reopened
   # Sample two different frames, a settled rail drag, and the portrait

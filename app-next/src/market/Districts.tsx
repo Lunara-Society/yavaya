@@ -212,11 +212,12 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
     if (!foreground && exiting.current) {
       exiting.current = false;
       cachedExit.current = true;
-    } else if (foreground && cachedExit.current) {
+    } else if (foreground && cachedExit.current && quality.loaded) {
       cachedExit.current = false;
-      if (!reader && !still && !opening && !calling && !expanded) restart();
+      // A short window or large text changes the layout, not the launch preference.
+      if (!opening && !calling && !expanded) restart();
     }
-  }, [foreground, reader, still, opening, calling, expanded, restart]);
+  }, [foreground, quality.loaded, opening, calling, expanded, restart]);
   const back = useCallback(() => {
     if (arrival === 'pending') return true;
     if (arrival === 'opening') { interrupt(); return true; }

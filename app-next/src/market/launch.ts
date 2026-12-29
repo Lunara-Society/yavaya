@@ -1,12 +1,18 @@
 import { OPENED_ON_KEY } from '../roxi/greeting.ts';
 
-// Timestamps are per profile on this installation. A calendar date from the
-// earlier build cannot supply an elapsed time, so start its clock on first play.
-export const dayMs = 24 * 60 * 60 * 1000;
+// Keep existing timestamps across film updates. Midnight does not reset either clock.
+const hourMs = 60 * 60 * 1000;
+function within(when: number, now: number, interval: number) {
+  return Number.isSafeInteger(when) && when > 0 && now >= when && now - when < interval;
+}
 
 export function recentlyOpened(last: string | null, now: number, owner: boolean) {
-  const when = Number(last);
-  return !owner && Number.isSafeInteger(when) && when > 0 && now >= when && now - when < dayMs;
+  return !owner && within(Number(last), now, 12 * hourMs);
+}
+
+// Revalidate the signed-in account independently of how often the film plays.
+export function audienceFresh(checked: number, now: number) {
+  return within(checked, now, 24 * hourMs);
 }
 
 export function launchKey(id?: string) {
