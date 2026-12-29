@@ -310,10 +310,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
   const savedItems=()=>{interrupt();setMenu(false);setSaved(true);};
   const cine=()=>{
     interrupt();closeSheets();setNotice(null);
-    if(selected===null)dispatch({type:'resume',id});
-    dispatch({type:'pick',id});
-    // The wall opens straight into cinema. There is no hand animation to await.
-    dispatch({type:'arrived',id});
+    dispatch({type:'cinema',id});
   };
   const routes={atlas:()=>present('atlas'),fiado:()=>{closeSheets();interrupt();driver.show({kind:'fiado'});},call,districts,mirador};
   const question=<View style={styles.ask}>
@@ -326,7 +323,6 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
     still={still} busy={calling||!!notice} open={open} cine={cine}/>;
   const rail=<DistrictRail selected={selected} live={(live && !quiet && !still) || (obsidiana && awake && available && quality.ambient)}
     choose={choose} open={open} activity={reset} follow={available&&!opening&&!calling&&!performing&&!reader}/>;
-
 
   return (
     <View style={styles.scene} {...touches} onLayout={e => setTotal(e.nativeEvent.layout.height)}

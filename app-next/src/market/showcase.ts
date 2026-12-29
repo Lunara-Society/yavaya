@@ -108,7 +108,7 @@ export const showcases = S.districtNames.map(title => ({title, ...catalog[title]
 export const santuarioId = showcases.findIndex(item => item.key === 'santuario');
 export const marketId = S.districtNames.indexOf(S.market);
 export type Focus = { id: number | null; phase: 'hand' | 'zoom' | 'film' };
-type Event = { type: 'pick' | 'arrived' | 'resume'; id: number } | { type: 'cancel' | 'lower' };
+type Event = { type: 'pick' | 'arrived' | 'resume' | 'cinema'; id: number } | { type: 'cancel' | 'lower' };
 
 export function focusDistrict(state: Focus, event: Event): Focus {
   switch (event.type) {
@@ -116,6 +116,10 @@ export function focusDistrict(state: Focus, event: Event): Focus {
     case 'cancel': return {id: state.id, phase: 'hand'};
     case 'resume':
       return state.phase === 'hand' && showcases[event.id] ? {id: event.id, phase: 'hand'} : state;
+    case 'cinema':
+      // The studio has no animation between choosing a film and viewing it.
+      return showcases[event.id] && (state.id===null || state.id===event.id)
+        ? {id:event.id,phase:'film'} : state;
     case 'pick':
       if (!showcases[event.id] || state.phase === 'film') return state;
       return {id: event.id, phase: state.id === event.id ? 'zoom' : 'hand'};

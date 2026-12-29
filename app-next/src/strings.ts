@@ -4,7 +4,6 @@ export const S = {
   idleHelp:'Para ver una escena de Roxi, abrí Distritos y elegí Escenas.',
   studioTip:'Mantené pulsado un distrito para verlo en la pantalla del estudio.',
   studioFilm:(name:string)=>'Ver película de '+name,
-  studioExpand:'Ampliar',
   studioExpandLabel:(name:string)=>'Ampliar video de '+name,
   studioPause:'Pausar vista previa',
   studioResume:'Continuar vista previa',

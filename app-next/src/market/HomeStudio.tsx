@@ -38,7 +38,7 @@ export function HomeStudio({id,active,still,busy,cine,open}:Props) {
     <View style={s.room}>
       <Image source={master} resizeMode="contain" fadeDuration={0} style={s.picture}
         onLoad={()=>setLoaded(true)} accessible={false}/>
-      <Pressable accessibilityRole="button" accessibilityLabel={S.studioFilm(district.title)}
+      <Pressable testID="studio-screen" accessibilityRole="button" accessibilityLabel={S.studioFilm(district.title)}
         disabled={busy} onPress={cine} style={[s.glass,aperture]}>
         <View pointerEvents="none" style={[s.projection,projection(district.aspect)]}>
           {playing ? <Projection key={id} id={id} source={source} paused={paused} failed={failed}/> :
@@ -56,10 +56,12 @@ export function HomeStudio({id,active,still,busy,cine,open}:Props) {
         onPress={()=>pause(value=>!value)} style={({pressed})=>[s.button,pressed&&s.down]}>
         <Icon name={paused?'play':'pause'} size={21} tint={gold}/>
       </Pressable>}
-      <Pressable accessibilityRole="button" accessibilityLabel={S.studioExpandLabel(district.title)}
+      <Pressable testID="studio-expand" accessibilityRole="button" accessibilityLabel={S.studioExpandLabel(district.title)}
         onPress={cine} style={({pressed})=>[s.button,pressed&&s.down]}>
-        <Icon name="film" size={19} tint={gold}/>
-        <Text maxFontSizeMultiplier={1.25} style={s.label}>{S.studioExpand}</Text>
+        <View pointerEvents="none" style={s.caption}>
+          <Icon name="film" size={19} tint={gold}/>
+          <Text maxFontSizeMultiplier={1.25} style={s.label}>{S.enlargeFilm}</Text>
+        </View>
       </Pressable>
     </View>}
   </View>;
@@ -94,6 +96,7 @@ const s=StyleSheet.create({
   entry:{flex:1,minHeight:48,paddingLeft:4,gap:5,flexDirection:'row',alignItems:'center'},
   title:{fontFamily:'serif',fontSize:22,color:'#F4D8A7',flexShrink:1},
   button:{minHeight:48,minWidth:48,paddingHorizontal:6,gap:6,flexDirection:'row',alignItems:'center',justifyContent:'center'},
+  caption:{flexDirection:'row',alignItems:'center',gap:6},
   label:{color:gold,fontWeight:'500',fontSize:14},
   down:{opacity:.6},
 });

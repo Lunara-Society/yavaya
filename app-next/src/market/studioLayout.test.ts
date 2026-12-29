@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {aperture, canPreview, glass, projection, room} from './studioLayout.ts';
-import {marketId, santuarioId, showcases} from './showcase.ts';
+import {focusDistrict, marketId, santuarioId, showcases, type Focus} from './showcase.ts';
 import {followDistrict, order, slots, strip, wrapStart} from './rail.ts';
 
 test('the measured glass is tied to the untrimmed studio master',()=>{
@@ -61,5 +61,17 @@ test('the highlighted slot follows a settled swipe across all districts in eithe
         assert.equal(change?.origin,(col+.5)/slots);
       }
     }
+  }
+});
+
+test('either studio control opens the selected cinema directly and Back restores the same district',()=>{
+  for(const id of order) {
+    const home:Focus={id,phase:'hand'};
+    const cinema=focusDistrict(home,{type:'cinema',id});
+    assert.deepEqual(cinema,{id,phase:'film'});
+    assert.deepEqual(focusDistrict(cinema,{type:'cancel'}),home);
+    assert.equal(focusDistrict(home,{type:'cinema',id:-1}),home);
+    const other=(id+1)%order.length;
+    assert.equal(focusDistrict(home,{type:'cinema',id:other}),home);
   }
 });

@@ -26,7 +26,6 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
   const start = useRef<number>(initial.current);
   const position = useRef(initial.current);
   const from = useRef<number | null>(null);
-  const x = useRef(new Animated.Value(0)).current;
   const drift = useRef(new Animated.Value(0)).current;
   const offset = useMemo(() => ({x: initial.current * item, y: 0}), [item]);
   const offsets = useMemo(() =>
@@ -40,15 +39,13 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
     return ()=>clearTimeout(fallback.current);
   },[follow,item,selected]);
 
-  const scroll = useMemo(() => Animated.event(
-    [{ nativeEvent: { contentOffset: { x } } }], {
-      useNativeDriver: true,
-      listener: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-        if (!item) return;
-        position.current = event.nativeEvent.contentOffset.x / item;
-        start.current = Math.round(position.current);
-      },
-    }), [item, x]);
+  // The native strip owns horizontal motion. Derive selection from the
+  // settled offset only, never shade a visible tile using a previous offset.
+  function scroll(event:NativeSyntheticEvent<NativeScrollEvent>) {
+    if(!item)return;
+    position.current=event.nativeEvent.contentOffset.x/item;
+    start.current=Math.round(position.current);
+  }
   useEffect(() => {
     if (!live) { drift.setValue(0); return; }
     const move = (toValue: number) => Animated.timing(drift, {
@@ -65,11 +62,10 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
     lastSelection.current = selected;
     if (next !== start.current || lastWidth.current !== width) {
       start.current = position.current = next;
-      x.setValue(next * item);
       lastWidth.current = width;
       list.current?.scrollTo({x: next * item, animated: false});
     }
-  }, [selected, width, item, x]);
+  }, [selected, width, item]);
 
   function settle(x: number) {
     clearTimeout(fallback.current);
@@ -91,7 +87,7 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
 
   return (
     <View style={[styles.rail,{height:railHeight(fontScale,art)}]} onLayout={event => setWidth(event.nativeEvent.layout.width)}>
-      {item > 0 && <Animated.ScrollView ref={list} horizontal showsHorizontalScrollIndicator={false}
+      {item > 0 && <ScrollView ref={list} horizontal showsHorizontalScrollIndicator={false}
         contentOffset={offset} bounces={false} overScrollMode="never"
         snapToOffsets={offsets} decelerationRate="fast" disableIntervalMomentum
         scrollEventThrottle={16} directionalLockEnabled onScroll={scroll}
@@ -109,13 +105,6 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
         {strip.map((id, index) => {
           const {key, title} = showcases[id];
           const active = selected === id;
-          const center = (index - 1) * item;
-          const distance = (outputRange: number[]) => x.interpolate({
-            inputRange: [center - 2 * item, center - item, center, center + item, center + 2 * item],
-            outputRange, extrapolate: 'clamp',
-          });
-          const angle = x.interpolate({ inputRange: [center - 1.6 * item, center, center + 1.6 * item],
-            outputRange: ['-14deg', '0deg', '14deg'], extrapolate: 'clamp' });
           const lift = drift.interpolate({inputRange: [0, 1], outputRange: id % 2 ? [-2.6, .1] : [.1, -2.6]});
           const clone = index < slots || index >= slots + order.length;
           return (
@@ -126,9 +115,7 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
               delayLongPress={430} onLongPress={() => { if (!dragging.current) choose(id, flightOrigin(index, position.current)); }}
               style={({pressed}) => [styles.tile, {width: item}, pressed && styles.down]}>
               <Animated.View pointerEvents="none" style={{height: art + 2, justifyContent: 'flex-end',
-                opacity: live ? distance([.34,.97,1,.97,.34]) : 1,
-                transform: live ? [{perspective: 440}, {rotateY: angle}, {translateY: lift},
-                  {scale: distance([.78,.94,1,.94,.78])}] : undefined}}>
+                transform: live ? [{translateY: lift}] : undefined}}>
                 <Sculpture id={id} size={art}/>
               </Animated.View>
               <Text style={[styles.title, active && styles.selected]} numberOfLines={1} adjustsFontSizeToFit>
@@ -138,7 +125,7 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
             </Pressable>
           );
         })}
-      </Animated.ScrollView>}
+      </ScrollView>}
     </View>
   );
 }

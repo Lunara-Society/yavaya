@@ -95,10 +95,30 @@ touch_on() {
   read -r left top right bottom <<< "$at"
   local x=$(((left + right) / 2)) y=$(((top + bottom) / 2))
   case "${2:-tap}" in
+    press) part "$1 at $x,$y"; ask shell input swipe "$x" "$y" "$x" "$y" 110 ;;
     hold) ask shell input swipe "$x" "$y" "$x" "$y" 850 ;;
     swipe) ask shell input swipe "$x" "$y" "$((x - right + left))" "$y" 430 ;;
     *) ask shell input tap "$x" "$y" ;;
   esac
+}
+
+# Check the visible destination as well as the tap. Do not send Android
+# Back from the studio itself if the cinema did not open.
+studio_has() {
+  ask shell uiautomator dump /sdcard/studio.xml > /dev/null 2>&1 || return 1
+  ask shell cat /sdcard/studio.xml | grep -E "(content-desc|text)=\"$1" > /dev/null
+}
+studio_cinema() {
+  local label="$1" frame="$2" back="$3"
+  touch_on "$label" press || return
+  sleep 2; picture "$frame"
+  if ! studio_has "Volver a los distritos"; then
+    problem "studio: $label did not reach cinema"
+    return
+  fi
+  ask shell input keyevent KEYCODE_BACK
+  sleep 2; picture "$back"
+  studio_has "Ampliar video de Santuario" || problem "studio: selection not restored after $label"
 }
 
 # The room's model changes height when motion is reduced. Locate the
@@ -159,11 +179,8 @@ if [ -n "${PHONE:-}" ]; then
     if touch_on "Santuario" hold; then
       sleep 3; picture "03-studio-portrait"
       sleep 2; picture "04-studio-portrait"
-      if touch_on "Ampliar video de Santuario"; then
-        sleep 3; picture "05-studio-cinema"
-        ask shell input keyevent KEYCODE_BACK
-        sleep 2; picture "06-studio-back"
-      fi
+      studio_cinema "Ampliar video de Santuario" "05-studio-cinema" "06-studio-back"
+      studio_cinema "Ver película de Santuario" "07-studio-glass" "08-studio-return"
     else
       ask shell input keyevent KEYCODE_BACK
     fi
