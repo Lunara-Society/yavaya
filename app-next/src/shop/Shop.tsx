@@ -17,6 +17,7 @@ import { markListing, markQuery } from '../market/bookmarks';
 import { S } from '../strings';
 import { H, TOOLS } from '../words/hubs';
 import { Icon } from '../hub/icons';
+import { Interior } from '../hub/Interior';
 import { tap, useStill } from '../hub/feel';
 import { Gold, Quiet, styles as kit } from '../hub/kit';
 import { ink, obsidian, recess, words } from '../hub/material';
@@ -164,7 +165,7 @@ function Market({pins,visit,active,comparing,show}:{
             </Pressable>}
           </> : <Pressable accessibilityRole="button" onPress={()=>driver.show({kind:'tool',district:'mercado',tool:'street'})}
             style={({pressed})=>[styles.action,pressed&&kit.quietDown]}>
-            {still?<Icon name="town" size={22}/>:<Sculpture size={52} id={marketId}/>}
+            {still||!shelf.rows.length?<Icon name="town" size={22}/>:<Sculpture size={52} id={marketId}/>}
             <Text style={[words.heading,kit.grow]}>{TOOLS.street!.title}</Text>
             <Icon name="next" size={18}/>
           </Pressable>}
@@ -224,7 +225,13 @@ function Card({item,onPress,pins,width,hero,selected,toggle}:{
 function Nothing({ failed, query, retry }: { failed: boolean; query: string; retry: () => void }) {
   if (failed) return <View style={styles.nothing}><Text style={styles.note}>{S.shopError}</Text><Quiet label={S.shopRetry} onPress={retry} /></View>;
   if (query) return <View style={styles.nothing}><Text style={styles.note}>{S.shopEmpty}</Text><Quiet label={S.shopTell} icon="bell" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'wanted', with: query })} /></View>;
-  return <View style={styles.nothing}><Text style={styles.note}>{S.shopFirst}</Text><Gold label={S.shopPublish} icon="camera" onPress={() => driver.show({ kind: 'sell', fields: {} })} /></View>;
+  return <View style={styles.nothing}>
+    <Interior district="mercado" motion={false}>
+      <View style={styles.first}><Sculpture id={marketId} size={140}/></View>
+    </Interior>
+    <Text style={styles.note}>{S.shopFirst}</Text>
+    <Gold label={S.shopPublish} icon="camera" onPress={() => driver.show({ kind: 'sell', fields: {} })} />
+  </View>;
 }
 
 function Footer({ loading, failed, more, retry }: { loading: boolean; failed: boolean; more:boolean; retry: () => void }) {
@@ -268,5 +275,6 @@ const styles = StyleSheet.create({
   doing: { color: color.void, backgroundColor: color.metal, textAlign: 'center', fontSize: type.pill, fontWeight: '600', paddingVertical: space[2], paddingHorizontal: space[4] },
   note: { color: color.textSecondary, fontSize: type.status, textAlign: 'center', padding: space[6] },
   footer: { margin: space[5] },
+  first: { height:178,alignItems:'center',justifyContent:'center' },
   nothing: { paddingHorizontal: space[4], paddingBottom: space[5] },
 });

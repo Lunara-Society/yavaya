@@ -57,12 +57,19 @@ function Table({ district, active, open }: Pick<Props, 'district' | 'active' | '
   if (id < 0) return null;
   return (
     <Interior district={district} motion={!still && active}>
-      {body ? (
-        <BodyStage height={Math.min(still ? 272 : 420, Math.round(height * .43))} active={active} still={still}
+      {body && !still && active ? (
+        <BodyStage height={Math.min(420, Math.round(height * .43))} active still={false}
           onPick={(zone) => { if (zone !== null) open('sheet', String(zone)); }} />
+      ) : body ? (
+        // Never wait for an OpenGL surface on the lighter path. The same
+        // sheet, with its zone picker, stays a single tap away.
+        <Pressable accessibilityRole="button" accessibilityLabel={TOOL_WORDS.sheet!.title}
+          onPress={() => open('sheet')} style={[styles.table, {height:size+24}]}>
+          <Sculpture id={id} size={size}/>
+        </Pressable>
       ) : (
-        <View style={[styles.table,{height:size+14}]}>
-          {still ? <Sculpture id={id} size={size}/> : <Miniature id={id} size={size} live={active} interactive />}
+        <View style={[styles.table,{height:size+24}]}>
+          {still || !active ? <Sculpture id={id} size={size}/> : <Miniature id={id} size={size} live interactive />}
         </View>
       )}
     </Interior>

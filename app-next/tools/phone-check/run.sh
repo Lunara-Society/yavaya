@@ -96,9 +96,9 @@ touch_on() {
   ask shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
 }
 
-# The spinning model keeps Android's accessibility dump waiting for idle.
-# Use the measured tap positions on the disposable 720 x 1600 emulator.
-# Save visual evidence even when a live animation prevents a UI dump.
+# The room's model changes height when motion is reduced. Locate the
+# cards by their accessible name after scrolling. The inside of a card
+# has fixed targets on the disposable 720 x 1600 emulator.
 card_state() {
   local xml
   sleep 3
@@ -118,7 +118,7 @@ study_cards() {
   ask shell input swipe 340 1300 340 860 780
   sleep 2
   picture "cards-tile"
-  ask shell input tap 360 1140
+  touch_on "Tarjetas para aprender" || return
   card_state cards-front "How can I help you?"
   ask shell input tap 360 575
   card_state cards-answer "¿En qué le puedo ayudar?"
@@ -134,6 +134,15 @@ part "opening"
 adb shell am start -W -n "$PKG/.MainActivity" | grep -E "TotalTime|Status"
 for at in 04 10 18 30 45 60; do sleep $([ $at = 04 ] && echo 4 || echo 7); picture "00-opening-$at"; done
 alive opening
+# A second cold launch separates problems in a fresh installation from
+# problems returning to the saved app. Keep the original result either way.
+if [ -n "${PHONE:-}" ]; then
+  part "opening again"
+  again
+  sleep 7
+  picture "00-reopened"
+  alive reopened
+fi
 
 look() { part "$2"; visit "$2"; picture "$1"; alive "$2"; }
 number=10; : > "$OUT/missed.txt"

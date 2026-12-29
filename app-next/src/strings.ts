@@ -110,7 +110,7 @@ export const S = {
   shopSearch: 'Buscar en el Mercadito',
   shopEmpty: 'Nadie vende eso todavía.',
   shopTell: 'Avisame cuando haya',
-  shopFirst: 'Todavía no hay nada a la venta. Lo primero que se publique se ve aquí.',
+  shopFirst: 'Tu anuncio puede ser el primero. Subí una foto y poné el precio.',
   shopError: 'No se pudo cargar el Mercadito. Revisá tu conexión.',
   shopRetry: 'Reintentar',
   shopFeatured: 'Patrocinado',
