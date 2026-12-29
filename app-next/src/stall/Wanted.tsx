@@ -14,13 +14,13 @@ import { marketWords as M } from '../words/market';
 import { ALERTS, WANTED as W } from '../words/shared';
 
 /** "Lo busco": what the member is waiting for somebody to sell. The server matches it; the phone says so. */
-type Search = { id: string; query: string; category: string | null; town: string | null; fresh: number };
+type Search = { id: string; query: string | null; category: string | null; town: string | null; fresh: number };
 const SHORTEST = 3;
 
 export function Wanted({ onBack, with: start }: ToolProps) {
   const auth = useAuth();
   const { data, message, loading, reload } = useServer<{ items: Search[] }>(auth.status === 'signed_in' ? '/searches' : null);
-  const [query, setQuery] = useState(start ?? '');
+  const [query, setQuery] = useState(start?.slice(0,80) ?? '');
   const [town, setTown] = useState<Town | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export function Wanted({ onBack, with: start }: ToolProps) {
     setProblem((await mayAlert(true)) ? null : ALERTS.denied);
     reload();
   };
-  const see = async (item: Search) => { await ask('/searches', { seen: item.id }); driver.show({ kind: 'shop', query: item.query }); };
+  const see = async (item: Search) => { await ask('/searches', { seen: item.id }); driver.show({ kind: 'shop', query: item.query || [item.category,item.town].filter(Boolean).join(' ') }); };
   const remove = async (id: string) => { await ask('/searches', { id }, 'DELETE'); reload(); };
   return (
     <Room title={W.title} line={W.line} onBack={onBack}>
@@ -58,7 +58,7 @@ export function Wanted({ onBack, with: start }: ToolProps) {
         {data?.items.map((item) => (
           <View key={item.id} style={styles.row}>
             <View style={kit.grow}>
-              <Text style={words.body}>{item.query}</Text>
+              <Text style={words.body}>{item.query || item.category || item.town}</Text>
               <Text style={[words.label, item.fresh > 0 && { color: ink.gold }]}>{[item.fresh > 0 ? W.fresh(item.fresh) : W.waiting, item.town ?? W.anywhere].join(' · ')}</Text>
             </View>
             <Quiet label={W.see} onPress={() => void see(item)} />

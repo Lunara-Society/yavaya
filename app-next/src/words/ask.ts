@@ -83,8 +83,8 @@ export const HURT: readonly string[] = ['6 quem*', '6 quemadura*', '5 herida*', 
  */
 export const CUES: Record<string, readonly string[]> = {
   sell: ['5 quien compra', '5 donde vendo', '4 venta', '4 hago anuncio', '4 hacer anuncio', '4 vendo', '4 vender', '4 vendiendo', '4 vendemos', '4 remato', '3 rematar', '3 ofrezco', '3 poner venta', '3 anuncio publicar', '3 anuncio subir', '3 anuncio poner', '2 anunciar', '2 deshacerme', '1 publicar'],
-  shop: ['3 comprar', '3 compro', '3 busco', '3 buscar', '2 necesito', '5 quien vende', '5 donde venden', '3 donde hay', '3 donde consigo', '2 conseguir', '3 venden', '3 vende', '2 barat*', '3 cuanto vale', '3 cuanto cuesta', '2 quiero'],
-  wanted: ['5 avis* cuando', '5 avis* vend*', '5 lo busco', '4 avis* haya'],
+  shop: ['4 comparar', '4 comparame', '4 compara dos', '3 comprar', '3 compro', '3 busco', '3 buscar', '2 necesito', '5 quien vende', '5 donde venden', '3 donde hay', '3 donde consigo', '2 conseguir', '3 venden', '3 vende', '2 barat*', '3 cuanto vale', '3 cuanto cuesta', '2 quiero'],
+  wanted: ['5 avis* si hay', '5 avis* si apare*', '5 quiero alerta de', '5 quiero alerta para', '5 necesito alerta de', '5 necesito alerta para', '5 crea* alerta de', '5 crea* alerta para', '5 avis* cuando', '5 avis* vend*', '5 lo busco', '4 avis* haya'],
   mine: ['5 mis anuncios', '5 ya vendi', '5 ya vendio', '5 marcar vendido', '5 renovar anuncio', '5 borrar anuncio', '5 quitar anuncio', '4 editar anuncio', '4 cambiar precio'],
   fiado: ['4 debe', '4 deben', '4 fiado*', '4 fie', '4 fiar', '4 libreta', '3 deuda*', '3 cobrar', '3 preste', '3 prestad*', '4 pago abono', '3 abono', '3 me pago'],
   stall: ['4 mi puesto', '4 mi tienda', '4 mi pulperia', '4 mi pagina', '3 codigo pegar', '3 qr', '3 catalogo', '2 mis cosas'],
@@ -95,7 +95,7 @@ export const CUES: Record<string, readonly string[]> = {
   hour: ['5 hora yavaya', '3 ofertas semana'],
   bring: ['6 traer vendedor*', '6 invitar vendedor*', '6 traer quien vende', '6 anuncio facebook', '6 vi facebook', '5 marketplace', '6 invitar amig* vender', '6 invitar quien vende'],
   godparent: ['5 padrino', '6 ayudar vecin* vender', '6 publicar vecin*', '6 vecin* no usa', '6 vecin* no sabe', '6 mama no sabe', '6 abuel* no sabe', '6 vender otra persona'],
-  alerts: ['5 avisos', '4 notificaci*', '4 quitar avis*', '3 no avis*'],
+  alerts: ['5 avisos', '4 notificaci*', '4 quitar avis*', '3 no avis*', '4 no quiero alerta'],
 
   company: ['3 ayuda', '5 acompan*', '6 sol* hospital', '5 sol* clinica', '5 sol* doctor', '5 sol* cita', '5 no quiero ir sol*', '5 no tengo nadie', '4 estoy sol*', '4 siento sol*', '4 compania', '3 hospital', '3 clinica', '3 operan', '3 operar', '3 operacion', '3 cirugia', '4 cuidar mama', '4 cuidar papa', '4 cuidar abuel*', '4 cuidador*', '4 enfermera', '3 cuidar enferm*', '3 visit*'],
   sunrise: ['7 viv* sol*', '7 pasa* sol* casa', '5 amanec*', '5 sepan bien', '5 sepan estoy bien', '5 avis* estoy bien', '6 pendiente mama', '6 pendiente papa', '6 pendiente abuel*', '5 saber mama bien', '5 saber papa bien', '5 saber abuel* bien', '5 nadie se entera', '5 nadie entera'],

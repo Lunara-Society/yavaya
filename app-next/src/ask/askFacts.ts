@@ -43,6 +43,8 @@ const MOST = 4;
 const GAPS = /\s+/;
 /** What is around a word and is not part of it. Matches "¿" and "?" in "¿moto?"; rejects letters and digits. Tester: https://regex101.com/?flavor=javascript&flags=gu&regex=%5E%5B%5E%5Cp%7BL%7D%5Cp%7BN%7D%5D%2B%7C%5B%5E%5Cp%7BL%7D%5Cp%7BN%7D%5D%2B%24 */
 const AROUND = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
+// In a search, money can be a separate word and an initial minus can exclude a term.
+const AROUND_PRODUCT = /^[^\p{L}\p{N}\p{Sc}-]+|[^\p{L}\p{N}\p{Sc}]+$/gu;
 const FILLER = new Set(FILLERS);
 const isFiller = (word: string) => FILLER.has(plain(word)) || plain(word).startsWith('barat');
 
@@ -50,11 +52,23 @@ const isFiller = (word: string) => FILLER.has(plain(word)) || plain(word).starts
 const CLAUSE = /[,;.](?:\s|$)|\s(?:pero|porque|y\s+no)\s/i;
 
 /** The thing itself, without the words around it: "busco una refri barata" is "refri". */
-export function thingIn(text: string): string {
-  const words = (text.split(CLAUSE)[0] ?? '').split(GAPS).map((word) => word.replace(AROUND, '')).filter(Boolean);
+export function thingIn(text: string, shopping = false): string {
+  const words = (text.split(CLAUSE)[0] ?? '').split(GAPS).map((word) => word.replace(shopping ? AROUND_PRODUCT : AROUND, '')).filter(Boolean);
   const first = words.findIndex((word) => !isFiller(word));
   const last = words.findLastIndex((word) => !isFiller(word));
   return first < 0 ? '' : words.slice(first, last + 1).join(' ');
+}
+
+// Strip only an initial instruction. Leave the town and budget for the server's matcher.
+const GREETING = /^(?:[¿¡]*hola[\s,]+)?[¿¡]*(?:roxi[\s,]+)?/iu;
+const WAIT_FOR = /^(?:me\s+)?avis(?:ame|enme|eme|as|a|en|ar|arme)\s+(?:(?:si|cuando)\s+)?(?:alguien\s+)?(?:hay(?:a)?|apare(?:ce|cen|zca|zcan)|vend(?:e|en|a|an)|publi(?:ca|can|que|quen))\s+/;
+const ASK_ALERT = /^(?:(?:quiero|necesito|crea(?:me)?)\s+)?(?:una\s+)?alerta\s+(?:de|para)\s+|^lo\s+busco\s+/;
+const COMPARE = /^(?:(?:quiero|quisiera|necesito)\s+)?compar(?:ar|ame|a)\s+(?:dos\s+|2\s+)?(?:precios?\s+de\s+)?/;
+function productRequest(text: string, alert = false) {
+  const request = text.trim().normalize('NFC').replace(GREETING, '');
+  const lower = plain(request);
+  const prefix = alert ? WAIT_FOR.exec(lower) ?? ASK_ALERT.exec(lower) : COMPARE.exec(lower);
+  return thingIn(request.slice(prefix?.[0].length ?? 0), true).slice(0, 80);
 }
 
 /**
@@ -99,7 +113,7 @@ function hitFor(id: string, text: string, said: readonly Token[], near?: string)
 type Special = { with?: string; hit?: Partial<Omit<Hit, 'id' | 'score'>> };
 const SPECIAL: Record<string, (text: string, said: readonly Token[]) => Special> = {
   sell: (text) => { const { title, price } = saleIn(text); return { hit: { screen: { kind: 'sell', fields: { ...(title ? { title } : {}), ...(price ? { price } : {}) } }, ...(title ? { title: ASK.sell(title), line: ASK.sellLine(price) } : {}) } }; },
-  shop: (text) => { const query = thingIn(text); return { hit: { screen: { kind: 'shop', query }, ...(query ? { title: ASK.search(query), line: ASK.searchLine } : {}) } }; },
+  shop: (text) => { const query = productRequest(text); return { hit: { screen: { kind: 'shop', query }, ...(query ? { title: ASK.search(query), line: ASK.searchLine } : {}) } }; },
   mine: () => ({ hit: { screen: { kind: 'mine' } } }),
   fiado: () => ({ hit: { screen: { kind: 'fiado' } } }),
   sheet: (_text, said) => { const part = partIn(said); return part?.zone ? { with: String(part.zone), hit: { line: ASK.marked(ZONES[part.zone] ?? part.part) } } : {}; },
@@ -108,14 +122,16 @@ const SPECIAL: Record<string, (text: string, said: readonly Token[]) => Special>
   vitals: (text) => { const start = startOf(text); const heard = fromStart(start); return start ? { with: start, ...(heard && isWhole(heard) ? { hit: { line: ASK.vitalsLine(written(heard)) } } : {}) } : {}; },
   inside: (_text, said) => { const start = machineOf((word) => says(said, [word])); return start ? { with: start.with, ...(start.line ? { hit: { title: start.title, line: start.line } } : {}) } : {}; },
   candle: (text) => ({ with: FOR_WHOM.exec(text)?.[1] }),
-  wanted: (text) => ({ with: thingIn(text) || undefined }),
+  wanted: (text) => ({ with: productRequest(text, true) || undefined }),
 };
 
 /** What helps with what was said, the surest first. Empty only when nothing was said. */
 export function understand(text: string, near?: string): Hit[] {
   const said = knowing(listen(text), KNOWN);
   if (said.length === 0) return [];
-  const found = RULES.map(({ id, cues }) => ({ id, score: scoreOf(cues, said) })).filter(({ score }) => score >= ENOUGH).sort((a, b) => b.score - a.score).slice(0, MOST);
+  const declineAlert = /\bno\s+(?:me\s+)?avis|\bno\s+quiero\s+(?:una\s+)?alerta\b/.test(plain(text));
+  const rules = declineAlert ? RULES.filter(rule => rule.id !== 'wanted') : RULES;
+  const found = rules.map(({ id, cues }) => ({ id, score: scoreOf(cues, said) })).filter(({ score }) => score >= ENOUGH).sort((a, b) => b.score - a.score).slice(0, MOST);
   return found.map(({ id, score }) => ({ score, ...hitFor(id, text, said, near) }));
 }
 

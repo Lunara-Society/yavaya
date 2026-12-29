@@ -120,3 +120,32 @@ test('home suggestions fit and lead to the advertised task from Mercadito', () =
     assert.deepEqual(understand(said)[0]!.screen, {kind:'hub', district:'yavayago'});
   }
 });
+
+test('a shopping request keeps the product, town and price words without the command', () => {
+  for (const said of ['Busco una moto económica en Managua', 'Roxi, busco una moto económica en Managua']) {
+    assert.deepEqual(understand(said)[0]?.screen, {kind:'shop', query:'moto económica en Managua'});
+  }
+  for (const said of ['Quiero comparar dos motos en Managua','Compará dos motos en Managua']) {
+    assert.deepEqual(understand(said)[0]?.screen, {kind:'shop',query:'motos en Managua'});
+  }
+  assert.deepEqual(understand('Busco una moto en Managua por menos de US$1,500')[0]?.screen,
+    {kind:'shop',query:'moto en Managua por menos de US$1,500'});
+  assert.deepEqual(understand('Busco una refri hasta US$ 500')[0]?.screen,
+    {kind:'shop',query:'refri hasta US$ 500'});
+  assert.deepEqual(understand('Avisame si aparece una moto en Managua por menos de C$ 25,000')[0]?.screen,
+    {kind:'tool',district:'mercado',tool:'wanted',with:'moto en Managua por menos de C$ 25,000'});
+});
+
+test('alert wording uses the existing editable Lo busco form, with just one offer and no automatic subscription', () => {
+  const wanted={kind:'tool',district:'mercado',tool:'wanted',with:'moto en Managua'};
+  for(const phrase of ['Avisame si hay una','Roxi, avisame si aparece una','Avísame cuando vendan una',
+    '¿Me avisás si aparece una','Quiero una alerta de','Avisame cuando haya una']) {
+    const hits=understand(phrase+' moto en Managua');
+    assert.deepEqual(hits[0]?.screen,wanted,phrase);
+    assert.equal(hits.filter(hit=>hit.id==='wanted').length,1);
+  }
+  for (const said of ['No me avises si aparece una moto','Ya no quiero una alerta de motos']) {
+    assert.equal(understand(said)[0]?.id,'alerts');
+    assert.equal(understand(said).some(hit=>hit.id==='wanted'),false);
+  }
+});
