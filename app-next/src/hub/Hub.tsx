@@ -5,6 +5,7 @@ import { Miniature } from '../market/Light';
 import { districtSize, districtId, finishFor } from '../market/interiors';
 import { Sculpture } from '../market/Sculpture';
 import { Interior } from './Interior';
+import { Santuario } from './Santuario';
 import { S } from '../strings';
 import { driver } from '../roxi/driver';
 import { BodyStage } from '../salud/BodyStage';
@@ -38,7 +39,7 @@ export function Hub({ district, active, open, onBack }: Props) {
           <Pressable accessibilityRole="button" accessibilityLabel={H.safety} onPress={() => open('safety')} hitSlop={8} style={styles.corner}><Icon name="shield" size={24} tint={ink.soft} /></Pressable>
         </>
       )}
-      stage={<Table district={district} active={active} open={open} />}>
+      stage={district === 'santuario' ? <Santuario active={active}/> : <Table district={district} active={active} open={open} />}>
       <NowLine district={district} active={active} open={open} />
       {first ? <Rise order={0}><ToolSlab district={district} id={first} open={open} leading /></Rise> : null}
       {rest.map((id, index) => <Rise key={id} order={index + 1}><ToolSlab district={district} id={id} open={open} /></Rise>)}

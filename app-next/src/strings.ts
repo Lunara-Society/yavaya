@@ -23,6 +23,7 @@ export const S = {
   miradorOpen: 'Encender pantalla',
   miradorHide: 'Apagar pantalla',
   miradorExpand: 'Pantalla completa',
+  enlargeFilm: 'Ampliar',
   miradorShrink: 'Volver con Roxi',
   miradorNext: 'Siguiente video',
   miradorPrev: 'Video anterior',

@@ -1,4 +1,6 @@
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PortalFilm } from './PortalFilm';
+import { filmOf, playable } from '../films/library';
 import { isWorld, wrapFrame } from './aurora';
 import { WorldModel } from './World';
 import { signature } from './continuity';
@@ -17,6 +19,7 @@ export const colors = [
   '#F9A5FF', '#FFCC98', '#82F4F2', '#DFE4FF', '#93D9FD', '#BEE986', '#F8B782', '#A6D8FF',
 ];
 
+export const sanctuaryCover = require('../../assets/districts/santuario-cover.jpg');
 export const courier = require('../../assets/districts/yavayago.jpg');
 type ModelProps = { id: number; size: number; live?: boolean; interactive?: boolean; palm?: boolean };
 
@@ -28,6 +31,14 @@ export function Miniature(props: ModelProps) {
       style={{width: props.size, height: props.size}} />;
   }
   const key=showcases[props.id].key;
+  if (key === 'santuario') {
+    return <View pointerEvents="none" style={{width:props.size,height:props.size,alignItems:'center'}}>
+      <View style={{height:props.size,width:props.size*9/16,overflow:'hidden',borderRadius:props.size*.043}}>
+        <Image source={sanctuaryCover} resizeMode="contain" fadeDuration={0} style={{width:'100%',height:'100%'}}/>
+        {props.live && props.palm && <PalmFilm id={props.id}/>}
+      </View>
+    </View>;
+  }
   if ((props.palm || props.interactive) && isWorld(key)) {
     return <WorldModel key={key} name={key} size={props.size} live={!!props.live}
       interactive={props.interactive} fallback={<Turntable {...props}/>} />;
@@ -35,11 +46,25 @@ export function Miniature(props: ModelProps) {
   return <Turntable {...props} />;
 }
 
+// Mount a muted preview only while the chosen district is actually on
+// Roxi's palm. Its press target and the whole district strip remain unchanged.
+function PalmFilm({id}: {id:number}) {
+  const [ready,show] = useState(false);
+  const [failed,stop] = useState(false);
+  const source = useMemo(() => playable(filmOf(showcases[id])), [id]);
+  const present = useCallback(() => show(true), []);
+  const fallback = useCallback(() => stop(true), []);
+  if (failed) return null;
+  return <View style={[StyleSheet.absoluteFill, {opacity:ready ? 1 : 0}]} collapsable={false}>
+    <PortalFilm asset={source} ready={present} failed={fallback}/>
+  </View>;
+}
+
 function Turntable({ id, size, live = false, interactive = false, palm = false }: ModelProps) {
   const animated = live && id < showcases.length;
   const district = showcases[id].key;
   const shine = palm && animated && !interactive &&
-    ['mercado','santuario','yavayago','salud','campo','hogar'].includes(district);
+    ['mercado','yavayago','salud','campo','hogar'].includes(district);
   const still = showcases[id].key === 'yavayago' ? 8 : [8, 7, 4][id] ?? 7;
   const index = useRef(new Animated.Value(still)).current;
   const touch = useMemo(() => {

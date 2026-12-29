@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { changeFilm, shouldPlay } from './playback.ts';
+import { changeFilm, shouldPlay, sanctuaryHeight } from './playback.ts';
 
 test('autoplay, pause, resume, return to bag, explicit replay', () => {
   const start = changeFilm('poster', 'autoplay');
@@ -29,7 +29,7 @@ test('reduced motion can leave the poster still until a deliberate tap', () => {
 });
 
 import { readFileSync } from 'node:fs';
-import { focusDistrict, marketId, showcases, type Focus } from './showcase.ts';
+import { focusDistrict, marketId, santuarioId, showcases, type Focus } from './showcase.ts';
 import { families } from './gesture.ts';
 
 test('every palm asset has its own district film, with Mercadito as the only shop', () => {
@@ -61,6 +61,26 @@ test('every palm asset has its own district film, with Mercadito as the only sho
     assert.ok(entry.includes('/nexus/' + key + '.png'));
     assert.ok(entry.includes(key === 'mercado' ? '/mercadito-v2.mp4' : '/films/' + key + '.mp4'));
   }
+});
+
+test('Santuario fits the complete portrait and reserves space for district actions', () => {
+  const district=showcases[santuarioId];
+  assert.equal(district.key,'santuario');
+  assert.equal(district.aspect,9/16);
+  for(const width of [280,320,412,768]) for(const height of [400,620,844,1080,1440]) for(const scale of [1,1.5]){
+    const frame=sanctuaryHeight(width,height,scale);
+    assert(frame>0 && frame*district.aspect<=width-40 && frame<=height*.54);
+  }
+});
+
+test('Santuario has a fast-start portrait clip, embedded audio and a photo for replay', () => {
+  const clip=readFileSync('assets/districts/films/santuario.mp4');
+  const cover=readFileSync('assets/districts/santuario-cover.jpg');
+  const avc=clip.indexOf('avc1',clip.indexOf('stsd'));
+  assert(clip.indexOf('moov')>0 && clip.indexOf('moov')<clip.indexOf('mdat'));
+  assert(avc>0 && clip.includes('mp4a') && clip.includes('soun'));
+  assert(clip.readUInt16BE(avc+28)<clip.readUInt16BE(avc+30));
+  assert.equal(cover.readUInt16BE(0),0xffd8);
 });
 
 test('only a matching arrival opens a film, even on a fast switch or back press', () => {

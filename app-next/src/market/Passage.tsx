@@ -12,6 +12,7 @@ const arrivals = new WeakMap<Screen, Origin>();
 // Attach only to the actual destination object. Never decorate a voice
 // command, deep link or a later Back that happens to have the same URL.
 export function fromPalm(destination:Screen, point:Origin) {
+  if (destination.kind === 'hub' && destination.district === 'santuario') return;
   arrivals.set(destination, point);
 }
 

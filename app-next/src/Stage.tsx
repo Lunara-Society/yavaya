@@ -11,6 +11,7 @@ import { useLaunch } from './market/useLaunch';
 import { RoxiOpening } from './market/RoxiOpening';
 import { Districts } from './market/Districts';
 import { HubHost } from './hub/HubHost';
+import { SanctuarySettings } from './hub/Santuario';
 import { Arrivals } from './links/Arrivals';
 import { driver } from './roxi/driver';
 import { useDriver } from './roxi/useDriver';
@@ -93,6 +94,7 @@ export function Stage() {
   // may wait in the background for hours after a deliberate Android exit.
   const marked = useRef(false);
   const { screen } = useDriver();
+  const sanctuary = screen?.kind === 'hub' && screen.district === 'santuario';
   const view = screen?.kind === 'hub' ? screen.district : screen?.kind ?? 'home';
   const quality = useQuality(reduced !== false, foreground && arrival === 'open' && !readerEnabled && voice.phase === 'idle',view);
   const motion = foreground && quality.loaded && quality.ambient && !readerEnabled;
@@ -130,13 +132,14 @@ export function Stage() {
 
   useEffect(() => {
     if (!foreground || !sound) greeting.pause();
+    if (sanctuary) { maySpeak.current = false; greeting.pause(); return; }
     if (!foreground) return;
     if (arrival !== 'open') return;
     const timer = setTimeout(() => {
       if (voice.phase === 'idle') speak();
     }, 350);
     return () => clearTimeout(timer);
-  }, [arrival, foreground, sound, speak, greeting, voice.phase]);
+  }, [arrival, foreground, sound, speak, greeting, voice.phase, sanctuary]);
 
   // Keep the stage warm but inert. The launch film owns the whole window, outside the safe insets.
   return (
@@ -146,7 +149,14 @@ export function Stage() {
         importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
         <DistrictMotion.Provider value={motion}>
           <Shop pins={pins} foreground={foreground} />
-          <HubHost foreground={foreground} />
+          <SanctuarySettings.Provider value={{
+            available: sanctuary && foreground && arrival === 'open' && !greetingStatus.playing &&
+              voice.phase !== 'starting' && voice.phase !== 'live',
+            autoplay: quality.loaded && !quality.still && !readerEnabled,
+            sound, toggleSound: () => setSound(value => !value),
+          }}>
+            <HubHost foreground={foreground} />
+          </SanctuarySettings.Provider>
         </DistrictMotion.Provider>
         <Arrivals />
         <Districts quality={quality} pins={pins} reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}

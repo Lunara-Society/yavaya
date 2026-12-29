@@ -2,6 +2,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Animated,Easing,PanResponder,Pressable,StyleSheet,Text,View,useWindowDimensions} from 'react-native';
 import {colors,Miniature,PalmLight} from './Light';
 import {PortalFilm} from './PortalFilm';
+import {filmOf,playable} from '../films/library';
 import {showcases} from './showcase';
 import {order} from './rail';
 import {adjacent,describe,position,portalSize,sweep} from './showroomLogic';
@@ -22,6 +23,8 @@ export function Vitrina({id,active,motion,fromHand,redirect,enter,film}:Props){
   const {width,height}=useWindowDimensions();
   const size=portalSize(Math.min(width,640),height);
   const {key,title,movie}=showcases[id];
+  const sanctuary=key==='santuario';
+  const source=useMemo(()=>sanctuary ? playable(filmOf(showcases[id])) : movie(),[id,sanctuary,movie]);
   const [manual,spin]=useState(!motion);
   const [error,fail]=useState(false);
   const [painted,paint]=useState(false);
@@ -31,7 +34,7 @@ export function Vitrina({id,active,motion,fromHand,redirect,enter,film}:Props){
   const ready=useCallback(()=>paint(true),[]);
   const failed=useCallback(()=>{fail(true);spin(true);},[]);
   const video=motion&&!manual&&!error&&active&&created;
-  const rotate=manual||!motion||error;
+  const rotate=!sanctuary&&(manual||!motion||error);
   const tone=colors[id]??'#EAC786';
   const shift=useCallback((d:1|-1)=>redirect(adjacent(id,d)),[id,redirect]);
   const swipe=useMemo(()=>PanResponder.create({
@@ -71,7 +74,7 @@ export function Vitrina({id,active,motion,fromHand,redirect,enter,film}:Props){
           <Miniature id={id} size={size*.83} palm interactive={rotate}/>
         </Animated.View>
         {video&&<Animated.View pointerEvents="none" collapsable={false} style={[StyleSheet.absoluteFill,{opacity:fade}]}>
-          <PortalFilm asset={movie()} ready={ready} failed={failed}/>
+          <PortalFilm asset={source} ready={ready} failed={failed}/>
         </Animated.View>}
       </Animated.View>
       {([-1,1] as const).map(d=><Pressable key={d} accessibilityRole="button"
@@ -86,17 +89,17 @@ export function Vitrina({id,active,motion,fromHand,redirect,enter,film}:Props){
     <Text style={s.title} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>{title}</Text>
     <Text style={s.desc}>{describe[key]}</Text>
     <View style={s.tools}>
-      {motion&&!error?
+      {!sanctuary && <>{motion&&!error?
         <Pressable accessibilityRole="button" style={s.tool} onPress={()=>spin(!manual)}>
           <Text style={[s.icon,{color:tone}]}>{manual?'◉':'↻'}</Text>
           <Text style={s.label}>{manual?'Ver escena':'Girar modelo'}</Text>
         </Pressable>:<Text style={[s.label,{paddingHorizontal:8}]}>Deslizá para girar</Text>}
-      <View style={s.divider}/>
+      <View style={s.divider}/></>}
       <Pressable accessibilityRole="button" accessibilityLabel="Ver película" style={s.tool} onPress={film}>
         <View style={[s.play,{borderLeftColor:tone}]}/><Text style={s.label}>Ver película</Text>
       </Pressable>
     </View>
-    {manual&&motion&&!error&&<Text style={s.guide}>Deslizá el dedo sobre la miniatura para girarla.</Text>}
+    {!sanctuary&&manual&&motion&&!error&&<Text style={s.guide}>Deslizá el dedo sobre la miniatura para girarla.</Text>}
     {enter&&<Pressable style={({pressed})=>[s.enter,pressed&&s.down]} accessibilityRole="button" onPress={enter}>
       <Text style={s.enterText} numberOfLines={1} adjustsFontSizeToFit>Abrir {title}</Text><Text style={s.next}>›</Text>
     </Pressable>}

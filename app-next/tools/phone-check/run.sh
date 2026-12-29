@@ -151,6 +151,16 @@ while read -r address <&3; do
   name="$number-$(echo "$address" | sed 's#^/app/##; s#?with=#-#; s#%20#-#g; s#[^A-Za-z0-9-]#-#g' | cut -c1-60)"
   look "$name" "$address"
   [ -s "$OUT/$name.png" ] || echo "$name $address" >> "$OUT/missed.txt"
+  if [ "$address" = /app/santuario ] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
+    part "--- Santuario: end of film and explicit replay"
+    sleep 5
+    picture "santuario-end"
+    if touch_on "Repetir"; then
+      sleep 1.5; picture "santuario-drone"
+      sleep 3; picture "santuario-roxi"
+    fi
+    alive "Santuario: replay"
+  fi
   if [ "$address" = /app/aprender/cards ] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
     study_cards
     alive "Aprender: study cards"

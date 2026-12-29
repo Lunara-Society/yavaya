@@ -105,6 +105,7 @@ const catalog = {
 } satisfies Record<Title, Entry>;
 
 export const showcases = S.districtNames.map(title => ({title, ...catalog[title]}));
+export const santuarioId = showcases.findIndex(item => item.key === 'santuario');
 export const marketId = S.districtNames.indexOf(S.market);
 export type Focus = { id: number | null; phase: 'hand' | 'zoom' | 'film' };
 type Event = { type: 'pick' | 'arrived' | 'resume'; id: number } | { type: 'cancel' | 'lower' };

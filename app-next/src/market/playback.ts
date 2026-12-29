@@ -59,3 +59,10 @@ export function outgoingVolume(elapsed:number) {
   const left = Math.max(0, Math.min(1, 1 - elapsed / handoffMs));
   return left * left;
 }
+
+// Leave room for the title, transport and first district action. Fit the
+// entire 9:16 frame even on a narrow phone or with larger system text.
+export function sanctuaryHeight(width:number, height:number, fontScale:number) {
+  const available = height * (fontScale > 1.25 || height < 650 ? .45 : .54);
+  return Math.max(1, Math.floor(Math.min(570, available, (width - 40) * 16 / 9)));
+}

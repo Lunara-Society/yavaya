@@ -1,10 +1,10 @@
 import {useEventListener} from 'expo';
-import {VideoView,useVideoPlayer} from 'expo-video';
+import {VideoView,useVideoPlayer,type VideoSource} from 'expo-video';
 import {useLayoutEffect} from 'react';
 import {StyleSheet} from 'react-native';
 
 // Mounted only for the visible hero. Release the decoder before a district film starts.
-export function PortalFilm({asset,ready,failed}:{asset:number;ready:()=>void;failed:()=>void}){
+export function PortalFilm({asset,ready,failed}:{asset:VideoSource;ready:()=>void;failed:()=>void}){
   const player=useVideoPlayer(asset,p=>{
     p.muted=true;
     p.loop=true;
