@@ -1,3 +1,4 @@
+import { useExitFade, useFilmBack, type FilmExit } from './useFilmBack';
 import { Bloom } from './Bloom';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -10,17 +11,18 @@ import { changeFilm, courierOpacity, shouldPlay } from './playback';
 import { courier, Miniature, sanctuaryCover } from './Light';
 import { marketId, showcases } from './showcase';
 
+const noop=()=>{};
 const POSTER = require('../../assets/districts/mercadito.jpg');
 const labels = {
   poster: S.marketStart, playing: S.marketPause, paused: S.marketResume,
   finished: S.marketReplay, error: S.playbackError,
 };
 
-type Props = { id: number; autoStart: boolean; browsing: boolean; sound: boolean; toggleSound: () => void } & (
+type Props = { fadeExit?:FilmExit; id: number; autoStart: boolean; browsing: boolean; sound: boolean; toggleSound: () => void } & (
   { embedded: true; close?: never; browse?: never } |
   { embedded?: false; close: () => void; browse: () => void }
 );
-export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, close, browse, embedded }: Props) {
+export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, close, browse, embedded, fadeExit }: Props) {
   const exhibit = showcases[id];
   const shop = id === marketId;
   const sanctuary = exhibit.key === 'santuario';
@@ -45,9 +47,11 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
     p.audioMixingMode = 'auto';
     p.timeUpdateEventInterval = .08;
   });
+  const {back,exit}=useFilmBack(close ?? noop);
   const visible = film === 'playing' || film === 'paused';
   const running = shouldPlay(film, foreground, browsing);
 
+  useExitFade(player,browsing||!foreground?undefined:embedded?fadeExit:exit);
   useEventListener(player, 'statusChange', ({ status }) => {
     if (status === 'error') send('error');
   });
@@ -86,13 +90,13 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
       return;
     }
     if (browsing || !close) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (options) setOptions(false);
-      else close();
+      else back();
       return true;
     });
-    return () => back.remove();
-  }, [close, options, browsing, embedded]);
+    return () => subscription.remove();
+  }, [back, close, options, browsing, embedded]);
 
   useEffect(() => {
     if (visible || reduced || !foreground || browsing || portrait || sanctuary) { drift.setValue(0); return; }
@@ -104,7 +108,7 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
     return () => loop.stop();
   }, [visible, foreground, browsing, reduced, drift, portrait, sanctuary]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     player.muted = !sound || !running;
     if (running) player.play();
     else player.pause();
@@ -130,7 +134,7 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   return (
     <View style={styles.scene}>
       {!embedded && <View style={styles.heading}>
-        <Pressable accessibilityRole="button" accessibilityLabel={S.backToDistricts} onPress={close} style={styles.control}>
+        <Pressable accessibilityRole="button" accessibilityLabel={S.backToDistricts} onPress={back} style={styles.control}>
           <Text style={styles.symbol}>‹</Text>
         </Pressable>
         <Text accessibilityRole="header" style={styles.title} adjustsFontSizeToFit numberOfLines={1}>{exhibit.title}</Text>

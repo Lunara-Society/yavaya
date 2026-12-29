@@ -5,6 +5,8 @@ export const S = {
   studioTip:'Mantené pulsado un distrito para verlo en la pantalla del estudio.',
   studioFilm:(name:string)=>'Ver película de '+name,
   studioExpandLabel:(name:string)=>'Ampliar video de '+name,
+  studioListen:'Activar sonido de la vista previa',
+  studioMute:'Silenciar vista previa',
   studioPause:'Pausar vista previa',
   studioResume:'Continuar vista previa',
   atlas:'Atlas',

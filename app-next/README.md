@@ -37,7 +37,7 @@ listening clips and fallback stills keep their original dimensions.
 No microphone event remounts the character. The older RoxiVideo and presence modules
 are retained for reference but no longer drive this screen.
 
-- The three visible slots start on Mercadito, Salud and YavayaGo. Swipe either way to
+- The three visible slots start on Salud, Mercadito and YavayaGo. Swipe either way to
   browse all 16. The row order lives in src/market/rail.ts, separate from the original IDs.
   The grid keeps full names. An offscreen grid selection is brought into view in the strip.
 - YavayaGo shows the courier portrait in the strip, grid, opening and closing frames and
@@ -66,8 +66,8 @@ during release, voice allow/deny/cancel/offline, returning from the shop and Goo
 
 ### District interactions and idle performance
 
-- The first three rail slots remain Mercadito, Salud and YavayaGo. Swipe to browse, tap to
-  present, tap a second time for the film or long press to go directly to the district.
+- The centre slot begins on Mercadito, between Salud and YavayaGo. Swipe to browse, tap to
+  open a district or long press to preview its film on the wall.
   The primary action keeps the native and web routing in pages.ts and driver.ts.
 - The district grid offers optional local return to the most recently opened district.
   Only an explicit open records a catalog key. The setting is off by default. Turning
@@ -196,7 +196,21 @@ Saving a search is optional for signed-in members. The current query and a times
 
 The native module changed. This release needs a matching APK. Verify physical-device voice availability, mute and background interruption, back navigation, account switching and real listings before any production release.
 
-## Nexus 8.3 on Android
+## Nexus 8.4 on Android
+
+The studio uses the original full-height photograph. The sides are trimmed to keep both
+chairs and the desk, with the picture and screen scaled together. On a local film the wall
+speaker starts off. Switching districts, leaving the studio or backgrounding resets it.
+The speaker takes over from the greeting on request. Expanded playback respects the app
+sound setting. Back fades active audio over 160 ms in cinema, Santuario and Mirador.
+Ajustes has independent switches for swipe feedback and the opening impact.
+
+The wall primes a paused local film from 7 s of decoded intro time. The curtain starts
+to lift at frame 230. The full soundtrack finishes before touch, speech and playback
+are enabled. The Mercadito preview starts on the illuminated bag. Expanded cinema
+starts at zero. Check both swipe seams, the empty Aprender page and the single book
+poster on slow loads, with Directo, after Back and without a connection.
+
 
 The automatic opening plays once every 12 elapsed hours per member on this device. Guests
 have their own clock. The primary administrator sees it on every eligible launch. The phone

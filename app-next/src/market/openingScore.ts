@@ -25,3 +25,10 @@ export function openingFit(width: number, height: number) {
   const ratio = width / height;
   return ratio >= .40 && ratio <= 9/16 ? 'cover' : 'contain';
 }
+
+// Cue 1 primes the local film. Cue 2 dissolves the shutter once the master
+// is black. The original soundtrack continues to playToEnd at 10 s.
+export function studioCue(seconds:number) {
+  if (!Number.isFinite(seconds) || seconds<7) return 0;
+  return seconds<230/24 ? 1 : 2;
+}

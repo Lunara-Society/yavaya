@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { openingBeats, openingClock, openingFit, type Beat } from './openingScore.ts';
+import { openingBeats, openingClock, openingFit, studioCue, type Beat } from './openingScore.ts';
 
 test('the Panama Canal studio film has one light pulse at the fingertip sound', () => {
   assert.deepEqual(openingBeats, [[221, 'Light']]);
@@ -43,4 +43,10 @@ test('late, duplicate, invalid and reordered progress never dump old effects',()
 test('fill common phone portraits without cropping the head on wider displays',()=>{
   for(const [w,h] of [[1080,2316],[1080,2400],[720,1280],[390,844]]) assert.equal(openingFit(w,h),'cover');
   for(const [w,h] of [[720,900],[1280,720],[280,900],[0,0]]) assert.equal(openingFit(w,h),'contain');
+});
+
+test('warm during the speech and reveal during the black tail after the impact',()=>{
+  for(const seconds of [-1,NaN,Infinity,0,6.99]) assert.equal(studioCue(seconds),0);
+  for(const seconds of [7,8.8,221/24,229/24]) assert.equal(studioCue(seconds),1);
+  for(const seconds of [230/24,9.7,10]) assert.equal(studioCue(seconds),2);
 });

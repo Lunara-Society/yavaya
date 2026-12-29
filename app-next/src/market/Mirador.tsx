@@ -4,6 +4,7 @@ import { SERVER_URL } from '../../../mobile/src/core/env';
 import { Icon, type IconName } from '../hub/icons';
 import { driver } from '../roxi/driver';
 import { S } from '../strings';
+import type { FilmExit } from './useFilmBack';
 import { Film } from './Film';
 import { reelFooter } from './glass';
 import { clipMark } from './home';
@@ -41,7 +42,7 @@ export function MiradorPreview({reel,id,open}:{reel:Reel;id:number;open:Action})
 type Props={
   reel:Reel; id:number; pins:Pins; active:boolean; reduced:boolean; sound:boolean;
   muted:boolean;setMuted:(value:boolean)=>void; toggleSound:Action; interrupt:Action; speaking:boolean;
-  exit:Action; ask:Action; saved:Action; districts:Action; cine:Action; exhibit:(request:Exhibit)=>void;
+  exit:Action; fadeExit:FilmExit; ask:Action; saved:Action; districts:Action; cine:Action; exhibit:(request:Exhibit)=>void;
 };
 
 // The compact row never mounts a video. The expanded player keeps the same reel,
@@ -70,7 +71,7 @@ export function Mirador(p:Props) {
       </View>:
       <Film key={JSON.stringify([reel.scope,clip.id,clip.src,reel.cycle])} clip={clip} district={id} resume={reel.resume}
         active={p.active} reduced={p.reduced} sound={p.sound} muted={p.muted} setMuted={p.setMuted}
-        quiet={p.toggleSound} interrupt={p.interrupt} speaking={p.speaking} full expand={p.exit}
+        quiet={p.toggleSound} interrupt={p.interrupt} speaking={p.speaking} full expand={p.exit} fadeExit={p.fadeExit}
         count={reel.count} index={reel.index} step={reel.step} failed={reel.failed} offline={reel.offline}
         retry={reel.retry} exhibit={p.exhibit} playing={noop} manual={noop}
         leaving={false} dock={false} undock={noop} footer={reelFooter(0,false)} narrow={false}/>}

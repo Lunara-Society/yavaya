@@ -5,6 +5,7 @@ import { Miniature } from '../market/Light';
 import { districtSize, districtId, finishFor } from '../market/interiors';
 import { Sculpture } from '../market/Sculpture';
 import { Interior } from './Interior';
+import { useFilmBack } from '../market/useFilmBack';
 import { Santuario } from './Santuario';
 import { S } from '../strings';
 import { driver } from '../roxi/driver';
@@ -28,6 +29,7 @@ type Props = { district: string; active: boolean; open: (tool: string, start?: s
 const POSTS = 4;
 
 export function Hub({ district, active, open, onBack }: Props) {
+  const {exit,back}=useFilmBack(onBack);
   const room = ROOMS[district]!;
   const said = DISTRICTS[district]!;
   if (room.stage === 'empty') {
@@ -35,14 +37,14 @@ export function Hub({ district, active, open, onBack }: Props) {
   }
   const [first, ...rest] = room.tools;
   return (
-    <Room page={district} accent={finishFor(district).light} title={said.title} line={said.line} onBack={onBack}
+    <Room page={district} accent={finishFor(district).light} title={said.title} line={said.line} onBack={back}
       action={(
         <>
           <Pressable accessibilityRole="button" accessibilityLabel={TOOL_WORDS.ask!.title} onPress={() => open('ask')} hitSlop={8} style={styles.corner}><Icon name="search" size={24} tint={ink.gold} /></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={H.safety} onPress={() => open('safety')} hitSlop={8} style={styles.corner}><Icon name="shield" size={24} tint={ink.soft} /></Pressable>
         </>
       )}
-      stage={district === 'santuario' ? <Santuario active={active}/> : <Table district={district} active={active} open={open} />}>
+      stage={district === 'santuario' ? <Santuario active={active} fadeExit={exit}/> : <Table district={district} active={active} open={open} />}>
       <NowLine district={district} active={active} open={open} />
       {first ? <Rise order={0}><ToolSlab district={district} id={first} open={open} leading /></Rise> : null}
       {rest.map((id, index) => <Rise key={id} order={index + 1}><ToolSlab district={district} id={id} open={open} /></Rise>)}

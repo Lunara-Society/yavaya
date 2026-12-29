@@ -3,19 +3,25 @@ import {VideoView,useVideoPlayer,type VideoSource} from 'expo-video';
 import {useLayoutEffect} from 'react';
 import {StyleSheet} from 'react-native';
 
-// Mounted only for the visible hero. Release the decoder before a district film starts.
-export function PortalFilm({asset,ready,failed,paused=false}:{asset:VideoSource;paused?:boolean;ready:()=>void;failed:()=>void}){
+// Local wall previews can warm behind the opening. Palm films are always silent.
+export function PortalFilm({asset,ready,failed,paused=false,audible=false,start=0}:{
+  asset:VideoSource;audible?:boolean;start?:number;paused?:boolean;ready:()=>void;failed:()=>void}){
   const player=useVideoPlayer(asset,p=>{
     p.muted=true;
     p.loop=true;
+    if (start>0) p.currentTime=start;
     p.audioMixingMode='mixWithOthers';
   });
   useEventListener(player,'statusChange',({status})=>{if(status==='error')failed();});
   useLayoutEffect(()=>{
     if(player.status==='error'){failed();return;}
     if(paused)player.pause();else player.play();
-    return ()=>{player.muted=true;player.pause();};
   },[player,failed,paused]);
+  useLayoutEffect(()=>{
+    player.muted=paused||!audible;
+    player.audioMixingMode=audible?'auto':'mixWithOthers';
+  },[player,paused,audible]);
+  useLayoutEffect(()=>()=>{player.muted=true;player.pause();},[player]);
   return <VideoView style={StyleSheet.absoluteFill} player={player} surfaceType="textureView"
     contentFit="contain" nativeControls={false} onFirstFrameRender={ready}/>;
 }

@@ -112,7 +112,7 @@ import { order, strip, slots, revealDistrict, wrapStart } from './rail.ts';
 test('default strip and film IDs are independent of row positions', () => {
   assert.equal(slots, 3);
   assert.deepEqual(strip.slice(slots, slots * 2).map(id => showcases[id].key),
-    ['mercado', 'salud', 'yavayago']);
+    ['salud', 'mercado', 'yavayago']);
   assert.equal(order.length, 16);
   assert.deepEqual([...order].sort((a, b) => a - b), showcases.map((_, i) => i));
   for (const id of order) {
@@ -137,12 +137,12 @@ test('scrolling in either direction shows every item and wraps without a visible
   }
 });
 
-test('picking in the grid reveals an offscreen district and preserves an onscreen choice', () => {
+test('every grid pick and restored district occupies the centre, even from an adjacent cell', () => {
   for (let start = 0; start <= strip.length - slots; start++) {
     for (const id of order) {
       const next = revealDistrict(start,id);
-      assert.ok(strip.slice(next,next+slots).includes(id));
-      if (strip.slice(start,start+slots).includes(id)) assert.equal(next,start);
+      assert.equal(strip[next+1],id);
+      assert.equal(wrapStart(next),next);
     }
     assert.equal(revealDistrict(start,null),start);
   }

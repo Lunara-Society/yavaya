@@ -13,6 +13,7 @@ import {cinemaRequest,type Exhibit} from './roomLogic';
 import { cues, type Clip, type reelFooter } from './glass';
 import { handoffMs, outgoingVolume, screenPlayback } from './playback';
 import { report } from './useReel';
+import { useExitFade, type FilmExit } from './useFilmBack';
 import { Miniature } from './Light';
 
 // Show a local district model immediately. Remote artwork supersedes it on
@@ -43,6 +44,7 @@ export function FilmIdentity({clip,full=false,failed=false}:{clip:Clip; full?:bo
 }
 
 type Props = {
+  fadeExit?:FilmExit;
   resume?:{time:number;paused:boolean};
   leaving:boolean; footer:ReturnType<typeof reelFooter>; narrow:boolean;
   reflect?:(seconds:number)=>void;
@@ -88,7 +90,7 @@ export function Film(props:Props) {
   return <Playback key={String(src)} {...props} src={src} failed={next} />;
 }
 
-function Playback({resume,leaving,footer,narrow,reflect,exhibit,manual,district,clip,src,active,dock,undock,full,expand,reduced,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
+function Playback({fadeExit,resume,leaving,footer,narrow,reflect,exhibit,manual,district,clip,src,active,dock,undock,full,expand,reduced,sound,quiet,interrupt,failed,playing,step,count,index,offline,retry,muted,setMuted,speaking}:
   Props & {src:string|number}) {
   const auth = useAuth();
   const token = useRef(sessionToken()).current;
@@ -141,6 +143,7 @@ function Playback({resume,leaving,footer,narrow,reflect,exhibit,manual,district,
     p.loop = false; p.muted = !audible; p.audioMixingMode = 'auto'; p.timeUpdateEventInterval = .16;
   });
 
+  useExitFade(player,active&&!leaving?fadeExit:undefined);
   useLayoutEffect(() => {
     if (!leaving || !audible) { player.volume = 1; return; }
     const start = performance.now();

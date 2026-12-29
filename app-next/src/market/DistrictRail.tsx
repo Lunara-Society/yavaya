@@ -1,22 +1,23 @@
 import { type ComponentRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { railArt, railHeight } from './homeBar';
-import { Animated, useWindowDimensions, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, Vibration, View,
+import { Animated, useWindowDimensions, Easing, Pressable, ScrollView, StyleSheet, Text, View,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { tick } from '../hub/feel';
 import { S } from '../strings';
 import { Sculpture } from './Sculpture';
-import { flightOrigin, followDistrict, order, revealDistrict, slots, strip, wrapStart } from './rail';
+import { flightOrigin, followDistrict, revealDistrict, slots, strip, wrapStart } from './rail';
 import { showcases } from './showcase';
 
 
 type Props = {
-  selected: number | null; live: boolean; follow:boolean;
+  selected: number | null; live: boolean; follow:boolean; tactile:boolean;
   choose: (id: number, origin: number) => void;
   open: (id: number) => void;
   activity: () => void;
 };
 
 /** Only a settled drag can switch the wall film. Tap to enter, hold to preview. */
-export function DistrictRail({ selected, live, choose, open, activity, follow }: Props) {
+export function DistrictRail({ selected, live, choose, open, activity, follow, tactile }: Props) {
   const {fontScale,height}=useWindowDimensions();
   const [width, setWidth] = useState(0);
   const item = width / slots;
@@ -25,17 +26,18 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
   const initial = useRef(revealDistrict(slots, selected));
   const start = useRef<number>(initial.current);
   const position = useRef(initial.current);
-  const from = useRef<number | null>(null);
+  const [visible, setVisible] = useState(initial.current);
+  const manual = useRef(false);
   const drift = useRef(new Animated.Value(0)).current;
   const offset = useMemo(() => ({x: initial.current * item, y: 0}), [item]);
   const offsets = useMemo(() =>
     Array.from({length: strip.length - slots + 1}, (_, i) => i * item), [item]);
-  const lastSelection = useRef(selected);
-  const lastWidth = useRef(0);
+
   const dragging = useRef(false);
   const fallback = useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   useLayoutEffect(()=>{
-    from.current=null;
+    manual.current=false;
+    dragging.current=false;
     return ()=>clearTimeout(fallback.current);
   },[follow,item,selected]);
 
@@ -44,7 +46,7 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
   function scroll(event:NativeSyntheticEvent<NativeScrollEvent>) {
     if(!item)return;
     position.current=event.nativeEvent.contentOffset.x/item;
-    start.current=Math.round(position.current);
+    if (manual.current && !dragging.current) waitForRest();
   }
   useEffect(() => {
     if (!live) { drift.setValue(0); return; }
@@ -58,31 +60,34 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
 
   useLayoutEffect(() => {
     if (!item) return;
-    const next = selected === lastSelection.current ? start.current : revealDistrict(start.current, selected);
-    lastSelection.current = selected;
-    if (next !== start.current || lastWidth.current !== width) {
-      start.current = position.current = next;
-      lastWidth.current = width;
-      list.current?.scrollTo({x: next * item, animated: false});
-    }
-  }, [selected, width, item]);
+    const next = revealDistrict(start.current, selected);
+    start.current = position.current = next;
+    setVisible(next);
+    list.current?.scrollTo({x: next * item, animated: false});
+  }, [selected, item, follow]);
+
+  function waitForRest() {
+    clearTimeout(fallback.current);
+    // Some devices send no momentum end for short drags. Wait for the
+    // last scroll event, rather than committing in the middle of a fling.
+    fallback.current=setTimeout(()=>settle(position.current*item),180);
+  }
 
   function settle(x: number) {
+    if (!item || dragging.current || !manual.current) return;
     clearTimeout(fallback.current);
-    if (!item) return;
-    const index = Math.round(x / item);
-    const next = wrapStart(index);
-    if (from.current !== null) {
-      activity();
-      const film=follow && followDistrict(from.current,next,selected);
-      if(film)choose(film.id,film.origin);
-      if (live && Platform.OS === 'android' && wrapStart(from.current) !== next) Vibration.vibrate(8);
+    manual.current=false;
+    const next = wrapStart(Math.round(x / item));
+    const film = follow && followDistrict(next,selected);
+    activity();
+    if (film) {
+      choose(film.id,film.origin);
+      if (live && tactile) tick();
     }
-    from.current = null;
     start.current = position.current = next;
-    dragging.current = false;
-    // The two ends show identical cells. Jump only after native scrolling has stopped.
-    if (next !== index) list.current?.scrollTo({x: next * item, animated: false});
+    setVisible(next);
+    // Normalize the two seams and any partial snap without a second selection.
+    if (Math.abs(x-next*item) > .5) list.current?.scrollTo({x: next * item, animated: false});
   }
 
   return (
@@ -93,30 +98,30 @@ export function DistrictRail({ selected, live, choose, open, activity, follow }:
         scrollEventThrottle={16} directionalLockEnabled onScroll={scroll}
         onScrollBeginDrag={() => {
           clearTimeout(fallback.current);
-          dragging.current = true; from.current = start.current;
+          dragging.current = manual.current = true;
         }}
-        onScrollEndDrag={() => {
+        onScrollEndDrag={event => {
           dragging.current = false;
-          // A short drag ending exactly on a snap may have no momentum event.
-          fallback.current=setTimeout(()=>settle(position.current*item),180);
+          position.current=event.nativeEvent.contentOffset.x/item;
+          waitForRest();
         }}
-        onMomentumScrollBegin={()=>clearTimeout(fallback.current)}
+        onMomentumScrollBegin={waitForRest}
         onMomentumScrollEnd={event => settle(event.nativeEvent.contentOffset.x)}>
         {strip.map((id, index) => {
           const {key, title} = showcases[id];
           const active = selected === id;
           const lift = drift.interpolate({inputRange: [0, 1], outputRange: id % 2 ? [-2.6, .1] : [.1, -2.6]});
-          const clone = index < slots || index >= slots + order.length;
+          const outside = index < visible || index >= visible + slots;
           return (
             <Pressable key={index} accessibilityRole="button" accessibilityLabel={title}
               accessibilityHint={S.browseDistricts + ' ' + S.quickDistrict} accessibilityState={{selected: active}}
-              importantForAccessibility={clone ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={clone}
+              importantForAccessibility={outside ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={outside}
               onPress={() => { if (!dragging.current) open(id); }}
               delayLongPress={430} onLongPress={() => { if (!dragging.current) choose(id, flightOrigin(index, position.current)); }}
               style={({pressed}) => [styles.tile, {width: item}, pressed && styles.down]}>
               <Animated.View pointerEvents="none" style={{height: art + 2, justifyContent: 'flex-end',
                 transform: live ? [{translateY: lift}] : undefined}}>
-                <Sculpture id={id} size={art}/>
+                <View style={!active && styles.neighbor}><Sculpture id={id} size={art}/></View>
               </Animated.View>
               <Text style={[styles.title, active && styles.selected]} numberOfLines={1} adjustsFontSizeToFit>
                 {key === 'salud' ? S.healthShort : title}
@@ -136,6 +141,7 @@ const styles = StyleSheet.create({
   lit:{backgroundColor:'#D4A05A'},
   selected:{color:'#F6D698',fontWeight:'600'},
   tile: {alignItems: 'center', paddingHorizontal: 4},
+  neighbor:{opacity:.76,transform:[{scale:.89}]},
   down: {opacity: .65, transform: [{scale: .96}]},
   title: {fontSize: 15, color:'#E4DAD0', maxWidth: '100%',fontWeight:'500'},
 });

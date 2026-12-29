@@ -26,3 +26,21 @@ export function projection(aspect:number) {
 export function canPreview(film:number|string,active:boolean,still:boolean) {
   return active && !still && (typeof film==='number'||film.startsWith('file:'));
 }
+
+// Show source columns [85, 1483). This keeps both chairs, the desk and
+// the entire vertical composition. The photo and its aperture scale as one.
+export const crop = {left:85, width:1398};
+export const studioAspect = crop.width / room.height;
+export const plate = {width:percent(room.width,crop.width), left:percent(-crop.left,crop.width)};
+export const screenBottom = glass.bottom / crop.width;
+
+// The artwork in the remaining glass is the original wall with just a
+// little reflected colour at either edge of the film. No second decoder.
+export function spill(aspect:number, edge:string) {
+  const margin = Math.max(0, (1 - height * aspect / width) * 50);
+  return `linear-gradient(90deg, #03020160 0%, ${edge}10 ${margin*.53}%, ${edge}38 ${margin}%, ${edge}38 ${100-margin}%, ${edge}10 ${100-margin*.53}%, #03020160 100%)`;
+}
+
+export function wallAudio(visible:boolean, sound:boolean, speaking:boolean, requested:boolean, paused:boolean) {
+  return visible && sound && !speaking && requested && !paused;
+}

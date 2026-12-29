@@ -110,7 +110,7 @@ export function DirectHome({studio,ask,google,open,atlas,fiado,mirador,districts
 }
 
 const s=StyleSheet.create({
-  mast:{height:54,flexDirection:'row',alignItems:'center',paddingHorizontal:6,zIndex:3,backgroundColor:'#000'},
+  mast:{height:50,flexDirection:'row',alignItems:'center',paddingHorizontal:6,zIndex:3,backgroundColor:'#000'},
   hit:{width:48,height:48,alignItems:'center',justifyContent:'center',gap:4},
   bar:{width:19,height:1.5,backgroundColor:gold,borderRadius:1},
   greeting:{flex:1,paddingHorizontal:4,color:'#E0C7A5',fontFamily:'serif',fontSize:17},

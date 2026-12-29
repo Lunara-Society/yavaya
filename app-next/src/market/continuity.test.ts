@@ -160,7 +160,7 @@ test('touch, blur, manual activity and background cancel all pending cues',conte
 });
 
 test('departure uses the visible slot, including wraparound and drags between stops', () => {
-  assert.deepEqual(order.slice(0,3), [0,10,5]);
+  assert.deepEqual(order.slice(0,3), [10,0,5]);
   for (let start=0; start <= strip.length - slots; start++) {
     for (let index=start; index<start+slots; index++) {
       assert.equal(flightOrigin(index, start), (index - start + .5) / slots);
@@ -703,7 +703,7 @@ const firstAd={id:'a',title:'A',detail:'C$ 100',place:'Granada',path:'/mercadito
 const secondAd={...firstAd,id:'b',title:'B',path:'/mercadito/b'};
 test('Vitrina follows the home rail and returns to the same selection in either direction',()=>{
   assert.equal(order.length,16);
-  assert.deepEqual(order.slice(0,3).map(i=>showcases[i].key),['mercado','salud','yavayago']);
+  assert.deepEqual(order.slice(0,3).map(i=>showcases[i].key),['salud','mercado','yavayago']);
   order.forEach((id,i)=>{
     assert.ok(describe[showcases[id].key]);
     assert.equal(position(id),i);

@@ -41,11 +41,9 @@ export function useOpeningHaptics(player: VideoPlayer, visible: boolean) {
   useLayoutEffect(() => {
     if (!visible || !enabled) return;
     armed.current = true;
-    player.timeUpdateEventInterval = .04;
     return () => {
       armed.current = false;
       stop();
-      player.timeUpdateEventInterval = 0;
     };
   }, [player, visible, enabled]);
   useEventListener(player, 'playingChange', ({isPlaying}) => {

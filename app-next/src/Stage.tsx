@@ -1,7 +1,7 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as SecureStore from 'expo-secure-store';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, StatusBar, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../mobile/src/business/auth';
 import { useRoxi } from '../../mobile/src/roxi/voice-context';
@@ -116,6 +116,16 @@ export function Stage() {
     setArrival(previous => advanceArrival(previous, 'opening'));
   }, []);
   const {covered} = homeLayout(arrival);
+  const [warm,setWarm]=useState(false);
+  const shutter=useRef(new Animated.Value(1)).current;
+  const reveal=useCallback(()=>{
+    Animated.timing(shutter,{toValue:0,duration:170,useNativeDriver:true}).start();
+  },[shutter]);
+  useEffect(()=>{
+    if (arrival==='opening') return;
+    setWarm(false);
+    shutter.setValue(1);
+  },[arrival,shutter]);
   const interrupt = useCallback(() => {
     maySpeak.current = false;
     greeting.pause();
@@ -136,7 +146,7 @@ export function Stage() {
   // Keep the stage warm but inert. The launch film owns the whole window, outside the safe insets.
   return (
     <View style={styles.root}>
-      <View style={[styles.root, {paddingTop: insets.top, paddingBottom: insets.bottom}, covered && styles.hidden]}
+      <View style={[styles.root, {paddingTop: insets.top, paddingBottom: insets.bottom}]}
         pointerEvents={covered ? 'none' : 'auto'} accessibilityElementsHidden={covered}
         importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
         <DistrictMotion.Provider value={motion}>
@@ -151,7 +161,7 @@ export function Stage() {
           </SanctuarySettings.Provider>
         </DistrictMotion.Provider>
         <Arrivals />
-        <Districts quality={quality} pins={pins} reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
+        <Districts quality={quality} pins={pins} reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} warmStudio={warm && arrival==='opening'} reduced={reduced !== false} foreground={foreground}
           greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
           restart={restart} replay={film => { interrupt(); setArrival(film); }}
           google={auth.status === 'signed_out' ?
@@ -159,15 +169,15 @@ export function Stage() {
           browse={() => { interrupt(); driver.show({kind: 'shop', query: ''}); }} />
       </View>
       {covered && <StatusBar hidden animated={false} />}
-      {covered && <View style={[StyleSheet.absoluteFill, styles.cover]} testID="roxi-launch">
-        {arrival === 'opening' && <RoxiOpening active={foreground && !screen} sound={sound} cut={cut} mark={mark} />}
-      </View>}
+      {covered && <Animated.View style={[StyleSheet.absoluteFill, styles.cover,{opacity:shutter}]} testID="roxi-launch">
+        {arrival === 'opening' && <RoxiOpening active={foreground && !screen} sound={sound} cut={cut} mark={mark}
+          prepare={()=>setWarm(true)} reveal={reveal} />}
+      </Animated.View>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000' },
-  hidden: { opacity: 0 },
   cover: { backgroundColor: '#000' },
 });

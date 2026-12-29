@@ -163,8 +163,13 @@ if [ -n "${PHONE:-}" ]; then
     touch_on "Continuar vista previa" press
     sleep 1
   fi
-  if touch_on "Salud y Bienestar" swipe; then
+  if touch_on "Activar sonido de la vista previa" press; then
+    sleep 1
+    studio_has "Silenciar vista previa" || problem "studio: speaker did not switch on"
+  fi
+  if touch_on "YavayaGo" swipe; then
     sleep 3; picture "02-studio-drag"
+    studio_has "Activar sonido de la vista previa" || problem "studio: speaker stayed on after switching districts"
   fi
   if touch_on "Ver todos los distritos"; then
     sleep 2

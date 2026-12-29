@@ -47,6 +47,8 @@ import { useScreenChoice } from './useScreenChoice';
 import type { StageBox } from './glass';
 import { Presenter } from './Presenter';
 import { HomeStudio } from './HomeStudio';
+import { useFilmBack } from './useFilmBack';
+import { screenBottom } from './studioLayout';
 
 type Props = {
   quality: ReturnType<typeof useQuality>;
@@ -54,6 +56,7 @@ type Props = {
   sound: boolean;
   setSound: (enabled: boolean) => void;
   arrival: Arrival;
+  warmStudio: boolean;
   reduced: boolean;
   foreground: boolean;
   reader: boolean;
@@ -103,7 +106,7 @@ const scenes:[Scene,string][]=[
   ['rain','Bajo la lluvia'],['orbit','Órbita'],['world','En su mano'],['quill','La pluma'],
   ['eclipse','Eclipse'],['stars','Estrellas'],['thanks','Latido'],['clock','La hora'],
 ];
-export function Districts({ quality, pins, reader, sound, setSound, arrival, reduced, foreground, google, greet, finish, interrupt, restart, replay, browse, speaking }: Props) {
+export function Districts({ quality, pins, reader, sound, setSound, arrival, warmStudio, reduced, foreground, google, greet, finish, interrupt, restart, replay, browse, speaking }: Props) {
   const [panel,setPanel]=useState<'atlas'|'options'|'presencia'|'vitrina'|'exhibit'|null>(null);
   const [feature,offer]=useState<{account:string;request:Exhibit}|null>(null);
   const profile=usePlace();
@@ -127,6 +130,8 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
   const [menu,setMenu]=useState(false);
   const [saved,setSaved]=useState(false);
   const [wide,setWide]=useState(false);
+  const dismissMirador=useCallback(()=>setWide(false),[]);
+  const {exit:miradorExit,back:backToStudio}=useFilmBack(dismissMirador);
   const [total,setTotal]=useState(0);
   const [offscreen,setOffscreen]=useState(false);
   const {width:windowWidth,height:windowHeight,fontScale}=useWindowDimensions();
@@ -229,14 +234,14 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
     reset();
     remember.interact();
     if (quiet) return true;
-    if (wide) setWide(false);
+    if (wide) backToStudio();
     else if (calling) voice.end();
     else if (opening) interrupt();
     else if (expanded) cancel();
     else if (notice) setNotice(null);
     else {exiting.current=true;return false;}
     return true;
-  }, [arrival, panel, quiet, leave, screen, cinema, grid, gallery, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact, wide, saved, menu, notice]);
+  }, [arrival, panel, quiet, leave, screen, cinema, grid, gallery, calling, voice.end, opening, interrupt, expanded, cancel, selected, reset, remember.interact, wide, backToStudio, saved, menu, notice]);
 
   useEffect(() => {
     if (cinema || screen) return;
@@ -324,9 +329,11 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
   const favorite=remember.favorite;
   const performing=replaying||quiet;
   useEffect(()=>{if(performing||list)setOffscreen(false);},[performing,list]);
-  const studio=<HomeStudio id={id} active={available&&!opening&&!calling&&!notice&&!expanded&&!offscreen}
+  const visible=available&&!calling&&!notice&&!expanded&&!offscreen;
+  const studio=<HomeStudio id={id} active={visible&&!opening} warm={visible&&warmStudio}
+    sound={sound} speaking={speaking} enableSound={()=>{interrupt();setSound(true);}}
     still={still} busy={calling||!!notice} open={open} cine={cine}/>;
-  const rail=<DistrictRail selected={selected} live={(live && !quiet && !still) || (obsidiana && awake && available && quality.ambient)}
+  const rail=<DistrictRail selected={selected} tactile={quality.tactile} live={(live && !quiet && !still) || (obsidiana && awake && available && quality.ambient)}
     choose={choose} open={open} activity={reset} follow={available&&!opening&&!calling&&!performing&&!reader}/>;
 
   return (
@@ -367,7 +374,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
         </Animated.View>
         </> : <ScrollView style={styles.home} contentContainerStyle={styles.page} bounces={false}
           showsVerticalScrollIndicator={false} overScrollMode="never" scrollEventThrottle={100}
-          onScroll={e=>setOffscreen(e.nativeEvent.contentOffset.y>e.nativeEvent.layoutMeasurement.width*.34)}>
+          onScroll={e=>setOffscreen(e.nativeEvent.contentOffset.y>e.nativeEvent.layoutMeasurement.width*screenBottom)}>
           {studio}
           {calling || notice ? <View style={styles.conversation}>
           {calling ? <VoiceStatus reduced={reduced} /> :
@@ -415,7 +422,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
         {...knock} onTouchEnd={knock?e=>knock.onTouchEnd(e,stage.width):undefined}/>}
       {wide && <Mirador reel={reel} id={id} pins={pins} active={foreground&&!screen&&!calling&&!saved&&!opening}
         reduced={still} sound={sound} muted={screenMuted} setMuted={setScreenMuted} toggleSound={toggleSound}
-        interrupt={interrupt} speaking={speaking} exit={()=>setWide(false)} ask={ask} saved={savedItems}
+        interrupt={interrupt} speaking={speaking} exit={backToStudio} fadeExit={miradorExit} ask={ask} saved={savedItems}
         districts={districts} cine={cine} exhibit={showExhibit}/>}
       {menu && <HomeMenu {...routes} close={()=>setMenu(false)} settings={()=>present('options')} google={google}
         cine={cine} cineName={showcases[id]!.title} saved={savedItems} sound={sound} toggleSound={toggleSound}
@@ -561,8 +568,8 @@ const styles = StyleSheet.create({
   space:{flexShrink:0,zIndex:3,backgroundColor:'#000',paddingBottom:4},
   home:{flex:1,backgroundColor:'#000'},
   page:{flexGrow:1,backgroundColor:'#000',paddingBottom:12},
-  strip:{backgroundColor:'#000',paddingTop:10,paddingBottom:16,flexGrow:1,justifyContent:'center'},
-  tools:{paddingTop:10,paddingBottom:4,gap:5},
+  strip:{backgroundColor:'#000',paddingBottom:8,flexGrow:1,justifyContent:'center'},
+  tools:{paddingBottom:4,gap:3},
   skip:{minHeight:48,alignItems:'center',justifyContent:'center'},
   conversation:{flexGrow:1,minHeight:204,justifyContent:'center',paddingTop:18},
   account:{minHeight:58,marginTop:6,alignItems:'center',justifyContent:'center'},

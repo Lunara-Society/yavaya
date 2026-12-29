@@ -10,22 +10,31 @@ import {Climate,type useWeather} from './Weather';
 const modes=['auto','full','direct'] as const;
 type Mode=typeof modes[number];
 const setting='nexus.render.v1';
+const railSetting='nexus.rail.vibration.v1';
 
 export function useQuality(reduced:boolean,monitor:boolean,view='home'){
   const [mode,select]=useState<Mode>('auto');
   const [loaded,ready]=useState(false);
+  const [tactile,setTactile]=useState<boolean|null>(null);
   const [slow,lower]=useState(false);
   const [warning,warn]=useState(false);
   const changed=useRef(false);
   const queue=useRef(Promise.resolve());
   useEffect(()=>{
     let valid=true;
+    if(mobileMotor) void SecureStore.getItemAsync(railSetting).then(value=>{
+      if(valid)setTactile(saved=>saved??(value!=='off'));
+    }).catch(()=>undefined);
     const fallback=setTimeout(()=>{if(valid) ready(true);},1600);
     void SecureStore.getItemAsync(setting).then(value=>{
       if(valid&&!changed.current&&(value==='full'||value==='direct'))select(value);
     }).catch(()=>undefined).finally(()=>{clearTimeout(fallback);if(valid)ready(true);});
     return ()=>{valid=false;clearTimeout(fallback);};
   },[]);
+  function vibrate(next:boolean) {
+    setTactile(next);
+    queue.current=queue.current.then(()=>SecureStore.setItemAsync(railSetting,next?'on':'off')).catch(()=>warn(true));
+  }
   function change(next:Mode){
     changed.current=true;
     select(next);lower(false);warn(false);
@@ -55,7 +64,7 @@ export function useQuality(reduced:boolean,monitor:boolean,view='home'){
     const timer=setTimeout(()=>{frame=requestAnimationFrame(watch);},1900);
     return ()=>{clearTimeout(timer);clearTimeout(again);cancelAnimationFrame(frame);};
   },[monitor,slow,mode,reduced,view]);
-  return {mode,change,loaded,slow,warning,...renderPolicy(mode,reduced,slow)};
+  return {mode,change,tactile:tactile===true,vibrate,loaded,slow,warning,...renderPolicy(mode,reduced,slow)};
 }
 
 const copy={
@@ -100,7 +109,7 @@ function UpdatesPanel(){
       available?'Hay una actualización disponible.':'Al iniciar, Yavaya busca novedades en segundo plano.');
   return <View style={s.section}>
     <Text style={s.heading}>Actualizaciones</Text>
-    <Text style={s.version}>Nexus 8.3  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
+    <Text style={s.version}>Nexus 8.4  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
     <Text style={s.body} accessibilityLiveRegion="polite">{status}</Text>
     {enabled&&<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy}
       onPress={()=>void act()} style={[s.download,busy&&{opacity:.55}]}>
@@ -159,6 +168,15 @@ export function Options({quality,reduced,exit,weather}:{weather:ReturnType<typeo
         </Pressable>;
       })}
       {mobileMotor && <OpeningSwitch/>}
+      {mobileMotor && <View style={s.row}>
+        <View style={{flex:1}}>
+          <Text style={s.name}>Vibración al cambiar de distrito</Text>
+          <Text style={s.body}>Sentí un toque suave al deslizar hasta otro distrito.</Text>
+        </View>
+        <Switch accessibilityLabel="Vibración al cambiar de distrito" value={quality.tactile}
+          trackColor={{false:'#45413B',true:'#966D29'}} thumbColor={quality.tactile?'#FFE2A8':'#DBD8D3'}
+          onValueChange={quality.vibrate} />
+      </View>}
       {reduced&&<Text style={s.body}>Tu teléfono tiene activada la reducción de movimiento.</Text>}
       {quality.slow&&<Text style={s.body}>Se redujeron los efectos para esta visita.</Text>}
       {quality.warning&&<Text style={s.body}>El cambio funciona ahora, pero no se pudo guardar.</Text>}

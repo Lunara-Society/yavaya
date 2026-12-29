@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {aperture, canPreview, glass, projection, room} from './studioLayout.ts';
+import {aperture, canPreview, crop, glass, plate, projection, room, screenBottom, spill, studioAspect, wallAudio} from './studioLayout.ts';
 import {focusDistrict, marketId, santuarioId, showcases, type Focus} from './showcase.ts';
 import {followDistrict, order, slots, strip, wrapStart} from './rail.ts';
 
@@ -49,18 +49,44 @@ test('silent home previews only open local media on a visible motion-enabled sta
   for(const path of ['/app/films/other.mp4','https://example.org/a.mp4'])assert.ok(!canPreview(path,true,false));
 });
 
-test('the highlighted slot follows a settled swipe across all districts in either direction',()=>{
-  assert.equal(strip[slots],marketId);
-  for(let start=slots;start<slots+order.length;start++){
-    for(let col=0;col<slots;col++){
-      const selected=strip[start+col]!;
-      assert.equal(followDistrict(start,start,selected),null);
-      for(const step of [-3,-2,-1,1,2,3]){
-        const change=followDistrict(start,start+step,selected);
-        assert.equal(change?.id,strip[wrapStart(start+step)+col]);
-        assert.equal(change?.origin,(col+.5)/slots);
-      }
+test('the centre district follows a settled swipe in both directions and across either seam',()=>{
+  assert.equal(strip[slots+1],marketId);
+  for(let start=0;start<=strip.length-slots;start++){
+    const selected=strip[start+1]!;
+    assert.equal(followDistrict(start,selected),null);
+    for(const step of [-3,-2,-1,1,2,3]){
+      const change=followDistrict(start+step,selected);
+      assert.equal(change?.id,strip[wrapStart(start+step)+1]);
+      assert.equal(change?.origin,.5);
     }
+    assert.deepEqual(strip.slice(start,start+slots),strip.slice(wrapStart(start),wrapStart(start)+slots));
+  }
+});
+
+test('in the closer composition the whole seating group, desk and film remain aligned',()=>{
+  assert.ok(crop.left <= 91 && crop.left+crop.width >= 1480);
+  assert.ok((room.width/crop.width)**2>=1.2);
+  for(const pixels of [320,360,384,412,432,640,720,1080,1440,1536,2160]) {
+    const scale=pixels/crop.width;
+    const w=pixels*fraction(plate.width), h=pixels/studioAspect;
+    const x=pixels*fraction(plate.left)+w*fraction(aperture.left), y=h*fraction(aperture.top);
+    assert.ok(Math.round(x)>=(436-crop.left)*scale);
+    assert.ok(Math.round(x+w*fraction(aperture.width))<=(1113-crop.left)*scale);
+    assert.ok(Math.round(y)>=145*scale);
+    assert.ok(Math.round(y+h*fraction(aperture.height))<=509*scale);
+    assert.ok(Math.abs(y+h*fraction(aperture.height)-pixels*screenBottom)<1e-6);
+  }
+  for (const aspect of [9/16,1,16/9,21/9]) {
+    const stops=Array.from(spill(aspect,'#FFAB58').matchAll(/([0-9.]+)%/g),m=>Number(m[1]));
+    assert.equal(stops.length,6);
+    assert.deepEqual(stops,[...stops].sort((a,b)=>a-b));
+  }
+});
+
+test('the wall speaker requires explicit opt-in, a visible film and an uncontested audio channel',()=>{
+  for (let n=0;n<32;n++) {
+    const [visible,sound,speaking,requested,paused]=[1,2,4,8,16].map(bit=>Boolean(n&bit));
+    assert.equal(wallAudio(visible,sound,speaking,requested,paused),n===11);
   }
 });
 
