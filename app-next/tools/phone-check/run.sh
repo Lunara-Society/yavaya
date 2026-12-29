@@ -109,7 +109,7 @@ studio_has() {
   ask shell cat /sdcard/studio.xml | grep -E "(content-desc|text)=\"$1" > /dev/null
 }
 studio_cinema() {
-  local label="$1" frame="$2" back="$3"
+  local label="$1" frame="$2" back="$3" district="$4"
   touch_on "$label" press || return
   sleep 2; picture "$frame"
   if ! studio_has "Volver a los distritos"; then
@@ -118,7 +118,7 @@ studio_cinema() {
   fi
   ask shell input keyevent KEYCODE_BACK
   sleep 2; picture "$back"
-  studio_has "Ampliar video de Santuario" || problem "studio: selection not restored after $label"
+  studio_has "Ampliar video de $district" || problem "studio: selection not restored after $label"
 }
 
 # The room's model changes height when motion is reduced. Locate the
@@ -171,6 +171,12 @@ if [ -n "${PHONE:-}" ]; then
   # master on the same glass. Keep the user's real phone out of this tour.
   part "studio"
   sleep 2; picture "01-studio"
+  studio_cinema "Ampliar video de Mercadito" "01-studio-cinema" "01-studio-back" Mercadito
+  if touch_on "Pausar vista previa" press; then
+    sleep 1; picture "01-studio-paused"
+    touch_on "Continuar vista previa" press
+    sleep 1
+  fi
   if touch_on "Salud y Bienestar" swipe; then
     sleep 3; picture "02-studio-drag"
   fi
@@ -179,8 +185,8 @@ if [ -n "${PHONE:-}" ]; then
     if touch_on "Santuario" hold; then
       sleep 3; picture "03-studio-portrait"
       sleep 2; picture "04-studio-portrait"
-      studio_cinema "Ampliar video de Santuario" "05-studio-cinema" "06-studio-back"
-      studio_cinema "Ver película de Santuario" "07-studio-glass" "08-studio-return"
+      studio_cinema "Ampliar video de Santuario" "05-studio-cinema" "06-studio-back" Santuario
+      studio_cinema "Ver película de Santuario" "07-studio-glass" "08-studio-return" Santuario
     else
       ask shell input keyevent KEYCODE_BACK
     fi

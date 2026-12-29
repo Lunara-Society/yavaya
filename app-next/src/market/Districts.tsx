@@ -117,6 +117,10 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
   const expanded = phase !== 'hand';
   const cancel = useCallback(() => dispatch({type: 'cancel'}), []);
   const [grid, setGrid] = useState(false);
+  // Let the picker finish the gesture before unmounting its Pressable.
+  // Otherwise Android can keep the responder until the next studio tap.
+  const heldDistrict=useRef<number|null>(null);
+  useEffect(()=>{if(!grid||!foreground)heldDistrict.current=null;},[grid,foreground]);
   const [gallery,showScenes]=useState(false);
   // The screen plays with sound; muting it is the member's choice and holds across districts until they unmute.
   const [screenMuted, setScreenMuted] = useState(false);
@@ -498,7 +502,17 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
                 <Pressable key={name} accessibilityRole="button" accessibilityState={{selected: selected === id}}
                   accessibilityLabel={name}
                   accessibilityHint={list?'Abrir distrito':S.quickDistrict}
-                  onPress={()=>open(id)} onLongPress={list?undefined:()=>choose(id)} style={({pressed}) => [
+                  onPress={()=>open(id)}
+                  onLongPress={list?undefined:()=>{
+                    if(reader)choose(id);
+                    else heldDistrict.current=id;
+                  }}
+                  onPressOut={()=>{
+                    if(heldDistrict.current!==id)return;
+                    heldDistrict.current=null;
+                    choose(id);
+                  }}
+                  style={({pressed}) => [
                     styles.cell, format.columns===2&&{width:'50%'}, selected === id && styles.selected, pressed && styles.down,
                   ]}>
                   <Sculpture id={id} size={61} />
