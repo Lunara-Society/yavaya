@@ -43,9 +43,7 @@ const SAID: Record<string, readonly string[]> = {
   power: ['qué gasta tanta luz', 'el recibo de la luz vino muy caro', 'cómo ahorrar luz', 'cuánto gasta el aire acondicionado', 'creo que tengo una fuga de luz'],
   cv: ['quiero hacer mi hoja de vida', 'curriculum', 'hacer mi CV'],
   interview: ['tengo una entrevista mañana', 'tengo una entrevista de trabajo mañana', 'qué digo en la entrevista', 'me pueden pedir prueba de embarazo para un trabajo'],
-  letters: ['quiero aprender a leer', 'aprender a escribir', 'enseñarle a leer a mi mamá', 'no sé escribir mi nombre', 'quiero aprender a firmar', 'el abecedario'],
   english: ['quiero aprender inglés', 'quiero hablar inglés', 'practicar inglés para un call center', 'cómo se pronuncia'],
-  cards: ['memorizar palabras', 'estudiar para el examen', 'esamen de matematicas'],
   bridge: ['qué hora es en Madrid', 'cuándo llamar a mi familia', 'ke ora es en Miami'],
   gift: ['mandarle un regalo a mi mamá', 'quiero regalar flores', 'es el cumpleaños de mi hija'],
   moto: ['cuándo le cambio el aceite a la moto', 'cambio de aceite', 'la cadena de mi moto está floja', 'cuántas libras de aire lleva la llanta', 'mi moto no frena bien', 'cuánto gasta mi moto de gasolina', 'cuánto rinde mi moto', 'mantenimiento de la moto', 'mi moto no arranca', 'cuanto me cuesta cada kilometro', 'la candela de la moto', 'bujia'],
@@ -55,7 +53,7 @@ const SAID: Record<string, readonly string[]> = {
   candle: ['una vela para mi abuela', 'murió mi tío', 'quiero rezar', 'encender una bela'],
   rescue: ['me quiero ir de aquí', 'que me llamen para irme', 'un hombre me sigue', 'me siento incómoda en esta cita', 'tengo miedo'],
   safety: ['me estafaron', 'bloquear a alguien', 'borrar mi cuenta'],
-  board: ['busco cuarto en alquiler', 'alquilo una casa', 'clases de guitarra', 'raid a Managua', 'busco apartamento'],
+  board: ['busco cuarto en alquiler', 'alquilo una casa', 'raid a Managua', 'busco apartamento'],
   room: ['busco trabajo', 'necesito trabajo de cocinera', 'busco chamba', 'necesito un plomero', 'adoptar un gatito', 'mandar un paquete a Granada', 'busco electricista', 'donar ropa', 'mi vaca está enferma'],
 };
 
@@ -148,4 +146,15 @@ test('alert wording uses the existing editable Lo busco form, with just one offe
     assert.equal(understand(said)[0]?.id,'alerts');
     assert.equal(understand(said).some(hit=>hit.id==='wanted'),false);
   }
+});
+
+test('retired lessons and the Aprender board are absent from search, including near Aprender', () => {
+  for (const query of ['clases de guitarra','quiero aprender a leer','memorizar palabras','el abecedario','aprender inglés','leeme este papel']) {
+    for (const hit of understand(query,'aprender')) {
+      assert.notEqual(districtOf(hit),'aprender',query);
+      assert.ok(!['letters','cards'].includes(hit.id),query);
+    }
+  }
+  assert.deepEqual(understand('practicar inglés para un call center')[0]?.screen,
+    {kind:'tool',district:'trabajo',tool:'english'});
 });

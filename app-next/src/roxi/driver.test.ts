@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { ROOMS } from '../hub/rooms.ts';
 import { driver, screenForPath } from './driver.ts';
 
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
@@ -89,4 +90,21 @@ test('a tool opened from outside folds into its room, and from there to the stag
   driver.show({ kind: 'hub', district: 'salud' }, true);
   driver.back();
   assert.equal(driver.get().screen, null);
+});
+
+test('Aprender has just its room, even from an old class or post link', () => {
+  const empty = { kind: 'hub', district: 'aprender' };
+  assert.deepEqual(ROOMS.aprender, { path: '/aprender', stage: 'empty', tools: [] });
+  for (const path of ['/aprender', '/app/aprender', '/aprender/'+ID, '/app/aprender/letters?with=casa',
+      '/app/aprender/cards', '/app/aprender/english', '/app/aprender/read', '/app/aprender/board']) {
+    assert.deepEqual(screenForPath(path), empty, path);
+  }
+  driver.close();
+  driver.go('/app/aprender');
+  driver.show({kind:'tool', district:'aprender', tool:'cards'});
+  assert.deepEqual(driver.get().screen, empty);
+  driver.back();
+  assert.equal(driver.get().screen, null);
+  assert.deepEqual(screenForPath('/app/trabajo/english'), {kind:'tool',district:'trabajo',tool:'english'});
+  assert.deepEqual(screenForPath('/app/salud/read'), {kind:'tool',district:'salud',tool:'read'});
 });

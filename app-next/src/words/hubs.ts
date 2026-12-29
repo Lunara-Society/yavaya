@@ -57,7 +57,7 @@ export const DISTRICTS: Record<string, District> = {
   negocios: { title: 'Negocios', line: 'Poné el precio sabiendo cuánto te queda.' },
   servicios: { title: 'Servicios', line: 'Tu oficio, con un presupuesto que da confianza.' },
   trabajo: { title: 'Trabajo', line: 'Ofertas de trabajo y tu hoja de vida.' },
-  aprender: { title: 'Aprender', line: 'Cinco minutos al día, sin señal y a tu ritmo.' },
+  aprender: { title: 'Aprender', line: '' },
   diaspora: { title: 'Diáspora', line: 'Lejos, pero presente en casa.' },
   movilidad: { title: 'Movilidad', line: 'Tu moto al día, y los viajes con las cuentas claras.' },
   animales: { title: 'Animales', line: 'Para que vuelva a casa, y para que encuentre una.' },

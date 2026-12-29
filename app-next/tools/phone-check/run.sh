@@ -121,34 +121,16 @@ studio_cinema() {
   studio_has "Ampliar video de $district" || problem "studio: selection not restored after $label"
 }
 
-# The room's model changes height when motion is reduced. Locate the
-# cards by their accessible name after scrolling. The inside of a card
-# has fixed targets on the disposable 720 x 1600 emulator.
-card_state() {
+check_empty_aprender() {
   local xml
-  sleep 3
-  picture "$1"
   xml=$(ask exec-out uiautomator dump /dev/tty 2>/dev/null)
   if [[ "$xml" != *'<hierarchy'* ]]; then
-    part "Aprender: no UI tree, inspect $1.png for $2"
-  elif ! grep -Fq "Tarjeta: $2" <<< "$xml"; then
-    problem "Aprender: missing $2 in $1"
+    problem "Aprender: unavailable UI hierarchy"
+  elif ! grep -Eq '(content-desc|text)="Aprender"' <<< "$xml" || ! grep -Eq '(content-desc|text)="Volver"' <<< "$xml"; then
+    problem "Aprender: missing district title or Back"
+  elif grep -Eq 'Aprendé a leer|Hablá inglés|Tarjetas para aprender|Leeme este papel|Cinco minutos al día|Abrir la página completa|Lo último de la gente|Tarjeta: ' <<< "$xml"; then
+    problem "Aprender: old content is still visible"
   fi
-}
-
-study_cards() {
-  [ "$SCREEN" = '720x1600 280' ] || return
-  part "--- Aprender: open from the room, turn and advance"
-  visit "/app/aprender"
-  ask shell input swipe 340 1300 340 860 780
-  sleep 2
-  picture "cards-tile"
-  touch_on "Tarjetas para aprender" || return
-  card_state cards-front "How can I help you?"
-  ask shell input tap 360 575
-  card_state cards-answer "¿En qué le puedo ayudar?"
-  ask shell input tap 525 1475
-  card_state cards-next "Are you looking for something?"
 }
 
 touch "$OUT/problems.first"
@@ -211,9 +193,9 @@ while read -r address <&3; do
     fi
     alive "Santuario: replay"
   fi
-  if [ "$address" = /app/aprender/cards ] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
-    study_cards
-    alive "Aprender: study cards"
+  if [ "$address" = /app/aprender ] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
+    check_empty_aprender
+    alive "Aprender: empty district"
   fi
   number=$((number + 1))
 done 3< <(node "$HERE/addresses.mjs" 2> /dev/null)

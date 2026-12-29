@@ -30,6 +30,9 @@ const POSTS = 4;
 export function Hub({ district, active, open, onBack }: Props) {
   const room = ROOMS[district]!;
   const said = DISTRICTS[district]!;
+  if (room.stage === 'empty') {
+    return <Room page={district} title={said.title} accent={finishFor(district).light} onBack={onBack}>{null}</Room>;
+  }
   const [first, ...rest] = room.tools;
   return (
     <Room page={district} accent={finishFor(district).light} title={said.title} line={said.line} onBack={onBack}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ROOMS } from '../hub/rooms';
 import type { Screen } from '../roxi/driver';
 import { arrivalTimes, headerPath } from './home';
 import { districtId, finishFor } from './interiors';
@@ -12,7 +13,7 @@ const arrivals = new WeakMap<Screen, Origin>();
 // Attach only to the actual destination object. Never decorate a voice
 // command, deep link or a later Back that happens to have the same URL.
 export function fromPalm(destination:Screen, point:Origin) {
-  if (destination.kind === 'hub' && destination.district === 'santuario') return;
+  if (destination.kind === 'hub' && (destination.district === 'santuario' || ROOMS[destination.district]?.stage === 'empty')) return;
   arrivals.set(destination, point);
 }
 

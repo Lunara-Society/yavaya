@@ -42,7 +42,7 @@ const ROOMS: Record<string, string> = {
   services: 'servicios', work: 'trabajo', community: 'comunidad', animals: 'animales', violeta: 'violeta', sanctuary: 'santuario', yavayago: 'yavayago',
 };
 /** The districts on the shared board: a post of theirs opens in the app (platform/src/config/boards.ts). */
-const BOARDS = ['salud', 'hogar', 'movilidad', 'aprender', 'negocios', 'campo', 'barrio', 'diaspora'];
+const BOARDS = ['salud', 'hogar', 'movilidad', 'negocios', 'campo', 'barrio', 'diaspora'];
 /** Pages that are one tool: where each opens. The rest of the path, when there is one, goes with it. */
 const TOOLS: Record<string, { district: string; tool: string }> = {
   '/salud/compania': { district: 'salud', tool: 'company' },
@@ -80,7 +80,7 @@ function roomForPath(pathname: string): Screen | null {
   if (first === 'members' && WORD.test(second)) return { kind: 'tool', district: 'mercado', tool: 'stall', with: second };
   const district = Object.hasOwn(ROOMS, first) ? ROOMS[first]! : null;
   if (!district) return null;
-  if (!second) return { kind: 'hub', district };
+  if (!second || INSIDE[district]?.stage === 'empty') return { kind: 'hub', district };
   return BOARDS.includes(first) && POST.test(second) ? { kind: 'tool', district, tool: 'post', with: second.toLowerCase() } : null;
 }
 
@@ -97,7 +97,7 @@ const LONGEST_START = 200;
 function toolForPath({ pathname, searchParams }: URL): Screen | null {
   const [app, district = '', tool = '', ...rest] = pathname.split('/').filter(Boolean);
   if (app !== 'app' || rest.length > 0 || !Object.hasOwn(INSIDE, district)) return null;
-  if (!tool) return { kind: 'hub', district };
+  if (!tool || INSIDE[district]!.stage === 'empty') return { kind: 'hub', district };
   if (!INSIDE[district]!.tools.includes(tool) && !ANYWHERE.includes(tool)) return null;
   if (Object.hasOwn(OLDER, tool)) return OLDER[tool]!;
   const start = searchParams.get('with')?.slice(0, LONGEST_START);
@@ -139,6 +139,10 @@ export const driver = {
   },
   /** Opens a native screen (the member's own tap, or Roxi's). With `instead`, in place of this one: going back skips it. */
   show(screen: Screen, instead = false): void {
+    // Also cover direct tool requests from saved actions and voice, before recording history.
+    if (screen.kind === 'tool' && INSIDE[screen.district]?.stage === 'empty') {
+      screen = { kind: 'hub', district: screen.district };
+    }
     const from = state.screen;
     const before = trail.findLastIndex((step) => nameOf(step) === nameOf(screen));
     // Somewhere they had already been is a way back, not one more step away.

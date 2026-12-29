@@ -19,7 +19,7 @@ export function sculpture(id: number) {
 
 export const quickActions = [
   ['mercado','Comprar o vender'], ['yavayago','Organizar un viaje'], ['trabajo','Buscar trabajo'],
-  ['servicios','Buscar un servicio'], ['aprender','Aprender inglés'], ['salud','Cuidar mi salud'],
+  ['servicios','Buscar un servicio'], ['aprender','Abrir distrito'], ['salud','Cuidar mi salud'],
 ] as const;
 
 export function districtScreen(id:number): Screen | null {
@@ -29,7 +29,6 @@ export function districtScreen(id:number): Screen | null {
 }
 
 export function quickScreen(key:typeof quickActions[number][0]) {
-  if(key==='aprender') return screenForPath('/app/aprender/english');
   return districtScreen(showcases.findIndex(s=>s.key===key));
 }
 

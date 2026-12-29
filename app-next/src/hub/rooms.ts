@@ -1,7 +1,7 @@
 import { hasMedical, isHere } from './medical.ts';
 
 /** What is in every district's room and in what order: plain facts, without any screen (those are in registry.ts). */
-export type Stage = 'body' | 'model';
+export type Stage = 'body' | 'model' | 'empty';
 
 export type Room = {
   /** The website's page for this district. */
@@ -22,7 +22,8 @@ const ALL: Record<string, Room> = {
   negocios: { path: '/negocios', stage: 'model', tools: ['price', 'bring', 'film', 'fiado', 'stall', 'power', 'trick'], posts: { from: 'board', key: 'negocios' } },
   servicios: { path: '/services', stage: 'model', tools: ['quote', 'film', 'price'] },
   trabajo: { path: '/work', stage: 'model', tools: ['cv', 'interview', 'english', 'trick'], posts: { from: 'feed', key: 'work' } },
-  aprender: { path: '/aprender', stage: 'model', tools: ['letters', 'english', 'cards', 'read'], posts: { from: 'board', key: 'aprender' } },
+  // Keep the address and the member's stored lesson progress while the district is empty.
+  aprender: { path: '/aprender', stage: 'empty', tools: [] },
   diaspora: { path: '/diaspora', stage: 'model', tools: ['bridge', 'sunrise', 'gift', 'company', 'read', 'trick'], posts: { from: 'board', key: 'diaspora' } },
   movilidad: { path: '/movilidad', stage: 'model', tools: ['moto', 'trip', 'aid'], posts: { from: 'board', key: 'movilidad' } },
   animales: { path: '/animals', stage: 'model', tools: ['pet', 'poster'], posts: { from: 'feed', key: 'animals' } },
@@ -32,7 +33,7 @@ const ALL: Record<string, Room> = {
 };
 
 /** With what this app has. The body belongs to a medical tool: without it, Salud has its own piece on the table, as every room. */
-export const ROOMS: Record<string, Room> = Object.fromEntries(Object.entries(ALL).map(([district, room]) => [district, { ...room, stage: hasMedical ? room.stage : 'model', tools: room.tools.filter(isHere) }]));
+export const ROOMS: Record<string, Room> = Object.fromEntries(Object.entries(ALL).map(([district, room]) => [district, { ...room, stage: !hasMedical && room.stage === 'body' ? 'model' : room.stage, tools: room.tools.filter(isHere) }]));
 
 /** Where a tool lives: in the room somebody is in, when it has it; if not, in the first that does. */
 export const homeOf = (tool: string, near?: string): string => (near && ROOMS[near]?.tools.includes(tool) ? near : Object.keys(ROOMS).find((key) => ROOMS[key]!.tools.includes(tool)) ?? 'mercado');

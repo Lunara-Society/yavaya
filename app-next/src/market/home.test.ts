@@ -25,10 +25,11 @@ test('all 16 district sculptures have a unique cell and a one-tap native destina
   }
 });
 
-test('Directo has six distinct working shortcuts including English in Aprender',()=>{
+test('Directo keeps six destinations and opens the empty Aprender district directly',()=>{
   assert.equal(new Set(quickActions.map(([key])=>JSON.stringify(quickScreen(key)))).size,6);
   for (const [key] of quickActions) assert.ok(quickScreen(key));
-  assert.deepEqual(quickScreen('aprender'),{kind:'tool',district:'aprender',tool:'english'});
+  assert.deepEqual(quickScreen('aprender'),{kind:'hub',district:'aprender'});
+  assert.ok(!quickActions.some(([,label])=>/inglés/i.test(label)));
 });
 
 test('shallow screens and large fonts scroll, with a deliberate override for Directo',()=>{
