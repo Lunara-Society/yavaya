@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Icon, type IconName } from '../hub/icons';
 import { S } from '../strings';
 import { H, TOOLS } from '../words/hubs';
@@ -9,18 +9,15 @@ import { Sculpture } from './Sculpture';
 
 const gold='#EBC889';
 type Action = () => void;
-const held=require('../../assets/districts/nexus/hold.jpg');
 
-export function HomeHeader({menu,sell,muted,unmute}:{menu:Action;sell:Action;muted:boolean;unmute:Action}) {
+export function HomeHeader({menu,sell,muted,unmute,greeting}:{greeting:string;menu:Action;sell:Action;muted:boolean;unmute:Action}) {
   return <View style={s.mast}>
     <Pressable accessibilityRole="button" accessibilityLabel="Menú" style={({pressed})=>[s.hit,pressed&&s.down]} onPress={menu}>
       <View style={s.bar}/><View style={s.bar}/><View style={s.bar}/>
     </Pressable>
     {muted && <Pressable accessibilityRole="button" accessibilityLabel={S.soundOn} onPress={unmute}
       style={s.hit}><Icon name="silent" size={20}/></Pressable>}
-    <View pointerEvents="none" style={s.wordmark}>
-      <Text numberOfLines={1} maxFontSizeMultiplier={1.12} adjustsFontSizeToFit style={s.brand}>YAVAYA</Text>
-    </View>
+    <Text style={s.greeting} numberOfLines={1} maxFontSizeMultiplier={1.25}>{greeting}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel={TOOLS.sell!.title} onPress={sell}
       style={({pressed})=>[s.sell,pressed&&s.down]}>
       <Icon name="plus" size={17} weight={2} tint={gold}/>
@@ -84,18 +81,12 @@ export function HomeMenu(p:MenuProps) {
   </View>;
 }
 
-export function DirectHome({ask,google,open,atlas,fiado,mirador,districts,call}: Routes & {
-  ask:ReactNode;google:ReactNode;open:(key:typeof quickActions[number][0])=>void;
+export function DirectHome({studio,ask,google,open,atlas,fiado,mirador,districts,call}: Routes & {
+  studio:ReactNode;ask:ReactNode;google:ReactNode;open:(key:typeof quickActions[number][0])=>void;
 }) {
-  const links=[['route',S.atlas,atlas],['video','Mirador',mirador],['book',H.fiadoShort,fiado]] as const;
+  const links=[['phone',S.roxiCall,call],['route',S.atlas,atlas],['video','Mirador',mirador],['book',H.fiadoShort,fiado]] as const;
   return <ScrollView contentContainerStyle={s.direct}>
-    <View style={s.intro}>
-      <Text style={s.prompt} accessibilityRole="header">¿Qué{'\n'}necesitás?</Text>
-      <Pressable onPress={call} accessibilityRole="button" accessibilityLabel={S.roxiCall} style={s.portrait}>
-        <Image source={held} fadeDuration={0} resizeMode="stretch" style={s.crop}/>
-        <View pointerEvents="none" style={s.fade}/>
-      </Pressable>
-    </View>
+    {studio}
     {ask}
     {google && <View style={s.account}>{google}</View>}
     <Heading direct open={districts}/>
@@ -119,15 +110,14 @@ export function DirectHome({ask,google,open,atlas,fiado,mirador,districts,call}:
 }
 
 const s=StyleSheet.create({
-  mast:{height:54,flexDirection:'row',alignItems:'center',paddingHorizontal:6,zIndex:3,backgroundColor:'#070708'},
+  mast:{height:54,flexDirection:'row',alignItems:'center',paddingHorizontal:6,zIndex:3,backgroundColor:'#000'},
   hit:{width:48,height:48,alignItems:'center',justifyContent:'center',gap:4},
-  bar:{width:19,height:1.5,backgroundColor:'#F7EFDF',borderRadius:1},
-  wordmark:{position:'absolute',left:94,right:94,alignItems:'center'},
-  brand:{fontSize:24,letterSpacing:4,fontFamily:'serif',color:'#F2D397',textShadowColor:'#58370D',textShadowRadius:5},
+  bar:{width:19,height:1.5,backgroundColor:gold,borderRadius:1},
+  greeting:{flex:1,paddingHorizontal:4,color:'#E0C7A5',fontFamily:'serif',fontSize:17},
   sell:{marginLeft:'auto',minHeight:48,paddingHorizontal:8,flexDirection:'row',alignItems:'center',gap:4,maxWidth:96},
   gold:{color:gold,fontSize:14,fontWeight:'500',flexShrink:1},
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingLeft:18,paddingRight:8,minHeight:48},
-  heading:{fontFamily:'serif',fontSize:21,color:'#F7F2E9',flexShrink:1},
+  heading:{fontFamily:'serif',fontSize:20,color:'#F7E4C7',flexShrink:1},
   all:{flexDirection:'row',minHeight:48,gap:6,alignItems:'center',paddingHorizontal:9},
   down:{opacity:.69,transform:[{scale:.98}]},
   menu:{backgroundColor:'#0B0B0D',zIndex:18,paddingTop:6},
@@ -136,11 +126,6 @@ const s=StyleSheet.create({
   label:{flex:1,color:'#F6F1E8',fontSize:16},
   account:{paddingVertical:6,alignItems:'center'},
   direct:{paddingBottom:14,backgroundColor:'#000'},
-  intro:{minHeight:138,alignItems:'center',justifyContent:'space-between',flexDirection:'row',paddingLeft:18,paddingRight:10},
-  prompt:{flexShrink:1,fontFamily:'serif',fontSize:33,color:'#F7F2E9',paddingVertical:10},
-  portrait:{height:136,width:115,overflow:'hidden',borderRadius:24},
-  crop:{position:'absolute',top:-54,left:-64,width:292,height:519},
-  fade:{...StyleSheet.absoluteFill,backgroundImage:'linear-gradient(180deg, transparent 70%, #000000 100%)'},
   task:{marginHorizontal:16,flexDirection:'row',alignItems:'center',minHeight:64,gap:8,paddingVertical:4,
     borderTopWidth:StyleSheet.hairlineWidth,borderColor:'#3B3630'},
   small:{fontSize:12,color:'#C5BFB4',maxWidth:'29%'},

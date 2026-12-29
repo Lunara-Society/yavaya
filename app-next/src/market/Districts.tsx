@@ -46,6 +46,7 @@ import { Mirador, MiradorPreview, SavedHome } from './Mirador';
 import { useScreenChoice } from './useScreenChoice';
 import type { StageBox } from './glass';
 import { Presenter } from './Presenter';
+import { HomeStudio } from './HomeStudio';
 
 type Props = {
   quality: ReturnType<typeof useQuality>;
@@ -77,7 +78,7 @@ function VoiceStatus({ reduced }: { reduced: boolean }) {
   const glow = useAnimatedStyle(() => ({
     opacity: reduced || muted ? .55 : .42 + level.value * .58,
     transform: [{scaleX: reduced || muted ? 1 : 1 + level.value * 1.41}],
-    backgroundColor: state.value === 3 ? '#F4D18D' : '#77E9EB',
+    backgroundColor: state.value === 3 ? '#F4D18D' : '#C69A63',
   }));
   return (
     <View style={styles.feedback}>
@@ -123,6 +124,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
   const [saved,setSaved]=useState(false);
   const [wide,setWide]=useState(false);
   const [total,setTotal]=useState(0);
+  const [offscreen,setOffscreen]=useState(false);
   const {width:windowWidth,height:windowHeight,fontScale}=useWindowDimensions();
   const [all,setAll]=useState(true);
   const [notice, setNotice] = useState<string | null>(null);
@@ -138,7 +140,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
   const format=homeFormat(windowWidth,total||windowHeight,fontScale,quality.direct);
   const list=format.list && !replaying && !calling && !notice;
   const still=!quality.loaded || quality.still || reader || (list && !replaying);
-  const weather=useWeather(profile.account,profile.place?.code,foreground&&!still&&quality.ambient&&!opening&&!screen&&!calling&&(available||panel==='options'));
+  const weather=useWeather(profile.account,profile.place?.code,foreground&&!still&&quality.ambient&&!screen&&!calling&&(replaying||panel==='options'));
   const canEnter=presenceAvailable&&!still;
   useEffect(()=>{if(!canEnter&&panel==='presencia')leave();},[canEnter,panel,leave]);
   const live = available && !opening && quality.ambient && !calling;
@@ -147,11 +149,13 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
   const [sceneChoice,chooseScene]=useState<Scene>('bond');
   const [encounter,requestEncounter]=useState(0);
   const screenChoice = useScreenChoice();
-  const preview = quality.loaded && !list && screenChoice.off === false && !calling && !notice;
+  const preview = quality.loaded && !list && screenChoice.off === false && !calling && !notice && !replaying;
   const id=selected??marketId;
   const reel=useReel(id,all,profile.account,foreground && !opening && !calling && (wide || preview),profile.place?.code);
   const eligible=mayIdle({home:available,opening,expanded,calling,speaking,notice:!!notice,watching:wide,still,reader});
-  const {idle,reset,touches,done,knock,holding}=useIdle(eligible,encounter,sceneChoice,false);
+  // The studio owns the stage. Only an explicitly requested scene may
+  // replace it. Never start a timed idle or mount a presenter behind the room.
+  const {idle,reset,touches,done,knock,holding}=useIdle(eligible,encounter,sceneChoice,true);
   const quiet=idle!==null;
   useEffect(()=>{if(!obsidiana)setAwake(false);},[obsidiana]);
   const closeSheets=()=>{setGrid(false);setMenu(false);setSaved(false);setWide(false);};
@@ -308,30 +312,37 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
     interrupt();closeSheets();setNotice(null);
     if(selected===null)dispatch({type:'resume',id});
     dispatch({type:'pick',id});
-    // Directo has no presenter to finish a film zoom.
-    if(still || !quality.ambient || wide)dispatch({type:'arrived',id});
+    // The wall opens straight into cinema. There is no hand animation to await.
+    dispatch({type:'arrived',id});
   };
   const routes={atlas:()=>present('atlas'),fiado:()=>{closeSheets();interrupt();driver.show({kind:'fiado'});},call,districts,mirador};
   const question=<View style={styles.ask}>
     <AskLine direct={list} call={call} short={format.compact||reader} onPress={ask}/>
   </View>;
   const favorite=remember.favorite;
+  const performing=replaying||quiet;
+  useEffect(()=>{if(performing||list)setOffscreen(false);},[performing,list]);
+  const studio=<HomeStudio id={id} active={available&&!opening&&!calling&&!notice&&!expanded&&!offscreen}
+    still={still} busy={calling||!!notice} open={open} cine={cine}/>;
+  const rail=<DistrictRail selected={selected} live={(live && !quiet && !still) || (obsidiana && awake && available && quality.ambient)}
+    choose={choose} open={open} activity={reset} follow={available&&!opening&&!calling&&!performing&&!reader}/>;
+
 
   return (
     <View style={styles.scene} {...touches} onLayout={e => setTotal(e.nativeEvent.layout.height)}
       onTouchStart={() => { exiting.current=false; remember.interact(); touches.onTouchStart(); }}>
       <View style={[styles.scene,!!panel && {opacity:0}]} pointerEvents={mode.hidden ? 'none':'auto'}
         accessibilityElementsHidden={mode.hidden} importantForAccessibility={mode.hidden?'no-hide-descendants':'auto'}>
-        <HomeHeader menu={()=>{interrupt();cancel();setMenu(true);}} muted={!sound} unmute={toggleSound}
+        <HomeHeader greeting={S.localGreeting[profile.time]+(profile.first?', '+profile.first:'')}
+          menu={()=>{interrupt();cancel();setMenu(true);}} muted={!sound} unmute={toggleSound}
           sell={()=>{interrupt();driver.show({kind:'sell',fields:{}});}}/>
-        {list ? <DirectHome {...routes} ask={question} google={google} open={key=>{
+        {list ? <DirectHome {...routes} studio={studio} ask={question} google={google} open={key=>{
           const next=quickScreen(key);
           if(!next)return;
           const chosen=showcases.findIndex(it=>it.key===key);
           interrupt();remember.opened(chosen);dispatch({type:'resume',id:chosen});driver.show(next);
         }}/> : <>
-        {google && !calling && !notice && <View style={styles.account}>{google}</View>}
-        {panel==='presencia'||panel==='vitrina'||panel==='exhibit'||wide ? <View style={{flex:1}}/> :
+        {performing ? <>
         <Presenter reach={null} sharing={false} storm={!!weather.sample?.storm} rain={weather.rain}
           key={still?'still':'animated'} ambient={!still&&quality.ambient} alongside={false} onStage={setStage} settled={ignore}
           direct={direct} holding={holding} idle={idle} district={selected} idleSound={sound&&!speaking} done={done}
@@ -344,8 +355,20 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
             awaken={() => setAwake(true)} finish={finish} skip={interrupt} /> : undefined}
           portrait={arrival === 'guardian' ? <Guardian active={available} sound={sound} greet={greet} finish={finish} />
             : arrival === 'pending' ? <View style={[StyleSheet.absoluteFill, styles.black]} /> : undefined}
-        />}
-        <View style={[styles.space,(calling||!!notice)&&styles.conversation]}>
+        />
+        <Animated.View pointerEvents={railEnabled ? 'auto' : 'none'} accessibilityElementsHidden={!railEnabled}
+          importantForAccessibility={railEnabled ? 'auto' : 'no-hide-descendants'}
+          style={[styles.space,{opacity: controls}]}>
+          <Pressable accessibilityRole="button" onPress={replaying?interrupt:reset} style={styles.skip}>
+            <Text style={styles.navigation}>{S.skip}</Text>
+          </Pressable>
+          {rail}
+        </Animated.View>
+        </> : <ScrollView style={styles.home} contentContainerStyle={styles.page} bounces={false}
+          showsVerticalScrollIndicator={false} overScrollMode="never" scrollEventThrottle={100}
+          onScroll={e=>setOffscreen(e.nativeEvent.contentOffset.y>e.nativeEvent.layoutMeasurement.width*.34)}>
+          {studio}
+          {calling || notice ? <View style={styles.conversation}>
           {calling ? <VoiceStatus reduced={reduced} /> :
           notice ? <View style={styles.feedback}>
             <Text accessibilityLiveRegion="polite" adjustsFontSizeToFit numberOfLines={4} style={styles.status}>{notice}</Text>
@@ -358,23 +381,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
                 <Text style={styles.navigation}>{S.close}</Text>
               </Pressable>
             </View>
-          </View> :
-          <Animated.View pointerEvents={railEnabled ? 'auto' : 'none'} accessibilityElementsHidden={!railEnabled}
-            importantForAccessibility={railEnabled ? 'auto' : 'no-hide-descendants'}
-            style={{ opacity: controls, transform:[{translateY:controls.interpolate({inputRange:[0,1],outputRange:[12,0]})}] }}>
-            {replaying ? <Pressable accessibilityRole="button" onPress={interrupt} style={styles.replay}>
-              <Text style={styles.navigation}>{S.skip}</Text>
-            </Pressable> : <>
-              {question}
-              {preview && <MiradorPreview reel={reel} id={id} open={mirador}/>}
-              <Invitation key={profile.account} account={profile.account} offer={showExhibit}
-                visible={available&&!opening&&!quiet&&!expanded&&total>=745}/>
-              <Heading open={districts}/>
-            </>}
-            <DistrictRail selected={selected} live={(live && !quiet && !still) || (obsidiana && awake && available && quality.ambient)}
-              choose={choose} open={open} activity={reset}/>
-          </Animated.View>}
-        </View>
+          </View> : null}
         {calling && <View style={styles.actions}>
             <RoxiPhotoButton style={styles.mic} textStyle={styles.navigation} />
             {voice.phase === 'live' && (
@@ -386,6 +393,20 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
               <Text style={styles.actionText}>{S.endCall}</Text>
             </Pressable>
         </View>}
+          </View> : <>
+            <View style={styles.strip}>
+              <Heading open={districts}/>
+              {rail}
+            </View>
+            <View style={styles.tools}>
+              {question}
+              {preview && <MiradorPreview reel={reel} id={id} open={mirador}/>}
+              <Invitation key={profile.account} account={profile.account} offer={showExhibit}
+                visible={available&&!opening&&!expanded&&total>=745}/>
+              {google && <View style={styles.account}>{google}</View>}
+            </View>
+          </>}
+        </ScrollView>}
         </>}
       </View>
       {quiet && stage.height>0 && <View accessible={false} pointerEvents="box-only"
@@ -489,7 +510,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, red
                 </Pressable>
               ))}
             </View>
-            {!list&&<Text style={styles.tip}>Mantené pulsado un distrito para verlo en la mano de Roxi.</Text>}
+            {!list&&<Text style={styles.tip}>{S.studioTip}</Text>}
             {remember.canPin && <View style={styles.preference}>
               <Text style={[styles.label,{flex:1}]}>Fijar {showcases[id]!.title} en el menú</Text>
               <Switch accessibilityLabel={'Fijar '+showcases[id]!.title+' en el menú'} value={favorite===id}
@@ -527,8 +548,13 @@ const styles = StyleSheet.create({
   scene: { flex: 1, width: '100%', maxWidth: 640, alignSelf: 'center' },
   black: { backgroundColor:'#000' },
   space:{flexShrink:0,zIndex:3,backgroundColor:'#000',paddingBottom:4},
-  conversation:{minHeight:151,justifyContent:'center'},
-  account:{minHeight:48,alignItems:'center',justifyContent:'center'},
+  home:{flex:1,backgroundColor:'#000'},
+  page:{flexGrow:1,backgroundColor:'#000',paddingBottom:12},
+  strip:{backgroundColor:'#000',paddingTop:10,paddingBottom:16,flexGrow:1,justifyContent:'center'},
+  tools:{paddingTop:10,paddingBottom:4,gap:5},
+  skip:{minHeight:48,alignItems:'center',justifyContent:'center'},
+  conversation:{flexGrow:1,minHeight:204,justifyContent:'center',paddingTop:18},
+  account:{minHeight:58,marginTop:6,alignItems:'center',justifyContent:'center'},
   tip:{fontSize:14,lineHeight:20,color:'#C7C2BA',paddingHorizontal:16,paddingVertical:10},
   cinema: { backgroundColor:'#000', justifyContent:'center', zIndex:10 },
   preference: {minHeight:48, paddingHorizontal:14, flexDirection:'row', alignItems:'center', justifyContent:'space-between'},

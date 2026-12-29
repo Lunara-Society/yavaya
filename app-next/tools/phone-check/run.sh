@@ -93,7 +93,12 @@ touch_on() {
   at=$(ask shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E "(content-desc|text)=\"$1" | tail -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
   [ -n "$at" ] || { problem "not on the screen: $1"; picture "missing-$(echo "$1" | tr -c 'A-Za-z0-9\n' '-')"; return 1; }
   read -r left top right bottom <<< "$at"
-  ask shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
+  local x=$(((left + right) / 2)) y=$(((top + bottom) / 2))
+  case "${2:-tap}" in
+    hold) ask shell input swipe "$x" "$y" "$x" "$y" 850 ;;
+    swipe) ask shell input swipe "$x" "$y" "$((x - right + left))" "$y" 430 ;;
+    *) ask shell input tap "$x" "$y" ;;
+  esac
 }
 
 # The room's model changes height when motion is reduced. Locate the
@@ -142,6 +147,28 @@ if [ -n "${PHONE:-}" ]; then
   sleep 7
   picture "00-reopened"
   alive reopened
+  # Sample two different frames, a settled rail drag, and the portrait
+  # master on the same glass. Keep the user's real phone out of this tour.
+  part "studio"
+  sleep 2; picture "01-studio"
+  if touch_on "Salud y Bienestar" swipe; then
+    sleep 3; picture "02-studio-drag"
+  fi
+  if touch_on "Ver todos los distritos"; then
+    sleep 2
+    if touch_on "Santuario" hold; then
+      sleep 3; picture "03-studio-portrait"
+      sleep 2; picture "04-studio-portrait"
+      if touch_on "Ampliar video de Santuario"; then
+        sleep 3; picture "05-studio-cinema"
+        ask shell input keyevent KEYCODE_BACK
+        sleep 2; picture "06-studio-back"
+      fi
+    else
+      ask shell input keyevent KEYCODE_BACK
+    fi
+  fi
+  alive studio
 fi
 
 look() { part "$2"; visit "$2"; picture "$1"; alive "$2"; }

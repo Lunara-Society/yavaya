@@ -2,26 +2,25 @@ import { type ComponentRef, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { railArt, railHeight } from './homeBar';
 import { Animated, useWindowDimensions, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, Vibration, View,
   type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { color } from '../design/tokens';
 import { S } from '../strings';
 import { Sculpture } from './Sculpture';
-import { flightOrigin, order, revealDistrict, slots, strip, wrapStart } from './rail';
+import { flightOrigin, followDistrict, order, revealDistrict, slots, strip, wrapStart } from './rail';
 import { showcases } from './showcase';
 
 
 type Props = {
-  selected: number | null; live: boolean;
+  selected: number | null; live: boolean; follow:boolean;
   choose: (id: number, origin: number) => void;
   open: (id: number) => void;
   activity: () => void;
 };
 
-/** A horizontal drag browses only. Tap to enter, hold for a presentation. */
-export function DistrictRail({ selected, live, choose, open, activity }: Props) {
+/** Only a settled drag can switch the wall film. Tap to enter, hold to preview. */
+export function DistrictRail({ selected, live, choose, open, activity, follow }: Props) {
   const {fontScale,height}=useWindowDimensions();
   const [width, setWidth] = useState(0);
   const item = width / slots;
-  const art = railArt(width, height, fontScale);
+  const art = Math.min(item?Math.floor(item*.84):92,railArt(width,height,fontScale)+(height>735?16:0));
   const list = useRef<ComponentRef<typeof ScrollView>>(null);
   const initial = useRef(revealDistrict(slots, selected));
   const start = useRef<number>(initial.current);
@@ -35,6 +34,11 @@ export function DistrictRail({ selected, live, choose, open, activity }: Props) 
   const lastSelection = useRef(selected);
   const lastWidth = useRef(0);
   const dragging = useRef(false);
+  const fallback = useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  useLayoutEffect(()=>{
+    from.current=null;
+    return ()=>clearTimeout(fallback.current);
+  },[follow,item,selected]);
 
   const scroll = useMemo(() => Animated.event(
     [{ nativeEvent: { contentOffset: { x } } }], {
@@ -68,10 +72,14 @@ export function DistrictRail({ selected, live, choose, open, activity }: Props) 
   }, [selected, width, item, x]);
 
   function settle(x: number) {
+    clearTimeout(fallback.current);
+    if (!item) return;
     const index = Math.round(x / item);
     const next = wrapStart(index);
     if (from.current !== null) {
       activity();
+      const film=follow && followDistrict(from.current,next,selected);
+      if(film)choose(film.id,film.origin);
       if (live && Platform.OS === 'android' && wrapStart(from.current) !== next) Vibration.vibrate(8);
     }
     from.current = null;
@@ -87,8 +95,16 @@ export function DistrictRail({ selected, live, choose, open, activity }: Props) 
         contentOffset={offset} bounces={false} overScrollMode="never"
         snapToOffsets={offsets} decelerationRate="fast" disableIntervalMomentum
         scrollEventThrottle={16} directionalLockEnabled onScroll={scroll}
-        onScrollBeginDrag={() => { dragging.current = true; from.current = start.current; }}
-        onScrollEndDrag={() => { dragging.current = false; }}
+        onScrollBeginDrag={() => {
+          clearTimeout(fallback.current);
+          dragging.current = true; from.current = start.current;
+        }}
+        onScrollEndDrag={() => {
+          dragging.current = false;
+          // A short drag ending exactly on a snap may have no momentum event.
+          fallback.current=setTimeout(()=>settle(position.current*item),180);
+        }}
+        onMomentumScrollBegin={()=>clearTimeout(fallback.current)}
         onMomentumScrollEnd={event => settle(event.nativeEvent.contentOffset.x)}>
         {strip.map((id, index) => {
           const {key, title} = showcases[id];
@@ -115,9 +131,10 @@ export function DistrictRail({ selected, live, choose, open, activity }: Props) 
                   {scale: distance([.78,.94,1,.94,.78])}] : undefined}}>
                 <Sculpture id={id} size={art}/>
               </Animated.View>
-              <Text style={[styles.title, active && {color:'#9CE4DB'}]} numberOfLines={1} adjustsFontSizeToFit>
+              <Text style={[styles.title, active && styles.selected]} numberOfLines={1} adjustsFontSizeToFit>
                 {key === 'salud' ? S.healthShort : title}
               </Text>
+              <View style={[styles.mark,active&&styles.lit]}/>
             </Pressable>
           );
         })}
@@ -127,8 +144,11 @@ export function DistrictRail({ selected, live, choose, open, activity }: Props) 
 }
 
 const styles = StyleSheet.create({
-  rail: {width: '100%'},
+  rail: {width: '100%',backgroundColor:'#000'},
+  mark:{width:26,height:2,marginTop:5,borderRadius:1},
+  lit:{backgroundColor:'#D4A05A'},
+  selected:{color:'#F6D698',fontWeight:'600'},
   tile: {alignItems: 'center', paddingHorizontal: 4},
   down: {opacity: .65, transform: [{scale: .96}]},
-  title: {fontSize: 15, color: color.text, maxWidth: '100%',fontWeight:'500'},
+  title: {fontSize: 15, color:'#E4DAD0', maxWidth: '100%',fontWeight:'500'},
 });

@@ -1,7 +1,13 @@
 /** Every word the new app shows or says, in one place (platform/CLAUDE.md: no hard-coded user-facing strings). */
 export const S = {
   roxiCheck:'¿Hola?… ¿Seguís ahí?',
-  idleHelp:'Roxi espera 20 segundos antes de tocar el cristal. A los 30 comienza su primera escena. Tocá para volver. En Directo no hay escenas automáticas.',
+  idleHelp:'Para ver una escena de Roxi, abrí Distritos y elegí Escenas.',
+  studioTip:'Mantené pulsado un distrito para verlo en la pantalla del estudio.',
+  studioFilm:(name:string)=>'Ver película de '+name,
+  studioExpand:'Ampliar',
+  studioExpandLabel:(name:string)=>'Ampliar video de '+name,
+  studioPause:'Pausar vista previa',
+  studioResume:'Continuar vista previa',
   atlas:'Atlas',
   localGreeting:{morning:'Buenos días',afternoon:'Buenas tardes',night:'Buenas noches'},
   findTown:'Buscar una ciudad o un pueblo',
@@ -46,7 +52,7 @@ export const S = {
   districtNames: ["Mercadito","Santuario","Movilidad","Servicios","Trabajo","YavayaGo","Comunidad","Animales","Espacio Violeta","Hogar","Salud y Bienestar","Aprender","Negocios","Campo","Barrio","Diáspora"],
   healthShort: 'Salud',
   rememberDistrict: 'Recordar el último distrito que abrí',
-  quickDistrict: 'Tocá para abrir o mantené pulsado para ver en la mano de Roxi.',
+  quickDistrict: 'Tocá para abrir o mantené pulsado para ver el video en el estudio.',
   browseDistricts: 'Deslizá a la izquierda o a la derecha para ver más distritos.',
   sample: 'Vista previa',
   dismissDistrict: 'Bajar la mano',

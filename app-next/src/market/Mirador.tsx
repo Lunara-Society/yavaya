@@ -117,7 +117,7 @@ export function SavedHome({pins,exit}:{pins:Pins;exit:Action}) {
 const s=StyleSheet.create({
   page:{...StyleSheet.absoluteFill,zIndex:10,backgroundColor:'#080809'},
   preview:{minHeight:64,marginHorizontal:14,marginTop:9,borderRadius:17,flexDirection:'row',alignItems:'center',
-    padding:8,paddingRight:11,gap:6,backgroundColor:'#18181B',borderColor:'#393535',borderWidth:StyleSheet.hairlineWidth},
+    padding:8,paddingRight:11,gap:6,backgroundColor:'#120F0C',borderColor:'#57402A',borderWidth:StyleSheet.hairlineWidth},
   art:{alignItems:'center',justifyContent:'center',width:46,height:46,borderRadius:11,overflow:'hidden',backgroundColor:'#000'},
   poster:{position:'absolute',left:0,top:0,width:46,height:46},
   copy:{flex:1,gap:3,marginLeft:5},
