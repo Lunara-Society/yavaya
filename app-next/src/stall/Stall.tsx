@@ -3,7 +3,11 @@ import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'r
 import Svg, { Defs, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { Icon } from '../hub/icons';
-import { Gold, Heading, Note, Quiet, Room, Waiting, styles as kit } from '../hub/kit';
+import { Gold, Heading, Note, Opens, Quiet, Room, Waiting, styles as kit } from '../hub/kit';
+import { marketWords as M } from '../words/market';
+import { photoFor } from '../market/showroomLogic';
+import { SERVER_URL } from '../../../mobile/src/core/env';
+import { useStill } from '../hub/feel';
 import { ink, words } from '../hub/material';
 import { whatsapp } from '../hub/outside';
 import { sharePdf } from '../hub/paper';
@@ -33,42 +37,59 @@ export function Stall({ with: id, onBack }: ToolProps) {
 }
 
 function StallView({ stall, onBack }: { stall: StallData; onBack: () => void }) {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const still = useStill();
+  const [limit, extend] = useState(6);
+  const hero = stall.items.find(item => !item.reserved && photoFor(item.image, SERVER_URL));
+  const others = stall.items.filter(item => item.id !== hero?.id);
+  const photo = hero && photoFor(hero.image, SERVER_URL);
   const picture = useRef<Svg>(null);
   const [problem, setProblem] = useState(false);
   const [reporting, setReporting] = useState(false);
   const send = async (work: Promise<boolean>) => setProblem(!(await work));
   return (
-    <Room title={stall.own ? W.title : W.other} line={stall.own ? W.line : undefined} onBack={onBack}
+    <Room title={stall.name} line={stall.own ? W.title : undefined} onBack={onBack}
       footer={stall.own ? <Gold label={W.share} icon="share" onPress={() => void whatsapp(W.words(stall.name, stall.url))} /> : undefined}>
-      <TiltCard style={styles.card}>
-        <Text style={[words.title, styles.center]}>{stall.name}</Text>
-        {stall.founder.map((item) => <Text key={item.town} style={[words.label, styles.center, { color: ink.gold }]}>{W.founder(item.town, item.number)}</Text>)}
-        <View style={styles.code}><Qr text={stall.url} side={Math.min(width - 130, 250)} label={W.code} /></View>
-        <Text style={[words.label, styles.center]}>{W.code}</Text>
-      </TiltCard>
-      <Text style={[words.soft, styles.center]}>{[stall.deals.done ? W.deals(stall.deals.done) : W.noDeals, W.since(month(stall.since)), stall.phoneVerified ? W.phoneVerified : W.phoneNot].join(' · ')}</Text>
-      {stall.own ? (
-        <View style={kit.pair}>
-          <View style={kit.grow}><Quiet label={W.print} icon="page" onPress={() => void send(sharePdf(posterHtml(stall, { top: W.posterTop, foot: W.posterFoot }), W.print))} /></View>
-          <View style={kit.grow}><Quiet label={W.image} icon="camera" onPress={() => void send(sharePicture(picture, 'mi-puesto', W.title, 1080, 1350))} /></View>
-        </View>
-      ) : null}
+      {stall.founder.map((item) => <Text key={item.town} style={[words.label,{color:ink.gold}]}>{W.founder(item.town, item.number)}</Text>)}
+      <Text style={words.soft}>{[stall.deals.done ? W.deals(stall.deals.done) : W.noDeals, W.since(month(stall.since)), stall.phoneVerified ? W.phoneVerified : W.phoneNot].join(' · ')}</Text>
+      {hero && photo && <View style={styles.showcase}>
+        <Pressable accessibilityRole="button" accessibilityLabel={[hero.title,hero.price,hero.town,M.see].join('. ')}
+          onPress={()=>driver.show({kind:'listing',id:hero.id})} style={({pressed})=>pressed && styles.down}>
+          <Image source={{uri:photo}} resizeMode="contain" style={[styles.lead,still&&{maxHeight:160}]} accessibilityIgnoresInvertColors/>
+          <View style={styles.intro}>
+            <Text style={[words.label,{color:ink.gold}]}>{M.available}</Text>
+            <Text style={words.title}>{hero.title}</Text>
+            <Text style={words.body}>{[hero.price,hero.town].filter(Boolean).join(' · ')}</Text>
+          </View>
+        </Pressable>
+        {stall.own && <Quiet label={M.present} icon="film" onPress={()=>driver.show({kind:'tool',district:'mercado',tool:'present',with:hero.id})}/>}
+      </View>}
       {problem ? <Note tone="warn">{H.failed}</Note> : null}
-      <Heading>{W.items}</Heading>
+      {others.length>0 && <Heading>{W.items}</Heading>}
       {stall.items.length === 0 ? <Note>{W.none}</Note> : null}
       <View style={styles.grid}>
-        {stall.items.map((item) => (
+        {others.slice(0,limit).map((item) => (
           <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`${item.title}. ${item.price}`} onPress={() => driver.show({ kind: 'listing', id: item.id })} style={({ pressed }) => [styles.item, pressed && styles.down]}>
-            {item.image ? <Image source={{ uri: item.image }} style={styles.photo} accessibilityIgnoresInvertColors /> : <View style={[styles.photo, styles.empty]}><Icon name="tag" size={30} /></View>}
+            {item.image && photoFor(item.image,SERVER_URL) ? <Image source={{ uri: item.image }} style={styles.photo} accessibilityIgnoresInvertColors /> : <View style={[styles.photo, styles.empty]}><Icon name="tag" size={30} /></View>}
             <Text style={[words.body, { color: ink.gold }]}>{item.price}{item.reserved ? ` · ${W.reserved}` : ''}</Text>
             <Text style={words.label} numberOfLines={2}>{item.title}</Text>
           </Pressable>
         ))}
       </View>
+      {limit<others.length && <Quiet label={M.more} onPress={()=>extend(n=>n+6)}/>}
+      <Opens icon="code" label={W.code}>
+        <TiltCard style={styles.card}>
+          <Text style={[words.heading,styles.center]}>{stall.name}</Text>
+          <View style={styles.code}><Qr text={stall.url} side={Math.min(width - 130, 250)} label={W.code}/></View>
+        </TiltCard>
+        {stall.own && <>
+          <Quiet label={W.print} icon="page" onPress={()=>void send(sharePdf(posterHtml(stall,{top:W.posterTop,foot:W.posterFoot}),W.print))}/>
+          <Quiet label={W.image} icon="camera" onPress={()=>void send(sharePicture(picture,'mi-puesto',W.title,1080,1350))}/>
+        </>}
+      </Opens>
       {stall.own ? <Quiet label={W.sell} icon="plus" onPress={() => driver.show({ kind: 'sell', fields: {} })} /> : <Quiet label={W.report} icon="flag" onPress={() => setReporting(true)} />}
       {reporting ? <Report kind="member" id={stall.yayId} yayId={stall.yayId} onClose={(blocked) => { setReporting(false); if (blocked) onBack(); }} /> : null}
-      <View style={styles.offstage} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><StallPicture ref={picture} stall={stall} /></View>
+      {stall.own && <View style={styles.offstage} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><StallPicture ref={picture} stall={stall} /></View>}
     </Room>
   );
 }
@@ -97,6 +118,10 @@ function StallPicture({ ref, stall }: { ref: React.Ref<Svg>; stall: StallData })
 }
 
 const styles = StyleSheet.create({
+  showcase:{backgroundColor:'#141312',backgroundImage:'linear-gradient(121deg, #322717 0%, #101014 70%)',
+    borderWidth:1,borderColor:'#655033',borderRadius:22,overflow:'hidden',padding:10},
+  lead:{width:'100%',aspectRatio:1.38,maxHeight:300,borderRadius:14,backgroundColor:'#050506'},
+  intro:{gap:5,padding:10},
   card: { alignItems: 'center', gap: 10, paddingVertical: 26 },
   center: { textAlign: 'center' },
   code: { paddingVertical: 10 },

@@ -60,6 +60,13 @@ export function toggleCompare(pair:ShopItem[],item:ShopItem){
   if(pair.some(x=>x.id===item.id))return pair.filter(x=>x.id!==item.id);
   return pair.length===2?pair:[...pair,item];
 }
+export function corrections(body:unknown) {
+  if (!body || typeof body !== 'object' || !('respelled' in body) || !Array.isArray(body.respelled)) return [];
+  return body.respelled.slice(0,4).flatMap(item =>
+    item && typeof item.from === 'string' && typeof item.to === 'string' && item.from.trim() && item.to.trim() &&
+    item.from.length <= 80 && item.to.length <= 80 ? [{from:String(item.from),to:String(item.to)}] : []);
+}
+
 export function replaceCompared(pair:ShopItem[],rows:ShopItem[]){
   return pair.map(item=>rows.find(other=>other.id===item.id)??item);
 }

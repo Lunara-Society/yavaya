@@ -24,12 +24,13 @@ type Box = { x: number; y: number; width: number; height: number };
 const GROW_MS = 380;
 const FOLD_MS = 240;
 
-export function HubHost() {
+export function HubHost({foreground = true}: {foreground?: boolean}) {
+  const still = useStill();
   const { screen } = useDriver();
   const shown = screen?.kind === 'hub' || screen?.kind === 'tool' ? screen : null;
   const [district, setDistrict] = useState(shown?.district ?? null);
   const from = useRef<Box | null>(null);
-  useTilt(shown !== null);
+  useTilt(foreground && shown !== null && !still);
   useEffect(() => { if (shown) setDistrict(shown.district); }, [shown]);
   const [kind, name] = [shown?.kind, shown?.kind === 'tool' ? shown.tool : shown?.district];
   useEffect(() => { if (kind) count(kind === 'hub' ? 'hub.open' : 'tool.open'); }, [kind, name]);
@@ -45,21 +46,21 @@ export function HubHost() {
   const asking = tool?.tool === 'ask';
   const toRoom = useCallback(() => {
     const from = driver.from();
-    if (asking || (from?.kind === 'tool' && from.tool === 'ask')) return driver.back();
+    if (asking || from?.kind === 'shop' || from?.kind === 'listing' || (from?.kind === 'tool' && from.tool === 'ask')) return driver.back();
     if (district) driver.show({ kind: 'hub', district }, true);
   }, [asking, district]);
 
   const place = shown?.district ?? district;
   if (!place || !ROOMS[place]) return null;
   return (
-    <Modal visible={shown !== null} animationType="fade" onRequestClose={() => { if (!goBack()) driver.back(); }} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible={shown !== null} animationType={still ? "none" : "fade"} onRequestClose={() => { if (!goBack()) driver.back(); }} statusBarTranslucent navigationBarTranslucent>
       <View style={styles.window}>
         <RoxiBar />
         <View style={styles.window}>
-          {asking ? null : <Safe key={place} place={place} onBack={driver.back}><Hub district={place} active={shown !== null && !tool} open={open} onBack={driver.back} /></Safe>}
+          {asking || (tool && (driver.from()?.kind === 'shop' || driver.from()?.kind === 'listing')) ? null : <Safe key={place} place={place} onBack={driver.back}><Hub district={place} active={foreground && shown !== null && !tool} open={open} onBack={driver.back} /></Safe>}
           {tool ? <Grown key={`${tool.tool}:${tool.with ?? ''}`} from={from.current} onFolded={toRoom}>{(fold) => <Safe place={tool.tool} onBack={fold}><Tool id={tool.tool} district={place} with={tool.with} open={open} onBack={fold} /></Safe>}</Grown> : null}
         </View>
-        {shown?.kind==='hub' && <Passage screen={shown}/>}
+        {!still && shown?.kind==='hub' && <Passage screen={shown}/>}
       </View>
     </Modal>
   );

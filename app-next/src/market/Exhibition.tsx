@@ -10,6 +10,7 @@ import {SERVER_URL} from '../../../mobile/src/core/env';
 import type {ShopItem} from '../shop/paging';
 import {WorldModel} from './World';
 import {Delivery} from './Visitor';
+import {S} from '../strings';
 import {Compare} from './Showroom';
 import {photoFor,toggleCompare} from './showroomLogic';
 import {watchKey,fresh,previousPrice,type Watch} from './alma';
@@ -236,7 +237,7 @@ export function Exhibition({account,request:r,active,motion,sound,toggleSound,ex
     {run?<Pressable style={s.link} accessibilityRole="button" onPress={finish}>
       <Text style={s.gold}>{model?'Ver modelo ahora':'Ver foto ahora'}  ›</Text></Pressable>:
       model?<Text style={[s.note,{paddingVertical:12}]}>Deslizá sobre la miniatura para girarla</Text>:
-      hero?<Pressable style={s.link} accessibilityRole="link" onPress={browse}><Text style={s.gold} numberOfLines={1}>{hero.title}  ·  {hero.detail}</Text></Pressable>:null}
+      hero?<Pressable style={s.link} accessibilityRole="link" onPress={browse}><Text style={s.gold} numberOfLines={1}>{hero.featured===true ? S.shopFeatured+' · ' : ''}{hero.title}  ·  {hero.detail}</Text></Pressable>:null}
     {!run&&!!result&&result.length>=2&&<View style={{flexDirection:'row',alignItems:'center'}}>
       <Pressable style={s.link} accessibilityRole="button" onPress={()=>{pick([]);delivered.current=true;select(!choose);}}>
         <Text style={s.gold}>{choose?'Cancelar':'Comparar anuncios'}</Text>
@@ -255,7 +256,7 @@ export function Exhibition({account,request:r,active,motion,sound,toggleSound,ex
             if(next.length===2)show(true);
           }}>
           {!!pic&&<Image source={{uri:pic}} style={s.photo}/>}
-          <View style={{flex:1,gap:2}}><Text style={s.label} numberOfLines={1}>{checked?'✓  ':''}{item.title}</Text>
+          <View style={{flex:1,gap:2}}><Text style={s.label} numberOfLines={1}>{checked?'✓  ':''}{item.featured===true ? S.shopFeatured+' · ' : ''}{item.title}</Text>
             <Text style={s.gold} numberOfLines={1}>{item.detail}</Text>
             {was?<Text style={{color:'#E9C689',fontSize:12}}>Antes {was}</Text>:!!item.place&&<Text style={{color:'#C0BEBA',fontSize:12}} numberOfLines={1}>{item.place}</Text>}
           </View></Pressable>;
@@ -269,7 +270,7 @@ export function Exhibition({account,request:r,active,motion,sound,toggleSound,ex
     <Pressable accessibilityRole="button" style={({pressed})=>[s.cta,pressed&&{opacity:.72}]} onPress={browse}>
       <Text style={s.button} numberOfLines={1} adjustsFontSizeToFit>{isCity?'Ver casas en '+name:model?'Buscar motos en Mercadito':hero?'Ver anuncio':'Volver'}  ›</Text>
     </Pressable>
-    {compare&&pair.length===2&&<Compare items={pair} close={()=>{show(false);pick(prev=>prev.length===2?prev.slice(0,1):prev);}}
+    {compare&&pair.length===2&&<Compare active={active} items={pair} close={()=>{show(false);pick(prev=>prev.length===2?prev.slice(0,1):prev);}}
       open={item=>{show(false);pick([]);select(false);visit(item);}}
       remove={item=>{pick(pair.filter(v=>v.id!==item.id));}}/>}
   </View>;

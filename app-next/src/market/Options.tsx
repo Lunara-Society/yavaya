@@ -11,7 +11,7 @@ const modes=['auto','full','direct'] as const;
 type Mode=typeof modes[number];
 const setting='nexus.render.v1';
 
-export function useQuality(reduced:boolean,monitor:boolean){
+export function useQuality(reduced:boolean,monitor:boolean,view='home'){
   const [mode,select]=useState<Mode>('auto');
   const [loaded,ready]=useState(false);
   const [slow,lower]=useState(false);
@@ -54,7 +54,7 @@ export function useQuality(reduced:boolean,monitor:boolean){
     }
     const timer=setTimeout(()=>{frame=requestAnimationFrame(watch);},1900);
     return ()=>{clearTimeout(timer);clearTimeout(again);cancelAnimationFrame(frame);};
-  },[monitor,slow,mode,reduced]);
+  },[monitor,slow,mode,reduced,view]);
   return {mode,change,loaded,slow,warning,...renderPolicy(mode,reduced,slow)};
 }
 

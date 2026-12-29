@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 /**
@@ -16,13 +16,19 @@ export const done = (): void => quietly(Haptics.notificationAsync(Haptics.Notifi
 export const wrong = (): void => quietly(Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning));
 
 /** True when the phone asks for less movement. Everything still works; it just arrives without travelling. */
+// Stage already owns the system settings and frame-rate monitor. Outside Stage
+// (e.g. a standalone tool) keep the accessibility fallback.
+export const DistrictMotion = createContext<boolean | null>(null);
+
 export function useStill(): boolean {
+  const motion = useContext(DistrictMotion);
   const [still, setStill] = useState(false);
   useEffect(() => {
+    if (motion !== null) return;
     let alive = true;
     AccessibilityInfo.isReduceMotionEnabled().then((value) => { if (alive) setStill(value); }, () => undefined);
     const watch = AccessibilityInfo.addEventListener('reduceMotionChanged', setStill);
     return () => { alive = false; watch.remove(); };
-  }, []);
-  return still;
+  }, [motion]);
+  return motion === null ? still : !motion;
 }

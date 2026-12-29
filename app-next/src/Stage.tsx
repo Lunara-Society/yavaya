@@ -16,6 +16,8 @@ import { driver } from './roxi/driver';
 import { useDriver } from './roxi/useDriver';
 import { GREETED_ON_KEY, localDay, shouldGreet } from './roxi/greeting';
 import { useBookmarks } from './market/SavedPins';
+import { DistrictMotion } from './hub/feel';
+import { useQuality } from './market/Options';
 import { Shop } from './shop/Shop';
 
 const GREETING = require('../assets/roxi/roxi-greeting.mp3');
@@ -91,6 +93,9 @@ export function Stage() {
   // may wait in the background for hours after a deliberate Android exit.
   const marked = useRef(false);
   const { screen } = useDriver();
+  const view = screen?.kind === 'hub' ? screen.district : screen?.kind ?? 'home';
+  const quality = useQuality(reduced !== false, foreground && arrival === 'open' && !readerEnabled && voice.phase === 'idle',view);
+  const motion = foreground && quality.loaded && quality.ambient && !readerEnabled;
   useEffect(() => {
     if (arrival !== 'opening') { marked.current = false; return; }
     if (!foreground || screen || marked.current) return;
@@ -139,10 +144,12 @@ export function Stage() {
       <View style={[styles.root, {paddingTop: insets.top, paddingBottom: insets.bottom}, covered && styles.hidden]}
         pointerEvents={covered ? 'none' : 'auto'} accessibilityElementsHidden={covered}
         importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}>
-        <Shop pins={pins} />
-        <HubHost />
+        <DistrictMotion.Provider value={motion}>
+          <Shop pins={pins} foreground={foreground} />
+          <HubHost foreground={foreground} />
+        </DistrictMotion.Provider>
         <Arrivals />
-        <Districts pins={pins} reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
+        <Districts quality={quality} pins={pins} reader={readerEnabled} sound={sound} setSound={setSound} arrival={arrival} reduced={reduced !== false} foreground={foreground}
           greet={speak} finish={finish} interrupt={interrupt} speaking={greetingStatus.playing}
           restart={restart} replay={film => { interrupt(); setArrival(film); }}
           google={auth.status === 'signed_out' ?

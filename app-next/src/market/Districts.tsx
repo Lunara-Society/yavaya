@@ -12,7 +12,7 @@ import type { useBookmarks } from './SavedPins';
 import type { ShopItem } from '../shop/paging';
 import { Showroom } from './Showroom';
 import { Presencia, presenceAvailable } from './Presencia';
-import { Options, useQuality } from './Options';
+import { Options, type useQuality } from './Options';
 import { mayIdle } from './idle';
 import { stageMode, voiceIntent } from './performance';
 import { useWeather } from './Weather';
@@ -48,6 +48,7 @@ import type { StageBox } from './glass';
 import { Presenter } from './Presenter';
 
 type Props = {
+  quality: ReturnType<typeof useQuality>;
   pins: ReturnType<typeof useBookmarks>;
   sound: boolean;
   setSound: (enabled: boolean) => void;
@@ -101,7 +102,7 @@ const scenes:[Scene,string][]=[
   ['rain','Bajo la lluvia'],['orbit','Órbita'],['world','En su mano'],['quill','La pluma'],
   ['eclipse','Eclipse'],['stars','Estrellas'],['thanks','Latido'],['clock','La hora'],
 ];
-export function Districts({ pins, reader, sound, setSound, arrival, reduced, foreground, google, greet, finish, interrupt, restart, replay, browse, speaking }: Props) {
+export function Districts({ quality, pins, reader, sound, setSound, arrival, reduced, foreground, google, greet, finish, interrupt, restart, replay, browse, speaking }: Props) {
   const [panel,setPanel]=useState<'atlas'|'options'|'presencia'|'vitrina'|'exhibit'|null>(null);
   const [feature,offer]=useState<{account:string;request:Exhibit}|null>(null);
   const profile=usePlace();
@@ -134,7 +135,6 @@ export function Districts({ pins, reader, sound, setSound, arrival, reduced, for
   const railLit = !replaying || (obsidiana && awake);
   const mode=stageMode(panel,foreground,!!screen||grid||cinema||menu||saved||wide);
   const available=mode.home;
-  const quality=useQuality(reduced,available&&!opening&&!calling&&!expanded);
   const format=homeFormat(windowWidth,total||windowHeight,fontScale,quality.direct);
   const list=format.list && !replaying && !calling && !notice;
   const still=!quality.loaded || quality.still || reader || (list && !replaying);

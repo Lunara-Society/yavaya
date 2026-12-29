@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { mayAlert } from '../alerts/local';
@@ -10,6 +10,7 @@ import type { ToolProps } from '../hub/registry';
 import { ask, useServer } from '../hub/server';
 import { SignedIn } from '../hub/SignIn';
 import { driver } from '../roxi/driver';
+import { marketWords as M } from '../words/market';
 import { ALERTS, WANTED as W } from '../words/shared';
 
 /** "Lo busco": what the member is waiting for somebody to sell. The server matches it; the phone says so. */
@@ -23,10 +24,16 @@ export function Wanted({ onBack, with: start }: ToolProps) {
   const [town, setTown] = useState<Town | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const saving = useRef(false);
   const save = async () => {
+    if (saving.current) return;
+    if (!town && data?.items.some(item => !item.town && !item.category &&
+        item.query?.trim().toLowerCase() === query.trim().toLowerCase())) return setProblem(M.savedAlert);
     if (query.trim().length < SHORTEST) { wrong(); return setProblem(W.short); }
+    saving.current = true;
     setBusy(true);
     const reply = await ask('/searches', { query: query.trim(), placeCode: town?.code });
+    saving.current = false;
     setBusy(false);
     if (!reply.ok) return setProblem(reply.message);
     done();
@@ -41,7 +48,7 @@ export function Wanted({ onBack, with: start }: ToolProps) {
     <Room title={W.title} line={W.line} onBack={onBack}>
       <SignedIn>
         <Field label={W.what} value={query} placeholder={W.placeholder} maxLength={80} onChangeText={(text) => { setProblem(null); setQuery(text); }} />
-        <PlaceField label={W.place} town={town} onChange={setTown} />
+        <PlaceField label={W.place} town={town} onChange={next=>{setTown(next);setProblem(null);}} />
         <Gold label={W.save} icon="bell" busy={busy} onPress={() => void save()} />
         {problem ? <Note tone="warn">{problem}</Note> : null}
         <Heading>{W.list}</Heading>

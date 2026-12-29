@@ -3,7 +3,10 @@ import { Animated, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Tex
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
-import { useRoxi } from '../../../mobile/src/roxi/voice-context';
+import * as WebBrowser from 'expo-web-browser';
+import { SERVER_URL } from '../../../mobile/src/core/env';
+import { useAskRoxi } from './useAskRoxi';
+import { marketWords as M } from '../words/market';
 import { tap } from '../hub/feel';
 import { Icon } from '../hub/icons';
 import { Gold, Note, Quiet, Room, Round, Scroll, Slab, styles as kit, Waiting } from '../hub/kit';
@@ -77,7 +80,7 @@ function Ad({ listing, onBack, onSignIn }: { listing: AppListing; onBack: () => 
   const insets = useSafeAreaInsets();
   const scroll = useRef(new Animated.Value(0)).current;
   const [reporting, setReporting] = useState(false);
-  const ask = useAskRoxi(listing);
+  const ask = useAskRoxi(listingBrief(listing), S.askRoxiOpener);
   const badges = [listing.featured ? S.shopFeatured : null, STATUS_BADGE[listing.status] ?? null].filter((badge): badge is string => badge !== null);
   const open = listing.status === 'published' || listing.status === 'reserved';
   return (
@@ -117,24 +120,6 @@ function Ad({ listing, onBack, onSignIn }: { listing: AppListing; onBack: () => 
   );
 }
 
-/** The listing's facts wait while the call opens, and go to Roxi as soon as she is live. */
-function useAskRoxi(listing: AppListing): () => void {
-  const { phase, context, say, start } = useRoxi();
-  const waiting = useRef<string | null>(null);
-  const tell = useCallback((facts: string) => { context(facts); say(S.askRoxiOpener); }, [context, say]);
-  useEffect(() => {
-    if (phase !== 'live' || !waiting.current) return;
-    tell(waiting.current);
-    waiting.current = null;
-  }, [phase, tell]);
-  return () => {
-    const facts = listingBrief(listing);
-    if (phase === 'live') return tell(facts);
-    waiting.current = facts;
-    void start();
-  };
-}
-
 /** What is for sale, as large as the phone is wide, and it melts into the page: the photo is what sells. */
 function Photos({ photos, title, scroll }: { photos: string[]; title: string; scroll: Animated.Value }) {
   const { width, height } = useWindowDimensions();
@@ -147,7 +132,7 @@ function Photos({ photos, title, scroll }: { photos: string[]; title: string; sc
       <Animated.View style={{ transform: [{ translateY: stays }] }}>
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={settled}>
           {photos.map((uri, i) => (
-            <Image key={uri} source={{ uri }} style={{ width, height: side }} resizeMode="cover" accessible accessibilityLabel={W.photo(title, i + 1, photos.length)} accessibilityIgnoresInvertColors />
+            <Image key={uri} source={{ uri }} style={{ width, height: side }} resizeMode="contain" accessible accessibilityLabel={W.photo(title, i + 1, photos.length)} accessibilityIgnoresInvertColors />
           ))}
         </ScrollView>
       </Animated.View>
@@ -178,6 +163,12 @@ function Seller({ listing }: { listing: AppListing }) {
 
 /** For whoever sells: two ways to be seen by more people. */
 function Faster({ id }: { id: string }) {
+  const [failed, warn] = useState(false);
+  const feature = () => {
+    warn(false);
+    void WebBrowser.openBrowserAsync(SERVER_URL + '/mercadito/' + encodeURIComponent(id) + '#destacar')
+      .catch(() => warn(true));
+  };
   return (
     <Slab>
       <Text style={words.heading}>{FASTER.title}</Text>
@@ -188,6 +179,15 @@ function Faster({ id }: { id: string }) {
           <Icon name="next" size={18} />
         </Pressable>
       ))}
+      <Pressable accessibilityRole="link" onPress={feature} style={({pressed})=>[styles.way,styles.wayRow,pressed && kit.quietDown]}>
+        <Icon name="tag" size={22}/>
+        <View style={kit.grow}>
+          <Text style={words.body}>{M.feature}</Text>
+          <Text style={words.label}>{M.terms}</Text>
+        </View>
+        <Icon name="next" size={18}/>
+      </Pressable>
+      {failed && <Note tone="warn">{M.failed}</Note>}
     </Slab>
   );
 }

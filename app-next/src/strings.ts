@@ -113,7 +113,7 @@ export const S = {
   shopFirst: 'Todavía no hay nada a la venta. Lo primero que se publique se ve aquí.',
   shopError: 'No se pudo cargar el Mercadito. Revisá tu conexión.',
   shopRetry: 'Reintentar',
-  shopFeatured: 'Destacado',
+  shopFeatured: 'Patrocinado',
   shopBack: 'Volver',
   shopClose: 'Cerrar',
   shopContact: 'Escribir por WhatsApp',

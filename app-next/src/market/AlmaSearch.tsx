@@ -7,6 +7,7 @@ import {SERVER_URL} from '../../../mobile/src/core/env';
 import type {ShopItem} from '../shop/paging';
 import {appendPage,feedUrl,photoFor,toggleCompare} from './showroomLogic';
 import {previousPrice,savedSearch,fresh,filterListings,interpret,readWatch,summary,watchKey,type Watch} from './alma';
+import {S} from '../strings';
 import {Compare} from './Showroom';
 
 const speech=requireOptionalNativeModule<{dictate:()=>Promise<string>}>('Presencia');
@@ -168,7 +169,7 @@ export function AlmaSearch({memory,active,exit,open,focus,comparison}:Props){
         <Pressable onPress={()=>open(item)} accessibilityRole="button" accessibilityLabel={'Ver anuncio '+item.title}>
           {uri&&<Image key={item.id} source={{uri}} resizeMode="contain" accessibilityLabel={item.title}
             style={{width:'100%',height:Math.min(width*.39,height*.195),borderRadius:11,backgroundColor:'#07090F'}}/>}
-          {item.featured===true&&<Text style={s.meta}>DESTACADO</Text>}
+          {item.featured===true&&<Text style={s.meta}>{S.shopFeatured}</Text>}
           <Text style={s.name} numberOfLines={3}>{item.title}</Text>
           <Text style={s.price}>{item.detail}</Text>
           {before&&<Text style={s.meta}>Bajó de {before} desde tu aviso</Text>}
@@ -199,7 +200,7 @@ export function AlmaSearch({memory,active,exit,open,focus,comparison}:Props){
       </View>}
       {!!memory.note&&<Text accessibilityLiveRegion="polite" style={s.meta}>{memory.note}</Text>}
     </ScrollView>
-    {compare&&<Compare items={pair} remove={x=>select(toggleCompare(pair,x))} open={open} close={()=>flip(false)}/>}
+    {compare&&<Compare active={active} items={pair} remove={x=>select(toggleCompare(pair,x))} open={open} close={()=>flip(false)}/>}
   </View>;
 }
 const s=StyleSheet.create({

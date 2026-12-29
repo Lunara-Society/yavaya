@@ -8,6 +8,7 @@ export type ShopItem = {
   image: string | null;
   path: string;
   featured: boolean;
+  seller?: {name:string;yayId:string};
   at: string;
 };
 

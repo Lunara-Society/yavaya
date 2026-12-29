@@ -1,9 +1,11 @@
 import * as WebBrowser from 'expo-web-browser';
-import { useMemo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SERVER_URL } from '../../../mobile/src/core/env';
 import { Miniature } from '../market/Light';
-import { showcases } from '../market/showcase';
+import { districtSize, districtId, finishFor } from '../market/interiors';
+import { Sculpture } from '../market/Sculpture';
+import { Interior } from './Interior';
+import { S } from '../strings';
 import { driver } from '../roxi/driver';
 import { BodyStage } from '../salud/BodyStage';
 import { DISTRICTS, H, TOOLS as TOOL_WORDS } from '../words/hubs';
@@ -22,8 +24,6 @@ import { useServer } from './server';
 type Box = { x: number; y: number; width: number; height: number };
 type Props = { district: string; active: boolean; open: (tool: string, start?: string, box?: Box) => void; onBack: () => void };
 
-const STAGE = 300;
-const BODY_STAGE = 420;
 const POSTS = 4;
 
 export function Hub({ district, active, open, onBack }: Props) {
@@ -31,7 +31,7 @@ export function Hub({ district, active, open, onBack }: Props) {
   const said = DISTRICTS[district]!;
   const [first, ...rest] = room.tools;
   return (
-    <Room title={said.title} line={said.line} onBack={onBack}
+    <Room page={district} accent={finishFor(district).light} title={said.title} line={said.line} onBack={onBack}
       action={(
         <>
           <Pressable accessibilityRole="button" accessibilityLabel={TOOL_WORDS.ask!.title} onPress={() => open('ask')} hitSlop={8} style={styles.corner}><Icon name="search" size={24} tint={ink.gold} /></Pressable>
@@ -40,8 +40,8 @@ export function Hub({ district, active, open, onBack }: Props) {
       )}
       stage={<Table district={district} active={active} open={open} />}>
       <NowLine district={district} active={active} open={open} />
-      {first ? <Rise order={0}><ToolSlab id={first} open={open} leading /></Rise> : null}
-      {rest.map((id, index) => <Rise key={id} order={index + 1}><ToolSlab id={id} open={open} /></Rise>)}
+      {first ? <Rise order={0}><ToolSlab district={district} id={first} open={open} leading /></Rise> : null}
+      {rest.map((id, index) => <Rise key={id} order={index + 1}><ToolSlab district={district} id={id} open={open} /></Rise>)}
       {room.posts ? <Posts room={room.posts} open={open} district={district} active={active} /> : null}
       <Quiet label={H.webPage} icon="next" onPress={() => void WebBrowser.openBrowserAsync(`${SERVER_URL}${room.path}`)} />
     </Room>
@@ -50,24 +50,35 @@ export function Hub({ district, active, open, onBack }: Props) {
 
 function Table({ district, active, open }: Pick<Props, 'district' | 'active' | 'open'>) {
   const still = useStill();
-  const { width } = useWindowDimensions();
-  const id = useMemo(() => showcases.findIndex((entry) => entry.key === district), [district]);
-  if (ROOMS[district]!.stage === 'body') {
-    return <BodyStage height={BODY_STAGE} active={active} still={still} onPick={(zone) => { if (zone !== null) open('sheet', String(zone)); }} />;
-  }
-  const size = Math.min(width - 60, STAGE);
-  return <View style={styles.table}>{id >= 0 ? <Miniature id={id} size={size} live={active && !still} interactive /> : null}</View>;
+  const { width, height, fontScale } = useWindowDimensions();
+  const id = districtId(district);
+  const body = ROOMS[district]!.stage === 'body';
+  const size = districtSize(width, height, fontScale, still);
+  if (id < 0) return null;
+  return (
+    <Interior district={district} motion={!still && active}>
+      {body ? (
+        <BodyStage height={Math.min(still ? 272 : 420, Math.round(height * .43))} active={active} still={still}
+          onPick={(zone) => { if (zone !== null) open('sheet', String(zone)); }} />
+      ) : (
+        <View style={[styles.table,{height:size+14}]}>
+          {still ? <Sculpture id={id} size={size}/> : <Miniature id={id} size={size} live={active} interactive />}
+        </View>
+      )}
+    </Interior>
+  );
 }
 
-function ToolSlab({ id, open, leading = false }: { id: string; open: Props['open']; leading?: boolean }) {
+function ToolSlab({ id, district, open, leading = false }: { id: string; district:string; open: Props['open']; leading?: boolean }) {
+  const finish = finishFor(district);
   const said = TOOL_WORDS[id];
   const tool = TOOLS[id];
   if (!said || !tool) return null;
   return (
-    <Slab label={`${said.title}. ${said.line}`} onPress={(box) => open(id, undefined, box)} style={leading ? styles.leading : styles.row}>
-      <View style={[recess, leading ? styles.bigSign : styles.sign]}><Icon name={tool.icon} size={leading ? 34 : 25} weight={leading ? 1.4 : 1.6} /></View>
+    <Slab label={`${said.title}. ${said.line}`} onPress={(box) => open(id, undefined, box)} style={leading ? [styles.leading,{borderColor:finish.edge+'55',backgroundImage:'linear-gradient(125deg, '+finish.stone+' 0%, #0C1017 76%)'}] : styles.row}>
+      <View style={[recess, leading ? styles.bigSign : styles.sign]}><Icon tint={finish.light} name={tool.icon} size={leading ? 34 : 25} weight={leading ? 1.4 : 1.6} /></View>
       <View style={kit.grow}>
-        <Text style={leading ? [words.title, styles.leadingTitle] : words.heading}>{said.title}</Text>
+        <Text style={leading ? [words.title, styles.leadingTitle, {color:finish.light}] : words.heading}>{said.title}</Text>
         <Text style={words.soft}>{said.line}</Text>
       </View>
     </Slab>
@@ -82,7 +93,7 @@ function read(from: 'board' | 'feed', data: unknown): Post[] {
   const text = (value: unknown) => (typeof value === 'string' ? value : '');
   return items.map((item) => (from === 'board'
     ? { id: text(item.id), title: text(item.title), detail: [text(item.price), text(item.town), text(item.subdistrictLabel)].filter(Boolean).join(' · '), image: ((item.photos as string[] | undefined) ?? [])[0] ?? null, path: null }
-    : { id: text(item.id), title: text(item.title), detail: [text(item.detail), text(item.place)].filter(Boolean).join(' · '), image: text(item.image) || null, path: text(item.path) }));
+    : { id: text(item.id), title: text(item.title), detail: [item.featured === true ? S.shopFeatured : '', text(item.detail), text(item.place)].filter(Boolean).join(' · '), image: text(item.image) || null, path: text(item.path) }));
 }
 
 function Posts({ room, open, district, active }: { room: { from: 'board' | 'feed'; key: string }; open: Props['open']; district: string; active: boolean }) {
@@ -118,13 +129,13 @@ function Posts({ room, open, district, active }: { room: { from: 'board' | 'feed
 }
 
 const styles = StyleSheet.create({
-  corner: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
-  table: { height: STAGE + 12, alignItems: 'center', justifyContent: 'center' },
-  leading: { flexDirection: 'column', gap: 16, paddingVertical: 24 },
-  leadingTitle: { fontSize: 28, lineHeight: 34 },
+  corner: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  table: { alignItems: 'center', justifyContent: 'center' },
+  leading: { flexDirection: 'row', alignItems:'center', gap: 14, borderWidth:StyleSheet.hairlineWidth, paddingVertical: 18 },
+  leadingTitle: { fontSize: 24, lineHeight: 30 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16 },
   sign: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  bigSign: { width: 68, height: 68, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  bigSign: { width: 56, height: 56, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   posts: { gap: 8 },
   post: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 64, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: ink.line },
   picture: { width: 58, height: 58, borderRadius: 12, backgroundColor: '#11151D' },
