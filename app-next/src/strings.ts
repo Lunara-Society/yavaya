@@ -52,6 +52,8 @@ export const S = {
   districts: 'Distritos',
   districtNames: ["Mercadito","Santuario","Movilidad","Servicios","Trabajo","YavayaGo","Comunidad","Animales","Espacio Violeta","Hogar","Salud y Bienestar","Aprender","Negocios","Campo","Barrio","Diáspora"],
   healthShort: 'Salud',
+  previousDistrict: 'Distrito anterior',
+  nextDistrict: 'Distrito siguiente',
   rememberDistrict: 'Recordar el último distrito que abrí',
   quickDistrict: 'Tocá para abrir o mantené pulsado para ver el video en el estudio.',
   browseDistricts: 'Deslizá a la izquierda o a la derecha para ver más distritos.',

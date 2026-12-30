@@ -188,6 +188,10 @@ if [ -n "${PHONE:-}" ]; then
   if studio_swipe "Salud y Bienestar" swipe-left YavayaGo "02-studio-drag"; then
     studio_swipe YavayaGo swipe-right Mercadito "02-studio-reverse"
   fi
+  if touch_on "YavayaGo" hold; then
+    sleep 2; picture "02-studio-held"
+    studio_has "Ampliar video de YavayaGo" || problem "studio: a long press must preview YavayaGo without opening it"
+  fi
   if touch_on "Ver todos los distritos"; then
     sleep 2
     if touch_on "Santuario" hold; then

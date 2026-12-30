@@ -20,6 +20,19 @@ export function revealDistrict(start: number, id: number | null) {
   return target < 0 ? start : target + slots - center;
 }
 
+// Two extra cells at either end let a long drag cross the seam in one
+// movement. A short swipe advances one district, even on a wide screen.
+export const reach = slots - center;
+export function horizontalDrag(dx:number, dy:number) {
+  return Math.abs(dx)>9 && Math.abs(dx)>Math.abs(dy)*1.4;
+}
+
+export function railSteps(dx:number,dy:number,item:number) {
+  if (!(item>0) || !horizontalDrag(dx,dy) || Math.abs(dx)<Math.min(38,item*.34)) return 0;
+  const count=Math.max(1,Math.min(reach,Math.round(Math.abs(dx)/item)));
+  return dx<0 ? count : -count;
+}
+
 /** Rail and stage use the same width. Use the physical cell, including clones.
  * Null means the user came from the grid and the stream starts at Distritos. */
 export function flightOrigin(index: number, offset: number) {

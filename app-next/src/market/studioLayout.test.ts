@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {aperture, canPreview, crop, glass, plate, projection, room, screenBottom, spill, studioAspect, wallAudio} from './studioLayout.ts';
 import {focusDistrict, marketId, santuarioId, showcases, type Focus} from './showcase.ts';
-import {followDistrict, order, slots, strip, wrapStart} from './rail.ts';
+import {followDistrict, horizontalDrag, order, railSteps, revealDistrict, slots, strip, wrapStart} from './rail.ts';
 
 test('the measured glass is tied to the untrimmed studio master',()=>{
   const file=readFileSync('assets/districts/home/studio.webp');
@@ -60,6 +60,36 @@ test('the centre district follows a settled swipe in both directions and across 
       assert.equal(change?.origin,.5);
     }
     assert.deepEqual(strip.slice(start,start+slots),strip.slice(wrapStart(start),wrapStart(start)+slots));
+  }
+});
+
+test('the measured Android swipe centres YavayaGo and the reverse returns to Mercadito',()=>{
+  const item=720/1.75/slots;
+  const dx=(252-468)/1.75;
+  const start=revealDistrict(slots,marketId);
+  const next=start+railSteps(dx,0,item);
+  const after=followDistrict(next,marketId)!;
+  assert.equal(showcases[after.id]!.key,'yavayago');
+  assert.equal(followDistrict(next+railSteps(-dx,0,item),after.id)!.id,marketId);
+});
+
+test('taps, short returns and vertical gestures stay put and long swipes never reveal a blank cell',()=>{
+  assert.equal(horizontalDrag(4,0),false);
+  assert.equal(horizontalDrag(31,10),true);
+  for(const width of [320,360,412,720,1080]){
+    const item=width/slots;
+    for(const sign of [-1,1]){
+      assert.equal(railSteps(sign*18,0,item),0);
+      assert.equal(railSteps(sign*100,105,item),0);
+      assert.equal(railSteps(sign*42,2,item),-sign);
+      assert.equal(railSteps(sign*item,0,item),-sign);
+      for(const id of order){
+        const start=revealDistrict(slots,id);
+        const next=start+railSteps(sign*width,1,item);
+        assert.equal(next-start,-2*sign);
+        assert.deepEqual(strip.slice(next,next+slots),strip.slice(wrapStart(next),wrapStart(next)+slots));
+      }
+    }
   }
 });
 
