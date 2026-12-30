@@ -97,14 +97,7 @@ touch_on() {
   case "${2:-tap}" in
     press) part "$1 at $x,$y"; ask shell input swipe "$x" "$y" "$x" "$y" 110 ;;
     hold) ask shell input swipe "$x" "$y" "$x" "$y" 850 ;;
-    swipe-left|swipe-right)
-      # A title's bounds can be much narrower than its district. Use its
-      # vertical centre but travel just under one third of the whole row.
-      local w=${SCREEN%%x*}
-      local from=$((w * 65 / 100)) to=$((w * 35 / 100))
-      if [ "$2" = swipe-right ]; then from=$((w * 35 / 100)); to=$((w * 65 / 100)); fi
-      part "$2 from $from,$y to $to,$y"
-      ask shell input swipe "$from" "$y" "$to" "$y" 320 ;;
+    rail) RAIL_Y=$y ;;
     *) ask shell input tap "$x" "$y" ;;
   esac
 }
@@ -116,8 +109,11 @@ studio_has() {
   ask shell cat /sdcard/studio.xml | grep -E "(content-desc|text)=\"$1" > /dev/null
 }
 studio_swipe() {
-  local anchor="$1" direction="$2" expected="$3" frame="$4"
-  touch_on "$anchor" "$direction" || return 1
+  local direction="$1" expected="$2" frame="$3" w=${SCREEN%%x*}
+  local from=$((w * 65 / 100)) to=$((w * 35 / 100))
+  if [ "$direction" = swipe-right ]; then from=$((w * 35 / 100)); to=$((w * 65 / 100)); fi
+  part "$direction from $from,$RAIL_Y to $to,$RAIL_Y"
+  ask shell input swipe "$from" "$RAIL_Y" "$to" "$RAIL_Y" 320 || return 1
   sleep 3; picture "$frame"
   if ! studio_has "Ampliar video de $expected"; then
     problem "studio: $direction did not centre $expected"
@@ -185,10 +181,15 @@ if [ -n "${PHONE:-}" ]; then
     sleep 1
     studio_has "Silenciar vista previa" || problem "studio: speaker did not switch on"
   fi
-  if studio_swipe "Salud y Bienestar" swipe-left YavayaGo "02-studio-drag"; then
-    studio_swipe YavayaGo swipe-right Mercadito "02-studio-reverse"
-  fi
-  if touch_on "YavayaGo" hold; then
+  # Measure the row once. A selected district name also appears in Mirador,
+  # lower on the screen. Swiping there would open a different player.
+  if touch_on "Salud y Bienestar" rail &&
+     studio_swipe swipe-left YavayaGo "02-studio-drag" &&
+     studio_swipe swipe-right Mercadito "02-studio-reverse"; then
+    # YavayaGo is back in the right-hand third of the same three-cell row.
+    right_x=$(( ${SCREEN%%x*} * 5 / 6 ))
+    part "hold YavayaGo at $right_x,$RAIL_Y"
+    ask shell input swipe "$right_x" "$RAIL_Y" "$right_x" "$RAIL_Y" 850
     sleep 2; picture "02-studio-held"
     studio_has "Ampliar video de YavayaGo" || problem "studio: a long press must preview YavayaGo without opening it"
   fi
