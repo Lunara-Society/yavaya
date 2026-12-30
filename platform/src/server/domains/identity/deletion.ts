@@ -92,6 +92,9 @@ import {
   verificationChallenges,
   whatsappContacts,
   workApplications,
+  workInterviews,
+  workSearches,
+  workSavedPosts,
   workEmployers,
   workPosts,
   workProfiles,
@@ -164,6 +167,8 @@ const PERSONAL: Owned[] = [
   { table: twoStepRecoveryCodes, owner: twoStepRecoveryCodes.userId },
   // What they told the districts about themselves: the work profile and what they wrote to employers, their answers to
   // adopt, their papers as a rescuer, provider, employer, driver or organisation (with their WhatsApp).
+  { table: workSearches, owner: workSearches.userId },
+  { table: workSavedPosts, owner: workSavedPosts.userId },
   { table: workApplications, owner: workApplications.candidateUserId },
   { table: workProfiles, owner: workProfiles.userId },
   { table: workEmployers, owner: workEmployers.userId },
@@ -271,6 +276,7 @@ async function removePublicContent(tx: Executor, userId: string, now: Date): Pro
   await tx.update(communityPosts).set({ ...removedBy, updatedAt: now }).where(and(eq(communityPosts.authorUserId, userId), ne(communityPosts.status, REMOVED)));
   await tx.update(communityReplies).set(removedBy).where(and(eq(communityReplies.authorUserId, userId), ne(communityReplies.status, REMOVED)));
   await tx.update(servicesRequests).set({ ...removedBy, updatedAt: now }).where(and(eq(servicesRequests.requesterUserId, userId), ne(servicesRequests.status, REMOVED)));
+  await tx.execute(sql`delete from ${workInterviews} where application_id in (select a.id from work_applications a join work_posts p on a.post_id = p.id where p.employer_user_id = ${userId})`);
   await tx.update(workPosts).set({ ...removedBy, updatedAt: now }).where(and(eq(workPosts.employerUserId, userId), ne(workPosts.status, REMOVED)));
   await tx.update(animalsListings).set({ ...removedBy, updatedAt: now }).where(and(eq(animalsListings.rescuerUserId, userId), ne(animalsListings.status, REMOVED)));
   await tx.update(animalsLostFound).set({ ...removedBy, updatedAt: now }).where(and(eq(animalsLostFound.authorUserId, userId), ne(animalsLostFound.status, REMOVED)));

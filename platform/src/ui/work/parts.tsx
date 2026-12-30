@@ -7,7 +7,7 @@ import { formatDate } from '@/ui/mercadito/format';
  * A job or project, the way someone looking for work reads it: what, for
  * whom, where, and — before anything else they would have to ask — the pay.
  */
-export function PostCard({ post, t, locale, footer }: { post: PostCardView; t: Translator; locale: string; footer?: string }) {
+export function PostCard({ post, t, locale, footer, children }: { post: PostCardView; t: Translator; locale: string; footer?: string; children?: React.ReactNode }) {
   return (
     <article className={post.featured ? 'wk-post is-featured' : 'wk-post'}>
       {/* Paid placement is always labelled. */}
@@ -26,9 +26,11 @@ export function PostCard({ post, t, locale, footer }: { post: PostCardView; t: T
       </p>
       <p className="sv-meta">
         {formatDate(post.createdAt, locale)}
+        {post.status === 'open' && <> · {t('work.post.open_until', { date: formatDate(post.expiresAt, locale) })}</>}
         {post.applicationCount > 0 ? ` · ${post.applicationCount === 1 ? t('work.post.applications_one') : t('work.post.applications', { count: post.applicationCount })}` : ''}
       </p>
       {footer ? <p className="an-foot">{footer}</p> : null}
+      {children}
     </article>
   );
 }

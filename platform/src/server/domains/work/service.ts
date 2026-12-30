@@ -33,6 +33,9 @@ import { publishActivity } from '@/server/domains/notifications/activity';
 
 type AuditContext = { ipHash?: string | null; userAgentHash?: string | null };
 const POST = 'work_post';
+// The scheduled expiry job can run late. Apply the deadline to reads and writes immediately.
+const unexpired = () => sql<boolean>`${workPosts.expiresAt} > now()`;
+const accepting = (post: {status: string; expiresAt: Date}) => post.status === 'open' && post.expiresAt.getTime() > Date.now();
 const PROFILE = 'work_profile';
 const EMPLOYER = 'work_employer';
 
@@ -58,7 +61,7 @@ const whatsapp = z.string().transform((value, ctx) => {
   return normalized ?? '';
 });
 
-async function activeMember(executor: Executor, userId: string): Promise<void> {
+export async function activeMember(executor: Executor, userId: string): Promise<void> {
   const [user] = await executor.select({ status: users.status }).from(users).where(eq(users.id, userId)).limit(1);
   if (!user) throw errors.unauthenticated();
   if (user.status === 'pending_verification') throw new DomainError('forbidden', 'work.error.verify_email');
@@ -310,7 +313,7 @@ export async function openPostCount(executor: Executor, employerUserId: string):
   const [open] = await executor
     .select({ count: sql<number>`count(*)::int` })
     .from(workPosts)
-    .where(and(eq(workPosts.employerUserId, employerUserId), eq(workPosts.status, 'open')));
+    .where(and(eq(workPosts.employerUserId, employerUserId), eq(workPosts.status, 'open'), unexpired()));
   return open?.count ?? 0;
 }
 
@@ -400,13 +403,13 @@ export async function featurePost(
 ): Promise<{ featuredUntil: Date; cost: number }> {
   const now = params.now ?? new Date();
   const [post] = await tx
-    .select({ employer: workPosts.employerUserId, status: workPosts.status, featuredUntil: workPosts.featuredUntil })
+    .select({ employer: workPosts.employerUserId, status: workPosts.status, expiresAt: workPosts.expiresAt, featuredUntil: workPosts.featuredUntil })
     .from(workPosts)
     .where(eq(workPosts.id, params.postId))
     .limit(1)
     .for('update');
   if (!post || post.employer !== params.employerUserId) throw errors.notFound('work_post');
-  if (post.status !== 'open') throw errors.conflict('work.error.not_featurable');
+  if (!accepting(post)) throw errors.conflict('work.error.not_featurable');
   const { featureDays } = await workPricingRules(tx);
   const featuredUntil = featuredUntilAfterPurchase(post.featuredUntil, featureDays, now);
   const charge = await chargeForAction(tx, {
@@ -484,12 +487,13 @@ export async function apply(tx: Executor, params: { candidateUserId: string; pos
   if (profile.status !== 'active') throw new DomainError('forbidden', 'work.error.suspended');
   const [post] = await tx.select().from(workPosts).where(eq(workPosts.id, params.postId)).limit(1).for('update');
   if (!post || post.status === 'removed') throw errors.notFound('work_post');
-  if (post.status !== 'open') throw errors.conflict('work.error.closed');
+  if (!accepting(post)) throw errors.conflict('work.error.closed');
   if (post.employerUserId === params.candidateUserId) throw errors.validation('work.error.own');
   const [open] = await tx
     .select({ count: sql<number>`count(*)::int` })
     .from(workApplications)
-    .where(and(eq(workApplications.candidateUserId, params.candidateUserId), inArray(workApplications.status, ['submitted', 'shortlisted'])));
+    .innerJoin(workPosts, eq(workPosts.id, workApplications.postId))
+    .where(and(unexpired(), eq(workPosts.status, 'open'), eq(workApplications.candidateUserId, params.candidateUserId), inArray(workApplications.status, ['submitted', 'shortlisted'])));
   if ((open?.count ?? 0) >= R.maxOpenApplicationsPerCandidate) throw errors.conflict('work.error.too_many_applications', { limit: R.maxOpenApplicationsPerCandidate });
   const inserted = await tx
     .insert(workApplications)
@@ -532,6 +536,7 @@ export async function decideApplication(
     .for('update');
   if (!row || row.post.employerUserId !== params.employerUserId) throw errors.notFound('work_application');
   const { application, post } = row;
+  if (!accepting(post)) throw errors.conflict('work.error.closed');
   const allowed: Record<ApplicationStep, string[]> = { shortlist: ['submitted'], decline: ['submitted', 'shortlisted'], hire: ['submitted', 'shortlisted'] };
   if (!allowed[params.step].includes(application.status)) throw errors.conflict('work.error.not_open');
   const status = params.step === 'shortlist' ? 'shortlisted' : params.step === 'decline' ? 'declined' : 'hired';
@@ -631,6 +636,7 @@ function localized(name: string, names: unknown, locale: string): string {
 }
 
 export type PostCard = {
+  owned?: boolean;
   id: string;
   kind: 'job' | 'project';
   employment: string;
@@ -653,7 +659,7 @@ export type PostCard = {
   featuredUntil: Date | null;
 };
 
-const cardColumns = {
+export const cardColumns = {
   id: workPosts.id,
   kind: workPosts.kind,
   employment: workPosts.employment,
@@ -675,39 +681,41 @@ const cardColumns = {
   featuredUntil: workPosts.featuredUntil,
 };
 
-type CardRow = Omit<PostCard, 'placeName'> & { placeName: string; placeNames: unknown };
-const toCard = (row: CardRow, locale: string): PostCard => {
+export type CardRow = Omit<PostCard, 'placeName'> & { placeName: string; placeNames: unknown };
+export const toCard = (row: CardRow, locale: string): PostCard => {
   const { placeNames, ...rest } = row;
-  return { ...rest, placeName: localized(row.placeName, placeNames, locale) };
+  const expired = row.status === 'open' && !accepting(row);
+  return { ...rest, status: expired ? 'closed' : row.status, featured: accepting(row) && row.featured, placeName: localized(row.placeName, placeNames, locale) };
 };
 
 /** An offer, as the search reads it. Its pay is whatever the employer wrote, so no amount is compared (docs/SEARCH.md). */
-export const OFFER_SOUGHT = { title: workPosts.title, text: workPosts.description, place: placeNames() };
+export const OFFER_SOUGHT = { title: workPosts.title, text: sql<string>`concat_ws(' ', ${workPosts.description}, ${workPosts.requirements}, ${workPosts.companyName})`, place: placeNames() };
 /** The words of the newest offers, for a typing mistake to be compared with. */
 export const workWords = (executor: Executor): Promise<string[]> =>
-  wordsOf(executor, sql`select concat_ws(' ', ${workPosts.title}, ${workPosts.description}) as said from ${workPosts} where ${workPosts.status} = 'open' order by ${workPosts.createdAt} desc`);
+  wordsOf(executor, sql`select concat_ws(' ', ${workPosts.title}, ${workPosts.description}) as said from ${workPosts} where ${workPosts.status} = 'open' and ${unexpired()} order by ${workPosts.createdAt} desc`);
 
 export async function listPosts(
   executor: Executor,
-  params: { locale: string; field?: string; kind?: string; placeCode?: string; remoteOnly?: boolean; page?: number; look?: Look; how?: How },
+  params: { locale: string; viewerId?: string | null; field?: string; kind?: string; employment?: string; placeCode?: string; remoteOnly?: boolean; page?: number; look?: Look; how?: How },
 ): Promise<{ items: PostCard[]; hasMore: boolean; page: number }> {
   const page = Math.max(1, Math.min(params.page ?? 1, 200));
-  const conditions = [eq(workPosts.status, 'open')];
+  const conditions = [eq(workPosts.status, 'open'), unexpired()];
+  if (params.employment && (EMPLOYMENT_TYPES as readonly string[]).includes(params.employment)) conditions.push(eq(workPosts.employment, params.employment));
   if (params.field && (WORK_FIELDS as readonly string[]).includes(params.field)) conditions.push(eq(workPosts.field, params.field));
   if (params.kind === 'job' || params.kind === 'project') conditions.push(eq(workPosts.kind, params.kind));
   if (params.remoteOnly) conditions.push(eq(workPosts.placeMode, 'remote'));
   if (params.placeCode) conditions.push(sql`(${locations.code} = ${params.placeCode} or ${params.placeCode} = any(${locations.path}))`);
   if (params.look) conditions.push(fits(OFFER_SOUGHT, params.look, { how: params.how }));
   const rows = await executor
-    .select(cardColumns)
+    .select({ ...cardColumns, owned: params.viewerId ? sql<boolean>`${workPosts.employerUserId} = ${params.viewerId}` : sql<boolean>`false` })
     .from(workPosts)
     .innerJoin(locations, eq(locations.id, workPosts.locationId))
     .innerJoin(users, eq(users.id, workPosts.employerUserId))
     .where(and(...conditions))
-    .orderBy(featuredFirst(workPosts.featuredUntil), ...(params.look?.groups.length ? [desc(nearness(OFFER_SOUGHT, params.look, params.how))] : []), desc(workPosts.createdAt))
+    .orderBy(featuredFirst(workPosts.featuredUntil), ...(params.look?.groups.length ? [desc(nearness(OFFER_SOUGHT, params.look, params.how))] : []), desc(workPosts.createdAt), desc(workPosts.id))
     .limit(R.pageSize + 1)
     .offset((page - 1) * R.pageSize);
-  return { items: rows.slice(0, R.pageSize).map((row) => toCard(row as CardRow, params.locale)), hasMore: rows.length > R.pageSize, page };
+  return { items: rows.slice(0, R.pageSize).map((row) => toCard(row as CardRow, params.locale)), hasMore: page < 200 && rows.length > R.pageSize, page };
 }
 
 export type ProfileSummary = {
@@ -802,7 +810,8 @@ export async function getPost(executor: Executor, params: { postId: string; view
       decisionNote: r.application.decisionNote,
       createdAt: r.application.createdAt,
       candidate: summaries.get(r.application.candidateUserId) ?? null,
-      whatsappE164: r.whatsappE164,
+      whatsappE164: row.status !== 'removed' && summaries.get(r.application.candidateUserId)?.status === 'active' &&
+        (r.application.status === 'hired' || (accepting(row) && ['submitted', 'shortlisted'].includes(r.application.status))) ? r.whatsappE164 : null,
     }));
   }
   const [mine] = params.viewerId
@@ -812,14 +821,16 @@ export async function getPost(executor: Executor, params: { postId: string; view
         .where(and(eq(workApplications.postId, row.id), eq(workApplications.candidateUserId, params.viewerId)))
         .limit(1)
     : [];
+  // Keep contact data out of the card, including at runtime. A type assertion alone cannot strip it.
+  const { whatsappE164, employerUserId: _owner, requirements, employerYay, locationId, ...card } = row;
   return {
-    post: { ...toCard(row as CardRow, params.locale), requirements: row.requirements, employerYayId: formatYayId(row.employerYay), locationId: row.locationId },
+    post: { ...toCard(card as CardRow, params.locale), requirements, employerYayId: formatYayId(employerYay), locationId },
     employerReputation: await getScore(executor, row.employerUserId),
     isEmployer,
     applications,
     myApplication: mine ?? null,
     // The employer's WhatsApp, for a candidate they shortlisted or hired.
-    employerWhatsapp: mine && (mine.status === 'shortlisted' || mine.status === 'hired') ? row.whatsappE164 : null,
+    employerWhatsapp: mine && ((mine.status === 'shortlisted' && accepting(row)) || mine.status === 'hired') ? whatsappE164 : null,
   };
 }
 
@@ -837,7 +848,7 @@ export async function myPosts(executor: Executor, params: { userId: string; loca
 
 export async function myApplications(executor: Executor, params: { userId: string; locale: string }) {
   const rows = await executor
-    .select({ ...cardColumns, applicationId: workApplications.id, applicationStatus: workApplications.status })
+    .select({ ...cardColumns, applicationId: workApplications.id, applicationStatus: workApplications.status, appliedAt: workApplications.createdAt, decidedAt: workApplications.decidedAt })
     .from(workApplications)
     .innerJoin(workPosts, eq(workPosts.id, workApplications.postId))
     .innerJoin(locations, eq(locations.id, workPosts.locationId))
@@ -845,7 +856,7 @@ export async function myApplications(executor: Executor, params: { userId: strin
     .where(and(eq(workApplications.candidateUserId, params.userId), ne(workPosts.status, 'removed')))
     .orderBy(desc(workApplications.createdAt))
     .limit(50);
-  return rows.map((row) => ({ ...toCard(row as CardRow, params.locale), applicationId: row.applicationId, applicationStatus: row.applicationStatus }));
+  return rows.map((row) => ({ ...toCard(row as CardRow, params.locale), applicationId: row.applicationId, applicationStatus: row.applicationStatus, lastUpdate: row.decidedAt ?? row.appliedAt }));
 }
 
 export async function workReviewQueue(executor: Executor, actor: AuthContext | null, locale: string) {

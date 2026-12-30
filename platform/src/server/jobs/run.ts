@@ -1,3 +1,5 @@
+import { checkSearches } from '@/server/domains/work/desk';
+import { remindMeetings } from '@/server/domains/work/interviews';
 import 'dotenv/config';
 import { closeDb, db } from '@/server/db/client';
 import { graduateMonitoredAccounts } from '@/server/domains/identity/service';
@@ -177,7 +179,9 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
   /** Job and project posts close after their time; employer and candidates are told. */
   'expire-work-posts': async () => {
     const result = await expireWorkPosts(db());
-    return { summary: `closed ${result.closed} work post(s)` };
+    const reminded = await db().transaction(tx => remindMeetings(tx));
+    const searches = await checkSearches(db());
+    return { summary: `closed ${result.closed} work post(s), ${reminded} interview reminders, ${searches.sent} search notices` };
   },
 
   /** Espacio Violeta forgets: old messages, old conversations, decided reports. */

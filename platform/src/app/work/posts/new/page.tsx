@@ -1,3 +1,4 @@
+import { ImportDraft } from '@/ui/work/ImportDraft';
 import type { Metadata } from 'next';
 import { randomUUID } from 'node:crypto';
 import Link from 'next/link';
@@ -101,6 +102,12 @@ export default async function NewPostPage({ searchParams }: { searchParams: Prom
         </p>
         {error ? <p className="mk-error">{t(error as MessageKey, LIMITS)}</p> : null}
         <form action={publishPostAction} className="mk-form" style={{ marginTop: 18 }}>
+          <ImportDraft kind={kind} labels={{
+            title:t('work.feed.title'),help:t('work.feed.help'),template:t('work.feed.template'),use:t('work.feed.use'),
+            failed:t('work.feed.invalid'),done:t('work.feed.done'),busy:t('work.cv.busy'),offerTitle:t('work.form.post_title'),
+            field:t('work.form.field'), employment:t('work.form.employment'), payText:t('work.form.pay'),
+            description:t('work.form.description'),requirements:t('work.form.requirements'),placeMode:t('work.form.place_mode'),
+          }}/>
           <RoxiPrefill form="job_post" notice={t('roxi.prefill.notice')} />
           <KeepTyped form="job_post" />
           <input type="hidden" name="kind" value={kind} />

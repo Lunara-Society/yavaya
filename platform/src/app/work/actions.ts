@@ -1,5 +1,9 @@
 'use server';
 
+import { changeDesk } from '@/server/domains/work/desk';
+import { schedule } from '@/server/domains/work/interviews';
+import { getTranslator } from '@/i18n/server';
+import type { MessageKey } from '@/i18n';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { db } from '@/server/db/client';
@@ -58,6 +62,8 @@ async function signedIn() {
 
 export async function saveProfileAction(formData: FormData): Promise<void> {
   const session = await signedIn();
+  const next = field(formData, 'next');
+  const profilePage = UUID.test(next) ? `/work/profile?next=${next}` : '/work/profile';
   const years = field(formData, 'experienceYears').trim();
   const parsed = profileInputSchema.safeParse({
     headline: field(formData, 'headline'),
@@ -70,14 +76,13 @@ export async function saveProfileAction(formData: FormData): Promise<void> {
     whatsapp: field(formData, 'whatsapp'),
     openToWork: formData.get('openToWork') === 'on',
   });
-  if (!parsed.success) redirect(back('/work/profile', parsed.error.issues[0]?.message ?? 'error.validation_failed'));
+  if (!parsed.success) redirect(back(profilePage, parsed.error.issues[0]?.message ?? 'error.validation_failed'));
   try {
     const audit = await auditContext();
     await db().transaction((tx) => saveProfile(tx, { userId: session.user.userId, input: parsed.data, audit }));
   } catch (error) {
-    redirect(back('/work/profile', errorKey(error)));
+    redirect(back(profilePage, errorKey(error)));
   }
-  const next = field(formData, 'next');
   redirect(UUID.test(next) ? `/work/posts/${next}#apply` : '/work/profile?saved=1');
 }
 
@@ -260,4 +265,32 @@ export async function reviewEmployerAction(formData: FormData): Promise<void> {
   }
   revalidatePath('/admin/work');
   redirect('/admin/work?done=1#employers');
+}
+
+export async function deskAction(_previous: string, form: FormData): Promise<string> {
+  const { user } = await signedIn();
+  const { t } = await getTranslator();
+  try {
+    await db().transaction(tx => changeDesk(tx, user.userId, {
+      action: field(form, 'operation'), id: field(form, 'id'), query: field(form, 'query'), enabled: field(form, 'enabled') === '1',
+    }));
+  } catch (error) {
+    return t(errorKey(error) as MessageKey);
+  }
+  revalidatePath('/work', 'layout');
+  return t('work.desk.updated');
+}
+
+export async function interviewAction(form: FormData) {
+  const { user } = await signedIn();
+  const postId = field(form, 'postId');
+  if (!UUID.test(postId)) redirect('/work/mine');
+  let target: string;
+  try {
+    target = await db().transaction(tx => schedule(tx, user.userId, Object.fromEntries(form)));
+  } catch (error) {
+    redirect(back('/work/posts/' + postId, errorKey(error)));
+  }
+  revalidatePath('/work/mine');
+  redirect('/work/posts/' + target + '?meeting=1#meet-' + field(form, 'applicationId'));
 }

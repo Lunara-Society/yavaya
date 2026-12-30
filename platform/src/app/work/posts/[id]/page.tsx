@@ -1,3 +1,9 @@
+import { interviews } from '@/server/domains/work/interviews';
+import { savedIds } from '@/server/domains/work/desk';
+import { Meeting } from '@/ui/work/Meeting';
+import { DeskButton } from '@/ui/work/DeskButton';
+import { ApplicantSearch } from '@/ui/work/ApplicantSearch';
+import { ApplicationMessage } from '@/ui/work/ApplicationMessage';
 import type { Metadata } from 'next';
 import { previewMetadata } from '@/ui/site/share-meta';
 import Link from 'next/link';
@@ -26,7 +32,7 @@ import { siteUrl } from '@/server/seo';
 export const dynamic = 'force-dynamic';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-type Params = { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; applied?: string; published?: string; reported?: string; feature?: string }> };
+type Params = { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; applied?: string; published?: string; reported?: string; feature?: string; stage?: string; meeting?: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params;
@@ -45,6 +51,13 @@ export default async function WorkPostPage({ params, searchParams }: Params) {
   if (!found) notFound();
   const { post, isEmployer, applications, myApplication, employerWhatsapp, employerReputation } = found;
   const page = `/work/posts/${post.id}`;
+  const [meetings, bookmarks] = userId ? await Promise.all([interviews(db(), userId, id), savedIds(db(), userId)]) : [[], []] as const;
+  const bookmarked = bookmarks.some(key => key === id);
+  const stages = ['submitted', 'shortlisted', 'hired', 'declined']
+    .map(value => ({ value, count: applications.filter(app => app.status === value).length }))
+    .filter(stage => stage.count > 0);
+  const stage = stages.find(item => item.value === query.stage)?.value;
+  const visible = stage ? applications.filter(app => app.status === stage) : applications;
   const error = query.error && /^[a-z_.]+$/.test(query.error) ? query.error : null;
   // What featuring costs and whether the employer can pay: only they see it.
   const feature =
@@ -64,6 +77,7 @@ export default async function WorkPostPage({ params, searchParams }: Params) {
         <p>
           <Link href={isEmployer ? '/work/mine' : '/work'}>← {t('work.back')}</Link>
         </p>
+        {query.meeting && <p className="mk-banner" role="status">{t('work.meet.done')}</p>}
         {query.published ? <p className="mk-banner" role="status">{t('work.post.published')}</p> : null}
         {query.applied ? <p className="mk-banner" role="status">{t('work.post.applied')}</p> : null}
         {query.reported ? <p className="mk-banner" role="status">{t('services.report.done', { code: query.reported.slice(0, 16) })}</p> : null}
@@ -85,8 +99,11 @@ export default async function WorkPostPage({ params, searchParams }: Params) {
             {post.placeName} · {t(`work.place_mode.${post.placeMode}` as MessageKey)} · {t(`work.employment.${post.employment}` as MessageKey)}
           </p>
           <p className="sv-meta">
-            {t('work.post.by', { name: post.employerName, score: employerReputation })} · {formatDate(post.createdAt, locale)} · {t('work.post.open_until', { date: formatDate(post.expiresAt, locale) })}
+            {t('work.post.by', { name: post.employerName, score: employerReputation })} · {formatDate(post.createdAt, locale)} · {post.status === 'open' ? t('work.post.open_until', { date: formatDate(post.expiresAt, locale) }) : t(`work.status.${post.status}` as MessageKey)}
           </p>
+          {!isEmployer && (post.status === 'open' || bookmarked) && (member
+            ? <DeskButton id={post.id} operation="bookmark" enabled={!bookmarked} label={t(bookmarked ? 'work.desk.remove' : 'work.desk.save')} />
+            : <Link href={loginHref(page)} className="btn btn-line">{t('work.desk.save')}</Link>)}
           <p className="cm-body">{post.description}</p>
           {post.requirements ? (
             <>
@@ -103,8 +120,21 @@ export default async function WorkPostPage({ params, searchParams }: Params) {
             {applications.length === 0 ? (
               <p className="muted">{t('work.post.no_applications')}</p>
             ) : (
-              <div className="sv-responses">
-                {applications.map((app) => (
+              <div className="sv-responses" key={stage || 'all'}>
+                {visible.length > 1 && <ApplicantSearch label={t('work.desk.find')} />}
+                {stages.length > 1 && <nav className="btn-row" aria-label={t('work.post.applications_title')}>
+                  <Link href={page + '#applications'} className={stage ? 'btn btn-line' : 'btn btn-gold'} aria-current={!stage ? 'page' : undefined}>
+                    {t('work.search.all')} ({applications.length})
+                  </Link>
+                  {stages.map(item => (
+                    <Link key={item.value} href={page + '?stage=' + item.value + '#applications'}
+                      aria-current={stage === item.value ? 'page' : undefined}
+                      className={stage === item.value ? 'btn btn-gold' : 'btn btn-line'}>
+                      {t(`work.application.status.${item.value}` as MessageKey)} ({item.count})
+                    </Link>
+                  ))}
+                </nav>}
+                {visible.map((app) => (
                   <div key={app.id} className={app.status === 'hired' || app.status === 'shortlisted' ? 'card sv-response chosen' : 'card sv-response'}>
                     <p className="sv-kicker">{t(`work.application.status.${app.status}` as MessageKey)}</p>
                     {app.candidate ? (
@@ -113,6 +143,7 @@ export default async function WorkPostPage({ params, searchParams }: Params) {
                           <Link href={`/work/pros/${app.candidate.yayId}`}>{app.candidate.displayName}</Link>
                         </p>
                         <p className="sv-meta">{app.candidate.headline} · {app.candidate.placeName}</p>
+                        {app.candidate.skills && <p className="sv-meta">{app.candidate.skills}</p>}
                         <p className="sv-meta">
                           {t('services.provider.reputation', { score: app.candidate.reputation })}
                           {app.candidate.experienceYears !== null ? ` · ${t('work.profile.years', { count: app.candidate.experienceYears })}` : ''}
@@ -120,6 +151,8 @@ export default async function WorkPostPage({ params, searchParams }: Params) {
                       </div>
                     ) : null}
                     <p className="cm-body">{app.message}</p>
+                    {post.status === 'open' && app.status === 'shortlisted' && app.whatsappE164 &&
+                      <Meeting postId={id} applicationId={app.id} employer t={t} locale={locale} slot={meetings.find(m => m.applicationId === app.id)} />}
                     <div className="btn-row">
                       {app.whatsappE164 ? (
                         <a className="btn mk-wa" href={whatsappLink(app.whatsappE164, t('work.post.whatsapp_to_candidate', { title: post.title }))} target="_blank" rel="noopener noreferrer">
@@ -127,7 +160,7 @@ export default async function WorkPostPage({ params, searchParams }: Params) {
                         </a>
                       ) : null}
                     </div>
-                    {app.status === 'submitted' || app.status === 'shortlisted' ? (
+                    {post.status === 'open' && (app.status === 'submitted' || app.status === 'shortlisted') ? (
                       <form action={applicationStepAction} className="mk-form" style={{ maxWidth: 'none', marginTop: 12 }}>
                         <input type="hidden" name="postId" value={post.id} />
                         <input type="hidden" name="applicationId" value={app.id} />
@@ -197,6 +230,10 @@ export default async function WorkPostPage({ params, searchParams }: Params) {
                 <p className="mb0">
                   <strong>{t(`work.application.status.${myApplication.status}` as MessageKey)}</strong>
                 </p>
+                {post.status !== 'open' && ['submitted','shortlisted'].includes(myApplication.status) && (
+                  <p className="muted">{t('work.error.closed')}</p>
+                )}
+                {myApplication.status === 'shortlisted' && <Meeting postId={id} applicationId={myApplication.id} employer={false} t={t} locale={locale} slot={meetings.find(m => m.applicationId === myApplication.id)} />}
                 {myApplication.decisionNote ? <p className="muted">{myApplication.decisionNote}</p> : null}
                 {employerWhatsapp ? (
                   <a className="btn mk-wa" style={{ marginTop: 10 }} href={whatsappLink(employerWhatsapp, t('work.post.whatsapp_to_employer', { title: post.title }))} target="_blank" rel="noopener noreferrer">
@@ -235,11 +272,10 @@ export default async function WorkPostPage({ params, searchParams }: Params) {
                 <input type="hidden" name="postId" value={post.id} />
                 <h2 className="sc-h">{t('work.post.apply_title')}</h2>
                 <p className="muted">{t('work.post.apply_lead')}</p>
-                <label>
-                  {t('work.post.message')}
-                  <span className="hint">{t('work.post.message_hint')}</span>
-                  <textarea name="message" required minLength={WORK_RULES.messageMinLength} maxLength={WORK_RULES.messageMaxLength} />
-                </label>
+                <ApplicationMessage min={limits.min} max={limits.max}
+                  label={t('work.post.message')} hint={t('work.post.message_hint')}
+                  button={t('work.search.draft')} review={t('work.search.review')}
+                  starter={t('work.search.starter', { title: post.title, headline: profile.headline })} />
                 <button className="btn btn-gold" type="submit">
                   {t('work.post.apply_submit')}
                 </button>
