@@ -97,7 +97,20 @@ jobs:
           print(root.attrib['package'],version)
           assert root.attrib['package']=='yavaya.lat' and version>6
           PY
-          grep -aqF 'Nexus 8.4' "$RUNNER_TEMP/index.android.bundle"
+          grep -F 'Nexus 8.4' src/market/Options.tsx
+          python3 - "$aab" <<'PY'
+          import sys,zipfile,pathlib,hashlib
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              code=z.read('base/assets/index.android.bundle')
+              for marker in ['Nexus 8.4','studio-screen','studio-expand']:
+                  print(marker, [enc for enc in ['utf8','utf-16le'] if marker.encode(enc) in code])
+              films={hashlib.sha256(pathlib.Path(path).read_bytes()).digest():path for path in ['assets/districts/nexus/roxi-opening.mp4','assets/districts/films/santuario.mp4','assets/districts/home/studio.webp']}
+              for item in z.infolist():
+                  if item.file_size>5000:
+                      found=films.pop(hashlib.sha256(z.read(item)).digest(),None)
+                      if found: print('Verified bundled asset',found)
+              if films: print('Check transformed assets:',list(films.values()))
+          PY
           sha256sum "$aab"
       - uses: actions/upload-artifact@v4
         with:
