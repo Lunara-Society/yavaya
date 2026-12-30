@@ -21,7 +21,8 @@ const DISTRICT_FILM = /\/districts\/films\/[a-z]+\.mp4$/;
 // The app made for Google Play has no medical tools (src/hub/medical.ts): not hidden, but left out, down to their words.
 if (lighter || leavesOut) {
   config.resolver.resolveRequest = (context, name, platform) => {
-    if (lighter && DISTRICT_FILM.test(name)) return { type: 'empty' };
+    // Keep the updated Santuario film offline, including the first launch.
+    if (lighter && DISTRICT_FILM.test(name) && !name.endsWith('/santuario.mp4')) return { type: 'empty' };
     const found = context.resolveRequest(context, name, platform);
     return leavesOut && found.type === 'sourceFile' && MEDICAL_FILES.test(found.filePath) ? { type: 'empty' } : found;
   };

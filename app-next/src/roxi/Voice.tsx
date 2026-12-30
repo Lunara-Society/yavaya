@@ -1,17 +1,16 @@
 import { ConversationProvider, useConversation } from '@elevenlabs/react-native';
 import { forgetPhotos, rememberPhoto, type RoxiPhoto } from './photos';
-import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, PermissionsAndroid, Platform } from 'react-native';
 import { useSharedValue, withTiming } from 'react-native-reanimated';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { roxiTools, type RoxiResultCard, type ToolContext } from '../../../mobile/src/roxi/tools';
 import { takePendingDraft } from '../../../mobile/src/roxi/drafts';
 import { driver } from './driver';
 import { RoxiVoiceContext, type RoxiLine, type RoxiVoice } from '../../../mobile/src/roxi/voice-context';
 import { S } from '../strings';
+import { openPage } from '../links/page';
 
 /**
  * Roxi's voice in the new app: the same agent, prompt, knowledge, tools, allowance and
@@ -147,7 +146,7 @@ function Voice({ children }: { children: ReactNode }) {
       lastPath.current = path;
       // The app's own screen when it has one, so the member watches Roxi work in the app (driver.ts).
       if (driver.go(path, listingDraft())) return;
-      void WebBrowser.openBrowserAsync(`${SERVER_URL}${path}`);
+      void openPage(path);
     },
     pathname: () => lastPath.current.split('?')[0] ?? '/',
     takePhotos: () => [],

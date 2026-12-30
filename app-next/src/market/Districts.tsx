@@ -19,8 +19,6 @@ import { useWeather } from './Weather';
 import { Exhibition, Invitation } from './Exhibition';
 import { roomRequest, type Exhibit } from './roomLogic';
 import { Atlas, usePlace } from './Atlas';
-import * as WebBrowser from 'expo-web-browser';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { useRoxi } from '../../../mobile/src/roxi/voice-context';
 import { color, radius, space } from '../design/tokens';
 import { S } from '../strings';
@@ -49,6 +47,7 @@ import { Presenter } from './Presenter';
 import { HomeStudio } from './HomeStudio';
 import { useFilmBack } from './useFilmBack';
 import { screenBottom } from './studioLayout';
+import { openPage } from '../links/page';
 
 type Props = {
   quality: ReturnType<typeof useQuality>;
@@ -306,7 +305,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
     if (target) {
       if(at && !still && quality.ambient && Number.isFinite(at.x) && Number.isFinite(at.y)) fromPalm(target,at);
       driver.show(target);
-    } else void WebBrowser.openBrowserAsync(SERVER_URL+path);
+    } else void openPage(path);
   };
   // Leave the vitrina mounted under the shop modal so Back restores the exact search and pair.
   const visit = (id:number,item?:ShopItem,query='') => {
@@ -314,7 +313,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
     if (!item && (id!==marketId || !query.trim())) { open(id);return; }
     interrupt();reset();remember.opened(id);restore(id);
     if (!item) { driver.show({kind:'shop',query:query.trim()});return; }
-    if (!driver.go(item.path)) void WebBrowser.openBrowserAsync(SERVER_URL+item.path);
+    if (!driver.go(item.path)) void openPage(item.path);
   };
   const ask=()=>{interrupt();driver.show({kind:'tool',district:'mercado',tool:'ask'});};
   const districts=()=>{interrupt();closeSheets();cancel();setGrid(true);};

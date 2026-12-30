@@ -1,6 +1,4 @@
-import * as WebBrowser from 'expo-web-browser';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { Miniature } from '../market/Light';
 import { districtSize, districtId, finishFor } from '../market/interiors';
 import { Sculpture } from '../market/Sculpture';
@@ -18,6 +16,7 @@ import { ink, recess, words } from './material';
 import { NowLine } from './NowLine';
 import { ROOMS, TOOLS } from './registry';
 import { useServer } from './server';
+import { openPage } from '../links/page';
 
 /**
  * A district's room: something real on the table that turns under a finger, what is happening there
@@ -49,7 +48,7 @@ export function Hub({ district, active, open, onBack }: Props) {
       {first ? <Rise order={0}><ToolSlab district={district} id={first} open={open} leading /></Rise> : null}
       {rest.map((id, index) => <Rise key={id} order={index + 1}><ToolSlab district={district} id={id} open={open} /></Rise>)}
       {room.posts ? <Posts room={room.posts} open={open} district={district} active={active} /> : null}
-      <Quiet label={H.webPage} icon="next" onPress={() => void WebBrowser.openBrowserAsync(`${SERVER_URL}${room.path}`)} />
+      <Quiet label={H.webPage} icon="next" onPress={() => void openPage(room.path)} />
     </Room>
   );
 }
@@ -114,7 +113,7 @@ function Posts({ room, open, district, active }: { room: { from: 'board' | 'feed
   const posts = read(room.from, data);
   const show = (post: Post) => {
     if (room.from === 'board') return open('post', post.id);
-    if (post.path && !driver.go(post.path)) void WebBrowser.openBrowserAsync(`${SERVER_URL}${post.path}`);
+    if (post.path && !driver.go(post.path)) void openPage(post.path);
   };
   return (
     <View style={styles.posts}>

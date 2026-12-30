@@ -1,10 +1,8 @@
 import * as Crypto from 'expo-crypto';
-import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { tap } from '../hub/feel';
 import { Icon } from '../hub/icons';
 import { Gold, Note, Room, styles as kit, Waiting } from '../hub/kit';
@@ -15,6 +13,7 @@ import { S } from '../strings';
 import { TOOLS } from '../words/hubs';
 import { FiadoCard } from './Fiado';
 import { readMine, sortMine, type OwnAction, type OwnListing } from './mine';
+import { openPage } from '../links/page';
 
 /** The square picture beside each listing. */
 const THUMB_SIZE = 84;
@@ -139,7 +138,7 @@ function Row({ item, busy, act }: { item: OwnListing; busy: boolean; act: (actio
       {busy ? <ActivityIndicator color={ink.gold} style={styles.spinner} /> : (
         <View style={styles.actions}>
           {item.actions.map((action) => <Way key={action} label={S.mineAction[action]} main={action === 'sold'} onPress={() => act(action)} />)}
-          {item.editPath ? <Way label={S.mineEdit} onPress={() => void WebBrowser.openBrowserAsync(`${SERVER_URL}${item.editPath}`)} /> : null}
+          {item.editPath ? <Way label={S.mineEdit} onPress={() => void openPage(item.editPath!)} /> : null}
         </View>
       )}
     </View>

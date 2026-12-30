@@ -1,18 +1,11 @@
 name: Yavaya Google Play build
-# Builds the store app bundle of the new app (app-next/, "Yavaya", package yavaya.lat). Run by
-# hand only: Actions → Yavaya Google Play build → Run workflow.
-# The build runs here, on GitHub's machine (`eas build --local`), not on Expo's build servers:
-# the account's free Expo cloud builds ran out in December 2026, and a local build only asks
-# Expo for the project and for the upload key, which Expo keeps (never in this repository).
-# It prints the bundle's public upload certificate SHA-256, to compare with Play Console, and
-# keeps the bundle as a workflow artifact. It never submits to Google Play: uploading the
-# bundle and releasing it stay the owner's decision in Play Console.
-# Then the bundle itself is opened on a virtual phone, screen by screen ("store-check"): what nobody has opened is not sent to Google.
+# Build only on this release branch. No Play submission or media publication.
 on:
+  push:
+    branches: [release/nexus-8-4-alpha]
   workflow_dispatch:
 permissions:
-  # To publish the districts' films, which this build leaves out and the app downloads later on Wi-Fi.
-  contents: write
+  contents: read
 concurrency:
   group: yavaya-play-build
   cancel-in-progress: false
@@ -54,14 +47,8 @@ jobs:
             console.log('Store app:', c.name, c.android.package);"
           # While the account is a person's, Google takes no medical tools (docs/PLAY-STORE.md, blocker 5).
           node tools/store/left-out.mjs
-      - name: Publish the films the store app leaves out
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          node tools/films/list.mjs "$RUNNER_TEMP/films"
-          gh release view app-films --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create app-films --repo "$GITHUB_REPOSITORY" \
-            --title "Films for the app" --notes "The districts' films. The app downloads them by itself, on Wi-Fi."
-          gh release upload app-films "$RUNNER_TEMP"/films/*.mp4 --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Prepare the film manifest without publishing
+        run: node tools/films/list.mjs
       - name: Build the app bundle
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -70,7 +57,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/eas/node_modules/.bin/eas" project:info | grep -F 'b349fa51-aa74-4ba6-ad51-2d45709330ef'
           "$RUNNER_TEMP/eas/node_modules/.bin/eas" build --platform android --profile production \
-            --non-interactive --local --output "$RUNNER_TEMP/bundle/yavaya.aab"
+            --non-interactive --freeze-credentials --local --output "$RUNNER_TEMP/bundle/yavaya.aab"
       - name: Look inside the finished bundle
         run: |
           code="$RUNNER_TEMP/index.android.bundle"
@@ -97,6 +84,21 @@ jobs:
           # Only the certificate itself: keytool writes "Signer #1" above it, and Play Console is asked to read this file.
           keytool -printcert -rfc -jarfile "$aab" | sed -n '/BEGIN CERTIFICATE/,/END CERTIFICATE/p' > "$RUNNER_TEMP/bundle/upload_certificate.pem"
           openssl x509 -in "$RUNNER_TEMP/bundle/upload_certificate.pem" -noout -fingerprint -sha256
+      - name: Verify signature, upload certificate, Nexus and version
+        run: |
+          set -eo pipefail
+          aab="$RUNNER_TEMP/bundle/yavaya.aab"
+          jarsigner -verify "$aab" | grep 'jar verified'
+          openssl x509 -in "$RUNNER_TEMP/bundle/upload_certificate.pem" -noout -fingerprint -sha256 | grep -F '6B:BD:88:88:2B:C5:C3:53:68:E5:4B:2F:CC:3F:C6:31:BF:2D:7B:F8:07:DE:AA:33:BB:8A:8F:E6:D0:1A:85:98'
+          python3 - <<'PY'
+          import os,xml.etree.ElementTree as ET
+          root=ET.parse(os.environ['RUNNER_TEMP']+'/manifest.xml').getroot()
+          version=int(root.attrib['{http://schemas.android.com/apk/res/android}versionCode'])
+          print(root.attrib['package'],version)
+          assert root.attrib['package']=='yavaya.lat' and version>6
+          PY
+          grep -aqF 'Nexus 8.4' "$RUNNER_TEMP/index.android.bundle"
+          sha256sum "$aab"
       - uses: actions/upload-artifact@v4
         with:
           name: yavaya-google-play-bundle
@@ -153,9 +155,9 @@ jobs:
           ram-size: 4096M
           disk-size: 8G
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -feature -HardwareDecoder -noaudio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu swangle_indirect -feature -HardwareDecoder -noaudio -no-boot-anim -no-snapshot
           working-directory: app-next
-          script: SCREENS=only PKG=yavaya.lat EXPO_PUBLIC_MEDICAL=none STAY=7 PHONE="$ANDROID_HOME/emulator/emulator -port 5554 -avd test -no-window -gpu swiftshader_indirect -feature -HardwareDecoder -noaudio -no-boot-anim -no-snapshot" bash tools/phone-check/run.sh "$RUNNER_TEMP/universal.apk" store-check
+          script: SCREENS=only PKG=yavaya.lat EXPO_PUBLIC_MEDICAL=none STAY=7 PHONE="$ANDROID_HOME/emulator/emulator -port 5554 -avd test -no-window -gpu swangle_indirect -feature -HardwareDecoder -noaudio -no-boot-anim -no-snapshot" bash tools/phone-check/run.sh "$RUNNER_TEMP/universal.apk" store-check
       - name: Keep the pictures
         if: always()
         uses: actions/upload-artifact@v4

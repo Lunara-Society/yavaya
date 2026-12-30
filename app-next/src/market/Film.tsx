@@ -1,6 +1,5 @@
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Image, Linking, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../../../mobile/src/business/auth';
@@ -15,6 +14,7 @@ import { handoffMs, outgoingVolume, screenPlayback } from './playback';
 import { report } from './useReel';
 import { useExitFade, type FilmExit } from './useFilmBack';
 import { Miniature } from './Light';
+import { openPage } from '../links/page';
 
 // Show a local district model immediately. Remote artwork supersedes it on
 // load. A network stall after first paint leaves the last video frame intact.
@@ -272,7 +272,7 @@ function Playback({fadeExit,resume,leaving,footer,narrow,reflect,exhibit,manual,
       if (action?.whatsapp && auth.status === 'signed_in') {
         try { await Linking.openURL(action.whatsapp);return; } catch { /* The item's own page is always available. */ }
       }
-      if (!driver.go(path)) await WebBrowser.openBrowserAsync(SERVER_URL+path);
+      if (!driver.go(path)) await openPage(path);
     } catch {setActionError(true);}
     finally {navigating.current = false;}
   };

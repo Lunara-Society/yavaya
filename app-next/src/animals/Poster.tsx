@@ -1,10 +1,8 @@
 import { File } from 'expo-file-system';
-import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Defs, Image as SvgImage, LinearGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { failed } from '../alerts/health';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { wrong } from '../hub/feel';
 import { Choice, Field, Gold, Note, Quiet, Room, Sure } from '../hub/kit';
 import { sharePdf } from '../hub/paper';
@@ -15,6 +13,7 @@ import { useLocal } from '../local/store';
 import { H } from '../words/hubs';
 import { POSTER as W } from '../words/moments';
 import { linesOf, posterHtml, type PosterSheet } from './posterPaper';
+import { openPage } from '../links/page';
 
 /** "Cartel de «se perdió»": drawn as it is written, then sent as a picture or printed with strips to tear off. */
 type Draft = Omit<PosterSheet, 'photo'> & { photo: Photo | null };
@@ -64,7 +63,7 @@ export function Poster({ onBack }: ToolProps) {
       {draft.kind === 'lost' ? <Field label={W.reward} value={draft.reward} placeholder={W.rewardPlaceholder} maxLength={24} onChangeText={(reward) => change({ reward })} /> : null}
       {problem ? <Note tone="warn">{problem}</Note> : null}
       <Quiet label={W.pdf} icon="page" disabled={busy} onPress={() => void pdf()} />
-      <Quiet label={W.publish} icon="paw" onPress={() => void WebBrowser.openBrowserAsync(`${SERVER_URL}/animals/lost/new`)} />
+      <Quiet label={W.publish} icon="paw" onPress={() => void openPage('/animals/lost/new')} />
       {W.tips.map((tip) => <Note key={tip}>{tip}</Note>)}
       <Sure label={W.clear} ask={W.clearAsk} yes={H.yes} no={H.no} tone="warn" onYes={() => change(EMPTY)} />
     </Room>

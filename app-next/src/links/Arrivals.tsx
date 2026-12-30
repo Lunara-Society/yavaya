@@ -1,9 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { useIncomingShare } from 'expo-sharing';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect } from 'react';
 import { AppState, Linking } from 'react-native';
-import { SERVER_URL } from '../../../mobile/src/core/env';
 import { count, failed, watchHealth } from '../alerts/health';
 import { startAlerts } from '../alerts/local';
 import { bringFilms } from '../films/library';
@@ -12,12 +10,13 @@ import { driver } from '../roxi/driver';
 import { MAX_SHOWN, rememberPhoto } from '../roxi/photos';
 import { readPasted } from '../shop/paste';
 import { pathOf } from './links';
+import { openPage } from './page';
 
 /**
  * Every way somebody comes in from outside: an alert that was touched, a yavaya.lat link, a photo or
  * a message shared from WhatsApp. It draws nothing; it opens the screen that was asked for.
  */
-const open = (path: string): void => { if (!driver.go(path)) void WebBrowser.openBrowserAsync(`${SERVER_URL}${path}`); };
+const open = (path: string): void => { if (!driver.go(path)) void openPage(path); };
 
 export function Arrivals() {
   useEffect(() => { startAlerts(); return watchHealth(); }, []);
