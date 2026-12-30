@@ -1,7 +1,6 @@
 /**
  * Browser check of Roxi's school (docs/roxi/SCHOOL.md): anybody asks for a recipe and leaves with a text; and, with WHO, the founder
- * opens the class, a teacher hands lessons in with the key (by the page and by the API), nobody hears them until they are
- * published, and the key opens nothing once the class is closed.
+ * opens the class, a teacher hands lessons in with the key (by the page and by the API), she uses them at once, he pastes others himself, and the key opens nothing once the class is closed.
  *
  *   npx tsx --conditions=react-server tests/e2e/roxi-fourth-setup.ts > /tmp/roxi-fourth.json
  *   WHO=/tmp/roxi-fourth.json SHOTS=/tmp/shots node tests/e2e/roxi-school.cjs
@@ -120,23 +119,30 @@ const LESSON = {
     check((await api('my_listings', {}, key)).status === 404, 'the key opens nothing else');
     const before = await fresh();
     await before.goto(`${BASE}/roxi/chat`, { waitUntil: 'networkidle' });
-    check(!/Limpia el lente/.test(await send(before, 'mis fotos salen oscuras')), 'nobody hears it before it is published');
+    check(/Limpia el lente/.test(await send(before, 'mis fotos salen oscuras')), 'and anybody hears it at once');
+    check(/YOU ARE GOING TO TEACH ROXI/.test(await (await fetch(`${BASE}/clase/instrucciones`)).text()), 'the instructions are also there as plain words');
 
     await founder.goto(`${BASE}/admin/maestro`, { waitUntil: 'networkidle' });
     await founder.locator('.sc-lesson summary').first().click();
     check(/Limpia el lente/.test(await founder.locator('.sc-lesson').first().innerText()), 'the founder reads the whole lesson');
     check((await wide(founder)) <= 0, 'on his telephone');
     await shot(founder, 'maestro-lista');
-    await founder.getByRole('button', { name: `Publicar: ${LESSON.title}` }).click();
-    await founder.waitForURL(/hecho=published/);
-    check(/Limpia el lente/.test(await send(before, 'mis fotos salen oscuras')), 'published, she says it');
+    const example = (await message.count()) ? '' : 'Aquí van:\n```json\n' + JSON.stringify({ lessons: [{ kind: 'answer', slug: 'limpiar-la-pantalla', title: 'Limpiar la pantalla del teléfono', group: 'phone', asks: ['cómo limpio la pantalla del celular', 'mi pantalla está llena de grasa', 'limpiar la pantalla sin rayarla', 'la pantalla tiene huellas', 'puedo mojar la pantalla'], lines: ['Apaga el teléfono antes de empezar.'] }, { slug: 'rota' }] }) + '\n```\n¿Sigo?';
+    await founder.locator('.sc-paste textarea[name=text]').fill(example);
+    await founder.getByRole('button', { name: 'Enseñárselas a Roxi' }).click();
+    await founder.locator('.sc-paste [role=status]').first().waitFor({ timeout: 30_000 });
+    check(/aprendió 1\. No pasaron 1/.test(await founder.locator('.sc-paste').innerText()), 'he pastes a whole answer of a chat, and is told what went in');
+    check(/"rota"/.test(await founder.locator('.sc-paste textarea[readonly]').inputValue()), 'with the reasons ready to send back');
+    await shot(founder, 'maestro-pegar');
+    check(/Apaga el teléfono/.test(await send(before, 'la pantalla tiene huellas')), 'and she knows that one too');
+    await founder.goto(`${BASE}/admin/maestro`, { waitUntil: 'networkidle' });
     await visitor.goto(`${BASE}/roxi/pidele`, { waitUntil: 'networkidle' });
     check(/Tomar buenas fotos/.test(await visitor.locator('.pd').innerText()), 'and it is on the page for everybody');
     await founder.getByRole('button', { name: 'Cerrar la clase ahora' }).click();
     await founder.waitForURL(/hecho=closed/);
     check((await api('teach_lessons', { lessons: [LESSON] }, key)).status === 401, 'closed, the key opens nothing');
-    await founder.locator('.sc-lesson summary').first().click();
-    await founder.locator('.sc-lesson').first().getByRole('button', { name: /^Borrar/ }).click();
+    await founder.locator('.sc-lesson', { hasText: LESSON.title }).first().locator('summary').click();
+    await founder.getByRole('button', { name: `Borrar: ${LESSON.title}` }).click();
     await founder.waitForURL(/hecho=removed/);
     check(!/Limpia el lente/.test(await send(before, 'mis fotos salen oscuras')), 'and what he deletes, she forgets');
   }

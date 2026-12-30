@@ -2170,7 +2170,7 @@ names in `src/server/search/names.ts`: they are words, and not rules about any p
 ### Roxi's school (`SCHOOL_RULES`)
 
 That only the founder opens it and that it closes when it is done are the owner's (26 December 2026). The rest is ours, until he says
-otherwise: seven days for it to close by itself, ten lessons at a time, 2,000 lessons and 2,000 abilities at most, 3,000 questions of a
+otherwise: seven days for it to close by itself, ten lessons at a time, 3,000 lessons (the owner, 30 December 2026) and 2,000 abilities at most, 3,000 questions of a
 teacher's in an hour, sixty tries an hour on `/clase`, when two abilities are the same one, and that a lesson is refused when Roxi already does two fifths of what it is for (docs/roxi/SCHOOL.md).
 
 ### Trabajo · personal workspace

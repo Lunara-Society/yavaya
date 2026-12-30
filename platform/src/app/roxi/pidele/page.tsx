@@ -6,6 +6,7 @@ import { posterWords } from '@/i18n/poster';
 import { getTranslator } from '@/i18n/server';
 import { writingWords } from '@/i18n/writing';
 import { db } from '@/server/db/client';
+import { plain } from '@/server/domains/roxi/guides/listen';
 import { GROUPS, type Lesson } from '@/server/domains/roxi/school/lesson';
 import { whatSheWasTaught } from '@/server/domains/roxi/school/store';
 import { AppShell } from '@/ui/components/app-shell';
@@ -25,13 +26,27 @@ export const dynamic = 'force-dynamic';
 
 /** As many of each kind as somebody looks over at a glance. The rest is one touch away. */
 const AT_A_GLANCE = 6;
+/** Past this many, a kind has pages of its own: nobody waits for three thousand names to choose one. */
+const OPENED = 34;
+const PAGE = 60;
+type Search = { grupo?: string; busca?: string; p?: string };
 const Plates = ({ lessons }: { lessons: readonly Lesson[] }) => <ul lang="es">{lessons.map(({ slug, title }) => <li key={slug}><a href={`/roxi/chat#di=${encodeURIComponent(title)}`}>{title}</a></li>)}</ul>;
 
 /** What Roxi was taught to write with somebody (docs/roxi/SCHOOL.md). Nobody asks for what they do not know that there is. Each one opens the conversation already asking for it, after the "#": no server sees it. */
-export default async function AskHerPage() {
+export default async function AskHerPage({ searchParams }: { searchParams: Promise<Search> }) {
   const { t, locale, language, theme, member } = await shellContext();
   const { page, groups } = writingWords(locale).lesson;
-  const { lessons } = await whatSheWasTaught(db());
+  const { lessons, find } = await whatSheWasTaught(db());
+  const { grupo, busca: typed = '', p } = await searchParams;
+  const busca = typed.trim().slice(0, 80);
+  const chosen = GROUPS.find((one) => one === grupo);
+  const words = plain(busca).split(/\s+/).filter(Boolean);
+  const some = busca
+    ? [...new Set([...lessons.filter(({ title }) => { const said = plain(title); return words.every((word) => said.includes(word)); }), ...find(busca, 20).map((hit) => hit.lesson)])]
+    : chosen ? lessons.filter((lesson) => lesson.group === chosen) : null;
+  const last = Math.max(1, Math.ceil((some?.length ?? 0) / PAGE));
+  const turn = Math.min(last, Math.max(1, Math.trunc(Number(p)) || 1));
+  const goes = (to: number) => `/roxi/pidele?${new URLSearchParams({ ...(busca ? { busca } : { grupo: chosen! }), p: String(to) })}`;
   const picture = posterWords(locale).page;
   const cuts = cutsWords(locale);
   const batch = batchWords(locale);
@@ -42,6 +57,26 @@ export default async function AskHerPage() {
         <h1 className="rx-title">{page.title}</h1>
         <p className="rx-lead">{page.lead}</p>
       </section>
+      {lessons.length > PAGE ? (
+        <form className="pd-search" role="search" action="/roxi/pidele">
+          <label><span>{page.search}</span><input type="search" name="busca" defaultValue={busca} maxLength={80} /></label>
+          <button type="submit" className="rx-cta">{page.find}</button>
+        </form>
+      ) : null}
+      {some ? (
+        <div className="pd">
+          <section aria-labelledby="pd-some">
+            <h2 id="pd-some">{busca ? `«${busca}»` : groups[chosen!]}</h2>
+            {some.length ? <Plates lessons={some.slice((turn - 1) * PAGE, turn * PAGE)} /> : <p role="status">{page.none}</p>}
+            <p className="pd-turn">
+              {turn > 1 ? <a href={goes(turn - 1)}>{page.before}</a> : null}
+              {turn < last ? <a href={goes(turn + 1)}>{page.after}</a> : null}
+              <a href="/roxi/pidele">{page.all}</a>
+            </p>
+          </section>
+        </div>
+      ) : (
+      <>
       <a className="pd-picture" href={POSTER_PAGE}><b>{picture.h1}</b><span>{picture.description}</span></a>
       <div className="pd-tools">
         <a className="pd-picture" href={BATCH_PAGE}><b>{batch.page.h1}</b><span>{batch.door}</span></a>
@@ -53,10 +88,12 @@ export default async function AskHerPage() {
           <section key={group} aria-labelledby={`pd-${group}`}>
             <h2 id={`pd-${group}`}>{groups[group]}</h2>
             <Plates lessons={ours.slice(0, AT_A_GLANCE)} />
-            {ours.length > AT_A_GLANCE ? <details><summary>{page.more(ours.length - AT_A_GLANCE)}</summary><Plates lessons={ours.slice(AT_A_GLANCE)} /></details> : null}
+            {ours.length > AT_A_GLANCE + OPENED ? <p className="pd-turn"><a href={`/roxi/pidele?grupo=${group}`}>{page.more(ours.length - AT_A_GLANCE)}</a></p> : ours.length > AT_A_GLANCE ? <details><summary>{page.more(ours.length - AT_A_GLANCE)}</summary><Plates lessons={ours.slice(AT_A_GLANCE)} /></details> : null}
           </section>
         ))}
       </div>
+      </>
+      )}
       <p className="pd-other">{page.other} <a className="rx-cta" href="/roxi/chat">{page.talk}</a></p>
     </AppShell>
   );

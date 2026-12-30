@@ -44,10 +44,10 @@ const wordsOf = (text: string): Array<Word & { token: Token }> => {
 };
 /**
  * The words of the ways of asking, kept from one book to the next. A teacher hands in ten lessons at a time and each time the
- * book is made again: with two thousand of them, listening to every one again kept the whole site waiting for a second.
+ * book is made again: with thousands of them, listening to every one again kept the whole site waiting for a second.
  */
 const listened = new Map<string, Word[]>();
-const LISTENED_MOST = 60_000;
+const LISTENED_MOST = 130_000;
 function wordsKept(text: string): Word[] {
   const there = listened.get(text);
   if (there) return there;

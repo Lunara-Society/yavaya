@@ -144,9 +144,9 @@ export const writingEs: WritingWords = {
     begin: (n) => (n === 1 ? 'Te lo escribo. Solo dime una cosa.' : `Te lo escribo. Son ${n} preguntas cortas.`), step: (i, n) => `Pregunta ${i} de ${n}`, example: (text) => `Por ejemplo: ${text}`,
     again: 'Eso sí lo necesito para escribirlo, aunque sea en pocas palabras.', skip: 'Saltar esta',
     made: 'Aquí está. Cámbiale lo que quieras antes de copiarlo.', another: 'Otra versión', restart: 'Empezar de nuevo', left: 'Listo, lo dejamos ahí. ¿Qué más necesitas?',
-    note: 'Lo escribió una inteligencia artificial y lo publicó el equipo de Yavaya. Lo importante, confírmalo.', read: (day) => `Leído el ${day}.`, which: 'No estoy segura de haberte entendido. ¿Es alguna de estas?',
+    note: 'Lo escribió una inteligencia artificial y lo revisó un programa de Yavaya. Lo importante, confírmalo.', read: (day) => `Leído el ${day}.`, which: 'No estoy segura de haberte entendido. ¿Es alguna de estas?',
     copy: 'Copiar', copied: 'Copiado', share: 'Mandar por WhatsApp', label: 'Tu texto',
-    page: { title: 'Pídele a Roxi', lead: 'Toca una y ella te lo escribe: te hace unas preguntas cortas y el texto sale listo para copiar. Gratis y sin cuenta.', link: 'Lo que Roxi te escribe', other: '¿Necesitas otra cosa? Escríbesela.', talk: 'Hablar con Roxi', more: (n) => (n === 1 ? 'Ver una más' : `Ver ${n} más`) },
+    page: { title: 'Pídele a Roxi', lead: 'Toca una y ella te lo escribe: te hace unas preguntas cortas y el texto sale listo para copiar. Gratis y sin cuenta.', link: 'Lo que Roxi te escribe', other: '¿Necesitas otra cosa? Escríbesela.', talk: 'Hablar con Roxi', search: '¿Qué necesitas?', find: 'Buscar', none: 'No hay ninguna con esas palabras. Pregúntaselo a Roxi.', before: 'Anteriores', after: 'Siguientes', all: 'Ver todo', more: (n) => (n === 1 ? 'Ver una más' : `Ver ${n} más`) },
     groups: { selling: 'Para vender', social: 'Redes y videos', work: 'Trabajo', study: 'Estudiar', messages: 'Mensajes difíciles', home: 'La casa', family: 'La familia', phone: 'El teléfono', creative: 'Para crear' },
   },
   mind: {

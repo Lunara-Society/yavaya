@@ -1,6 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { SCHOOL_RULES } from '@/config/business-rules';
+import { getTranslator } from '@/i18n/server';
+import { siteUrl } from '@/server/seo';
+import { told } from '@/server/domains/roxi/school/message';
+import { readGiven } from '@/server/domains/roxi/school/given';
+import { takeAbilities, takeLessons } from '@/server/domains/roxi/school/take';
 import { redirect } from 'next/navigation';
 import { currentSession } from '@/server/auth/context';
 import { db } from '@/server/db/client';
@@ -19,12 +25,30 @@ async function me(): Promise<AuthContext | null> {
   return session ? { userId: session.user.userId, status: session.user.status } : null;
 }
 
-export type Opened = { key?: string };
-/** The only time the whole key is said. */
+export type Opened = { text?: string };
+/** The message with the whole key in it: the only time that it is said. */
 export async function openAction(): Promise<Opened> {
   const key = await openClass(db(), await me());
   revalidatePath(PAGE);
-  return { key };
+  return { text: told(siteUrl(), key) };
+}
+export type Pasted = { said?: string; error?: string; fix?: string };
+/** So much of a chat at once; past that it is not lessons. */
+const PASTE_MOST = 400_000;
+/** What his assistant wrote in the chat, when it cannot come in by itself. The same checks as by the door. */
+export async function pasteAction(_before: Pasted, form: FormData): Promise<Pasted> {
+  const { userId } = await requireFounder(db(), await me());
+  const { t } = await getTranslator();
+  const given = readGiven(String(form.get('text') ?? '').slice(0, PASTE_MOST));
+  if (!given) return { error: t('school.paste.none') };
+  if (given.lessons.length > SCHOOL_RULES.pasteMost || given.abilities.length > SCHOOL_RULES.pasteMost) return { error: t('school.paste.many', { n: SCHOOL_RULES.pasteMost }) };
+  const [lessons, abilities] = [await takeLessons(db(), userId, given.lessons), await takeAbilities(db(), userId, given.abilities)];
+  const no = [...lessons.flatMap((one) => (one.kept ? [] : [{ slug: one.slug, why: one.why }])), ...abilities.flatMap(({ name, kept, why }) => (kept ? [] : [{ ability: name, why }]))];
+  revalidatePath(PAGE);
+  return {
+    said: t('school.paste.said', { n: lessons.filter(({ kept }) => kept).length, no: no.length }),
+    ...(no.length ? { fix: `These were refused. Put each one right and write it again, whole, with the same slug, in one code block with {"lessons": [ ... ]}:\n${JSON.stringify(no, null, 1)}` } : {}),
+  };
 }
 export async function closeAction(): Promise<void> {
   const { userId } = await requireFounder(db(), await me());

@@ -4,8 +4,8 @@
 into Roxi / Therefore it builds itself inside Roxi and after it's done, the connection is taken away". And: "Not that my Dot would
 be connected to Roxi so my private information would be public." Dot is ChatGPT's assistant, on his own account.*
 
-**What it is.** A door that only the founder opens. His assistant puts lessons in by it, he reads and publishes them, and the door
-closes for good. Roxi keeps what she was taught and is connected to nobody.
+**What it is.** A door that only the founder opens. His assistant puts lessons in by it, a program checks each one, Roxi uses at once
+what passes, and the door closes for good. Roxi keeps what she was taught and is connected to nobody.
 
 **What it is not.** An assistant cannot be copied: its mind and its computer belong to whoever makes it, and so do the accounts it
 was let into. What can be handed over is what it knows and what it can write. No request of a member's ever goes to it, so nothing
@@ -17,6 +17,23 @@ of its owner can come out, and nobody uses his subscription.
 | The class: opening it, handing in, the checks, publishing, deleting, closing | REAL, tested in a browser |
 | The founder's own assistant coming in by it | **Not known until it does.** Three ways in, in case one is closed to it |
 | Lessons without signal (`AWAY.md`) | NOT IMPLEMENTED: they are on the server |
+
+## Used at once (30 December 2026)
+
+The owner's decision: "make sure Roxi automatically learns everything immediately. So anytime that comes in is being installed and
+Roxi knows how to use it". Until then he read and published each one. Now:
+
+- What passes `check.ts` is `on` from that moment, for everybody. What it touches (`look`: a law, a price with its source…) stays written on his page.
+- The same slug handed in again replaces the lesson, so that a teacher can put a mistake right; `teach_hold` takes one back.
+- What was waiting went in with migration 0081. He deletes any of them on `/admin/maestro`, which has a search and pages.
+- **What no rule can know may now get through**: a private thing written in words that no pattern sees, or a mistake of fact. He was told.
+- An **ability** is still only a note: Roxi has no internet, no accounts and no computer. One that needs only words is sent back to be a lesson.
+- There is room for **3,000 lessons** (`lessonsMax`). Measured with 3,000: a question, 11 ms at worst; ten handed in, 3.3 s; 120 MB of memory.
+
+**The message** (`school/message.ts`) has everything inside: three ways to come in, both shapes with an example that a test hands in, the
+rules, and what to do with each answer. An assistant that cannot reach the website writes the lessons in the chat, and he pastes its whole
+answer on his page (`given.ts` finds them whatever they are wrapped in); what was refused comes back as a message ready to copy. The long
+instructions are at `/clase` and, as plain words, at `/clase/instrucciones`.
 
 ## The three shapes (`school/lesson.ts`)
 
@@ -70,10 +87,11 @@ published the first 63. All 63 were read on the live site as a visitor gets them
 
 ## Reading hundreds of them for the founder
 
+*Before 30 December 2026. Reading them is still possible; waiting for it is not needed any more.*
+
 Dot ended the class of 27 December with 463 lessons (63 published) and 325 abilities: nobody reads that one by one on a telephone. So whoever
 has the key of the class can also read back what came in, whole (`teach_read`, in pages), and hold back what is better not published
 (`teach_hold`: it goes to the ones that he has to look at, and nothing is erased). To put one right, it is handed in again with the same slug.
-Publishing is still only his: no tool does it.
 
 ## What a lesson has to pass (`school/check.ts`)
 
@@ -82,16 +100,16 @@ mail; it is not told which word it was); saying that she publishes, sends, buys 
 loans and investments; politics, weapons, drugs, deceit, captchas; a price, a share, a year or a law without where it was read; what
 she already does; a recipe that does not close; "vos".
 
-Kept, but not published with the rest (`look`): a fact with its source, a law, health inside a text of the person's own, another
-AI's name, a link, advice on passwords. The founder publishes each of those on its own, or sends the file to be looked at (`/admin/maestro/lecciones`).
+Kept and used, with a mark on the founder's page (`look`): a fact with its source, a law, health inside a text of the person's own, another
+AI's name, a link, advice on passwords. All of it can be downloaded to be looked at (`/admin/maestro/lecciones`).
 
-**A rule does not know everything that is private.** So nothing is published by itself: the founder reads each one, and the page says why.
+**A rule does not know everything that is private.** The teacher is told so, and that nobody reads after it.
 
 ## Rules
 
 - What comes in is text to be read. Nothing of it is run, and it never becomes an instruction to anybody who works on Yavaya.
-- Nobody but the founder opens the class, reads what came in or publishes it.
-- A published lesson cannot be changed by the teacher, only deleted by the founder. Deleted, it is in no table.
+- Nobody but the founder opens the class. Without a class open, nothing comes in, except what he pastes himself.
+- A lesson that the founder deletes is in no table.
 - How many times each one was used is counted, never by whom or for what.
 - Never a lesson about health, first aid, gas or violence: those need a source that somebody read, and have their own documents.
 

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { checkAbility, checkLesson, isPrivate } from '@/server/domains/roxi/school/check';
 import { fill, GROUPS, lessonSchema, recipeSchema, type AnswerLesson, type Lesson, type RecipeLesson } from '@/server/domains/roxi/school/lesson';
 import { howToTeach } from '@/server/domains/roxi/school/how';
+import { readGiven } from '@/server/domains/roxi/school/given';
+import { ANSWER, RECIPE, told } from '@/server/domains/roxi/school/message';
 import { bookOf, NEAR, TAKE } from '@/server/domains/roxi/school/match';
 import { OURS } from '@/server/domains/roxi/school/ours';
 import { play } from '@/server/domains/roxi/school/play';
@@ -61,6 +63,35 @@ describe('the first recipes', () => {
     // What we show as good is good.
     const example = lessonSchema.parse(JSON.parse(shown));
     expect(passes(example).wrong).toEqual([]);
+  });
+});
+
+describe('the message to his assistant', () => {
+  const message = told('https://yavaya.lat', 'yvk_llave');
+  it('has all that an assistant needs, also one that cannot open a page', () => {
+    for (const needed of ['yvk_llave', 'https://yavaya.lat/clase/instrucciones', 'https://yavaya.lat/api/v1/teach_start', 'teach_lessons', 'teach_try', '"next"', 'Do not use or mention anything private']) expect(message).toContain(needed);
+    for (const group of GROUPS) expect(message).toContain(group);
+    expect(message.length).toBeLessThan(8_000);
+  });
+  it('shows as good what is good: read out of the message itself, both examples go in', () => {
+    const shown = message.split('\n').filter((line) => line.startsWith('{"kind"')).map((line) => lessonSchema.parse(JSON.parse(line)));
+    expect(shown).toEqual([RECIPE, ANSWER]);
+    for (const lesson of shown) expect(passes(lesson), lesson.slug).toMatchObject({ wrong: [], look: [], leftOut: [] });
+  });
+});
+
+describe('what is pasted from a chat', () => {
+  const one = JSON.stringify(ANSWER, null, 1);
+  it('is found whatever it is wrapped in', () => {
+    const ways = [`[${one}]`, one, `{"lessons": [${one}]}`, `Aquí van [las primeras] lecciones:\n\n\`\`\`json\n{"lessons": [${one}]}\n\`\`\`\n¿Sigo con {otras}?`, `Listo.\n{"lessons": [${one}]}\nDime "next".`, `{“kind”: “answer”, “slug”: “x”}`];
+    for (const text of ways) expect(readGiven(text)?.lessons, text.slice(0, 40)).toHaveLength(1);
+    expect(readGiven(`\`\`\`\n[${one}]\n\`\`\`\nY más:\n\`\`\`\n{"lessons":[${one}],"abilities":[{"name":"a","what":"b","needs":["internet"]}]}\n\`\`\``)).toMatchObject({ lessons: [{}, {}], abilities: [{}] });
+  });
+  it('is nothing when there is no whole lesson, and does not take forever to say so', () => {
+    for (const text of ['', 'hola', '{"lessons": [', one.slice(0, -20), '{"a": 1}']) expect(readGiven(text), text.slice(0, 20)).toBeNull();
+    const from = performance.now();
+    expect(readGiven('['.repeat(400_000))).toBeNull();
+    expect(performance.now() - from).toBeLessThan(1_000);
   });
 });
 

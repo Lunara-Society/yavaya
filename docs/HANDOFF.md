@@ -540,6 +540,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 ## 26 December 2026: Roxi's school (Dot teaches her)
 - The owner wanted ChatGPT's Dot inside Roxi, without the OpenAI API, with nothing private of his in sight. An assistant cannot be put inside another (its terms forbid sharing the account, and it has
   no API). What he approved ("Yes, teacher."): Dot uploads what he knows and can write, Roxi keeps it, and "after it's done, the connection is taken away". Document: `platform/docs/roxi/SCHOOL.md`.
+- **30 December 2026, the owner's decision: what his class hands in is used at once** (docs/roxi/SCHOOL.md). Room for 3,000 lessons; what was waiting went in with migration 0081; he can paste a whole chat answer on `/admin/maestro`; publishing by hand is no longer needed. What says otherwise below is from before.
 - `/admin/maestro` (founder only) opens the class and gives a message for Dot with a key that only teaches. Dot hands lessons in by the API, by `/mcp` or on the page `/clase`. Each one is checked; the
   owner reads and publishes; the key is erased when the class closes. New table, migration `0079_roxi_school`.
 - New for everybody: `/roxi/pidele`, twelve first recipes ("Pídele a Roxi"): she asks a few short questions and hands over a text to copy or send. Also in the conversation and on WhatsApp.

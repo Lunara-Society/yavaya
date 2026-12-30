@@ -8,12 +8,12 @@ import { db } from '@/server/db/client';
 import { isFounder } from '@/server/domains/film-studio/access';
 import { classNow } from '@/server/domains/roxi/school/class';
 import { abilities, lessons, type Kept } from '@/server/domains/roxi/school/store';
-import { siteUrl } from '@/server/seo';
 import { intlLocale } from '@/ui/mercadito/format';
 import { siteContext } from '@/ui/site/context';
 import { SiteShell } from '@/ui/site/site-shell';
 import { closeAction, publishAction, removeAction } from './actions';
-import { OpenClass } from './client';
+import { OpenClass, PasteLessons } from './client';
+import { plain } from '@/server/domains/roxi/guides/listen';
 import './maestro.css';
 
 export const dynamic = 'force-dynamic';
@@ -22,23 +22,44 @@ export const metadata: Metadata = { robots: { index: false } };
 /** So many whole lessons at once are read on a telephone; past that the page weighs more than what is read of it. */
 const AT_ONCE = 20;
 
+const LISTS = ['on', 'look', 'ready', 'can'] as const;
+type List = (typeof LISTS)[number];
 const DONE = ['closed', 'published', 'nothing', 'removed'];
 
-/** Roxi's class (docs/roxi/SCHOOL.md): the founder opens it, reads what came in, publishes it and closes it. */
-export default async function SchoolPage({ searchParams }: { searchParams: Promise<{ hecho?: string; todas?: string }> }) {
+/** Roxi's class (docs/roxi/SCHOOL.md): the founder opens it, sees what came in, takes out what he does not want and closes it. */
+export default async function SchoolPage({ searchParams }: { searchParams: Promise<{ hecho?: string; busca?: string; ver?: string; p?: string }> }) {
   const { c, t, locale, language, theme, member, userId } = await siteContext();
   if (!userId) redirect(await signInPath());
   const session = await currentSession();
   if (!(await isFounder(db(), session ? { userId: session.user.userId, status: session.user.status } : null))) notFound();
-  const { hecho, todas } = await searchParams;
-  const [open, all, can] = await Promise.all([classNow(db(), userId), lessons(db()), abilities(db())]);
+  const { hecho, busca = '', ver, p } = await searchParams;
+  const [open, everything, everyAbility] = await Promise.all([classNow(db(), userId), lessons(db()), abilities(db())]);
+  /** Every word of it, in the title or in the ways of asking. */
+  const looked = plain(busca.slice(0, 80)).split(/\s+/).filter(Boolean);
+  const has = (...texts: string[]) => { const said = plain(texts.join(' ')); return looked.every((word) => said.includes(word)); };
+  const all = looked.length ? everything.filter(({ title, slug, lesson }) => has(title, slug, ...lesson.asks)) : everything;
+  const can = looked.length ? everyAbility.filter(({ name, what }) => has(name, what)) : everyAbility;
+  const alone = (LISTS as readonly string[]).includes(ver ?? '') ? ver as List : null;
+  const turn = alone ? Math.max(1, Math.trunc(Number(p)) || 1) : 1;
+  const shown = <T,>(some: readonly T[]): readonly T[] => some.slice((turn - 1) * AT_ONCE, turn * AT_ONCE);
+  const goes = (list: List, page: number) => `/admin/maestro?${new URLSearchParams({ ...(busca ? { busca } : {}), ver: list, p: String(page) })}`;
+  const more = (list: List, n: number) => {
+    const last = Math.ceil(n / AT_ONCE);
+    return last < 2 ? null : (
+      <nav className="sc-turn" aria-label={t('school.pages')}>
+        {turn > 1 ? <Link className="btn btn-line" href={goes(list, turn - 1)} prefetch={false}>{t('school.before')}</Link> : null}
+        <span className="muted">{t('school.page', { n: turn, of: last })}</span>
+        {turn < last ? <Link className="btn btn-line" href={goes(list, turn + 1)} prefetch={false}>{t('school.after')}</Link> : null}
+      </nav>
+    );
+  };
   const at = (date: Date) => new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Managua' }).format(date);
   const of = (state: Kept['state']) => all.filter((one) => one.state === state);
   const [ready, look, on] = [of('ready'), of('look'), of('on')];
 
   const card = ({ id, title, state, look: why, uses, lesson }: Kept) => (
     <details key={id} className="sc-lesson">
-      <summary><strong>{title}</strong>{why.length && state === 'look' ? <span className="muted"> {why.map((one) => t(`school.look.${one}`)).join('. ')}.</span> : null}{state === 'on' ? <span className="muted"> {uses === 1 ? t('school.uses_one') : t('school.uses', { n: uses })}</span> : null}</summary>
+      <summary><strong>{title}</strong>{why.length ? <span className="muted"> {why.map((one) => t(`school.look.${one}`)).join('. ')}.</span> : null}{state === 'on' ? <span className="muted"> {uses === 1 ? t('school.uses_one') : t('school.uses', { n: uses })}</span> : null}</summary>
       <div lang="es">
         <h4 lang={language}>{t('school.asks')}</h4>
         <p>{lesson.asks.join(' · ')}</p>
@@ -66,12 +87,7 @@ export default async function SchoolPage({ searchParams }: { searchParams: Promi
     </details>
   );
 
-  const cards = (some: readonly Kept[]) => (
-    <>
-      {(todas ? some : some.slice(0, AT_ONCE)).map(card)}
-      {!todas && some.length > AT_ONCE ? <p><Link className="btn btn-line" href="/admin/maestro?todas=si" prefetch={false}>{t('school.all', { n: some.length })}</Link></p> : null}
-    </>
-  );
+  const cards = (list: List, some: readonly Kept[]) => <>{shown(some).map(card)}{more(list, some.length)}</>;
   const download = <a className="btn btn-line" href="/admin/maestro/lecciones" download>{t('school.download')}</a>;
 
   return (
@@ -85,11 +101,16 @@ export default async function SchoolPage({ searchParams }: { searchParams: Promi
         <section className="card ops-section">
           <p><strong>{open ? t('school.open', { date: at(open.until) }) : t('school.closed')}</strong></p>
           {open ? <p className="muted">{open.lastUsedAt ? t('school.used', { date: at(open.lastUsedAt) }) : t('school.unused')}</p> : null}
-          <OpenClass site={siteUrl()} words={{ open: t(open ? 'school.open.again' : 'school.open.do'), message: t('school.message'), once: t('school.message.once'), copy: t('school.message.copy'), copied: t('school.message.copied') }} />
+          <OpenClass words={{ open: t(open ? 'school.open.again' : 'school.open.do'), message: t('school.message'), once: t('school.message.once'), copy: t('school.message.copy'), copied: t('school.message.copied') }} />
           {open ? <form action={closeAction} className="sc-close"><button type="submit" className="btn btn-line">{t('school.close.do')}</button></form> : null}
         </section>
 
-        {all.length ? null : (
+        <section className="card ops-section">
+          <h2>{t('school.paste.title')}</h2>
+          <PasteLessons words={{ label: t('school.paste.label'), hint: t('school.paste.hint'), do: t('school.paste.do'), busy: t('school.paste.busy'), fix: t('school.paste.fix'), copy: t('school.message.copy'), copied: t('school.message.copied') }} />
+        </section>
+
+        {everything.length ? null : (
           <section className="card ops-section">
             <h2>{t('school.how.title')}</h2>
             <ol>{(['1', '2', '3', '4'] as const).map((step) => <li key={step}>{t(`school.how.${step}`)}</li>)}</ol>
@@ -97,22 +118,29 @@ export default async function SchoolPage({ searchParams }: { searchParams: Promi
           </section>
         )}
 
-        {ready.length ? (
+        {everything.length > AT_ONCE || everyAbility.length > AT_ONCE ? (
+          <form className="sc-search" role="search" action="/admin/maestro">
+            <label><span>{t('school.search')}</span><input type="search" name="busca" defaultValue={busca} maxLength={80} /></label>
+            <button type="submit" className="btn btn-line">{t('school.search.do')}</button>
+          </form>
+        ) : null}
+        {alone || looked.length ? <p><Link href="/admin/maestro" prefetch={false}>← {t('school.back')}</Link></p> : null}
+        {looked.length && !all.length && !can.length ? <p role="status">{t('school.search.none')}</p> : null}
+
+        {look.length && (!alone || alone === 'look') ? <section className="card ops-section"><h2>{t('school.look', { n: look.length })}</h2><p>{t('school.look.lead')}</p>{cards('look', look)}</section> : null}
+        {ready.length && (!alone || alone === 'ready') ? (
           <section className="card ops-section">
             <h2>{t('school.ready', { n: ready.length })}</h2>
-            <p>{t('school.privacy')}</p>
-            {ready.length > AT_ONCE ? <><p><strong>{t('school.many')}</strong></p><p>{download}</p></> : null}
-            {cards(ready)}
-            {ready.length > 1 ? <form action={publishAction} className="sc-all"><button type="submit" className="btn btn-gold">{t('school.ready.do', { n: ready.length })}</button></form> : null}
+            {cards('ready', ready)}
+            {ready.length > 1 && !looked.length ? <form action={publishAction} className="sc-all"><button type="submit" className="btn btn-gold">{t('school.ready.do', { n: ready.length })}</button></form> : null}
           </section>
         ) : null}
-        {look.length ? <section className="card ops-section"><h2>{t('school.look', { n: look.length })}</h2><p>{t('school.look.lead')}</p>{cards(look)}</section> : null}
-        {on.length ? <section className="card ops-section"><h2>{t('school.on', { n: on.length })}</h2>{cards(on)}</section> : null}
-        {can.length ? (
+        {on.length && (!alone || alone === 'on') ? <section className="card ops-section"><h2>{t('school.on', { n: on.length })}</h2><p className="muted">{t('school.on.lead')}</p>{cards('on', on)}</section> : null}
+        {can.length && (!alone || alone === 'can') ? (
           <section className="card ops-section">
             <h2>{t('school.can', { n: can.length })}</h2>
             <p>{t('school.can.lead')}</p>
-            {(todas ? can : can.slice(0, AT_ONCE)).map(({ id, name, what, how, needs }) => (
+            {shown(can).map(({ id, name, what, how, needs }) => (
               <details key={id} className="sc-lesson">
                 <summary><strong>{name}</strong></summary>
                 <p>{what}</p>
@@ -121,12 +149,12 @@ export default async function SchoolPage({ searchParams }: { searchParams: Promi
                 <div className="sc-do"><form action={removeAction}><input type="hidden" name="id" value={id} /><button type="submit" className="btn btn-line" aria-label={`${t('school.remove')}: ${name}`}>{t('school.remove')}</button></form></div>
               </details>
             ))}
-            {!todas && can.length > AT_ONCE ? <p><Link className="btn btn-line" href="/admin/maestro?todas=si" prefetch={false}>{t('school.all', { n: can.length })}</Link></p> : null}
+            {more('can', can.length)}
           </section>
         ) : null}
 
         <p className="sc-foot">
-          {all.length || can.length ? download : null}
+          {everything.length || everyAbility.length ? download : null}
           <Link className="btn btn-line" href="/roxi/pidele">{t('school.see')}</Link>
         </p>
       </div>

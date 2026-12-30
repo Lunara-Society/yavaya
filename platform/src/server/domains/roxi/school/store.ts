@@ -13,7 +13,7 @@ import { bookOf, type Book } from './match';
 import { OURS } from './ours';
 
 /**
- * Where the lessons are kept (docs/roxi/SCHOOL.md). A teacher only hands them in; what is published, the founder publishes.
+ * Where the lessons are kept (docs/roxi/SCHOOL.md). What a teacher hands in and passes the checks is used at once: the founder decided it on 30 December 2026.
  * With what is published she answers everybody, so it is read once and kept in memory until something of it changes.
  */
 export type LessonState = 'ready' | 'look' | 'on' | 'noted';
@@ -58,7 +58,7 @@ export async function abilities(executor: Executor): Promise<KeptAbility[]> {
 /** Her exact part, asked one thing by somebody without an account. */
 export const saysAlone = (text: string) => talk([text], { locale: 'es', today: new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`), place: 'web' });
 
-export type HandedIn = { slug: string; kept: false; why: string[] } | { slug: string; kept: true; state: 'ready' | 'look'; look: Look[]; left_out: string[] };
+export type HandedIn = { slug: string; kept: false; why: string[] } | { slug: string; kept: true; state: 'on'; look: Look[]; left_out: string[] };
 
 let drawer: { mark: string; kept: Kept[]; book: Book } | null = null;
 /** Everything that was handed in, published or not, with ours, as a book: made again only when something in it changed. For whoever is teaching. */
@@ -72,8 +72,11 @@ const breathe = (): Promise<void> => new Promise((next) => setImmediate(next));
 /** Two books asked as one. */
 const together = <T extends { title: string; asks: readonly string[] }>(a: Book<T>, b: Book<T>, skip: (one: T) => boolean): Pick<Book<T>, 'find'> => ({ find: (text, limit = 3) => [...a.find(text, limit, skip), ...b.find(text, limit, skip)].sort((x, y) => y.score - x.score).slice(0, limit) });
 
-/** Checked one after another, since each one has to be different from those before it. `words`: what is private of the founder (class.ts). */
-export async function handIn(database: Database, given: readonly Lesson[], words: readonly string[]): Promise<HandedIn[]> {
+/**
+ * Checked one after another, since each one has to be different from those before it; what passes, she knows from that moment.
+ * `look` stays written, for the founder to see what it touches. `words`: what is private of the founder (class.ts). `userId`: whose class it is.
+ */
+export async function handIn(database: Database, given: readonly Lesson[], words: readonly string[], userId: string): Promise<HandedIn[]> {
   const { kept: before, book } = await wholeShelf(database);
   const all = new Map<string, Kept | null>([...OURS.map(({ slug }) => [slug, null] as const), ...before.map((one) => [one.slug, one] as const)]);
   /** Those of this time. The book has the ones before, and what they said until now does not count for them. */
@@ -86,17 +89,17 @@ export async function handIn(database: Database, given: readonly Lesson[], words
     const refuse = (...why: string[]) => out.push({ slug, kept: false, why });
     const same = all.get(slug);
     if (same === null) { refuse('This name is of one of the first recipes. Use another one.'); continue; }
-    if (same?.state === 'on') { refuse('It is already published. For a better one, use another name and say so in its title.'); continue; }
     if (!same && all.size - OURS.length >= SCHOOL_RULES.lessonsMax) { refuse(`There is room for ${SCHOOL_RULES.lessonsMax} lessons, and they are all there.`); continue; }
     const { lesson, wrong, look, leftOut } = checkLesson(raw, { words, says: saysAlone, others: together(book, bookOf([...fresh.values()]), (one) => one.slug === slug || (fresh.has(one.slug) && fresh.get(one.slug) !== one)) });
     if (wrong.length) { refuse(...wrong); continue; }
-    const row = { kind: lesson.kind, title: lesson.title, body: lesson, state: look.length ? 'look' : 'ready', look, changedAt: new Date() };
-    const [saved] = await database.insert(roxiLessons).values({ slug, ...row }).onConflictDoUpdate({ target: roxiLessons.slug, set: row, setWhere: ne(roxiLessons.state, 'on') }).returning();
-    if (!saved) { refuse('It was published in the meantime.'); continue; }
-    all.set(slug, kept(saved));
+    const now = new Date();
+    const row = { kind: lesson.kind, title: lesson.title, body: lesson, state: 'on', look, changedAt: now, publishedAt: now };
+    const [saved] = await database.insert(roxiLessons).values({ slug, ...row }).onConflictDoUpdate({ target: roxiLessons.slug, set: row }).returning();
+    all.set(slug, kept(saved!));
     fresh.set(slug, lesson);
-    out.push({ slug, kept: true, state: row.state as 'ready' | 'look', look, left_out: leftOut });
+    out.push({ slug, kept: true, state: 'on', look, left_out: leftOut });
   }
+  if (fresh.size) await database.transaction((tx) => recordAudit(tx, { actorType: 'user', actorUserId: userId, action: 'roxi.lessons_published', subjectType: 'roxi_lesson', subjectId: null, metadata: { by: 'class', slugs: [...fresh.keys()] } }));
   return out;
 }
 
@@ -133,9 +136,9 @@ export async function handInAbilities(database: Database, given: readonly Abilit
   return out;
 }
 
-/** Whoever reads for the founder takes these from the ones that are ready, for him to look at them one by one. Nothing is erased, and what is published is not touched. */
+/** Whoever reads for the founder takes these back: she stops using them until they are handed in again put right, or he publishes them. Nothing is erased. */
 export async function holdLessons(database: Database, slugs: readonly string[]): Promise<string[]> {
-  const held = await database.update(roxiLessons).set({ state: 'look', look: sql`array_append(array_remove(${roxiLessons.look}, 'held'), 'held')`, changedAt: new Date() }).where(and(inArray(roxiLessons.slug, [...slugs]), inArray(roxiLessons.state, ['ready', 'look']), ne(roxiLessons.kind, 'ability'))).returning({ slug: roxiLessons.slug });
+  const held = await database.update(roxiLessons).set({ state: 'look', look: sql`array_append(array_remove(${roxiLessons.look}, 'held'), 'held')`, changedAt: new Date() }).where(and(inArray(roxiLessons.slug, [...slugs]), ne(roxiLessons.kind, 'ability'))).returning({ slug: roxiLessons.slug });
   return held.map(({ slug }) => slug);
 }
 
