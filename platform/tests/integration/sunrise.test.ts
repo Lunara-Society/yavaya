@@ -298,7 +298,13 @@ describe('what it must never become', () => {
     await db().update(notifications).set({ createdAt: at('2026-12-27T09:05:00') });
     await raise(rosa, at('2026-12-27T10:00:00'));
     await db().update(notifications).set({ createdAt: at('2026-12-27T10:00:00') });
-    await db().transaction((tx) => saveSunrise(tx, rosa, { timeZone: MANAGUA, restDays: 30 }, at('2026-12-27T10:01:00')));
+    const restAt = at('2026-12-27T10:01:00');
+    await db().transaction((tx) => saveSunrise(tx, rosa, { timeZone: MANAGUA, restDays: 30 }, restAt));
+    // The database timestamps this last notice on its own clock. Keep it on the same simulated morning.
+    const rest = await db().update(notifications).set({ createdAt: restAt })
+      .where(and(eq(notifications.userId, ana), eq(notifications.type, 'sunrise.rest')))
+      .returning({ type: notifications.type });
+    expect(rest).toHaveLength(1);
     await sunriseUpkeep(db(), at('2026-12-31T09:05:00'));
     expect(await typesOf(ana)).toEqual([]);
   });
