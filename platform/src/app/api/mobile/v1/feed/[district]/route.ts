@@ -1,3 +1,4 @@
+import { workSearch } from '@/server/domains/work/search';
 import { NextResponse } from 'next/server';
 import { db } from '@/server/db/client';
 import { getTranslator } from '@/i18n/server';
@@ -29,6 +30,12 @@ export type FeedItem = {
   /** The item's page on the website, opened inside the app. */
   path: string;
   featured: boolean;
+  employer?: string;
+  verified?: boolean;
+  mode?: string;
+  kind?: string;
+  employment?: string;
+  deadline?: string;
   at: string;
   /** Mercadito only: who sells it, so that one seller's things stand on one stall. */
   seller?: { name: string; yayId: string };
@@ -74,7 +81,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ dist
     return NextResponse.json({ items, hasMore: result.hasMore, page: result.page, ...(respelled.length ? { respelled } : {}) }, { headers });
   }
   if (district === 'work') {
-    const result = await listWorkPosts(db(), { locale, page });
+    const { filters, place } = workSearch(Object.fromEntries(url.searchParams));
+    const result = await listWorkPosts(db(), { locale, ...filters, placeCode: place === 'all' ? undefined : place?.slice(0,80) });
     const items: FeedItem[] = result.items.map((item) => ({
       id: item.id,
       title: item.title,
@@ -82,10 +90,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ dist
       place: item.placeName,
       image: null,
       path: `/work/posts/${item.id}`,
-      featured: false,
+      featured: item.featured,
+      employer: item.companyName || item.employerName,
+      verified: Boolean(item.employerVerified),
+      mode: item.placeMode,
+      kind: item.kind,
+      employment: item.employment,
+      deadline: item.expiresAt.toISOString(),
       at: item.createdAt.toISOString(),
     }));
-    return NextResponse.json({ items, hasMore: result.hasMore, page: result.page }, { headers });
+    return NextResponse.json({ items, workSearch: 1, hasMore: result.hasMore, page: result.page }, { headers: { 'Cache-Control': 'no-store' } });
   }
   if (district === 'animals') {
     const result = await listAnimals(db(), { locale, page });

@@ -1,3 +1,4 @@
+import { ImportDraft } from '@/ui/work/ImportDraft';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -54,6 +55,11 @@ export default async function WorkProfilePage({ searchParams }: { searchParams: 
           </p>
         ) : null}
         <form action={saveProfileAction} className="mk-form" style={{ marginTop: 18 }}>
+          <ImportDraft labels={{
+            title:t('work.cv.title'),help:t('work.cv.help'),paste:t('work.cv.paste'),review:t('work.cv.review'),preview:t('work.cv.preview'),
+            use:t('work.cv.use'),done:t('work.cv.applied',{count:'{count}'}),failed:t('work.cv.failed'),busy:t('work.cv.busy'),
+            headline:t('work.profile.headline'),about:t('work.profile.about'),skills:t('work.profile.skills'),
+          }}/>
           <RoxiPrefill form="work_profile" notice={t('roxi.prefill.notice')} />
           {next ? <input type="hidden" name="next" value={next} /> : null}
           <label>

@@ -1,6 +1,6 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { onDemand } from '@/ui/components/on-demand';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { RoxiLabels, RoxiPresenceLabels } from './labels';
@@ -10,12 +10,12 @@ import type { RoxiWelcome } from './welcome-note';
 import { publishRoxiState } from './state-bus';
 import { ROXI_PUBLISHED_EVENT, takePublished } from './receipt';
 
-const RoxiPanel = dynamic(() => import('./roxi-panel'), { ssr: false });
+const RoxiPanel = onDemand(() => import('./roxi-panel').then(m => m.default));
 // Only a member's: whoever visits without an account does not download them with every page.
-const RoxiPresence = dynamic(() => import('./presence').then((module) => module.RoxiPresence), { ssr: false });
-const RoxiWelcomeNote = dynamic(() => import('./welcome-note').then((module) => module.RoxiWelcomeNote), { ssr: false });
+const RoxiPresence = onDemand(() => import('./presence').then((module) => module.RoxiPresence));
+const RoxiWelcomeNote = onDemand(() => import('./welcome-note').then((module) => module.RoxiWelcomeNote));
 // Opened from the panel or the check-in, rarely: it loads when asked for, not with every page.
-const RoxiSettingsSheet = dynamic(() => import('./settings-sheet').then((module) => module.RoxiSettingsSheet), { ssr: false });
+const RoxiSettingsSheet = onDemand(() => import('./settings-sheet').then((module) => module.RoxiSettingsSheet));
 
 type Session =
   | { enabled: false; /** Without an account: the way to where she is written and talked to. */ door?: { name: string; role: string; open: string; halo: boolean } }

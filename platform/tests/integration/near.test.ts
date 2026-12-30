@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { and, eq } from 'drizzle-orm';
 import { NEAR_RULES } from '@/config/business-rules';
 import { resetServerEnvCache } from '@/config/env';
@@ -65,7 +65,15 @@ describe('arriving well', () => {
     expect(await nearUpkeep(db(), later(200))).toEqual({ asked: 0, told: 0 });
     expect((await news(rosa)).at(-1)).toEqual(['near.late', { name: 'Ana', place: 'Estelí', hour: expect.stringContaining('4:00') }]);
     // And when she answers, they know.
-    expect(await answerNear(db(), ana, 'more')).toBe(true);
+    // The notification handler reads the system time. Keep it on the journey's clock without faking database timers.
+    vi.useFakeTimers({ toFake: ['Date'], now: later(200) });
+    try {
+      expect(await answerNear(db(), ana, 'more')).toBe(true);
+      const [moved] = await db().select({ dueAt: nearJourneys.dueAt }).from(nearJourneys).where(eq(nearJourneys.userId, ana));
+      expect(moved?.dueAt).toEqual(later(200 + NEAR_RULES.moreMinutes));
+    } finally {
+      vi.useRealTimers();
+    }
     expect(await types(rosa)).toEqual(['near.started', 'near.late', 'near.moved']);
   });
   it('gives thirty minutes more as many times as they ask, and still asks again', async () => {

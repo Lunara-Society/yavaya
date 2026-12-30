@@ -1,3 +1,4 @@
+import { roxiMatches } from '@/server/domains/work/desk';
 import 'server-only';
 import { and, desc, eq, gt, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import type { Database, Executor } from '@/server/db/client';
@@ -198,6 +199,7 @@ export async function watchMatches(executor: Executor, watch: ItemView, since: D
       .where(
         and(
           eq(workPosts.status, 'open'),
+          gt(workPosts.expiresAt, new Date()),
           gt(workPosts.createdAt, since),
           look ? fits(OFFER_SOUGHT, look) : undefined,
           watch.placeCode ? under(watch.placeCode) : undefined,
@@ -300,18 +302,8 @@ export async function opportunityFor(executor: Executor, userId: string, now = n
     if (match) return { kind: 'watch', title: match.title, url: match.url, why: watch.query ?? '' };
   }
   const place = await memberPlace(executor, userId);
-  const [profile] = await executor.select({ fields: workProfiles.fields }).from(workProfiles).where(eq(workProfiles.userId, userId)).limit(1);
-  if (profile && profile.fields.length > 0) {
-    const demo = await demoIds(executor, 'work_post');
-    const [offer] = await executor
-      .select({ id: workPosts.id, title: workPosts.title, field: workPosts.field })
-      .from(workPosts)
-      .innerJoin(locations, eq(locations.id, workPosts.locationId))
-      .where(and(eq(workPosts.status, 'open'), gt(workPosts.createdAt, since), inArray(workPosts.field, profile.fields), place ? under(place.parentCode ?? place.code) : undefined, notDemo(workPosts.id, demo)))
-      .orderBy(desc(workPosts.createdAt))
-      .limit(1);
-    if (offer) return { kind: 'work', title: offer.title, url: `/work/posts/${offer.id}`, why: offer.field };
-  }
+  const [offer] = await roxiMatches(executor, userId, 'es', since, now);
+  if (offer) return { kind: 'work', title: offer.title, url: `/work/posts/${offer.id}`, why: offer.field };
   const words = goalWords(items.filter((item) => item.kind === 'goal' && !item.done));
   if (words.length > 0 && place) {
     const demo = await demoIds(executor, 'mercadito_listing');

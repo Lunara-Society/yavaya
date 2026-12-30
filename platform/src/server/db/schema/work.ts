@@ -125,3 +125,33 @@ export const workEmployers = pgTable(
   },
   (table) => [index('work_employers_status_idx').on(table.status, table.updatedAt)],
 );
+
+/** Private account data. Never sent in the public feed. */
+export const workSavedPosts = pgTable('work_saved_posts', {
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  postId: uuid('post_id').notNull().references(() => workPosts.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, table => [uniqueIndex('work_saved_post_member_idx').on(table.userId, table.postId)]);
+
+export const workSearches = pgTable('work_searches', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  // Canonical relative URL built from validated filters, never a client redirect.
+  href: text('href').notNull(),
+  alerts: boolean('alerts').notNull().default(false),
+  checkedAt: timestamp('checked_at', { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  uniqueIndex('work_search_member_idx').on(table.userId, table.href),
+  index('work_search_alert_idx').on(table.alerts, table.checkedAt),
+]);
+
+export const workInterviews = pgTable('work_interviews', {
+  applicationId: uuid('application_id').primaryKey().references(() => workApplications.id, { onDelete: 'cascade' }),
+  revision: uuid('revision').notNull().defaultRandom(),
+  startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+  zone: text('zone').notNull(),
+  mode: text('mode').notNull(),
+  status: text('status').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, table => [index('work_interview_schedule_idx').on(table.status, table.startsAt)]);

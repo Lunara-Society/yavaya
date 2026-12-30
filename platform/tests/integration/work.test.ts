@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { workSearch } from '@/server/domains/work/search';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { and, eq } from 'drizzle-orm';
 import { closeDb, db } from '@/server/db/client';
 import { auditEvents, locations, users, workEmployers, workPosts } from '@/server/db/schema';
@@ -29,6 +30,8 @@ import {
 import { getBalance, grantReward } from '@/server/domains/tokens/service';
 import { WORK_RULES } from '@/config/business-rules';
 import { resetTransactionalData } from '../helpers/database';
+
+vi.mock('@/i18n/server', () => ({ getTranslator: async () => ({ locale: 'es' }) }));
 
 const context = { networkHash: null, addressHash: 'work-test', deviceFingerprint: null, userAgent: 'vitest' };
 let placeId: string;
@@ -277,5 +280,153 @@ describe('what employers pay', () => {
     expect(items[0]?.id).toBe(mine);
     expect(items[0]?.featured).toBe(true);
     expect(items[1]?.featured).toBe(false);
+  });
+});
+
+describe('Trabajo board and application boundaries', () => {
+  it('keeps filters across pages and searches requirements and employer names', async () => {
+    const employer = await verifiedEmployer();
+    await db().transaction((tx) => publishPost(tx, { employerUserId: employer, input: job({ requirements: 'Conocimientos de Kubernetes.' }) }));
+    const search = workSearch({q: ' Kubernetes ', employment: 'full_time', kind: 'job'});
+    expect(search.href(2,'all')).toBe('/work?q=Kubernetes&employment=full_time&place=all&page=2');
+    expect(workSearch({q:['x','y'],field:'invalid',page:'-4'}).filters).toMatchObject({page:1,field:undefined,look:undefined});
+    for (const [q, employment, count] of [['Kubernetes','full_time',1],['Ferretería','full_time',1],['Kubernetes','part_time',0]] as const) {
+      expect((await listPosts(db(), {locale:'es', ...workSearch({q,employment}).filters})).items).toHaveLength(count);
+    }
+  });
+
+  for (const outcome of ['expired','declined'] as const) {
+    it('removes contact access when ' + outcome, async () => {
+      const employer = await verifiedEmployer();
+      const postId = await db().transaction((tx) => publishPost(tx, { employerUserId: employer, input: job() }));
+      const candidate = await member('Carlos');
+      await db().transaction((tx) => saveProfile(tx, { userId: candidate, input: profile() }));
+      const submit = () => db().transaction((tx) => apply(tx, { candidateUserId: candidate, postId, message: 'Me interesa mucho el puesto, tengo experiencia.' }));
+      const applicationId = await submit();
+      const decide = (step: 'shortlist'|'decline'|'hire') => db().transaction((tx) => decideApplication(tx,{ employerUserId: employer, applicationId, step, note:null }));
+      await decide('shortlist');
+      const view = (viewerId:string) => getPost(db(), {postId,viewerId,viewerIsModerator:false,locale:'es'});
+      expect((await view(candidate))?.employerWhatsapp).toBeTruthy();
+      if (outcome === 'expired') {
+        await db().update(workPosts).set({expiresAt:new Date(Date.now()-1000)}).where(eq(workPosts.id,postId));
+        expect((await listPosts(db(),{locale:'es'})).items).toHaveLength(0);
+        expect((await view(candidate))?.post.status).toBe('closed');
+        await expect(submit()).rejects.toMatchObject({messageKey:'work.error.closed'});
+        await expect(decide('hire')).rejects.toMatchObject({messageKey:'work.error.closed'});
+      } else await decide('decline');
+      expect((await view(candidate))?.employerWhatsapp).toBeNull();
+      expect((await view(employer))?.applications[0]?.whatsappE164).toBeNull();
+    });
+  }
+});
+
+it('returns only public offer data through the filtered mobile feed', async () => {
+  const employer = await verifiedEmployer();
+  const postId = await db().transaction(tx => publishPost(tx, { employerUserId: employer, input: job() }));
+  const detail = await getPost(db(), {postId, viewerId:null, viewerIsModerator:false, locale:'es'});
+  expect(detail?.post).not.toHaveProperty('whatsappE164');
+  expect(detail?.post).not.toHaveProperty('employerUserId');
+  expect(detail?.employerWhatsapp).toBeNull();
+  await db().update(workPosts).set({ featuredUntil: new Date(Date.now()+60000) }).where(eq(workPosts.id,postId));
+  const { GET } = await import('@/app/api/mobile/v1/feed/[district]/route');
+  const read = async (search: string) => {
+    const response = await GET(new Request('https://example.com/api/mobile/v1/feed/work?' + search), { params: Promise.resolve({ district:'work' }) });
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    return response.json();
+  };
+  const feed = await read('q=soporte&employment=job');
+  expect(feed).toMatchObject({workSearch:1,items:[{id:postId,featured:true,verified:true,detail:'C$18,000 al mes'}]});
+  expect(JSON.stringify(feed)).not.toMatch(/whatsapp|88882222|88883333/i);
+  expect((await read('remote=1')).items).toEqual([]);
+});
+
+import { changeDesk, savedBoard, roxiMatches, checkSearches } from '@/server/domains/work/desk';
+import { schedule, interviews, remindMeetings } from '@/server/domains/work/interviews';
+import { withdrawApplication } from '@/server/domains/work/service';
+
+describe('Personal workspace', () => {
+  it('keeps offers private, explains matches and drops already applied, expired and own offers', async () => {
+    const employer = await verifiedEmployer();
+    const candidate = await member('Carlos');
+    await db().transaction(tx => saveProfile(tx, { userId: candidate, input: profile() }));
+    await db().transaction(tx => saveProfile(tx, { userId: employer, input: profile() }));
+    const postId = await db().transaction(tx => publishPost(tx, { employerUserId: employer, input: job() }));
+    const matches = () => roxiMatches(db(), candidate, 'es');
+    expect(await matches()).toMatchObject([{ id: postId, reason: 'local', keyword: 'Redes' }]);
+    expect(await roxiMatches(db(), employer, 'es')).toEqual([]);
+    const bookmark = (enabled: boolean) => db().transaction(tx => changeDesk(tx, candidate, { action: 'bookmark', id: postId, enabled }));
+    await bookmark(true);
+    await bookmark(true);
+    expect((await savedBoard(db(),candidate,'es')).saved).toHaveLength(1);
+    expect((await savedBoard(db(),employer,'es')).saved).toHaveLength(0);
+    await db().transaction(tx => apply(tx, { candidateUserId: candidate, postId, message:'Me interesa mucho el puesto, tengo experiencia.' }));
+    expect(await matches()).toEqual([]);
+    await db().update(workPosts).set({expiresAt:new Date(0)}).where(eq(workPosts.id,postId));
+    await expect(bookmark(true)).rejects.toMatchObject({messageKey:'work.error.closed'});
+    await bookmark(false);
+    expect((await savedBoard(db(),candidate,'es')).saved).toHaveLength(0);
+  });
+
+  it('alerts before a CV exists, honors exact filters and deduplicates across devices and repeated ticks', async () => {
+    const employer = await verifiedEmployer();
+    const candidate = await member();
+    const other = await member();
+    const search = (userId: string, query: string) => db().transaction(tx => changeDesk(tx, userId, { action:'save', query, enabled: true }));
+    await search(candidate, 'q=soporte&employment=full_time&page=3');
+    await search(candidate, 'employment=full_time&q=soporte');
+    await search(other, 'remote=1&q=soporte');
+    const list = async () => (await savedBoard(db(),candidate,'es')).searches;
+    const [first] = await list();
+    expect(await list()).toHaveLength(1);
+    expect(first?.href).toBe('/work?q=soporte&employment=full_time&place=all');
+    const change = (userId:string, action: string) => db().transaction(tx => changeDesk(tx,userId,{ action,id:first!.id,enabled:false }));
+    await change(other, 'forget');
+    expect(await list()).toHaveLength(1);
+    const now = Date.now();
+    await db().transaction(tx => publishPost(tx, { employerUserId: employer, input:job(), now:new Date(now+1000) }));
+    expect((await checkSearches(db(),new Date(now+90000))).sent).toBe(1);
+    expect((await checkSearches(db(),new Date(now+95000))).sent).toBe(0);
+    expect((await listNotifications(db(),candidate))[0]?.titleKey).toBe('notify.work.search');
+    expect(await listNotifications(db(),other)).toHaveLength(0);
+    await change(candidate, 'alerts');
+    expect((await list())[0]?.alerts).toBe(false);
+    await change(candidate, 'forget');
+    expect(await list()).toHaveLength(0);
+  });
+});
+
+describe('Interview invitation lifecycle', () => {
+  it('checks shortlist and actor, replaces stale slots, confirms once and hides after withdrawal', async () => {
+    const employer = await verifiedEmployer();
+    const candidate = await member('Carlos');
+    const stranger = await member();
+    await db().transaction(tx => saveProfile(tx, { userId: candidate, input: profile() }));
+    const postId = await db().transaction(tx => publishPost(tx, { employerUserId: employer, input: job() }));
+    const applicationId = await db().transaction(tx => apply(tx, { candidateUserId: candidate, postId, message:'Me interesa mucho el puesto, tengo experiencia.' }));
+    const at = Date.now() + 1800000;
+    const act = (userId:string, action:string, revision='', time=at) => db().transaction(tx => schedule(tx,userId,{
+      action, applicationId, revision, mode:'phone', startsAt:new Date(time).toISOString(), zone:'America/Managua' }));
+    const read = async () => (await interviews(db(),candidate))[0]!;
+    await expect(act(employer,'propose')).rejects.toMatchObject({ messageKey:'work.meet.unavailable' });
+    await db().transaction(tx => decideApplication(tx, { employerUserId:employer, applicationId, step:'shortlist', note:null }));
+    await expect(act(employer,'propose','',0)).rejects.toMatchObject({messageKey:'work.meet.invalid'});
+    await expect(act(candidate,'propose')).rejects.toMatchObject({messageKey:'error.forbidden'});
+    await act(employer,'propose');
+    const first = await read();
+    expect(await interviews(db(),stranger)).toHaveLength(0);
+    await expect(act(stranger,'accept', first.revision)).rejects.toMatchObject({ messageKey:'error.not_found' });
+    await act(candidate,'change',first.revision);
+    await act(employer,'propose',(await read()).revision,at+1000);
+    await expect(act(candidate,'accept',first.revision)).rejects.toMatchObject({messageKey:'work.meet.stale'});
+    const current = await read();
+    await act(candidate,'accept',current.revision);
+    expect((await read()).status).toBe('accepted');
+    await expect(act(candidate,'accept',current.revision)).rejects.toMatchObject({messageKey:'work.meet.stale'});
+    expect(await db().transaction(tx => remindMeetings(tx))).toBe(2);
+    expect(await db().transaction(tx => remindMeetings(tx))).toBe(0);
+    await act(employer,'cancel',(await read()).revision);
+    expect((await read()).status).toBe('cancelled');
+    await db().transaction(tx => withdrawApplication(tx, {candidateUserId:candidate,applicationId}));
+    expect(await interviews(db(),employer)).toHaveLength(0);
   });
 });

@@ -47,3 +47,49 @@
 @supports (animation-timeline: view()) {
   .site[data-tone="work"] .wk-post { animation: wk-rule linear both; animation-timeline: view(); animation-range: entry 10% entry 70%; }
 }
+
+.site[data-tone="work"] .wk-search { flex-wrap: wrap; }
+.site[data-tone="work"] .wk-search .wk-query { flex: 1 1 290px; min-width: 0; }
+.site[data-tone="work"] .wk-search :is(select, input[type="search"]) { width: 100%; min-height: 44px; font-size: 16px; }
+.site[data-tone="work"] .wk-search input[type="search"] { border: 1px solid var(--line); border-radius: 10px; padding-inline: 12px; background: var(--surface-2); }
+.site[data-tone="work"] .wk-filters { flex: 1 0 100%; min-width: 0; }
+.site[data-tone="work"] .wk-filters summary { cursor: pointer; color: var(--accent); font-weight: 600; padding-block: 12px; }
+.site[data-tone="work"] .wk-filters > div { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.site[data-tone="work"] .wk-filters label { min-width: 0; }
+@media (max-width: 540px) {
+  .site[data-tone="work"] .wk-filters > div > label { flex: 1 1 100%; }
+  .site[data-tone="work"] .wk-search > .btn-gold { flex: 1 1 100%; }
+}
+
+.site[data-tone="work"] {
+  & .wk-desk { padding-block: clamp(22px, 5vw, 64px); max-width: 1140px; overflow-wrap: anywhere; }
+  & .wk-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 14px; }
+  & .wk-tabs a { flex: none; padding: 12px 15px; color: var(--text); border: 1px solid var(--line); border-radius: 24px; text-decoration: none; }
+  & .wk-tabs b, & .wk-why { color: var(--accent); }
+  & .wk-tabs b { padding-inline-start: 5px; }
+  & .wk-tabs a:hover, & .wk-block:target { border-color: var(--accent); }
+  & .wk-columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; }
+  & :is(.wk-block, .wk-meeting, .wk-import) { scroll-margin-top: 90px; margin-block: 14px; padding: clamp(16px, 2vw, 26px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+  & .wk-block h2 { margin-top: 0; }
+  & .wk-watch { border-block-start: 1px solid var(--line); padding-block: 16px; }
+  & .wk-meeting { border-inline-start: 3px solid var(--accent); }
+  & .wk-meeting p { margin: 8px 0; }
+  & .wk-save { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; margin-block: 10px; }
+  & .wk-save .hint:empty { display: none; }
+  & .wk-save input[type=checkbox] { width: 20px; height: 20px; vertical-align: middle; }
+  & :is(.wk-meeting, .wk-import) summary { min-height: 44px; cursor: pointer; padding-block: 10px; font-weight: 600; }
+  & .wk-applicants { display: grid; gap: 8px; }
+  & .wk-applicants input { min-height: 44px; width: 100%; }
+  & .sv-response[hidden] { display: none; }
+  & .wk-block .wk-post { margin-top: 14px; }
+  & .wk-import :is(textarea,input,select) { max-width: 100%; width: 100%; }
+  & .wk-import textarea { min-height: 90px; }
+}
+@media (max-width: 780px) {
+  .site[data-tone="work"] .wk-columns { display: block; }
+}
+
+/* Leave room for Roxi's floating launcher beside the search button on wide screens. */
+@media (min-width: 760px) {
+  .site[data-tone="work"] .wk-search { max-width: min(1040px, calc(100% - 216px)); }
+}

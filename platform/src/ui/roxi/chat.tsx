@@ -1,6 +1,6 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { onDemand } from '@/ui/components/on-demand';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import type { Locale } from '@/i18n/config';
 import type { Reply } from '@/server/domains/roxi/writing/reply';
@@ -13,8 +13,8 @@ import { useListening } from './listening';
 import { smallPhoto } from './small-photo';
 
 /** The conversation with free hands. Rarely the first thing somebody does, so it comes when they ask for it. */
-const Stage = dynamic(() => import('./stage').then((module) => module.Stage), { ssr: false });
-const Made = dynamic(() => import('./made'), { ssr: false });
+const Stage = onDemand(() => import('./stage').then((module) => module.Stage));
+const Made = onDemand(() => import('./made').then(m => m.default));
 
 /**
  * Writing to Roxi. What the person writes stays in this tab (sessionStorage), so that they can open a guide and come

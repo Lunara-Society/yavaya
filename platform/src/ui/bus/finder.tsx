@@ -1,6 +1,6 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { onDemand } from '@/ui/components/on-demand';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BUS_RULES as R } from '@/config/business-rules';
@@ -19,7 +19,7 @@ import { lookFor, openPlaces, type Finder as Places, type Place, type RawPlaces 
 import { Plate } from './plate';
 import { asText, byNow, clockOf, fareOf, sayHours, saying, sayStops, steps, type BusWords, type Clock } from './tell';
 
-const Riding = dynamic(() => import('./riding').then(({ Riding: page }) => page), { ssr: false });
+const Riding = onDemand(() => import('./riding').then(({ Riding: page }) => page));
 const FILES = { network: '/bus/managua.json', places: '/bus/managua-lugares.json', shops: '/bus/managua-negocios.json' };
 const [PAGE, KIT, MADE_OF] = ['/bus', 'yavaya-bus-1', 'yavaya.bus.hecho'];
 /** The map is this much wider than it is high. */
