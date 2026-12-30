@@ -14,10 +14,11 @@ type Props = {
   choose: (id: number, origin: number) => void;
   open: (id: number) => void;
   activity: () => void;
+  onSwipeStart: () => void;
 };
 
 /** Only a settled drag can switch the wall film. Tap to enter, hold to preview. */
-export function DistrictRail({ selected, live, choose, open, activity, follow, tactile }: Props) {
+export function DistrictRail({ selected, live, choose, open, activity, follow, tactile, onSwipeStart }: Props) {
   const {fontScale,height}=useWindowDimensions();
   const [width, setWidth] = useState(0);
   const item = width / slots;
@@ -99,6 +100,7 @@ export function DistrictRail({ selected, live, choose, open, activity, follow, t
         onScrollBeginDrag={() => {
           clearTimeout(fallback.current);
           dragging.current = manual.current = true;
+          onSwipeStart();
         }}
         onScrollEndDrag={event => {
           dragging.current = false;

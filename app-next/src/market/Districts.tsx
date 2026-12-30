@@ -125,8 +125,10 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
   const heldDistrict=useRef<number|null>(null);
   useEffect(()=>{if(!grid||!foreground)heldDistrict.current=null;},[grid,foreground]);
   const [gallery,showScenes]=useState(false);
-  // The screen plays with sound; muting it is the member's choice and holds across districts until they unmute.
+  // Mirador remembers mute across districts. The studio speaker is per preview.
   const [screenMuted, setScreenMuted] = useState(false);
+  const [wallSpeaker,setWallSpeaker]=useState<number|null>(null);
+  const muteWall=useCallback(()=>setWallSpeaker(null),[]);
   const [menu,setMenu]=useState(false);
   const [saved,setSaved]=useState(false);
   const [wide,setWide]=useState(false);
@@ -331,10 +333,12 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
   useEffect(()=>{if(performing||list)setOffscreen(false);},[performing,list]);
   const visible=available&&!calling&&!notice&&!expanded&&!offscreen;
   const studio=<HomeStudio id={id} active={visible&&!opening} warm={visible&&warmStudio}
-    sound={sound} speaking={speaking} enableSound={()=>{interrupt();setSound(true);}}
+    sound={sound} speaking={speaking} listen={wallSpeaker===id} mute={muteWall}
+    enableSound={()=>{interrupt();setSound(true);setWallSpeaker(id);}}
     still={still} busy={calling||!!notice} open={open} cine={cine}/>;
   const rail=<DistrictRail selected={selected} tactile={quality.tactile} live={(live && !quiet && !still) || (obsidiana && awake && available && quality.ambient)}
-    choose={choose} open={open} activity={reset} follow={available&&!opening&&!calling&&!performing&&!reader}/>;
+    choose={choose} open={open} activity={reset} onSwipeStart={muteWall}
+    follow={available&&!opening&&!calling&&!performing&&!reader}/>;
 
   return (
     <View style={styles.scene} {...touches} onLayout={e => setTotal(e.nativeEvent.layout.height)}

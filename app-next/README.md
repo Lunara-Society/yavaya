@@ -200,7 +200,8 @@ The native module changed. This release needs a matching APK. Verify physical-de
 
 The studio uses the original full-height photograph. The sides are trimmed to keep both
 chairs and the desk, with the picture and screen scaled together. On a local film the wall
-speaker starts off. Switching districts, leaving the studio or backgrounding resets it.
+speaker starts off. A horizontal drag silences the wall immediately, even if it snaps
+back. Switching districts, leaving the studio or backgrounding also resets it.
 The speaker takes over from the greeting on request. Expanded playback respects the app
 sound setting. Back fades active audio over 160 ms in cinema, Santuario and Mirador.
 Ajustes has independent switches for swipe feedback and the opening impact.

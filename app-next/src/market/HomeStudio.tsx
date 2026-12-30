@@ -15,16 +15,15 @@ const market=require('../../assets/districts/mercadito.jpg');
 const gold='#EBC889';
 type Props={
   id:number; active:boolean; warm:boolean; still:boolean; busy:boolean;
-  sound:boolean; speaking:boolean; enableSound:()=>void; cine:()=>void; open:(id:number)=>void;
+  sound:boolean; speaking:boolean; listen:boolean; mute:()=>void; enableSound:()=>void;
+  cine:()=>void; open:(id:number)=>void;
 };
 
 // Only the projection is replaced on selection. Keep the photo and the
 // controls mounted so loading a film cannot move the rail or the touch targets.
-export function HomeStudio({id,active,warm,still,busy,sound,speaking,enableSound,cine,open}:Props) {
+export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute,enableSound,cine,open}:Props) {
   const [loaded,setLoaded]=useState(false);
   const [paused,pause]=useState(false);
-  const [listening,setListen]=useState<number|null>(null);
-  const listen=listening===id;
   const {width,fontScale}=useWindowDimensions();
   const district=showcases[id]!;
   const source=useMemo(()=>filmOf(district),[district,active]);
@@ -34,10 +33,12 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,enableSound
   const audio=wallAudio(active&&playing,sound,speaking,listen,paused);
   const name=district.key==='salud'?S.healthShort:district.title;
   const compact=width<360 || fontScale>1.2;
+  // An opt-in belongs to this film on this visit only, even if a swipe
+  // stops short or a long press in the grid bypasses the rail.
+  useLayoutEffect(()=>mute,[id,mute]);
   useLayoutEffect(()=>{
-    // An opt-in belongs to this film on this visit only.
-    if (!playing || !active || !sound || !listen) setListen(null);
-  },[playing,active,sound,listen]);
+    if (listen && (!playing || !active || !sound)) mute();
+  },[playing,active,sound,listen,mute]);
   useLayoutEffect(()=>{
     fail(false);
   },[id,active]);
@@ -67,8 +68,8 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,enableSound
         <Pressable testID="studio-sound" accessibilityRole="switch" accessibilityState={{checked:listen}}
           accessibilityLabel={listen?S.studioMute:S.studioListen}
           onPress={()=>{
-            if (!listen) {enableSound();pause(false);}
-            setListen(listen?null:id);
+            if (listen) mute();
+            else {enableSound();pause(false);}
           }} style={({pressed})=>[s.button,pressed&&s.down]}>
           <Icon name={listen?'hear':'silent'} size={23} tint={listen?'#FFE0A2':gold}/>
         </Pressable>
