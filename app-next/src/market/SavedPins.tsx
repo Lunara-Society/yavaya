@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import * as WebBrowser from 'expo-web-browser';
-import { SERVER_URL } from '../../../mobile/src/core/env';
+import { openPage } from '../links/page';
 import { useAuth } from '../../../mobile/src/business/auth';
 import { color, type } from '../design/tokens';
 import { S } from '../strings';
@@ -48,7 +47,7 @@ export function useBookmarks() {
     if(!ready || pin.kind!=='video' || !items.some(mark=>sameMark(mark,pin)))return;
     const turn=serial.current;
     setError('');
-    void WebBrowser.openBrowserAsync(SERVER_URL+'/mirador/v/'+encodeURIComponent(pin.value))
+    void openPage('/mirador/v/'+encodeURIComponent(pin.value))
       .catch(()=>{if(turn===serial.current)setError(S.miradorFailure);});
   };
   return {key,ready,items,toggle,error,openVideo};

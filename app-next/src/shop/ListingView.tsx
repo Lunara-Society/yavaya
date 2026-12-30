@@ -1,10 +1,10 @@
+import { isStoreApp } from '../links/mark';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiRequest } from '../../../mobile/src/business/api';
 import { useAuth } from '../../../mobile/src/business/auth';
-import * as WebBrowser from 'expo-web-browser';
-import { SERVER_URL } from '../../../mobile/src/core/env';
+import { openPage } from '../links/page';
 import { useAskRoxi } from './useAskRoxi';
 import { marketWords as M } from '../words/market';
 import { tap } from '../hub/feel';
@@ -166,7 +166,7 @@ function Faster({ id }: { id: string }) {
   const [failed, warn] = useState(false);
   const feature = () => {
     warn(false);
-    void WebBrowser.openBrowserAsync(SERVER_URL + '/mercadito/' + encodeURIComponent(id) + '#destacar')
+    void openPage('/mercadito/' + encodeURIComponent(id) + '#destacar')
       .catch(() => warn(true));
   };
   return (
@@ -179,14 +179,14 @@ function Faster({ id }: { id: string }) {
           <Icon name="next" size={18} />
         </Pressable>
       ))}
-      <Pressable accessibilityRole="link" onPress={feature} style={({pressed})=>[styles.way,styles.wayRow,pressed && kit.quietDown]}>
+      {!isStoreApp && <Pressable accessibilityRole="link" onPress={feature} style={({pressed})=>[styles.way,styles.wayRow,pressed && kit.quietDown]}>
         <Icon name="tag" size={22}/>
         <View style={kit.grow}>
           <Text style={words.body}>{M.feature}</Text>
           <Text style={words.label}>{M.terms}</Text>
         </View>
         <Icon name="next" size={18}/>
-      </Pressable>
+      </Pressable>}
       {failed && <Note tone="warn">{M.failed}</Note>}
     </Slab>
   );
