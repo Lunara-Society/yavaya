@@ -95,7 +95,7 @@ jobs:
           root=ET.parse(os.environ['RUNNER_TEMP']+'/manifest.xml').getroot()
           version=int(root.attrib['{http://schemas.android.com/apk/res/android}versionCode'])
           print(root.attrib['package'],version)
-          assert root.attrib['package']=='yavaya.lat' and version>6
+          assert root.attrib['package']=='yavaya.lat' and version>8
           PY
           grep -F 'Nexus 8.4' src/market/Options.tsx
           python3 - "$aab" <<'PY'
@@ -104,6 +104,10 @@ jobs:
               code=z.read('base/assets/index.android.bundle')
               for marker in ['Nexus 8.4','studio-screen','studio-expand']:
                   print(marker, [enc for enc in ['utf8','utf-16le'] if marker.encode(enc) in code])
+              for marker in ['Nexus 8.4 · Trabajo', '/work/offer?id=', 'Guardar esta búsqueda', 'Pedir otro horario', 'Ver en Google Play']:
+                  if not any(marker.encode(enc) in code for enc in ['utf8','utf-16le']):
+                      raise SystemExit('Missing from Google Play bundle: '+marker)
+              print('Verified Trabajo and the Play fallback in the Android bundle')
               films={hashlib.sha256(pathlib.Path(path).read_bytes()).digest():path for path in ['assets/districts/nexus/roxi-opening.mp4','assets/districts/films/santuario.mp4','assets/districts/home/studio.webp']}
               for item in z.infolist():
                   if item.file_size>5000:
@@ -120,6 +124,26 @@ jobs:
             ${{ runner.temp }}/bundle/upload_certificate.pem
           retention-days: 14
           if-no-files-found: error
+      - name: Check the Google Play update channel and create it only if missing
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_BUILD_PROFILE: production
+        run: |
+          set -eo pipefail
+          eas="$RUNNER_TEMP/eas/node_modules/.bin/eas"
+          "$eas" project:info | grep -F 'b349fa51-aa74-4ba6-ad51-2d45709330ef'
+          # Never redirect an existing channel or expose previously published updates.
+          if "$eas" channel:view production --non-interactive --json >/dev/null 2>&1; then
+            echo "Existing production channel left unchanged."
+          else
+            "$eas" branch:list --limit 100 --non-interactive --json | node -e '
+              const branches = JSON.parse(require("fs").readFileSync(0, "utf8"));
+              if (!Array.isArray(branches) || branches.length >= 100 ||
+                  branches.some(b => typeof b.name !== "string" || b.name === "production"))
+                throw Error("Cannot confirm a fresh production branch. No changes made.");'
+            "$eas" channel:create production --non-interactive
+            "$eas" channel:view production --non-interactive --json >/dev/null
+          fi
   phone:
     needs: bundle
     runs-on: ubuntu-latest

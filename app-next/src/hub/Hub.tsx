@@ -14,6 +14,7 @@ import { Icon } from './icons';
 import { Heading, Note, Quiet, Rise, Room, Slab, Waiting, styles as kit } from './kit';
 import { ink, recess, words } from './material';
 import { NowLine } from './NowLine';
+import { WorkBoard } from '../work/WorkBoard';
 import { ROOMS, TOOLS } from './registry';
 import { useServer } from './server';
 import { openPage } from '../links/page';
@@ -45,9 +46,10 @@ export function Hub({ district, active, open, onBack }: Props) {
       )}
       stage={district === 'santuario' ? <Santuario active={active} fadeExit={exit}/> : <Table district={district} active={active} open={open} />}>
       <NowLine district={district} active={active} open={open} />
+      {district === 'trabajo' && <WorkBoard active={active} />}
       {first ? <Rise order={0}><ToolSlab district={district} id={first} open={open} leading /></Rise> : null}
       {rest.map((id, index) => <Rise key={id} order={index + 1}><ToolSlab district={district} id={id} open={open} /></Rise>)}
-      {room.posts ? <Posts room={room.posts} open={open} district={district} active={active} /> : null}
+      {district !== 'trabajo' && room.posts ? <Posts room={room.posts} open={open} district={district} active={active} /> : null}
       <Quiet label={H.webPage} icon="next" onPress={() => void openPage(room.path)} />
     </Room>
   );

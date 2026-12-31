@@ -1,5 +1,7 @@
+import {edition, updateStep} from './updateFacts';
 import {useEffect, useRef, useState} from 'react';
-import {Pressable, ScrollView, StyleSheet, Switch, Text, View} from 'react-native';
+import Constants from 'expo-constants';
+import {Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View} from 'react-native';
 import * as Updates from 'expo-updates';
 import * as SecureStore from 'expo-secure-store';
 import {renderPolicy,slowFrames} from './aurora';
@@ -82,6 +84,12 @@ function UpdatesPanel(){
   const pending=isUpdatePending||fetched;
   const available=isUpdateAvailable||found;
   const enabled=Updates.isEnabled;
+  const play=process.env.EXPO_PUBLIC_STORE==='google';
+  const version=play ? Constants.platform?.android?.versionCode : undefined;
+  const openStore=async()=>{
+    try{await Linking.openURL('https://play.google.com/store/apps/details?id=yavaya.lat');}
+    catch{report('Abrí Google Play y buscá Yavaya con tu cuenta de prueba.');}
+  };
   const lock=useRef(false);
   const act=async()=>{
     if(!enabled||busy||lock.current)return;
@@ -91,29 +99,33 @@ function UpdatesPanel(){
       if(available){
         set('download');
         const next=await Updates.fetchUpdateAsync();
-        ready(next.isNew);
-        if(!next.isNew){find(false);report('No hay otra versión para descargar.');}
+        ready(next.isNew || next.isRollBackToEmbedded);
+        if(!next.isNew && !next.isRollBackToEmbedded){find(false);report('No hay otra versión para descargar.');}
         return;
       }
       set('check');
       const result=await Updates.checkForUpdateAsync();
-      find(result.isAvailable);
-      if(!result.isAvailable)report('Ya tenés la última versión compatible.');
+      find(result.isAvailable || result.isRollBackToEmbedded);
+      if(!result.isAvailable && !result.isRollBackToEmbedded)report('Ya tenés la última versión compatible.');
     }catch{
-      report('No se pudo completar la actualización. Podés seguir usando esta versión.');
+      report(play ? 'No pudimos buscar o aplicar la actualización. Podés revisar Google Play.' : 'No se pudo completar la actualización. Podés seguir usando esta versión.');
     }finally{lock.current=false;set(null);}
   };
   const status=!enabled?'Actualizaciones desactivadas en esta instalación.':
     task==='reload'?'Reiniciando…':isDownloading||task==='download'?'Descargando…':
-    isChecking||task==='check'?'Buscando…':note||(pending?'Actualización lista para abrir.':
+    isChecking||task==='check'?'Buscando…':note||(pending?'Descarga completa. Guardá lo que estás escribiendo antes de reiniciar.':
       available?'Hay una actualización disponible.':'Al iniciar, Yavaya busca novedades en segundo plano.');
   return <View style={s.section}>
     <Text style={s.heading}>Actualizaciones</Text>
-    <Text style={s.version}>Nexus 8.4  ·  {Updates.isEmbeddedLaunch?'APK':'Actualización'}  ·  {Updates.updateId?.slice(0,8)??'Local'}</Text>
+    <Text selectable style={s.version}>{edition('Nexus 8.4 · Trabajo',Updates.channel,Updates.updateId,Updates.isEmbeddedLaunch,version)}</Text>
     <Text style={s.body} accessibilityLiveRegion="polite">{status}</Text>
     {enabled&&<Pressable accessibilityRole="button" accessibilityState={{disabled:busy}} disabled={busy}
       onPress={()=>void act()} style={[s.download,busy&&{opacity:.55}]}>
-      <Text style={s.action}>{pending?'Reiniciar y aplicar':available?'Descargar actualización':'Buscar actualización'}</Text>
+      <Text style={s.action}>{updateStep(pending,available)}</Text>
+    </Pressable>}
+    {play && !pending && <Pressable accessibilityRole="link" onPress={()=>void openStore()} disabled={busy}
+      style={[s.download,busy&&{opacity:.55}]}>
+      <Text style={s.action}>Ver en Google Play</Text>
     </Pressable>}
   </View>;
 }
