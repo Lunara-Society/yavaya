@@ -19,7 +19,8 @@ cd scripts/roxi-meaning && python3 corpus.py $WORK && python3 teach.py $WORK && 
 python3 export.py $WORK ../../src/server/assets/roxi-meaning/words.bin
 ```
 
-The table in use was made on 31 December 2026 with the first version of these steps, tidied afterwards.
+The table in use was made on 31 December 2026 with the first version of these steps. Tidied, they were run again from the beginning the same
+evening: 41,456 words, and the same results in every exam (one or two questions up or down).
 
 `corpus.py` says which files it expects in `$WORK`, and where they come from. Needs `numpy torch onnxruntime tokenizers wordfreq`.
 

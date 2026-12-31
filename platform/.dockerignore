@@ -5,6 +5,8 @@ node_modules
 coverage
 tests
 docs
+# What made Roxi's table of words: it reads the tests, and the live server only needs the table.
+scripts/roxi-meaning
 *.md
 !README.md
 

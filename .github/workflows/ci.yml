@@ -63,8 +63,13 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://yavaya:yavaya@127.0.0.1:5432/yavaya_test
 
-      - name: Build
-        run: npm run build
+      # The live server builds without what .dockerignore leaves out. On 31 December 2026 a script that read
+      # from tests/ passed everything here and then stopped the deploy, so the build is made without them too.
+      - name: Build, with only what the live server gets
+        run: |
+          rm -rf tests docs scripts/roxi-meaning
+          npm run build
+          git checkout -q -- tests docs scripts/roxi-meaning
         env:
           DATABASE_URL: postgres://build:build@127.0.0.1:5432/build
           SESSION_SECRET: build-time-placeholder-value-not-used-at-runtime
