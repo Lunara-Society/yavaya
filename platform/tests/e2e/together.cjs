@@ -59,7 +59,7 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'BAD '} ${what}`); if
     check(await ana.locator('#dicho').evaluate((one) => { const { top, bottom } = one.getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; }), 'she is taken to what came of it');
     const hers = ana.locator('.jt-card', { hasText: 'Un quintal de arroz' }).first();
     const id = await hers.getAttribute('id');
-    check(/Sale a C\$18 la libra\. En la tienda anda por C\$22\.14 la libra \(INIDE, .+\)\. Te ahorras unos C\$103 en cada parte\./.test(await hers.innerText()), 'it is put next to the official price');
+    check(/Sale a C\$18 la libra\. En la tienda anda por C\$22\.14 \(INIDE, .+\)\. Te ahorras unos C\$103 en cada parte\./.test(await hers.innerText()), 'it is put next to the official price');
     check(await hers.locator('a[href^="https://wa.me/?text="]').isVisible(), 'she can pass it on by WhatsApp');
     await enter(rosa, who.rosa, '/juntos');
     const card = rosa.locator(`[id="${id}"]`);

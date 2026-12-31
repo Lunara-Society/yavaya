@@ -76,6 +76,7 @@ describe('scheduled jobs', () => {
       'sunrise-watch',
       'tick',
       'today-upkeep',
+      'together-upkeep',
       'turns-upkeep',
       'verify-audit-chain',
     ]);
