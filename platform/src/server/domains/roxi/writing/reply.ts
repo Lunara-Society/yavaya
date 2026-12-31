@@ -27,6 +27,7 @@ import { answerDates } from './reply-dates';
 import { answerJourney } from './reply-journey';
 import { answerList } from './reply-list';
 import { answerToday } from './reply-today';
+import { answerTogether } from './reply-together';
 import { answerBus } from './reply-bus';
 import { answerPlans } from './reply-plans';
 import { answerTurn } from './reply-turns';
@@ -127,6 +128,7 @@ export async function reply(executor: Executor, say: Say & { country?: string },
     case 'journey': case 'ask_journey': return answerJourney(executor, say, who);
     case 'expires': case 'ask_expires': case 'went': return answerDates(executor, say, who);
     case 'today': return answerToday(executor, say, who);
+    case 'together': return answerTogether(executor, say, who);
     case 'turn': return answerTurn(executor, say, who);
     case 'bus': return answerBus(executor, say.said, who);
     case 'plans': return answerPlans(executor, say.country, who);

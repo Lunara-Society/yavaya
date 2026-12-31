@@ -27,6 +27,7 @@ import { turnIn, type TurnSaid } from './turns';
 import { askedOfBook, coinOf, correct, lacks, noteIn, type BookQuestion, type Lacks, type Noted } from './notebook';
 import { missing, paidByDay, understand, type Slot } from './sums-in-words';
 import { todayIn, type TodaySaid } from './today';
+import { togetherIn, type TogetherSaid } from './together';
 import { expiryDay, expiryIn, wentIn, type Expires, type ExpiryOrder, type Went } from './dates';
 import { journeyIn, placeSaid, timeIn, type JourneyOrder, type Trip } from './journey';
 import { listIn, type ListOrder } from './list';
@@ -83,6 +84,8 @@ export type Say =
   | { do: 'went'; how: Went }
   /** Work and food for today (today.ts). */
   | { do: 'today'; said: TodaySaid }
+  /** A whole sack between several neighbours (together.ts). */
+  | { do: 'together'; said: TogetherSaid }
   | { do: 'choose'; options: readonly Intent[] }
   | { do: 'ask_remind'; what: 'title' | 'when'; again: boolean }
   | { do: 'remind'; title: string; day: string; hour: string; soon?: number; repeat: 'none' | Again; sure: boolean }
@@ -635,6 +638,8 @@ function next(before: State, text: string, about: About): State {
   if (agenda) return { country: state.country, say: { do: 'agenda', day: agenda } };
   const today = order || before.ad || before.noted || state.sum?.slot ? null : todayIn(text);
   if (today) return { country: state.country, say: { do: 'today', said: today } };
+  const together = order || before.ad || before.noted || state.sum?.slot ? null : togetherIn(text);
+  if (together) return { country: state.country, say: { do: 'together', said: together } };
   const paper = order === 'stop' ? null : runsOut(before, state, text, about.today, order !== null);
   if (paper) return paper;
   // "¿Qué ayuda del Gobierno le toca a mi mamá?" and, after it, "¿y para mi hijo?" or "en Honduras".

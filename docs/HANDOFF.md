@@ -493,7 +493,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   fue?"** (`platform/docs/roxi/DATES.md`), **Roxi without signal** (`platform/docs/roxi/AWAY.md`), **"Hoy cerca de ti"** (`platform/docs/TODAY.md`).
 - Corrected on the way: she keeps what they tell her in another order while she works out a sum.
 - Of the 25, still to do (7, 12, 14, 16, 22 and 25 are in the fifth round, below): 11 more than one question, 13 "¿Qué bus me lleva?", 15 "Nuestra casa", 17
-  "Roxi atiende tu puesto", 20 "Compremos juntos", 23 "Roxi intérprete" (her brain translates already), 24 "Historias de la abuela". 8 "El carné de tu
+  "Roxi atiende tu puesto", 20 "Compremos juntos" (done on 31 December), 23 "Roxi intérprete" (her brain translates already), 24 "Historias de la abuela". 8 "El carné de tu
   bebé" needs a nurse to check it, and 9 "Se necesita sangre" needs the Red Cross.
 - **Never tried on real telephones:** none of the notices, nor the copy without signal.
 - **Live since 25 December 2026, 17:59 UTC** (`e18aac8`), with the owner's yes. Checked on yavaya.lat signed out: Roxi in writing, Roxi without signal, the prices (read by the job in its first
@@ -547,6 +547,9 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   - With it, **messages about somebody's body reach "ask a doctor" far more often** (`writing/care.ts`): 13 of 40 fresh ones before, 32 now, with fewer false ones. What she answers did not change. A lesson about it is refused by its meaning too.
   - **Somebody who is sad is listened to**: "me hace falta mi mamá" and "me siento vacía" got "ask a doctor" until now.
   - Two mistakes put right: "hay un número mal en la hoja" and "me llamo Raúl" got the emergency numbers; and Roxi without signal (AWAY.md) could refuse to be kept, depending on where the page was cut on its way.
+  - **Live since 31 December, 18:14 UTC** (`a56351b`), checked there. The first try did not get on: the live server builds without `tests/`, and `scripts/roxi-meaning/dump.ts` reads from it. Now it is in `platform/.dockerignore`, and the automatic checks build without those folders too. **Nothing outside `tests/` that is built may import from `tests/` or `docs/`.**
+- **"Compremos juntos"** (`/juntos`, `platform/docs/TOGETHER.md`), idea 20: neighbours buy a whole sack between them. A sack that fills up as they join, the sum of what each one gets and pays, whether it is worth it next to the official price, and WhatsApp between them. No money passes through us. Also by writing to Roxi: "quiero comprar un quintal de frijoles entre 10, cuesta 2600". New tables, migration `0082_together`; new job `together-upkeep`.
+  - On the way: after a form of `/hoy` or `/juntos` people stayed looking at the empty form, because the address that comes back from a server action loses its "#". `ui/components/land.tsx` takes them to the answer.
 - `/admin/maestro` (founder only) opens the class and gives a message for Dot with a key that only teaches. Dot hands lessons in by the API, by `/mcp` or on the page `/clase`. Each one is checked; the
   owner reads and publishes; the key is erased when the class closes. New table, migration `0079_roxi_school`.
 - New for everybody: `/roxi/pidele`, twelve first recipes ("Pídele a Roxi"): she asks a few short questions and hands over a text to copy or send. Also in the conversation and on WhatsApp.

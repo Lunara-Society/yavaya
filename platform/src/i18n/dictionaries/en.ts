@@ -6,6 +6,7 @@ import { mindEn } from './mind';
 import { schoolEn } from './school';
 import { nearEn } from './near';
 import { todayEn } from './today';
+import { togetherEn } from './together';
 import { turnsEn } from './turns';
 import { busEn } from './bus';
 import { plansEn } from './plans';
@@ -6194,6 +6195,7 @@ export const en: Dictionary = {
   ...schoolEn,
   ...nearEn,
   ...todayEn,
+  ...togetherEn,
   ...turnsEn,
   ...plansEn,
   ...busEn,

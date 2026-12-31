@@ -12,6 +12,7 @@ import { mindEs } from './mind';
 import { schoolEs } from './school';
 import { nearEs } from './near';
 import { todayEs } from './today';
+import { togetherEs } from './together';
 import { turnsEs } from './turns';
 import { busEs } from './bus';
 import { plansEs } from './plans';
@@ -5944,6 +5945,7 @@ export const es = {
   ...schoolEs,
   ...nearEs,
   ...todayEs,
+  ...togetherEs,
   ...turnsEs,
   ...plansEs,
   ...busEs,

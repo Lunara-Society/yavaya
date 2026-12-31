@@ -21,19 +21,21 @@ import { formatLocalPrice } from '@/ui/mercadito/format';
 export const TODAY_KINDS = ['work', 'food'] as const;
 export type TodayKind = (typeof TODAY_KINDS)[number];
 export const isTodayKind = (value: unknown): value is TodayKind => TODAY_KINDS.some((kind) => kind === value);
+/** What a neighbour may ask to be told of: also of a sack to share between several (docs/TOGETHER.md). */
+export type EarKind = TodayKind | 'share';
 const SUBJECT = 'today_notice';
 const HREF = '/hoy';
 /** A notice is of a town: a whole country is nobody's corner. */
 const TOWNS = ['city', 'town', 'village', 'neighborhood'];
 /** Whoever pays asks for no money, no code and no details: with one of these it is not published, whatever else it says. */
-const NEVER = ['code', 'secret', 'pay_first', 'asks_money', 'short_link'];
+export const NEVER = ['code', 'secret', 'pay_first', 'asks_money', 'short_link'];
 const [MINUTE, HOUR] = [60_000, 3_600_000];
 
 /** Any run of spaces or new lines, to make one space of it. Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5Cs%2B */
 const SPACES = /\s+/g;
-const line = (value: unknown, longest: number): string => (typeof value === 'string' ? value.replace(SPACES, ' ').trim().slice(0, longest) : '');
+export const line = (value: unknown, longest: number): string => (typeof value === 'string' ? value.replace(SPACES, ' ').trim().slice(0, longest) : '');
 
-type Place = { id: string; code: string; name: string; path: string[]; currency: string | null; timeZone: string };
+export type Place = { id: string; code: string; name: string; path: string[]; currency: string | null; timeZone: string };
 export async function townOf(executor: Executor, locationId: string): Promise<Place | null> {
   const [row] = await executor.select({ id: locations.id, code: locations.code, name: locations.name, path: locations.path, level: locations.level, active: locations.isActive }).from(locations).where(sql`${locations.id}::text = ${locationId}`).limit(1);
   if (!row?.active || !TOWNS.includes(row.level)) return null;
@@ -69,21 +71,27 @@ export async function publishToday(tx: Executor, userId: string, input: NewNotic
   return { id: row!.id, told };
 }
 
-async function ringNeighbours(tx: Executor, notice: { id: string; kind: TodayKind; title: string; amount: string; hour: string; place: Place; authorId: string }): Promise<number> {
-  const { place } = notice;
+/** Who asked to be told of this, there, and has not been told of too much today: of a notice, or of a sack to share (docs/TOGETHER.md). */
+export async function whoAsked(tx: Executor, { kind, place, authorId, most }: { kind: EarKind; place: Place; authorId: string; most: number }): Promise<string[]> {
   const near = await tx
     .selectDistinct({ userId: todayEars.userId })
     .from(todayEars)
     .innerJoin(locations, eq(locations.id, todayEars.locationId))
     .innerJoin(users, eq(users.id, todayEars.userId))
     .where(and(
-      eq(todayEars.kind, notice.kind), ne(todayEars.userId, notice.authorId), eq(users.status, 'active'), apart(notice.authorId, todayEars.userId),
+      eq(todayEars.kind, kind), ne(todayEars.userId, authorId), eq(users.status, 'active'), apart(authorId, todayEars.userId),
       // The town itself, a village of theirs whose town it is, or the town of the village that they said.
       sql`(${locations.code} = ${place.code} or ${locations.code} = any(${sql.param(place.path)}::text[]) or ${place.code} = any(${locations.path}))`,
     ))
-    .limit(TODAY_RULES.toldPerNotice);
+    .limit(most);
   const ready: string[] = [];
   for (const { userId } of near) if ((await consumeRateLimit(tx, RATE_LIMITS.todayTold, userId)).allowed) ready.push(userId);
+  return ready;
+}
+
+async function ringNeighbours(tx: Executor, notice: { id: string; kind: TodayKind; title: string; amount: string; hour: string; place: Place; authorId: string }): Promise<number> {
+  const { place } = notice;
+  const ready = await whoAsked(tx, { kind: notice.kind, place, authorId: notice.authorId, most: TODAY_RULES.toldPerNotice });
   if (!ready.length) return 0;
   return notify(tx, ready.map((userId) => ({ userId, category: 'today' as const, type: `today.${notice.kind}`, titleKey: `today.notify.${notice.kind}`, bodyKey: 'today.notify.body', params: { title: notice.title, amount: notice.amount, place: place.name, hour: notice.hour }, href: `${HREF}#${notice.id}`, dedupeKey: `today:${notice.id}`, subjectId: notice.id })));
 }
@@ -116,18 +124,19 @@ export async function listToday(executor: Executor, { viewerId, placeCode, kind,
   return rows.map(({ authorId, name, verifiedAt, since, phone, kind: of, ...row }) => ({ ...row, kind: of as TodayKind, own: authorId === viewerId, author: { name, verified: verifiedAt !== null, since }, phone: viewerId ? phone : null }));
 }
 
-export type Ear = { kind: TodayKind; locationId: string; place: string };
-export async function earsOf(executor: Executor, userId: string): Promise<Ear[]> {
-  return (await executor.select({ kind: todayEars.kind, locationId: todayEars.locationId, place: locations.name }).from(todayEars).innerJoin(locations, eq(locations.id, todayEars.locationId)).where(eq(todayEars.userId, userId)).orderBy(todayEars.createdAt)).map((row) => ({ ...row, kind: row.kind as TodayKind }));
+export type Ear<Kind extends EarKind = TodayKind> = { kind: Kind; locationId: string; place: string };
+export async function earsOf<Kind extends EarKind = TodayKind>(executor: Executor, userId: string, kinds: readonly Kind[] = TODAY_KINDS as readonly EarKind[] as readonly Kind[]): Promise<Array<Ear<Kind>>> {
+  return (await executor.select({ kind: todayEars.kind, locationId: todayEars.locationId, place: locations.name }).from(todayEars).innerJoin(locations, eq(locations.id, todayEars.locationId)).where(and(eq(todayEars.userId, userId), inArray(todayEars.kind, [...kinds]))).orderBy(todayEars.createdAt)).map((row) => ({ ...row, kind: row.kind as Kind }));
 }
 /** "Avísame cuando haya": of one thing, in one town. */
-export async function setEar(tx: Executor, userId: string, { kind, locationId, on }: { kind: unknown; locationId: string; on: boolean }): Promise<void> {
-  if (!isTodayKind(kind)) throw errors.validation('today.error.kind');
-  if (!on) { await tx.delete(todayEars).where(and(eq(todayEars.userId, userId), eq(todayEars.kind, kind), sql`${todayEars.locationId}::text = ${locationId}`)); return; }
+export async function setEar(tx: Executor, userId: string, { kind, locationId, on, kinds = TODAY_KINDS }: { kind: unknown; locationId: string; on: boolean; kinds?: readonly EarKind[] }): Promise<void> {
+  const of = kinds.find((one) => one === kind);
+  if (!of) throw errors.validation('today.error.kind');
+  if (!on) { await tx.delete(todayEars).where(and(eq(todayEars.userId, userId), eq(todayEars.kind, of), sql`${todayEars.locationId}::text = ${locationId}`)); return; }
   const place = await townOf(tx, locationId);
   if (!place) throw errors.validation('today.error.place');
-  if ((await earsOf(tx, userId)).length >= TODAY_RULES.placesPerMember) throw errors.conflict('today.error.ears', { n: TODAY_RULES.placesPerMember });
-  await tx.insert(todayEars).values({ userId, kind, locationId: place.id }).onConflictDoNothing();
+  if ((await earsOf(tx, userId, kinds)).length >= TODAY_RULES.placesPerMember) throw errors.conflict('today.error.ears', { n: TODAY_RULES.placesPerMember });
+  await tx.insert(todayEars).values({ userId, kind: of, locationId: place.id }).onConflictDoNothing();
 }
 
 /** Nothing is left of a notice two days after its hour, unless somebody is still looking at a report of it. */

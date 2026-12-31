@@ -441,6 +441,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.bus.evidence',
   },
   {
+    // A whole sack between several neighbours (docs/TOGETHER.md).
+    key: 'together',
+    nameKey: 'capability.together.name',
+    detailKey: 'capability.together.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.together.evidence',
+  },
+  {
     // Work and food for today (docs/TODAY.md).
     key: 'today',
     nameKey: 'capability.today.name',

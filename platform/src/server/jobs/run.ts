@@ -43,6 +43,7 @@ import { schoolUpkeep } from '@/server/domains/roxi/school/class';
 import { discardStored } from '@/server/domains/media/service';
 import { shieldUpkeep } from '@/server/domains/roxi/shield';
 import { todayUpkeep } from '@/server/domains/today/service';
+import { togetherUpkeep } from '@/server/domains/together/service';
 import { businessUpkeep } from '@/server/domains/plans/clock';
 import { turnsUpkeep } from '@/server/domains/turns/clock';
 import { nearUpkeep } from '@/server/domains/near/service';
@@ -297,6 +298,8 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
   'plans-upkeep': async () => { const { told, ended, erased, registered, moved, warned, charged, troubled, stopped } = await businessUpkeep(db()); return { summary: `told ${told}, ended ${ended}, erased ${erased}; cards: registered ${registered}, moved ${moved}, warned ${warned}, charged ${charged}, troubled ${troubled}, stopped ${stopped}` }; },
   /** Notices of "Hoy cerca de ti" whose day has passed (docs/TODAY.md). */
   'turns-upkeep': async () => { const { told, erased } = await turnsUpkeep(db()); return { summary: `told ${told}, erased ${erased}` }; },
+  /** Sacks of "Compremos juntos" whose day came first, and what is left of the others (docs/TOGETHER.md). */
+  'together-upkeep': async () => { const { missed, erased } = await togetherUpkeep(db()); return { summary: `missed ${missed}, erased ${erased}` }; },
   'today-upkeep': async () => ({ summary: `erased ${(await todayUpkeep(db())).erased}` }),
 
   /** Who said at what time they would arrive and did not say that they did (docs/NEAR.md), and who has to be asked after an earthquake. */
@@ -323,7 +326,7 @@ const JOBS: Record<string, () => Promise<JobOutcome>> = {
    */
   tick: async () => {
     const now = new Date();
-    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-connect', 'purge-sessions', 'sunrise-watch', 'near-upkeep', 'today-upkeep', 'turns-upkeep', 'plans-upkeep', 'shield-upkeep', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'cleanup', 'film-studio', 'send-digests', 'ops-email', 'food-prices'];
+    const names = ['graduate-monitored', 'expire-demo', 'purge-rate-limits', 'purge-connect', 'purge-sessions', 'sunrise-watch', 'near-upkeep', 'today-upkeep', 'together-upkeep', 'turns-upkeep', 'plans-upkeep', 'shield-upkeep', 'deliver-words', 'daily-light', 'adoption-follow-ups', 'expire-lost-found', 'expire-work-posts', 'purge-safe-space', 'lift-suspensions', 'purge-activity', 'purge-site-stats', 'purge-app-health', 'reconcile-payments', 'starter-tokens', 'go-upkeep', 'roxi-upkeep', 'mirador-upkeep', 'cleanup', 'film-studio', 'send-digests', 'ops-email', 'food-prices'];
     if (now.getUTCHours() === 9 && now.getUTCMinutes() < 15) names.push('verify-audit-chain');
     const lines: string[] = [];
     let failed = false;

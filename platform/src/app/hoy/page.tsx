@@ -15,6 +15,7 @@ import { alertWords } from '@/ui/alerts/words';
 import { PhoneAlerts } from '@/ui/alerts/phone-alerts';
 import { AppShell } from '@/ui/components/app-shell';
 import { KeepTyped } from '@/ui/components/keep-typed';
+import { Land } from '@/ui/components/land';
 import { placePickerLabels } from '@/ui/components/place-labels';
 import { PlacePicker } from '@/ui/components/place-picker';
 import { formatLocalPrice, intlLocale } from '@/ui/mercadito/format';
@@ -96,7 +97,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <article className="hy">
         <header><h1>{t('today.title')}</h1><p>{t('today.lead')}</p></header>
         <Sign hour={Number(instantToWallTime(now, timeZone).slice(11, 13))} today={t('today.sign.today')} lines={[counted('work'), counted('food')]} label={t('today.sign.label', { work: counted('work'), food: counted('food') })} />
-        {error && KEY.test(error) ? <p className="hy-say is-wrong" role="alert">{t(error as MessageKey, { n: Number(n) || 0, hours: Number(hours) || TODAY_RULES.longestHours })}</p> : DONE.some((one) => one === done) ? <p className="hy-say" role="status">{t(`today.done.${done as (typeof DONE)[number]}`)}</p> : null}
+        {error && KEY.test(error) ? <p className="hy-say is-wrong" id="dicho" role="alert">{t(error as MessageKey, { n: Number(n) || 0, hours: Number(hours) || TODAY_RULES.longestHours })}</p> : DONE.some((one) => one === done) ? <p className="hy-say" id="dicho" role="status">{t(`today.done.${done as (typeof DONE)[number]}`)}</p> : null}
+        {error || done ? <Land to="dicho" turn={now.getTime()} /> : null}
 
         <section className="hy-list">
           <nav aria-label={t('today.title')}>{([undefined, ...TODAY_KINDS] as const).map((of) => <a key={of ?? 'all'} href={at({ k: of })} aria-current={kind === of ? 'true' : undefined}>{t(`today.${of ?? 'all'}`)}</a>)}</nav>
@@ -142,6 +144,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
             </section>
           </>
         )}
+        <p className="hy-do"><a href="/juntos">{t('together.title')}</a></p>
         <p className="hy-small">{t('today.safe')} <a href="/llego">{t('today.safe_link')}</a>. {t('today.not_us')}</p>
       </article>
     </AppShell>

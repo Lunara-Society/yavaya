@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
 import { rateLimitCounters } from '@/server/db/schema';
-import { BARRIO_SIGNAL_RULES, BUSINESS_PLANS, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIND_RULES, MIRADOR_RULES, NEAR_RULES, PROFILE_STUDIO_RULES, ROXI_MEMORY_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, SCHOOL_RULES, SUNRISE_RULES, TODAY_RULES, TURN_RULES } from '@/config/business-rules';
+import { BARRIO_SIGNAL_RULES, BUSINESS_PLANS, CONNECT_RULES, DEAL_RULES, MEDIA_RULES, MIND_RULES, MIRADOR_RULES, NEAR_RULES, PROFILE_STUDIO_RULES, ROXI_MEMORY_RULES, SAFE_SPACE_RULES, SANCTUARY_RULES, SCHOOL_RULES, SUNRISE_RULES, TODAY_RULES, TOGETHER_RULES, TURN_RULES } from '@/config/business-rules';
 
 /**
  * Server-side rate limiting.
@@ -33,6 +33,9 @@ export const RATE_LIMITS = {
   /** "Hoy cerca de ti". */
   todayPublish: { bucket: 'today_publish', limit: TODAY_RULES.publishPerDay, windowSeconds: 24 * 60 * 60 },
   todayTold: { bucket: 'today_told', limit: TODAY_RULES.toldPerNeighbour, windowSeconds: 24 * 60 * 60 },
+  /** "Compremos juntos". */
+  togetherStart: { bucket: 'together_start', limit: TOGETHER_RULES.startsPerDay, windowSeconds: 24 * 60 * 60 },
+  togetherJoin: { bucket: 'together_join', limit: TOGETHER_RULES.joinsPerDay, windowSeconds: 24 * 60 * 60 },
   /** "Reserva tu turno": turns taken from one network with one shop. */
   turnNetwork: { bucket: 'turn_network', limit: TURN_RULES.perNetworkHour, windowSeconds: 60 * 60 },
   /** "Planes para negocios": somebody who asks for one. */

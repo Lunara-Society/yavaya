@@ -2136,6 +2136,8 @@ The official prices need no key and no account (docs/roxi/PRICES.md). Ours too: 
 Dates that Roxi remembers by herself (docs/roxi/DATES.md): two months before is the owner's; the week, the day, the hours of the notices and how long "¿cómo te fue?" waits
 (`EXPIRY_RULES`) are ours.
 
+"Compremos juntos" (docs/TOGETHER.md): into how many parts a sack may go, how long people wait, how many each person may begin or join and how long it is kept (`TOGETHER_RULES`) are ours.
+
 "Hoy cerca de ti" (docs/TODAY.md): how long a notice may live, how many each person may have and how many times a neighbour is told in a day (`TODAY_RULES`) are ours.
 
 "El escudo de todos" (docs/roxi/SHIELD.md): from how many people on she speaks of a message, how many make it "many", what goes around and for how long the marks are kept (`SHIELD_RULES`) are ours.

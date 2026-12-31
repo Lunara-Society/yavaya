@@ -1,0 +1,93 @@
+/* "Compremos juntos": loaded by /juntos alone. Jute, grain and gold; the gold is always what whoever looks is choosing. */
+.jt { --gold: #e9b44c; display: grid; gap: 28px; max-width: 46rem; margin: 0 auto; }
+.jt h1 { margin: 0; font: 600 clamp(2.1rem, 9vw, 3.2rem)/1.05 var(--serif); letter-spacing: -0.015em; color: var(--text); text-wrap: balance; }
+.jt h2 { margin: 0; font: 600 clamp(1.4rem, 5.4vw, 1.8rem)/1.2 var(--serif); color: var(--text); text-wrap: balance; }
+.jt h3 { margin: 0; font: 600 clamp(1.4rem, 5.6vw, 1.85rem)/1.15 var(--serif); color: var(--text); text-wrap: balance; overflow-wrap: anywhere; }
+.jt h4 { margin: 0; font: 700 1.05rem/1.3 var(--sans); color: var(--text); }
+.jt p { margin: 0; font-size: 1.06rem; line-height: 1.5; color: var(--text-2); text-wrap: pretty; overflow-wrap: anywhere; }
+.jt header p { margin-top: 12px; font-size: 1.15rem; }
+.jt form { margin: 0; }
+.jt :is(button, .jt-do a) { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 8px 20px; border-radius: 14px; border: 1.5px solid var(--text-3); background: none; color: var(--text); font: 700 1.05rem/1.2 var(--sans); text-align: center; text-decoration: none; cursor: pointer; }
+.jt :is(button, .jt-do a).is-main { border-color: transparent; background: var(--gold); color: #1b1206; }
+.jt button.is-quiet { padding: 0 8px; border-color: transparent; color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.jt :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.jt-do { display: flex; flex-wrap: wrap; gap: 10px; }
+.jt-do:empty { display: none; }
+.jt .jt-say { padding: 14px 18px; border-radius: 14px; background: var(--surface); color: var(--text); font-weight: 600; }
+.jt .is-wrong { border: 1.5px solid #c8583a; }
+.jt .jt-small, .jt small { font-size: 0.97rem; color: var(--text-2); }
+.jt .jt-small strong { color: var(--text); }
+.jt summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.jt ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+
+/* The sack. */
+.jt-sack { display: block; width: 100%; height: auto; }
+.jt-sack, .jt-bags { --under: #7c5230; --bean: #a8774a; }
+.is-red { --under: #4f130f; --bean: #8f2d22; } .is-black { --under: #0b0a0c; --bean: #37323c; } .is-white { --under: #cbbf9f; --bean: #f7f1de; } .is-yellow { --under: #b5781c; --bean: #f1c04f; }
+.jt-under { fill: var(--under); } .jt-bean { fill: var(--bean); }
+.jt-shade { fill: #000; opacity: 0.22; }
+.jt-jute { fill: #c79c62; } .jt-roll { fill: #dcb67d; stroke: #a87f4a; stroke-width: 1.5; } .jt-mouth { fill: #59401f; }
+.jt-empty { fill: #3b2a17; } .jt-pick { fill: var(--gold); transition: y 0.25s ease-out, height 0.25s ease-out; }
+.jt-line { stroke: #f3dcae; stroke-opacity: 0.38; stroke-width: 1.2; } .jt-seam { fill: none; stroke: #9a7340; stroke-width: 2; stroke-dasharray: 5 4; }
+
+.jt-hero { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.35fr); align-items: end; gap: clamp(10px, 3vw, 24px); margin: 0; padding: clamp(18px, 5vw, 34px) clamp(16px, 4.5vw, 34px) 14px; border-radius: 24px; background: linear-gradient(#e8d6b4 0 calc(100% - 44px), #a9713f calc(100% - 44px) calc(100% - 41px), #8b5a30 calc(100% - 41px)); }
+.jt-hero div { display: grid; gap: 4px; justify-items: center; text-align: center; }
+.jt-hero > svg { align-self: center; stroke: #5b3a1c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.jt-hero strong { font: 700 clamp(1.15rem, 4.8vw, 1.7rem)/1.1 var(--serif); color: #3a2411; }
+.jt-hero span { margin-bottom: 8px; font: 600 clamp(0.95rem, 3.4vw, 1.1rem)/1.25 var(--sans); color: #4b3018; }
+.jt-bags { width: 100%; height: auto; }
+.jt-bag { fill: #d5ab70; stroke: #a67a45; stroke-width: 1.4; } .jt-knot { fill: #c2945a; stroke: #7e552a; stroke-width: 1.6; stroke-linejoin: round; }
+
+.jt-list { display: grid; gap: 16px; }
+.jt-where form { display: grid; gap: 10px; margin-top: 8px; }
+.jt-card { display: grid; gap: 16px; padding: 20px; border-radius: 20px; background: var(--surface); scroll-margin-top: 110px; }
+.jt-card:target { outline: 2px solid var(--gold); outline-offset: 3px; }
+.jt-facts { display: grid; gap: 8px; }
+.jt .jt-amount { font: 700 1.45rem/1.2 var(--serif); color: var(--text); }
+.jt .jt-left { justify-self: start; padding: 6px 12px; border-radius: 8px; background: var(--text); color: var(--surface-base); font: 700 1rem/1.25 var(--sans); }
+.jt .jt-left.is-shut { background: none; padding: 5px 11px; border: 1.5px solid var(--text-3); color: var(--text); }
+.jt-join { display: grid; grid-template-columns: minmax(96px, 0.62fr) minmax(0, 1fr); align-items: center; gap: 12px 18px; }
+.jt .jt-in { grid-column: 1 / -1; font-weight: 700; color: var(--text); }
+.jt-take { display: grid; gap: 14px; }
+.jt-send { grid-column: 1 / -1; display: grid; gap: 14px; }
+:is(.jt-take, .jt-send) label { display: grid; gap: 8px; font-weight: 700; color: var(--text); }
+.jt-take output { font: 700 1.12rem/1.35 var(--sans); color: var(--text); }
+.jt-take input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--gold); cursor: pointer; }
+.jt-people { gap: 0 !important; }
+.jt-people li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line-strong); color: var(--text); font-size: 1.05rem; }
+.jt-people span { font-weight: 700; overflow-wrap: anywhere; } .jt-people b { font-weight: 500; }
+.jt-people a { flex-basis: 100%; display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: 700; text-underline-offset: 4px; }
+.jt .jt-agree { padding: 14px 16px; border-radius: 12px; background: var(--gold); color: #1b1206; font-weight: 700; }
+.jt-sure { display: grid; gap: 12px; margin-top: 8px !important; }
+.jt-sure label { display: grid; gap: 6px; }
+
+.jt-part { display: grid; gap: 14px; padding-top: 26px; border-top: 1px solid var(--line-strong); scroll-margin-top: 90px; }
+.jt-put > summary { display: flex; justify-content: center; min-height: 60px; border-radius: 14px; background: var(--gold); color: #1b1206; font: 700 1.15rem/1.2 var(--sans); text-decoration: none; list-style: none; }
+.jt-put > summary::-webkit-details-marker { display: none; }
+.jt-put[open] > summary { background: none; color: var(--text); border: 1.5px solid var(--text-3); }
+.jt-put > p { margin: 14px 0 18px; }
+.jt-new { display: grid; gap: 18px; scroll-margin-top: 100px; }
+.jt-new > label, .jt-two label { display: grid; gap: 8px; align-content: end; }
+.jt-new :is(label > span, legend), .jt-phone > span { font-weight: 700; color: var(--text); }
+.jt-new em { font: 500 0.95rem/1 var(--sans); color: var(--text-2); }
+.jt :is(.jt-new input:not([type="radio"], [type="hidden"]), .jt-phone input, textarea, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 56px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--text-3); background: var(--surface); color: var(--text); font: 500 1.1rem/1.3 var(--sans); }
+.jt-card :is(input[type="tel"], select) { background: var(--surface-base) !important; }
+.jt-new textarea { padding-block: 14px !important; resize: vertical; }
+.jt-new input[role="combobox"] { padding-left: 42px !important; }
+.jt-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.jt-new fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.jt-new legend { margin-bottom: 9px; }
+.jt-new fieldset label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 8px; border-radius: 14px; border: 1.5px solid var(--text-3); text-align: center; cursor: pointer; }
+.jt-new input[type="radio"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.jt-new fieldset label:has(:checked) { border-color: transparent; background: var(--text); }
+.jt-new fieldset label:has(:checked) span { color: var(--surface-base); }
+.jt-new fieldset label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+.jt-new > button { min-height: 60px; font-size: 1.15rem; }
+.jt-plan > .jt-sack { max-width: 150px; }
+.jt-plan { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr); align-items: center; gap: 18px; min-height: 120px; }
+.jt-plan:empty { display: none; }
+.jt-plan strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 1.2rem; line-height: 1.3; }
+.jt .jt-ears { gap: 0; }
+.jt-ears li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-strong); }
+.jt-ears span { font-weight: 700; color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .jt-pick { transition: none; } }

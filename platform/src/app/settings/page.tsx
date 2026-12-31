@@ -412,6 +412,12 @@ const NOTIFICATION_ROWS: Array<{
     detailKey: 'settings.notify.today_detail',
   },
   {
+    category: 'together',
+    channel: 'in_app',
+    labelKey: 'settings.notify.together',
+    detailKey: 'settings.notify.together_detail',
+  },
+  {
     category: 'turns',
     channel: 'in_app',
     labelKey: 'settings.notify.turns',

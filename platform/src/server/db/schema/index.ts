@@ -35,6 +35,7 @@ export * from './mirador';
 export * from './aid';
 export * from './near';
 export * from './today';
+export * from './together';
 export * from './company';
 export * from './sunrise';
 export * from './film-studio';

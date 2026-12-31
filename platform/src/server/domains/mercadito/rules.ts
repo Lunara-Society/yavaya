@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MERCADITO_RULES } from '@/config/business-rules';
+import { parsePriceToMinor } from './price-input';
 
 /**
  * Listing input rules, shared by the server (authoritative) and the form
@@ -26,21 +27,7 @@ export const PUBLIC_STATUSES = ['published', 'reserved', 'sold'] as const;
 export const LISTING_CONDITIONS = ['new', 'like_new', 'used', 'for_parts', 'not_applicable'] as const;
 export type ListingCondition = (typeof LISTING_CONDITIONS)[number];
 
-/**
- * "1500", "1,500.50", "1500,50" → minor units. Both separators occur across
- * the launch markets, so a lone comma followed by exactly two digits is read
- * as a decimal comma and any other comma as a thousands separator.
- */
-export function parsePriceToMinor(raw: string): number | null {
-  let value = raw.trim().replace(/\s/g, '');
-  if (!value) return null;
-  if (/^\d+,\d{2}$/.test(value)) value = value.replace(',', '.');
-  else value = value.replace(/,/g, '');
-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return null;
-  const [whole, fraction = ''] = value.split('.');
-  const minor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
-  return Number.isSafeInteger(minor) ? minor : null;
-}
+export { parsePriceToMinor };
 
 /** E.164: a plus, a country code, and 8–15 digits in all. */
 export function normalizeWhatsapp(raw: string): string | null {

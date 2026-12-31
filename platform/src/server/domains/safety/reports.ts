@@ -2,7 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
-import { companyCompanions, companyRequests, moderationActions, reports, tickets, todayNotices, turnAgendas, users } from '@/server/db/schema';
+import { companyCompanions, companyRequests, moderationActions, reports, tickets, todayNotices, sharedBuys, turnAgendas, users } from '@/server/db/schema';
 import { SAFETY_RULES } from '@/config/business-rules';
 import { errors } from '@/server/errors';
 import { recordAudit } from '@/server/domains/audit/service';
@@ -26,7 +26,7 @@ import { memberByYayId } from './blocks';
  * solo") has one here, at /admin/app.
  */
 
-export const REPORT_KINDS = ['listing', 'post', 'member', 'video', 'roxi', 'company_request', 'companion', 'today', 'turns'] as const;
+export const REPORT_KINDS = ['listing', 'post', 'member', 'video', 'roxi', 'company_request', 'companion', 'today', 'turns', 'together'] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
 
 /** The five reasons the app offers. `danger` is for somebody who could be hurt, and goes first in every queue. */
@@ -37,7 +37,7 @@ const URGENT: readonly ReportReason[] = ['scam', 'harassment', 'danger'];
 const CATEGORY: Record<ReportReason, Extract<TicketCategory, 'scam' | 'harassment' | 'spam' | 'other'>> = { scam: 'scam', harassment: 'harassment', danger: 'other', spam: 'spam', other: 'other' };
 
 /** What this queue covers, as tickets name it. */
-const SUBJECTS = { roxi: 'roxi_reply', company_request: 'company_request', companion: 'company_companion', today: 'today_notice', turns: 'turn_agenda' } as const;
+const SUBJECTS = { roxi: 'roxi_reply', company_request: 'company_request', companion: 'company_companion', today: 'today_notice', turns: 'turn_agenda', together: 'shared_buy' } as const;
 type OwnKind = keyof typeof SUBJECTS;
 const DISTRICT = 'app';
 
@@ -116,6 +116,11 @@ export async function report(tx: Executor, reporterId: string, input: ReportInpu
       if (!row) throw errors.notFound('turn_agenda');
       return openOwn(tx, { kind: 'turns', subjectId: row.id, reporterId, reason, description });
     },
+    together: async () => {
+      const [row] = await tx.select({ id: sharedBuys.id }).from(sharedBuys).where(sql`${sharedBuys.id}::text = ${id}`).limit(1);
+      if (!row) throw errors.notFound('shared_buy');
+      return openOwn(tx, { kind: 'together', subjectId: row.id, reporterId, reason, description });
+    },
   };
   return send[kind]();
 }
@@ -152,6 +157,7 @@ export async function appQueue(executor: Executor, actor: AuthContext | null): P
         when ${SUBJECTS.companion} then ${tickets.subjectId}
         when ${SUBJECTS.today} then (select n.author_user_id::text from today_notices n where n.id::text = ${tickets.subjectId})
         when ${SUBJECTS.turns} then (select a.owner_user_id::text from turn_agendas a where a.id::text = ${tickets.subjectId})
+        when ${SUBJECTS.together} then (select b.owner_user_id::text from shared_buys b where b.id::text = ${tickets.subjectId})
         when ${SUBJECTS.company_request} then (select r.requester_user_id::text from company_requests r where r.id::text = ${tickets.subjectId})
       end`,
     )
@@ -176,7 +182,7 @@ export type AppDecision = (typeof APP_DECISIONS)[number];
 
 /**
  * - dismiss: nothing to correct.
- * - act: a request is closed; a notice of "Hoy cerca de ti" or an agenda of "Reserva tu turno" is taken down; a companion can no longer offer company, and
+ * - act: a request is closed; a notice of "Hoy cerca de ti", an agenda of "Reserva tu turno" or a sack of "Compremos juntos" is taken down; a companion can no longer offer company, and
  *   whoever was waiting for them can choose somebody else; something Roxi
  *   said is noted for her instructions. The member's account is a separate
  *   decision, at /admin/members.
@@ -211,6 +217,7 @@ export async function resolveAppTicket(tx: Executor, params: { actor: AuthContex
       .where(and(sql`${companyRequests.id}::text = ${ticket.subjectId}`, inArray(companyRequests.status, ['open', 'matched', 'here'])));
   }
   if (acted && ticket.subjectType === SUBJECTS.today) await tx.update(todayNotices).set({ state: 'removed' }).where(sql`${todayNotices.id}::text = ${ticket.subjectId}`);
+  if (acted && ticket.subjectType === SUBJECTS.together) await tx.update(sharedBuys).set({ state: 'removed' }).where(sql`${sharedBuys.id}::text = ${ticket.subjectId}`);
   if (acted && ticket.subjectType === SUBJECTS.turns) await tx.update(turnAgendas).set({ state: 'removed', updatedAt: new Date() }).where(sql`${turnAgendas.id}::text = ${ticket.subjectId}`);
   await tx
     .update(tickets)

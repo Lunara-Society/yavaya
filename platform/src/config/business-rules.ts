@@ -1798,6 +1798,30 @@ export const TODAY_RULES = {
 } as const;
 
 /**
+ * "Compremos juntos" (docs/TOGETHER.md): neighbours who buy a whole sack between them. The owner asked for it; the numbers are
+ * Yavaya's own, flagged in CONFIGURATION.md.
+ */
+export const TOGETHER_RULES = {
+  titleMinLength: 4,
+  titleMaxLength: 70,
+  detailMaxLength: 240,
+  cornerMaxLength: 80,
+  partsMin: 2,
+  partsMax: 40,
+  /** How long people have to join: chosen, not written. */
+  days: [3, 7, 14],
+  openPerMember: 2,
+  startsPerDay: 4,
+  /** Of how many of other people one may be a part at once. */
+  joinedPerMember: 8,
+  joinsPerDay: 20,
+  toldPerNotice: 300,
+  shown: 60,
+  /** After its day, who took what can still be read for this long. Then nothing is left of it. */
+  keepDays: 7,
+} as const;
+
+/**
  * "Reserva tu turno" (docs/TURNS.md): times by appointment, with or without an account. The owner asked for it (25 December
  * 2026); the numbers are Yavaya's own, flagged in CONFIGURATION.md.
  */
