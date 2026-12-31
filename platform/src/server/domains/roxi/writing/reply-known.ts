@@ -4,7 +4,9 @@ import { sumWords } from '@/i18n/guides/sums';
 import { writingWords } from '@/i18n/writing';
 import { greetingWords, put } from '@/i18n/greeting';
 import { startAt } from '@/ui/greeting/link';
+import { papersWords } from '@/i18n/papers';
 import { posterWords } from '@/i18n/poster';
+import { PAPERS_PAGE } from '@/ui/papers/link';
 import { posterAt } from '@/ui/poster/link';
 import { batchWords } from '@/i18n/batch';
 import { cutsWords } from '@/i18n/cuts';
@@ -171,6 +173,7 @@ export function known(say: Say & { country?: string }, who: Who): Reply | null {
     case 'aid': return answerAid(say, locale, now);
     case 'return': return answerReturn(say, locale, now);
     case 'greet': { const { chat } = greetingWords(locale); return { ...nothing, lines: [say.name ? put(chat.ready, { name: say.name }) : chat.plain], links: [{ label: chat.button, href: startAt(say.occasion, say.name), strong: true }] }; }
+    case 'papers': { const { chat } = papersWords(locale); return { ...nothing, lines: [chat.line], small: chat.how, links: [{ label: chat.button, href: PAPERS_PAGE, strong: true }] }; }
     case 'poster': {
       const { chat } = posterWords(locale);
       const { kind, title, price, currency } = say;

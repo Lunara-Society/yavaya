@@ -513,6 +513,15 @@ export const CAPABILITIES: readonly Capability[] = [
     evidenceKey: 'capability.search.evidence',
   },
   {
+    // Photos of papers, straight and clean, in one PDF. Made on the telephone (docs/roxi/PAPERS.md).
+    key: 'papers',
+    nameKey: 'capability.papers.name',
+    detailKey: 'capability.papers.detail',
+    state: 'REAL',
+    group: 'platform',
+    evidenceKey: 'capability.papers.evidence',
+  },
+  {
     // What somebody sells or has to say, as a picture, drawn on their own telephone (docs/roxi/POSTER.md).
     key: 'poster',
     nameKey: 'capability.poster.name',

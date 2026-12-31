@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { batchWords } from '@/i18n/batch';
 import { cutsWords } from '@/i18n/cuts';
 import { studyWords } from '@/i18n/study';
+import { papersWords } from '@/i18n/papers';
 import { posterWords } from '@/i18n/poster';
 import { getTranslator } from '@/i18n/server';
 import { writingWords } from '@/i18n/writing';
@@ -14,6 +15,7 @@ import { AppShell } from '@/ui/components/app-shell';
 import { BATCH_PAGE } from '@/ui/batch/link';
 import { CUTS_PAGE } from '@/ui/cuts/link';
 import { STUDY_PAGE } from '@/ui/study/link';
+import { PAPERS_PAGE } from '@/ui/papers/link';
 import { POSTER_PAGE } from '@/ui/poster/link';
 import { shellContext } from '@/ui/shell-context';
 import './pidele.css';
@@ -51,6 +53,7 @@ export default async function AskHerPage({ searchParams }: { searchParams: Promi
   const turn = Math.min(last, Math.max(1, Math.trunc(Number(p)) || 1));
   const goes = (to: number) => `/roxi/pidele?${new URLSearchParams({ ...(busca ? { busca } : { grupo: chosen! }), p: String(to) })}`;
   const picture = posterWords(locale).page;
+  const papers = papersWords(locale).page;
   const cuts = cutsWords(locale);
   const batch = batchWords(locale);
   const study = studyWords(locale);
@@ -80,6 +83,7 @@ export default async function AskHerPage({ searchParams }: { searchParams: Promi
         </div>
       ) : (
       <>
+      <a className="pd-picture" href={PAPERS_PAGE}><b>{papers.h1}</b><span>{papers.lead}</span></a>
       <a className="pd-picture" href={POSTER_PAGE}><b>{picture.h1}</b><span>{picture.description}</span></a>
       <div className="pd-tools">
         <a className="pd-picture" href={BATCH_PAGE}><b>{batch.page.h1}</b><span>{batch.door}</span></a>

@@ -1,0 +1,59 @@
+/* "Tus papeles en un PDF": loaded by /fotos-a-pdf alone. The papers are white and the page stays dark around them, like a table with a lamp. */
+.pa { --gold: #e9b44c; display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; max-width: 52rem; margin: 0 auto; }
+.pa h1 { margin: 0; font: 600 clamp(2.2rem, 10vw, 3.6rem)/1.03 var(--serif); letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
+.pa h2 { margin: 0; font: 600 clamp(1.4rem, 5.6vw, 1.85rem)/1.2 var(--serif); color: var(--text); text-wrap: balance; }
+.pa h3 { margin: 10px 0 0; font: 600 1.25rem/1.2 var(--serif); color: var(--text); }
+.pa p { margin: 0; font-size: 1.06rem; line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
+.pa header p { margin-top: 12px; max-width: 36rem; font-size: 1.15rem; }
+.pa small { display: block; font-size: 0.98rem; line-height: 1.35; color: var(--text-2); }
+.pa section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; scroll-margin-top: 96px; }
+.pa button, .pa-file span { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 22px; border: 1.5px solid var(--text-3); border-radius: 14px; background: none; color: var(--text); font: 700 1.08rem/1.15 var(--sans); cursor: pointer; }
+.pa button.is-main, .pa-file.is-main span { border-color: transparent; background: var(--gold); color: #1b1206; }
+.pa button:disabled { opacity: 0.4; cursor: default; }
+.pa :is(button, input):focus-visible, .pa label:has(:focus-visible) > span { outline: 3px solid var(--text); outline-offset: 3px; }
+.pa-do { display: flex; flex-wrap: wrap; gap: 10px; }
+.pa-file { position: relative; }
+.pa :is(.pa-file input, input[type="radio"]) { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pa .pa-busy { color: var(--text); font-weight: 700; } .pa .pa-busy:empty { display: none; }
+.pa .pa-said { padding: 14px 18px; border-radius: 14px; background: var(--surface); color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.pa .pa-said[role="alert"] { border: 1.5px solid #c8583a; }
+.pa .pa-small { font-size: 0.98rem; }
+
+.pa-before { display: block; width: 100%; height: auto; border-radius: 22px; }
+.pa-table { fill: #7c4f2d; } .pa-wood { fill: none; stroke: #653e21; stroke-width: 2.5; } .pa-cast { fill: #2a1707; opacity: 0.45; } .pa-old { fill: #d9c9a4; } .pa-hand { fill: #1b0e04; opacity: 0.4; }
+.pa-white { fill: #dfe6e4; } .pa-new { fill: #fff; stroke: #aebbb8; } .pa-ink { fill: none; stroke: #5d5340; stroke-width: 3; } .pa-ink.is-new { stroke: #1d2321; } .pa-title { stroke-width: 6; }
+.pa-way { fill: none; stroke: #1b1206; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+
+.pa-list ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 14px; margin: 0; padding: 0; list-style: none; }
+.pa-list li { display: grid; gap: 8px; align-content: end; }
+.pa .pa-sheet { position: relative; display: grid; justify-items: center; align-items: center; gap: 8px; width: 100%; padding: 12px 12px 10px; border-color: var(--line-strong); background: var(--surface); }
+.pa-sheet canvas { display: block; max-width: 100%; max-height: 210px; width: auto; height: auto; background: #fff; box-shadow: 0 8px 22px rgb(0 0 0 / 0.36); }
+.pa-sheet b { position: absolute; top: 8px; left: 8px; min-width: 30px; padding: 5px 0; border-radius: 8px; background: var(--gold); color: #1b1206; font: 700 1rem/1.2 var(--sans); text-align: center; }
+.pa-list li[data-now] .pa-sheet { border-color: var(--gold); }
+.pa-list li p { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr); gap: 6px; }
+.pa-list li p button { min-height: 48px; padding: 0; } .pa-list li p button.is-quiet { border-color: transparent; color: var(--text-2); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.pa-list svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.pa-photo { container-type: size; position: relative; justify-self: center; width: min(100%, 560px); max-height: 78svh; border-radius: 6px; user-select: none; -webkit-user-select: none; }
+.pa-photo img { display: block; width: 100%; height: 100%; border-radius: 6px; pointer-events: none; }
+.pa-photo > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pa-out { fill: #06100f; opacity: 0.58; } .pa-in { fill: none; stroke: var(--gold); stroke-width: 3; }
+.pa .pa-corner { position: absolute; width: 56px; height: 56px; min-height: 0; margin: -28px; padding: 0; border: 0; border-radius: 50%; touch-action: none; cursor: grab; }
+.pa-corner::after { content: ''; width: 24px; height: 24px; border-radius: 50%; border: 4px solid var(--gold); background: rgb(6 16 15 / 0.55); }
+.pa-corner[data-held] { cursor: grabbing; } .pa-corner[data-held]::after { background: none; }
+.pa-glass { position: absolute; top: 10px; width: 118px; height: 118px; border-radius: 50%; border: 4px solid var(--gold); background-repeat: no-repeat; background-color: #06100f; pointer-events: none; }
+.pa-glass::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--gold), var(--gold)) center / 2px 26px no-repeat, linear-gradient(var(--gold), var(--gold)) center / 26px 2px no-repeat; }
+.pa-glass[data-side="right"] { right: 10px; } .pa-glass[data-side="left"] { left: 10px; }
+
+.pa fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.pa :is(legend, .pa-name b) { display: block; padding: 0; margin-bottom: 10px; font: 600 1.25rem/1.2 var(--serif); color: var(--text); }
+.pa fieldset label { position: relative; cursor: pointer; }
+.pa fieldset span { display: grid; gap: 4px; align-content: end; height: 100%; box-sizing: border-box; padding: 14px; border: 1.5px solid var(--text-3); border-radius: 14px; }
+.pa fieldset :checked + span { border-color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold); }
+.pa-fix fieldset { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pa-fix fieldset span { padding: 9px; } .pa-fix fieldset canvas { width: 100%; height: auto; margin-bottom: 6px; background: #fff; }
+.pa :is(fieldset, .pa-tick) b { font: 700 1.06rem/1.25 var(--sans); color: var(--text); }
+.pa-make { padding-top: 24px; border-top: 1px solid var(--line-strong); }
+.pa-tick { display: flex; gap: 14px; align-items: start; cursor: pointer; } .pa-tick input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--gold); }
+.pa-name input { box-sizing: border-box; width: 100%; min-height: 58px; padding: 0 18px; border: 1.5px solid var(--text-3); border-radius: 14px; background: var(--surface); color: var(--text); font: 500 1.14rem/1.4 var(--sans); }
+.pa-name ::placeholder { color: var(--text-3); opacity: 1; }
