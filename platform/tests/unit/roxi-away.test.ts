@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { madeOf } from '@/ui/keep-pages';
 import { answerAway } from '@/ui/roxi/away';
 
 /** Roxi without signal (docs/roxi/AWAY.md): the same exact part, on the telephone. */
@@ -24,6 +25,11 @@ describe('Roxi without signal', () => {
   });
   it('does not take part in what her brain had answered', () => {
     expect(answerAway([{ text: 'escríbeme un poema', said: 'Un poema…' }, '25 por 14'], here).reply.lines[0]).toContain('350');
+  });
+  it('is kept whole: a file whose name was cut in two by the way the page arrives is not asked for by half of it', () => {
+    // Seen on 31 December 2026: the piece ended in "c8.cs", that file is not there, and nothing was kept.
+    const page = '<link href="/_next/static/css/ebe025d0d42a90c8.css"><script>push([1,"\\"/_next/static/css/ebe025d0d42a90c8.cs"])</script><script>push([1,"s\\",\\"/_next/static/chunks/12-ab.js\\""])</script>';
+    expect(madeOf(page)).toEqual(['/_next/static/css/ebe025d0d42a90c8.css', '/_next/static/chunks/12-ab.js']);
   });
   it('is made of nothing that lives on the server', () => {
     // A database behind any of these would break the page that carries them.

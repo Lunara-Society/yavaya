@@ -1,10 +1,12 @@
 import { listen, plain } from '../guides/listen';
+import { HEARD } from '../writing/care';
 import { everHeard, hear } from '../writing/hear';
 import { FIRST } from '../writing/intents';
 import { NO, only, UNSURE, type Say } from '../writing/talk';
 import { thinksAbout } from '../mind/prompt';
-import { fill, type AnswerLesson, type Question, type RecipeLesson } from './lesson';
+import { fill, type AnswerLesson, type Lesson, type Question, type RecipeLesson } from './lesson';
 import { ALMOST_SAME, TAKE, type Book } from './match';
+import { agrees, meant } from './nearest';
 
 /**
  * A conversation gone over with what a teacher taught her (docs/roxi/SCHOOL.md). Like talk.ts, it decides and does nothing, and
@@ -50,8 +52,6 @@ const isAlarm = (text: string): boolean => { const [first] = hear(text, 1); retu
 const GUESSED: ReadonlySet<Say['do']> = new Set<Say['do']>(['guide', 'ask_country', 'search', 'paper', 'ask_ad', 'no_ad']);
 /** She is this sure of it. It counts for nothing when a word of it is new to her ("tiktok"): it is what it is about. */
 const NO_DOUBT = 0.9;
-/** She says "ask a doctor" from here on; under it, she only suspects. */
-const HEALTH = 0.5;
 
 /**
  * May a lesson answer this, when it fits with this `score`? Always where she had nothing of her own; and where she only
@@ -62,7 +62,21 @@ export function yields(say: Say, text: string, score: number): boolean {
   if (say.do === 'lost' || say.do === 'choose' || (say.do === 'guide' && (thinksAbout(say.id) || say.id === 'write_letter'))) return true;
   if (score < ALMOST_SAME) return false;
   const sure = hear(text, 1)[0]?.sure ?? 0;
-  return (GUESSED.has(say.do) && (sure < NO_DOUBT || listen(text).some((word) => !everHeard(word)))) || (say.do === 'words' && say.key === 'health' && sure < HEALTH);
+  return (GUESSED.has(say.do) && (sure < NO_DOUBT || listen(text).some((word) => !everHeard(word)))) || (say.do === 'words' && say.key === 'health' && sure < HEARD);
+}
+
+/** What she says when a single word sounded like it ("cómo sé si lo que dice una inteligencia artificial es verdad" is not "who are you?"). */
+const OF_A_WORD: ReadonlySet<string> = new Set(['who', 'can_do', 'human', 'news', 'weather', 'my_account', 'asks_seller', 'no_shop', 'other']);
+/** How much nearer a lesson has to be than what she does by herself, and more the surer she was. */
+const [OVER_NOTHING, OVER_A_GUESS, OVER_A_SURE_ONE] = [0.1, 0.15, 0.25];
+export const ofAWord = (say: Say & { do: 'words' }, text: string): boolean => OF_A_WORD.has(say.key) || (say.key === 'health' && (hear(text, 1)[0]?.sure ?? 0) < HEARD);
+/** The lesson that they mean, although they said it in other words. */
+function byMeaning(book: Book, say: Say, text: string): Lesson | null {
+  const sure = hear(text, 1)[0]?.sure ?? 0;
+  const nothing = say.do === 'lost' || say.do === 'choose' || (say.do === 'guide' && thinksAbout(say.id));
+  if (!nothing && !GUESSED.has(say.do) && !(say.do === 'words' && ofAWord(say, text))) return null;
+  const { lesson, over } = meant(book, text);
+  return lesson && over >= (nothing ? OVER_NOTHING : sure < NO_DOUBT ? OVER_A_GUESS : OVER_A_SURE_ONE) ? lesson : null;
 }
 
 /** What they answered, ready to go in the middle of a sentence. */
@@ -115,13 +129,17 @@ export function play(book: Book, said: readonly string[], opens: (upTo: readonly
     now = null;
     // The name of a lesson is what its button sends: it is that one, whatever it sounds like ("Guardar versiones de un archivo" is no saving).
     const named = isAlarm(text) ? undefined : book.named(text);
-    const [hit] = named ? [{ lesson: named, score: 1 }] : book.find(text, 1);
-    if (!hit || hit.score < TAKE) return;
-    if (!named && !yields(opens(said.slice(0, i + 1).filter((_, at) => !mine.has(at))), text, hit.score)) return;
+    let lesson: Lesson | null = named ?? null;
+    if (!lesson) {
+      const say = opens(said.slice(0, i + 1).filter((_, at) => !mine.has(at)));
+      const [hit] = book.find(text, 1);
+      lesson = hit && hit.score >= TAKE && yields(say, text, hit.score) && (hit.score >= ALMOST_SAME || agrees(book, text, hit.lesson)) ? hit.lesson : byMeaning(book, say, text);
+    }
+    if (!lesson) return;
     mine.add(i);
     begins = true;
-    if (hit.lesson.kind === 'answer') { now = { is: 'answer', lesson: hit.lesson }; return; }
-    going = { lesson: hit.lesson, answers: [], version: 0, over: false };
+    if (lesson.kind === 'answer') { now = { is: 'answer', lesson }; return; }
+    going = { lesson, answers: [], version: 0, over: false };
     now = show();
   });
   return { now, mine, begins };

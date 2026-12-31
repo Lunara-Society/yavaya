@@ -159,6 +159,14 @@ function together(said: readonly Token[], line: ReturnType<typeof inOrder>): boo
 export type Exact = ReturnType<typeof inOrder>;
 export const [exact, says] = [inOrder, together];
 
+/**
+ * While she learned, a number was only what is dialled in an emergency, and "me llamo" sounded like calling for one. People say
+ * both every day. Matches "di un número equivocado" and "Me llamo Raúl"; rejects "numerosos". Tester: https://regex101.com/?flavor=javascript&flags=giu&regex=%28%3F%3C%21%5Cp%7BL%7D%29%28%3F%3An%5Bu%C3%BA%5Dmeros%3F%7Cme%20llam%5Bo%C3%B3%5D%29%28%3F%21%5Cp%7BL%7D%29
+ */
+const EVERY_DAY = /(?<!\p{L})(?:n[uú]meros?|me llam[oó])(?!\p{L})/giu;
+/** They ask whom to call, or name who comes. Matches "¿a qué número llamo?" and "número de la policía"; rejects "me llamo Raúl". Tester: https://regex101.com/?flavor=javascript&flags=iu&regex=%28%3F%3C%21%5Cp%7BL%7D%7Cme%20%29llam%28%3F%3Ao%7Car%7Camos%29%28%3F%21%5Cp%7BL%7D%29%7Cpolic%5Bi%C3%AD%5Da%7Cbombero%7Cambulancia%7Cemergencia%7Cpatrulla%7Ccruz%20roja */
+const TO_CALL = /(?<!\p{L}|me )llam(?:o|ar|amos)(?!\p{L})|polic[ií]a|bombero|ambulancia|emergencia|patrulla|cruz roja/iu;
+
 /** As much as anybody types about one thing. */
 export const LONGEST = 600;
 /** And of a message that somebody was sent, and pastes here to ask if it is a fraud. */
@@ -183,5 +191,10 @@ export function hear(text: string, limit = 4): Meant[] {
   // A sad message without any of the words above is somebody who needs to be listened to, not an alarm.
   const meant = new Map<Intent, number>();
   weights.forEach((weight, i) => { const what = SAD.includes(INTENTS[i]!) ? 'company' : INTENTS[i]!; meant.set(what, (meant.get(what) ?? 0) + weight / all); });
-  return [...meant].map(([what, sure]) => ({ what, sure })).sort((a, b) => b.sure - a.sure).slice(0, limit);
+  const heardAs = [...meant].map(([what, sure]) => ({ what, sure })).sort((a, b) => b.sure - a.sure).slice(0, limit);
+  // It has to sound like an emergency without those words too.
+  const rest = heardAs[0]!.what === 'emergency' && !TO_CALL.test(short) ? short.replace(EVERY_DAY, ' ') : short;
+  if (rest === short) return heardAs;
+  const again = hear(rest, limit);
+  return again[0]?.what === 'emergency' ? heardAs : again;
 }

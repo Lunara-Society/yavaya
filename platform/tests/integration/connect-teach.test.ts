@@ -224,7 +224,15 @@ describe('Roxi with what she was taught', () => {
     expect(reply.chips).toContain('Estados de WhatsApp para toda la semana');
     expect(say).toMatchObject({ do: 'choose' });
     // In doubt between two things of hers, it is one more to choose from.
-    expect((await said('mañana tengo que exponer sobre el agua')).reply.chips[0]).toBe('Guion para exponer en clase');
+    expect((await said('mañana me toca hablar en clase')).reply.chips[0]).toBe('Guion para exponer en clase');
+    // None of the words of the lesson, or hardly one, and it is clear what they mean (writing/meaning.ts).
+    for (const text of ['mañana tengo que exponer sobre el agua', 'qué escribo en mi negocio de instagram para que me conozcan']) expect(await said(text), text).toMatchObject({ taught: true });
+    // Her own answer stays, and what she was taught goes under it.
+    const own = await said('quiero grabar algo de lo que hago para subirlo');
+    expect(own).toMatchObject({ say: { do: 'guide' }, reply: { asks: '¿O buscabas alguna de estas?' } });
+    expect(own.reply.chips[0]).toBe('Guion de un video corto para vender');
+    // Somebody who tells of their body goes to who can help, whatever it sounded like.
+    expect((await said('tengo un bulto en el seno')).say).toMatchObject({ do: 'words', key: 'health' });
     expect((await said('me despidieron, ¿cuánto me toca?')).taught).toBeUndefined();
     expect((await said('mi esposo me golpea')).say).toMatchObject({ do: 'danger' });
   });

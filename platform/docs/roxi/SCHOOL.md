@@ -48,7 +48,11 @@ instructions are at `/clase` and, as plain words, at `/clase/instrucciones`.
 `writing/answer.ts`: her exact part first; then a lesson; then her brain, if there is one (BRAIN.md); then "¿es alguna de estas?".
 
 - `match.ts` finds the lesson by the words of its ways of asking, weighed by how rare each one is, and not by `learned.json`: a
-  lesson has to be found the moment that it is published. `TAKE` goes ahead, `NEAR` offers it.
+  lesson has to be found the moment that it is published. `nearest.ts` finds the one that they mean, in whatever words (WRITING.md, "What words
+  mean"). Asked almost word by word, a lesson answers; otherwise it answers when both agree and nothing that she does by herself is as
+  near; and if not, it is offered.
+- **More ways of asking** (`more-asks.ts`): the teacher writes them with the words of the lesson, and people tell what is happening to them ("ya no me queda de
+  eso" is "Aviso de producto agotado"). The team wrote 1,833 for the first 463 lessons. The message to a teacher now asks for 12 to 20, at least half of them like that.
 - A lesson never takes a danger, a sum, a note, a reminder or anything else that she reads by exact words. It may take what she only
   guessed (a guide, a search) when they asked almost word by word for the lesson (`yields` in `play.ts`).
 - Measured on 26 December: of 20 new ways of asking, 14 begin the right recipe, 5 are offered it with a button and one begins an ad; of the 2,382 phrases she was
@@ -57,7 +61,7 @@ instructions are at `/clase` and, as plain words, at `/clase/instrucciones`.
   answers are kept away from her exact part: "vendo tortillas" was an answer and begins no ad. A danger or another question leaves
   the recipe.
 - With a brain, whoever already told it all (sixteen words or more) gets it written at once, with the lesson as a guide.
-- Under each one it says that an AI wrote it and that the team published it.
+- Under each one it says that an AI wrote it and that a program of ours checked it.
 
 ## The class (`school/class.ts`, `connect/teach.ts`)
 

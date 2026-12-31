@@ -1,0 +1,547 @@
+pisto|dinero, plata
+plata|dinero
+lana|dinero
+reales|dinero
+feria|dinero suelto; o fiesta del pueblo con ventas
+riales|dinero
+varos|pesos, dinero
+billullo|dinero
+cobres|monedas, dinero
+bamba|moneda
+chamba|trabajo, empleo
+chambear|trabajar
+chambita|trabajo pequeño, trabajo de un día
+brete|trabajo, empleo
+camarón|trabajo pequeño de un día
+jale|trabajo
+jalón|que alguien te lleve en su carro
+laburo|trabajo
+pegue|trabajo, empleo
+rebusque|trabajo para ganar algo de dinero
+rebuscarse|buscar cómo ganar dinero
+patrón|jefe del trabajo
+patrona|jefa del trabajo
+jefa|mujer que manda en el trabajo
+mandamás|jefe
+planilla|lista de pago de los empleados, salario
+aguinaldo|pago extra de fin de año
+liquidación|dinero que pagan al terminar un empleo
+quincena|pago cada quince días
+corrieron|despidieron del trabajo
+fiado|vendido a crédito, para pagar después
+fiar|vender a crédito
+abonar|pagar una parte de la deuda
+abono|pago de una parte de la deuda
+tanda|ahorro en grupo por turnos
+cundina|ahorro en grupo por turnos
+cuchubal|ahorro en grupo por turnos
+susu|ahorro en grupo por turnos
+pulpería|tienda pequeña de barrio
+pulpero|dueño de una tienda pequeña
+trucha|tienda pequeña de barrio; o un pescado
+tiendita|tienda pequeña
+abarrotes|tienda de comida y cosas de la casa
+abarrotería|tienda de comida y cosas de la casa
+miscelánea|tienda pequeña de barrio
+venta|tienda, negocio de vender
+changarro|negocio pequeño
+tramo|puesto en el mercado
+puesto|lugar donde se vende en el mercado o la feria
+champa|puesto o casa improvisada
+tiangue|mercado al aire libre
+tianguis|mercado al aire libre
+comedor|restaurante sencillo de comida casera
+fritanga|puesto de comida frita en la calle
+fritanguera|mujer que vende comida en la calle
+vigorón|comida de yuca con chicharrón
+vianda|comida
+mercadería|productos para vender
+mercancía|productos para vender
+mercadito|mercado pequeño
+bodega|cuarto donde se guarda la mercancía, almacén
+bodegón|bodega grande, almacén
+existencias|productos que quedan para vender
+inventario|lista de los productos que hay
+estante|mueble con tablas para poner cosas
+vitrina|mueble de vidrio para mostrar productos
+mostrador|mesa donde se atiende a los clientes
+clientela|los clientes
+marchante|cliente o vendedor del mercado
+regatear|pedir que bajen el precio
+rebaja|precio más bajo, descuento
+yapa|algo extra que se regala con la compra
+ñapa|algo extra que se regala con la compra
+pilón|algo extra que se regala con la compra
+encomienda|paquete que se manda a otra parte
+mandado|compra o diligencia que se hace para alguien
+mandados|compras y diligencias
+encargo|pedido que hizo un cliente
+encargos|pedidos que hicieron los clientes
+apartado|producto reservado que se paga por partes
+consignación|dejar productos en una tienda y cobrar cuando se vendan
+vuelto|dinero que se devuelve al pagar, cambio
+sencillo|monedas para dar cambio
+recibo|papel que dice cuánto se pagó
+factura|papel con el detalle de una venta
+cipote|niño, muchacho
+cipota|niña, muchacha
+cipotes|niños
+chavalo|niño, muchacho
+chavala|niña, muchacha
+chavalos|niños, muchachos
+chigüín|niño pequeño
+chigüines|niños pequeños
+güila|niño, niña
+guila|niño, niña
+patojo|niño, muchacho
+patoja|niña, muchacha
+patojos|niños
+pelado|niño, muchacho
+pelao|muchacho
+chamaco|niño, muchacho
+chamaca|niña, muchacha
+chavo|muchacho, joven
+chava|muchacha, joven
+morro|muchacho
+escuincle|niño
+ishto|niño
+cumiche|el hijo menor
+tierno|bebé
+maje|persona, amigo
+mae|amigo, persona
+broder|amigo, hermano
+compa|amigo, compañero
+alero|amigo de confianza
+cuate|amigo
+cuñado|hermano de mi esposo o esposa
+suegra|mamá de mi esposo o esposa
+comadre|amiga, madrina de mi hijo
+compadre|amigo, padrino de mi hijo
+mija|mi hija
+mijo|mi hijo
+abuelita|abuela
+mita|abuela
+doñita|señora mayor
+don|señor
+doña|señora
+profe|maestro, profesor
+profa|maestra, profesora
+seño|maestra
+dire|director de la escuela
+colegio|escuela
+cole|escuela
+kinder|escuela de niños pequeños
+instituto|escuela secundaria
+liceo|escuela secundaria
+grado|año de la escuela
+expo|exposición frente a la clase
+exponer|hablar de un tema frente a la clase
+monografía|trabajo escrito de investigación para la escuela
+apuntes|lo que se escribe en clase para estudiar
+cuaderno|libro con hojas en blanco para escribir
+mochila|bolsa que se lleva en la espalda
+salveque|mochila
+lapicero|bolígrafo para escribir
+birome|bolígrafo para escribir
+tajador|sacapuntas
+cartulina|papel grueso y grande
+papelógrafo|hoja grande de papel para exponer
+afiche|cartel de papel para anunciar algo
+rótulo|letrero, cartel
+rotulito|letrero pequeño
+manta|tela grande con un anuncio
+volante|hoja pequeña con un anuncio
+volantes|hojas pequeñas con anuncios
+parlante|aparato por donde sale el sonido, altavoz
+parlantes|aparatos por donde sale el sonido, altavoces
+bocina|aparato por donde sale el sonido, altavoz
+corneta|aparato por donde sale el sonido, altavoz
+megáfono|altavoz para hablar en la calle
+perifoneo|anuncio con altavoz por la calle
+pregón|anuncio que se dice en voz alta
+celular|teléfono móvil
+cel|teléfono móvil
+fono|teléfono
+compu|computadora
+laptop|computadora portátil
+cargador|cable para dar corriente al teléfono
+saldo|dinero para llamar con el teléfono
+recarga|comprar saldo para el teléfono
+megas|datos de internet del teléfono
+señal|que el teléfono tenga conexión
+internet|red de computadoras, conexión
+wifi|internet sin cables
+memoria|espacio para guardar archivos en el teléfono
+nube|lugar en internet donde se guardan archivos
+archivo|documento guardado en el teléfono o la computadora
+carpeta|lugar donde se guardan archivos
+descargar|guardar en el teléfono algo de internet
+bajar|descargar de internet; ir hacia abajo
+subir|poner en internet; ir hacia arriba
+pantalla|parte del teléfono donde se ve todo
+letra|cada signo del abecedario; tamaño del texto
+borroso|que no se ve claro
+borrosa|que no se ve clara
+selfi|foto de uno mismo
+estado|foto o texto que dura un día en WhatsApp
+estados|fotos o textos que duran un día en WhatsApp
+reel|video corto para redes
+tiktok|aplicación de videos cortos
+face|Facebook
+whatsapp|aplicación de mensajes
+guasap|WhatsApp
+wasap|WhatsApp
+insta|Instagram
+grupo|varias personas juntas; chat de varias personas
+chat|conversación por mensajes
+audio|mensaje de voz grabado
+nota|mensaje corto escrito o de voz
+ropero|mueble donde se guarda la ropa, armario
+clóset|mueble donde se guarda la ropa, armario
+armario|mueble donde se guarda la ropa
+gavetero|mueble con cajones
+gaveta|cajón de un mueble
+gavetas|cajones de un mueble
+cajón|parte de un mueble que se abre para guardar cosas
+trastero|mueble de los platos
+trastes|platos y ollas de la cocina
+trastos|platos y ollas de la cocina
+olla|recipiente para cocinar
+porra|olla para cocinar
+comal|plancha para hacer tortillas
+tarro|recipiente con tapa, frasco
+pichinga|recipiente grande para líquidos
+pichel|jarra para servir agua
+huacal|recipiente hecho de jícara o plástico
+guacal|recipiente hecho de jícara o plástico
+pana|recipiente de plástico para lavar
+panita|recipiente pequeño de plástico
+balde|recipiente grande con asa para agua, cubeta
+cubeta|recipiente grande con asa para agua, balde
+barril|recipiente muy grande para agua
+pila|lugar donde se guarda agua y se lava la ropa; batería
+lavadero|lugar donde se lava la ropa
+lavandero|lugar donde se lava la ropa
+refri|refrigeradora, aparato para enfriar la comida
+refrigeradora|aparato para enfriar la comida
+nevera|aparato para enfriar la comida
+abanico|ventilador, aparato que da aire
+licuadora|aparato para licuar jugos
+plancha|aparato para alisar la ropa
+cocina|lugar o aparato para cocinar
+anafre|cocina pequeña de carbón
+fogón|lugar para cocinar con leña
+hamaca|tela o red colgada para dormir
+tijera|cama plegable; herramienta para cortar
+camarote|cama de dos pisos
+colchón|parte blanda de la cama
+colcha|tela para taparse en la cama, cobija
+cobija|tela para taparse del frío
+chamarra|cobija; o chaqueta para el frío
+petate|estera para dormir en el suelo
+mecate|cuerda para amarrar
+mecates|cuerdas para amarrar
+lazo|cuerda para amarrar
+cabuya|cuerda para amarrar
+hueco|espacio vacío, agujero
+hoyo|agujero en el suelo
+grada|escalón de una escalera
+gradas|escalones, escalera
+gradería|asientos de un estadio
+portón|puerta grande de la calle
+pared|muro de la casa
+cuarto|habitación de la casa
+pieza|parte de una máquina; habitación
+sala|parte de la casa donde se reciben visitas
+corredor|parte de afuera de la casa con techo
+patio|parte de la casa al aire libre
+solar|terreno de la casa
+predio|terreno
+lote|terreno; o grupo de productos
+manzana|medida de terreno; fruta
+finca|terreno grande con siembras y animales
+parcela|pedazo de tierra para sembrar
+milpa|siembra de maíz
+huerta|terreno pequeño para sembrar verduras
+surco|línea en la tierra donde se siembra
+surcos|líneas en la tierra donde se siembra
+hilera|fila de plantas o de cosas
+siembra|plantas que se cultivan
+cosecha|lo que se recoge de la siembra
+tapisca|cosecha del maíz
+corte|cosecha del café; o cortar
+saco|bolsa grande para granos
+sacos|bolsas grandes para granos
+quintal|cien libras de granos
+costal|bolsa grande para granos
+canasto|cesta para cargar cosas
+canastos|cestas para cargar cosas
+canasta|cesta para cargar cosas
+bolsa|objeto de plástico o tela para llevar cosas
+bolsón|bolsa grande o mochila
+caja|objeto de cartón para guardar cosas; lugar donde se paga
+machete|cuchillo grande para el campo
+bomba|aparato para sacar agua
+manguera|tubo flexible para el agua
+chunche|cosa, objeto, aparato
+chunches|cosas, objetos
+chereque|cosa, objeto viejo
+chereques|cosas, objetos viejos
+volado|cosa, asunto
+bolado|cosa, asunto
+repuesto|pieza para arreglar un aparato o un carro
+repuestos|piezas para arreglar un aparato o un carro
+llave|objeto para abrir una puerta; tubo por donde sale agua
+chapa|cerradura de una puerta
+candado|cerradura que se quita y se pone
+tubo|pieza larga y hueca por donde pasa agua
+tubería|tubos por donde pasa el agua
+fuga|agua que se sale de un tubo
+gotera|agua que cae del techo
+zinc|lámina de metal para el techo
+lámina|hoja de metal para el techo
+bloque|pieza de cemento para hacer paredes
+ripio|pedazos de cemento que sobran
+chapear|cortar el monte con machete
+barrer|limpiar el suelo con escoba
+lampacear|limpiar el suelo con trapo mojado
+trapear|limpiar el suelo con trapo mojado
+lampazo|palo con trapo para limpiar el suelo
+trapo|pedazo de tela para limpiar
+oficio|trabajo de la casa, limpieza; o profesión
+oficios|trabajos de la casa; o profesiones
+quehacer|trabajo de la casa
+regado|desordenado, tirado por todos lados
+regados|desordenados, tirados por todos lados
+regada|desordenada, tirada por todos lados
+regadas|desordenadas, tiradas por todos lados
+relajo|desorden, confusión
+molote|grupo grande de gente
+revuelto|mezclado, desordenado
+revuelve|mezcla, desordena
+enredado|confuso, mezclado
+enredo|confusión
+clavo|problema; pieza de metal para martillar
+clavos|problemas; piezas de metal para martillar
+torta|problema; o comida
+tapa|parte que cierra un recipiente
+arruinó|se dañó, dejó de funcionar
+arruinar|dañar
+arruina|se daña, deja de funcionar
+arruinado|dañado, que no funciona
+descompuso|se dañó, dejó de funcionar
+descompuesto|dañado, que no funciona
+malo|que no funciona; que no es bueno
+fregado|en mala situación; dañado
+palmado|sin dinero
+ahuevado|triste, avergonzado
+aguevado|triste, avergonzado
+arrecho|muy enojado
+bravo|enojado
+brava|enojada
+enojado|molesto, con ira
+pelear|discutir con alguien
+peleé|discutí con alguien
+pelearse|discutir y enojarse con alguien
+contentarse|hacer las paces con alguien
+platicar|conversar, hablar
+platicando|conversando, hablando
+plática|conversación
+chisme|cosa que se cuenta de otra persona
+bochinche|chisme, alboroto
+vaina|cosa, asunto
+tuanis|muy bueno, bonito
+deacachimba|muy bueno
+chivo|bonito, bueno
+chilero|bonito, bueno
+cheque|muy bien, de acuerdo
+macizo|muy bueno
+galán|bonito, bueno
+bonito|que se ve bien
+feo|que se ve mal
+chiquito|muy pequeño
+chiquita|muy pequeña
+chiquitito|muy pequeño
+grandote|muy grande
+montón|gran cantidad
+puñito|cantidad pequeña
+poquito|cantidad pequeña
+ahorita|en este momento, pronto
+ahorititita|en este mismo momento
+al rato|más tarde
+luego|más tarde
+ya|en este momento
+temprano|a primera hora
+nochecita|al empezar la noche
+raite|que alguien te lleve en su carro
+ride|que alguien te lleve en su carro
+aventón|que alguien te lleve en su carro
+bus|transporte público grande, autobús
+camioneta|vehículo grande; o autobús
+chicken|autobús de pasajeros
+ruta|camino que hace el autobús
+interlocal|autobús entre ciudades
+expreso|autobús directo entre ciudades
+microbús|autobús pequeño
+caponera|triciclo para llevar pasajeros
+mototaxi|moto con techo para llevar pasajeros
+tuktuk|moto con techo para llevar pasajeros
+moto|vehículo de dos ruedas con motor
+motocicleta|vehículo de dos ruedas con motor
+bici|bicicleta
+carro|automóvil
+camión|vehículo grande para llevar carga
+camionero|persona que maneja un camión
+flete|pago por llevar carga
+acarreo|llevar carga de un lugar a otro
+mudarse|irse a vivir a otra casa
+mudanza|cambiar de casa llevando las cosas
+paseo|salida para divertirse
+pasear|salir para divertirse
+vacacionar|ir de vacaciones
+frontera|lugar entre dos países
+mandar|enviar
+mande|envíe; envié
+mandé|envié
+mandaron|enviaron
+manden|envíen
+enseñar|mostrar; o dar clases
+enseño|muestro; o doy clases
+topar|encontrarse con alguien
+jalar|llevar o traer algo; trabajar
+botar|tirar a la basura; despedir del trabajo
+guindar|colgar
+aventar|tirar, lanzar
+agarrar|tomar algo con la mano
+alistar|preparar
+alistarse|prepararse
+apuntar|escribir para no olvidar
+apunto|escribo para no olvidar
+anotar|escribir para no olvidar
+anoto|escribo para no olvidar
+cuadra|que las cuentas dan lo mismo; o calle entre dos esquinas
+cuadrar|que las cuentas den lo mismo
+cuadran|que las cuentas dan lo mismo
+faltante|lo que falta de un pedido o de la caja
+sobra|lo que queda de más
+sobran|quedan de más
+retazo|pedazo de tela que sobra
+retazos|pedazos de tela que sobran
+costurera|mujer que cose ropa
+costura|unión de dos telas con hilo
+costuras|uniones de telas con hilo
+modista|mujer que hace vestidos
+sastre|hombre que hace trajes
+molde|dibujo en papel para cortar la tela
+bordado|dibujo hecho con hilo en la tela
+bordar|hacer dibujos con hilo en la tela
+manualidades|cosas hechas a mano
+artesanía|objeto hecho a mano
+artesanías|objetos hechos a mano
+collar|joya que se pone en el cuello
+collares|joyas que se ponen en el cuello
+pulsera|joya que se pone en la muñeca
+chongo|lazo para el pelo
+chonga|lazo para el pelo
+aretes|joyas para las orejas
+chapas|aretes, joyas para las orejas
+chinelas|sandalias para el pie
+chanclas|sandalias para el pie
+caites|sandalias sencillas
+zapatos|lo que se pone en los pies
+tenis|zapatos para deporte
+calzón|ropa interior
+camiseta|ropa para la parte de arriba del cuerpo
+camisola|camiseta de un equipo
+camisa|ropa para la parte de arriba del cuerpo
+blusa|ropa de mujer para la parte de arriba del cuerpo
+pantalón|ropa para las piernas
+uniforme|ropa igual para la escuela o el trabajo
+talla|número del tamaño de la ropa
+prenda|una pieza de ropa
+jugador|persona que juega en un equipo
+juego|partido; actividad para divertirse
+partido|juego entre dos equipos
+cancha|lugar donde se juega fútbol
+mejenga|partido de fútbol entre amigos
+potra|partido de fútbol entre amigos
+liga|grupo de equipos que juegan entre sí
+muñeco|figura de una persona o animal para jugar
+muñeca|figura de una niña para jugar
+títere|muñeco que se mueve con la mano
+títeres|muñecos que se mueven con la mano
+cuento|historia inventada para niños
+cuentos|historias inventadas para niños
+cómic|historia contada con dibujos
+caricatura|dibujo animado; historia con dibujos
+dibujo|figura hecha con lápiz
+logo|dibujo que representa a un negocio
+combinan|quedan bien juntos
+quinceaños|fiesta de los quince años
+quinceañera|muchacha que cumple quince años
+piñata|figura con dulces que se rompe en una fiesta
+queque|pastel para una fiesta
+bautizo|fiesta de la iglesia para un bebé
+velorio|reunión cuando alguien muere
+misa|ceremonia de la iglesia
+culto|ceremonia de la iglesia evangélica
+novena|nueve días de rezo
+purísima|fiesta religiosa de diciembre en Nicaragua
+gritería|fiesta religiosa de diciembre en Nicaragua
+junta|reunión de personas
+juntamos|nos reunimos
+juntarse|reunirse
+asamblea|reunión de una comunidad
+directiva|grupo que dirige una organización
+colonia|barrio de una ciudad
+reparto|barrio de una ciudad; repartir
+residencial|barrio cerrado
+cuadras|calles entre dos esquinas
+esquina|lugar donde se juntan dos calles
+rotonda|círculo donde se juntan varias calles
+semáforo|luces que ordenan el tráfico
+dirección|lugar donde vive alguien
+afuera|en la calle, no adentro
+arriba|en la parte alta
+abajo|en la parte baja
+norte|Estados Unidos; lado de arriba del mapa
+mojado|que tiene agua
+remesa|dinero que mandan de otro país
+remesas|dinero que mandan de otro país
+papeles|documentos
+cédula|documento de identidad
+dpi|documento de identidad
+dui|documento de identidad
+partida|documento de nacimiento
+récord|documento de la policía sin delitos
+vuelta|trámite, diligencia; o girar
+vueltas|trámites, diligencias
+trámite|diligencia en una oficina
+fila|personas una detrás de otra esperando
+filas|personas una detrás de otra esperando
+cola|personas una detrás de otra esperando
+turno|cuando a cada uno le toca
+turnamos|nos toca uno después de otro
+turnarse|que a cada uno le toque después de otro
+cita|hora acordada para ver a alguien
+aplicado|que estudia mucho
+pilas|listo, despierto; baterías
+vivo|listo, astuto
+sordo|que no oye
+silla|mueble para sentarse
+ruedas|piezas redondas que giran
+mesa|mueble para comer o trabajar
+estorba|que no deja pasar
+estorbar|no dejar pasar
+apearse|bajarse
+montarse|subirse a un vehículo
+brincar|saltar
+chinear|cargar a un bebé en brazos
+aburrido|sin nada que hacer
+aburridos|sin nada que hacer
+aburrida|sin nada que hacer
+chillar|llorar; hacer ruido
+bulla|ruido
+ruido|sonido que molesta
+gritar|hablar muy fuerte
+grito|voz muy fuerte

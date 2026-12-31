@@ -46,7 +46,7 @@ export type WritingWords = {
   watch: Record<'offer' | 'sure' | 'yes' | 'saved' | 'what' | 'account' | 'here', string> & { line: (query: string, place: string | null, most: string | null) => string; job: string };
   mine: Record<'list' | 'none' | 'sell', string>;
   /** What a teacher taught her (docs/roxi/SCHOOL.md), and the page that shows it. */
-  lesson: Record<'again' | 'skip' | 'made' | 'another' | 'restart' | 'left' | 'note' | 'which' | 'copy' | 'copied' | 'share' | 'label', string> & { begin: (questions: number) => string; step: (one: number, of: number) => string } & Record<'example' | 'read', (what: string) => string>
+  lesson: Record<'again' | 'skip' | 'made' | 'another' | 'restart' | 'left' | 'note' | 'which' | 'or' | 'copy' | 'copied' | 'share' | 'label', string> & { begin: (questions: number) => string; step: (one: number, of: number) => string } & Record<'example' | 'read', (what: string) => string>
     & { page: Record<'title' | 'lead' | 'link' | 'other' | 'talk' | 'search' | 'find' | 'none' | 'before' | 'after' | 'all', string> & { more: (n: number) => string }; groups: Record<Group, string> };
   /** Her brain (docs/roxi/BRAIN.md): what is said around an answer that an AI wrote. */
   /** Without signal (docs/roxi/AWAY.md). */

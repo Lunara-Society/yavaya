@@ -7,6 +7,9 @@ const ASSET = /\/_next\/static\/[^"'\\\s)<]+/g;
 /** Matches "/roxi/halo-mark.svg"; rejects "/api/roxi/list". Tester: https://regex101.com/?flavor=javascript&regex=%5C.%28%3F%3Ajs%7Ccss%7Cwoff2%7Cwebp%7Csvg%7Cpng%29%24 */
 const FILE = /\.(?:js|css|woff2|webp|svg|png)$/;
 
+/** The files that a page says it is made of. It arrives in pieces, and a piece may end in the middle of a name ("8c.cs", and then "s"): that one is there whole too, further on. */
+export const madeOf = (page: string): string[] => (page.match(ASSET) ?? []).filter((file) => FILE.test(file));
+
 export const canKeep = (): boolean => 'caches' in window && 'serviceWorker' in navigator;
 /** Each version of the site is made of other files: these are the ones of the page that is open. */
 export const version = (): string => [...document.querySelectorAll<HTMLScriptElement>('script[src*="/_next/static/"]')].map(({ src }) => src).sort().join(' ');
@@ -20,7 +23,7 @@ export async function keepPages(name: string, paths: readonly string[], also: re
     return { path, page: page.clone(), text: await page.text() };
   }));
   const loaded = performance.getEntriesByType('resource').map(({ name: url }) => new URL(url)).filter(({ origin, pathname }) => origin === location.origin && FILE.test(pathname)).map(({ pathname, search }) => pathname + search);
-  const wanted = new Set([...pages.flatMap(({ text }) => text.match(ASSET) ?? []), ...loaded]);
+  const wanted = new Set([...pages.flatMap(({ text }) => madeOf(text)), ...loaded]);
   const kit = await caches.open(name);
   const had = (await kit.keys()).map(({ url }) => { const { pathname, search } = new URL(url); return pathname + search; });
   const put = async (file: string) => { const got = await fetch(file); if (!got.ok) throw new Error('file'); await kit.put(file, got); };

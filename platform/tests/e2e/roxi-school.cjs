@@ -77,6 +77,17 @@ const LESSON = {
   check(/liquidación|Nicaragua|país/i.test(await send(visitor, 'me despidieron, cuánto me toca')), 'and what she did before, she still does');
   check((await wide(visitor)) <= 0, 'the conversation fits on a telephone');
 
+  // What people mean, whatever words they use (docs/roxi/WRITING.md, "What words mean").
+  const asks = async (text) => { const page = await fresh(); await page.goto(`${BASE}/roxi/chat`, { waitUntil: 'networkidle' }); const said = await send(page, text); return { page, said }; };
+  check(/Guion para exponer en clase/.test((await asks('mañana tengo que exponer sobre el agua')).said), 'she knows which lesson they mean');
+  const next = await asks('quiero grabar algo de lo que hago para subirlo');
+  check(/¿O buscabas alguna de estas\?/.test(next.said), 'under an answer of hers she offers the lesson that is nearer');
+  check((await wide(next.page)) <= 0, 'and it fits on a telephone');
+  await shot(next.page, 'o-buscabas');
+  check(/centro de salud/.test((await asks('tengo un bulto en el seno')).said), 'somebody who tells of their body is told who can help');
+  check(!/Números de emergencia\n|\b118\b|\b911\b/.test((await asks('di un número equivocado')).said.split('¿Es alguna')[0]), 'a number is not an emergency');
+  check(/118|911|128/.test((await asks('número de la policía en Nicaragua')).said), 'and whoever asks whom to call is told');
+
   const stranger = await fresh();
   for (const path of ['/admin/maestro', '/admin/maestro/lecciones']) {
     const answer = await stranger.goto(`${BASE}${path}`);

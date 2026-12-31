@@ -47,9 +47,52 @@ price and telephone comes from the same places as on the pages.
    keeps a reminder. `asText` writes the same answer for WhatsApp.
 
 6. **What a teacher taught her** (SCHOOL.md): recipes and answers for what the exact part does not do.
+   **`meaning.ts` and `care.ts`**: which of them they mean, when they use other words, and whether it is about somebody's body (below).
 7. **`answer.ts`: her brain**, when the exact part does not know or when it is about writing and thinking (BRAIN.md). Without its key everything above is all there is.
 
 The words are in `src/i18n/writing/{es,en}.ts`. The website says "tú"; she understands "vos".
+
+## What words mean (31 December 2026)
+
+By words alone, "quiero medir el hueco donde va el ropero" had nothing in common with the lesson "Tomar medidas del espacio para un
+mueble", and she said that she did not understand. On the night of 30 December, with 475 lessons in use, one of every three everyday
+ways of asking got nowhere near its lesson. Now she has a sense of meaning. **It is a table of 42,048 words in a file of 8.6 MB on
+our server**: each word points somewhere, a message is its words added up, and two messages about the same thing point the same
+way. No model runs, nothing is sent anywhere, it costs nothing, and a message takes less than a tenth of a millisecond. She learned it
+once, on our own machine (`scripts/roxi-meaning`, with where everything comes from and its licences).
+
+- Words are kept **by their sound**, so "kiero aser" is "quiero hacer"; an ending is taken off ("mandársela", "papelitos"), and a
+  slip of the thumb is mended in a long word. The words of our countries are in it: pisto, chamba, pulpería, ropero.
+- **A word that she never met counts as one**: it points nowhere, and makes her less sure.
+- Only on the server: a telephone without signal (AWAY.md) goes on by words alone, and so does she if the file is missing (she says it once in the log).
+
+**`school/nearest.ts`: the lesson that they mean.** Everything that she does by herself is asked the same, and a lesson answers
+only when it is clearly nearer than any of that. When its words say one thing and its meaning another, it does not answer: it is
+offered. In doubt she puts up to three before them; and under an answer of her own, "¿O buscabas alguna de estas?", when a lesson is nearer.
+
+**`care.ts`: is it about somebody's body?** She gives no advice on that, so what matters is to hear it. By single words she missed
+"tengo un bulto en el seno" (cooking) and sent "la camisa tiene una mancha de grasa" to a doctor. Three things are looked at now:
+the words of an illness, or of something wrong with a part of a body (`care-words.ts`); how much every word tells of it, learned
+from thousands of sentences; and how near the whole of it is to ways of telling it. What she answers did not change.
+
+| Measured on 31 December 2026 | By words alone | Now |
+|---|---|---|
+| 40 questions for lessons, written when all was finished: reached | 0 | 20 (11 at once, 9 to press) |
+| of those 40, led to another lesson | 0 | 3 (the right one is offered under it in 2) |
+| The first 154, used to choose the numbers: reached | 13 | 87 (14 at once, 73 to press) |
+| Her own 263 questions, taken by a lesson | 4 | 3, all to write a text that a guide only explains |
+| 40 messages about somebody's body, written when all was finished: "ask a doctor" | 13 | 32; and 36 since the four words that were missing went in |
+| of 40 like them about something else ("el ojo de la aguja"): "ask a doctor" | 8 | 5 |
+| The first 140 about a body, used to find what was missing | 86 | 137 |
+| 2,481 names of lessons and ways of asking for them: "ask a doctor" | 43 | 2 |
+| 5,600 sentences of all kinds, some of them about an illness | 124 | 76 |
+
+The questions of the exams (`tests/fixtures/roxi-lessons-asked.ts`, `roxi-care-asked.ts`) were written before looking at what she did with them. **Never copy
+one of them into a lesson, a phrase, `care-words.ts` or `scripts/roxi-meaning`.** Those about lessons are a little easier than life, because the
+team wrote both the questions and the extra ways of asking; and harder, because the teacher's own ways of asking are not in the exam. `tests/unit/roxi-meaning.test.ts` holds the numbers.
+
+**"Número" and "me llamo" are no emergencies any more.** While she learned, both came only in "¿a qué número llamo?", so "hay un número mal en la
+hoja" got the numbers of the ambulance. Now it has to sound like an emergency without them too, unless they ask whom to call or name who comes (`hear.ts`).
 
 ## Selling, the notebook and what they wait for
 

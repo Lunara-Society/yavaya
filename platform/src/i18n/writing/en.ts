@@ -144,9 +144,9 @@ export const writingEn: WritingWords = {
     begin: (n) => (n === 1 ? "I'll write it for you. Just tell me one thing." : `I'll write it for you. ${n} short questions.`), step: (i, n) => `Question ${i} of ${n}`, example: (text) => `For example: ${text}`,
     again: 'I do need that one to write it, even in a few words.', skip: 'Skip this one',
     made: 'Here it is. Change whatever you like before you copy it.', another: 'Another version', restart: 'Start again', left: "Done, we'll leave it there. What else do you need?",
-    note: 'An artificial intelligence wrote it and a program of Yavaya checked it. Check anything important.', read: (day) => `Read on ${day}.`, which: "I'm not sure I understood you. Is it one of these?",
+    note: 'An artificial intelligence wrote it and a program of Yavaya checked it. Check anything important.', read: (day) => `Read on ${day}.`, which: "I'm not sure I understood you. Is it one of these?", or: 'Or were you looking for one of these?',
     copy: 'Copy', copied: 'Copied', share: 'Send on WhatsApp', label: 'Your text',
-    page: { title: 'Ask Roxi', lead: 'Tap one and she writes it for you: a few short questions, and the text comes out ready to copy. Free, and no account needed. For now, in Spanish.', link: 'What Roxi writes for you', other: 'Need something else? Write to her.', talk: 'Talk to Roxi', search: 'What do you need?', find: 'Search', none: 'There is none with those words. Ask Roxi.', before: 'Previous', after: 'Next', all: 'See everything', more: (n) => `See ${n} more` },
+    page: { title: 'Ask Roxi', lead: 'Tap one: she explains it step by step, or asks a few short questions and the text comes out ready to copy. Free, and no account needed. For now, in Spanish.', link: 'What Roxi writes for you', other: 'Need something else? Write to her.', talk: 'Talk to Roxi', search: 'What do you need?', find: 'Search', none: 'There is none with those words. Ask Roxi.', before: 'Previous', after: 'Next', all: 'See everything', more: (n) => `See ${n} more` },
     groups: { selling: 'For selling', social: 'Social media and videos', work: 'Work', study: 'Studying', messages: 'Difficult messages', home: 'The house', family: 'The family', phone: 'The phone', creative: 'To create' },
   },
   mind: {

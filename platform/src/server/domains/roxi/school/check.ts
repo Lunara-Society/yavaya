@@ -2,6 +2,7 @@ import { ADDRESS, DOSE, MARKS, PICTURES, TELEPHONE } from '../mind/guard';
 import { DO } from '../mind/prompt';
 import { neverKept, topicOf } from '../never-keep';
 import { plain } from '../guides/listen';
+import { aboutTheBody } from '../writing/care';
 import { hear } from '../writing/hear';
 import { FIRST } from '../writing/intents';
 import type { Say } from '../writing/talk';
@@ -18,6 +19,8 @@ import { yields } from './play';
 
 /** Under this, she only suspects that it is about somebody's health: "quitar una mancha". */
 const SHE_IS_SURE = 0.5;
+/** With this share of its ways of asking about somebody's body, so is the lesson. */
+const TOO_MANY = 1 / 3;
 
 /** Why somebody has to look at it before it is published. Each has its words on the founder's page. */
 /** `held`: whoever read it for the founder said that it is better not published as it is. */
@@ -116,7 +119,9 @@ export function checkLesson(raw: Lesson, { words, says, others }: { words: reado
   if (PROMISES.test(mine)) wrong.push('Roxi cannot do this. She only explains and writes, in the conversation: she does not open pages or accounts, and she publishes, sends, books, buys and calls nothing. Say what the person can do.');
   if (VOS.test(mine)) wrong.push('Speak to the person as "tú" (tienes, puedes, escribe), and not as "vos".');
   const ofCare = (text: string): boolean => { const [first] = hear(text, 1); return topicOf(text, undefined) === 'health' || Boolean(first && first.sure >= SHE_IS_SURE && (first.what === 'health' || first.what in FIRST)); };
-  if (DOSE.test(all) || [lesson.title, ...lesson.asks].some(ofCare) || (lesson.kind === 'answer' && topicOf(mine, undefined) === 'health')) wrong.push('Health, medicines, emergencies and violence are not taught here: each sentence about them is checked with an official source by the team.');
+  // By what it means too: "Dormir mejor por la noche" has no word of an illness. One way of asking may only sound like it.
+  const ofABody = aboutTheBody(lesson.title) || (lesson.asks.length > 0 && lesson.asks.filter(aboutTheBody).length >= lesson.asks.length * TOO_MANY);
+  if (ofABody || DOSE.test(all) || [lesson.title, ...lesson.asks].some(ofCare) || (lesson.kind === 'answer' && topicOf(mine, undefined) === 'health')) wrong.push('Health, medicines, emergencies and violence are not taught here: each sentence about them is checked with an official source by the team.');
   else if (topicOf(all, undefined) === 'health') look.add('health');
   if (MONEY_ADVICE.test(plain(all))) wrong.push('No loans, investments or coins: Roxi works those out with her own exact sums, and gives no advice on them.');
   const sources = lesson.kind === 'answer' ? lesson.sources ?? [] : [];

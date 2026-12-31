@@ -1,5 +1,6 @@
 import { heard, isWord, listen, plain, type Heard, type Token } from '../guides/listen';
 import { howRare, standsFor } from '../writing/hear';
+import { meaningOf, shelfOf, type Shelf } from '../writing/meaning';
 import { table } from '../writing/table';
 import type { Lesson } from './lesson';
 
@@ -67,6 +68,8 @@ export type Book<T extends Named = Lesson> = {
   lessons: readonly T[];
   /** `skip`: as if these were not in it. */
   find: (text: string, limit?: number, skip?: (one: T) => boolean) => Hit<T>[];
+  /** By what it means and not by its words (writing/meaning.ts): 1 is the same, and two things that have nothing in common are near 0. */
+  means: (text: string, limit?: number) => Hit<T>[];
   /** The one with exactly this name: what a button sends. */
   named: (text: string) => T | undefined;
 };
@@ -125,11 +128,25 @@ export function bookOf<T extends Named = Lesson>(lessons: readonly T[]): Book<T>
     const near = [...new Set([sound, letters, word.sound].flatMap(ends))].flatMap((key) => vocabulary!.get(key) ?? []).find((one) => isWord(word.token, one.word));
     return near ? { ...word, sound: near.sound, root: near.sound.slice(0, ROOT) } : word;
   };
+  let shelf: Shelf | null = null;
+  /** The same message is asked about more than once before it is answered. */
+  let asked: { text: string; hits: Hit<T>[] } | null = null;
   const alike = (a: Word, b: Word): number => (a.sound === b.sound ? 1 : a.root.length >= ROOT && a.root === b.root ? SAME_ROOT : a.things.some((thing) => b.things.includes(thing)) ? SAME_THING : 0);
 
   return {
     lessons,
     named: (text) => names.get(plain(text).trim()),
+    means(text, limit = 3) {
+      if (asked?.text === text) return asked.hits.slice(0, limit);
+      const meaning = lessons.length ? meaningOf(text) : null;
+      if (!meaning) return [];
+      // Only when somebody asks: a book made for a check is never asked this.
+      const near = (shelf ??= shelfOf(lessons.flatMap(({ title, asks: ways }) => [title, ...ways])))(meaning);
+      const best = new Float32Array(lessons.length).fill(-1);
+      near.forEach((score, at) => { const { lesson } = asks[at]!; if (score > best[lesson]!) best[lesson] = score; });
+      asked = { text, hits: lessons.map((lesson, i) => ({ lesson, score: best[i]! })).sort((a, b) => b.score - a.score) };
+      return asked.hits.slice(0, limit);
+    },
     find(text, limit = 3, skip = () => false) {
       const theirs = wordsOf(text).map(mended);
       if (!theirs.length || !lessons.length) return [];

@@ -3,13 +3,16 @@ import { writingWords } from '@/i18n/writing';
 import type { Executor } from '@/server/db/client';
 import { mindLine } from '../mind/key';
 import { needsMind, think, type Thinker } from '../mind/think';
+import type { Lesson } from '../school/lesson';
 import { NEAR } from '../school/match';
-import { play } from '../school/play';
+import { IS_IT_THIS, meant } from '../school/nearest';
+import { ofAWord, play } from '../school/play';
 import { countUse, whatSheWasTaught } from '../school/store';
 import { bring } from '../shield';
 import { guideLink, NOTHING, reply, type Reply, type Who } from './reply';
 import { answerLesson, digest, whichLesson } from './reply-lesson';
-import { talk, type About, type Say } from './talk';
+import { talkWithCare as talk } from './care';
+import type { About, Say } from './talk';
 
 /**
  * One answer of Roxi's, on the page and on WhatsApp: the exact part first (talk.ts, reply.ts), and the brain when that one
@@ -29,6 +32,11 @@ export type Asked = Omit<Thinker, 'turns' | 'locale' | 'now' | 'timeZone' | 'cou
 export type Said = { reply: Reply; say: Say | null; country?: string; /** With a lesson. */ taught?: true };
 /** With this many words they told her already what a recipe would ask. Her brain, if there is one, writes it at once. */
 const TOLD_IT_ALL = 16;
+/** As many lessons as her brain is told about. */
+const TOLD_OF = 2;
+/** What she answers by herself and may be next to what they wanted. Never next to a danger, a sum or something of theirs. */
+const MAY_BE_NEXT: ReadonlySet<Say['do']> = new Set<Say['do']>(['guide', 'search', 'plans', 'no_ad']);
+const titlesOf = (lessons: readonly Lesson[]): string[] => lessons.map(({ title }) => title);
 
 export async function answer(executor: Executor, turns: readonly Turn[], about: About, asker: Who, asked: Asked): Promise<Said> {
   const who: Who = { ...asker, from: asked.network };
@@ -36,8 +44,8 @@ export async function answer(executor: Executor, turns: readonly Turn[], about: 
   const last = turns[turns.length - 1]!;
   const before = turns.slice(0, -1).filter(({ said }) => !said).map(({ text, as }) => as ?? text);
   const spoken = [...turns.slice(0, -1).map(({ text, said, told }) => ({ text, ...(said ?? told ? { said: said ?? told } : {}) })), { text: last.text }];
-  let near: ReturnType<Awaited<ReturnType<typeof whatSheWasTaught>>['find']> = [];
-  const ask = (country?: string, alone = false) => think(executor, { ...asked, ...(near.length ? { taught: near.map(({ lesson }) => digest(lesson)) } : {}), ...(alone ? { alone } : {}), turns: spoken, locale: who.locale, now: who.now, timeZone: who.timeZone, ...(country ? { country } : {}), ...(who.member ? { member: who.member } : {}) });
+  let near: readonly Lesson[] = [];
+  const ask = (country?: string, alone = false) => think(executor, { ...asked, ...(near.length ? { taught: near.slice(0, TOLD_OF).map(digest) } : {}), ...(alone ? { alone } : {}), turns: spoken, locale: who.locale, now: who.now, timeZone: who.timeZone, ...(country ? { country } : {}), ...(who.member ? { member: who.member } : {}) });
 
   if (asked.photo) {
     const thought = await ask(about.country);
@@ -51,13 +59,28 @@ export async function answer(executor: Executor, turns: readonly Turn[], about: 
   const more = begins && last.text.trim().split(' ').length >= TOLD_IT_ALL && (await mindLine(executor)) !== null;
   if (lesson && !more) {
     if (lesson.is === 'answer' || lesson.is === 'made') await countUse(executor, lesson.lesson.slug);
-    return { reply: answerLesson(lesson, who.locale), say: null, taught: true };
+    const said = answerLesson(lesson, who.locale);
+    // They asked in their own words, and it may be the one next to it.
+    if (lesson.is === 'answer' && who.place === 'web' && !book.named(last.text)) {
+      const { near: all, score } = meant(book, last.text);
+      const others = score >= IS_IT_THIS ? titlesOf(all.filter((one) => one !== lesson.lesson)) : [];
+      if (others.length) return { reply: { ...said, asks: writingWords(who.locale).lesson.or, chips: others }, say: null, taught: true };
+    }
+    return { reply: said, say: null, taught: true };
   }
   // What they answered to a recipe was for the recipe.
   const exact = before.filter((_, i) => !mine.has(i));
   const say = talk([...exact, last.text], about);
-  near = book.find(last.text, 2).filter(({ score }) => score >= NEAR);
-  if (!needsMind(say, last.text, Boolean(turns[turns.length - 2]?.said))) return exactly(executor, say, who, say.country);
+  const { near: byMeaning, score, over } = meant(book, last.text);
+  // Those that only share a word with it would be noise next to the ones that they mean.
+  near = byMeaning.length ? byMeaning : book.find(last.text, TOLD_OF).filter((hit) => hit.score >= NEAR).map((hit) => hit.lesson);
+  /** Her own answer first, and under it what a teacher taught her, when that is nearer to what they wrote. On WhatsApp it would be too much to read. */
+  const withWhatIsNext = (done: Said): Said => {
+    const { chips, asks } = done.reply;
+    if (who.place !== 'web' || !(MAY_BE_NEXT.has(say.do) || (say.do === 'words' && ofAWord(say, last.text))) || chips.length || asks || over < 0 || score < IS_IT_THIS) return done;
+    return { ...done, reply: { ...done.reply, asks: writingWords(who.locale).lesson.or, chips: titlesOf(near) } };
+  };
+  if (!needsMind(say, last.text, Boolean(turns[turns.length - 2]?.said))) return withWhatIsNext(await exactly(executor, say, who, say.country));
   let thought = await ask(say.country);
   let clear: ReturnType<typeof talk> | null = null;
   if (thought?.is === 'does') {
@@ -78,11 +101,12 @@ export async function answer(executor: Executor, turns: readonly Turn[], about: 
     case 'tired': if (say.do === 'lost' && !near.length) return { reply: { ...(await reply(executor, say, who)), lines: [...words.tired] }, say, ...country }; break;
     default: break;
   }
-  const maybe = near.map(({ lesson: one }) => one);
-  if (say.do === 'lost' && maybe.length) return { reply: whichLesson(maybe, who.locale), say: { do: 'choose', options: [] }, ...country };
+  if (say.do === 'lost' && near.length) return { reply: whichLesson(near, who.locale), say: { do: 'choose', options: [] }, ...country };
   const done = await exactly(executor, say, who, say.country);
-  // In doubt between things of hers, what she was taught is one more. On WhatsApp the choices are numbers, and those are hers.
-  return say.do === 'choose' && who.place === 'web' ? { ...done, reply: { ...done.reply, chips: [...new Set([...maybe.map(({ title }) => title), ...done.reply.chips])] } } : done;
+  // In doubt between things of hers, what she was taught is one more: before them when it is nearer. On WhatsApp the choices are numbers, and those are hers.
+  if (say.do !== 'choose' || who.place !== 'web') return withWhatIsNext(done);
+  const [own, taught] = [done.reply.chips, titlesOf(near)];
+  return { ...done, reply: { ...done.reply, chips: [...new Set(over >= 0 ? [...taught, ...own] : [...own.slice(0, -1), ...taught, ...own.slice(-1)])] } };
 }
 
 async function exactly(executor: Executor, say: Say & { country?: string }, who: Who, country?: string): Promise<Said> {

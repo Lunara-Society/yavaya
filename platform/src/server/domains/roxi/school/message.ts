@@ -36,7 +36,7 @@ C) You can do neither: do not stop and do not pretend. Write the lessons here, i
 THE SHAPE: {"lessons": [ ... ]}, up to ${SCHOOL_RULES.perCall} each time. Two kinds of lesson:
 ${JSON.stringify(RECIPE)}
 ${JSON.stringify(ANSWER)}
-"asks": 8 to 20 ways in which real people would ask for it, short and with different words: Roxi finds the lesson by them. "results": 2 to 4 versions, and every "key" of the questions stands in them between braces.
+"asks": 12 to 20 ways in which real people would ask for it, as they write on a telephone. Roxi finds the lesson only by them, so they matter most. In at least half of them, tell the problem as people feel it, WITHOUT the words of the title: for counting the stock again, "no me cuadra lo que tengo anotado", "me falta mercadería y no sé por qué". Use the words of all our countries (tienda, pulpería; dinero, pisto; trabajo, chamba). "results": 2 to 4 versions, and every "key" of the questions stands in them between braces.
 "group" is one of: ${GROUPS.join(', ')}.
 
 RULES (anything else is refused, with the reason):

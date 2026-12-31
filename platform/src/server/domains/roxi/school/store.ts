@@ -6,10 +6,11 @@ import { roxiLessons } from '@/server/db/schema';
 import type { AuthContext } from '@/server/domains/access/authorize';
 import { recordAudit } from '@/server/domains/audit/service';
 import { requireFounder } from '@/server/domains/film-studio/access';
-import { talk } from '../writing/talk';
+import { talkWithCare as talk } from '../writing/care';
 import { checkAbility, checkLesson, type Look } from './check';
 import type { Ability, Lesson } from './lesson';
 import { bookOf, type Book } from './match';
+import { withMoreAsks } from './more-asks';
 import { OURS } from './ours';
 
 /**
@@ -31,7 +32,7 @@ export async function whatSheWasTaught(executor: Executor): Promise<Book> {
     const mark = `${now.n} ${now.last?.toISOString()}`;
     if (mark !== known.mark) {
       const rows = await executor.select({ body: roxiLessons.body }).from(roxiLessons).where(eq(roxiLessons.state, 'on')).orderBy(asc(roxiLessons.createdAt));
-      known = { mark, book: bookOf([...OURS, ...rows.map(({ body }) => body as Lesson)]) };
+      known = { mark, book: bookOf([...OURS, ...rows.map(({ body }) => withMoreAsks(body as Lesson))]) };
     }
     return known.book;
   } catch (error) {
