@@ -1,0 +1,5 @@
+{
+  "houses": ["mercadito", "services", "work", "yavayago", "community", "sanctuary", "animals", "hogar", "movilidad", "salud", "aprender", "negocios", "campo", "barrio", "diaspora"],
+  "states": ["closed", "still", "open", "closed-night", "still-night", "open-night"],
+  "sky": true
+}
