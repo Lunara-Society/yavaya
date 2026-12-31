@@ -11,19 +11,21 @@ import { APP_DECISIONS, appQueue } from '@/server/domains/safety/reports';
 import { formatDate } from '@/ui/mercadito/format';
 import { siteContext } from '@/ui/site/context';
 import { SiteShell } from '@/ui/site/site-shell';
-import { resolveAppTicketAction } from './actions';
+import { changeAlphaAccessAction, resolveAppTicketAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { robots: { index: false } };
 
 /** The app's own desk: what people report from it that has no other queue, and how it is doing on their phones (docs/APP-HEALTH.md). */
-export default async function AppDeskPage() {
+export default async function AppDeskPage({ searchParams }: { searchParams: Promise<{ alpha?: string }> }) {
   const { c, t, locale, language, theme, member, userId } = await siteContext();
   if (!userId) redirect(await signInPath());
   if (!(await hasPermission(db(), userId, 'moderation.queue.read'))) notFound();
   const session = await currentSession();
   const actor = session ? { userId, status: session.user.status } : null;
-  const [queue, health] = await Promise.all([appQueue(db(), actor), appHealth(db(), actor)]);
+  const [queue, health, manageAlpha] = await Promise.all([appQueue(db(), actor), appHealth(db(), actor), hasPermission(db(), userId, 'settings.manage')]);
+  const { alpha } = await searchParams;
+  const notice = ['saved', 'not_found', 'unverified', 'administrator', 'invalid'].find((value) => value === alpha);
 
   return (
     <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
@@ -34,6 +36,20 @@ export default async function AppDeskPage() {
         </div>
       </section>
       <div className="wrap" style={{ paddingBottom: 56 }}>
+        {manageAlpha && (
+          <section className="card" style={{ marginBottom: 24 }}>
+            <h2>{t('app.alpha.title')}</h2>
+            <p>{t('app.alpha.lead')}</p>
+            {notice && <p role="status">{t(`app.alpha.result.${notice}` as MessageKey)}</p>}
+            <form action={changeAlphaAccessAction} className="mk-form">
+              <label>{t('app.alpha.email')}<input required type="email" name="email" maxLength={254} /></label>
+              <div className="btn-row">
+                <button className="btn btn-gold" type="submit" name="decision" value="grant">{t('app.alpha.grant')}</button>
+                <button className="btn btn-line" type="submit" name="decision" value="revoke">{t('app.alpha.revoke')}</button>
+              </div>
+            </form>
+          </section>
+        )}
         {queue.length === 0 ? <p className="mk-empty">{t('app.mod.empty')}</p> : <p className="muted">{t('app.mod.act_note')}</p>}
         <div className="mk-queue">
           {queue.map((item) => (
