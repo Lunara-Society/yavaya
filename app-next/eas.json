@@ -21,6 +21,10 @@
         "EXPO_PUBLIC_MEDICAL": "none",
         "EXPO_PUBLIC_STORE": "google"
       }
+    },
+    "alpha": {
+      "extends": "production",
+      "channel": "alpha-access"
     }
   },
   "submit": {

@@ -20,8 +20,10 @@ export type AuthState = {
   status: 'checking' | 'signed_out' | 'signed_in';
   member: Member | null;
   token: string | null;
+  /** Native Alpha authorization ended; ordinary website access is unchanged. */
+  alphaAccessEnded?: boolean;
   /** `google` goes straight to Google; `any` shows every way in. `fresh` signs in again (another account). */
-  signIn: (via?: 'google' | 'any', fresh?: boolean) => Promise<{ ok: true } | { ok: false; reason: 'cancelled' | 'failed' | 'unsupported' }>;
+  signIn: (via?: 'google' | 'any', fresh?: boolean) => Promise<{ ok: true } | { ok: false; reason: 'cancelled' | 'failed' | 'unsupported' | 'access_ended' }>;
   signOut: () => Promise<void>;
   /** Asks the server whether the session still holds (after the website signed out, for example). */
   refresh: () => Promise<void>;
@@ -109,9 +111,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthState['status']>('checking');
   const [member, setMember] = useState<Member | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [alphaAccessEnded, setAlphaAccessEnded] = useState(false);
 
   const adopt = useCallback(async (next: string | null, who: Member | null) => {
     setSessionToken(next);
+    setAlphaAccessEnded(false);
     setToken(next);
     setMember(who);
     setStatus(next ? 'signed_in' : 'signed_out');
@@ -122,7 +126,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!candidate) return adopt(null, null);
     setSessionToken(candidate);
     const result = await apiRequest('/api/mobile/v1/auth/session');
-    const body = result.body as { signedIn?: boolean; member?: Member | null } | null;
+    const body = result.body as { signedIn?: boolean; member?: Member | null; alphaAccessEnded?: boolean } | null;
+    if (result.status === 403 && body?.alphaAccessEnded === true) {
+      await adopt(null, null);
+      setAlphaAccessEnded(true);
+      return;
+    }
     // Offline: keep the stored session and try again later, rather than signing out someone who is only without signal.
     if (result.status === 0) {
       setToken(candidate);
@@ -162,7 +171,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // The state proves this answer belongs to the sign-in this app just started.
     if (!code || back.searchParams.get('state') !== state) return { ok: false, reason: 'failed' };
     const exchange = await apiRequest('/api/mobile/v1/auth/exchange', { method: 'POST', body: { code, verifier } });
-    const body = exchange.body as { token?: string; member?: Member | null } | null;
+    const body = exchange.body as { token?: string; member?: Member | null; error?: string } | null;
+    if (exchange.status === 403 && body?.error === 'alpha_access_ended') {
+      await adopt(null, null);
+      setAlphaAccessEnded(true);
+      return { ok: false, reason: 'access_ended' };
+    }
     if (!exchange.ok || !body?.token) return { ok: false, reason: 'failed' };
     await adopt(body.token, body.member ?? null);
     return { ok: true };
@@ -175,7 +189,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(() => check(token), [check, token]);
 
-  const value = useMemo<AuthState>(() => ({ status, member, token, signIn, signOut, refresh }), [status, member, token, signIn, signOut, refresh]);
+  const value = useMemo<AuthState>(() => ({ status, member, token, alphaAccessEnded, signIn, signOut, refresh }), [status, member, token, alphaAccessEnded, signIn, signOut, refresh]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

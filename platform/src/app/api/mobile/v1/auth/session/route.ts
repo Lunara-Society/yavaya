@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { db } from '@/server/db/client';
 import { getTranslator } from '@/i18n/server';
 import { currentSession } from '@/server/auth/context';
-import { revokeSession } from '@/server/auth/session';
+import { revokeSession, validateSession } from '@/server/auth/session';
+import { bearerToken } from '@/server/auth/bearer';
+import { alphaAccessRevoked } from '@/server/domains/access/alpha';
 import { roxiMember } from '@/server/domains/roxi/service';
 
 export const dynamic = 'force-dynamic';
@@ -10,7 +12,14 @@ export const dynamic = 'force-dynamic';
 const noStore = { 'Cache-Control': 'private, no-store' };
 
 /** Who the app's session belongs to, or `signedIn: false` once it has ended (expired, revoked, signed out elsewhere). */
-export async function GET() {
+export async function GET(request: Request) {
+  const token = bearerToken(request.headers.get('authorization'));
+  if (token) {
+    const native = await validateSession(db(), token);
+    if (native && await alphaAccessRevoked(db(), native.user.userId)) {
+      return NextResponse.json({ signedIn: false, alphaAccessEnded: true }, { status: 403, headers: noStore });
+    }
+  }
   const session = await currentSession();
   if (!session) return NextResponse.json({ signedIn: false }, { headers: noStore });
   const { locale } = await getTranslator();

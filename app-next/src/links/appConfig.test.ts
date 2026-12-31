@@ -49,3 +49,16 @@ test('what the settings read goes along to the build for Google Play', () => {
   const left = files.filter((file) => spawnSync('git', ['-c', 'core.excludesFile=.easignore', 'check-ignore', '-q', '--no-index', file], { cwd: root }).status !== 1);
   assert.deepEqual(left, []);
 });
+
+test('the Closed Alpha store build has an isolated native channel and opt-in gate', () => {
+  const alpha = configOf('alpha') as ReturnType<typeof configOf> & { extra: { alphaAccess: boolean } };
+  const production = configOf('production') as typeof alpha;
+  assert.equal(alpha.android.package, 'yavaya.lat');
+  assert.equal(alpha.scheme, 'yavaya');
+  assert.equal(alpha.extra.alphaAccess, true);
+  assert.equal(production.extra.alphaAccess, false);
+  const eas = JSON.parse(readFileSync(new URL('../../eas.json', import.meta.url), 'utf8'));
+  assert.equal(eas.build.alpha.extends, 'production');
+  assert.equal(eas.build.alpha.channel, 'alpha-access');
+  assert.equal(eas.build.production.channel, 'production');
+});
