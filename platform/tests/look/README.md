@@ -7,9 +7,16 @@ different fails, with a picture of what changed marked in red.
 It says that something looks different, never whether it is better or worse:
 that is for whoever looks at the picture.
 
+Then `standard.cjs` measures the real pages against the standard of the look
+(`docs/LOOK.md`): letters that can be read, buttons a thumb can touch, nothing
+wider than the screen. And at the end the look is turned off and three pages
+are compared with `before/`, as they were until 31 December 2026: the way back
+is one switch, and it has to work the day somebody needs it.
+
 ```bash
 npm run build
-bash tests/look/run.sh                      # compare
+bash tests/look/run.sh                      # all of it
+bash tests/look/run.sh mercadito            # compare one page, and nothing else
 bash tests/look/run.sh --approve            # today's pages are the approved ones
 bash tests/look/run.sh --approve entrar     # only that page
 ```

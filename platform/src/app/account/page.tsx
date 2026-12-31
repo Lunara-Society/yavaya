@@ -193,23 +193,19 @@ export default async function AccountPage() {
           <p className="text-2xl font-semibold tabular-nums">{balance}</p>
         </div>
         <p className="mt-2 text-sm text-[var(--text-secondary)]">{t('tokens.description')}</p>
-        <Link
-          href="/account/tokens"
-          className="mt-4 inline-flex min-h-touch items-center rounded-xl border px-4 text-sm font-medium"
-        >
-          {t('tokens.view_history')}
-        </Link>
-        <Link
-          href="/account/invite"
-          className="mt-4 ml-2 inline-flex min-h-touch items-center rounded-xl border px-4 text-sm font-medium"
-        >
-          {t('invite.cta')}
-        </Link>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link href="/account/tokens" className="inline-flex min-h-touch items-center rounded-xl border px-4 py-2 text-sm font-medium">
+            {t('tokens.view_history')}
+          </Link>
+          <Link href="/account/invite" className="inline-flex min-h-touch items-center rounded-xl border px-4 py-2 text-sm font-medium">
+            {t('invite.cta')}
+          </Link>
+        </div>
       </section>
 
       <section className="mt-8">
         <h2 className="text-lg font-semibold tracking-tight">{t('account.shortcuts')}</h2>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        <ul className="ac-doors mt-3 grid gap-2 sm:grid-cols-2">
           {shortcuts.map((shortcut) => (
             <li key={shortcut.href}>
               <Link

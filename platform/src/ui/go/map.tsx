@@ -15,8 +15,8 @@ import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
  *    the order they hold — and only while this page is open.
  *
  * Tiles, fonts and icons come from /api/map on this origin, never from a
- * tile server directly (see that route). The library's worker is served from
- * /maplibre/<version>/, a copy of the package's own file.
+ * tile server directly (see that route). The library's worker and its styles
+ * are served from /maplibre/<version>/, copies of the package's own files.
  */
 
 export const MAPLIBRE_VERSION = '6.11.2';
@@ -43,9 +43,25 @@ type Tracking = {
   driver: (Point & { accuracy: number | null; heading: number | null; ageSeconds: number; live: boolean }) | null;
 };
 
+/**
+ * The library's own styles, asked for together with it: 10 KB that nobody waits for before the page is drawn. An import would
+ * put them among the page's stylesheets, so they are a copy of the package's file, beside its worker's. If they do not come
+ * the map still does, a little out of place.
+ */
+function mapStyles(): Promise<void> {
+  const href = `/maplibre/${MAPLIBRE_VERSION}/maplibre-gl.css`;
+  if (document.querySelector(`link[href="${href}"]`)) return Promise.resolve();
+  return new Promise((done) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.onload = link.onerror = () => done();
+    document.head.append(link);
+  });
+}
+
 export async function loadMapLibre() {
-  // Its styles come with it: 10 KB that nobody waits for before the page is drawn, and that a page whose map is never opened does not ask for.
-  const [maplibre] = await Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]);
+  const [maplibre] = await Promise.all([import('maplibre-gl'), mapStyles()]);
   maplibre.setWorkerUrl(`/maplibre/${MAPLIBRE_VERSION}/maplibre-gl-worker.mjs`);
   return maplibre;
 }

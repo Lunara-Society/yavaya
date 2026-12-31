@@ -21,10 +21,11 @@ html:root[data-look="plaza"] {
   --go: #f7b32b; --go-edge: #c47c06; --go-ink: #1d1813;
   --board: #f8efd9;
   --shadow: 6px 10px 26px -8px rgba(60, 42, 20, 0.28);
-  --radius: 14px; --radius-sm: 10px;
+  --radius: 14px; --radius-sm: 10px; --small-print: 0.88rem;
   --surface-base: #ffffff; --surface-raised: #ffffff; --surface-sunken: #f8f2e6; --surface-border: #e6dccb; --surface-border-strong: #c9bca5;
   --text-primary: #1d1813; --text-secondary: #4b4239; --text-muted: #6b6054; --text-on-accent: #ffffff;
   --accent-strong: #163f7e; --accent-contrast-text: #ffffff;
+  --color-positive: #17794a; --color-caution: #8a5e00; --color-critical: #b0243d; --color-info: #1f55c4;
   font-synthesis: none; background: var(--bg);
 }
 html:root[data-look="plaza"][data-theme="dark"] {
@@ -36,6 +37,7 @@ html:root[data-look="plaza"][data-theme="dark"] {
   --surface-base: #121a2c; --surface-raised: #1a2439; --surface-sunken: #0e1524; --surface-border: #2c3954; --surface-border-strong: #4a5876;
   --text-primary: #f8efd9; --text-secondary: #d5ccba; --text-muted: #aaa694; --text-on-accent: #0e1524;
   --accent-strong: #c3d9ff; --accent-contrast-text: #0e1524;
+  --color-positive: #6fd3a0; --color-caution: #f0bf5e; --color-critical: #ff9b9b; --color-info: #9cc0ff;
 }
 /*
  * A district is its own paint: the letters of its board (houses.ts), wherever a page needs a colour. `--house` is written on
@@ -57,7 +59,8 @@ html[data-look="plaza"][data-theme="dark"] .site[data-house], html[data-look="pl
 /* ── Paper and letters ─────────────────────────────────────────────── */
 [data-look="plaza"] body, [data-look="plaza"] .site, [data-look="plaza"] body:has(.site[data-tone]), [data-look="plaza"] .site[data-tone] { background: var(--bg); color: var(--text); }
 [data-look="plaza"] body { line-height: 1.6; padding-bottom: 0; }
-[data-look="plaza"] .site :is(h1, h2) { font-family: var(--serif); font-weight: 400; letter-spacing: 0; line-height: 1.1; color: var(--head); background: none; -webkit-text-fill-color: currentColor; text-shadow: none; }
+/* Not on a member's own page, which has the letters they chose, nor over the videos of Mirador, which stay dark. */
+[data-look="plaza"] .site :is(h1, h2):not(:where(.idp *, .mf *, .ms-page *, .mu-page *)) { font-family: var(--serif); font-weight: 400; letter-spacing: 0; line-height: 1.1; color: var(--head); background: none; -webkit-text-fill-color: currentColor; text-shadow: none; }
 [data-look="plaza"] .site h1 { font-size: clamp(2.1rem, 8.4vw, 3.6rem); }
 [data-look="plaza"] .site h3 { line-height: 1.25; }
 [data-look="plaza"] .site .eyebrow { letter-spacing: 0; text-transform: none; font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
@@ -67,7 +70,7 @@ html[data-look="plaza"][data-theme="dark"] .site[data-house], html[data-look="pl
 [data-look="plaza"] :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 /* ── Buttons: a painted piece of wood with a thick lower edge, which goes down when it is pressed. ─────────────────────────────── */
-[data-look="plaza"] .site .btn { min-height: 50px; padding: 0 22px 3px; border-radius: 12px; font-weight: 700; font-size: 1.02rem; box-shadow: none; text-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; transition: translate 0.12s, box-shadow 0.12s; }
+[data-look="plaza"] .site .btn { min-height: 50px; padding: 0 22px 3px; border-radius: 12px; font-weight: 700; font-size: 1.02rem; box-shadow: none; text-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: translate 0.12s, box-shadow 0.12s; }
 [data-look="plaza"] .site :is(.btn-gold, .btn-gold:hover) { background: var(--go); color: var(--go-ink); border: 0; box-shadow: inset 0 -4px 0 var(--go-edge); filter: none; animation: none; }
 [data-look="plaza"] .site .btn-gold:hover { background: color-mix(in srgb, var(--go) 92%, #ffffff); }
 [data-look="plaza"] .site .btn-line { background: var(--surface); color: var(--text); border: 2px solid var(--line-strong); padding-bottom: 0; }
@@ -77,7 +80,7 @@ html[data-look="plaza"][data-theme="dark"] .site[data-house], html[data-look="pl
 [data-look="plaza"] .site .btn::before, [data-look="plaza"] .site .btn::after { content: none; }
 
 /* ── The header ────────────────────────────────────────────────────── */
-.pz .pz-top { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.pz .pz-top { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 .pz .pz-top::after { content: none; }
 .pz-top-in { display: flex; align-items: center; gap: 10px; min-height: 64px; }
 .pz .brand { gap: 9px; min-height: 46px; font-family: "Yavaya Rotulo", "Fraunces", Georgia, serif; font-size: 1.34rem; font-weight: 700; letter-spacing: 0.05em; text-decoration: none; }
@@ -118,7 +121,7 @@ html[data-look="plaza"][data-theme="dark"] .site[data-house], html[data-look="pl
 .pz .locbar-panel { background: var(--bg); }
 
 /* ── The bar for the thumb ─────────────────────────────────────────── */
-.pz .pz-dock { position: fixed; z-index: 60; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.pz .pz-dock { position: fixed; z-index: 60; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .pz .pz-dock a { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 66px; padding: 4px 2px; color: var(--text-2); font-size: 0.82rem; font-weight: 700; line-height: 1.1; text-align: center; text-decoration: none; text-shadow: none; }
 .pz .pz-dock i { display: grid; place-items: center; width: 52px; height: 32px; border-radius: 10px; }
 .pz .pz-dock svg { width: 25px; height: 25px; stroke-width: 2; }
@@ -164,6 +167,7 @@ html[data-look="plaza"] :has(> .pz-wall) > :is(.mc-top, .wk-hero, .sc-hero, .bd-
 html[data-look="plaza"] :has(> .pz-wall) > :is(.mc-top, .wk-hero, .sc-hero, .bd-hero) .lead { max-width: 34ch; color: var(--text); font-size: clamp(1.28rem, 5vw, 1.62rem); font-weight: 600; line-height: 1.32; }
 
 /* ── The way in ────────────────────────────────────────────────────── */
+html[data-look="plaza"] .site .auth-split { box-shadow: none; }
 html[data-look="plaza"] .site .auth-card { border: 0; background: none; box-shadow: none; }
 html[data-look="plaza"] .site :is(.auth-head h1, .auth-art-title) { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
 html[data-look="plaza"] .site .auth-art { border: 0; border-radius: 16px; background: var(--surface-2); color: var(--text); box-shadow: none; }
@@ -173,12 +177,16 @@ html[data-look="plaza"] .site .auth-art-icon { border: 0; background: none; box-
 
 html[data-look="plaza"] .site :is(.text-sm > a.underline, p > a.underline) { display: inline-block; padding-block: 12px; font-size: 1rem; }
 
+/* Mirador stays dark, by day too: what is on it is a video. */
+html[data-look="plaza"] :is(.mf, .ms-page, .mu-page) { --text: #f4ebd8; --text-2: #d2c9b7; --text-3: #aba291; --head: #f4ebd8; color: #f4ebd8; }
+
 /* ── Espacio Violeta has a frame of its own, with nothing of Yavaya's on it; its letters and its colours are these. ──────────── */
 [data-look="plaza"] .vt :is(h1, h2) { font-family: var(--serif); font-weight: 400; letter-spacing: 0; line-height: 1.1; }
 [data-look="plaza"] .vt-brand { display: inline-flex; align-items: center; min-height: 46px; font-weight: 400; }
 [data-look="plaza"] .vt .vt-exit { display: inline-flex; align-items: center; min-height: 46px; background: #b3261e; }
 [data-look="plaza"] .vt .eyebrow { letter-spacing: 0; text-transform: none; font-size: 1rem; font-weight: 700; }
 [data-look="plaza"] .vt .eyebrow::before { content: none; }
+[data-look="plaza"] .vt .vt-nav a { min-height: 46px; }
 [data-look="plaza"] .vt .btn { min-height: 50px; border-radius: 12px; font-weight: 700; }
 [data-look="plaza"] .vt .gv { border: 0; border-radius: 18px; background: var(--surface-2); box-shadow: none; }
 [data-look="plaza"] .vt .gv-media { border-radius: 12px; box-shadow: none; }
@@ -186,7 +194,7 @@ html[data-look="plaza"] .site :is(.text-sm > a.underline, p > a.underline) { dis
 [data-look="plaza"] .vt .gv-play { font-size: 0.86rem; }
 
 /* ── Roxi's button: she asks from the corner, with her face, and after a moment only the face stays. ───────────────────────────── */
-[data-look="plaza"] .roxi-launch { gap: 10px; padding: 5px 18px 5px 5px; border: 0; border-radius: 30px; background: #ffffff; color: #1d1813; box-shadow: 0 0 0 2px #1d1813, 4px 7px 16px -3px rgba(29, 24, 19, 0.5); backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-look="plaza"] .roxi-launch { gap: 10px; padding: 5px 18px 5px 5px; border: 0; border-radius: 30px; background: #ffffff; color: #1d1813; box-shadow: 0 0 0 2px #1d1813, 4px 7px 16px -3px rgba(29, 24, 19, 0.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
 [data-look="plaza"] .roxi-launch:hover { box-shadow: 0 0 0 2px #1d1813, 5px 10px 20px -3px rgba(29, 24, 19, 0.55); }
 [data-look="plaza"] .roxi-launch-orb { width: 48px; height: 48px; border-radius: 50%; background: url("/roxi/roxi-cara.webp") 50% / cover; }
 [data-look="plaza"] .roxi-launch-orb::before, [data-look="plaza"] .roxi-launch-orb::after, [data-look="plaza"] .roxi-launch-orb.is-halo::before, [data-look="plaza"] .roxi-launch-orb.is-halo::after { content: none; }

@@ -3,7 +3,7 @@
  *
  *   node tests/look/look.cjs                    compares, and fails if a page looks different
  *   node tests/look/look.cjs --approve          takes today's pages as the approved ones
- *   node tests/look/look.cjs --approve entrar   only the pages whose name begins so
+ *   node tests/look/look.cjs --approve entrar   only the pages whose name begins so (one or several)
  *
  * run.sh starts a site with an empty database for it, which is what the
  * approved pictures were taken from.
@@ -11,12 +11,12 @@
 const { chromium } = require('playwright');
 const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
-const sharp = require('sharp');
-const { compare, sideBySide } = require('./compare.cjs');
+const { compare, light, sideBySide } = require('./compare.cjs');
 
 const BASE = process.env.LOOK_BASE_URL ?? 'http://localhost:3100';
 const OUT = process.env.LOOK_OUT ?? path.join(__dirname, 'out');
-const APPROVED = path.join(__dirname, 'approved');
+/** `before` keeps some pages of the look that this one took the place of (docs/LOOK.md). */
+const APPROVED = path.join(__dirname, process.env.LOOK_APPROVED ?? 'approved');
 /** Pages anybody can open, one of each kind. */
 const PAGES = {
   inicio: '/', distritos: '/districts', mercadito: '/mercadito', estudio3d: '/estudio/3d', guias: '/roxi/guias', trabajo: '/work',
@@ -57,7 +57,7 @@ async function photograph(page, url) {
 
 (async () => {
   const approving = process.argv.includes('--approve');
-  const only = process.argv.slice(2).find((one) => !one.startsWith('--')) ?? '';
+  const only = process.argv.slice(2).filter((one) => !one.startsWith('--'));
   [OUT, APPROVED].forEach((one) => mkdirSync(one, { recursive: true }));
   // Without 3D each page shows the still pictures that it has for a simple telephone; with it, what is seen depends on how fast it started.
   // Letters are measured as they were drawn and not fitted to the screen's points, which each computer does its own way: lines broke elsewhere.
@@ -65,14 +65,14 @@ async function photograph(page, url) {
   const wrong = [];
   for (const [size, [width, height]] of Object.entries(WIDTHS)) {
     const context = await browser.newContext({ viewport: { width, height }, locale: 'es-NI', timezoneId: 'America/Managua', reducedMotion: 'reduce', isMobile: size === 'telefono', hasTouch: size !== 'computadora' });
-    for (const [name, url] of Object.entries(PAGES).filter(([one]) => one.startsWith(only))) {
+    for (const [name, url] of Object.entries(PAGES).filter(([one]) => !only.length || only.some((begins) => one.startsWith(begins)))) {
       const page = await context.newPage();
       page.setDefaultTimeout(60_000);
       const now = await photograph(page, url);
       await page.close();
       const kept = path.join(APPROVED, `${name}-${size}.webp`);
       if (approving) {
-        writeFileSync(kept, await sharp(now).resize(Math.round(width / 2)).webp({ quality: 72 }).toBuffer());
+        writeFileSync(kept, await light(now));
         console.log(`approved  ${name} ${size}`);
         continue;
       }

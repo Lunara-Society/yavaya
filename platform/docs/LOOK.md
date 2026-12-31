@@ -15,7 +15,8 @@ tamales, look for a plumber or are afraid of being cheated have to feel that the
 ## The standard
 
 These are measured, not felt. `tests/unit/plaza.test.ts` checks the first group in every run, and
-`tests/look/standard.cjs` opens the real pages and measures the second one; both run in the automatic checks.
+`tests/look/standard.cjs` opens the real pages and measures the second one. Both run in the automatic checks: every open page
+on a telephone by day, and one of each kind by night and on a computer (`tests/look/run.sh`).
 
 | What | How much | Why |
 | --- | --- | --- |

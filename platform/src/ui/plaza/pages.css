@@ -71,7 +71,7 @@ html[data-look="plaza"] .site .wk-side > * { border: 0; border-radius: 16px; bac
 /* ── YavayaGo: where to, and then the ways to ask ──────────────────── */
 html[data-look="plaza"] .site .go-where { width: 100%; padding: 14px; border: 0; border-radius: 16px; background: var(--surface-2); box-shadow: none; }
 html[data-look="plaza"] .site .go-modes { width: 100%; max-width: 760px; }
-html[data-look="plaza"] .site .go-mode, html[data-look="plaza"] .site .go-mode:first-child { min-height: 62px; padding: 10px 14px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-look="plaza"] .site .go-mode, html[data-look="plaza"] .site .go-mode:first-child { min-height: 62px; padding: 10px 14px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html[data-look="plaza"] .site .go-mode:hover { border-color: var(--accent); }
 html[data-look="plaza"] .site .go-mode svg, html[data-look="plaza"] .site .go-mode:first-child svg { color: var(--accent); }
 html[data-look="plaza"] .site .go-cat { width: 96px; color: var(--text); font-size: 0.96rem; }
@@ -89,6 +89,9 @@ html[data-look="plaza"] .site .sc-daily-text { font-style: normal; }
   html[data-look="plaza"] .site .mc-search { width: 100%; margin-top: 0; }
   html[data-look="plaza"] .site .mc-cats { grid-column: 1 / -1; }
 }
+
+html[data-look="plaza"] .site .page-photo { position: static; display: block; width: 100%; height: 100%; }
+html[data-look="plaza"] .site .page-photo img { display: block; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: 50% 84%; }
 
 /* ── A page that opens with a picture behind its words: the wall first, and the words on white under it ──────────────────────── */
 html[data-look="plaza"] .site .cm-head { display: block; padding-top: 0; background: none; border: 0; }
@@ -113,6 +116,15 @@ html[data-look="plaza"] .site .gate :is(.gate-tag, .gate-foot) { color: var(--te
  */
 html[data-look="plaza"] .site :is(.badge, .gate-foot, .trustline li, .reg-group, .lm-status-h, .rx-eyebrow, .tk-eyebrow, .tk-hero-label, .tk-name, .tk-save, .tk-ribbon, .cm-kicker, .n, th, dt) { font-family: var(--sans); font-size: 0.92rem; letter-spacing: 0; text-transform: none; }
 html[data-look="plaza"] .site .badge { padding: 4px 10px; border-width: 1.5px; border-radius: 8px; font-weight: 700; }
+html[data-look="plaza"] .site .text-xs { font-size: 0.88rem; line-height: 1.45; }
+html[data-look="plaza"] .site .text-2xs { font-size: 0.84rem; line-height: 1.4; }
+html[data-look="plaza"] .site .place-picker .pp-context { font-size: 0.88rem; }
+html[data-look="plaza"] .site .ops-ok { color: var(--color-positive); }
+html[data-look="plaza"] .site .ops-warn { color: var(--color-caution); }
+html[data-look="plaza"] .site .ops-card.clear { opacity: 1; }
+html[data-look="plaza"] .site .va-badge { font-size: 0.84rem; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site .va-badge:is(.is-available, .is-collectible) { color: var(--text); }
+html[data-look="plaza"] .site[data-tone] .vela-card-art { box-shadow: none; }
 html[data-look="plaza"] .site .reg-group { color: var(--text); font-size: 1.1rem; }
 html[data-look="plaza"] .site :is(.reg-note, .reg-note p, .sample-meta) { font-size: 0.95rem; }
 html[data-look="plaza"] .site .reg-note summary { min-height: 44px; padding: 10px 0; }
@@ -121,15 +133,25 @@ html[data-look="plaza"] .site .reg-note summary { min-height: 44px; padding: 10p
 html[data-look="plaza"] .site .cm-tabs a { display: inline-flex; align-items: center; min-height: 46px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 1rem; }
 html[data-look="plaza"] .site .cm-tabs a[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 html[data-look="plaza"] .site .bus-swap { height: 46px; }
+html[data-look="plaza"] .site :is(.rx-line, .rx-form button, .lg-at) { min-height: 46px; font-size: 1rem; }
+html[data-look="plaza"] .site :is(.rx-check, .vs-periods a, .va-check, .fs-small, .fs-row a, label.fs-row, .ids-choice label, .vt-nav a) { min-height: 46px; font-size: 1rem; }
+html[data-look="plaza"] .site :is(.va-check, .lg-at, .vs-periods a, .fs-row a) { display: inline-flex; align-items: center; gap: 8px; }
+html[data-look="plaza"] .site :is(.lg-at input[type="time"], .fs input:not([type="checkbox"], [type="radio"], [type="file"])) { min-height: 46px; }
+html[data-look="plaza"] .site form:has(input[name="general"]:not(:checked)) .mm-switch.is-second { opacity: 0.8; }
+html[data-look="plaza"] .site .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+html[data-look="plaza"] .site :is(.ng-links, .rx-card, .wk-desk, .wk-block) a:not([class*="btn"], .chip) { display: inline-flex; align-items: center; min-height: 44px; }
 html[data-look="plaza"] .site .es details li a { display: inline-flex; align-items: center; min-height: 46px; }
 html[data-look="plaza"] .site .an-num { color: var(--accent-ink); }
+html[data-look="plaza"] .site main p > a:not([class]) { padding-block: 7px; }
 @media (pointer: coarse) {
   /* A link inside a sentence keeps its line, and answers a finger a little above and under it. */
   html[data-look="plaza"] .site main p > a:not([class]) { padding-block: 13px; }
 }
 
 /* ── The map by day: solid buttons on it ───────────────────────────── */
-html[data-look="plaza"] .site.pz :is(.lm-controls button, .lm-chip) { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-look="plaza"] .site.pz :is(.lm-controls button, .lm-chip) { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look="plaza"] .site.pz .lm-chip { border-radius: 14px; }
+html[data-look="plaza"] .site.pz .lm-chip button { min-height: 44px; border-radius: 10px; color: var(--accent-ink); }
 html[data-look="plaza"] .site.pz .lm-map { border-radius: 14px; background: #e8e2d4; }
 html[data-look="plaza"][data-theme="dark"] .site.pz .lm-map { background: #0b1526; }
 html[data-look="plaza"] .site.pz .lm-status .lm-status-h { color: var(--text); font-size: 1.1rem; letter-spacing: 0; text-transform: none; }
@@ -144,7 +166,7 @@ html[data-look="plaza"] .site main :is(.tk-buy, .tk-hero-go, .rx-cta, .rx-door-b
 html[data-look="plaza"] .site main .rx-door-btn { min-height: 48px; border-radius: 12px; }
 html[data-look="plaza"] .site .tk-pack { border-radius: 14px; background: var(--surface); }
 html[data-look="plaza"] .site .tk-pack.tk-best { border-color: #c47c06; }
-html[data-look="plaza"] .site .tk-ribbon { padding: 4px 12px; border-radius: 6px; background: #f7b32b; color: #1d1813; }
+html[data-look="plaza"] .site .tk-ribbon { padding: 3px 8px; border-radius: 6px; background: #f7b32b; color: #1d1813; font-size: 0.84rem; white-space: nowrap; }
 
 /* ── Whose page it is: the wall, and the name under it ─────────────── */
 html[data-look="plaza"] .site .member-hero { display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); overflow: visible; }
@@ -155,6 +177,10 @@ html[data-look="plaza"] .site .member-hero-eyebrow { color: var(--accent); font-
 html[data-look="plaza"] .site .member-hero h1 { color: var(--head); font-size: clamp(2rem, 7.6vw, 3rem); }
 html[data-look="plaza"] .site .member-hero p:last-child { color: var(--text-2); }
 html[data-look="plaza"] .site .mk-head { border: 0; background: none; padding-bottom: 6px; }
+html[data-look="plaza"] .site .ac-doors { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+html[data-look="plaza"] .site .ac-doors li { display: grid; }
+html[data-look="plaza"] .site .ac-doors a { min-height: 64px; padding: 10px 14px; border: 2px solid var(--line-strong); border-radius: 12px; font-size: 1rem; line-height: 1.25; }
+html[data-look="plaza"] .site .ac-doors a > span { display: none; }
 
 /* What works needs no label to say so; what does not yet keeps its own (docs/CONFIGURATION.md, the register at /status). */
 html[data-look="plaza"] .site main [data-capability="REAL"] { display: none; }

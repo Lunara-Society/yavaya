@@ -42,7 +42,7 @@ function measure({ least, thumb }) {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode; const el = node.parentElement;
-    if (!node.data.trim() || !el || el.closest('script,style,noscript,template,option,svg,[hidden],[data-measured],.maplibregl-ctrl-attrib')) continue; // The last one: who drew the map, as its makers ask for it.
+    if (!node.data.trim() || !el || el.closest('script,style,noscript,template,option,svg,[hidden],[data-measured],.maplibregl-ctrl-attrib,.idp,.idcard')) continue; // Who drew the map, as its makers ask for it; and a member's own page and card, with the design that they chose.
     const range = document.createRange(); range.selectNodeContents(node);
     const box = [...range.getClientRects()].find((one) => one.width > 2 && one.height > 2);
     if (!box || box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth + 1) continue;
@@ -54,7 +54,7 @@ function measure({ least, thumb }) {
     if (at !== 0 && !(stack[0] && (el.contains(stack[0]) || stack[0].contains(el)))) continue; // Something lies over it: the bar, Roxi's button.
     let see = 1; for (let one = el; one; one = one.parentElement) see *= Number(getComputedStyle(one).opacity);
     if (see < 0.05) continue;
-    let paints = [[0, 0, 0, 0]]; let picture = false;
+    let paints = [[0, 0, 0, 0]]; let picture = at < 0; // What no finger reaches cannot be asked what lies under it: it is looked at.
     for (const one of stack.slice(Math.max(0, at))) {
       if (/^(IMG|VIDEO|CANVAS|PICTURE|IFRAME)$/.test(one.tagName)) { picture = true; break; }
       const s = getComputedStyle(one);
@@ -82,7 +82,7 @@ function measure({ least, thumb }) {
 
   // What a thumb touches. A link inside a sentence is as tall as its line, and that is fine.
   for (const el of document.querySelectorAll('a[href],button,select,summary,input:not([type="hidden"]),textarea,[role="button"]')) {
-    if (el.hasAttribute('data-touched') || el.closest('.maplibregl-ctrl-attrib')) continue;
+    if (el.hasAttribute('data-touched') || el.closest('.maplibregl-ctrl-attrib,.idp')) continue;
     const target = /^(checkbox|radio|file)$/.test(el.type) ? el.closest('label') ?? el : el;
     const box = target.getBoundingClientRect(); const style = getComputedStyle(el);
     if (!box.width || !box.height || box.top < 0 || box.bottom > innerHeight || style.visibility !== 'visible' || (style.clipPath !== 'none' && box.width < 3) || box.width < 2) continue;
@@ -103,7 +103,7 @@ function forbidden() {
     found.push({ kind: 'wider than the screen', where: guilty, detail: `${wide}px`, text: '' });
   }
   for (const el of document.querySelectorAll('body *')) {
-    if (!el.getClientRects().length) continue;
+    if (!el.getClientRects().length || el.closest('.idp,.idcard')) continue;
     const s = getComputedStyle(el);
     if (s.backdropFilter && s.backdropFilter !== 'none') found.push({ kind: 'glass', where: name(el), detail: s.backdropFilter, text: '' });
     const halo = s.boxShadow.match(/(rgba?\([^)]*\)|color\([^)]*\)|#\w+) 0px 0px (\d+)px/);
@@ -139,7 +139,8 @@ async function onThePicture(photo, { box: [left, top, width, height], colour: [r
     try {
       const answer = await page.goto(BASE + path, { waitUntil: 'load', timeout: 120_000 });
       if (!answer || answer.status() >= 400) { console.log(`${path}: answered ${answer?.status()}`); away += 1; continue; }
-      await page.waitForTimeout(400);
+      // A map says what it has to say once it has arrived.
+      await page.waitForTimeout(await page.locator('.lm-map, .maplibregl-map').count() ? 5000 : 400);
       const found = await page.evaluate(forbidden);
       const tall = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < Math.min(tall, 14_000); y += 520) {
