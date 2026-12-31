@@ -9,6 +9,7 @@ import { SESSION_RULES } from '@/config/business-rules';
 import { touchSession, validateSession, type ValidatedSession } from './session';
 import { readSessionCookie } from './cookies';
 import { bearerToken } from './bearer';
+import { alphaAccessRevoked } from '@/server/domains/access/alpha';
 
 /**
  * Per-request context.
@@ -50,9 +51,11 @@ export async function requestContext(): Promise<RequestContext> {
 export async function currentSession(): Promise<ValidatedSession | null> {
   // The Yavaya app sends its session in a header (bearer.ts); when it does,
   // that is the only credential read.
-  const token = bearerToken((await headers()).get('authorization')) ?? (await readSessionCookie());
+  const bearer = bearerToken((await headers()).get('authorization'));
+  const token = bearer ?? (await readSessionCookie());
   if (!token) return null;
   const session = await validateSession(db(), token);
+  if (bearer && session && await alphaAccessRevoked(db(), session.user.userId)) return null;
   if (session && Date.now() - session.lastUsedAt.getTime() >= SESSION_RULES.touchAfterMinutes * 60_000) {
     await touchSession(db(), session.sessionId, session.remember).catch(() => {});
   }
