@@ -8,6 +8,7 @@ import { writingWords } from '@/i18n/writing';
 import { db } from '@/server/db/client';
 import { plain } from '@/server/domains/roxi/guides/listen';
 import { GROUPS, type Lesson } from '@/server/domains/roxi/school/lesson';
+import { IS_IT_THIS } from '@/server/domains/roxi/school/nearest';
 import { whatSheWasTaught } from '@/server/domains/roxi/school/store';
 import { AppShell } from '@/ui/components/app-shell';
 import { BATCH_PAGE } from '@/ui/batch/link';
@@ -29,6 +30,8 @@ const AT_A_GLANCE = 6;
 /** Past this many, a kind has pages of its own: nobody waits for three thousand names to choose one. */
 const OPENED = 34;
 const PAGE = 60;
+/** By their words and by what they mean, as many of each: past these, they are hardly about it. */
+const FOUND = 20;
 type Search = { grupo?: string; busca?: string; p?: string };
 const Plates = ({ lessons }: { lessons: readonly Lesson[] }) => <ul lang="es">{lessons.map(({ slug, title }) => <li key={slug}><a href={`/roxi/chat#di=${encodeURIComponent(title)}`}>{title}</a></li>)}</ul>;
 
@@ -36,13 +39,13 @@ const Plates = ({ lessons }: { lessons: readonly Lesson[] }) => <ul lang="es">{l
 export default async function AskHerPage({ searchParams }: { searchParams: Promise<Search> }) {
   const { t, locale, language, theme, member } = await shellContext();
   const { page, groups } = writingWords(locale).lesson;
-  const { lessons, find } = await whatSheWasTaught(db());
+  const { lessons, find, means } = await whatSheWasTaught(db());
   const { grupo, busca: typed = '', p } = await searchParams;
   const busca = typed.trim().slice(0, 80);
   const chosen = GROUPS.find((one) => one === grupo);
   const words = plain(busca).split(/\s+/).filter(Boolean);
   const some = busca
-    ? [...new Set([...lessons.filter(({ title }) => { const said = plain(title); return words.every((word) => said.includes(word)); }), ...find(busca, 20).map((hit) => hit.lesson)])]
+    ? [...new Set([...lessons.filter(({ title }) => { const said = plain(title); return words.every((word) => said.includes(word)); }), ...find(busca, FOUND).map((hit) => hit.lesson), ...means(busca, FOUND).filter(({ score }) => score >= IS_IT_THIS).map((hit) => hit.lesson)])]
     : chosen ? lessons.filter((lesson) => lesson.group === chosen) : null;
   const last = Math.max(1, Math.ceil((some?.length ?? 0) / PAGE));
   const turn = Math.min(last, Math.max(1, Math.trunc(Number(p)) || 1));

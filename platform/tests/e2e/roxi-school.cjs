@@ -84,6 +84,8 @@ const LESSON = {
   check(/¿O buscabas alguna de estas\?/.test(next.said), 'under an answer of hers she offers the lesson that is nearer');
   check((await wide(next.page)) <= 0, 'and it fits on a telephone');
   await shot(next.page, 'o-buscabas');
+  await next.page.goto(`${BASE}/roxi/pidele?busca=${encodeURIComponent('quiero grabar algo para subirlo')}`, { waitUntil: 'networkidle' });
+  check(await next.page.getByRole('link', { name: 'Guion de un video corto para vender' }).isVisible(), 'and the search of the page finds it in other words too');
   check(/centro de salud/.test((await asks('tengo un bulto en el seno')).said), 'somebody who tells of their body is told who can help');
   check(!/Números de emergencia\n|\b118\b|\b911\b/.test((await asks('di un número equivocado')).said.split('¿Es alguna')[0]), 'a number is not an emergency');
   check(/118|911|128/.test((await asks('número de la policía en Nicaragua')).said), 'and whoever asks whom to call is told');
