@@ -17,7 +17,7 @@ import { ALERTS, WANTED as W } from '../words/shared';
 type Search = { id: string; query: string | null; category: string | null; town: string | null; fresh: number };
 const SHORTEST = 3;
 
-export function Wanted({ onBack, with: start }: ToolProps) {
+export function Wanted({ open, onBack, with: start }: ToolProps) {
   const auth = useAuth();
   const { data, message, loading, reload } = useServer<{ items: Search[] }>(auth.status === 'signed_in' ? '/searches' : null);
   const [query, setQuery] = useState(start?.slice(0,80) ?? '');
@@ -50,6 +50,7 @@ export function Wanted({ onBack, with: start }: ToolProps) {
         <Field label={W.what} value={query} placeholder={W.placeholder} maxLength={80} onChangeText={(text) => { setProblem(null); setQuery(text); }} />
         <PlaceField label={W.place} town={town} onChange={next=>{setTown(next);setProblem(null);}} />
         <Gold label={W.save} icon="bell" busy={busy} onPress={() => void save()} />
+        <Quiet label="Pedir ofertas en Lo Busco" onPress={() => open('trade', 'new:' + query.trim())} />
         {problem ? <Note tone="warn">{problem}</Note> : null}
         <Heading>{W.list}</Heading>
         {loading && !data ? <Waiting /> : null}

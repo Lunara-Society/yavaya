@@ -107,6 +107,15 @@ function toolForPath({ pathname, searchParams }: URL): Screen | null {
 /** The native screen for a website path, or null when the app has none (the website opens). */
 export function screenForPath(path: string, draft: Record<string, string> = {}): Screen | null {
   const url = new URL(path, 'https://app.invalid');
+  if (url.pathname === '/lo-busco') {
+    const seed = url.searchParams.get('q')?.trim().slice(0, 84);
+    return { kind: 'tool', district: 'mercado', tool: 'trade', ...(seed ? { with: 'new:' + seed } : {}) };
+  }
+  if (url.pathname === '/cotizaciones') {
+    const focus = url.searchParams.get('focus') ?? '';
+    return { kind: 'tool', district: 'negocios', tool: 'trade', with: 'quotes:' + (POST.test(focus) ? focus : '') };
+  }
+  if (url.pathname === '/mi-negocio/resultados') return { kind: 'tool', district: 'negocios', tool: 'trade', with: 'results' };
   if (url.pathname.startsWith('/app/')) return toolForPath(url);
   if (url.pathname === '/mercadito' || url.pathname === '/mercadito/') return { kind: 'shop', query: url.searchParams.get('q') ?? '' };
   if (url.pathname === '/mercadito/publish') return { kind: 'sell', fields: draft };

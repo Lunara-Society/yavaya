@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Image, Linking, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { apiRequest } from '../../../mobile/src/business/api';
+import { ask as tradeCall } from '../hub/server';
 import { useAuth } from '../../../mobile/src/business/auth';
 import * as WebBrowser from 'expo-web-browser';
 import { SERVER_URL } from '../../../mobile/src/core/env';
@@ -77,6 +78,10 @@ export function ListingView({ id, onBack }: Props) {
 }
 
 function Ad({ listing, onBack, onSignIn }: { listing: AppListing; onBack: () => void; onSignIn: () => void }) {
+  const status = useAuth().status;
+  useEffect(() => {
+    if (status === 'signed_in' && !listing.own) void tradeCall('/trade', { action: 'track', kind: 'view', subject: listing.id });
+  }, [status, listing.own, listing.id]);
   const insets = useSafeAreaInsets();
   const scroll = useRef(new Animated.Value(0)).current;
   const [reporting, setReporting] = useState(false);
@@ -201,7 +206,10 @@ function Next({ listing, onSignIn, bottom }: { listing: AppListing; onSignIn: ()
 function nextFor(listing: AppListing, onSignIn: () => void) {
   const { contact } = listing;
   if (listing.own) return <Gold label={S.shopMine} icon="tag" onPress={() => driver.show({ kind: 'mine' })} />;
-  if (contact?.kind === 'whatsapp') return <Gold label={S.shopContact} icon="phone" onPress={() => void Linking.openURL(contact.href)} />;
+  if (contact?.kind === 'whatsapp') return <Gold label={S.shopContact} icon="phone" onPress={() => {
+    void tradeCall('/trade', { action: 'track', kind: 'whatsapp', subject: listing.id });
+    void Linking.openURL(contact.href);
+  }} />;
   if (contact?.kind === 'sign_in') return <Gold label={S.shopSignInToContact} onPress={onSignIn} />;
   return listing.status === 'published' ? <Text style={[words.soft, styles.center]}>{S.shopNoContact}</Text> : null;
 }

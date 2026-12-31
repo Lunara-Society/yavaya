@@ -224,12 +224,19 @@ function Card({item,onPress,pins,width,hero,selected,toggle}:{
 /** Nobody sells that: the phone can say when somebody does. And an empty market is waiting for its first seller. */
 function Nothing({ failed, query, retry }: { failed: boolean; query: string; retry: () => void }) {
   if (failed) return <View style={styles.nothing}><Text style={styles.note}>{S.shopError}</Text><Quiet label={S.shopRetry} onPress={retry} /></View>;
-  if (query) return <View style={styles.nothing}><Text style={styles.note}>{S.shopEmpty}</Text><Quiet label={S.shopTell} icon="bell" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'wanted', with: query })} /></View>;
+  if (query) return (
+    <View style={styles.nothing}>
+      <Text style={styles.note}>{S.shopEmpty}</Text>
+      <Gold label="Pedir ofertas" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'trade', with: 'new:' + query.slice(0, 84) })} />
+      <Quiet label={S.shopTell} icon="bell" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'wanted', with: query })} />
+    </View>
+  );
   return <View style={styles.nothing}>
     <Interior district="mercado" motion={false}>
       <View style={styles.first}><Sculpture id={marketId} size={140}/></View>
     </Interior>
     <Text style={styles.note}>{S.shopFirst}</Text>
+    <Quiet label="Lo Busco · Pedir ofertas" onPress={() => driver.go('/lo-busco')} />
     <Gold label={S.shopPublish} icon="camera" onPress={() => driver.show({ kind: 'sell', fields: {} })} />
   </View>;
 }

@@ -50,6 +50,7 @@ function StallView({ stall, onBack }: { stall: StallData; onBack: () => void }) 
   return (
     <Room title={stall.name} line={stall.own ? W.title : undefined} onBack={onBack}
       footer={stall.own ? <Gold label={W.share} icon="share" onPress={() => void whatsapp(W.words(stall.name, stall.url))} /> : undefined}>
+      {stall.own ? <Quiet label="Ver resultados de mi negocio" onPress={() => driver.go('/mi-negocio/resultados')} /> : null}
       {stall.founder.map((item) => <Text key={item.town} style={[words.label,{color:ink.gold}]}>{W.founder(item.town, item.number)}</Text>)}
       <Text style={words.soft}>{[stall.deals.done ? W.deals(stall.deals.done) : W.noDeals, W.since(month(stall.since)), stall.phoneVerified ? W.phoneVerified : W.phoneNot].join(' · ')}</Text>
       {hero && photo && <View style={styles.showcase}>

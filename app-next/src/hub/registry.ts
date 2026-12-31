@@ -43,6 +43,7 @@ export const TOOLS: Record<string, Tool> = {
   safety: { icon: 'shield', screen: () => require('./Safety').Safety },
   stall: { icon: 'stall', screen: () => require('../stall/Stall').Stall },
   deal: { icon: 'code', screen: () => require('../stall/Deal').Deal },
+  trade: { icon: 'tag', screen: () => require('../trade/Trade').Trade },
   wanted: { icon: 'search', screen: () => require('../stall/Wanted').Wanted },
   hour: { icon: 'clock', screen: () => require('../stall/Hour').Hour },
   bring: { icon: 'company', screen: () => require('../shop/Bring').Bring },

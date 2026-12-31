@@ -160,7 +160,7 @@ export const DEAL = {
 } as const;
 
 export const WANTED = {
-  title: 'Lo busco',
+  title: 'Búsquedas guardadas',
   line: 'Decinos qué buscás. Cuando alguien lo ponga a la venta, tu teléfono te avisa.',
   what: '¿Qué estás buscando?',
   placeholder: 'Bicicleta para niño',

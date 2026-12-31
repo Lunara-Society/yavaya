@@ -7,7 +7,7 @@ import { useAuth } from '../../../mobile/src/business/auth';
 import { SERVER_URL } from '../../../mobile/src/core/env';
 import { tap } from '../hub/feel';
 import { Icon } from '../hub/icons';
-import { Gold, Note, Room, styles as kit, Waiting } from '../hub/kit';
+import { Gold, Note, Quiet, Room, styles as kit, Waiting } from '../hub/kit';
 import { gold, ink, obsidian, words } from '../hub/material';
 import { driver } from '../roxi/driver';
 import { SignedIn } from '../hub/SignIn';
@@ -109,7 +109,10 @@ export function Mine({ onBack }: { onBack: () => void }) {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={loading && items.length > 0} onRefresh={() => void load()} tintColor={ink.gold} colors={[ink.gold]} progressBackgroundColor="#12161F" />}
-        ListHeaderComponent={<FiadoCard onOpen={() => driver.show({ kind: 'fiado' })} />}
+        ListHeaderComponent={<>
+          <Quiet label="Resultados de mi negocio" onPress={() => driver.go('/mi-negocio/resultados')} />
+          <FiadoCard onOpen={() => driver.show({ kind: 'fiado' })} />
+        </>}
         ListFooterComponent={
           <Pressable accessibilityRole="button" onPress={askDelete} style={styles.deleteLink}>
             <Text style={[words.label, styles.deleteText]}>{S.deleteTitle}</Text>

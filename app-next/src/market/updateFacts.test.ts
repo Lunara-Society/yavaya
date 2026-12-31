@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { edition, updateStep } from './updateFacts.ts';
 
 test('Ajustes distinguishes the installed Trabajo preview from Play and embedded copies',()=>{
-  assert.equal(edition('mercadito-preview','12345678-abcdef',false),'Nexus 8.4 · Trabajo · Vista previa · Actualización · 12345678');
+  assert.equal(edition('mercadito-preview','12345678-abcdef',false),'Nexus 8.4 · Trabajo + Negocios · Vista previa · Actualización · 12345678');
   assert.match(edition('production',null,true),/Google Play · Base/);
   assert.doesNotMatch(edition(null,null,true),/Vista previa|Google Play/);
 });
