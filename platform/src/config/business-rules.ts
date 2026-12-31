@@ -165,6 +165,12 @@ export const TRUST_BANDS = [
  * 12 November 2026 for the districts in depth.
  */
 export const SITE_LOOK_RULES = {
+  /**
+   * "La plaza" (ui/plaza, docs/LOOK.md): the owner's order of 31 December 2026, after seeing that words and pictures of
+   * technology put people off: "the visual interface needs a massive update". A street of painted houses by daylight, and
+   * light pages for whoever has not chosen dark ones. Off, the site is exactly as it was, with the looks below.
+   */
+  plaza: true,
   /** The First Light (ui/first-light) as the home page; off, the home page of 31 October 2026. */
   home: true,
   /** Each district opening with the world behind its door; off, the district pages as they were. */
