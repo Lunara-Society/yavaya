@@ -231,7 +231,7 @@ describe('when she thinks', () => {
     const now = new Date();
     const said = await writtenAnswer(db(), { chat: 'one', earlier: [], latest: [{ direction: 'in', kind: 'text', text: 'por que el cielo es azul', at: now }], country: null, now });
     expect(said?.text).toContain('la luz azul');
-    expect(said?.text).toContain('inteligencia artificial');
+    expect(said?.text).toContain('Lo escribió un programa');
   });
 });
 

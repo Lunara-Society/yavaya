@@ -30,7 +30,7 @@ It is told what it does not know: no news, no weather, no prices of today, no la
 
 What they wrote, the last of that conversation and the photo, **without a name, an email or a telephone**. What a member asked her to remember goes only
 if they gave the general permission, and never what is private or sensitive. Cloudflare keeps none of it and trains nothing with it. The page and the
-privacy page say so, and under each answer it says that an AI wrote it. Nothing of what was asked is kept here: only how many answers and how many neurons each day.
+privacy page say so, and under each answer it says that a program wrote it. Nothing of what was asked is kept here: only how many answers and how many neurons each day.
 
 ## To give it its key
 

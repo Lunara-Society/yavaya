@@ -9,9 +9,9 @@ export const dynamic = 'force-dynamic';
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const p = (await lookEnabled(db(), 'logo')) ? '/logo-' : '/';
   return {
-    name: 'Yavaya — El hogar digital de Centroamérica',
+    name: 'Yavaya — La plaza de Centroamérica',
     short_name: 'Yavaya',
-    description: 'Compra, vende, trabaja, pide ayuda y pertenece — con una sola cuenta y una sola reputación.',
+    description: 'Aquí la gente compra, vende, busca trabajo y se ayuda entre vecinos.',
     id: '/',
     start_url: '/',
     display: 'standalone',

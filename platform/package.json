@@ -2,7 +2,7 @@
   "name": "yavaya",
   "version": "0.1.0",
   "private": true,
-  "description": "Yavaya — digital infrastructure for Central America. One identity, one reputation, multiple districts.",
+  "description": "Yavaya — la plaza de Centroamérica: where people buy, sell, work and help each other.",
   "engines": {
     "node": ">=22"
   },

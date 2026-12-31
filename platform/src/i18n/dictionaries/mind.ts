@@ -1,7 +1,7 @@
 /** /admin/cerebro: the founder's page for Roxi's brain (docs/roxi/BRAIN.md). */
 export const mindEs = {
   'capability.roxi_mind.name': 'El cerebro de Roxi',
-  'capability.roxi_mind.detail': 'Una inteligencia artificial gratis contesta lo que sus guías no saben, escribe textos y lee la foto de un papel. Se detiene sola antes de costar dinero.',
+  'capability.roxi_mind.detail': 'Contesta también lo que sus guías no traen, escribe textos y lee la foto de un papel, con la ayuda de otro programa. Se detiene sola antes de costar dinero.',
   'mind.title': 'El cerebro de Roxi',
   'mind.lead': 'Una inteligencia artificial gratis que contesta lo que Roxi no sabe, y entiende fotos. Solo tú ves esta página.',
   'mind.free.title': 'Por qué no cobra',
@@ -46,7 +46,7 @@ export const mindEs = {
 
 export const mindEn: Record<keyof typeof mindEs, string> = {
   'capability.roxi_mind.name': 'Roxi’s brain',
-  'capability.roxi_mind.detail': 'A free artificial intelligence answers what her guides do not know, writes texts and reads the photo of a paper. It stops by itself before it could cost money.',
+  'capability.roxi_mind.detail': 'She also answers what her guides do not bring, writes texts and reads the photo of a paper, with the help of another program. It stops by itself before it could cost money.',
   'mind.title': 'Roxi’s brain',
   'mind.lead': 'A free artificial intelligence that answers what Roxi does not know, and understands photos. Only you see this page.',
   'mind.free.title': 'Why it costs nothing',

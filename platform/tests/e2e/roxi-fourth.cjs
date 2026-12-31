@@ -88,7 +88,7 @@ const standIn = http.createServer((request, response) => {
     await page.locator('.wr-photo').waitFor();
     await page.waitForTimeout(400);
     const rain = await write(page, '¿por qué llueve tanto en octubre?');
-    check(/se junta en las nubes/.test(rain) && /inteligencia artificial/i.test(rain), 'she thinks, and says that an AI wrote it');
+    check(/se junta en las nubes/.test(rain) && /lo escribió un programa/i.test(rain), 'she thinks, and says that a program wrote it');
     await shot('6-thought', page);
     check(/pastel/i.test(await write(page, 'ay que no se me vaya el pastel de cumple mañana a las 5')), 'what she does exactly goes back to the exact part');
     await page.locator('.wr-photo input').setInputFiles({ name: 'recibo.png', mimeType: 'image/png', buffer: await page.screenshot() });

@@ -195,7 +195,7 @@ describe('going through a recipe', () => {
 
   it('says who wrote it, under the text, on the page and on WhatsApp', () => {
     const made = answerLesson(go(asks, 'Marta', 'la cama', 'no').now!, 'es');
-    expect(made).toMatchObject({ made: expect.stringContaining('Hola, Marta'), chips: ['Otra versión', 'Empezar de nuevo'], small: expect.stringContaining('inteligencia artificial') });
+    expect(made).toMatchObject({ made: expect.stringContaining('Hola, Marta'), chips: ['Otra versión', 'Empezar de nuevo'], small: expect.stringContaining('un programa, no una persona') });
     expect(asText(made, 'https://yavaya.lat')).toContain('Hola, Marta, ¿cómo está?');
     const first = answerLesson(go(asks).now!, 'es');
     expect(first.lines[0]).toBe('Mensaje para un cliente que no volvió a contestar. Te lo escribo. Son 3 preguntas cortas.');

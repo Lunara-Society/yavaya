@@ -1,6 +1,6 @@
 # Yavaya — yavaya.lat
 
-El hogar digital de Centroamérica. Una cuenta. Una reputación. Un ecosistema.
+La plaza de Centroamérica: aquí la gente compra, vende, trabaja y se ayuda.
 
 ## What is here
 

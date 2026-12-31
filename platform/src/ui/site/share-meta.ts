@@ -13,7 +13,7 @@ export function previewMetadata(params: { title: string; description: string; im
   const description = params.description.replace(/\s+/g, ' ').trim().slice(0, 160);
   const image = params.imageId
     ? { url: `/media/${params.imageId}/preview`, width: 1200, height: 630, alt: params.alt ?? params.title }
-    : { url: '/og.jpg', width: 1200, height: 630, alt: 'Yavaya — El hogar digital de Centroamérica' };
+    : { url: '/og.jpg', width: 1200, height: 630, alt: 'Yavaya — La plaza de Centroamérica' };
   return {
     title: params.title,
     description,

@@ -62,7 +62,7 @@ instructions are at `/clase` and, as plain words, at `/clase/instrucciones`.
   answers are kept away from her exact part: "vendo tortillas" was an answer and begins no ad. A danger or another question leaves
   the recipe.
 - With a brain, whoever already told it all (sixteen words or more) gets it written at once, with the lesson as a guide.
-- Under each one it says that an AI wrote it and that a program of ours checked it.
+- Under each one it says that a program wrote it, not a person. (Until 31 December 2026 it said "una inteligencia artificial": docs/VOICE.md.)
 
 ## The class (`school/class.ts`, `connect/teach.ts`)
 

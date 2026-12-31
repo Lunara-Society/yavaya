@@ -1,7 +1,7 @@
 /** /admin/maestro and /clase: the founder's page for Roxi's class, and the one where a teacher hands lessons in (docs/roxi/SCHOOL.md). */
 export const schoolEs = {
   'capability.roxi_school.name': 'La escuela de Roxi',
-  'capability.roxi_school.detail': 'Roxi aprende respuestas y recetas nuevas de una inteligencia artificial, por una puerta que se cierra sola. Un programa revisa cada una antes de que la use, y el fundador puede quitar cualquiera.',
+  'capability.roxi_school.detail': 'Roxi aprende respuestas y recetas nuevas de otro programa, por una puerta que se cierra sola. Un programa revisa cada una antes de que la use, y el fundador puede quitar cualquiera.',
   'school.title': 'La escuela de Roxi',
   'school.lead': 'Tu asistente le enseña a Roxi por una puerta que solo tú abres. Solo tú ves esta página.',
   'school.closed': 'La clase está cerrada. Nadie puede enseñarle nada a Roxi.',
@@ -87,7 +87,7 @@ export const schoolEs = {
 
 export const schoolEn: Record<keyof typeof schoolEs, string> = {
   'capability.roxi_school.name': "Roxi's school",
-  'capability.roxi_school.detail': 'Roxi learns new answers and recipes from an artificial intelligence, through a door that closes by itself. A program checks each one before she uses it, and the founder can take out any of them.',
+  'capability.roxi_school.detail': 'Roxi learns new answers and recipes from another program, through a door that closes by itself. A program checks each one before she uses it, and the founder can take out any of them.',
   'school.title': "Roxi's school",
   'school.lead': 'Your assistant teaches Roxi through a door that only you open. Only you see this page.',
   'school.closed': 'The class is closed. Nobody can teach Roxi anything.',

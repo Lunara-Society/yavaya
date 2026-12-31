@@ -54,7 +54,7 @@ export default async function HomePage() {
             url: base,
             logo: `${base}/icon-512.png`,
             sameAs: [SOCIAL.instagram.url, SOCIAL.whatsappChannel.url],
-            description: 'El hogar digital de Centroamérica: mercado, servicios, trabajo, comunidad, fe y animales, con una sola cuenta y una sola reputación.',
+            description: 'La plaza de Centroamérica: aquí la gente compra, vende, encuentra trabajo, pide un servicio y se ayuda entre vecinos.',
             ...(countries.length ? { areaServed: countries } : {}),
             contactPoint: [{ '@type': 'ContactPoint', telephone: '+505-5836-5522', contactType: 'customer support', availableLanguage: ['Spanish', 'English'] }],
           },

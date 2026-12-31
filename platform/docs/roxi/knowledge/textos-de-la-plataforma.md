@@ -4,12 +4,12 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 
 ## brand
 - `brand.name`: Yavaya
-- `brand.tagline`: La infraestructura digital de Centroamérica
-- `brand.description`: Una identidad. Una reputación. Múltiples distritos. Yavaya conecta el comercio diario, los servicios, el trabajo profesional, las entregas y el apoyo comunitario en una sola plataforma.
+- `brand.tagline`: La plaza de Centroamérica
+- `brand.description`: Aquí la gente compra, vende, encuentra trabajo, pide un servicio, manda a traer algo y se ayuda entre vecinos. Todo en el mismo lugar y con una sola cuenta.
 
 ## meta
-- `meta.title`: Yavaya — El hogar digital de Centroamérica
-- `meta.description`: Yavaya: el hogar digital de Centroamérica. Compra, vende, trabaja, pide, ayuda y pertenece — con una sola cuenta y una sola reputación.
+- `meta.title`: Yavaya — La plaza de Centroamérica
+- `meta.description`: Aquí la gente compra, vende, busca trabajo y se ayuda entre vecinos. Encuentra lo que necesitas cerca de ti y mira con quién tratas. Entrar es gratis.
 
 ## nav
 - `nav.primary`: Navegación principal
@@ -141,14 +141,14 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `auth.register.subtitle`: Una persona, una cuenta. Tu YAY ID es permanente.
 - `auth.login.title`: Entrar a Yavaya
 - `auth.login.subtitle`: Con tu cuenta de Google o con tu correo.
-- `auth.side.title`: El hogar digital de Centroamérica
-- `auth.side.lead`: Una cuenta para comprar, vender, trabajar, pedir ayuda y pertenecer.
+- `auth.side.title`: La plaza de Centroamérica
+- `auth.side.lead`: Con una sola cuenta compras, vendes, buscas trabajo y pides una mano.
 - `auth.side.one.title`: Una persona, una cuenta.
 - `auth.side.one.text`: Tu reputación se gana con lo que haces y te acompaña en todos los distritos.
 - `auth.side.free.title`: Empezar es gratis.
 - `auth.side.free.text`: Crear tu cuenta no cuesta nada, y tus primeras publicaciones en Mercadito tampoco.
 - `auth.side.data.title`: Tus datos no se venden.
-- `auth.side.data.text`: Sin publicidad ni analítica de terceros.
+- `auth.side.data.text`: Sin anuncios de otras empresas, y ninguna sigue lo que haces aquí.
 - `auth.login.subtitle_email`: Con tu correo y tu contraseña.
 - `auth.email`: Correo electrónico
 - `auth.password`: Contraseña
@@ -233,6 +233,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `settings.name.hint`: Tu YAY ID, tu reputación y tu historial no cambian con el nombre. Entre un cambio y el siguiente pasan al menos {cooldown} días, y tu nombre anterior se ve en tu perfil durante {shown} días.
 - `settings.name.done`: Listo: ahora apareces como {name}.
 - `settings.name.no_tokens`: No tienes tokens suficientes. Consíguelos gratis invitando a tus amigos, o cómpralos en Tokens.
+- `settings.name.no_tokens_app`: No tienes tokens suficientes para cambiar tu nombre.
 - `settings.name.invalid`: Escribe un nombre de 2 a 60 caracteres.
 - `settings.name.same`: Ese ya es tu nombre.
 - `settings.name.failed`: No se pudo cambiar el nombre. Inténtalo de nuevo.
@@ -282,6 +283,14 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `settings.notify.districts`: Hogar, Movilidad, Salud, Aprender, Negocios y Campo
 - `settings.notify.mirador`: Mirador
 - `settings.notify.mirador_detail`: Nuevos seguidores, comentarios en tus videos y respuestas a los tuyos.
+- `settings.notify.near`: Mi gente
+- `settings.notify.near_detail`: Si alguien tuyo no dice que llegó, o te cuenta que está bien. Apagado, no te avisamos.
+- `settings.notify.today`: Hoy cerca de ti
+- `settings.notify.today_detail`: Chambas y comida para hoy, en los lugares que elegiste.
+- `settings.notify.together`: Compremos juntos
+- `settings.notify.together_detail`: Compras entre vecinos: las que empiezan cerca, y lo que pasa en las tuyas.
+- `settings.notify.turns`: Turnos
+- `settings.notify.turns_detail`: Quién reservó contigo, y cuándo te toca a ti.
 - `settings.notify.sunrise`: Buenos días
 - `settings.notify.sunrise_detail`: Si el sol de alguien tuyo no sale una mañana. Apagado, no te avisamos aunque falte.
 
@@ -335,7 +344,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `account.activity`: Actividad reciente
 - `account.activity_week`: Lo más nuevo arriba. Se borra solo a los {days} días.
 - `account.activity_empty`: Todavía no hay actividad real que mostrar. Yavaya nunca inventa eventos para llenar este espacio.
-- `account.role.admin`: Administrador · acceso completo a la plataforma
+- `account.role.admin`: Administrador · acceso completo
 - `account.role.moderator`: Moderador · puedes revisar reportes y retirar publicaciones
 - `account.delete.title`: Eliminar tu cuenta
 - `account.delete.lead`: Puedes eliminar tu cuenta de Yavaya cuando quieras, desde la app o desde esta página. No se puede deshacer.
@@ -354,7 +363,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 ## tokens
 - `tokens.name`: Tokens Yavaya
 - `tokens.balance`: Saldo
-- `tokens.description`: Los Tokens Yavaya son créditos de uso de la plataforma. No son criptomoneda, no representan participación ni depósitos, y no son una inversión.
+- `tokens.description`: Los Tokens Yavaya son créditos para usar dentro de Yavaya. No son criptomoneda, no representan participación ni depósitos, y no son una inversión.
 - `tokens.starter_grant`: Al verificar tu correo recibes {perDay} tokens cada 24 horas durante {days} días, hasta {max}. Después ya no llegan más.
 - `tokens.cost_publish`: Publicar contenido que califica cuesta {cost} token.
 - `tokens.view_history`: Ver mi historial
@@ -461,10 +470,10 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 ## status
 - `status.evidence_label`: Cómo lo sabemos
 - `status.note_label`: Qué falta (nota técnica, en inglés)
-- `status.title`: Estado de la plataforma
+- `status.title`: Qué funciona hoy
 - `status.subtitle`: Lo que funciona hoy, sin adornos.
 - `status.legend`: Qué significa cada estado
-- `status.group.platform`: Plataforma
+- `status.group.platform`: En todo Yavaya
 - `status.group.trust`: Confianza y seguridad
 - `status.group.district`: Distritos
 - `status.group.integration`: Integraciones externas
@@ -582,7 +591,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `mercadito.status.removed`: Retirada por moderación
 - `mercadito.browse.lead`: Compra y vende en Centroamérica y México. Cada vendedor muestra su reputación antes de que le escribas.
 - `mercadito.browse.search_label`: Buscar en Mercadito
-- `mercadito.browse.search_placeholder`: ¿Qué buscas?
+- `mercadito.browse.search_placeholder`: Ej.: refri hasta 5000
 - `mercadito.browse.category_label`: Categoría
 - `mercadito.browse.place_label`: Lugar
 - `mercadito.browse.all_categories`: Todas las categorías
@@ -651,6 +660,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `mercadito.report.category.other`: Otro
 - `mercadito.ready.title`: Tu anuncio ya está listo
 - `mercadito.ready.lead`: Alguien lo vio en otro lado y te lo preparó aquí. Todavía no se publica: eso lo decides tú.
+- `mercadito.ready.roxi_lead`: Lo escribiste con Roxi. Todavía no se publica: eso lo decides tú.
 - `mercadito.ready.opening`: Abriendo tu anuncio
 - `mercadito.ready.empty`: Este enlace llegó incompleto. Pide que te lo manden otra vez, o publica tu anuncio desde cero.
 - `mercadito.ready.scratch`: Publicar desde cero
@@ -788,6 +798,20 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `moderation.resolution.removed`: Revisamos el reporte y retiramos la publicación.
 - `moderation.resolution.no_action`: Revisamos el reporte y no encontramos una infracción.
 
+## search
+- `search.note.label`: Lo que entendí de tu búsqueda
+- `search.note.most`: Hasta {price}
+- `search.note.least`: Desde {price}
+- `search.note.between`: De {least} a {most}
+- `search.note.without`: Que no sea: {what}
+- `search.note.cheapest`: Lo más barato primero
+- `search.note.remove`: Quitar «{what}»
+- `search.note.also`: También busqué: {names}.
+- `search.note.respelled`: No encontré «{from}». Busqué «{to}».
+- `search.note.any_price`: A ese precio no hay. Esto es lo que hay a otro precio.
+- `search.note.closest`: Justo eso no hay. Esto es lo que más se parece.
+- `search.note.no_prices`: Aquí el precio lo escribe cada persona a su manera, y no lo puedo comparar. Míralo en cada aviso.
+
 ## share
 - `share.whatsapp`: Compartir por WhatsApp
 - `share.own_listing`: Compartir mi publicación por WhatsApp
@@ -813,7 +837,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `invite.how_3`: Tú recibes {inviter} tokens y tu amigo {invitee}, al instante.
 - `invite.fine_print`: Se premian hasta {max} invitaciones al mes. Las cuentas que parecen ser de la misma persona no cuentan.
 - `invite.use_tokens`: Ver mis publicaciones para destacarlas →
-- `invite.whatsapp_message`: Te invito a Yavaya, el hogar digital de Centroamérica y México: compra, vende, pide ayuda y más, gratis. Crea tu cuenta aquí: {link}
+- `invite.whatsapp_message`: Te invito a Yavaya, la plaza de Centroamérica y México: aquí compras, vendes y pides una mano, gratis. Entra por aquí: {link}
 - `invite.register_banner`: Te invitaron a Yavaya. Al verificar tu correo recibes {invitee} tokens de regalo.
 - `invite.cta`: Consigue tokens gratis: invita a tus amigos
 
@@ -837,6 +861,89 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `work.board.create_profile`: Crear mi perfil profesional
 - `work.board.my_profile`: Mi perfil
 - `work.board.mine`: Mis ofertas y postulaciones
+- `work.desk.title`: Mi espacio de trabajo
+- `work.desk.chosen`: Para vos
+- `work.desk.saved`: Ofertas guardadas
+- `work.desk.searches`: Búsquedas y avisos
+- `work.desk.save`: Guardar oferta
+- `work.desk.remove`: Quitar de guardadas
+- `work.desk.keep`: Guardar búsqueda
+- `work.desk.watch`: Avisarme cuando haya nuevas coincidencias
+- `work.desk.updated`: Cambios guardados
+- `work.desk.start`: Activar avisos
+- `work.desk.stop`: Pausar avisos
+- `work.desk.clear`: Eliminar búsqueda
+- `work.desk.alertHint`: Los avisos llegan a tus notificaciones de Yavaya. Podés pausarlos sin borrar la búsqueda.
+- `work.desk.nosaved`: Guardá una oferta para volver a ella desde cualquier dispositivo.
+- `work.desk.nosearch`: Filtrá las ofertas y guardá una búsqueda incluso si todavía no hay resultados.
+- `work.desk.match`: Roxi encontró estas ofertas
+- `work.desk.why`: Tu área · {field}
+- `work.desk.local`: En tu localidad
+- `work.desk.region`: En tu región
+- `work.desk.remote`: Trabajo remoto
+- `work.desk.skill`: Menciona {skill}
+- `work.desk.empty`: Todavía no hay ofertas nuevas en tus áreas cerca de vos o a distancia. Ajustá tu perfil o guardá una búsqueda.
+- `work.desk.plan`: Prepará tu perfil con Roxi
+- `work.desk.need`: Indicá qué sabés hacer y dónde querés trabajar. Roxi te mostrará ofertas cercanas y remotas en tus áreas.
+- `work.desk.addskills`: Agregá habilidades separadas por comas para afinar las sugerencias de Roxi.
+- `work.desk.all`: Todas las ofertas
+- `work.desk.find`: Buscar por nombre, habilidad o experiencia
+- `work.desk.open`: Abrir oferta
+- `work.desk.track`: Seguimiento
+- `work.desk.history`: Última actualización · {date}
+- `work.desk.shortlisted`: Revisá la invitación o coordiná por WhatsApp con quien te preseleccionó.
+- `work.desk.sent`: Esperando respuesta del empleador.
+- `work.desk.hired`: Coordiná el inicio directamente con el empleador.
+- `work.desk.closed`: Podés seguir explorando otras oportunidades.
+- `work.meet.title`: Entrevista
+- `work.meet.propose`: Proponer horario
+- `work.meet.proposed`: Horario propuesto
+- `work.meet.accepted`: Confirmada
+- `work.meet.requested`: Se pidió otro horario
+- `work.meet.cancelled`: Cancelada
+- `work.meet.past`: Horario pasado
+- `work.meet.accept`: Confirmar entrevista
+- `work.meet.change`: Pedir otro horario
+- `work.meet.cancel`: Cancelar entrevista
+- `work.meet.mode`: Modalidad
+- `work.meet.phone`: Llamada
+- `work.meet.video`: Videollamada
+- `work.meet.person`: Presencial
+- `work.meet.date`: Fecha y hora en tu dispositivo
+- `work.meet.local`: Tu hora · {time}
+- `work.meet.arrange`: Coordiná el lugar o enlace por el WhatsApp de esta postulación.
+- `work.meet.calendar`: Agregar al calendario
+- `work.meet.invalid`: Elegí un horario futuro antes del cierre de la oferta.
+- `work.meet.stale`: La invitación cambió. Revisá el horario actual antes de responder.
+- `work.meet.unavailable`: Solo se pueden coordinar entrevistas con postulaciones preseleccionadas y ofertas abiertas.
+- `work.meet.busy`: Ese horario ya tiene una entrevista confirmada. Pedí otro horario.
+- `work.meet.done`: Entrevista actualizada.
+- `work.cv.title`: Importar mi CV
+- `work.cv.help`: Elegí un PDF con texto, DOCX o TXT, o pegá el contenido. Se lee en tu dispositivo. Solo se guardan los campos que confirmés al guardar el perfil.
+- `work.cv.paste`: Texto de tu CV
+- `work.cv.review`: Revisar antes de usar
+- `work.cv.preview`: Revisá las sugerencias y quitá datos personales. Solo completaremos campos vacíos.
+- `work.cv.use`: Completar campos vacíos
+- `work.cv.applied`: Campos completados · {count}. Revisá el perfil antes de guardarlo.
+- `work.cv.failed`: No pudimos leerlo. Usá un archivo de hasta 5 MB con texto seleccionable o pegá el texto.
+- `work.cv.busy`: Leyendo en tu dispositivo…
+- `work.feed.title`: Importar borrador de una oferta
+- `work.feed.help`: Elegí un archivo JSON de tu empresa o proveedor autorizado. Revisá el contenido y completá los datos restantes. Nada se publica al importar.
+- `work.feed.invalid`: Verificá el formato, los campos y el tipo de oferta. No se modificó el formulario.
+- `work.feed.use`: Usar este borrador
+- `work.feed.template`: Descargar formato JSON
+- `work.feed.done`: Borrador importado. Revisá el pago, el lugar y la información de contacto antes de publicar.
+- `work.search.all`: Todas
+- `work.search.query`: Puesto, empresa, habilidad o ciudad
+- `work.search.submit`: Buscar trabajo
+- `work.search.filters`: Más filtros
+- `work.search.reset`: Quitar filtros
+- `work.search.none`: Todavía no hay ofertas abiertas.
+- `work.search.alerts`: Configurar avisos en mi perfil
+- `work.search.wider`: Buscar en todos los lugares
+- `work.search.draft`: Empezar con mi perfil
+- `work.search.starter`: Hola, me interesa la oferta «{title}». Mi perfil profesional es {headline}.
+- `work.search.review`: Revisá el texto y agregá un ejemplo concreto y tu disponibilidad antes de enviar.
 - `work.board.empty`: No hay ofertas abiertas con estos filtros.
 - `work.filter.any_field`: Todas las áreas
 - `work.filter.any_kind`: Empleos y proyectos
@@ -1524,15 +1631,15 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `studio.error.moderation_note`: Escribe una nota breve sobre el motivo.
 
 ## community
-- `community.square.title`: La plaza
+- `community.square.title`: Aquí nos ayudamos
 - `community.square.lead`: Pide una mano, ofrécela, o comparte lo que llevas. Aquí se viene a sumar.
-- `community.square.members_only`: La plaza es solo para miembros: muchas publicaciones hablan de momentos difíciles y no deben quedar a la vista de todos.
-- `community.square.sign_in`: Entrar para ver la plaza
+- `community.square.members_only`: Esta parte es solo para miembros: muchas publicaciones hablan de momentos difíciles y no deben quedar a la vista de todos.
+- `community.square.sign_in`: Entrar para verlo
 - `community.square.new`: Publicar
 - `community.square.all`: Todo
-- `community.square.empty`: La plaza está tranquila. La primera publicación puede ser la tuya.
+- `community.square.empty`: Todo tranquilo por aquí. La primera publicación puede ser la tuya.
 - `community.square.how`: Cómo funciona Comunidad
-- `community.side.kinds`: En la plaza
+- `community.side.kinds`: Qué puedes hacer
 - `community.side.title`: También en Comunidad
 - `community.side.violeta`: Un lugar protegido solo para mujeres, con un nombre que no es el tuyo y profesionales con licencia verificada.
 - `community.kind.help_request`: Necesito ayuda
@@ -1553,12 +1660,12 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `community.post.closed_note`: Esta publicación está resuelta y ya no recibe respuestas.
 - `community.post.mark_resolved`: Ya recibí ayuda — marcar como resuelta
 - `community.post.withdraw`: Retirar publicación
-- `community.post.back`: Volver a la plaza
+- `community.post.back`: Volver a Comunidad
 - `community.post.report`: Reportar
 - `community.post.report_reply`: Reportar esta respuesta
 - `community.post.reported`: Recibimos tu reporte. Número de caso: {code}.
 - `community.post.no_replies`: Aún no hay respuestas.
-- `community.form.title`: Publicar en la plaza
+- `community.form.title`: Publicar en Comunidad
 - `community.form.kind`: ¿Qué quieres publicar?
 - `community.form.headline`: Título
 - `community.form.body`: Cuéntanos
@@ -1585,7 +1692,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `community.report.category.fraud`: Engaño
 - `community.report.category.other`: Otro
 - `community.mod.title`: Moderación de Comunidad
-- `community.mod.lead`: Reportes de miembros sobre publicaciones y respuestas de la plaza.
+- `community.mod.lead`: Reportes de miembros sobre publicaciones y respuestas de Comunidad.
 - `community.mod.empty`: No hay casos abiertos.
 - `community.mod.reported_reply`: Respuesta reportada:
 - `community.mod.decision.dismiss`: Sin infracción
@@ -1601,6 +1708,29 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `community.candle.for_you_many`: {count} personas están orando por ti
 - `community.post.replies_one`: 1 respuesta
 - `community.post.supporters_one`: 1 te acompaña
+
+## alerts
+- `alerts.first.title`: Listo. Así te voy a avisar.
+- `alerts.first.body`: Este teléfono ya suena con tus recordatorios y tus avisos de Yavaya.
+- `alerts.reminder`: Roxi te lo recuerda · {hour}
+- `alerts.private`: Ábrelo para verlo.
+- `alerts.discreet`: Tienes un aviso en Yavaya
+- `alerts.more`: Y {count} avisos más en Yavaya
+- `alerts.done`: Listo
+- `alerts.later`: En {minutes} minutos
+- `alerts.phone.title`: Que suene en este teléfono
+- `alerts.phone.lead`: Los recordatorios de Roxi suenan a su hora, y los demás avisos cuando pasan, aunque Yavaya esté cerrada. De noche solo suena lo que tú pediste o estás esperando.
+- `alerts.phone.turn_on`: Avisarme en este teléfono
+- `alerts.phone.turn_off`: Dejar de sonar aquí
+- `alerts.phone.wait`: Un momento…
+- `alerts.phone.on`: Este teléfono ya suena.
+- `alerts.phone.proof`: Te mandé uno de prueba. Si no lo ves, mira los avisos del navegador en los ajustes del teléfono.
+- `alerts.phone.blocked`: El navegador tiene bloqueados los avisos de Yavaya. Ábrelo en el candado de arriba, en Permisos, y vuelve a tocar aquí.
+- `alerts.phone.install`: En iPhone, primero pon Yavaya en tu pantalla: toca Compartir, luego «Agregar a inicio», y ábrela desde ahí.
+- `alerts.phone.none`: Este navegador no puede avisarte. Prueba con Chrome.
+- `alerts.phone.failed`: No se pudo activar. Mira tu conexión y prueba otra vez.
+- `alerts.phone.count`: Suenan {count} de tus aparatos.
+- `alerts.phone.count_one`: Suena 1 de tus aparatos.
 
 ## notifications
 - `notifications.title`: Avisos
@@ -1650,6 +1780,12 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `notify.animals.possible_match`: Encontraron un animal parecido al tuyo en tu ciudad
 - `notify.animals.lost_expired`: Tu publicación de perdidos y encontrados se cerró después de 60 días
 - `notify.animals.lost_removed`: Retiramos una de tus publicaciones de perdidos y encontrados
+- `notify.work.search`: Hay nuevas ofertas para una búsqueda guardada.
+- `notify.work.propose`: Nueva propuesta de entrevista para «{title}».
+- `notify.work.accept`: Entrevista confirmada para «{title}».
+- `notify.work.change`: Te pidieron otro horario para «{title}».
+- `notify.work.cancel`: Entrevista cancelada para «{title}».
+- `notify.work.soon`: Tu entrevista para «{title}» comienza en menos de una hora.
 - `notify.work.new_posts`: Hay ofertas nuevas en tu área
 - `notify.work.post_closed`: Se cerró la oferta «{title}»
 - `notify.work.post_expired`: Tu oferta «{title}» se cerró después de 30 días
@@ -1699,6 +1835,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `notify.go.driver_suspended`: Tu cuenta de repartidor fue suspendida
 - `notify.daily.light`: Ya está aquí la luz de hoy
 - `notify.board.alert_match`: Hay una publicación nueva que coincide con uno de tus avisos
+- `notify.staff.appointed.business_host`: Desde hoy atiendes a los negocios de Yavaya
 - `notify.company.request`: Alguien en {place} busca compañía
 - `notify.company.offer`: {name} puede acompañarte
 - `notify.company.chosen`: {name} te eligió para que le acompañes
@@ -2630,7 +2767,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 
 ## whatsapp
 - `whatsapp.roxi.title`: Roxi en WhatsApp
-- `whatsapp.roxi.on`: Roxi responde los mensajes nuevos como asistente de Yavaya, solo sobre Yavaya y dentro de las 24 horas. Se aparta cuando alguien del equipo escribe.
+- `whatsapp.roxi.on`: Roxi responde los mensajes nuevos como guía de Yavaya, solo sobre Yavaya y dentro de las 24 horas. Se aparta cuando alguien del equipo escribe.
 - `whatsapp.roxi.off`: Roxi no responde: los mensajes los contesta el equipo.
 - `whatsapp.roxi.not_ready`: Para que Roxi pueda responder falta configurar: {missing}.
 - `whatsapp.roxi.turn_on`: Activar a Roxi
@@ -2716,6 +2853,8 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `nearby.home_link`: Cerca de mí
 
 ## home
+- `home.roxi.title`: ¿No sabes por dónde empezar? Díselo a Roxi
+- `home.roxi.line`: Hablando o escribiendo: vender, cuentas, papeles, tu lista, o si un mensaje es estafa.
 - `home.play.title`: Yavaya Play
 - `home.play.new`: Nuevo
 - `home.play.line`: Crea tu personaje, corre y supera las Pruebas de Maestría. Gratis.
@@ -2748,12 +2887,12 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `home.card.community`: Aquí nos apoyamos.
 - `home.card.sanctuary`: Fe, palabras y esperanza.
 - `home.card.animals`: Adopta, ayuda y reporta.
-- `home.closing.eyebrow`: Más que una plataforma
+- `home.closing.eyebrow`: Entre vecinos
 - `home.closing.title_1`: Gente real.
 - `home.closing.title_2`: Apoyo real.
 - `home.closing.title_3`: Un mejor mañana.
-- `home.closing.text_1`: Un espacio transparente, con reglas claras, para nuestra comunidad.
-- `home.closing.text_2`: Oportunidades, ayuda y conexiones que hacen la vida mejor en toda Centroamérica.
+- `home.closing.text_1`: Un lugar con reglas claras, donde sabes con quién tratas.
+- `home.closing.text_2`: Para comprar, vender, trabajar y ayudarnos en toda Centroamérica.
 - `home.closing.one`: Una cuenta para todo
 - `home.closing.reputation`: Reputación que importa
 - `home.closing.community`: Comunidad que apoya
@@ -3203,7 +3342,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.photo.board_caption`: Quiero publicar esto en {district}. Esta es la foto.
 - `roxi.ui.open`: Habla con Roxi
 - `roxi.ui.name`: Roxi
-- `roxi.ui.role`: Tu asistente de Yavaya
+- `roxi.ui.role`: ¿Te ayudo?
 - `roxi.ui.hello`: Hola, {name}
 - `roxi.ui.hello_sub`: Soy Roxi. Preparo tus publicaciones, busco por ti y te explico todo lo de Yavaya. Háblame, escríbeme o mándame la foto de algo que quieras vender.
 - `roxi.ui.suggest.sell`: Vender con una foto
@@ -3256,7 +3395,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.ui.photo_error`: No pude enviar la foto. Inténtalo otra vez.
 - `roxi.ui.refusal`: Con eso no te puedo ayudar. Sigamos con otra cosa: escríbeme cuando quieras.
 - `roxi.ui.results`: Lo que encontré
-- `roxi.ui.disclosure`: Roxi es una asistente con inteligencia artificial y puede equivocarse: revisa siempre antes de publicar. Lo que le dices y las fotos que le envías los procesa ElevenLabs. Tu voz no se graba. La conversación escrita y las fotos se guardan 30 días, para revisar la calidad y prevenir abusos, y después se borran.
+- `roxi.ui.disclosure`: Roxi es un programa, no una persona, y puede equivocarse: revisa siempre antes de publicar. Lo que le dices y las fotos que le envías pasan por ElevenLabs, una empresa de inteligencia artificial. Tu voz no se graba. La conversación escrita y las fotos se guardan 30 días, para revisar la calidad y prevenir abusos, y después se borran.
 - `roxi.ui.privacy`: Privacidad
 - `roxi.ui.voice_switch`: Seguir con voz
 - `roxi.ui.new`: Nueva conversación
@@ -3401,7 +3540,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.pulse.services`: {n} solicitudes abiertas en Servicios
 - `roxi.pulse.lost`: {n} animales siguen perdidos
 - `roxi.business.title`: Mi negocio
-- `roxi.business.lead`: Lo que vendes, compras y gastas, dicho a Roxi o escrito aquí. Las cuentas las hace Yavaya, no la inteligencia artificial, y siempre separa lo que entró de lo que ganaste.
+- `roxi.business.lead`: Lo que vendes, compras y gastas, dicho a Roxi o escrito aquí. Las cuentas salen exactas, y siempre separa lo que entró de lo que ganaste.
 - `roxi.business.saved`: Anotado.
 - `roxi.business.today`: Hoy
 - `roxi.business.week`: Esta semana
@@ -3441,6 +3580,9 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.business.error.day`: La fecha no es válida.
 - `roxi.business.error.limit`: Ya anotaste {limit} cosas este día.
 - `roxi.business.error.duplicate`: Esa anotación ya existe.
+- `roxi.business.who_owes`: Quién te debe
+- `roxi.business.who_owes_none`: Nadie, por ahora. Dile a Roxi «doña María me debe 200» y aparece aquí.
+- `roxi.business.tell_roxi`: Decírselo a Roxi
 - `roxi.fiado.error.name`: Escribe el nombre de la persona.
 - `roxi.fiado.error.phone`: Ese número no parece un teléfono. Escríbelo con el código del país si es de otro país, como +505 8888 7777.
 - `roxi.fiado.error.limit`: Tu libreta ya tiene {limit} personas.
@@ -3562,6 +3704,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.skill.life_os`: ¿Qué atiendo primero hoy?
 - `roxi.skill.life_os_detail`: Tus pendientes de toda Yavaya ordenados en un plan corto.
 - `roxi.ui.plans_link`: Ver planes de Roxi
+- `roxi.ui.write_instead`: Escríbeme aquí y te contesto por escrito
 - `roxi.ui.saved`: Guardado en Mis cosas con Roxi: «{title}».
 - `roxi.ui.saved_see`: Ver o borrar
 - `roxi.ui.confirm_title`: Roxi quiere usar {connection}. ¿Lo permites?
@@ -3869,6 +4012,12 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.memory.reminder_when`: Cuándo
 - `roxi.memory.reminder_repeat`: Repetir
 - `roxi.memory.repeat.none`: Una vez
+- `roxi.memory.repeat.h4`: Cada 4 horas
+- `roxi.memory.repeat.h6`: Cada 6 horas
+- `roxi.memory.repeat.h8`: Cada 8 horas
+- `roxi.memory.repeat.h12`: Cada 12 horas
+- `roxi.memory.repeat.daily`: Todos los días
+- `roxi.memory.repeat.weekdays`: De lunes a viernes
 - `roxi.memory.repeat.weekly`: Cada semana
 - `roxi.memory.repeat.monthly`: Cada mes
 - `roxi.memory.repeat.yearly`: Cada año
@@ -3886,7 +4035,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.memory.mark_done`: Marcar como hecho
 - `roxi.memory.undo`: Marcar como pendiente
 - `roxi.memory.forget_title`: Olvidar todo
-- `roxi.memory.forget_lead`: Borra tus metas, tareas, recordatorios, momentos, todo lo que Roxi recuerda de ti, tus permisos y tu PIN. También las conversaciones escritas que tuviste con ella en Yavaya. Tus cuentas de Mi negocio se quedan. No se puede deshacer.
+- `roxi.memory.forget_lead`: Borra tus metas, tareas, recordatorios, momentos, tu lista de compras y lo que sueles comprar, todo lo que Roxi recuerda de ti, tus permisos y tu PIN. También las conversaciones escritas que tuviste con ella en Yavaya. Tus cuentas de Mi negocio se quedan. No se puede deshacer.
 - `roxi.memory.forget_confirm`: Sí, quiero que Roxi olvide todo
 - `roxi.memory.forget`: Olvidar todo
 - `roxi.memory.error.unavailable`: Esto todavía no está disponible.
@@ -4324,7 +4473,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `board.sub.aprender.trades`: Oficios y capacitación técnica
 - `board.sub.aprender.tutoring`: Clases particulares y tutorías
 - `board.sub.aprender.languages`: Idiomas
-- `board.sub.aprender.digital_skills`: Computación y habilidades digitales
+- `board.sub.aprender.digital_skills`: Computación y uso del celular
 - `board.sub.aprender.scholarships`: Becas y oportunidades
 - `board.sub.aprender.materials`: Libros y materiales
 - `board.lead.negocios`: Encuentra proveedores, compra al por mayor, consigue equipo o un local, y ofrece tus servicios a otros negocios. Publicar es gratis.
@@ -4542,6 +4691,16 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `stats.roxi.event.listing_drafted`: Borradores de anuncio que Roxi guardó
 - `stats.roxi.event.listing_opened`: Formularios abiertos desde un borrador
 - `stats.roxi.event.listing_published`: Anuncios publicados desde un borrador
+- `stats.roxi_written.title`: Roxi por escrito y por voz en la página
+- `stats.roxi_written.note`: Cómo terminó cada mensaje que le escribieron, aquí y en WhatsApp. Se cuenta el resultado, nunca lo que escribieron ni quién. Si «No entendió» sube, hay que enseñarle más.
+- `stats.roxi_written.col_share`: Del total
+- `stats.roxi.event.written_answered`: Contestó o hizo la pregunta que faltaba
+- `stats.roxi.event.written_doubt`: Dudó y ofreció opciones
+- `stats.roxi.event.written_lost`: No entendió
+- `stats.roxi.event.written_ad`: Dejó un anuncio escrito
+- `stats.roxi.event.written_noted`: Anotó en la libreta
+- `stats.roxi.event.written_thought`: Lo pensó su cerebro
+- `stats.roxi.event.written_taught`: Con lo que le enseñaron
 - `stats.roxi_funnel.title`: Roxi: de fotos a anuncio publicado
 - `stats.roxi_funnel.note`: Cada paso del anuncio que Roxi prepara contigo, para ver dónde se queda la gente. Se cuentan por día, sin saber de quién. Solo cuenta quien tiene los borradores de Roxi (Admin → Diseño del sitio).
 - `stats.roxi_funnel.col_step`: Paso
@@ -4720,7 +4879,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `guide.violeta_privacy`: Si alguien puede escucharte, usa audífonos o activa los subtítulos.
 
 ## social
-- `social.whatsapp_channel.follow`: Seguí a Yavaya en WhatsApp
+- `social.whatsapp_channel.follow`: Sigue a Yavaya en WhatsApp
 - `social.whatsapp_channel.subtitle`: Canal oficial: novedades, oportunidades y consejos para tu negocio.
 
 ## firstlight
@@ -4735,7 +4894,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `firstlight.doors.sub`: Quince distritos. Una sola comunidad.
 - `firstlight.roxi.name`: Roxi
 - `firstlight.roxi.talk`: Hablar con Roxi
-- `firstlight.roxi.visitor`: La asistente de Yavaya. Entra y te ayuda a encontrar lo que necesitas.
+- `firstlight.roxi.visitor`: La guía de Yavaya. Entra y te ayuda a encontrar lo que necesitas.
 - `firstlight.roxi.enter`: Entrar
 - `firstlight.roxi.state.unavailable`: No está disponible ahora
 - `firstlight.roxi.state.idle`: Lista cuando la necesites
@@ -5405,6 +5564,13 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `negocio.posts.publish`: Publicar en Negocios
 - `negocio.card.title`: Mi tarjeta
 - `negocio.card.lead`: Tu Escudo de Confianza con un código QR, para que tus clientes vean tu reputación antes de comprarte.
+- `negocio.turns.title`: Tus turnos
+- `negocio.turns.lead`: La gente elige una hora libre en tu enlace, y a ti te suena el teléfono.
+- `negocio.turns.today`: Hoy: {n}
+- `negocio.plans.title`: Te lo hacemos nosotros
+- `negocio.plans.lead`: Tu página, y cada mes imágenes y un video para tu WhatsApp. Para negocios de Nicaragua.
+- `negocio.plans.go`: Ver los planes
+- `negocio.plans.mine`: Ver mi plan
 
 ## aid
 - `aid.title`: Comedores, bancos de alimentos y albergues
@@ -6142,6 +6308,1417 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `film.error.lost`: Higgsfield ya no tiene este pedido.
 - `film.error.begun`: Ya empezó: no se puede cancelar.
 
+## mind
+- `mind.title`: El cerebro de Roxi
+- `mind.lead`: Una inteligencia artificial gratis que contesta lo que Roxi no sabe, y entiende fotos. Solo tú ves esta página.
+- `mind.free.title`: Por qué no cobra
+- `mind.free.body`: Cloudflare regala cierta cantidad de respuestas cada día. Yavaya lleva la cuenta y se detiene sola antes de llegar a ese límite. Cuando se acaban, Roxi contesta como antes hasta el día siguiente.
+- `mind.on`: Encendido. Clave guardada el {date}, de la cuenta que termina en {account}.
+- `mind.off`: En pausa. Roxi contesta sin pensar, como antes.
+- `mind.none`: Todavía no tiene cerebro. Falta la clave de Cloudflare, que es gratis.
+- `mind.unreadable`: La clave guardada ya no se puede abrir. Pégala otra vez.
+- `mind.no_box`: Aquí no se puede guardar una clave: falta ROXI_KEY en el servidor.
+- `mind.how.title`: Cómo conseguir la clave
+- `mind.how.1`: Abre Cloudflare y entra con tu cuenta. No hace falta tarjeta.
+- `mind.how.2`: Toca «Use REST API».
+- `mind.how.3`: Toca «Create a Workers AI API Token», después «Create API Token», y cópialo.
+- `mind.how.4`: En esa misma página, copia también el «Account ID».
+- `mind.how.5`: Pega los dos aquí abajo. Nunca en un chat.
+- `mind.how.open`: Abrir Cloudflare
+- `mind.field.account`: Account ID
+- `mind.field.key`: API Token
+- `mind.save`: Probar y guardar
+- `mind.change`: Cambiar la clave
+- `mind.pause`: Ponerlo en pausa
+- `mind.resume`: Encenderlo
+- `mind.remove`: Borrar la clave
+- `mind.try`: Hablar con Roxi
+- `mind.done.saved`: Funciona. Roxi ya puede pensar.
+- `mind.done.paused`: En pausa.
+- `mind.done.resumed`: Encendido.
+- `mind.done.removed`: La clave se borró.
+- `mind.days.title`: Cuánto ha pensado
+- `mind.days.day`: Día
+- `mind.days.answers`: Respuestas
+- `mind.days.used`: De lo gratis
+- `mind.days.failures`: Fallos
+- `mind.days.none`: Todavía nada.
+- `mind.days.note`: El día de Cloudflare empieza a las 6 de la tarde de Nicaragua.
+- `mind.error.box`: Aquí no se puede guardar una clave: falta ROXI_KEY en el servidor.
+- `mind.error.account`: Eso no parece un Account ID. Son 32 letras y números.
+- `mind.error.key`: Eso no parece un API Token. Cópialo entero, sin espacios.
+- `mind.error.refused`: Cloudflare no aceptó esa clave. Revisa que copiaste el token completo y el Account ID de la misma cuenta.
+- `mind.error.busy`: Cloudflare no contestó. Prueba otra vez en un minuto.
+
+## school
+- `school.title`: La escuela de Roxi
+- `school.lead`: Tu asistente le enseña a Roxi por una puerta que solo tú abres. Solo tú ves esta página.
+- `school.closed`: La clase está cerrada. Nadie puede enseñarle nada a Roxi.
+- `school.open`: La clase está abierta y se cierra sola: {date}
+- `school.used`: La última vez que entró tu asistente: {date}
+- `school.unused`: Tu asistente todavía no ha entrado.
+- `school.open.do`: Abrir la clase
+- `school.open.again`: Hacer un mensaje nuevo
+- `school.close.do`: Cerrar la clase ahora
+- `school.message`: Copia este mensaje y pégaselo a tu asistente
+- `school.message.once`: Se ve una sola vez. Lleva una llave que solo sirve para enseñar: con ella nadie ve tus datos, tus anuncios ni tu cuenta.
+- `school.message.copy`: Copiar el mensaje
+- `school.message.copied`: Copiado
+- `school.how.title`: Cómo funciona
+- `school.how.1`: Abre la clase y pega el mensaje en tu asistente.
+- `school.how.2`: Tu asistente escribe lecciones. Yavaya revisa cada una y rechaza lo privado, lo que Roxi no puede hacer y los datos sin fuente.
+- `school.how.3`: Las que pasan, Roxi las usa al momento. Aquí las ves y puedes borrar cualquiera.
+- `school.how.4`: Cierras la clase, o la cierra tu asistente al terminar. La llave se borra.
+- `school.ready`: Listas para publicar: {n}
+- `school.ready.do`: Publicar las {n}
+- `school.look`: Apartadas, Roxi no las usa: {n}
+- `school.look.lead`: Quien las leyó aconseja corregirlas. Puedes publicarlas igual o borrarlas.
+- `school.on`: Roxi ya las sabe: {n}
+- `school.none`: Todavía no hay lecciones.
+- `school.can`: Lo que tu asistente sabe hacer: {n}
+- `school.can.lead`: Esto no lo hace Roxi. Es la lista para construir lo que sigue.
+- `school.look.facts`: Dice un precio, un porcentaje o un año
+- `school.look.health`: Habla de salud
+- `school.look.law`: Habla de una ley
+- `school.look.brand`: Nombra otra inteligencia artificial
+- `school.look.link`: Lleva a otra página
+- `school.look.secret`: Habla de contraseñas
+- `school.look.held`: Quien las leyó aconseja no publicarla así
+- `school.on.lead`: Las nuevas salen primero. Si algo no te gusta, bórralo y Roxi lo olvida.
+- `school.search`: Buscar una lección
+- `school.search.do`: Buscar
+- `school.search.none`: No hay ninguna con esas palabras.
+- `school.back`: Ver todo
+- `school.pages`: Páginas
+- `school.page`: Página {n} de {of}
+- `school.before`: Anteriores
+- `school.after`: Siguientes
+- `school.paste.title`: Pegar lecciones
+- `school.paste.label`: Lo que escribió tu asistente
+- `school.paste.hint`: Para cuando tu asistente no puede entrar solo. Copia su respuesta completa, pégala aquí, y Roxi aprende al momento.
+- `school.paste.do`: Enseñárselas a Roxi
+- `school.paste.busy`: Revisando…
+- `school.paste.said`: Roxi aprendió {n}. No pasaron {no}.
+- `school.paste.none`: Ahí no encuentro ninguna lección completa. Copia toda la respuesta de tu asistente, desde el principio hasta el final.
+- `school.paste.many`: Son demasiadas de una vez. Pega hasta {n}.
+- `school.paste.fix`: Copia esto y pégaselo a tu asistente para que las corrija
+- `school.asks`: Cómo se la piden
+- `school.questions`: Lo que pregunta
+- `school.results`: Lo que escribe
+- `school.version`: Versión {n}
+- `school.says`: Lo que contesta
+- `school.sources`: De dónde lo sacó
+- `school.uses`: Usada {n} veces
+- `school.uses_one`: Usada una vez
+- `school.publish`: Publicar
+- `school.remove`: Borrar
+- `school.download`: Descargar todo para Claude
+- `school.see`: Ver lo que Roxi te escribe
+- `school.done.closed`: La clase se cerró y la llave se borró.
+- `school.done.published`: Publicado. Roxi ya lo sabe.
+- `school.done.nothing`: No había nada que publicar.
+- `school.done.removed`: Borrado.
+
+## class
+- `class.title`: La clase de Roxi
+- `class.lead`: Aquí entrega sus lecciones quien le enseña a Roxi. Hace falta la llave que da el fundador.
+- `class.how`: Instrucciones para quien enseña
+- `class.key`: La llave
+- `class.lessons`: Las lecciones, en JSON
+- `class.lessons.hint`: Una lista de lecciones, o un objeto con «lessons» y «abilities». Lo que pasa, Roxi lo usa al momento.
+- `class.send`: Entregar
+- `class.finish`: Terminé: cerrar la clase
+- `class.error.key`: Esa llave no abre la clase. O está mal copiada, o la clase ya se cerró.
+- `class.error.busy`: Demasiados intentos. Espera una hora.
+- `class.error.json`: Ahí no hay ninguna lección completa en JSON. Revisa las comillas, las comas y que no esté cortado.
+- `class.error.shape`: Algo no tiene la forma que pide: {what}
+- `class.result`: Esto pasó con lo que entregaste
+- `class.finished`: La clase se cerró. Gracias.
+
+## near
+- `near.say.where`: ¿A dónde vas?
+- `near.say.when`: ¿A qué hora llegas? Por ejemplo «a las 6» o «en 2 horas».
+- `near.say.again`: Perdona, no entendí esa parte.
+- `near.say.sure`: ¿Lo dejamos así?
+- `near.say.plan`: Vas para {place} y llegas a las {hour}. A esa hora te pregunto. Si en {minutes} minutos no contestas, le aviso a {who}.
+- `near.say.your_people`: tu gente
+- `near.say.yes`: Sí, avísales
+- `near.say.no`: No
+- `near.say.gone`: Listo, buen viaje. A las {hour} te pregunto si llegaste.
+- `near.say.told`: Ya le dije a {who} que vas en camino.
+- `near.say.nobody`: Todavía no tienes a nadie en tu gente, así que manda tu enlace: ahí ven si llegaste, sin cuenta.
+- `near.say.arrived`: Qué bueno que llegaste. Ya le avisé a tu gente.
+- `near.say.arrived_alone`: Qué bueno que llegaste.
+- `near.say.no_journey`: Qué bueno. No tenía ningún viaje tuyo apuntado, así que no le avisé a nadie.
+- `near.say.more`: Está bien. Ahora te espero a las {hour}.
+- `near.say.none`: Ahora no tengo ningún viaje tuyo apuntado.
+- `near.say.stopped`: Está bien, lo quito. Ya no te pregunto.
+- `near.say.well`: Ya les dije que estás bien.
+- `near.say.well_alone`: Me alegra. Todavía no tienes a nadie en tu gente: manda tu enlace y la próxima vez les aviso con una palabra.
+- `near.say.follow`: Eso lo empieza quien viaja: que me diga a dónde va y a qué hora llega. Si te manda su enlace, ahí ves si llegó, y con «Avisarme en mi teléfono» te suena solo.
+- `near.say.nobody_theirs`: No cuidas a nadie todavía. Cuando alguien te mande su enlace, toca «Avisarme en mi teléfono».
+- `near.say.account`: Para avisarle a tu gente necesito que tengas una cuenta gratis: así sé a quién preguntarle si llegó.
+- `near.say.here`: Por WhatsApp no puedo guardar tu viaje. En esta página sí, y es gratis:
+- `near.say.open`: Ver mi viaje
+- `near.say.small`: No es un servicio de emergencia. Nunca veo dónde estás, y sin señal no puedo saber de ti.
+- `near.title`: Avísame cuando llegues
+- `near.lead`: Di a dónde vas y a qué hora llegas. Si no dices que llegaste, Roxi le avisa a tu gente para que te llame.
+- `near.not_emergency`: No es un servicio de emergencia: sin señal, tu teléfono no puede contestar y nosotros no sabemos de ti. Si alguien está en peligro, llama a emergencias.
+- `near.no_track`: Nunca vemos dónde estás. Solo lo que tú escribes, y se borra al día siguiente.
+- `near.where`: ¿A dónde vas?
+- `near.where_hint`: Casa de mi mamá, Estelí…
+- `near.when`: ¿A qué hora llegas?
+- `near.in`: En {time}
+- `near.at`: A otra hora
+- `near.go`: Ya voy saliendo
+- `near.going`: Vas para {place}
+- `near.due`: Llegas a las {hour}
+- `near.asking`: ¿Ya llegaste a {place}?
+- `near.late_me`: Le avisamos a tu gente que no has dicho que llegaste.
+- `near.act.arrived`: Ya llegué
+- `near.act.more`: {minutes} minutos más
+- `near.act.stop`: Ya no voy
+- `near.act.well`: Estoy bien
+- `near.act.help`: Necesito ayuda
+- `near.arrived_me`: Llegaste a {place}. Tu gente ya lo sabe.
+- `near.arrived_alone`: Llegaste a {place}.
+- `near.again`: Voy a otro lado
+- `near.share`: Mandar mi enlace por WhatsApp
+- `near.share_text`: Voy para {place}. Llego como a las {hour}. Aquí ves si ya llegué, sin instalar nada: {link}
+- `near.share_plain`: Aquí ves cuando voy de viaje si ya llegué, sin instalar nada: {link}
+- `near.out`: Quitar
+- `near.people`: Mi gente
+- `near.people_none`: Todavía nadie. Manda tu enlace a quien se preocupa por ti: lo abre sin cuenta. Si tiene cuenta en Yavaya, puede tocar «Avisarme» y le suena el teléfono.
+- `near.people_mornings`: De Buenos días
+- `near.people_out`: Quitar a {name}
+- `near.change_link`: Cambiar mi enlace
+- `near.change_note`: El de antes deja de abrir. Quien ya está en tu gente se queda.
+- `near.following`: A quien cuido
+- `near.following_out`: Dejar de cuidar a {name}
+- `near.quiet`: No va de camino a ninguna parte.
+- `near.ok_at`: Dijo que está bien, a las {hour}.
+- `near.asked_at`: Hubo un temblor. Le preguntamos a las {hour} si está bien y todavía no contesta. Puede que no tenga señal.
+- `near.shaken.title`: ¿Estás bien?
+- `near.shaken.body`: Hubo un temblor cerca de ti. Toca y le avisamos a toda tu gente de una vez.
+- `near.shaken.help`: Si necesitas ayuda, llama ahora:
+- `near.well_said`: Listo. Tu gente ya sabe que estás bien.
+- `near.well_alone`: Qué bueno. Cuando tengas gente aquí, les avisamos con un toque.
+- `near.link.title`: {name} te mandó esto
+- `near.link.going`: {name} va para {place}
+- `near.link.due`: Dijo que llega a las {hour}.
+- `near.link.wait`: Todavía no es la hora. Si no dice que llegó, esta página te lo muestra.
+- `near.link.late`: {name} no ha dicho que llegó
+- `near.link.late_body`: Dijo que llegaba a {place} a las {hour}. Puede que no tenga señal o que se le olvidara. Llámale.
+- `near.link.arrived`: {name} ya llegó
+- `near.link.arrived_body`: Llegó a {place}. Lo dijo a las {hour}.
+- `near.link.none`: {name} no va de viaje ahora
+- `near.link.none_body`: Guarda este enlace: cuando salga, aquí ves si llegó.
+- `near.link.join`: Avisarme en mi teléfono
+- `near.link.join_lead`: Con una cuenta gratis te suena solo, sin abrir esta página.
+- `near.link.joined`: Ya eres de su gente. Te avisamos.
+- `near.link.gone`: Este enlace ya no abre
+- `near.link.gone_body`: Puede que lo haya cambiado. Pídele el nuevo.
+- `near.link.own`: Así lo ve tu gente
+- `near.link.back`: Volver a lo mío
+- `near.link.refresh`: Se pone al día solo.
+- `near.done.joined`: Listo. Te avisamos de {name}.
+- `near.done.left`: Listo.
+- `near.done.link`: Tu enlace es nuevo. Mándalo otra vez.
+- `near.notify.started`: {name} va para {place}
+- `near.notify.started_body`: Dice que llega a las {hour}. Si no dice que llegó, te avisamos.
+- `near.notify.moved`: {name} contestó: va más tarde
+- `near.notify.moved_body`: Ahora dice que llega a {place} a las {hour}.
+- `near.notify.arrived`: {name} ya llegó
+- `near.notify.arrived_body`: Llegó a {place}, a las {hour}.
+- `near.notify.late`: {name} no ha dicho que llegó
+- `near.notify.late_body`: Llegaba a {place} a las {hour}. Llámale: puede que no tenga señal o que se le olvidara.
+- `near.notify.ok`: {name} está bien
+- `near.notify.ok_body`: Lo dijo a las {hour}.
+- `near.notify.ask`: ¿Ya llegaste a {place}?
+- `near.notify.ask_body`: Si no contestas en {minutes} minutos, le avisamos a tu gente.
+- `near.notify.shaken`: ¿Estás bien?
+- `near.notify.shaken_body`: Hubo un temblor de {strong} cerca de {place}, a las {hour} (USGS). Un toque le avisa a tu gente.
+- `near.notify.joined`: {name} ya es de tu gente
+- `near.notify.joined_body`: Le avisamos cuando llegues, o si no dices que llegaste. Puedes quitar a quien quieras.
+- `near.notify.ended`: Ya no sabrás de los viajes de {name}
+- `near.notify.ended_body`: Desde ahora no te avisamos, ni aunque no llegue.
+- `near.error.unavailable`: Esto no está disponible ahora.
+- `near.error.place`: Escribe a dónde vas.
+- `near.error.hour`: Dime una hora entre diez minutos y dos días desde ahora.
+- `near.error.many`: Son muchas veces seguidas. Prueba más tarde.
+- `near.error.link`: Ese enlace ya no abre.
+- `near.error.full`: Esa persona ya tiene a toda la gente que cabe.
+
+## today
+- `today.title`: Hoy cerca de ti
+- `today.lead`: Trabajos de un rato y comida de última hora. Cada aviso se borra solo cuando pasa su hora.
+- `today.sign.work_one`: 1 chamba
+- `today.sign.work_many`: {n} chambas
+- `today.sign.food_one`: 1 comida
+- `today.sign.food_many`: {n} comidas
+- `today.sign.today`: HOY
+- `today.sign.label`: Un rótulo de pizarra: hoy hay {work} y {food}.
+- `today.one_work`: Chamba
+- `today.one_food`: Comida
+- `today.all`: Todo
+- `today.work`: Chambas
+- `today.food`: Comida
+- `today.in`: En {place}
+- `today.everywhere`: En toda Centroamérica
+- `today.change_place`: Ver otro lugar
+- `today.see`: Ver
+- `today.none`: Ahora mismo no hay nada para hoy en {place}.
+- `today.none_all`: Ahora mismo no hay nada para hoy.
+- `today.none_first`: Pon tú el primero, o deja que te avise cuando haya algo.
+- `today.pays`: Paga {amount}
+- `today.costs`: {amount}
+- `today.until`: Hasta las {hour}
+- `today.by`: {name}, en Yavaya desde {since}
+- `today.verified`: Identidad verificada
+- `today.write`: Escribirle por WhatsApp
+- `today.write_enter`: Entra para escribirle
+- `today.message_work`: Hola, vi tu aviso en Yavaya: «{title}». ¿Todavía necesitas a alguien?
+- `today.message_food`: Hola, vi tu aviso en Yavaya: «{title}». ¿Todavía te queda?
+- `today.taken_work`: Ya encontré a alguien
+- `today.taken_food`: Ya no queda
+- `today.yours`: Es tu aviso.
+- `today.told_one`: Le avisé a un vecino.
+- `today.told_many`: Les avisé a {n} vecinos.
+- `today.report`: Reportar
+- `today.report_why`: ¿Qué pasa con este aviso?
+- `today.report_send`: Enviar reporte
+- `today.reason.scam`: Es una estafa
+- `today.reason.danger`: Es peligroso
+- `today.reason.harassment`: Ofende o acosa
+- `today.reason.spam`: No es para hoy
+- `today.reason.other`: Otra cosa
+- `today.put`: Poner un aviso
+- `today.put_lead`: Es gratis. Les suena el teléfono a los vecinos que pidieron que les avisara.
+- `today.form.kind`: ¿Qué pones?
+- `today.form.work`: Necesito a alguien
+- `today.form.food`: Me queda comida
+- `today.form.title`: Dilo en pocas palabras
+- `today.form.title_hint`: 12 nacatamales de cerdo
+- `today.form.amount`: Cuánto pagas, o cuánto cuesta
+- `today.form.until`: Hasta qué hora
+- `today.form.corner`: Por dónde
+- `today.form.corner_hint`: Frente al parque
+- `today.form.corner_note`: Tu dirección exacta, mejor por WhatsApp.
+- `today.form.detail`: Algo más que deban saber
+- `today.form.optional`: opcional
+- `today.form.place`: En qué pueblo
+- `today.form.phone`: Tu WhatsApp
+- `today.form.phone_note`: Solo lo ve quien tiene cuenta en Yavaya.
+- `today.form.send`: Poner mi aviso
+- `today.ears`: Que me avise
+- `today.ears_lead`: Te suena el teléfono cuando alguien ponga algo.
+- `today.ear.work`: Chambas en {place}
+- `today.ear.food`: Comida en {place}
+- `today.ear.on`: Avisarme
+- `today.ear.off`: Dejar de avisarme
+- `today.need_account`: Para poner un aviso o que te suene el teléfono necesitas una cuenta. Es gratis.
+- `today.need_place`: Di en tu perfil en qué pueblo vives, y te digo lo que hay cerca.
+- `today.open_profile`: Abrir mi perfil
+- `today.safe`: Nadie que da trabajo te pide dinero antes. Si vas donde no conoces, dile a tu gente a dónde y a qué hora llegas.
+- `today.safe_link`: Avísame cuando llegues
+- `today.not_us`: El trato es entre ustedes. Yavaya no cobra ni guarda nada.
+- `today.done.put`: Listo. Tu aviso ya está puesto.
+- `today.done.taken`: Listo. Quité tu aviso.
+- `today.done.ear`: Listo. Te aviso.
+- `today.done.deaf`: Ya no te aviso de eso.
+- `today.done.reported`: Gracias. Alguien del equipo lo va a ver.
+- `today.error.verify_email`: Primero confirma tu correo.
+- `today.error.account`: Tu cuenta no puede poner avisos ahora.
+- `today.error.phone`: Escribe tu WhatsApp con el código del país, por ejemplo +505 8888 8888.
+- `today.error.kind`: Di si necesitas a alguien o si te queda comida.
+- `today.error.title`: Di qué es, en pocas palabras.
+- `today.error.amount_work`: Di cuánto pagas. Un trabajo sin pago no se pone aquí.
+- `today.error.amount_food`: Di cuánto cuesta.
+- `today.error.place`: Elige el pueblo de la lista.
+- `today.error.until`: Elige una hora de hoy: como mucho, {hours} horas desde ahora.
+- `today.error.scam`: No puedo poner ese aviso: aquí no se piden dinero, códigos ni datos, ni se ponen enlaces.
+- `today.error.many`: Ya tienes {n} avisos puestos. Quita uno primero.
+- `today.error.ears`: Ya te aviso de {n} lugares. Quita uno primero.
+- `today.error.wait`: Ya pusiste varios avisos hoy. Mañana puedes poner más.
+- `today.notify.work`: Hay chamba hoy: {title}
+- `today.notify.food`: Comida hoy: {title}
+- `today.notify.body`: {amount} · {place} · hasta las {hour}
+- `today.say.put_work`: Te preparé el aviso. Míralo, y si está bien lo pones tú:
+- `today.say.put_food`: Te preparé el aviso. Míralo, y si está bien lo pones tú:
+- `today.say.open_put`: Ver mi aviso
+- `today.say.rings`: Les suena el teléfono a los vecinos que pidieron que les avisara.
+- `today.say.none`: Ahora mismo no hay {what} para hoy{place}.
+- `today.say.what_work`: chambas
+- `today.say.what_food`: comida
+- `today.say.in`:  en {place}
+- `today.say.found`: Esto es lo que hay para hoy{place}:
+- `today.say.tell`: Puedo hacer que te suene el teléfono cuando haya.
+- `today.say.open`: Abrir Hoy cerca de ti
+
+## app
+- `app.mod.subject.today`: Un aviso de Hoy cerca de ti
+- `app.mod.subject.together`: Una compra de Compremos juntos
+- `app.mod.subject.turns`: Una agenda de Reserva tu turno
+- `app.count.sunrise.up`: Levantaron su sol
+- `app.count.sunrise.shared`: Aceptaron una invitación de Buenos días
+- `app.mod.title`: La app: reportes y salud
+- `app.mod.lead`: Lo que las personas reportan desde el teléfono, y cómo va la app en los suyos. Los números no dicen quién: nadie puede saberlo.
+- `app.mod.empty`: No hay reportes esperando.
+- `app.mod.subject.roxi`: Algo que dijo Roxi
+- `app.mod.subject.company_request`: Un pedido de compañía
+- `app.mod.subject.companion`: Una persona que acompaña
+- `app.mod.decision.dismiss`: No hay nada que corregir
+- `app.mod.decision.act`: Actuar
+- `app.mod.act_note`: Actuar cierra el pedido, o quita a la persona de la lista de acompañantes y vuelve a buscar para quien la esperaba. Suspender la cuenta se decide aparte.
+- `app.mod.counts`: Últimos {days} días
+- `app.mod.failures`: Lo que falló
+- `app.mod.no_failures`: No hay fallos registrados.
+- `app.mod.times`: {n} veces · versión {version}
+- `app.count.open`: Abrieron la app
+- `app.count.hub.open`: Entraron a un distrito
+- `app.count.tool.open`: Abrieron una herramienta
+- `app.count.sell.start`: Empezaron a vender
+- `app.count.sell.done`: Publicaron un anuncio
+- `app.count.company.ask`: Empezaron a pedir compañía
+- `app.count.company.asked`: Pidieron compañía
+- `app.count.company.join`: Empezaron a inscribirse para acompañar
+- `app.count.company.joined`: Se inscribieron para acompañar
+- `app.count.body.done`: Hicieron la hoja para el doctor
+- `app.count.alerts.on`: Encendieron los avisos
+- `app.count.share.in`: Compartieron una foto a Yavaya
+- `app.count.sign_in`: Iniciaron sesión
+- `app.count.report.sent`: Enviaron un reporte
+- `app.count.deal.done`: Confirmaron un trato
+- `app.count.present.made`: Hicieron el video de Roxi con su producto
+- `app.count.film.start`: Empezaron a filmar algo para vender
+- `app.count.film.sent`: Publicaron un video en el Mirador desde la app
+
+## together
+- `together.title`: Compremos juntos
+- `together.lead`: Un saco entero suele salir más barato que diez bolsitas. Júntate con tus vecinos, cómprenlo entre todos y repártanselo.
+- `together.hero`: Un quintal de frijoles repartido en diez bolsas de diez libras, sobre una mesa.
+- `together.hero_sack`: 1 quintal
+- `together.hero_homes`: 10 casas
+- `together.hero_each`: 10 libras cada una
+- `together.in`: En {place}
+- `together.everywhere`: En toda Centroamérica
+- `together.change_place`: Ver otro lugar
+- `together.see`: Ver
+- `together.yours`: En las que estás
+- `together.others`: Las que buscan vecinos
+- `together.none`: Ahora mismo nadie busca vecinos para comprar en {place}.
+- `together.none_all`: Ahora mismo nadie busca vecinos para comprar.
+- `together.none_first`: Empieza tú: di qué quieren comprar y yo aviso.
+- `together.each`: {amount} cada parte
+- `together.each_of`: {amount} por {what}
+- `together.total`: Todo cuesta {total}, en {n} partes iguales.
+- `together.unit.lb`: {n} libras
+- `together.unit.lb_one`: 1 libra
+- `together.unit.l`: {n} litros
+- `together.unit.l_one`: 1 litro
+- `together.unit.dozen`: {n} docenas
+- `together.unit.dozen_one`: 1 docena
+- `together.sack`: Saco en {parts} partes: {taken} ya tienen dueño.
+- `together.left`: Faltan {n} partes de {parts}
+- `together.left_one`: Falta 1 parte de {parts}
+- `together.full`: Completo: ya no falta nadie
+- `together.done`: Ya se compró
+- `together.missed`: No se completó a tiempo
+- `together.removed`: Este aviso ya no está
+- `together.until`: Hasta el {day}
+- `together.by`: {name}, en Yavaya desde {since}
+- `together.verified`: Identidad verificada
+- `together.out`: Sale a {amount} {unit}. En la tienda anda por {shop} ({who}, {month}).
+- `together.save`: Te ahorras unos {amount} en cada parte.
+- `together.no_save`: Así no sale más barato que en la tienda.
+- `together.how_many`: ¿Cuántas partes quieres?
+- `together.part`: 1 parte
+- `together.parts`: {n} partes
+- `together.pick`: {parts}: {amount}
+- `together.pick_of`: {parts}: {what} por {amount}
+- `together.join`: Me apunto
+- `together.join_enter`: Entra para apuntarte
+- `together.change`: Cambiar
+- `together.leave`: Ya no voy
+- `together.going`: Vas con {parts}.
+- `together.ask`: Preguntarle por WhatsApp
+- `together.write`: Escribirle por WhatsApp
+- `together.message_ask`: Hola, vi en Yavaya que quieres comprar «{title}» entre varios. ¿Me cuentas más?
+- `together.message_in`: Hola, soy de la compra de «{title}» en Yavaya. ¿Cuándo nos vemos?
+- `together.message_owner`: Hola {name}, ya estamos completos para «{title}». Tu parte: {parts}, {amount}. ¿Cuándo te queda bien?
+- `together.people`: Quiénes van
+- `together.you`: Tú
+- `together.nobody`: Todavía nadie más. Pásales el aviso a tus vecinos.
+- `together.share`: Pasar el aviso por WhatsApp
+- `together.message_share`: ¿Quién se apunta? Vamos a comprar «{title}» entre varios: {amount} cada parte. Te apuntas aquí: {url}
+- `together.agree`: Pónganse de acuerdo por WhatsApp: quién va, cuándo y dónde se reparte.
+- `together.rest`: Me quedo con lo que falta
+- `together.bought`: Ya lo compramos
+- `together.off`: Ya no se hace
+- `together.yes_off`: Sí, quitarlo
+- `together.sure_off`: Les aviso a los que se apuntaron que ya no se hace.
+- `together.report`: Reportar
+- `together.report_why`: ¿Qué pasa con este aviso?
+- `together.report_send`: Enviar reporte
+- `together.reason.scam`: Es una estafa
+- `together.reason.danger`: Es peligroso
+- `together.reason.harassment`: Ofende o acosa
+- `together.reason.spam`: No es una compra de verdad
+- `together.reason.other`: Otra cosa
+- `together.put`: Empezar una compra
+- `together.put_lead`: Es gratis. Les suena el teléfono a los vecinos que pidieron que les avisara.
+- `together.form.title`: ¿Qué van a comprar?
+- `together.form.title_hint`: 1 quintal de frijoles rojos
+- `together.form.total`: Cuánto cuesta todo
+- `together.form.parts`: En cuántas partes
+- `together.form.mine`: Cuántas son tuyas
+- `together.form.days`: Cuánto esperamos a los demás
+- `together.form.day_3`: 3 días
+- `together.form.day_7`: 1 semana
+- `together.form.day_14`: 2 semanas
+- `together.form.place`: En qué pueblo
+- `together.form.corner`: Dónde se reparte
+- `together.form.corner_hint`: Frente al parque
+- `together.form.corner_note`: Tu dirección exacta, mejor por WhatsApp.
+- `together.form.detail`: Algo más que deban saber
+- `together.form.detail_hint`: Lo compramos el sábado en el Oriental
+- `together.form.optional`: opcional
+- `together.form.phone`: Tu WhatsApp
+- `together.form.phone_note`: Lo ve quien tiene cuenta en Yavaya, para ponerse de acuerdo contigo.
+- `together.form.send`: Buscar vecinos
+- `together.form.will_be`: Cada parte: {amount}
+- `together.form.will_be_of`: Cada parte: {what} por {amount}
+- `together.form.look`: Buscas dueño para {n} partes.
+- `together.form.look_one`: Buscas dueño para 1 parte.
+- `together.ears`: Que me avise
+- `together.ears_lead`: Te suena el teléfono cuando un vecino empiece una compra.
+- `together.ear`: Compras en {place}
+- `together.ear.on`: Avisarme
+- `together.ear.off`: Dejar de avisarme
+- `together.need_account`: Para apuntarte o empezar una compra necesitas una cuenta. Es gratis.
+- `together.need_place`: Di en tu perfil en qué pueblo vives, y te aviso de lo que empiece cerca.
+- `together.open_profile`: Abrir mi perfil
+- `together.safe`: No mandes dinero antes de ver el saco. Vayan juntos a comprarlo, o paga cuando te den tu parte.
+- `together.not_us`: La compra es de ustedes. Yavaya no cobra, no vende y no guarda el dinero de nadie.
+- `together.done.put`: Listo. Ya estás buscando vecinos.
+- `together.done.joined`: Listo. Te apunté, y ya lo sabe quien empezó.
+- `together.done.complete`: Listo. Contigo se completó, y ya lo saben todos.
+- `together.done.left`: Listo. Tu parte queda libre para otro.
+- `together.done.rest`: Listo. Ya está completo, y todos lo saben.
+- `together.done.done`: Qué bueno. Que lo disfruten.
+- `together.done.off`: Listo. Lo quité y les avisé.
+- `together.done.ear`: Listo. Te aviso.
+- `together.done.deaf`: Ya no te aviso de eso.
+- `together.done.reported`: Gracias. Alguien del equipo lo va a ver.
+- `together.error.verify_email`: Primero confirma tu correo.
+- `together.error.account`: Tu cuenta no puede hacer esto ahora.
+- `together.error.phone`: Escribe tu WhatsApp con el código del país, por ejemplo +505 8888 8888.
+- `together.error.title`: Di qué van a comprar, en pocas palabras.
+- `together.error.total`: Di cuánto cuesta todo.
+- `together.error.parts`: Pártelo entre {min} y {max}.
+- `together.error.mine`: Quédate con una parte por lo menos, y deja alguna para los demás.
+- `together.error.place`: Elige el pueblo de la lista.
+- `together.error.days`: Elige cuánto esperar.
+- `together.error.medicine`: Las medicinas no se reparten: cada quien toma las que le mandaron.
+- `together.error.scam`: No puedo poner ese aviso: aquí no se pide dinero por adelantado, ni códigos, ni datos, ni se ponen enlaces.
+- `together.error.many`: Ya tienes {n} compras abiertas. Termina una primero.
+- `together.error.closed`: Esta compra ya se cerró.
+- `together.error.how_many`: Di cuántas partes quieres.
+- `together.error.left`: Quedan {n}. Elige menos.
+- `together.error.none_left`: Alguien se te adelantó: ya no queda ninguna.
+- `together.error.joined`: Ya estás en {n} compras. Sal de una primero.
+- `together.error.alone`: Todavía no se ha apuntado nadie más.
+- `together.error.wait`: Ya hiciste esto muchas veces hoy. Sigue mañana.
+- `together.error.ears`: Ya te aviso de {n} lugares. Quita uno primero.
+- `together.notify.near`: ¿Compramos juntos? {title}
+- `together.notify.near_body`: {amount} cada parte · {place} · faltan {n}
+- `together.notify.joined`: {name} se apuntó: {title}
+- `together.notify.joined_body`: Partes que quiere: {parts}. Todavía faltan {n}.
+- `together.notify.left`: {name} ya no va: {title}
+- `together.notify.left_body`: Partes que quedan libres: {parts}.
+- `together.notify.full`: Completo: {title}
+- `together.notify.full_body`: Ya no falta nadie. Pónganse de acuerdo por WhatsApp.
+- `together.notify.off`: Ya no se hace: {title}
+- `together.notify.off_body`: Quien la empezó quitó esta compra.
+- `together.notify.missed`: No se completó: {title}
+- `together.notify.missed_body`: Se pasó el día y faltaron partes: {n}. Si quieren, pónganse de acuerdo por WhatsApp.
+- `together.say.put`: Te preparé la compra. Mírala, y si está bien buscas vecinos tú:
+- `together.say.open_put`: Ver mi compra
+- `together.say.rings`: Les suena el teléfono a los vecinos que pidieron que les avisara.
+- `together.say.each`: Entre {n}, a cada quien le toca {what}.
+- `together.say.each_pay`: Entre {n}, cada quien pone {amount}.
+- `together.say.each_both`: Entre {n}, a cada quien le tocan {what} y pone {amount}.
+- `together.say.none`: Ahora mismo nadie busca vecinos para comprar{place}.
+- `together.say.in`:  en {place}
+- `together.say.start`: Si me dices qué quieres comprar, cuánto cuesta y entre cuántos, te preparo la compra.
+- `together.say.found`: Esto es lo que quieren comprar entre varios{place}:
+- `together.say.open`: Abrir Compremos juntos
+
+## turns
+- `turns.title`: Reserva tu turno
+- `turns.lead`: Elige una hora libre y llega directo: sin llamar, sin hacer fila y sin crear una cuenta.
+- `turns.mine`: Tus turnos
+- `turns.mine_see`: Ver mi ficha
+- `turns.mine_kept`: Los guarda este teléfono.
+- `turns.near`: Quién da turnos
+- `turns.near_in`: Quién da turnos en {place}
+- `turns.everywhere`: En toda Centroamérica
+- `turns.change_place`: Ver otro lugar
+- `turns.see`: Ver
+- `turns.all`: Todos
+- `turns.none`: Todavía nadie da turnos aquí en {place}.
+- `turns.none_all`: Todavía nadie da turnos aquí.
+- `turns.none_tell`: ¿Conoces a alguien que atiende con cita? Pásale esta página: hacer su agenda es gratis.
+- `turns.none_share`: Mira, con esto la gente te reserva sola y es gratis: {url}
+- `turns.share`: Pasarla por WhatsApp
+- `turns.next`: Lo más pronto: {day}, {hour}
+- `turns.next_none`: Sin horas libres en estos días
+- `turns.book`: Reservar
+- `turns.offer`: ¿Atiendes con cita?
+- `turns.offer_lead`: Haz tu agenda gratis. Pones tus horas, pasas tu enlace por WhatsApp y la gente elige sola. A ti te suena el teléfono.
+- `turns.offer_go`: Hacer mi agenda
+- `turns.offer_open`: Abrir mi agenda
+- `turns.trade.barber`: Barbería
+- `turns.trade.hair`: Salón de belleza
+- `turns.trade.nails`: Uñas
+- `turns.trade.beauty`: Maquillaje y cuidado
+- `turns.trade.mechanic`: Taller de carros
+- `turns.trade.moto`: Taller de motos
+- `turns.trade.repair`: Reparaciones
+- `turns.trade.tailor`: Costura
+- `turns.trade.classes`: Clases
+- `turns.trade.photo`: Fotografía
+- `turns.trade.pets`: Mascotas
+- `turns.trade.other`: Otro oficio
+- `turns.pick.what`: ¿Qué necesitas?
+- `turns.pick.day`: ¿Qué día?
+- `turns.pick.hour`: ¿A qué hora?
+- `turns.pick.today`: Hoy
+- `turns.pick.tomorrow`: Mañana
+- `turns.pick.shut`: Cerrado
+- `turns.pick.full`: Lleno
+- `turns.pick.morning`: En la mañana
+- `turns.pick.afternoon`: En la tarde
+- `turns.pick.night`: En la noche
+- `turns.pick.none`: Ese día ya no quedan horas libres.
+- `turns.pick.none_any`: No quedan horas libres en estos días. Escríbele y pregúntale.
+- `turns.pick.soonest`: Lo más pronto: {day}, {hour}
+- `turns.pick.turn`: Gira la aguja o toca una hora.
+- `turns.pick.dial`: Un reloj de pared. Las horas libres están pintadas de verde.
+- `turns.pick.who`: Tu nombre
+- `turns.pick.phone`: Tu teléfono
+- `turns.pick.phone_note`: Solo lo ve quien te atiende, para avisarte si algo cambia.
+- `turns.pick.ask`: Algo que deba saber
+- `turns.pick.ask_hint`: Para mi hijo de 6 años
+- `turns.pick.optional`: opcional
+- `turns.pick.chosen`: {service}, {day} a las {hour}
+- `turns.pick.send`: Reservar
+- `turns.pick.move`: Cambiar a esta hora
+- `turns.pick.sending`: Un momento…
+- `turns.pick.minutes`: {n} min
+- `turns.pick.hours`: {n} h
+- `turns.pick.hours_minutes`: {h} h {n} min
+- `turns.shop.closed`: Ahora no está dando turnos. Escríbele y pregúntale.
+- `turns.shop.write`: Escribirle por WhatsApp
+- `turns.shop.hello`: Hola, vi tu agenda en Yavaya.
+- `turns.shop.late`: Hoy va unos {n} minutos atrasado.
+- `turns.shop.own`: Así ven tu agenda los demás.
+- `turns.shop.own_open`: Volver a mi agenda
+- `turns.shop.moving`: Estás cambiando tu turno del {day} a las {hour}. No lo pierdes hasta que elijas otro.
+- `turns.shop.keep`: Dejarlo como está
+- `turns.shop.pay`: Reservar es gratis. Se paga allá, directo a quien te atiende: aquí nadie te pide dinero.
+- `turns.shop.since`: En Yavaya desde {since}
+- `turns.shop.verified`: Identidad verificada
+- `turns.shop.share_title`: {name}: reserva tu turno
+- `turns.shop.share_text`: Elige una hora libre y llega directo.
+- `turns.shop.report`: Reportar
+- `turns.shop.report_why`: ¿Qué pasa con esta agenda?
+- `turns.shop.report_send`: Enviar reporte
+- `turns.shop.reported`: Gracias. Una persona lo va a revisar.
+- `turns.reason.scam`: Es una estafa
+- `turns.reason.danger`: Es peligroso
+- `turns.reason.harassment`: Ofende o acosa
+- `turns.reason.spam`: No atiende de verdad
+- `turns.reason.other`: Otra cosa
+- `turns.slip.title`: Tu turno
+- `turns.slip.ready`: Listo. Este turno es tuyo.
+- `turns.slip.moved`: Listo. Cambié la hora.
+- `turns.slip.word`: TURNO
+- `turns.slip.for`: A nombre de {who}
+- `turns.slip.next`: Eres el siguiente.
+- `turns.slip.before_one`: Hay 1 persona antes que tú.
+- `turns.slip.before`: Hay {n} personas antes que tú.
+- `turns.slip.late`: Va unos {n} minutos atrasado. Puedes llegar hacia las {hour}.
+- `turns.slip.untold`: Reservaste sin cuenta, así que tu teléfono no te va a avisar. Ponlo en tu calendario; si algo cambia, se ve aquí.
+- `turns.slip.keep`: Esta página es tu ficha. La encuentras en «Tus turnos» de este teléfono, y si la mandas a otro también sirve.
+- `turns.slip.calendar`: Ponerlo en mi calendario
+- `turns.slip.tell`: Avisarle por WhatsApp
+- `turns.slip.tell_text`: Hola, soy {who}. Reservé {service} para el {day} a las {hour}.
+- `turns.slip.send`: Mandar la ficha
+- `turns.slip.send_text`: Turno en {shop}: {service}, {day} a las {hour}. {url}
+- `turns.slip.change`: Cambiar la hora
+- `turns.slip.drop`: Ya no puedo ir
+- `turns.slip.drop_sure`: ¿Devuelves este turno? La hora queda libre para otra persona.
+- `turns.slip.drop_yes`: Sí, devolverlo
+- `turns.slip.another`: Elegir otra hora
+- `turns.slip.dropped`: Devolviste este turno.
+- `turns.slip.dropped_body`: Gracias por avisar: alguien más puede usar esa hora.
+- `turns.slip.cancelled`: {shop} no puede atenderte a esa hora.
+- `turns.slip.cancelled_body`: Elige otra, o escríbele.
+- `turns.slip.came`: Ya te atendieron.
+- `turns.slip.came_body`: ¿Vuelves pronto? Deja listo el próximo.
+- `turns.slip.past`: Este turno ya pasó.
+- `turns.slip.past_body`: Si no pudiste llegar, elige otra hora.
+- `turns.slip.gone`: Esta ficha ya no existe.
+- `turns.slip.gone_body`: Las fichas se borran una semana después de su día. Revisa también que el enlace esté completo.
+- `turns.slip.stamp_dropped`: DEVUELTO
+- `turns.slip.stamp_cancelled`: CANCELADO
+- `turns.slip.stamp_came`: ATENDIDO
+- `turns.slip.stamp_missed`: PASÓ
+- `turns.set.title`: Haz tu agenda
+- `turns.set.title_edit`: Cambiar mi agenda
+- `turns.set.tell`: Cuéntame cómo trabajas y lleno la hoja por ti
+- `turns.set.tell_hint`: De lunes a viernes de 8 a 5 y sábados hasta mediodía. Cierro de 12 a 1. Corte 150, barba 80, corte y barba 200.
+- `turns.set.tell_go`: Llenarla por mí
+- `turns.set.told`: Llené lo que entendí. Revísalo.
+- `turns.set.told_none`: No entendí horas ni precios. Dímelo como en el ejemplo, o llena la hoja tú.
+- `turns.set.name`: Nombre de tu negocio
+- `turns.set.name_hint`: Barbería Don Chepe
+- `turns.set.trade`: Qué haces
+- `turns.set.place`: En qué pueblo
+- `turns.set.corner`: Dónde queda
+- `turns.set.corner_hint`: De la gasolinera, media cuadra al sur
+- `turns.set.corner_note`: Lo ve quien abre tu enlace.
+- `turns.set.note`: Algo que deban saber antes de ir
+- `turns.set.note_hint`: Llega 5 minutos antes
+- `turns.set.phone`: Tu WhatsApp
+- `turns.set.phone_note`: Se ve en tu agenda, para que puedan preguntarte.
+- `turns.set.days`: Tus horas
+- `turns.set.from`: desde
+- `turns.set.to`: hasta
+- `turns.set.break`: Cierro a mediodía
+- `turns.set.services`: Qué ofreces
+- `turns.set.service`: Servicio
+- `turns.set.service_hint`: Corte
+- `turns.set.minutes`: Cuánto dura
+- `turns.set.price`: Precio
+- `turns.set.more`: Agregar otro
+- `turns.set.less`: Quitar
+- `turns.set.save`: Guardar mi agenda
+- `turns.set.private`: De quien reserva solo tú ves el nombre y el teléfono. Se borran una semana después.
+- `turns.set.day0`: Domingo
+- `turns.set.day1`: Lunes
+- `turns.set.day2`: Martes
+- `turns.set.day3`: Miércoles
+- `turns.set.day4`: Jueves
+- `turns.set.day5`: Viernes
+- `turns.set.day6`: Sábado
+- `turns.day.title`: Mi agenda
+- `turns.day.today`: Hoy
+- `turns.day.free`: Nadie todavía. Pasa tu enlace y las horas se llenan solas.
+- `turns.day.count_one`: 1 turno
+- `turns.day.count`: {n} turnos
+- `turns.day.now`: Ahora: {who}, {service}
+- `turns.day.next`: Sigue {who}, a las {hour}
+- `turns.day.done`: No queda nadie por hoy.
+- `turns.day.link`: Tu enlace
+- `turns.day.link_lead`: Quien lo abre ve tus horas libres y reserva. Ponlo en tu estado de WhatsApp.
+- `turns.day.share_text`: Reserva tu turno en {name}, a la hora que te quede bien: {url}
+- `turns.day.share`: Compartir por WhatsApp
+- `turns.day.copy`: Copiar
+- `turns.day.copied`: Copiado
+- `turns.day.look`: Verla como cliente
+- `turns.day.paper`: Imprimir el cartel
+- `turns.day.scan`: Reserva tu turno sin llamar
+- `turns.day.came`: Ya vino
+- `turns.day.missed`: No vino
+- `turns.day.undo`: Deshacer
+- `turns.day.write`: WhatsApp
+- `turns.day.call`: Llamar
+- `turns.day.cancel`: No puedo atenderle
+- `turns.day.cancel_yes`: Sí, cancelar este turno
+- `turns.day.refuse`: No recibir más turnos de este número
+- `turns.day.send_slip`: Mandarle su ficha
+- `turns.day.more`: Más
+- `turns.day.by_hand`: Lo anotaste tú
+- `turns.day.said_missed`: No vino
+- `turns.day.said_came`: Atendido
+- `turns.day.shut`: Cerrado
+- `turns.day.open_again`: Abrir otra vez
+- `turns.day.hello`: Hola, {who}. Te escribo por tu turno del {day} a las {hour} en {shop}.
+- `turns.day.sorry`: Hola, {who}. No voy a poder atenderte el {day} a las {hour}. Perdona. Aquí eliges otra hora: {url}
+- `turns.day.slip_text`: Hola, {who}. Tu turno en {shop}: {service}, {day} a las {hour}. Aquí lo ves o lo cambias: {url}
+- `turns.day.late_text`: Hola, {who}. Voy unos {n} minutos atrasado: te atiendo hacia las {hour}.
+- `turns.day.late`: ¿Vas atrasado?
+- `turns.day.late_lead`: Lo ve en su ficha quien falta por hoy, para que no espere de pie.
+- `turns.day.late_n`: {n} min
+- `turns.day.on_time`: Voy a tiempo
+- `turns.day.late_now`: Avisé que vas unos {n} minutos atrasado.
+- `turns.day.late_write`: A quien no tiene cuenta, escríbele tú:
+- `turns.day.add`: Anotar a alguien
+- `turns.day.add_lead`: Quien te llamó o llegó a pie. Así nadie más toma esa hora.
+- `turns.day.add_go`: Anotar
+- `turns.day.add_who`: Nombre
+- `turns.day.add_phone`: Teléfono
+- `turns.day.add_day`: Día
+- `turns.day.add_hour`: Hora
+- `turns.day.close`: Cerrar un rato
+- `turns.day.close_lead`: En esas horas nadie puede reservar.
+- `turns.day.close_go`: Cerrar esas horas
+- `turns.day.close_all`: Cerrar todo el día
+- `turns.day.pause`: Dejar de dar turnos
+- `turns.day.pause_lead`: Tu enlace dice que ahora no das turnos. Los que ya tienes siguen en pie.
+- `turns.day.open`: Volver a dar turnos
+- `turns.day.paused`: Ahora no das turnos.
+- `turns.day.edit`: Cambiar horas, precios o dirección
+- `turns.day.rings`: Que te suene el teléfono
+- `turns.day.known`: Pedir cuenta para reservar
+- `turns.day.known_lead`: Si alguien te hace bromas: así solo reserva quien tiene cuenta en Yavaya.
+- `turns.day.anyone`: Que reserve cualquiera
+- `turns.day.anyone_lead`: Ahora solo reserva quien tiene cuenta en Yavaya.
+- `turns.done.known`: Listo. Ahora solo reserva quien tiene cuenta.
+- `turns.done.anyone`: Listo. Puede reservar cualquiera con tu enlace.
+- `turns.shop.members`: Aquí se reserva con una cuenta de Yavaya. Es gratis.
+- `turns.error.members`: Aquí se reserva con una cuenta de Yavaya.
+- `turns.day.accept`: Volver a recibir a quienes rechazaste
+- `turns.day.accept_one`: Hay un número que no puede reservar contigo.
+- `turns.day.accept_lead`: Hay {n} números que no pueden reservar contigo. Vuelven todos a la vez.
+- `turns.done.accepted`: Listo. Ya pueden reservar contigo otra vez.
+- `turns.done.saved`: Listo. Tu agenda está guardada.
+- `turns.done.opened`: Listo. Tu agenda ya recibe turnos: pasa tu enlace.
+- `turns.done.added`: Anotado.
+- `turns.done.closed`: Listo. Esas horas quedaron cerradas.
+- `turns.done.closed_with`: Listo. Ojo: ya tenías {n} en esas horas. Escríbeles.
+- `turns.done.cancelled`: Cancelado. Ya le avisé.
+- `turns.done.cancelled_write`: Cancelado. No tiene cuenta en Yavaya: avísale tú.
+- `turns.done.refused`: Listo. Ese número ya no puede reservar contigo.
+- `turns.done.paused`: Listo. Ya no das turnos por ahora.
+- `turns.done.reopened`: Listo. Otra vez das turnos.
+- `turns.done.late`: Listo. Ya lo ven en su ficha.
+- `turns.done.on_time`: Listo. Vas a tiempo.
+- `turns.error.unavailable`: Los turnos no están disponibles ahora mismo.
+- `turns.error.verify_email`: Primero confirma tu correo.
+- `turns.error.account`: Tu cuenta no puede abrir una agenda ahora.
+- `turns.error.phone`: Escribe tu WhatsApp con el código del país, por ejemplo +505 8888 8888.
+- `turns.error.name`: Escribe el nombre de tu negocio.
+- `turns.error.trade`: Elige qué haces.
+- `turns.error.place`: Elige tu pueblo o ciudad de la lista.
+- `turns.error.week`: Pon por lo menos un día con sus horas, y que terminen después de empezar.
+- `turns.error.services`: Escribe por lo menos una cosa que ofreces.
+- `turns.error.many_services`: Como mucho, {n} servicios.
+- `turns.error.minutes`: Di cuánto dura cada servicio.
+- `turns.error.scam`: No puedo publicar eso: en una agenda no se piden dinero, códigos ni datos, ni se ponen enlaces.
+- `turns.error.removed`: Esta agenda se quitó después de un reporte. Escríbenos desde Ayuda si crees que es un error.
+- `turns.error.service`: Ese servicio cambió. Elige otra vez.
+- `turns.error.who`: Escribe un nombre, con letras.
+- `turns.error.your_phone`: Escribe tu número de teléfono.
+- `turns.error.their_phone`: Ese número no parece un teléfono.
+- `turns.error.link`: En la nota no van enlaces.
+- `turns.error.hour`: Elige una hora.
+- `turns.error.taken`: Esa hora se acaba de ocupar. Elige otra.
+- `turns.error.busy`: A esa hora ya hay alguien.
+- `turns.error.enough`: Ya tienes varios turnos por venir. Cuando pase uno puedes pedir otro.
+- `turns.error.write_them`: Ahora no puedes reservar aquí. Escríbele por WhatsApp.
+- `turns.error.own`: Es tu propia agenda. Para apuntar a alguien usa «Anotar a alguien».
+- `turns.error.changed`: Este turno ya cambió.
+- `turns.error.wait`: Son muchos turnos seguidos. Espera un rato y vuelve a probar.
+- `turns.notify.new`: Nuevo turno: {day}, {hour}
+- `turns.notify.new_body`: {service}. Toca para ver quién es.
+- `turns.notify.moved`: Cambiaron un turno: ahora {day}, {hour}
+- `turns.notify.moved_body`: {service}.
+- `turns.notify.dropped`: Quedó libre: {day}, {hour}
+- `turns.notify.dropped_body`: Devolvieron un turno de {service}.
+- `turns.notify.morning`: Hoy tienes {n} turnos
+- `turns.notify.morning_one`: Hoy tienes 1 turno
+- `turns.notify.morning_body`: El primero, a las {hour}.
+- `turns.notify.cancelled`: {shop} canceló tu turno
+- `turns.notify.cancelled_body`: Era {day} a las {hour}. Toca para elegir otra hora.
+- `turns.notify.late`: {shop} va atrasado
+- `turns.notify.late_body`: Unos {minutes} minutos. Tu turno era a las {hour}.
+- `turns.notify.tomorrow`: Tienes turno: {day}, {hour}
+- `turns.notify.tomorrow_body`: {service} en {shop}.
+- `turns.notify.soon`: Tu turno es a las {hour}
+- `turns.notify.soon_body`: {service} en {shop}.
+- `turns.say.find`: Estos dan turnos{place}. Elige una hora y listo, sin llamar:
+- `turns.say.none`: Todavía nadie da turnos aquí{place}. Puedes buscar a alguien en Servicios y escribirle.
+- `turns.say.in`:  en {place}
+- `turns.say.services`: Buscar en Servicios
+- `turns.say.open`: Ver quién da turnos
+- `turns.say.offer`: Te hago la agenda. La gente abre tu enlace, elige una hora libre y a ti te suena el teléfono. Es gratis.
+- `turns.say.offer_read`: Ya anoté lo que me dijiste. Míralo y guárdalo:
+- `turns.say.offer_go`: Hacer mi agenda
+- `turns.say.have`: Hoy te faltan {n} turnos:
+- `turns.say.have_one`: Hoy te falta 1 turno:
+- `turns.say.have_none`: No te queda ningún turno por hoy.
+- `turns.say.book`: Abrir mi agenda
+- `turns.say.theirs`: Tienes turno:
+- `turns.say.theirs_none`: No veo ningún turno a tu nombre. Si reservaste sin cuenta, está en «Tus turnos» del teléfono con que lo hiciste.
+- `turns.say.theirs_open`: Ver mis turnos
+
+## plans
+- `plans.title`: Tu negocio, listo en internet
+- `plans.lead`: Nosotros hacemos tu página, y cada mes te damos imágenes y un video para tu WhatsApp y tu Facebook. Tú atiendes.
+- `plans.description`: Hacemos la página de tu negocio y cada mes te damos imágenes y un video para tu WhatsApp. Precios en córdobas, y cancelas cuando quieras.
+- `plans.nav`: Planes para negocios
+- `plans.start`: Quiero empezar
+- `plans.ask`: Preguntar por WhatsApp
+- `plans.ask_text`: Hola, quiero saber más del plan para negocios de Yavaya.
+- `plans.promo.free`: {days} días gratis
+- `plans.promo.then`: Hoy pagas {zero}. Después son {price} al mes, a tu tarjeta, hasta que canceles.
+- `plans.promo.left`: Quedan {n} de {places} lugares con este precio, hasta el {date}.
+- `plans.promo.left_one`: Queda 1 de {places} lugares con este precio, hasta el {date}.
+- `plans.almanac.title`: Así van tus {days} días gratis
+- `plans.almanac.lead`: Si tu página se publica hoy, estas serían tus fechas.
+- `plans.almanac.name`: Almanaque de los {days} días gratis
+- `plans.almanac.tear`: Arrancar la hoja
+- `plans.almanac.again`: Volver al primer día
+- `plans.almanac.day`: Día {n}
+- `plans.almanac.published`: Tu página queda publicada.
+- `plans.almanac.first`: Recibes tus primeras {n} imágenes.
+- `plans.almanac.video`: Recibes tu video.
+- `plans.almanac.other`: Recibes las otras {n} imágenes.
+- `plans.almanac.ask`: Te mandamos un correo con la fecha del primer cobro.
+- `plans.almanac.end`: Último día gratis. Mañana se cobra tu primer mes: si no quieres seguir, cancela hoy.
+- `plans.gives.title`: Qué hacemos por ti
+- `plans.gives.once`: Al empezar
+- `plans.gives.month`: Cada mes
+- `plans.gives.page`: Tu página, hecha contigo: fotos, precios, dónde quedas y tu WhatsApp.
+- `plans.gives.ads`: Hasta {n} anuncios tuyos en Mercadito.
+- `plans.gives.sign`: Un cartel con código QR para tu mostrador.
+- `plans.gives.image`: imágenes hechas con tus fotos, listas para tu estado de WhatsApp
+- `plans.gives.video`: videos cortos
+- `plans.gives.video_one`: video corto
+- `plans.gives.change`: cambios de precios, fotos o textos, como máximo: nos escribes y lo hacemos
+- `plans.gives.feature`: semana de tu mejor anuncio en los primeros lugares
+- `plans.prices.title`: Cuánto cuesta
+- `plans.prices.month`: al mes
+- `plans.founder.name`: Negocio fundador
+- `plans.founder.first`: Los primeros {days} días no pagas nada.
+- `plans.founder.day`: Son unos {price} al día.
+- `plans.founder.keeps`: Ese precio no sube durante {n} meses.
+- `plans.founder.normal`: El precio normal es {price}.
+- `plans.founder.auto`: Después se cobra cada mes a tu tarjeta. Cancelas cuando quieras.
+- `plans.normal.name`: Plan negocio
+- `plans.normal.first`: La promoción de lanzamiento terminó. Este es el precio de siempre.
+- `plans.normal.keeps`: Ese precio no sube durante {n} meses desde tu primer pago.
+- `plans.plus.name`: Plan negocio Plus
+- `plans.plus.gives`: {image} imágenes y {video} videos cada mes, y una visita para tomar fotos.
+- `plans.free.name`: Gratis siempre
+- `plans.free.lead`: Lo haces tú. Es gratis aunque no pagues ningún plan.
+- `plans.free.ads`: Hasta {n} anuncios en Mercadito
+- `plans.free.book`: Tu cuaderno de ventas y de quién te debe
+- `plans.free.turns`: Tu agenda, para que reserven sin llamarte
+- `plans.free.roxi`: Roxi por escrito
+- `plans.free.go`: Crear mi cuenta gratis
+- `plans.free.mine`: Ir a mi negocio
+- `plans.calm.title`: Cuentas claras
+- `plans.calm.card`: Para empezar registras una tarjeta de crédito o débito. Ese día se cobran {zero}.
+- `plans.calm.charge`: Cuando terminan los {days} días gratis se cobran {price} a esa tarjeta, y lo mismo cada mes, hasta que canceles. No te vamos a preguntar antes.
+- `plans.calm.pay`: Acordarte de la fecha te toca a ti. Está siempre en la página de tu plan, y te la mandamos una vez por correo, {before} días antes.
+- `plans.calm.charge_normal`: Nada se cobra solo. Pagas al empezar cada mes, en efectivo o por transferencia, y siempre te damos recibo.
+- `plans.calm.card_normal`: Para empezar no das tarjeta, ni dinero, ni contraseñas.
+- `plans.calm.leave_normal`: Cancelas cuando quieras, con un mensaje. Si ya pagaste ese mes, te devolvemos lo que falte por entregarte.
+- `plans.faq.scam_normal`: Haces bien en preguntar. No te pedimos dinero, tarjeta ni contraseñas para empezar. Todo queda por escrito y firmado antes, con el nombre y la dirección de quien te da el servicio.
+- `plans.form.lead_normal`: Te escribimos por WhatsApp para conocerte y ponernos de acuerdo. Con esto no te comprometes a nada.
+- `plans.calm.leave`: Cancelas cuando quieras, con un botón en la página de tu plan. Si cancelas antes del primer cobro, no pagas nada. Si ya pagaste ese mes, te devolvemos lo que falte por entregarte.
+- `plans.calm.sales`: No prometemos ventas. Prometemos el trabajo.
+- `plans.calm.read`: Leer las condiciones
+- `plans.form.title`: Quiero empezar
+- `plans.form.lead`: Escribe los datos de tu negocio y registra tu tarjeta. Después te escribimos por WhatsApp para hacer tu página.
+- `plans.form.name`: Nombre de tu negocio
+- `plans.form.name_hint`: Comedor Doña Mirna
+- `plans.form.what`: Qué vendes o qué haces
+- `plans.form.what_hint`: Almuerzos, y nacatamales los sábados
+- `plans.form.town`: Ciudad o pueblo
+- `plans.form.town_hint`: Masaya
+- `plans.form.person`: Tu nombre
+- `plans.form.phone`: Tu WhatsApp
+- `plans.form.send`: Enviar
+- `plans.form.sending`: Un momento…
+- `plans.form.private`: Tu nombre y tu número se guardan cifrados. Los ve solo el equipo que te va a atender.
+- `plans.form.country`: Por ahora este plan es para negocios de Nicaragua. Lo gratis sirve en toda Centroamérica.
+- `plans.thanks`: Gracias. Ya tenemos tus datos y te vamos a escribir por WhatsApp.
+- `plans.faq.title`: Lo que más preguntan
+- `plans.faq.sell_q`: ¿Cuánto voy a vender?
+- `plans.faq.sell_a`: Eso no te lo podemos prometer. Te prometemos {image} imágenes, un video y tu página al día, cada mes.
+- `plans.faq.facebook_q`: Ya tengo Facebook. ¿Para qué me sirve?
+- `plans.faq.facebook_a`: Sigue con él. Las imágenes y el video son para que los pongas ahí y en tu estado de WhatsApp.
+- `plans.faq.who_q`: ¿Quién ve Yavaya?
+- `plans.faq.who_a`: Yavaya es nuevo y apenas empieza. Por eso lo más importante es lo que te damos para tu WhatsApp y tu Facebook, donde ya están tus clientes.
+- `plans.faq.stop_q`: ¿Y si después no puedo pagar?
+- `plans.faq.stop_a`: Cancela en la página de tu plan antes de la fecha del cobro, y ya. Te quedas con tu cuenta, tus anuncios gratis y todas las imágenes y videos que te hicimos.
+- `plans.faq.scam_q`: ¿Cómo sé que no es una estafa?
+- `plans.faq.scam_a`: Haces bien en preguntar. La tarjeta se escribe en la página de Stripe, la empresa que hace los cobros: nosotros nunca vemos el número. Ese día se cobran {zero}. Nunca te pedimos tu PIN ni contraseñas, y todas las condiciones están escritas aquí.
+- `plans.faq.nocard_q`: No tengo tarjeta. ¿Puedo entrar?
+- `plans.faq.nocard_a`: Para la promoción hace falta una tarjeta de crédito o débito que sirva para comprar por internet. Si no sabes si la tuya sirve, pregúntale a tu banco. Sin tarjeta puedes usar todo lo que es gratis.
+- `plans.terms.title`: Condiciones del plan para negocios
+- `plans.terms.founder`: Promoción de lanzamiento: {days} días gratis. Después, {price} al mes a tu tarjeta, hasta que canceles.
+- `plans.terms.normal`: {price} al mes.
+- `plans.terms.print`: Imprimir
+- `plans.terms.back`: Volver a los planes
+- `plans.terms.sheet`: Impresa, trae abajo los espacios para firmar.
+- `plans.sign.who`: Nombre de quien da el servicio
+- `plans.sign.where`: Dirección de quien da el servicio
+- `plans.sign.shop`: Negocio
+- `plans.sign.person`: Tu nombre
+- `plans.sign.phone`: Tu WhatsApp
+- `plans.sign.address`: Dirección del negocio
+- `plans.sign.show`: ¿Podemos mostrar tu negocio en la publicidad de Yavaya?
+- `plans.sign.yes`: Sí
+- `plans.sign.no`: No
+- `plans.sign.us`: Firma de quien da el servicio
+- `plans.sign.them`: Firma por el negocio
+- `plans.sign.date`: Fecha y lugar
+- `plans.sign.note`: Llenen todos los espacios antes de firmar. Una copia para cada uno.
+- `plans.terms.who_h`: Quién te da el servicio
+- `plans.terms.who`: La persona que te atiende escribe su nombre y su dirección en la hoja que firman los dos. Si te inscribes por internet, pídela por WhatsApp: {phone}. Página: yavaya.lat.
+- `plans.terms.start_h`: Qué hacemos al empezar
+- `plans.terms.start`: Abrimos tu cuenta contigo. Hacemos tu página con tus fotos, precios, dirección y WhatsApp. Publicamos hasta {ads} anuncios y te damos un cartel con código QR para tu mostrador.
+- `plans.terms.month_h`: Qué recibes cada mes
+- `plans.terms.month`: {image} imágenes y {video} video corto listos para publicar, hechos con tus fotos. Hasta {change} cambios de precios, fotos o textos. Tu mejor anuncio, una semana entre los destacados.
+- `plans.terms.month_free`: En los {days} días gratis recibes lo mismo.
+- `plans.terms.free_h`: Los {days} días gratis
+- `plans.terms.free`: Al empezar registras tu tarjeta, y ese día se cobran {zero}. Los días gratis empiezan cuando tu página queda publicada, no antes. Desde ese momento, la fecha del primer cobro está en la página de tu plan.
+- `plans.terms.price_h`: El precio
+- `plans.terms.price`: Después de los {days} días son {price} al mes. Es todo lo que pagas. Ese precio no sube durante {n} meses desde tu primer pago.
+- `plans.terms.price_normal`: Son {price} al mes, desde el día en que tu página queda publicada. Es todo lo que pagas. Ese precio no sube durante {n} meses desde tu primer pago.
+- `plans.terms.pay_h`: Cómo pagas
+- `plans.terms.pay`: Cuando terminan los {days} días gratis se cobran {price} a tu tarjeta, y lo mismo cada mes, hasta que canceles. Los cobros los hace Stripe, y nosotros no vemos el número de tu tarjeta. Cada cobro tiene su recibo en la página de tu plan. Si tu banco lleva la tarjeta en otra moneda, puede aplicar su cambio o su comisión.
+- `plans.terms.pay_free`: No te preguntamos si quieres seguir: si no quieres, cancela antes de la fecha del cobro. Te la mandamos una vez por correo, {before} días antes. Si la tarjeta no pasa, se intenta otra vez; si después de {grace} días sigue sin pasar, el plan termina y no quedas debiendo nada.
+- `plans.terms.pay_normal`: Al empezar cada mes, en efectivo o por transferencia, y siempre te damos recibo. Nada se cobra solo.
+- `plans.terms.leave_normal`: Cuando quieras, con un mensaje al WhatsApp {phone}. Sin multa y sin dar explicaciones. Si ya pagaste ese mes, te devolvemos la parte que todavía no te hemos entregado.
+- `plans.terms.leave_h`: Cómo cancelas
+- `plans.terms.leave`: Cuando quieras, con el botón «Quiero cancelar» de la página de tu plan, o con un mensaje al WhatsApp {phone}. Sin multa y sin dar explicaciones. Si cancelas antes del primer cobro, no pagas nada. Si ya pagaste ese mes, te devolvemos la parte que todavía no te hemos entregado.
+- `plans.terms.keep_h`: Qué se queda contigo
+- `plans.terms.keep`: Tu cuenta, tus anuncios gratis (hasta {ads}) y todas las imágenes y videos que te dimos.
+- `plans.terms.no_h`: Qué no prometemos
+- `plans.terms.no`: No prometemos ventas ni una cantidad de clientes. La publicidad pagada en Facebook o Instagram no está incluida.
+- `plans.terms.photos_h`: Tus fotos y tus datos
+- `plans.terms.photos`: Las fotos y los precios que nos das son tuyos y son verdaderos. No publicamos nada que no hayas aprobado. Nunca te pedimos contraseñas. Solo mostramos tu negocio en la publicidad de Yavaya si nos dices que sí.
+- `plans.terms.change_h`: Si algo cambia
+- `plans.terms.change`: Te avisamos por escrito {n} días antes, y tú decides si sigues.
+- `plans.terms.promo_h`: La promoción
+- `plans.terms.promo`: Es para los primeros {places} negocios, hasta el {date}.
+- `plans.mine.gone`: Esta página ya no existe.
+- `plans.mine.gone_body`: Revisa que el enlace esté completo, o escríbenos por WhatsApp.
+- `plans.mine.keep`: Guarda este enlace: es la página de tu plan. Quien lo tenga puede verla, responder por ti y cancelar.
+- `plans.mine.share`: Guardarlo en mi WhatsApp
+- `plans.mine.share_text`: Mi plan de {name} en Yavaya: {url}
+- `plans.mine.asked`: Recibimos tu solicitud
+- `plans.mine.asked_body`: Te vamos a escribir por WhatsApp. Mientras tanto, ve juntando 5 fotos de lo que más vendes, con luz del día.
+- `plans.mine.asked_new`: Gracias. Ya tenemos tus datos.
+- `plans.mine.accepted`: Estamos haciendo tu página
+- `plans.mine.accepted_free`: Tus {days} días gratis empiezan cuando quede publicada, no antes.
+- `plans.mine.accepted_body`: Tu primer mes empieza cuando quede publicada, no antes.
+- `plans.mine.free`: Día {n} de {days} gratis
+- `plans.mine.free_until`: Terminan el {date}. Hasta ese día no debes nada.
+- `plans.mine.last`: Hoy es tu último día gratis
+- `plans.mine.paying`: Tu plan está al día
+- `plans.mine.paying_until`: Pagaste hasta el {date}.
+- `plans.mine.due`: Toca pagar tu mes
+- `plans.mine.due_body`: Son {price}, en efectivo o por transferencia. Escríbenos y te decimos cómo. Si ya no quieres seguir, dínoslo aquí abajo.
+- `plans.mine.ended`: Tu plan terminó
+- `plans.mine.ended_body`: No debes nada. Tu cuenta, tus anuncios gratis y todo lo que te hicimos se quedan contigo.
+- `plans.mine.see`: Ver mi página
+- `plans.mine.write`: Escribir por WhatsApp
+- `plans.mine.write_text`: Hola, les escribo de {name}, por mi plan en Yavaya.
+- `plans.mine.again`: Quiero volver
+- `plans.mine.again_text`: Hola, soy de {name}. Quiero volver al plan de Yavaya.
+- `plans.mine.month`: Este mes
+- `plans.mine.image`: Imágenes
+- `plans.mine.video`: Video
+- `plans.mine.change`: Cambios
+- `plans.mine.feature`: Semana entre los destacados
+- `plans.mine.of`: {n} de {all}
+- `plans.mine.upto`: {n}, y tienes hasta {all}
+- `plans.mine.go_on`: ¿Quieres seguir después del {date}?
+- `plans.mine.go_on_body`: Son {price} al mes. Puedes responder ahora o el último día. Si no respondes, termina solo y no debes nada.
+- `plans.mine.decided`: Ya decidí si quiero seguir
+- `plans.mine.yes`: Sí, quiero seguir
+- `plans.mine.no`: No, gracias
+- `plans.mine.said_yes`: Dijiste que sí. Gracias. Te escribimos para decirte cómo pagar.
+- `plans.mine.said_no`: Dijiste que no, y está bien. Lo tuyo sigue hasta el {date}.
+- `plans.mine.said_no_paying`: Pediste cancelar. Te escribimos para devolverte lo que falte por entregarte.
+- `plans.mine.change_mind`: Cambié de idea
+- `plans.mine.cancel`: Quiero cancelar
+- `plans.mine.cancel_sure`: ¿Cancelas tu plan? No hay multa. Si falta algo por entregarte de este mes, te devolvemos esa parte.
+- `plans.mine.cancel_yes`: Sí, cancelar
+- `plans.mine.receipts`: Tus recibos
+- `plans.mine.receipt`: Recibo {n}
+- `plans.mine.covers`: Del {from} al {until}
+- `plans.method.cash`: En efectivo
+- `plans.method.transfer`: Por transferencia
+- `plans.mine.price`: Tu precio
+- `plans.mine.price_until`: No sube antes del {date}.
+- `plans.agree`: Leí las condiciones y estoy de acuerdo. Hoy pago {zero}. Cuando terminen mis {days} días gratis se cobrarán {price} cada mes a mi tarjeta, hasta que yo cancele.
+- `plans.agree_show`: Pueden mostrar mi negocio en la publicidad de Yavaya. Esto es opcional.
+- `plans.card.go`: Registrar mi tarjeta
+- `plans.card.where`: Se abre la página de Stripe, la empresa que hace los cobros. Nosotros nunca vemos el número de tu tarjeta.
+- `plans.stripe.name`: Yavaya, plan para negocios: {name}
+- `plans.stripe.note`: Hoy pagas {zero}. Tus {days} días gratis empiezan cuando publicamos tu página: si tardamos, el primer cobro se mueve. Después se cobran {price} cada mes, hasta que canceles en la página de tu plan en Yavaya.
+- `plans.mine.missing`: Falta un paso: tu tarjeta
+- `plans.mine.missing_body`: Con tu tarjeta apartas tu lugar y empezamos a hacer tu página. Hoy se cobran {zero}.
+- `plans.mine.registered`: Listo. Tu tarjeta quedó registrada y hoy no se cobró nada.
+- `plans.mine.not_yet`: Tu tarjeta todavía no quedó registrada. Puedes intentarlo otra vez.
+- `plans.mine.free_card`: El {date} se cobra tu primer mes: {price} a tu tarjeta. Si no quieres seguir, cancela antes de ese día.
+- `plans.mine.paying_card`: Pagaste hasta el {date}. El {next} se cobra el mes que sigue.
+- `plans.mine.waiting`: Hoy se cobra tu mes
+- `plans.mine.waiting_body`: Son {price} a tu tarjeta. El recibo sale aquí abajo cuando pase.
+- `plans.mine.trouble`: Tu tarjeta no pasó
+- `plans.mine.trouble_body`: No se pudieron cobrar los {price} de este mes. Pregunta en tu banco si sirve para comprar por internet, o paga con otra. Si ya no quieres seguir, cancela aquí abajo.
+- `plans.mine.other_card`: Pagar con otra tarjeta
+- `plans.mine.cancel_free`: Si cancelas ahora no se cobra nada, y lo gratis sigue hasta el {date}.
+- `plans.mine.cancel_early`: Si cancelas ahora no se cobra nada, y dejas tu lugar para otro negocio.
+- `plans.mine.stopped_free`: Cancelaste. No se va a cobrar nada a tu tarjeta. Lo tuyo sigue hasta el {date}.
+- `plans.mine.stopped_paying`: Cancelaste. No se va a cobrar nada más a tu tarjeta. Te escribimos para devolverte lo que falte por entregarte.
+- `plans.mine.account`: Guarda tu plan en tu cuenta
+- `plans.mine.account_body`: Es gratis, y ahí tienes también tus anuncios, tu cuaderno de ventas y tu agenda.
+- `plans.mine.account_new`: Crear mi cuenta
+- `plans.mine.account_keep`: Guardarlo en mi cuenta
+- `plans.method.card`: Con tarjeta
+- `plans.mail.see`: La página de tu plan, donde ves las fechas y puedes cancelar
+- `plans.mail.pay`: Pagar con otra tarjeta
+- `plans.mail.cancel`: Cancelas cuando quieras en la página de tu plan. Este correo es por el plan para negocios que tomaste en yavaya.lat.
+- `plans.mail.start_subject`: Tu tarjeta quedó registrada: hoy pagaste {zero}
+- `plans.mail.start_body`: Gracias por empezar con {name}. Hoy se cobraron {zero}. Tus {days} días gratis empiezan cuando tu página quede publicada. Después se cobran {price} cada mes a tu tarjeta, hasta que canceles.
+- `plans.mail.warn_subject`: El {date} se cobra tu primer mes de Yavaya
+- `plans.mail.warn_body`: El {date} terminan los días gratis de {name} y se cobran {price} a tu tarjeta, y lo mismo cada mes. Si no quieres seguir, cancela antes de esa fecha y no pagas nada.
+- `plans.mail.charged_subject`: Se cobraron {price} de tu plan de Yavaya
+- `plans.mail.charged_body`: Pasó el pago del mes de {name}: {price}. El siguiente cobro es el {date}. Tu recibo está en la página de tu plan.
+- `plans.mail.trouble_subject`: Tu tarjeta no pasó: plan de Yavaya
+- `plans.mail.trouble_body`: No se pudieron cobrar los {price} del plan de {name}. Se va a intentar otra vez. También puedes pagar con otra tarjeta aquí abajo.
+- `plans.todo.card`: Falta su tarjeta: mandarle su enlace
+- `plans.todo.trouble`: Su tarjeta no pasó: escribirle
+- `plans.team.by_card`: Se cobra solo el {date}
+- `plans.team.card_note`: El lugar se aparta con la tarjeta. Tú no la registras ni le pides el número: lo hace el negocio desde su enlace.
+- `plans.team.card_back`: Paga con tarjeta. Para devolver dinero, avísale al dueño de Yavaya: se hace desde Stripe.
+- `plans.msg.card`: Hola, {person}. Para apartar tu lugar en la promoción registrá tu tarjeta aquí: {url} Hoy se cobran {zero}. Tus {days} días gratis empiezan cuando publiquemos tu página, y después son {price} al mes a esa tarjeta, hasta que cancelés.
+- `plans.msg.publish_card`: Hola, {person}. Tu página ya está lista: {link} Mandala a tus clientes o ponela en tu estado. Hoy empiezan tus {days} días gratis, hasta el {date}. El {next} se cobran {price} a tu tarjeta. Si no querés seguir, cancelás antes aquí: {url}
+- `plans.msg.trouble`: Hola, {person}. Este mes tu tarjeta no pasó. Podés pagar con otra aquí: {url} Si ya no querés seguir, ahí mismo cancelás.
+- `plans.notify.card`: {name} registró su tarjeta: a hacer su página
+- `plans.notify.warn`: No salió el correo a {name} con la fecha de su primer cobro
+- `plans.notify.trouble`: La tarjeta de {name} no pasó
+- `plans.error.agree`: Para registrar tu tarjeta, marca que estás de acuerdo.
+- `plans.error.card`: La página de las tarjetas no respondió, y no cambió nada. Prueba otra vez en un momento.
+- `plans.error.needs_card`: El lugar de fundador se aparta con la tarjeta: mándale su enlace.
+- `plans.error.by_card`: Ese negocio paga con tarjeta: el mes se cobra solo.
+- `plans.team.title`: Negocios con plan
+- `plans.team.lead`: Quién quiere empezar, a quién le falta su tarjeta, qué hay que entregar y qué tarjeta no pasó.
+- `plans.team.places`: Lugares de fundador: quedan {n} de {places}, hasta el {date}.
+- `plans.team.places_over`: La promoción de fundador está cerrada. Los nuevos pagan {price} al mes.
+- `plans.team.none`: Todavía no hay ningún negocio. Anota el primero aquí abajo, o pásale a alguien la página de los planes.
+- `plans.team.today`: Para hoy
+- `plans.team.rest`: Los demás
+- `plans.team.ended`: Terminaron
+- `plans.team.nothing`: Nada pendiente. Buen trabajo.
+- `plans.todo.call`: Escribirle: quiere empezar
+- `plans.todo.publish`: Hacer su página y publicarla
+- `plans.todo.ask`: Preguntarle si sigue
+- `plans.todo.collect`: Cobrarle su mes
+- `plans.todo.settle`: Quiere cancelar: devolver lo que falte y cerrar
+- `plans.todo.work`: Falta entregarle
+- `plans.todo.none`: Al día
+- `plans.state.asked`: Quiere empezar
+- `plans.state.accepted`: Listo para hacer su página
+- `plans.state.free`: Día {n} de {days} gratis
+- `plans.state.paying`: Pagó hasta el {date}
+- `plans.state.unpaid`: Le toca pagar
+- `plans.state.ended`: Terminó el {date}
+- `plans.team.since`: Desde el {date}
+- `plans.team.said_yes`: Dijo que sí
+- `plans.team.said_no`: Dijo que no
+- `plans.team.show_yes`: Podemos mostrarlo en publicidad
+- `plans.team.show_no`: No mostrarlo en publicidad
+- `plans.team.write`: WhatsApp
+- `plans.team.their_page`: Su página
+- `plans.team.their_plan`: Su plan
+- `plans.team.more`: Más
+- `plans.team.erased`: Sus datos ya se borraron.
+- `plans.team.accept`: Firmó las condiciones
+- `plans.team.accept_plan`: Plan
+- `plans.team.accept_show`: Dijo que sí a salir en la publicidad de Yavaya
+- `plans.team.accept_go`: Guardar
+- `plans.team.publish`: Su página ya está publicada
+- `plans.team.publish_link`: Enlace de su página en Yavaya
+- `plans.team.publish_go`: Empezar a contar desde hoy
+- `plans.team.done`: Anotar lo entregado
+- `plans.team.add.image`: Imagen
+- `plans.team.add.video`: Video
+- `plans.team.add.change`: Cambio
+- `plans.team.add.feature`: Destacado
+- `plans.team.undo`: Quitar el último
+- `plans.team.plus_one`: Anotar uno: {what}
+- `plans.team.asked`: Ya le pregunté
+- `plans.team.answer_yes`: Dijo que sí
+- `plans.team.answer_no`: Dijo que no
+- `plans.team.paid`: Recibí {price}
+- `plans.team.paid_note`: Cubre un mes. Dale su recibo: el número sale aquí.
+- `plans.team.receipt_send`: Mandar recibo
+- `plans.team.void`: Anular el último recibo
+- `plans.team.void_sure`: Solo si devolviste el dinero o te equivocaste. El número no se vuelve a usar.
+- `plans.team.note`: Nota del equipo
+- `plans.team.note_save`: Guardar nota
+- `plans.team.end`: Terminar su plan
+- `plans.team.discard`: Quitar de la lista
+- `plans.team.sure`: Sí, seguro
+- `plans.team.add_title`: Anotar un negocio que visitaste
+- `plans.team.add_name`: Nombre del negocio
+- `plans.team.add_what`: Qué vende o qué hace
+- `plans.team.add_person`: Con quién hablaste
+- `plans.team.add_phone`: Su WhatsApp
+- `plans.team.add_go`: Anotar
+- `plans.team.add_ok`: Pídele permiso antes de anotar su nombre y su número.
+- `plans.team.done.added`: Anotado.
+- `plans.team.done.accepted`: Listo. Su precio quedó fijo.
+- `plans.team.done.published`: Publicado. Mándale el mensaje con sus fechas.
+- `plans.team.done.saved`: Guardado.
+- `plans.team.done.paid`: Recibo {n} hecho.
+- `plans.team.done.voided`: Recibo anulado.
+- `plans.team.done.ended`: Su plan terminó.
+- `plans.team.tools`: Página de los planes
+- `plans.team.terms`: Condiciones para firmar
+- `plans.msg.call`: Hola, {person}. Te escribo de Yavaya por {name}. Gracias por escribirnos. ¿Cuándo te queda bien que hablemos de tu página?
+- `plans.msg.publish`: Hola, {person}. Tu página ya está lista: {link} Mandala a tus clientes o ponela en tu estado. Hoy empiezan tus {days} días gratis, hasta el {date}. Aquí ves cómo va tu plan: {url}
+- `plans.msg.publish_normal`: Hola, {person}. Tu página ya está lista: {link} Mandala a tus clientes o ponela en tu estado. Aquí ves cómo va tu plan: {url}
+- `plans.msg.ask`: Hola, {person}. El {date} terminan tus días gratis. ¿Querés seguir por {price} al mes? Si me decís que sí, te mando cómo pagar. Si no, no debés nada: tu cuenta y tus anuncios gratis se quedan. También podés responder aquí: {url}
+- `plans.msg.collect`: Hola, {person}. Ya toca tu mes de Yavaya: {price}. ¿Te queda mejor en efectivo o por transferencia? Si ya no querés seguir, decime y no pasa nada.
+- `plans.msg.settle`: Hola, {person}. Recibí que querés cancelar. Está bien, no hay multa. Te digo qué parte del mes te devuelvo.
+- `plans.msg.receipt`: Recibo {n} de Yavaya. {name}: {price}, del {from} al {until}. Gracias, {person}. Aquí están todos tus recibos: {url}
+- `plans.msg.hello`: Hola, {person}. Te escribo de Yavaya por {name}.
+- `plans.msg.bye`: Gracias por probar, {person}. Todo lo que te hicimos es tuyo. ¿Qué te hubiera servido más?
+- `plans.say.free`: Hay dos maneras. La gratis: lo haces tú, con hasta {ads} anuncios, tu cuaderno de ventas y tu agenda.
+- `plans.say.done`: O te lo hacemos nosotros: tu página, y cada mes {image} imágenes y {video} video para tu WhatsApp.
+- `plans.say.founder`: Son {days} días gratis: registras tu tarjeta y ese día pagas {zero}. Después se cobran {price} al mes, hasta que canceles.
+- `plans.say.normal`: Cuesta {price} al mes.
+- `plans.say.nicaragua`: Por ahora, eso último es solo para negocios de Nicaragua.
+- `plans.say.see`: Ver los planes
+- `plans.say.self`: Hacerlo yo, gratis
+- `plans.notify.asked`: {name}, de {town}, quiere empezar
+- `plans.notify.yes`: {name} dijo que sí sigue
+- `plans.notify.no`: {name} dijo que no sigue
+- `plans.notify.cancels`: {name} quiere cancelar
+- `plans.notify.day`: Hoy hay que preguntarle a {name} si sigue
+- `plans.notify.late`: A {name} le toca pagar su mes
+- `plans.notify.ended`: El plan de {name} terminó
+- `plans.notify.body`: Ábrelo en la lista de negocios.
+- `plans.error.name`: Escribe el nombre del negocio.
+- `plans.error.what`: Escribe qué vende o qué hace.
+- `plans.error.town`: Escribe la ciudad o el pueblo.
+- `plans.error.person`: Escribe el nombre de la persona.
+- `plans.error.phone`: Revisa el WhatsApp: en Nicaragua son 8 números.
+- `plans.error.wait`: Son muchos envíos seguidos. Prueba en una hora, o escríbenos por WhatsApp.
+- `plans.error.unavailable`: Ahora no podemos guardar tus datos. Escríbenos por WhatsApp.
+- `plans.error.changed`: Eso ya había cambiado. Mira cómo está ahora.
+- `plans.error.no_places`: Ya no quedan lugares de fundador, o la promoción terminó. Usa el plan negocio.
+- `plans.error.link`: Pega el enlace de su página en yavaya.lat.
+
+## bus
+- `bus.title`: ¿Qué bus me lleva?
+- `bus.lead`: Dime dónde estás y a dónde vas. Te digo qué ruta tomar, dónde subirte y dónde bajarte.
+- `bus.description`: Las rutas de bus de Managua y Ciudad Sandino: cuál tomar, dónde subirte, dónde bajarte, horario y pasaje. Funciona también sin internet.
+- `bus.nav`: Buses de Managua
+- `bus.from`: ¿Dónde estás?
+- `bus.from_hint`: Mercado Huembes
+- `bus.to`: ¿A dónde vas?
+- `bus.to_hint`: Metrocentro
+- `bus.address`: También entiendo direcciones: «de la rotonda Bello Horizonte, 2 cuadras al lago y 1 arriba».
+- `bus.here`: Usar donde estoy
+- `bus.here_name`: Donde estás
+- `bus.finding`: Buscando dónde estás…
+- `bus.here_no`: No pude saber dónde estás. Escribe un lugar que quede cerca.
+- `bus.here_denied`: Tu teléfono no dio permiso para ver la ubicación. Escribe un lugar que quede cerca.
+- `bus.here_far`: Por donde estás no pasa ningún bus de Managua. Escribe de dónde sales.
+- `bus.swap`: Cambiar: de allá para acá
+- `bus.talk`: Decirlo en voz alta
+- `bus.listening`: Te escucho…
+- `bus.blocked`: El micrófono está apagado para esta página. Escríbelo.
+- `bus.unheard`: No te escuché. Prueba otra vez o escríbelo.
+- `bus.go`: Buscar mi bus
+- `bus.private`: Todo se busca en tu teléfono. Tu ubicación no sale de él.
+- `bus.need_from`: Escribe dónde estás.
+- `bus.need_to`: Escribe a dónde vas.
+- `bus.none`: No encuentro «{place}». Prueba con algo conocido que quede cerca: un mercado, una rotonda o un hospital.
+- `bus.loading`: Abriendo el mapa de los buses…
+- `bus.failed`: No se pudo abrir el mapa. Revisa tu conexión.
+- `bus.retry`: Intentar otra vez
+- `bus.kind.b`: Barrio
+- `bus.kind.r`: Rotonda o semáforos
+- `bus.kind.h`: Salud
+- `bus.kind.m`: Mercado o centro comercial
+- `bus.kind.e`: Centro de estudios
+- `bus.kind.i`: Iglesia
+- `bus.kind.g`: Oficina
+- `bus.kind.p`: Lugar conocido
+- `bus.kind.s`: Parada de bus
+- `bus.kind.o`: Negocio
+- `bus.near`: por {barrio}
+- `bus.recent`: Los que ya usaste
+- `bus.forget`: Borrarlos
+- `bus.no_trip`: No encontré un bus que te lleve, ni cambiando una vez.
+- `bus.no_trip_why`: Aquí solo están los buses urbanos de Managua y Ciudad Sandino.
+- `bus.walk_it`: Queda cerca: a pie son unos {n} minutos.
+- `bus.options`: Maneras de llegar
+- `bus.minutes`: unos {n} min
+- `bus.direct`: un solo bus
+- `bus.change`: cambias una vez
+- `bus.fare`: Pasaje
+- `bus.in_all`: con la espera y lo que caminas
+- `bus.or`:  o 
+- `bus.and`:  y 
+- `bus.stops`: {n} paradas
+- `bus.stop_one`: 1 parada
+- `bus.see_stops`: Ver las paradas
+- `bus.route_name`: ruta {route}
+- `bus.the`: la {route}
+- `bus.first_comes`: Sube a la que pase primero.
+- `bus.block.lake`: {n} cuadras al lago
+- `bus.block.south`: {n} cuadras al sur
+- `bus.block.up`: {n} cuadras arriba
+- `bus.block.down`: {n} cuadras abajo
+- `bus.block_one.lake`: una cuadra al lago
+- `bus.block_one.south`: una cuadra al sur
+- `bus.block_one.up`: una cuadra arriba
+- `bus.block_one.down`: una cuadra abajo
+- `bus.way.lake`: hacia el lago
+- `bus.way.south`: hacia el sur
+- `bus.way.up`: hacia arriba
+- `bus.way.down`: hacia abajo
+- `bus.step.walk`: Camina {blocks} hasta la parada «{stop}».
+- `bus.step.walk_none`: La parada «{stop}» está ahí mismo.
+- `bus.step.change_none`: Quédate en la misma parada.
+- `bus.step.take`: Toma {routes}.
+- `bus.step.heads`: Dice que va para {end}, y de la parada sale {way}.
+- `bus.step.ride`: Son {stops}, unos {minutes} minutos.
+- `bus.step.before`: La parada anterior a la tuya es «{stop}».
+- `bus.step.off`: Bájate en «{stop}».
+- `bus.step.end`: Camina {blocks} hasta {place}.
+- `bus.step.end_none`: {place} queda ahí mismo.
+- `bus.hours.open`: Hoy sale de {from} entre las {first} y las {last}.
+- `bus.hours.soon`: Apúrate: hoy el último sale de {from} a las {last}.
+- `bus.hours.late`: A esta hora ya no pasa. Hoy el último salió de {from} a las {last}.
+- `bus.hours.early`: Todavía no pasa. El primero sale de {from} a las {first}.
+- `bus.hours.none`: El mapa no tiene el horario de esta ruta.
+- `bus.warn`: Avísame dónde bajarme
+- `bus.share`: Enviar por WhatsApp
+- `bus.hear`: Escuchar
+- `bus.hush`: Callar
+- `bus.share_title`: Para llegar a {place} en bus:
+- `bus.map.label`: Mapa del viaje. El lago queda arriba.
+- `bus.map.route`: Mapa de la ruta {route}. El lago queda arriba.
+- `bus.map.all`: Ver todo el viaje
+- `bus.map.lake`: al lago
+- `bus.map.up`: arriba
+- `bus.about`: Este mapa lo hacen vecinos voluntarios en OpenStreetMap. El nuestro es del {date}. Las rutas, los horarios y el pasaje cambian, y hay calles en obras: si dudas, pregúntale al chofer.
+- `bus.about_link`: © colaboradores de OpenStreetMap
+- `bus.kept`: Ya quedó guardado en este teléfono. La próxima vez funciona aunque no tengas internet.
+- `bus.all`: Todas las rutas
+- `bus.all_lead`: Toca una para ver por dónde pasa, sus paradas y su horario.
+- `bus.route.title`: Ruta {route}
+- `bus.route.meta`: Ruta {route} de Managua: por dónde pasa, paradas y horario
+- `bus.route.description`: La ruta {route} va entre {from} y {to}. Mira sus {n} paradas, a qué hora sale, cuánto cuesta y su mapa.
+- `bus.route.way`: De {from} a {to}
+- `bus.route.hours`: A qué hora sale
+- `bus.route.week`: Lunes a viernes
+- `bus.route.saturday`: Sábado
+- `bus.route.sunday`: Domingo
+- `bus.route.between`: {first} a {last}
+- `bus.route.leaves`: Desde {place}
+- `bus.route.whole`: De punta a punta son unos {n} minutos.
+- `bus.route.also`: También pasan {routes}
+- `bus.route.count`: {n} paradas
+- `bus.route.find`: Buscar cómo llegar
+- `bus.route.others`: Otras rutas
+- `bus.ride.on`: Vas en {route}
+- `bus.ride.left`: paradas para bajarte
+- `bus.ride.left_one`: parada para bajarte
+- `bus.ride.yours`: Tu parada es «{stop}».
+- `bus.ride.now`: Ahora viene «{stop}».
+- `bus.ride.soon`: Prepárate
+- `bus.ride.next`: La próxima es la tuya
+- `bus.ride.here`: Bájate aquí
+- `bus.ride.passed`: Ya te pasaste. Bájate en la que sigue y regresa a pie.
+- `bus.ride.wait`: Buscando por dónde vas…
+- `bus.ride.before`: Cuando vayas en el bus, empiezo a contar.
+- `bus.ride.weak`: La ubicación llega débil. Fíjate tú también por la ventana.
+- `bus.ride.away`: No parece que vayas por el camino de esta ruta.
+- `bus.ride.denied`: Para avisarte necesito tu ubicación. Dale permiso a esta página en tu navegador y prueba otra vez.
+- `bus.ride.keep_on`: Deja esta pantalla encendida. Con el teléfono bloqueado no te puedo avisar.
+- `bus.ride.off`: Ya me bajé
+- `bus.ride.close`: Quitar el aviso
+- `bus.ride.boarded`: Ya me subí a {route}
+- `bus.ride.say_start`: Listo. Te aviso cuando falten {n} paradas.
+- `bus.ride.say_soon`: Prepárate. Faltan {n} paradas.
+- `bus.ride.say_next`: La próxima parada es la tuya. {stop}.
+- `bus.ride.say_here`: Bájate aquí. {stop}.
+- `bus.ride.say_passed`: Ya te pasaste. Bájate en la que sigue.
+- `bus.say.trip`: Para ir de {from} a {to} toma {routes}.
+- `bus.say.get_on`: Te subes en «{stop}» y te bajas en «{off}».
+- `bus.say.change`: Primero toma {first} en «{stop}» y bájate en «{off}». Ahí tomas {second} y te bajas en «{end}».
+- `bus.say.takes`: Con la espera son unos {n} minutos, y el pasaje es de {fare}.
+- `bus.say.takes_two`: Con la espera son unos {n} minutos. Pagas dos pasajes: {fare} en total.
+- `bus.say.from`: ¿Desde dónde sales? Escribe un lugar conocido o una dirección.
+- `bus.say.to`: ¿A dónde quieres ir? Escribe un lugar conocido o una dirección.
+- `bus.say.passes`: Por {place} pasan {routes}.
+- `bus.say.none`: No encuentro «{place}» en Managua. Dime algo conocido que quede cerca.
+- `bus.say.route`: La ruta {route} va entre {from} y {to}.
+- `bus.say.route_by`: Pasa por {stops}.
+- `bus.say.no_route`: No conozco la ruta {route} en Managua.
+- `bus.say.last`: De {from} sale hoy entre las {first} y las {last}.
+- `bus.say.only`: Por ahora solo conozco los buses urbanos de Managua y Ciudad Sandino.
+- `bus.say.see`: Verlo en el mapa
+- `bus.say.see_route`: Ver la ruta {route}
+- `bus.say.page`: Buscar mi bus
+- `bus.say.note`: El mapa lo hacen voluntarios y es del {date}. Si dudas, pregúntale al chofer.
+- `bus.say.near_you`: donde estás
+
+## dates
+- `dates.title`: Lo que se vence
+- `dates.lead`: Tu cédula, tu licencia, una garantía. Te aviso {before}, para que te dé tiempo.
+- `dates.what`: Qué es
+- `dates.what_hint`: Mi licencia
+- `dates.when`: Qué día se vence
+- `dates.number`: No pongas el número del documento. No hace falta.
+- `dates.kept_one`: {what} se vence {when}.
+- `dates.kept_many`: {what} se vencen {when}.
+- `dates.past_one`: {what} se venció {when}.
+- `dates.past_many`: {what} se vencieron {when}.
+- `dates.on_day`: el {date}
+- `dates.in_month`: en {date}
+- `dates.left.today`: Es hoy.
+- `dates.left.one`: Falta un día.
+- `dates.left.days`: Faltan {n} días.
+- `dates.left.months`: Faltan unos {n} meses.
+- `dates.before.day`: un día antes
+- `dates.before.days`: {n} días antes
+- `dates.before.week`: una semana antes
+- `dates.before.weeks`: {n} semanas antes
+- `dates.before.month`: un mes antes
+- `dates.before.months`: {n} meses antes
+- `dates.say.sure`: ¿Te aviso {before}?
+- `dates.say.keep`: ¿Lo guardo?
+- `dates.say.calendar`: Ponerlo en mi calendario
+- `dates.say.yes`: Sí
+- `dates.say.no`: No
+- `dates.say.saved`: Listo. Te aviso {before}.
+- `dates.say.saved_quiet`: Listo, lo guardé. Está muy cerca para avisarte antes.
+- `dates.say.day`: ¿Qué día se vence? Está escrito en el papel.
+- `dates.say.again`: No entendí la fecha.
+- `dates.say.unknown`: Todavía no me has dicho cuándo se vence. Dímelo y te aviso a tiempo: ¿qué día es?
+- `dates.say.none`: Todavía no me has dicho nada que se venza. Dime, por ejemplo: «mi licencia se vence el 3 de marzo».
+- `dates.say.all`: Esto es lo que me has dicho:
+- `dates.say.account`: Para guardarlo y avisarte necesito que tengas una cuenta. Es gratis.
+- `dates.say.page`: Ver lo que se vence
+- `dates.notify.paper`: Algo tuyo se vence pronto
+- `dates.notify.paper_body`: Toca para ver qué es.
+- `dates.notify.after`: ¿Cómo te fue?
+- `dates.notify.after_body`: Toca y cuéntame.
+- `dates.after.ask`: ¿Cómo te fue con «{title}»?
+- `dates.after.ask_private`: ¿Cómo te fue ayer?
+- `dates.went.well`: ¡Qué buena noticia! Me alegro mucho por ti.
+- `dates.went.badly`: Lo siento. Que una vez no salga no dice quién eres.
+- `dates.went.so`: Ya veo. Lo importante es que fuiste.
+- `dates.went.next`: ¿En qué te ayudo ahora?
+
 ## sunrise
 - `sunrise.title`: Buenos días
 - `sunrise.lead`: Quien vive solo levanta su sol cada mañana, y su gente ve que amaneció. Si una mañana no sale, les avisamos para que llamen.
@@ -6230,41 +7807,6 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `sunrise.error.own`: Este código es tuyo: dáselo a la otra persona.
 - `sunrise.error.too_many_people`: Ya hay {max} personas viendo ese sol. Hay que quitar a alguien antes.
 - `sunrise.error.too_many_suns`: Ya se ven {max} soles, que es el máximo.
-
-## app
-- `app.count.sunrise.up`: Levantaron su sol
-- `app.count.sunrise.shared`: Aceptaron una invitación de Buenos días
-- `app.mod.title`: La app: reportes y salud
-- `app.mod.lead`: Lo que las personas reportan desde el teléfono, y cómo va la app en los suyos. Los números no dicen quién: nadie puede saberlo.
-- `app.mod.empty`: No hay reportes esperando.
-- `app.mod.subject.roxi`: Algo que dijo Roxi
-- `app.mod.subject.company_request`: Un pedido de compañía
-- `app.mod.subject.companion`: Una persona que acompaña
-- `app.mod.decision.dismiss`: No hay nada que corregir
-- `app.mod.decision.act`: Actuar
-- `app.mod.act_note`: Actuar cierra el pedido, o quita a la persona de la lista de acompañantes y vuelve a buscar para quien la esperaba. Suspender la cuenta se decide aparte.
-- `app.mod.counts`: Últimos {days} días
-- `app.mod.failures`: Lo que falló
-- `app.mod.no_failures`: No hay fallos registrados.
-- `app.mod.times`: {n} veces · versión {version}
-- `app.count.open`: Abrieron la app
-- `app.count.hub.open`: Entraron a un distrito
-- `app.count.tool.open`: Abrieron una herramienta
-- `app.count.sell.start`: Empezaron a vender
-- `app.count.sell.done`: Publicaron un anuncio
-- `app.count.company.ask`: Empezaron a pedir compañía
-- `app.count.company.asked`: Pidieron compañía
-- `app.count.company.join`: Empezaron a inscribirse para acompañar
-- `app.count.company.joined`: Se inscribieron para acompañar
-- `app.count.body.done`: Hicieron la hoja para el doctor
-- `app.count.alerts.on`: Encendieron los avisos
-- `app.count.share.in`: Compartieron una foto a Yavaya
-- `app.count.sign_in`: Iniciaron sesión
-- `app.count.report.sent`: Enviaron un reporte
-- `app.count.deal.done`: Confirmaron un trato
-- `app.count.present.made`: Hicieron el video de Roxi con su producto
-- `app.count.film.start`: Empezaron a filmar algo para vender
-- `app.count.film.sent`: Publicaron un video en el Mirador desde la app
 
 ## company
 - `company.title`: No vas solo

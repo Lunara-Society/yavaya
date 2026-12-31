@@ -1,6 +1,6 @@
 # Yavaya
 
-Digital infrastructure for Central America.
+La plaza de Centroamérica: where people buy, sell, work and help each other.
 
 One identity → one YAY ID → one reputation → multiple districts → shared trust
 infrastructure.

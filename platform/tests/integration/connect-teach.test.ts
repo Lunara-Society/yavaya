@@ -134,7 +134,7 @@ describe('what comes in', () => {
     await expect(publishLessons(db(), null)).rejects.toMatchObject({ code: 'not_found' });
     expect(await publishLessons(db(), him)).toBe(0);
     const told = await said('mis fotos salen oscuras');
-    expect(told).toMatchObject({ taught: true, say: null, reply: { guide: { title: lesson.title, steps: lesson.steps }, small: expect.stringContaining('inteligencia artificial') } });
+    expect(told).toMatchObject({ taught: true, say: null, reply: { guide: { title: lesson.title, steps: lesson.steps }, small: expect.stringContaining('un programa, no una persona') } });
     const [row] = await lessons(db());
     expect(row).toMatchObject({ state: 'on', uses: 1 });
 

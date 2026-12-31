@@ -12,44 +12,44 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - **Animales**: Protección, educación y adopción responsable. Bienestar animal, adopción con solicitud y revisión, rescate.
 
 ## Página: Inicio
-- Yavaya: el hogar digital de Centroamérica. Compra, vende, trabaja, pide, ayuda y pertenece — con una sola cuenta y una sola reputación.
-- sub: El hogar digital de Centroamérica
+- Aquí la gente compra, vende, busca trabajo y se ayuda entre vecinos. Encuentra lo que necesitas cerca de ti y mira con quién tratas. Entrar es gratis.
+- sub: La plaza de Centroamérica
 - Compra
 - Vende
 - Trabaja
 - Pide
 - Ayuda
 - Pertenece
-- one: Una cuenta · Una reputación · Un ecosistema
+- one: Una cuenta · Tu buen nombre · Tu gente
 - ctaPrimary: Explorar Yavaya
 - ctaSecondary: Qué funciona hoy
-- gatesTitle: Quince distritos. Una sola identidad.
-- trustTitle: Yavaya compite por confianza
-- trustLead: Debajo de cada distrito hay un sistema invisible: identidad, verificación, reputación y protección contra el fraude. Es lo más importante que construimos.
+- gatesTitle: Quince distritos. Una sola plaza.
+- trustTitle: Aquí sabes con quién tratas
+- trustLead: Antes de comprar, vender o abrirle la puerta a alguien, puedes ver quién es y qué ha hecho en Yavaya. Es lo que más cuidamos.
 
 #### Una persona, una cuenta
-- Tu identidad es única y permanente. Nadie puede empezar de cero después de estafar.
+- Cada quien tiene una sola. Nadie puede empezar de cero después de estafar.
 
-#### Reputación que se gana
-- Cada venta, entrega o proyecto cumplido suma. Premia la constancia, no la popularidad.
+#### Un buen nombre se gana
+- Cada venta, entrega o trabajo cumplido suma. Cuenta cumplir, no ser famoso.
 
-#### Protección primero
-- Antes de construir una función preguntamos: ¿se puede abusar de esto?
+#### Primero, que nadie salga mal
+- Antes de abrir algo nuevo preguntamos: ¿alguien podría abusar de esto?
 
 #### Moderación visible
 - Publicaremos cuántas cuentas fraudulentas se retiran. La confianza crece cuando se ve.
-- quote: Yavaya no construye varias apps. Construye **la identidad digital de confianza** y la infraestructura económica de Centroamérica.
+- quote: En la plaza **tu buen nombre** vale. Lo que haces bien en un distrito cuenta en todos.
 
 ## Página: Quince lugares distintos, un solo Yavaya
-- Mercadito, Servicios, Trabajo, YavayaGo, Comunidad, Santuario, Animales, Hogar, Movilidad, Salud y Bienestar, Aprender, Negocios, Campo, Barrio y Diáspora: los distritos de Yavaya y la capa de confianza que los une.
+- Mercadito, Servicios, Trabajo, YavayaGo, Comunidad, Santuario, Animales, Hogar, Movilidad, Salud y Bienestar, Aprender, Negocios, Campo, Barrio y Diáspora: los quince distritos de Yavaya.
 - Cada distrito tiene su propio ambiente, su propio diseño y su propio propósito. Todos comparten tu cuenta, tu identidad y tu reputación.
 
-#### La capa de confianza
-- Es invisible y sostiene todo lo demás. Es el sistema más importante de Yavaya.
+#### Lo que nos cuida a todos
+- No se nota mucho y sostiene todo lo demás. Es lo más importante de Yavaya.
 - **Reputación** que funciona en todos los distritos.
 - **Verificación** por niveles: de correo y teléfono a documento de identidad y negocio.
-- **Antifraude**: cuentas duplicadas, publicaciones falsas, causas falsas, spam e imágenes robadas.
-- **Identidad**: una persona, una cuenta, un identificador permanente.
+- **Contra las estafas**: buscamos cuentas repetidas, anuncios falsos, causas falsas y fotos robadas.
+- **Una persona, una cuenta**: nadie se cambia de nombre para volver a engañar.
 
 ## Página: Compra y vende con más confianza que en cualquier otro lugar
 - enter: Ver publicaciones
@@ -253,7 +253,7 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - enter: Ir a Servicios
 
 ## Página: Un lugar para acompañarnos
-- enter: Entrar a la plaza
+- enter: Entrar a Comunidad
 - Comunidad en Yavaya: ayuda entre vecinos sin cobrar, apoyo familiar, avisos del barrio y causas verificadas.
 - Menos transacción, más personas. Un espacio tranquilo para pedir ayuda, ofrecerla y pertenecer.
 
@@ -261,7 +261,7 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Pedir y ofrecer ayuda cerca de ti. **Abierto.**
 
 #### Espacio Violeta
-- Un lugar protegido solo para mujeres que pasan por algo difícil, con un nombre que no es el tuyo, mensajes cifrados y profesionales de psicología con licencia verificada. **Abierto**, desde la plaza.
+- Un lugar protegido solo para mujeres que pasan por algo difícil, con un nombre que no es el tuyo, mensajes cifrados y profesionales de psicología con licencia verificada. **Abierto**, desde Comunidad.
 
 #### Apoyo familiar
 - Para los momentos difíciles de una familia, con respeto y discreción; puedes publicar sin mostrar tu nombre. **Abierto.**
@@ -394,10 +394,10 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - adoptNote: **La adopción no es instantánea, a propósito.** Cada paso queda registrado. Apoyar a los animales en Yavaya es gratis, y ningún animal tiene precio.
 - enter: Ir a Animales
 
-## Página: La confianza es el producto
-- Cómo Yavaya protege a su gente: niveles de confianza, verificación, reputación, defensa contra el fraude y protección en cada distrito.
-- La mayoría de los mercados compiten con funciones, diseño y precio. Yavaya compite con confianza. Si Yavaya es la plataforma más segura de Centroamérica, todo lo demás se vuelve más fácil.
-- rule: Antes de preguntar *¿se puede construir?*, preguntamos: **¿se puede abusar de esto?** Primero la protección. Después las funciones.
+## Página: Aquí sabes con quién tratas
+- Cómo cuidamos a la gente en Yavaya: quién es quién, qué ha hecho, cómo frenamos las estafas y qué hacer si algo sale mal.
+- En la plaza todos se conocen, y por eso se puede confiar. Aquí hacemos lo mismo: ves quién es la otra persona y cómo ha cumplido antes de comprarle, contratarla o abrirle la puerta.
+- rule: Antes de abrir algo nuevo preguntamos: **¿alguien podría abusar de esto?** Primero que nadie salga mal. Después, lo demás.
 
 #### Cinco niveles, de visitante a élite
 - needs: Requisito
@@ -488,7 +488,7 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 
 #### De 0 a 1000
 - Cada persona tiene un puntaje de confianza que resume su historial en Yavaya.
-- scoreNote: El algoritmo premia la **constancia**, no la popularidad. Las fórmulas exactas son configurables y se publicarán cuando estén definidas.
+- scoreNote: El puntaje premia **cumplir**, no ser famoso. Cómo se calcula exactamente se publicará cuando esté definido.
 - plusTitle: Suma
 - Antigüedad de la cuenta
 - Ventas y compras exitosas
@@ -562,7 +562,7 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Yavaya es local.
 
 ## Página: Créditos para participar. Nada más.
-- Los Tokens Yavaya son créditos de participación en la plataforma. No son criptomoneda ni inversión. Paquetes, usos y límites.
+- Los Tokens Yavaya son créditos para usar dentro de Yavaya. No son criptomoneda ni inversión. Paquetes, usos y límites.
 - Publicar es gratis, y casi todo en Yavaya también. Los tokens son un impulso opcional para quien quiere más: renovar una publicación para que vuelva arriba, destacarla, tener más de 5 activas a la vez o cambiar tu nombre otra vez. No necesitas comprarlos: te llegan al empezar y al invitar amigos. No son criptomoneda, no son una inversión y no se intercambian.
 
 #### No son criptomoneda
@@ -615,11 +615,11 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Efectivo: siempre la opción por defecto.
 - Tarjetas y transferencia bancaria.
 - Tokens: siempre opcionales.
-- Otros métodos digitales en el futuro.
+- Otras formas de pago, más adelante.
 
 ## Página: Sostenible sin ser abusivo
 - Qué es gratis en Yavaya, qué se paga y por qué. Registro, lectura y donaciones son siempre gratis.
-- La misión no es sacarle el máximo dinero a cada persona. Es crear el ecosistema económico de confianza más grande de Centroamérica. Los ingresos son el resultado, no la meta.
+- La misión no es sacarle el máximo dinero a cada persona. Es que en toda Centroamérica se pueda comprar, vender y trabajar con confianza. Los ingresos son el resultado, no la meta.
 
 #### Lo que Yavaya nunca cobrará
 - Registrarse
@@ -652,11 +652,12 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 | Roxi · Max | {roxi_max} por mes | Ya disponible |
 | Créditos extra de Roxi | Desde {roxi_pack} | Ya disponible |
 | Estudio 3D: videos y fotos de tu negocio | {studio_3d} por mes | Ya disponible |
+| Plan para negocios de Nicaragua: hacemos tu página, tus imágenes y tu video | {business} por mes | Con promoción de lanzamiento: ver Planes para negocios |
 | YavayaGo · Plan Negocio, para un negocio con más de {go_free} pedidos entregados al mes | {go_plan} por mes | Todavía no se cobra; los negocios fundadores no pagan sus primeros {go_founding} meses |
 | Verificación premium (negocio, profesional, organización) | Por anunciar | Más adelante |
 | Herramientas para negocios y restaurantes | Por anunciar | Más adelante |
 
-- paidNote: **Hoy se pagan con tarjeta los tokens, los planes y créditos de Roxi y el Estudio 3D**, y siempre son opcionales. Lo demás de esta tabla todavía no se puede pagar. YavayaGo no cobra comisión por pedido. La publicidad, si llega, será solo promoción local relevante. Nunca un infierno de banners.
+- paidNote: **Hoy se pagan con tarjeta los tokens, los planes y créditos de Roxi y el Estudio 3D**, y siempre son opcionales. El plan para negocios también: la tarjeta se registra al empezar, ese día no se cobra nada, y cuando terminan los días gratis se cobra cada mes hasta que se cancela. Lo demás de esta tabla todavía no se puede pagar. YavayaGo no cobra comisión por pedido. La publicidad, si llega, será solo promoción local relevante. Nunca un infierno de banners.
 
 #### Toda decisión de cobro pasa tres pruebas
 
@@ -715,13 +716,13 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Es cada venta, compra, entrega, donación, trabajo, adopción o apoyo comunitario que **sale bien**. Si ese número crece, Yavaya va por buen camino.
 
 ## Página: Lo que funciona hoy, sin adornos
-- El estado real de Yavaya, leído directamente del registro de capacidades de la plataforma.
-- Esta página se genera desde el propio registro de la plataforma. Si algo no funciona todavía, aquí lo dice.
+- Qué funciona hoy en Yavaya y qué falta, dicho con claridad.
+- Esta lista sale de cómo está Yavaya de verdad. Si algo todavía no funciona, aquí lo dice.
 
 #### Qué significa cada estado
 
 ## Página: Primero los cimientos. Después los distritos.
-- La hoja de ruta de Yavaya por fases: cimientos, núcleo, trabajo y movimiento, profundidad e infraestructura de pagos.
+- La hoja de ruta de Yavaya por fases: los cimientos, lo principal, trabajo y movimiento, lo que sigue y los pagos.
 - El estado indica lo que está construido, no lo que está planeado. No damos fechas que no podemos cumplir.
 
 #### Fase 0 · Cimientos
@@ -758,12 +759,12 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 
 #### Fase 3 · Profundidad
 - state: planned
-- Más inteligencia sobre la misma base de confianza.
-- Reputación avanzada
+- Encontrar más rápido lo que sirve, sobre la misma base de confianza.
+- Una reputación más completa
 - Recomendaciones
-- Automatización
+- Menos pasos para todo
 
-#### Fase 4 · Infraestructura de pagos
+#### Fase 4 · Pagos
 - state: planned
 - Hasta que exista un sistema real de protección de pagos, Yavaya no dirá que "protege tu transacción".
 - Pagos divididos
@@ -776,48 +777,48 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Nunca inventar usuarios, reseñas ni estadísticas.
 - Probar, revisar la seguridad y verificar en el celular antes de abrir.
 
-## Página: La infraestructura digital de Centroamérica
-- Qué es Yavaya, su misión y las reglas que guían cada decisión.
-- Una cuenta. Una identidad. Una reputación. Un ecosistema. Cada distrito de Yavaya está conectado por confianza, identidad, reputación y comunidad.
+## Página: La plaza de Centroamérica
+- Qué es Yavaya, para quién es y las reglas que no cambian.
+- En cada pueblo hay una plaza. Ahí se compra y se vende, se encuentra trabajo, se pide una mano y se conoce a la gente. Yavaya es esa plaza para todos, y te cabe en el teléfono.
 
-#### Yavaya es su propia categoría
+#### No es solo una cosa
 - No es solo un mercado.
-- No es solo una app de entregas.
-- No es solo una plataforma de independientes.
-- No es solo una plataforma de donaciones.
-- No es solo una red social.
-- is: Yavaya es **la infraestructura digital** de Centroamérica.
-- isLead: La misión a largo plazo: ser el ecosistema digital de más confianza de la región.
+- No es solo para pedir a domicilio.
+- No es solo para buscar trabajo.
+- No es solo para pedir ayuda.
+- No es solo para conocer gente.
+- is: Es **la plaza**: todo eso junto, con tu gente y con tu nombre.
+- isLead: Lo que queremos: que en cualquier pueblo de Centroamérica, cuando alguien necesite algo, lo encuentre aquí y con gente de confianza.
 
 #### Tres ideas que lo guían todo
 
 #### Confianza antes que crecimiento
-- Si una función daña la confianza, no se construye, aunque genere dinero.
+- Si algo daña la confianza, no se hace, aunque deje dinero.
 
 #### Primero el celular
 - La mayoría de nuestra gente usa el teléfono. Todo empieza ahí.
 
-#### Densidad, no escala
+#### Pocos de verdad antes que muchos vacíos
 - Mejor una comunidad real que funciona que millones de cuentas vacías.
 
-#### Toda función debe responder
-- ¿Aumenta la confianza?
-- ¿Aumenta la reputación?
-- ¿Aumenta las transacciones?
-- ¿Fortalece la comunidad?
-- ¿Hace que la gente vuelva?
-- **Si no, no se construye.**
+#### Lo que preguntamos antes de abrir algo
+- ¿Ayuda a confiar?
+- ¿Cuida el buen nombre de la gente?
+- ¿Hace que salgan más tratos bien?
+- ¿Une a la comunidad?
+- ¿Dan ganas de volver?
+- **Si no, no se hace.**
 
-#### El foso es la confianza
+#### La confianza no se copia
 
-| Activo | ¿Se puede copiar? |
+| Qué | ¿Se puede copiar? |
 | --- | --- |
 | Un mercado | Sí |
-| Un sistema de entregas | Sí |
-| Una plataforma de donaciones | Sí |
-| Años de reputación | **No** |
-| Identidades verificadas | **No** |
-| Confianza entre distritos | **No** |
+| Un servicio de entregas | Sí |
+| Una página de donaciones | Sí |
+| Años de cumplir | **No** |
+| Gente que ya sabes quién es | **No** |
+| La confianza entre vecinos | **No** |
 
 #### Centroamérica y México
 - Guatemala
@@ -829,7 +830,7 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Panamá
 - México
 
-#### Un hábito, no una app
+#### Cuando haga falta algo
 - "Necesito comprar algo." → **Yavaya.**
 - "Necesito trabajo." → **Yavaya.**
 - "Necesito ayuda." → **Yavaya.**
@@ -837,24 +838,24 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 
 ## Página: Preguntas frecuentes
 - Respuestas sobre Yavaya: qué es, cuándo abre, cuánto cuesta, qué son los tokens y cómo protegemos a la gente.
-- Si tu pregunta no está aquí, probablemente todavía no tiene respuesta: Yavaya está en construcción.
-- **¿Qué es Yavaya?** Un ecosistema digital para Centroamérica: comprar y vender, pedir a domicilio, encontrar trabajo, apoyar causas, adoptar animales y acompañarse en comunidad, todo con una sola cuenta y una sola reputación.
+- Si tu pregunta no está aquí, escríbenos por WhatsApp y te contesta una persona.
+- **¿Qué es Yavaya?** La plaza de Centroamérica. Aquí compras y vendes, pides que te traigan algo, encuentras trabajo, apoyas una causa, adoptas un animal y te acompañas con tu comunidad, todo con una sola cuenta.
 - **¿Ya puedo crear una cuenta?** Sí. Regístrate con tu correo y te enviaremos un código de 6 dígitos para verificarla. Con tu cuenta ya puedes usar todos los distritos abiertos: Mercadito, Servicios, Trabajo, YavayaGo, Comunidad, Santuario, Animales, Hogar, Movilidad, Salud y Bienestar, Aprender, Negocios, Campo, Barrio y Diáspora.
 - **¿Cuándo abre Yavaya?** Ya está abierta, con sus quince distritos funcionando. La página de Estado muestra qué funciona hoy y qué falta, sin adornos; la hoja de ruta, lo que viene. No damos fechas que no podamos cumplir.
 - **¿Cuánto cuesta?** Registrarse, crear una cuenta, ver publicaciones, leer contenido y recibir donaciones es **siempre gratis**. Lo que se paga es opcional. Hoy solo se compran tokens, con tarjeta: para destacar una publicación o tener más publicaciones activas que las gratuitas. Las suscripciones de Trabajo todavía no se pueden pagar.
-- **¿Los tokens son criptomoneda?** No. Son créditos para participar en la plataforma: publicar, destacar, aparecer. No son una inversión, no se intercambian y no hay mercado de tokens.
+- **¿Los tokens son criptomoneda?** No. Son créditos para usar dentro de Yavaya: publicar, destacar, aparecer. No son una inversión, no se intercambian y no hay mercado de tokens.
 - **¿Tengo que usar tokens?** Nunca. El efectivo es siempre la opción por defecto y los tokens son siempre opcionales.
 - **¿Cómo evitan las estafas?** Con verificación por niveles, una sola cuenta por persona, reputación visible, revisión de publicaciones y causas, límites para cuentas nuevas y moderación visible. La página de Confianza lo explica.
 - **¿Yavaya cobra comisión en las donaciones?** No. Las causas de Comunidad tienen 0 % de comisión de Yavaya.
 - **¿En qué países estará?** Guatemala, Belice, El Salvador, Honduras, Nicaragua, Costa Rica y Panamá.
 - **¿Cómo los contacto?** Por WhatsApp al +505 5836 5522. El enlace está al pie de cada página.
-- **¿Quién es Roxi?** La asistente de Yavaya, con inteligencia artificial. Con tu sesión iniciada, el botón «Habla con Roxi» te deja hablarle o escribirle: te explica cómo funciona todo, busca por ti en los distritos y prepara tus publicaciones. Si le mandas la foto de algo que quieres vender, escribe el anuncio y tú pones el precio y lo publicas. Roxi nunca publica, paga ni envía nada por ti, y puede equivocarse: revisa siempre.
+- **¿Quién es Roxi?** La guía de Yavaya. Es un programa, no una persona: por dentro usa inteligencia artificial. Con tu sesión iniciada, el botón «Habla con Roxi» te deja hablarle o escribirle: te explica cómo funciona todo, busca por ti en los distritos y prepara tus publicaciones. Si le mandas la foto de algo que quieres vender, escribe el anuncio y tú pones el precio y lo publicas. Roxi nunca publica, paga ni envía nada por ti, y puede equivocarse: revisa siempre.
 - **¿Qué significa "DEMO"?** Un ejemplo ilustrativo. No es una persona ni una publicación real, no cuenta en ninguna estadística y desaparece cuando llega actividad real.
 
 ## Página: Las reglas de Yavaya
 - Los términos de uso de Yavaya: tu cuenta, cómo nos tratamos, reputación, tokens, moderación y lo que Yavaya todavía no hace.
 - Yavaya funciona porque la gente confía en la gente. Estas reglas existen para proteger esa confianza. Están escritas para que se entiendan.
-- version: Versión del 24 de diciembre de 2026.
+- version: Versión del 26 de diciembre de 2026.
 
 #### 1. Qué es Yavaya hoy
 - Yavaya abre por etapas. Hoy puedes crear tu cuenta, verificarla, tener tu identidad y tu reputación, y usar los quince distritos: Mercadito, Servicios, Trabajo, YavayaGo, Comunidad, Santuario, Animales, Hogar, Movilidad, Salud y Bienestar, Aprender, Negocios, Campo, Barrio y Diáspora. La página de Estado dice siempre qué funciona y qué no; si algo no aparece allí como funcionando, no lo ofrecemos.
@@ -914,7 +915,7 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Si estas reglas cambian, lo anunciaremos en Yavaya antes de que el cambio aplique, con la fecha de la nueva versión.
 
 #### 12. Lo que falta definir
-- La entidad legal responsable de Yavaya, la ley aplicable y la forma de resolver disputas todavía no están definidas. Las publicaremos aquí en cuanto estén definidas.
+- La entidad legal responsable de Yavaya, la ley aplicable y la forma de resolver disputas todavía no están definidas. Las publicaremos aquí en cuanto estén definidas. Por eso, quien toma un plan para negocios puede pedir una hoja firmada con el nombre y la dirección de la persona que le da el servicio. La tarjeta de ese plan se cobra cada mes después de los días gratis, hasta que se cancela; las condiciones están en yavaya.lat/planes/condiciones.
 
 #### 13. Contacto
 - Para cualquier pregunta sobre estas reglas, escríbenos por WhatsApp al +505 5836 5522.
@@ -946,7 +947,7 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Nunca recibe tu contraseña, tu correo, tus mensajes ni el teléfono de nadie.
 
 #### Si participas en Comunidad
-- Lo que publicas en la plaza lo ven solo los miembros con sesión iniciada, no el público ni los buscadores.
+- Lo que publicas en Comunidad lo ven solo los miembros con sesión iniciada, no el público ni los buscadores.
 - Tus publicaciones y respuestas, con tu nombre para mostrar. En oración y apoyo familiar puedes ocultar tu nombre a otros miembros; los moderadores siempre pueden ver quién publicó.
 - Quién pulsó «Te acompaño» en cada publicación, para que cada persona cuente una sola vez. Los demás solo ven el total.
 
@@ -992,6 +993,34 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Si respondes a un pedido, quien lo hizo ve tu número de WhatsApp para poder escribirte. Nadie más lo ve.
 - Si declaras una licencia profesional, los revisores la comparan con el registro oficial. Tu perfil muestra si fue revisada.
 - Las reseñas que recibes se muestran en tu perfil de servicios, sin el nombre de quien las escribió.
+
+#### Si reservas o das un turno
+- id: turnos
+- Para reservar no hace falta cuenta: basta un nombre y un teléfono.
+- Tu nombre, tu teléfono y la nota que escribas se guardan **cifrados**, y los ve solo quien te va a atender. Los demás ven únicamente que esa hora está ocupada.
+- Todo se borra **una semana después** del día del turno.
+- Si alguien que da turnos no quiere recibir más de tu número, queda de él solo una marca cifrada. Sirve nada más con esa persona, y se borra cuando te vuelve a recibir o cierra su cuenta.
+- Quien tenga el enlace de tu ficha puede ver ese turno, cambiarlo o devolverlo: mándalo solo a quien quieras.
+- Tus fichas, y el nombre y el teléfono para no escribirlos otra vez, los guarda además tu propio teléfono.
+- Si das turnos, son públicos el nombre de tu negocio, dónde queda, tus horas, tus precios y tu WhatsApp.
+
+#### Si buscas un bus
+- id: buses
+- No hace falta cuenta. El mapa viene a tu teléfono y todo se busca ahí mismo.
+- Los lugares que escribes en «¿Qué bus me lleva?» y tu ubicación **no salen de tu teléfono**. Tampoco cuando te avisamos dónde bajarte.
+- Tu teléfono recuerda los últimos **{places} lugares** que elegiste, para no escribirlos otra vez, y guarda el mapa para cuando no tengas internet. Los lugares se borran ahí mismo.
+- Si dices el lugar en voz alta, el navegador de tu teléfono lo convierte en texto, y puede hacerlo en los servidores de su empresa.
+- Si se lo preguntas a Roxi, lo que le escribes llega a Yavaya como cualquier otra pregunta.
+
+#### Si pides un plan para tu negocio
+- id: planes
+- Para pedirlo no hace falta cuenta. Con los datos que dejas, una persona del equipo te escribe por WhatsApp.
+- Tu nombre, tu teléfono y las notas del equipo se guardan **cifrados**. Los ve solo quien atiende a los negocios.
+- El nombre de tu negocio, lo que vendes y tu ciudad los ve también solo el equipo, hasta que tú apruebes tu página.
+- Si no llegas a empezar, todo se borra **{asked} días** después. Si tuviste un plan, tu nombre, tu teléfono y las notas se borran **{ended} días** después de que termine.
+- De los pagos queda el nombre del negocio, la cantidad, la fecha y el número de recibo, porque son cuentas.
+- El número de tu tarjeta lo escribes en la página de **Stripe** y no llega a Yavaya. De ahí recibimos tu correo, que guardamos cifrado para mandarte la fecha del cobro, y si cada mes pasó. Stripe recibe el nombre de tu negocio.
+- Quien tenga el enlace de tu plan puede ver cómo va, responder por ti y cancelarlo: mándalo solo a quien quieras.
 
 #### Si publicas en Mercadito
 - Tus publicaciones son públicas: título, descripción, precio, ciudad, fotos, tu nombre para mostrar, tu YAY ID y tu Escudo de Confianza.
@@ -1044,7 +1073,16 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Roxi no publica, no paga y no envía nada a otras personas. Prepara un borrador en el mismo formulario de siempre y tú decides si lo envías. En Mercadito, el registro de auditoría anota que Roxi ayudó a escribir la publicación.
 - Roxi no está en el Espacio Violeta ni en las páginas para entrar o registrarse, y nada del Espacio Violeta le llega. Hay un límite diario de conversaciones por persona.
 - En tu dispositivo, Roxi guarda sus ajustes y, si lo permites, la conversación de esa pestaña, que se borra al cerrarla; nada de eso se guarda en Yavaya, y puedes borrarlo todo desde sus ajustes. De sus saludos y llamadas simuladas, Yavaya solo cuenta por día cuántas hubo y qué pasó con ellas, sin saber de quién.
-- Lo que Roxi recuerda de ti (una meta, un recordatorio, tu trabajo, un gusto) se guarda en Yavaya **cifrado**. Te pregunta antes cada vez, o lo guarda sola si le diste ese permiso en «¿Quieres que te recuerde?», donde lo quitas cuando quieras. Lo ves, lo corriges y lo borras todo en «Mis cosas con Roxi». Los avisos de un recordatorio no llevan su texto.
+- Lo que Roxi recuerda de ti (una meta, un recordatorio, tu trabajo, un gusto) se guarda en Yavaya **cifrado**. Te pregunta antes cada vez, o lo guarda sola si le diste ese permiso en «¿Quieres que te recuerde?», donde lo quitas cuando quieras. Lo ves, lo corriges y lo borras todo en «Mis cosas con Roxi». En la página de avisos y en los correos, un recordatorio no lleva su texto.
+- **Si le escribes o le hablas en «Habla con Roxi»**, te contesta un programa de Yavaya, sin pasar por ElevenLabs. Lo que dices ahí no se guarda en Yavaya, salvo lo que le pides recordar o anotar. De un **mensaje sospechoso** que le enseñas, aquí o por WhatsApp, quedan 30 días dos marcas que no se pueden leer: una para reconocerlo si le llega a otra persona, y otra para contarte una sola vez sin saber quién eres. También queda si te pedían dinero, un código o nada. Con eso le avisa a la siguiente persona; el mensaje no se guarda para esto. Si usas el micrófono, tu navegador pasa tu voz a letras y puede enviarla a su proveedor (en Chrome, Google).
+- **Cuando Roxi tiene que pensar** (una pregunta que sus guías no contestan, escribirte algo, explicarte una foto), lo que escribiste, lo último de esa conversación y la foto pasan por una inteligencia artificial en los servidores de **Cloudflare**. Van sin tu nombre, tu correo ni tu teléfono. Cloudflare no los guarda ni los usa para enseñar a sus modelos. Si le diste permiso a Roxi para recordar, también van las cosas que le pediste recordar, menos las privadas y las de tu salud, tu dinero o tu fe. La foto se hace pequeña en tu teléfono, pierde el dato de dónde la tomaste y no se guarda en Yavaya. Debajo de cada respuesta así dice que la escribió un programa.
+- **Si pides que suene tu teléfono**, el aviso llega por el servicio de mensajes de tu navegador (Google, Mozilla, Apple o Microsoft) y va **cifrado**: ese servicio no puede leerlo. El recordatorio sale en la pantalla con sus palabras; si es privado, solo dice que hay algo. Para eso guardamos, también cifrada, la dirección que tu navegador le da a ese aparato. Se borra cuando lo apagas, cuando cierras tu sesión ahí o cuando borras tu cuenta.
+- **«Avísame cuando llegues»**: Yavaya guarda **cifrado** a dónde dijiste que vas y a qué hora llegas, y se lo dice a tu gente: quienes tienes en «Buenos días» y quienes tocaron «Avisarme» en tu enlace. Quien tenga tu enlace también lo ve, y puedes cambiarlo. **Nunca vemos dónde estás.** Un día después de que termina, el viaje se borra. Si hay un temblor fuerte cerca del lugar de tu perfil, te preguntamos si estás bien, y tu gente solo sabe lo que contestes.
+- **Lo que se vence** (tu cédula, tu licencia, una garantía) se guarda **cifrado**, con la fecha a la vista para poder avisarte a tiempo. Nunca pedimos ni guardamos el número del documento. Y la mañana después de una entrevista, un examen o una cita que le pediste recordar, Roxi te pregunta **cómo te fue**: lo que contestes no se guarda, y la pregunta se borra sola.
+- **Usar a Roxi sin señal** guarda en tu teléfono una copia de sus guías y sus cuentas, sin nada tuyo. Lo que le escribes sin señal no sale del teléfono. Lo quitas con «Quitar».
+- **«Hoy cerca de ti»**: un aviso tuyo lo ve cualquiera, con tu nombre y el pueblo. Tu WhatsApp solo lo ve quien tiene cuenta. El aviso deja de verse a la hora que dijiste, y se borra dos días después. Si pediste que te avisara, guardamos de qué y de qué pueblo, y lo quitas cuando quieras.
+- **«Compremos juntos»**: lo que quieres comprar lo ve cualquiera, con tu nombre y el pueblo. Tu WhatsApp lo ve quien tiene cuenta. Si te apuntas a la compra de otra persona, esa persona ve tu nombre, tu WhatsApp y cuántas partes quieres; los demás solo ven cuántas faltan. Una semana después de su día se borra todo. Yavaya no toca el dinero.
+- **Tu lista de compras** vive en tu teléfono. Si tienes cuenta, se guarda además en Yavaya, **cifrada**, junto con lo que sueles comprar, para que la tengas en todos tus aparatos. «Olvidar todo» también la borra.
 - **Tu salud, tu dinero y tu fe** tienen un permiso aparte. Quedan en privado, en ninguna otra página, y puedes ponerles un PIN. Lo que Roxi usa de tus cosas en una conversación pasa por ElevenLabs y su modelo de lenguaje como el resto.
 - Contraseñas, PIN, tarjetas, números de documento y situaciones de violencia no se guardan, aunque lo pidas. «Olvidar todo» borra lo que recuerda, tus permisos y también las conversaciones escritas que ElevenLabs todavía tenga.
 - Si conectas tus herramientas (Gmail, Google Calendar, un servidor MCP, una API), Roxi solo las usa contigo y te pide permiso antes de enviar o cambiar algo. Las claves se guardan **cifradas** y se borran al quitar la conexión; en Google también se revoca el permiso. Lo que Roxi lee ahí pasa por ElevenLabs y su modelo de lenguaje como el resto de la conversación.
@@ -1063,7 +1101,7 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Guardamos tu número, el nombre de tu perfil de WhatsApp y tus mensajes de texto, con las respuestas del equipo. El nombre y los textos se guardan **cifrados**. Cuando Roxi responde, los **audios de voz** se descargan para que pueda entenderlos: pasan por **ElevenLabs**, que los convierte en texto; el audio no se guarda en Yavaya y el texto se guarda cifrado, como un mensaje escrito. Las fotos se descargan solo si tu número está unido a tu cuenta y Roxi prepara con ellas un borrador de Mercadito. Los demás archivos no se descargan: solo queda anotado que enviaste uno.
 - Solo los ve el personal de Yavaya con permiso para atender WhatsApp. No se unen a tu cuenta de Yavaya, si tienes una.
 - Puede responderte **Roxi**, la asistente de Yavaya con inteligencia artificial: se presenta como tal, habla solo de Yavaya y solo responde a lo que escribes, dentro de las 24 horas siguientes. El equipo lee las conversaciones y puede responder cuando quiera; si pides hablar con una persona, Roxi le pasa la conversación al equipo. Yavaya no envía mensajes masivos ni de publicidad por WhatsApp.
-- Para que Roxi responda, los mensajes de esa conversación y el nombre de tu perfil pasan por **ElevenLabs** y su modelo de lenguaje, como en las conversaciones con Roxi en el sitio, y el texto se guarda allí 30 días.
+- Para que Roxi responda, los mensajes de esa conversación y el nombre de tu perfil pasan por **ElevenLabs** y su modelo de lenguaje, como en las conversaciones con Roxi en el sitio, y el texto se guarda allí 30 días. Si ElevenLabs no contesta, responde un programa de Yavaya, que cuando tiene que pensar usa la inteligencia artificial de **Cloudflare**, como en el sitio.
 - Todavía no hay un plazo fijo para borrarlos: se guardan hasta que el equipo borra la conversación, y puedes pedir que la borremos escribiendo al mismo número.
 
 #### Estadísticas de visitas
@@ -1085,6 +1123,7 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - **WhatsApp** (de Meta) y **Dualhook**, que conecta el número de Yavaya, transportan los mensajes que envías a ese número hasta la bandeja del equipo.
 - **Sentry** (Estados Unidos) recibe los errores técnicos de la plataforma, para que el equipo sepa qué falló y dónde: el tipo de error, la página y el tipo de navegador. No recibe tu nombre, tu correo, tu YAY ID, tu dirección IP, tus cookies ni lo que escribes, y nada del Espacio Violeta.
 - **ElevenLabs**, y los modelos de lenguaje de **OpenAI** y **Google** que usa, atienden las conversaciones con Roxi, en el sitio y en WhatsApp: reciben lo que se dice en ellas y los audios de voz que envías al WhatsApp de Yavaya cuando Roxi responde (ver «Si hablas con Roxi» y «Si escribes al WhatsApp de Yavaya»).
+- **Cloudflare**, con su servicio de inteligencia artificial, recibe lo que Roxi tiene que pensar y las fotos que le pides mirar, sin tu nombre (ver «Si hablas con Roxi»). No lo guarda.
 
 #### Borrar tu cuenta
 - id: borrar-cuenta
@@ -1099,6 +1138,6 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - Los plazos exactos de conservación de los registros que se guardan y el responsable legal de los datos todavía no están definidos. Los publicaremos aquí. Mientras tanto, puedes pedir cualquier cosa sobre tus datos por WhatsApp al +505 5836 5522.
 
 ## Pie de página
-- La infraestructura digital de Centroamérica. Una cuenta. Una reputación. Un ecosistema.
-- Sin cifras inventadas. Sin usuarios falsos. Sin reseñas falsas.
+- La plaza de Centroamérica: aquí la gente compra, vende, trabaja y se ayuda.
+- Sin cifras inventadas. Sin gente falsa. Sin reseñas falsas.
 - Escríbenos por WhatsApp: +505 5836 5522
