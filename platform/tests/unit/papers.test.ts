@@ -102,7 +102,7 @@ describe('asked of Roxi', () => {
     expect(papersIn(text)).toBe(true);
     expect(talk([text], about)).toMatchObject({ do: 'papers' });
   });
-  it.each(['no puedo abrir un pdf', '¿cómo firmo un pdf?', 'quiero una carta de renuncia', 'vendo un escáner', 'mándame una foto', '¿qué papeles llevo para la cédula?', 'se me perdió la cédula', 'cómo escaneo un código QR', 'hazme una imagen para vender pan', 'pasar un pdf a word', 'quiero hacer un contrato'])('leaves "%s" to whoever knows', (text) => expect(papersIn(text)).toBe(false));
+  it.each(['no puedo abrir un pdf', 'necesito el pdf de mi factura de luz', '¿cómo firmo un pdf?', 'quiero una carta de renuncia', 'vendo un escáner', 'mándame una foto', '¿qué papeles llevo para la cédula?', 'se me perdió la cédula', 'cómo escaneo un código QR', 'hazme una imagen para vender pan', 'pasar un pdf a word', 'quiero hacer un contrato'])('leaves "%s" to whoever knows', (text) => expect(papersIn(text)).toBe(false));
   it('says it in both languages without leaving anything out', () => {
     for (const locale of ['es', 'en'] as const) expect(JSON.stringify(papersWords(locale))).not.toMatch(/undefined|""/);
   });

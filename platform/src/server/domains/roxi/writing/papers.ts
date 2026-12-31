@@ -7,7 +7,7 @@ const PAPER = ['foto', 'fotos', 'fotografia', 'fotografias', 'imagen', 'imagenes
 const MAKES = ['pasar', 'paso', 'pasarlo', 'pasarlos', 'pasarla', 'pasarlas', 'convertir', 'convierto', 'convertirlo', 'convertirlas', 'convertirlos', 'juntar', 'junto', 'juntarlos', 'juntarlas', 'unir', 'uno', 'unirlos', 'hacer', 'hago', 'hacerlo', 'poner', 'pongo', 'meter', 'sacar', 'mandar', 'mando', 'enviar', 'envio', 'subir', 'subo', 'necesito', 'quiero', 'piden', 'pide', 'pidieron', 'turn', 'convert', 'make', 'put', 'merge', 'join', 'need', 'want', 'como'];
 const ONE_FILE = ['un solo archivo', 'un mismo archivo', 'en un archivo', 'solo archivo', 'un solo documento', 'un solo pdf', 'one file', 'a single file'];
 /** What is already a PDF, and what she writes herself, is another thing. */
-const NOT_IT = ['abrir', 'abro', 'firmar', 'firmo', 'editar', 'edito', 'leer', 'traducir', 'traduce', 'pdf a word', 'word a pdf', 'excel a pdf', 'contrasena', 'imprimir un pdf', 'imprimo un pdf', 'descargar', 'descargo', 'vendo', 'escaner de', 'comprar un escaner', 'qr', 'open', 'sign', 'edit', 'recordame', 'recuerdame', 'libro', 'libros', 'reducir', 'comprimir'];
+const NOT_IT = ['necesito el pdf', 'quiero el pdf', 'dame el pdf', 'busco el pdf', 'bajar', 'bajo', 'abrir', 'abro', 'firmar', 'firmo', 'editar', 'edito', 'leer', 'traducir', 'traduce', 'pdf a word', 'word a pdf', 'excel a pdf', 'contrasena', 'imprimir un pdf', 'imprimo un pdf', 'descargar', 'descargo', 'vendo', 'escaner de', 'comprar un escaner', 'qr', 'open', 'sign', 'edit', 'recordame', 'recuerdame', 'libro', 'libros', 'reducir', 'comprimir'];
 
 export function papersIn(text: string): boolean {
   const said = words(text).map((word) => plain(word));
