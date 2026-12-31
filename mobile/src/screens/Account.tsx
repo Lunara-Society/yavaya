@@ -23,7 +23,7 @@ export function AccountPanel({ compact = false, reason }: { compact?: boolean; r
     setNote(null);
     const result = await auth.signIn(via, fresh);
     setBusy(null);
-    if (!result.ok && result.reason === 'failed') setNote('No se pudo terminar de entrar. Vuelve a intentarlo.');
+    if (!result.ok && (result.reason === 'failed' || result.reason === 'access_ended')) setNote('No se pudo terminar de entrar. Vuelve a intentarlo.');
     if (!result.ok && result.reason === 'unsupported') setNote('Entrar funciona en la app instalada.');
   };
 

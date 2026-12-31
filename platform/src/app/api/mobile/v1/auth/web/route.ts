@@ -6,6 +6,7 @@ import { setSessionCookie } from '@/server/auth/cookies';
 import { safeNext } from '@/server/auth/return-path';
 import { validateSession } from '@/server/auth/session';
 import { siteUrl } from '@/server/seo';
+import { alphaAccessRevoked } from '@/server/domains/access/alpha';
 
 import { HTTP } from '../../http';
 
@@ -24,7 +25,7 @@ export async function GET(request: Request) {
   const next = safeNext(new URL(request.url).searchParams.get('next'));
   const token = bearerToken(request.headers.get('authorization'));
   const session = token ? await validateSession(db(), token) : null;
-  if (token && session) {
+  if (token && session && !(await alphaAccessRevoked(db(), session.user.userId))) {
     // The server still enforces the real expiries; the cookie only has to outlive them.
     await setSessionCookie(token, new Date(Date.now() + SESSION_RULES.absoluteTimeoutDays * MS_PER_DAY));
   }

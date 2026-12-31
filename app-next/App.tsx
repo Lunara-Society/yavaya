@@ -4,6 +4,7 @@ import { AuthProvider } from '../mobile/src/business/auth';
 import { Safe } from './src/hub/Safe';
 import { RoxiVoiceProvider } from './src/roxi/Voice';
 import { Stage } from './src/Stage';
+import { AlphaGate } from './src/alpha/AlphaGate';
 
 /** Yavaya Nueva shares the same sign-in and voice session across both scenes. */
 export function App() {
@@ -12,10 +13,12 @@ export function App() {
       {/* Whatever breaks outside the pages that look after themselves begins again, instead of leaving the phone black. */}
       <Safe place="app">
         <AuthProvider>
-          <RoxiVoiceProvider>
-            <StatusBar style="light" />
-            <Stage />
-          </RoxiVoiceProvider>
+          <StatusBar style="light" />
+          <AlphaGate>
+            <RoxiVoiceProvider>
+              <Stage />
+            </RoxiVoiceProvider>
+          </AlphaGate>
         </AuthProvider>
       </Safe>
     </SafeAreaProvider>

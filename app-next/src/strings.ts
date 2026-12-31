@@ -1,5 +1,16 @@
 /** Every word the new app shows or says, in one place (platform/CLAUDE.md: no hard-coded user-facing strings). */
 export const S = {
+  alphaTitle: 'YAVAYA · Alpha',
+  alphaEnded: 'Acceso a la versión Alpha finalizado',
+  alphaChecking: 'Verificando tu acceso a la prueba…',
+  alphaDenied: 'Esta cuenta ya no tiene acceso a la prueba cerrada de Yavaya.',
+  alphaOffline: 'Necesitás conexión para verificar tu acceso. No se abrirá la prueba hasta confirmarlo.',
+  alphaSignIn: 'Entrá con la cuenta autorizada para participar en la prueba cerrada.',
+  alphaSignInButton: 'Entrar con otra cuenta',
+  alphaRetry: 'Volver a verificar',
+  alphaPrivacy: 'Política de privacidad',
+  alphaDelete: 'Eliminar mi cuenta en la web',
+  alphaSignInFailed: 'No se pudo verificar esta cuenta. Probá otra vez.',
   roxiCheck:'¿Hola?… ¿Seguís ahí?',
   idleHelp:'Para ver una escena de Roxi, abrí Distritos y elegí Escenas.',
   studioTip:'Mantené pulsado un distrito para verlo en la pantalla del estudio.',

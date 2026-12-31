@@ -16,14 +16,17 @@
 // - version 1.0.0: what people read in the store. The everyday app keeps its own.
 // - no sound with the app closed and no sharing of the screen: the app does neither, and Google asks for a form and a film for both.
 const STORE_PROFILE = 'production';
+const ALPHA_PROFILE = 'alpha';
 const LAST_PLAY_VERSION_CODE = 2;
 const FIRST_PUBLIC_VERSION = '1.0.0';
 
 module.exports = ({ config }) => {
-  if (process.env.EAS_BUILD_PROFILE !== STORE_PROFILE) return config;
+  const alpha = process.env.EAS_BUILD_PROFILE === ALPHA_PROFILE;
+  if (!alpha && process.env.EAS_BUILD_PROFILE !== STORE_PROFILE) return config;
   return {
     ...config,
     name: 'Yavaya',
+    extra: { ...config.extra, alphaAccess: alpha },
     version: FIRST_PUBLIC_VERSION,
     scheme: 'yavaya',
     android: { ...config.android, package: 'yavaya.lat', versionCode: LAST_PLAY_VERSION_CODE },

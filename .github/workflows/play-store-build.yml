@@ -37,11 +37,11 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/eas" --no-audit --no-fund eas-cli@27.11.0
       - name: Check the store configuration
         env:
-          EAS_BUILD_PROFILE: production
+          EAS_BUILD_PROFILE: alpha
         run: |
           npx --no-install expo config --json --type public | node -e "
             const c = JSON.parse(require('fs').readFileSync(0, 'utf8'));
-            if (c.name !== 'Yavaya' || c.android.package !== 'yavaya.lat' || c.scheme !== 'yavaya') {
+            if (c.name !== 'Yavaya' || c.android.package !== 'yavaya.lat' || c.scheme !== 'yavaya' || c.extra.alphaAccess !== true) {
               throw Error('Store configuration is not the Yavaya store app');
             }
             console.log('Store app:', c.name, c.android.package);"
@@ -56,7 +56,7 @@ jobs:
           GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g
         run: |
           "$RUNNER_TEMP/eas/node_modules/.bin/eas" project:info | grep -F 'b349fa51-aa74-4ba6-ad51-2d45709330ef'
-          "$RUNNER_TEMP/eas/node_modules/.bin/eas" build --platform android --profile production \
+          "$RUNNER_TEMP/eas/node_modules/.bin/eas" build --platform android --profile alpha \
             --non-interactive --freeze-credentials --local --output "$RUNNER_TEMP/bundle/yavaya.aab"
       - name: Look inside the finished bundle
         run: |
@@ -95,7 +95,7 @@ jobs:
           root=ET.parse(os.environ['RUNNER_TEMP']+'/manifest.xml').getroot()
           version=int(root.attrib['{http://schemas.android.com/apk/res/android}versionCode'])
           print(root.attrib['package'],version)
-          assert root.attrib['package']=='yavaya.lat' and version>8
+          assert root.attrib['package']=='yavaya.lat' and version>9
           PY
           grep -F 'Nexus 8.4' src/market/Options.tsx
           python3 - "$aab" <<'PY'
@@ -104,7 +104,7 @@ jobs:
               code=z.read('base/assets/index.android.bundle')
               for marker in ['Nexus 8.4','studio-screen','studio-expand']:
                   print(marker, [enc for enc in ['utf8','utf-16le'] if marker.encode(enc) in code])
-              for marker in ['Nexus 8.4 · Trabajo', '/work/offer?id=', 'Guardar esta búsqueda', 'Pedir otro horario', 'Ver en Google Play']:
+              for marker in ['Nexus 8.4 · Trabajo', '/work/offer?id=', 'Guardar esta búsqueda', 'Pedir otro horario', 'Ver en Google Play', 'Acceso a la versión Alpha finalizado', 'Entrá con la cuenta autorizada']:
                   if not any(marker.encode(enc) in code for enc in ['utf8','utf-16le']):
                       raise SystemExit('Missing from Google Play bundle: '+marker)
               print('Verified Trabajo and the Play fallback in the Android bundle')
@@ -127,22 +127,22 @@ jobs:
       - name: Check the Google Play update channel and create it only if missing
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          EAS_BUILD_PROFILE: production
+          EAS_BUILD_PROFILE: alpha
         run: |
           set -eo pipefail
           eas="$RUNNER_TEMP/eas/node_modules/.bin/eas"
           "$eas" project:info | grep -F 'b349fa51-aa74-4ba6-ad51-2d45709330ef'
           # Never redirect an existing channel or expose previously published updates.
-          if "$eas" channel:view production --non-interactive --json >/dev/null 2>&1; then
-            echo "Existing production channel left unchanged."
+          if "$eas" channel:view alpha-access --non-interactive --json >/dev/null 2>&1; then
+            echo "Existing Alpha access channel left unchanged."
           else
             "$eas" branch:list --limit 100 --non-interactive --json | node -e '
               const branches = JSON.parse(require("fs").readFileSync(0, "utf8"));
               if (!Array.isArray(branches) || branches.length >= 100 ||
-                  branches.some(b => typeof b.name !== "string" || b.name === "production"))
-                throw Error("Cannot confirm a fresh production branch. No changes made.");'
-            "$eas" channel:create production --non-interactive
-            "$eas" channel:view production --non-interactive --json >/dev/null
+                  branches.some(b => typeof b.name !== "string" || b.name === "alpha-access"))
+                throw Error("Cannot confirm a fresh Alpha access branch. No changes made.");'
+            "$eas" channel:create alpha-access --non-interactive
+            "$eas" channel:view alpha-access --non-interactive --json >/dev/null
           fi
   phone:
     needs: bundle
@@ -181,7 +181,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Open every screen
+      - name: Verify Alpha gate on startup, deep links, foreground and restart
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -194,7 +194,7 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swangle_indirect -feature -HardwareDecoder -noaudio -no-boot-anim -no-snapshot
           working-directory: app-next
-          script: SCREENS=only PKG=yavaya.lat EXPO_PUBLIC_MEDICAL=none STAY=7 PHONE="$ANDROID_HOME/emulator/emulator -port 5554 -avd test -no-window -gpu swangle_indirect -feature -HardwareDecoder -noaudio -no-boot-anim -no-snapshot" bash tools/phone-check/run.sh "$RUNNER_TEMP/universal.apk" store-check
+          script: bash tools/phone-check/alpha.sh "$RUNNER_TEMP/universal.apk" store-check
       - name: Keep the pictures
         if: always()
         uses: actions/upload-artifact@v4
@@ -202,7 +202,5 @@ jobs:
           name: store-check
           path: app-next/store-check
           retention-days: 14
-      - name: Nothing closed itself
-        run: |
-          if grep -E 'closed itself|went black|not seen, twice|FATAL EXCEPTION|no phone to go on with' store-check/problems.txt; then exit 1; fi
-          echo 'Every screen opened.'
+      - name: Gate checks produced evidence
+        run: test -s store-check/startup.png && test -s store-check/deep-link.png && test -s store-check/foreground.png && test -s store-check/restart.png

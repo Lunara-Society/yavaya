@@ -1,6 +1,7 @@
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
-import { apiRequest } from '../../../mobile/src/business/api';
+import { apiRequest, sessionToken } from '../../../mobile/src/business/api';
+import { alphaEnabled, checkAlpha } from '../alpha/accessClient';
 import { restoreSession } from '../../../mobile/src/business/auth';
 import { readLocal, writeLocal } from '../local/store';
 import { deliverSun, waitingSun } from '../sunrise/deliver';
@@ -50,6 +51,8 @@ TaskManager.defineTask(TASK, async () => {
     if (!looks && !waitingSun()) return BackgroundTask.BackgroundTaskResult.Success;
     // The app was closed: the session is read from the phone's keystore before asking.
     if (await restoreSession()) {
+      const token = sessionToken();
+      if (alphaEnabled() && (!token || await checkAlpha(token) !== 'allowed')) return BackgroundTask.BackgroundTaskResult.Success;
       await deliverSun();
       if (looks) await look(true);
     }
