@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GeoJSONSource, Map as MapLibreMap, Marker } from 'maplibre-gl';
 import { GO_DEMO, demoFrame, offsetPoint, type DemoFrame, type GeoPoint } from '@/config/go-demo';
 import type { MyDelivery, PublicMapSummary, PublicStorePin } from '@/server/domains/go/live-map';
-import { loadMapLibre, pin, STYLE } from './map';
+import { loadMapLibre, mapStyle, pin } from './map';
 
 /**
  * YavayaGo's public live map (/yavayago/mapa).
@@ -158,7 +158,7 @@ export function LiveMap({ start, demoCenter, initial, mine, driverActive, storeO
       const center = mode === 'demo' && demoCenter ? demoCenter : start;
       const instance = new maplibre.Map({
         container: container.current,
-        style: `${window.location.origin}${STYLE}`,
+        style: mapStyle(),
         center: [center.longitude, center.latitude],
         zoom: 13,
         attributionControl: { compact: true },

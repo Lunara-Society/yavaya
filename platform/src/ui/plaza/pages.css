@@ -1,0 +1,161 @@
+/*
+ * What stands under a painted wall (docs/LOOK.md): lists, invitations, filters and the first steps of each district. It comes
+ * with the walls (wall.tsx). Same weight as plaza.css: every rule begins at the look, and ends with it.
+ *
+ * One kind of paper for whatever speaks to somebody (cream, no edge), one kind for whatever they open (white, an edge), and the
+ * district's own paint for the one thing to do next.
+ */
+html[data-look="plaza"] .site :is(.mc-top-in, .sv-hero-in, .wk-hero-in, .go-hero-in, .sq-hero-in, .sc-hero-in, .an-hero-in) > * { min-width: 0; max-width: 100%; }
+
+/* ── Paper: "be the first", the film, only for members, nothing yet ─── */
+html[data-look="plaza"] .site.pz :is(.first, .gv, .mc-opening, .bd-cuts, .sq-gate, .cm-gate, .sc-empty, .mk-empty, .go-empty, .bd-empty) { border: 0; border-radius: 18px; background: var(--surface-2); color: var(--text); box-shadow: none; }
+html[data-look="plaza"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):has(.btn) :is(p, h2, h3, strong, span, a):not(.btn, .btn *) { color: var(--text); }
+html[data-look="plaza"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):has(.btn) .btn-gold { background: var(--go); color: var(--go-ink); border: 0; box-shadow: inset 0 -4px 0 var(--go-edge); }
+html[data-look="plaza"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):has(.btn) .btn-line { background: var(--surface); color: var(--text); border: 2px solid var(--line-strong); }
+html[data-look="plaza"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):has(.btn) { --accent: var(--house, #1c4f9c); --focus: #1c4f9c; }
+html[data-look="plaza"][data-theme="dark"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):has(.btn) { --accent: var(--house, #9cc0ff); --focus: #f7b32b; }
+html[data-look="plaza"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty)::before { content: none; }
+html[data-look="plaza"] .site .first-example { border: 2px dashed var(--line-strong); border-radius: 14px; background: var(--surface); }
+html[data-look="plaza"] .site .first-example ul { padding: 0; list-style: none; font-size: 1rem; }
+html[data-look="plaza"] .site .first-example li { position: relative; padding-left: 26px; }
+html[data-look="plaza"] .site .first-example li::before { content: "\2713" / ""; position: absolute; left: 2px; color: var(--accent); font-weight: 800; }
+html[data-look="plaza"] .site .first-example figcaption { color: var(--text-3); font-size: 0.9rem; opacity: 1; }
+html[data-look="plaza"] .site .demo-tag { padding: 4px 10px; border: 0; border-radius: 6px; background: #f7b32b; color: #1d1813; font-size: 0.86rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site .first-chips a { min-height: 46px; padding: 0 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 1rem; }
+html[data-look="plaza"] .site .mc-opening-fine { font-size: 1rem; }
+
+/* ── The film of each district ─────────────────────────────────────── */
+html[data-look="plaza"] .site .gv-media { border-radius: 12px; box-shadow: none; }
+html[data-look="plaza"] .site .gv-link { display: inline-flex; align-items: center; min-height: 46px; }
+html[data-look="plaza"] .site .gv-play { font-size: 0.86rem; }
+html[data-look="plaza"] .site .gv-note { font-size: 1rem; }
+
+/* ── Names of a list, places and filters ───────────────────────────── */
+html[data-look="plaza"] .site :is(.bd-rail-title, .sq-rail-title, .sc-sub) { margin-bottom: 10px; color: var(--text); font-size: 1.06rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site :is(.mc-cats a, .bd-kinds a, .bd-rail a, .sq-rail a, .chip) { min-height: 46px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 1rem; }
+html[data-look="plaza"] .site :is(.mc-cats, .bd-kinds, .bd-rail, .sq-rail) a:is([aria-current="true"], [aria-current="page"], .on) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+html[data-look="plaza"] .site :is(.mc-place, .bd-place, .wk-filters, .sc-daily-pick, .an-place) > summary { min-height: 46px; padding: 10px 0; font-size: 1rem; line-height: 1.6; }
+html[data-look="plaza"] .site .bd-side li a { display: inline-flex; align-items: center; min-height: 46px; }
+html[data-look="plaza"] .site.pz :is(.mc-guide .center, .go-about-link) a, html[data-look="plaza"] .site.pz main p.center.mt > a[href$="/about"] { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border: 2px solid var(--line-strong); border-radius: 12px; color: var(--text); font-weight: 700; text-decoration: none; background: var(--surface); }
+html[data-look="plaza"] .site.pz main p.center.mt > a[href$="/about"]:hover { border-color: var(--accent); box-shadow: none; }
+html[data-look="plaza"] .site.pz main p.center.mt > a[href$="/about"]::after { content: none; }
+html[data-look="plaza"] .site :is(main, .pz-panel) :is(select, textarea, input:not(.pz-ask input, [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"])) { border-color: var(--line-strong); border-radius: 12px; background-color: var(--surface); color: var(--text); font-size: 1.02rem; }
+html[data-look="plaza"] .site select { min-height: 48px; padding: 0 12px; border: 2px solid var(--line-strong); font-family: inherit; font-weight: 600; }
+html[data-look="plaza"] .site main :is(input:not(.pz-ask input), textarea)::placeholder { color: var(--text-3); opacity: 1; }
+
+/* ── Mercadito: the search beside the words on a wide screen ───────── */
+html[data-look="plaza"] .site .mc-head { display: block; }
+html[data-look="plaza"] .site .mc-search-row :is(input, .btn) { min-height: 54px; border-width: 2px; }
+/* Selling is in the bar for the thumb: a second button over the goods would hide them. */
+html[data-look="plaza"] .site .mc-fab { display: none; }
+html[data-look="plaza"] .site:has(.mc-fab) ~ .roxi { --rx-bottom: calc(80px + env(safe-area-inset-bottom)); }
+html[data-look="plaza"] .site:has(.mc-fab) .live { bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+/* A prayer lights a candle: it is alight once you have said that you pray with them. */
+html[data-look="plaza"] .site .cm-prayer .cm-support { position: relative; padding-left: 34px; }
+html[data-look="plaza"] .site .cm-prayer .cm-support::before { content: ""; position: absolute; left: 14px; bottom: 11px; width: 8px; height: 14px; border-radius: 2px 2px 1px 1px; background: #f1e2bd; box-shadow: 0 0 0 1px #8a6a2f; }
+html[data-look="plaza"] .site .cm-prayer .cm-support.on::after { content: ""; position: absolute; left: 14.5px; bottom: 26px; width: 7px; height: 11px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #f2951d; }
+
+/* ── Servicios ─────────────────────────────────────────────────────── */
+html[data-look="plaza"] .site .sv-hero .sv-today { min-height: 52px; margin-bottom: 14px; padding: 8px 18px; border: 2px solid #c47c06; border-radius: 12px; background: color-mix(in srgb, #f7b32b 16%, var(--surface)); box-shadow: none; }
+html[data-look="plaza"] .site .sv-hero .sv-today:hover { background: color-mix(in srgb, #f7b32b 30%, var(--surface)); }
+html[data-look="plaza"] .site :is(.sv-request, .sv-cat) { padding-left: 14px; border: 2px solid var(--line); border-radius: 14px; -webkit-mask: none; mask: none; }
+html[data-look="plaza"] .site .sv-cat .muted { font-size: 0.96rem; }
+/* What is further down is there already: it does not wait to be reached. */
+html[data-look="plaza"] .site :is(.sv-request, .sv-cat, .cm-feed > *, .sc-word, .sc-church, .wk-post) { animation: none; }
+
+/* ── Trabajo ───────────────────────────────────────────────────────── */
+html[data-look="plaza"] .site .wk-search { padding: 14px; border: 0; border-radius: 16px; background: var(--surface-2); box-shadow: none; }
+html[data-look="plaza"] .site .wk-side > * { border: 0; border-radius: 16px; background: var(--surface-2); box-shadow: none; }
+
+/* ── YavayaGo: where to, and then the ways to ask ──────────────────── */
+html[data-look="plaza"] .site .go-where { width: 100%; padding: 14px; border: 0; border-radius: 16px; background: var(--surface-2); box-shadow: none; }
+html[data-look="plaza"] .site .go-modes { width: 100%; max-width: 760px; }
+html[data-look="plaza"] .site .go-mode, html[data-look="plaza"] .site .go-mode:first-child { min-height: 62px; padding: 10px 14px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-look="plaza"] .site .go-mode:hover { border-color: var(--accent); }
+html[data-look="plaza"] .site .go-mode svg, html[data-look="plaza"] .site .go-mode:first-child svg { color: var(--accent); }
+html[data-look="plaza"] .site .go-cat { width: 96px; color: var(--text); font-size: 0.96rem; }
+html[data-look="plaza"] .site .go-cat-icon { border: 2px solid var(--line-strong); }
+html[data-look="plaza"] .site .go-cat.on .go-cat-icon { color: var(--accent-ink); border-color: var(--accent); }
+html[data-look="plaza"] .site :is(.go-promises li, .go-partner) { border: 0; border-radius: 14px; background: var(--surface-2); }
+
+/* ── Santuario: the light of the day, on its own paper ─────────────── */
+html[data-look="plaza"] .site .sc-light { margin-top: 8px; border-radius: 22px; box-shadow: none; }
+html[data-look="plaza"] .site.pz .sc-light .sc-light-title { color: var(--accent); font-family: var(--serif); font-size: 1.4rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site .sc-daily-text { font-style: normal; }
+
+@media (min-width: 1000px) {
+  html[data-look="plaza"] .site :is(.mc-top-in, .wk-hero-in, .go-hero-in) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; align-items: start; }
+  html[data-look="plaza"] .site .mc-search { width: 100%; margin-top: 0; }
+  html[data-look="plaza"] .site .mc-cats { grid-column: 1 / -1; }
+}
+
+/* ── A page that opens with a picture behind its words: the wall first, and the words on white under it ──────────────────────── */
+html[data-look="plaza"] .site .cm-head { display: block; padding-top: 0; background: none; border: 0; }
+html[data-look="plaza"] .site .cm-head-art { position: static; width: 100%; height: clamp(170px, 46vw, 320px); margin-bottom: 26px; opacity: 1; overflow: hidden; -webkit-mask-image: none; mask-image: none; }
+html[data-look="plaza"] .site .cm-head-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 82%; }
+html[data-look="plaza"] .site .cp-hero { padding: 26px 0 6px; border: 0; background: none; color: var(--text); }
+html[data-look="plaza"] .site .cp-hero h1 { color: var(--head); font-size: clamp(2.1rem, 8.4vw, 3.4rem); line-height: 1.1; }
+html[data-look="plaza"] .site .cp-hero .lead { color: var(--text-2); }
+
+/* ── The door to the next district: its wall, and its name under it ── */
+html[data-look="plaza"] .site .gate { border: 0; border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: none; }
+html[data-look="plaza"] .site :is(.gate-scene::before, .gate-scene::after, .badge::before) { content: none; }
+html[data-look="plaza"] .site .gate-scene { aspect-ratio: 16 / 9; border-radius: 16px 16px 0 0; }
+html[data-look="plaza"] .site .gate-scene img { filter: none; object-position: 50% 80%; }
+html[data-look="plaza"] .site .gate-art { display: none; }
+html[data-look="plaza"] .site .gate-body { gap: 2px; padding: 18px 20px 24px; }
+html[data-look="plaza"] .site .gate .gate-name { color: var(--text); font-weight: 400; }
+html[data-look="plaza"] .site .gate :is(.gate-tag, .gate-foot) { color: var(--text-2); font-size: 1rem; }
+
+/* ── Small print ───────────────────────────────────────────────────────
+ * None under 14 pixels, and none in spaced capitals: they are the hardest letters for whoever reads slowly or sees little.
+ */
+html[data-look="plaza"] .site :is(.badge, .gate-foot, .trustline li, .reg-group, .lm-status-h, .rx-eyebrow, .tk-eyebrow, .tk-hero-label, .tk-name, .tk-save, .tk-ribbon, .cm-kicker, .n, th, dt) { font-family: var(--sans); font-size: 0.92rem; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site .badge { padding: 4px 10px; border-width: 1.5px; border-radius: 8px; font-weight: 700; }
+html[data-look="plaza"] .site .reg-group { color: var(--text); font-size: 1.1rem; }
+html[data-look="plaza"] .site :is(.reg-note, .reg-note p, .sample-meta) { font-size: 0.95rem; }
+html[data-look="plaza"] .site .reg-note summary { min-height: 44px; padding: 10px 0; }
+
+/* ── What a thumb touches ──────────────────────────────────────────── */
+html[data-look="plaza"] .site .cm-tabs a { display: inline-flex; align-items: center; min-height: 46px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 1rem; }
+html[data-look="plaza"] .site .cm-tabs a[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+html[data-look="plaza"] .site .bus-swap { height: 46px; }
+html[data-look="plaza"] .site .es details li a { display: inline-flex; align-items: center; min-height: 46px; }
+html[data-look="plaza"] .site .an-num { color: var(--accent-ink); }
+@media (pointer: coarse) {
+  /* A link inside a sentence keeps its line, and answers a finger a little above and under it. */
+  html[data-look="plaza"] .site main p > a:not([class]) { padding-block: 13px; }
+}
+
+/* ── The map by day: solid buttons on it ───────────────────────────── */
+html[data-look="plaza"] .site.pz :is(.lm-controls button, .lm-chip) { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-look="plaza"] .site.pz .lm-map { border-radius: 14px; background: #e8e2d4; }
+html[data-look="plaza"][data-theme="dark"] .site.pz .lm-map { background: #0b1526; }
+html[data-look="plaza"] .site.pz .lm-status .lm-status-h { color: var(--text); font-size: 1.1rem; letter-spacing: 0; text-transform: none; }
+
+/* ── The tools of every day, each with a sheet of its own: the same mango, and the same main button as everywhere ────────────── */
+html[data-look="plaza"] .site main :is(.lg, .hy, .pa, .es, .ay, .jt, .ct, .st, .bt, .li, .fe, .po, .tn, .pl, .bus, .gd, .gg, .pd, .fz, .wr) { --gold: #f7b32b; --brass: #f7b32b; --sol: #f7b32b; }
+html[data-look="plaza"] .site main :is(button.is-main, a.is-main, .pa-file.is-main span, .bus-go, .es-box button, .pq-do a:first-child, .li-do a, .li-add button, .hy-put > summary, .jt-put > summary) { border: 0; border-radius: 12px; background: #f7b32b; color: #1d1813; box-shadow: inset 0 -4px 0 #c47c06; }
+
+/* ── The one thing to do next, in the forms and pages that write its colour by hand ─────────────────────────────────────────── */
+html[data-look="plaza"] .site main :is(button, a):is([style*="background-color:var(--accent)"], [style*="background-color: var(--accent)"]) { min-height: 52px; padding-bottom: 3px; border-radius: 12px; background-color: #f7b32b !important; color: #1d1813 !important; font-weight: 700; box-shadow: inset 0 -4px 0 #c47c06; }
+html[data-look="plaza"] .site main :is(.tk-buy, .tk-hero-go, .rx-cta, .rx-door-btn.is-talk, .pa-on) { border: 0; border-radius: 12px; background: #f7b32b; color: #1d1813; box-shadow: inset 0 -4px 0 #c47c06; }
+html[data-look="plaza"] .site main .rx-door-btn { min-height: 48px; border-radius: 12px; }
+html[data-look="plaza"] .site .tk-pack { border-radius: 14px; background: var(--surface); }
+html[data-look="plaza"] .site .tk-pack.tk-best { border-color: #c47c06; }
+html[data-look="plaza"] .site .tk-ribbon { padding: 4px 12px; border-radius: 6px; background: #f7b32b; color: #1d1813; }
+
+/* ── Whose page it is: the wall, and the name under it ─────────────── */
+html[data-look="plaza"] .site .member-hero { display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); overflow: visible; }
+html[data-look="plaza"] .site .member-hero::after { content: none; }
+html[data-look="plaza"] .site .member-hero-photo { position: static; height: clamp(130px, 34vw, 220px); margin-bottom: 18px; border-radius: 16px; overflow: hidden; }
+html[data-look="plaza"] .site .member-hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 84%; }
+html[data-look="plaza"] .site .member-hero-eyebrow { color: var(--accent); font-size: 1rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site .member-hero h1 { color: var(--head); font-size: clamp(2rem, 7.6vw, 3rem); }
+html[data-look="plaza"] .site .member-hero p:last-child { color: var(--text-2); }
+html[data-look="plaza"] .site .mk-head { border: 0; background: none; padding-bottom: 6px; }
+
+/* What works needs no label to say so; what does not yet keeps its own (docs/CONFIGURATION.md, the register at /status). */
+html[data-look="plaza"] .site main [data-capability="REAL"] { display: none; }
+@media (max-width: 699px) { html[data-look="plaza"] .site main table.table { display: block; overflow-x: auto; } }

@@ -1,6 +1,5 @@
 'use client';
 
-import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PLACE_CHOSEN_EVENT } from '@/ui/components/place-picker';
@@ -21,7 +20,11 @@ import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
  */
 
 export const MAPLIBRE_VERSION = '6.11.2';
-export const STYLE = '/api/map/styles/dark';
+/** The colours of the map are the ones of the page around it: by day on "la plaza" (docs/LOOK.md), and dark on dark pages and on the site as it was before. */
+export function mapStyle(): string {
+  const { look, theme } = document.documentElement.dataset;
+  return `${window.location.origin}/api/map/styles/${look === 'plaza' && theme !== 'dark' ? 'liberty' : 'dark'}`;
+}
 
 type Point = { latitude: number; longitude: number };
 
@@ -41,7 +44,8 @@ type Tracking = {
 };
 
 export async function loadMapLibre() {
-  const maplibre = await import('maplibre-gl');
+  // Its styles come with it: 10 KB that nobody waits for before the page is drawn, and that a page whose map is never opened does not ask for.
+  const [maplibre] = await Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')]);
   maplibre.setWorkerUrl(`/maplibre/${MAPLIBRE_VERSION}/maplibre-gl-worker.mjs`);
   return maplibre;
 }
@@ -82,7 +86,7 @@ export function GoMap(props: Props) {
       const center = props.mode === 'pick' ? props.initial : props.mode === 'track' ? null : props.store;
       const instance = new maplibre.Map({
         container: container.current,
-        style: `${window.location.origin}${STYLE}`,
+        style: mapStyle(),
         center: center ? [center.longitude, center.latitude] : [-87.2, 14.1],
         zoom: props.mode === 'pick' ? (props.zoom ?? 15) : 14,
         attributionControl: { compact: true },

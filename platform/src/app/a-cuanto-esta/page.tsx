@@ -59,20 +59,20 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
   const change = (one: Known) => {
     const way = how(one);
     if (!one.before || !way || way === 'same') return null;
-    return <span className={`pz-way is-${way}`}><Arrow way={way} />{money(one, Math.abs(one.amount - one.before.amount))}</span>;
+    return <span className={`pq-way is-${way}`}><Arrow way={way} />{money(one, Math.abs(one.amount - one.before.amount))}</span>;
   };
   const tag = (one: Known) => {
     const line = lineOf(keyOf(one));
     return (
       <li key={keyOf(one)}>
-        <details className="pz-tag">
+        <details className="pq-tag">
           <summary>
-            <span className="pz-name">{nameOf(one)}{city(one) ? <small>{city(one)}</small> : null}</span>
+            <span className="pq-name">{nameOf(one)}{city(one) ? <small>{city(one)}</small> : null}</span>
             <Line points={line} />
-            <span className="pz-cost"><b>{money(one, one.amount)}</b><small>{words.unit[one.unit]}</small></span>
+            <span className="pq-cost"><b>{money(one, one.amount)}</b><small>{words.unit[one.unit]}</small></span>
             {change(one)}
           </summary>
-          <div className="pz-more">
+          <div className="pq-more">
             <Line points={line} big label={`${page.yearLine}: ${line.map(({ month: at, amount }) => `${month(at)} ${money(one, amount)}`).join(', ')}`} ends={line.length > 1 ? [{ month: month(line[0]!.month), amount: money(one, line[0]!.amount) }, { month: month(one.month), amount: money(one, one.amount) }] : undefined} />
             <p>{[one.before && how(one) !== 'same' ? words[how(one) as 'up' | 'down'](month(one.before.month), money(one, one.before.amount)) : one.before ? words.same(month(one.before.month)) : '', one.yearAgo ? words.year(money(one, one.yearAgo.amount)) : ''].filter(Boolean).join(' ')}</p>
             {one.kind === 'shop' ? <a href={`/roxi/chat#di=${encodeURIComponent(`${list} ${nameOf(one).toLocaleLowerCase('es')}`)}`}>{words.put(nameOf(one).toLocaleLowerCase('es'))}</a> : null}
@@ -82,7 +82,7 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
     );
   };
   const movers = (title: string, way: 'up' | 'down', some: readonly Known[]) => (some.length ? (
-    <section className={`pz-movers is-${way}`}>
+    <section className={`pq-movers is-${way}`}>
       <h2><Arrow way={way} />{title}</h2>
       <ol>{some.map((one) => <li key={one.food}><span>{nameOf(one)}</span><b>{money(one, one.amount)}</b><small>{page.then(money(one, one.before!.amount))}</small></li>)}</ol>
     </section>
@@ -90,21 +90,21 @@ export default async function PricesPage({ searchParams }: { searchParams: Promi
 
   return (
     <AppShell t={t} language={language} theme={theme} member={member}>
-      <article className="pz">
-        <header className="pz-hero">
-          <div className="pz-words">
+      <article className="pq">
+        <header className="pq-hero">
+          <div className="pq-words">
             <h1>{page.title}</h1>
             <p>{page.lead}</p>
             <nav aria-label={page.country}>{tabs.map((one) => <a key={one} href={`/a-cuanto-esta?pais=${one}`} aria-current={one === country ? 'page' : undefined}>{names[one]}</a>)}</nav>
           </div>
           {basket ? <Scale months={lineOf('basket|shop|country')} title={page.basket} cost={money(basket, basket.amount)} month={month(basket.month)} each={page.month} change={ofBasket} /> : null}
         </header>
-        {up.length || down.length ? <div className="pz-moved">{movers(page.most, 'up', up)}{movers(page.least, 'down', down)}</div> : null}
-        {!prices.length ? <p className="pz-empty">{page.empty}</p> : null}
-        {shop.length ? <section><h2>{page.shop}</h2><ul className="pz-list">{shop.map(tag)}</ul></section> : null}
-        {wholesale.length ? <section><h2>{page.wholesale}</h2><p className="pz-lead">{page.wholesaleLead}</p><ul className="pz-list">{wholesale.map(tag)}</ul></section> : null}
-        <p className="pz-do"><a href="/roxi/lista">{page.list}</a><a href="/roxi/chat">{page.ask}</a></p>
-        <footer className="pz-from"><h2>{page.sources}</h2><p>{page.care}</p><p>{basket ? page.inide : page.fao}{basket && wholesale.length ? ` ${page.fao}` : ''}</p><p>{[...new Set(prices.map(({ origin }) => origin))].join(' · ')}</p></footer>
+        {up.length || down.length ? <div className="pq-moved">{movers(page.most, 'up', up)}{movers(page.least, 'down', down)}</div> : null}
+        {!prices.length ? <p className="pq-empty">{page.empty}</p> : null}
+        {shop.length ? <section><h2>{page.shop}</h2><ul className="pq-list">{shop.map(tag)}</ul></section> : null}
+        {wholesale.length ? <section><h2>{page.wholesale}</h2><p className="pq-lead">{page.wholesaleLead}</p><ul className="pq-list">{wholesale.map(tag)}</ul></section> : null}
+        <p className="pq-do"><a href="/roxi/lista">{page.list}</a><a href="/roxi/chat">{page.ask}</a></p>
+        <footer className="pq-from"><h2>{page.sources}</h2><p>{page.care}</p><p>{basket ? page.inide : page.fao}{basket && wholesale.length ? ` ${page.fao}` : ''}</p><p>{[...new Set(prices.map(({ origin }) => origin))].join(' · ')}</p></footer>
       </article>
     </AppShell>
   );

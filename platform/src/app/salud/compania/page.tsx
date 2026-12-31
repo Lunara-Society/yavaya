@@ -8,6 +8,7 @@ import { viewerTimeZone, zonedFormat } from '@/server/time/viewer';
 import { intlLocale } from '@/ui/mercadito/format';
 import { siteContext } from '@/ui/site/context';
 import { SiteShell } from '@/ui/site/site-shell';
+import { PlazaWall } from '@/ui/plaza/wall';
 import './compania.css';
 
 export const dynamic = 'force-dynamic';
@@ -31,7 +32,8 @@ export default async function CompanyPage() {
   const count = waiting === 0 ? t('company.waiting_none') : waiting === 1 ? t('company.waiting_one') : t('company.waiting', { count: waiting });
 
   return (
-    <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
+    <SiteShell c={c} t={t} language={language} theme={theme} member={member} house="salud">
+      <PlazaWall house="salud" />
       <section className="cp-hero">
         <div className="wrap">
           <p className="eyebrow">{t('district.salud.name')}</p>

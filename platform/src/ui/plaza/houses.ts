@@ -22,7 +22,7 @@ export const HOUSES = [
   { key: 'aprender', href: '/aprender', name: 'district.aprender.name', sign: '#8f4c0f', wall: '#f1bb4a', night: '#f7c568' },
   { key: 'negocios', href: '/negocios', name: 'district.negocios.name', sign: '#363c43', wall: '#868d91', night: '#c9d0d6' },
   { key: 'campo', href: '/campo', name: 'district.campo.name', sign: '#545a1f', wall: '#b3b058', night: '#d3d67e' },
-  { key: 'barrio', href: '/barrio', name: 'district.barrio.name', sign: '#a83232', wall: '#ef8c77', night: '#ff9d92' },
+  { key: 'barrio', href: '/barrio', name: 'district.barrio.name', sign: '#992b2b', wall: '#ef8c77', night: '#ff9d92' },
   { key: 'diaspora', href: '/diaspora', name: 'district.diaspora.name', sign: '#2c3489', wall: '#7d88cb', night: '#b3baff' },
 ] as const satisfies readonly { key: string; href: string; name: MessageKey; sign: string; wall: string; night: string }[];
 export type HouseKey = (typeof HOUSES)[number]['key'];

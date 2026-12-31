@@ -12,14 +12,15 @@
 .pz-volcano img { display: block; width: 100%; max-width: none; height: auto; }
 .pz-say { position: relative; padding-top: 26px; padding-bottom: 22px; }
 .pz .pz-hello { margin: 0 0 4px; font-size: 1.12rem; font-weight: 700; }
-.pz .pz-hello a { text-underline-offset: 4px; }
+.pz .pz-hello a { text-underline-offset: 4px; white-space: nowrap; }
 /* As large as one line of it allows: the question is one. */
 .pz .pz-hero h1 { margin-bottom: 16px; font-size: clamp(2rem, calc((100vw - 34px) / 9.1), 4.5rem); line-height: 1.05; color: #1d1813; text-wrap: balance; }
 [data-theme="dark"] .pz .pz-hero :is(h1, .pz-hello, .pz-hello a) { color: #f8efd9; }
 .pz .pz-hero .pz-hello { color: #1d1813; }
 .pz-ask { display: flex; gap: 8px; max-width: 640px; padding: 7px; border-radius: 18px; background: #ffffff; box-shadow: 5px 9px 20px -6px rgba(29, 24, 19, 0.38); }
 .pz-ask input { flex: 1; min-width: 0; min-height: 52px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: #1d1813; font: 500 1.1rem var(--sans); -webkit-appearance: none; appearance: none; }
-.pz-ask input::placeholder { color: #6b6054; opacity: 1; }
+.pz .pz-ask input { border: 0; background: none; color: #1d1813; }
+.pz .pz-ask input::placeholder { color: #6b6054; opacity: 1; }
 .pz-ask input::-webkit-search-cancel-button { display: none; }
 .pz .pz-ask .btn { min-height: 52px; padding: 0 20px 4px; }
 
@@ -42,9 +43,11 @@
 .pz-leaf.is-right { right: 0; transform-origin: 100% 50%; } .pz-leaf.is-right img { right: -130.23%; }
 .pz-leaf::after { content: ""; position: absolute; inset: 0; background: #1b0f05; opacity: 0; }
 .pz .pz-name { position: absolute; left: 15.6%; right: 15.6%; top: 31.6%; height: 7.6%; display: grid; place-items: center; color: var(--sign); font: 400 9.6cqw/1 var(--serif); white-space: nowrap; }
+/* By night the lamp leaves the board darker, and so its letters too. */
+[data-theme="dark"] .pz .pz-name { color: color-mix(in srgb, var(--sign) 58%, #000000); }
 .pz-house[data-house="salud"] .pz-name { font-size: 7.4cqw; }
 /* The bougainvillea hangs over the first part of this board. */
-.pz-house[data-house="community"] .pz-name { left: 27%; right: 13.5%; font-size: 9cqw; }
+.pz-house[data-house="community"] .pz-name { left: 26%; right: 15.4%; font-size: 8.6cqw; }
 .pz-new { position: absolute; left: 50%; top: 94.6%; translate: -50% 0; padding: 3px 10px; border-radius: 8px; background: #1d1813; color: #ffffff; font-size: 0.86rem; font-weight: 700; white-space: nowrap; }
 .pz-what { display: grid; place-items: center; height: var(--foot); padding: 0 8px; background: #cfc5b8; color: #1d1813; font-size: 1.03rem; font-weight: 700; line-height: 1.15; text-align: center; }
 [data-theme="dark"] .pz-what { background: #1f1a17; color: #f8efd9; }

@@ -47,7 +47,7 @@ export function PlazaHome({ c, t, locale, night, now, name, talk, pulse, offer }
       <section className="pz-hero" aria-labelledby="pz-h">
         {night ? null : <><Pic className="pz-sky" name="cielo" width={1800} height={900} first /><Pic className="pz-volcano" name="volcan" width={1500} height={525} first /></>}
         <div className="wrap pz-say">
-          <p className="pz-hello">{name ? t('plaza.hello.named', { hello, name }) : hello}{name && talk ? <> · <Link href="/roxi/hoy">{t('plaza.today')}</Link></> : null}</p>
+          <p className="pz-hello">{name ? t('plaza.hello.named', { hello, name: name.split(/\s+/)[0]! }) : hello}{name && talk ? <> · <Link href="/roxi/hoy">{t('plaza.today')}</Link></> : null}</p>
           <h1 id="pz-h">{t('plaza.title')}</h1>
           <AskBox talk={talk} label={t('plaza.ask.label')} placeholder={t('plaza.ask.placeholder')} go={t('plaza.ask.go')} />
         </div>

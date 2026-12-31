@@ -10,6 +10,7 @@ import { createTranslator } from '@/i18n';
 import { db } from '@/server/db/client';
 import { lookEnabled } from '@/server/domains/platform/looks';
 import { byNight, plazaOn } from '@/ui/plaza/look';
+import { OldWorldsStyles } from '@/ui/site/old-worlds-styles';
 import { ERROR_TEXTS_ID, errorTexts } from '@/i18n/error-texts';
 import './globals.css';
 
@@ -124,6 +125,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} data-theme={themeHere ?? undefined} data-look={plaza ? 'plaza' : undefined} style={artNote}>
       <body>
+        {plaza ? null : <OldWorldsStyles />}
         {/* The error page's words, so the boundary needs no dictionary (src/i18n/error-texts.ts). Data, never run. */}
         <script id={ERROR_TEXTS_ID} type="application/json" dangerouslySetInnerHTML={{ __html: errorJson }} />
         {/* Santuario is candlelit whatever the member chose (config/preferences.ts); this keeps that true across navigation. */}

@@ -1,6 +1,7 @@
+import './pages.css';
 import type { Translator } from '@/i18n';
 import { houseOf, type HouseKey } from './houses';
-import { byNight } from './look';
+import { byNight, plazaOn } from './look';
 
 /**
  * The painted wall that opens a district's page: the same paint, the same sun and the same things as beside its door in the
@@ -26,3 +27,6 @@ export async function Wall({ house, t }: { house: HouseKey; t?: Translator }) {
     </div>
   );
 }
+
+/** The same wall for a page that keeps its older opening when the owner turns the look off: nothing then. */
+export const PlazaWall = async (props: { house: HouseKey; t?: Translator }) => ((await plazaOn()) ? <Wall {...props} /> : null);
