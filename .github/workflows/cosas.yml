@@ -1,0 +1,42 @@
+name: Cosas
+# Makes the picture of each everyday thing (tools/calle/things.py), all on one machine. They are left in the run's files.
+on:
+  push:
+    branches: [claude/cosas]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  things:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        share: ["estafa precios bus papeles cartas", "ayudas turno juntos cortes repaso", "alcanza felicita volvi llego hoy", "imagen lista facil guias"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/calle
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Bring Blender
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+          pip install --no-cache-dir bpy==5.3.1
+      - name: Photograph
+        env:
+          SHARE: ${{ matrix.share }}
+        run: |
+          mkdir -p out && cd tools/calle
+          for k in $SHARE; do python things.py "$k" "$GITHUB_WORKSPACE/out/$k.png" 760 160 | grep -vE '^Fra:|^$' || true; test -s "$GITHUB_WORKSPACE/out/$k.png"; done
+      - id: name
+        run: echo "n=$(echo '${{ matrix.share }}' | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: things-${{ steps.name.outputs.n }}
+          path: out
+          compression-level: 0
+          retention-days: 14

@@ -3,7 +3,7 @@
 Everything that is not built here (plaster, wood, tiles, fruit, chairs) comes from Poly Haven, which gives it away (CC0).
 Units are metres; the wall stands on y = 0, the street is towards -y, and z is up.
 """
-import json, math, os, random, urllib.request
+import json, math, os, random, re, urllib.request
 import bpy, bmesh
 from mathutils import Vector, Matrix, Euler, noise
 
@@ -378,7 +378,7 @@ def load(asset, res='1k'):
     for rel, inc in b['include'].items(): fetch(inc['url'], f'{d}/{rel}')
     with bpy.data.libraries.load(path, link=False) as (src, dst): dst.objects = src.objects
     objs = [o for o in dst.objects if o and o.type in ('MESH', 'EMPTY', 'CURVE')]
-    have = {os.path.basename(r).lower(): os.path.join(d, r) for r in b['include']}; stem = lambda n: os.path.splitext(n)[0]; stems = {stem(k): v for k, v in have.items()}
+    have = {os.path.basename(r).lower(): os.path.join(d, r) for r in b['include']}; stem = lambda n: re.sub(r'_[1248]k$', '', os.path.splitext(n)[0]); stems = {stem(k): v for k, v in have.items()}
     for im in bpy.data.images:
         if im.source != 'FILE' or im.filepath in have.values() or im in _images.values(): continue
         base = os.path.basename(im.filepath.replace('\\', '/')).lower(); hit = have.get(base) or stems.get(stem(base))
