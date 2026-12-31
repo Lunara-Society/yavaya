@@ -1,3 +1,4 @@
+import { tradeEs } from './trade';
 /**
  * Spanish dictionary — the reference locale.
  *
@@ -20,6 +21,7 @@ import { datesEs } from './dates';
 import { identityAssetsEs } from './identity-assets';
 
 export const es = {
+  ...tradeEs,
   // --- Brand ---------------------------------------------------------------
   'brand.name': 'Yavaya',
   'brand.tagline': 'La plaza de Centroamérica',

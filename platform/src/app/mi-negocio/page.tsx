@@ -74,6 +74,11 @@ export default async function MyBusinessPage() {
           </p>
           <h1>{t('negocio.title')}</h1>
           <p className="lead mb0">{t('negocio.lead')}</p>
+          <div className="btn-row" style={{ marginTop: 16 }}>
+            <Link href="/mi-negocio/resultados" className="btn btn-gold">{locale === 'en' ? 'See results' : 'Ver resultados'}</Link>
+            <Link href="/cotizaciones" className="btn btn-line">{locale === 'en' ? 'Quotes' : 'Cotizaciones'}</Link>
+            <Link href="/lo-busco" className="btn btn-line">{locale === 'en' ? 'Open requests' : 'Lo Busco'}</Link>
+          </div>
         </div>
       </section>
 

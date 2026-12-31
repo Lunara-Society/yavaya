@@ -45,3 +45,4 @@ export * from './connect';
 export * from './shield';
 export * from './turns';
 export * from './business-plans';
+export * from './trade';

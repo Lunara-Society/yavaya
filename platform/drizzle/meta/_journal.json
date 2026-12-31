@@ -582,6 +582,13 @@
       "when": 1798739567043,
       "tag": "0082_together",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1798753837241,
+      "tag": "0083_buyer_quotes",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { TradeVisit } from "@/ui/trade/events";
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { recentPreviousName } from '@/server/domains/identity/display-name';
@@ -88,6 +89,7 @@ export default async function MemberProfilePage({ params, searchParams }: PagePr
 
   return (
     <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
+      {userId!==profile.userId && <TradeVisit subject={profile.userId} profile/>}
       {/* The card is the profile made to be passed on: the owner shares their own, anyone can share someone else's. */}
       <div className="wrap idp-bar">
         {isOwner ? (

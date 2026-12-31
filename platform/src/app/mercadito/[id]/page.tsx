@@ -1,3 +1,4 @@
+import { TradeVisit } from "@/ui/trade/events";
 import type { Metadata } from 'next';
 import { previewMetadata } from '@/ui/site/share-meta';
 import { randomUUID } from 'node:crypto';
@@ -93,6 +94,7 @@ export default async function ListingPage({ params, searchParams }: Params) {
 
   return (
     <SiteShell c={c} t={t} language={language} theme={theme} member={member} current="mercadito" tone="mercadito">
+      {!own && <TradeVisit subject={listing.id}/>}
       {structured ? <JsonLd data={structured} /> : null}
       <div className="wrap">
         <p style={{ marginTop: 18 }}>
@@ -162,7 +164,7 @@ export default async function ListingPage({ params, searchParams }: Params) {
               ) : listing.seller.whatsappE164 ? (
                 <>
                   <a
-                    className="btn mk-wa"
+                    data-trade-contact="" className="btn mk-wa"
                     style={{ width: '100%' }}
                     href={whatsappLink(
                       listing.seller.whatsappE164,

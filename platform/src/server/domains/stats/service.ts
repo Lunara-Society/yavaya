@@ -1,7 +1,7 @@
 import 'server-only';
 import { and, gte, lt, sql } from 'drizzle-orm';
 import type { Executor } from '@/server/db/client';
-import { pageViewsDaily, webVitalsDaily } from '@/server/db/schema';
+import { tradeEvents, pageViewsDaily, webVitalsDaily } from '@/server/db/schema';
 import { SITE_STATS_RULES } from '@/config/business-rules';
 import { requirePermission, type AuthContext } from '@/server/domains/access/authorize';
 import { band, METRICS, type Device, type Metric } from './rules';
@@ -77,6 +77,7 @@ export async function recordStats(executor: Executor, events: readonly StatsEven
 /** Deletes counts older than SITE_STATS_RULES.keepDays. */
 export async function purgeSiteStats(executor: Executor, now = new Date()): Promise<{ views: number; vitals: number }> {
   const cutoff = statsDay(new Date(now.getTime() - SITE_STATS_RULES.keepDays * 24 * 60 * 60 * 1000));
+  await executor.delete(tradeEvents).where(lt(tradeEvents.day,statsDay(new Date(now.getTime()-90*86400000))));
   const views = await executor.delete(pageViewsDaily).where(lt(pageViewsDaily.day, cutoff)).returning({ day: pageViewsDaily.day });
   const vitals = await executor.delete(webVitalsDaily).where(lt(webVitalsDaily.day, cutoff)).returning({ day: webVitalsDaily.day });
   return { views: views.length, vitals: vitals.length };

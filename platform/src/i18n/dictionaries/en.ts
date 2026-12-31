@@ -1,3 +1,4 @@
+import { tradeEn } from './trade';
 import type { Dictionary } from './es';
 import { connectEn } from './connect';
 import { filmAdsEn } from './film-ads';
@@ -15,6 +16,7 @@ import { identityAssetsEn } from './identity-assets';
 
 /** English dictionary. Must stay key-complete with `es`; the type enforces it. */
 export const en: Dictionary = {
+  ...tradeEn,
   'brand.name': 'Yavaya',
   'brand.tagline': 'The town square of Central America',
   'brand.description':

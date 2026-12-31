@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, ne, or, sql } from 'drizzle-orm';
 import { getTableName, type SQL } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import type { Executor } from '@/server/db/client';
@@ -36,6 +36,9 @@ import {
   media,
   mercaditoListings,
   mercaditoSavedSearches,
+  tradeQuotes,
+  tradeEvents,
+  wantedRequests,
   miradorBlocks,
   miradorComments,
   miradorFollows,
@@ -144,6 +147,11 @@ const PERSONAL: Owned[] = [
   { table: notifications, owner: notifications.userId },
   { table: notificationPreferences, owner: notificationPreferences.userId },
   { table: mercaditoSavedSearches, owner: mercaditoSavedSearches.userId },
+  // Private quotes go with either party. Remove them before dropping their parent request.
+  { table: tradeQuotes, owner: tradeQuotes.sellerId },
+  { table: tradeQuotes, owner: tradeQuotes.buyerId },
+  { table: wantedRequests, owner: wantedRequests.buyerId },
+  { table: tradeEvents, owner: tradeEvents.sellerId },
   { table: boardAlerts, owner: boardAlerts.userId },
   { table: roxiConversations, owner: roxiConversations.userId },
   { table: roxiConnections, owner: roxiConnections.userId },
@@ -311,7 +319,13 @@ async function removePublicContent(tx: Executor, userId: string, now: Date): Pro
   const photos = await tx
     .update(media)
     .set({ status: REMOVED, removedAt: now, sourceSha256: '' })
-    .where(and(eq(media.ownerUserId, userId), eq(media.status, 'active')))
+    // Each trade image is unique to a single proposal, even if it was uploaded by the other party.
+    .where(and(eq(media.status, 'active'), or(
+      eq(media.ownerUserId, userId),
+      and(eq(media.purpose, 'trade_quote'), sql`${media.id} in (
+        select jsonb_array_elements_text(${tradeQuotes.photos})::uuid from ${tradeQuotes} where ${tradeQuotes.buyerId} = ${userId}
+      )`),
+    )))
     .returning({ key: media.storageKey });
   const films = await tx.select({ key: filmJobs.storageKey }).from(filmJobs).where(eq(filmJobs.ownerUserId, userId));
   const references = await tx.select({ key: filmAssets.storageKey }).from(filmAssets).where(eq(filmAssets.ownerUserId, userId));

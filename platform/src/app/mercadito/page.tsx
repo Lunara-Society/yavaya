@@ -78,6 +78,12 @@ export default async function MercaditoPage({ searchParams }: { searchParams: Pr
   }
   const filtered = Boolean(query || category || placeCode);
 
+  const requestOffers = (
+    <Link className="btn btn-line" href={query ? '/lo-busco?q=' + encodeURIComponent(query) : '/lo-busco'}>
+      {locale === 'en' ? 'Request offers' : 'Lo Busco · Pedir ofertas'}
+    </Link>
+  );
+
   const href = (next: Partial<Record<keyof Search, string | undefined>>) => {
     const merged = { q: query, cat: category, place: placeLink, ...next };
     const search = new URLSearchParams();
@@ -109,6 +115,7 @@ export default async function MercaditoPage({ searchParams }: { searchParams: Pr
                   {t('mercadito.browse.mine')}
                 </Link>
               ) : null}
+              {member && (!filtered || result.items.length > 0) ? requestOffers : null}
               <Link className="btn btn-gold" href="/mercadito/publish">
                 {t('mercadito.browse.publish_free')}
               </Link>
@@ -177,6 +184,7 @@ export default async function MercaditoPage({ searchParams }: { searchParams: Pr
               <Link className="btn btn-line" href="/mercadito">
                 {t('mercadito.browse.clear')}
               </Link>
+              {requestOffers}
               <Link className="btn btn-gold" href="/mercadito/publish">
                 {t('mercadito.browse.publish_free')}
               </Link>

@@ -9,6 +9,7 @@ import { dealCount } from '@/server/domains/mercadito/deals';
 import { sellerListings } from '@/server/domains/mercadito/service';
 import { OPEN_STATUSES } from '@/server/domains/mercadito/rules';
 import { money } from '../money';
+import { track } from '@/server/domains/trade/results';
 import { forAnyone } from '../member';
 import { memberByYayId } from '@/server/domains/safety/blocks';
 
@@ -25,6 +26,8 @@ export const GET = forAnyone(async ({ request, userId, locale }) => {
   const [owner] = await db().select({ name: users.displayName, yayId: users.yayId, since: users.createdAt, phoneVerifiedAt: users.phoneVerifiedAt, status: users.status }).from(users).where(eq(users.id, ownerId)).limit(1);
   if (!owner || (owner.status !== 'active' && ownerId !== userId)) throw errors.notFound('user');
   const [deals, founder, listings] = await Promise.all([dealCount(db(), ownerId), founderOf(db(), ownerId, locale), sellerListings(db(), ownerId, locale, { publicOnly: true })]);
+  // A failed counter must never prevent a member from opening a stall.
+  if (userId && userId !== ownerId) await track(userId, { kind: 'profile', subject: ownerId }).catch(() => undefined);
   const yayId = formatYayId(owner.yayId);
   const base = siteUrl();
   return {
