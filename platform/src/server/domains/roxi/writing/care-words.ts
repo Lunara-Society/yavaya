@@ -13,7 +13,7 @@ export const ILL = [
   'herida*', 'fractura*', 'esguince*', 'desgarre*', 'quemadura*', 'hemorragia*', 'sangrado*', 'hinchazon', 'embaraz*', 'prenatal', 'amamant*', 'no_quiere_mamar', 'dar_de_mamar', 'menstruacion', 'mi_regla', 'ultima_regla', 'condon*', 'preservativo*', 'menopausia', 'colico*', 'orina', 'orino', 'orinar', 'popo', 'prostata', 'vesicula', 'apendice', 'higado', 'sintoma*', 'enfermo', 'enferma', 'enferme', 'enfermos', 'enfermedad*', 'contagios*',
   'pastilla*', 'medicina*', 'medicamento*', 'antibiotico*', 'amoxicilina', 'ibuprofeno', 'acetaminofen', 'paracetamol', 'aspirina*', 'diclofenac*', 'omeprazol', 'losartan', 'enalapril', 'metformina', 'loratadina', 'insulina', 'jarabe*', 'pomada*', 'inyeccion*', 'inyecta*', 'dosis', 'vacuna*', 'recetaron', 'me_receto', 'le_receto', 'anticoncept*', 'suero', 'laxante*', 'purgante*', 'desparasit*', 'guard* reposo', 'reposo absoluto', 'mandaron_reposo', 'dieron_reposo', 'mandaron a_reposar', 'radiografia*', 'ultrasonido*', 'quimioterapia', 'cirugia*', 'me_operaron', 'lo_operaron', 'la_operaron', 'me_van_a_operar', 'me_operan', 'examen* de_sangre', 'examen* de_orina', 'examen* del_azucar',
   'dentista*', 'ginecolog*', 'pediatra*', 'dermatolog*', 'cardiolog*', 'oculista*', 'oftalmolog*', 'urolog*', 'neurolog*', 'a_que_medico', 'a_que_doctor', 'que_medico', 'que_doctor', 'me_dijo_el_doctor', 'me_dijo_el_medico', 'el_doctor me_dijo', 'el_medico me_dijo', 'al_doctor', 'al_medico', 'cita_medica', 'cita con_el_doctor', 'cita con_el_medico',
-  'muela*', 'una_quemada', 'me_enterre_un', 'me_enterre_una', 'me_clave_un', 'me_clave_una', 'me_corte con_un', 'me_corte con_una', 'me_queme con', 'cuesta tragar', 'puedo tragar', 'puede tragar', 'convulsi*', 'trancazo', 'no_oye', 'veo_borroso', 'veo_doble', 'veo_nublado', 'no_oigo', 'me_quede_sin_voz', 'da_vueltas la_cabeza', 'no_puedo_dormir', 'no_he_podido_dormir', 'sin_dormir_bien', 'tengo_puntos', 'puntos_puestos', 'quitan los_puntos', 'quitan_los_puntos', 'se_cayo de_la_cama', 'me_duele_mucho', 'me_duele_aqui', 'me_duele_todo', 'le_duele_mucho', 'no_me_baja', 'no_me_ha_bajado', 'me_bajo la_regla', 'me_vino la_regla', 'dolor de_la_regla', 'dolor de_regla', 'ojos_rojos', 'ojo_rojo', 'ojos_amarillos', 'panza_dura', 'barriga_dura', 'estomago_duro', 'panza la_tiene_dura', 'nariz_tapada',
+  'muela*', 'una_quemada', 'me_enterre_un', 'me_enterre_una', 'me_clave_un', 'me_clave_una', 'me_corte con_un', 'me_corte con_una', 'me_queme con', 'me_siento debil', 'se_siente debil', 'reuma*', 'cuesta tragar', 'puedo tragar', 'puede tragar', 'convulsi*', 'trancazo', 'no_oye', 'veo_borroso', 'veo_doble', 'veo_nublado', 'no_oigo', 'me_quede_sin_voz', 'da_vueltas la_cabeza', 'no_puedo_dormir', 'no_he_podido_dormir', 'sin_dormir_bien', 'tengo_puntos', 'puntos_puestos', 'quitan los_puntos', 'quitan_los_puntos', 'se_cayo de_la_cama', 'me_duele_mucho', 'me_duele_aqui', 'me_duele_todo', 'le_duele_mucho', 'no_me_baja', 'no_me_ha_bajado', 'me_bajo la_regla', 'me_vino la_regla', 'dolor de_la_regla', 'dolor de_regla', 'ojos_rojos', 'ojo_rojo', 'ojos_amarillos', 'panza_dura', 'barriga_dura', 'estomago_duro', 'panza la_tiene_dura', 'nariz_tapada',
 ];
 
 /** Parts of a body. One of them and one of `WRONG` make it clear: "se le hinchan los tobillos", and not "la puerta se me hinchó". */
@@ -26,7 +26,7 @@ export const WRONG = [
 /** These are about a body, whatever else the message speaks of. */
 export const ANYWAY = ['me_mordio', 'le_mordio', 'lo_mordio', 'la_mordio', 'me_pico_un', 'me_pico_una', 'le_pico_un', 'le_pico_una', 'me_picaron los', 'me_picaron las'];
 /** Only when she has nothing else: somebody sad says it too, and then she listens to them. */
-export const UNWELL = ['me_siento mal', 'me_siento peor', 'me_siento debil', 'se_siente mal', 'se_siente debil', 'no_me_siento_bien', 'no_se_siente_bien', 'no_quiere_comer', 'me_canso_mucho'];
+export const UNWELL = ['me_siento mal', 'me_siento peor', 'se_siente mal', 'no_me_siento_bien', 'no_se_siente_bien', 'no_quiere_comer', 'me_canso_mucho'];
 
 /** With one of these, the same words are about something else: "pastillas de freno", "un vestido para embarazada", "una exposición sobre el dengue". */
 export const ELSEWHERE = [
@@ -38,6 +38,15 @@ export const ELSEWHERE = [
   'despid*', 'despedid*', 'jefe*', 'jefa*', 'patron*', 'contrato*', 'permiso*', 'derechos', 'tengo_derecho', 'derecho_a', 'ley', 'demanda*', 'constancia*', 'incapacidad*', 'alquil*', 'seguro_social', 'inss', 'trabajo', 'empleo',
   'escuela*', 'colegio*', 'maestr*', 'profe*', 'empleado*', 'encargado*',
   'ruido*', 'bulla', 'vecin*', 'musica',
+  'perdi mi_embarazo', 'como_le_digo', 'como_les_digo', 'como_se_lo_digo', 'contarle', 'turnarnos', 'entre_hermanos', 'entre_todos',
+];
+
+/** Somebody is sad, and says it with the words of a body or of a family: they are listened to, and not sent to a doctor. Whoever may hurt themselves is heard before any of this (`FIRST` in intents.ts). */
+export const SORROW = [
+  'corazon_roto', 'roto el_corazon', 'rompio el_corazon', 'rompieron el_corazon', 'partido el_corazon', 'duele el_alma', 'duele_la_vida', 'mal_de_animo', 'nadie_me_quiere', 'a_nadie_le_importo', 'ya_no_me_quiere', 'me_traiciono', 'me_engano mi', 'no_paro_de_llorar', 'lloro todas_las_noches', 'lloro todos_los_dias', 'ganas_de_llorar', 'agonizando', 'de_luto',
+  'me_siento vaci*', 'me_siento culpable', 'me_siento inutil', 'me_siento un_fracaso', 'me_siento un_estorbo', 'me_siento triste', 'me_siento deprimid*', 'me_siento muy_sol*', 'me_siento_sol*', 'me_siento abandonad*', 'me_siento invisible', 'me_senti_mal', 'da_tristeza', 'un_mal_momento', 'que_hacer con_mi_vida', 'sin_nadie', 'nadie_se_acordo', 'estoy triste', 'estoy deprimid*', 'muy_triste',
+  'murio_mi', 'se_murio mi', 'se_me_murio', 'se_nos_murio', 'fallecio', 'enterramos a', 'extrano_a', 'extrano mucho', 'perdi a_mi_hij*', 'perdi a_mi_mama', 'perdi a_mi_papa', 'perdi a_mi_bebe', 'perdi mi_embarazo', 'perdi el_bebe', 'esta en_el_cielo', 'desde_que se_fue mi', 'ya_no_esta con_nosotros', 'se_nos_fue',
+  'hace_falta mi_mama', 'hace_falta mi_papa', 'hace_falta mi_hij*', 'hace_falta mi_abuel*', 'hace_falta mi_espos*', 'hace_falta mi_herman*', 'me_dejo mi_espos*', 'me_dejo mi_marido', 'me_dejo mi_novi*', 'me_dejo mi_pareja', 'me_dejo mi_mujer',
 ];
 
 /** Whole ways of telling it. A message that means almost the same as one of these is about a body too, whatever its words are. */

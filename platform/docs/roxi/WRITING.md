@@ -74,6 +74,8 @@ offered. In doubt she puts up to three before them; and under an answer of her o
 "tengo un bulto en el seno" (cooking) and sent "la camisa tiene una mancha de grasa" to a doctor. Three things are looked at now:
 the words of an illness, or of something wrong with a part of a body (`care-words.ts`); how much every word tells of it, learned
 from thousands of sentences; and how near the whole of it is to ways of telling it. What she answers did not change.
+**Somebody who is sad is listened to** (`SORROW`): "me hace falta mi mamá", "me siento vacía" and "me duele el alma" used to get "ask a doctor". Whoever
+may hurt themselves is heard before any of this, by exact words, as always.
 
 | Measured on 31 December 2026 | By words alone | Now |
 |---|---|---|

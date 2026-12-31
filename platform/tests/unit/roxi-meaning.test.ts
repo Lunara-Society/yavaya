@@ -6,6 +6,7 @@ import { IS_IT_THIS, meant } from '@/server/domains/roxi/school/nearest';
 import { OURS } from '@/server/domains/roxi/school/ours';
 import { play } from '@/server/domains/roxi/school/play';
 import { aboutTheBody, talkWithCare } from '@/server/domains/roxi/writing/care';
+import { INTENTS, PHRASES } from '@/server/domains/roxi/writing/intents';
 import { bodyIn, meaningOf, nearness, shelfOf } from '@/server/domains/roxi/writing/meaning';
 import { talk } from '@/server/domains/roxi/writing/talk';
 import { OF_A_BODY, OF_A_BODY_LAST, OF_SOMETHING_ELSE, OF_SOMETHING_ELSE_LAST } from '../fixtures/roxi-care-asked';
@@ -94,6 +95,17 @@ describe('somebody who tells of their body', () => {
     expect(share([...names, ...ASKED_OF_LESSONS.map(([text]) => text)], isIt)).toBe(0);
     const care = ['health', 'emergency', 'violence', 'self_harm', 'company'];
     for (const [text, ...wanted] of [ASKED, ASKED_LATER, ASKED_LAST, ASKED_FOR_REAL].flat()) if (!wanted.some((what) => care.includes(String(what)))) expect(isIt(String(text)), String(text)).toBe(false);
+  });
+  it('somebody who is sad is listened to, and not sent to a doctor for speaking of their mother', () => {
+    for (const text of ['murió mi abuela', 'falleció mi papá ayer', 'extraño a mi hijo que está lejos', 'me siento mal de ánimo', 'me hace falta mi mamá', 'me siento vacía', 'me siento culpable', 'tengo el corazón roto', 'me duele el alma', 'me dejó mi marido', 'mi esposo ya no me quiere', 'enterramos a mi abuelo ayer', 'me siento un fracaso', 'perdí mi embarazo', 'mi papá está agonizando']) expect(talkWithCare([text], about), text).toMatchObject({ do: 'guide', id: 'company' });
+    // Whoever may hurt themselves is heard before anything else.
+    for (const text of ['me quiero morir', 'no quiero vivir desde que murió mi mamá']) expect(talkWithCare([text], about), text).toMatchObject({ do: 'danger', what: 'self_harm' });
+    // And an illness said by its name is one, however sad.
+    for (const text of ['me siento muy débil', 'mi niña tiene piojos']) expect(isIt(text), text).toBe(true);
+  });
+  it('takes nothing of what she was taught to do', () => {
+    const changed = INTENTS.flatMap((what) => PHRASES[what]!.split('|')).filter((text) => { const [before, now] = [talk([text], about), talkWithCare([text], about)]; return before.do !== now.do || JSON.stringify(before) !== JSON.stringify(now); });
+    expect(changed).toEqual([]);
   });
   it('changes nothing of what is exact: a danger, a sum, a note', () => {
     for (const text of ['mi esposo me pega', 'no respira', 'cuánto es el 15 % de 800', 'gasté 300 en pastillas', 'recuérdame tomar la pastilla a las 8', 'quiero comprar una silla de ruedas']) expect(talkWithCare([text], about), text).toEqual(talk([text], about));

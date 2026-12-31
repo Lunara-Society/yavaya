@@ -545,6 +545,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   a table of what 42,048 words mean in a file on our server (`src/server/assets/roxi-meaning/words.bin`; made by `platform/scripts/roxi-meaning`, licences in its README): no service, no model running, nothing sent anywhere, no cost. Of 40 fresh questions for
   lessons she reached none before and 20 now. The team also wrote 1,833 more ways of asking for the first lessons (`school/more-asks.ts`), and the message to a teacher asks for better ones.
   - With it, **messages about somebody's body reach "ask a doctor" far more often** (`writing/care.ts`): 13 of 40 fresh ones before, 32 now, with fewer false ones. What she answers did not change. A lesson about it is refused by its meaning too.
+  - **Somebody who is sad is listened to**: "me hace falta mi mamá" and "me siento vacía" got "ask a doctor" until now.
   - Two mistakes put right: "hay un número mal en la hoja" and "me llamo Raúl" got the emergency numbers; and Roxi without signal (AWAY.md) could refuse to be kept, depending on where the page was cut on its way.
 - `/admin/maestro` (founder only) opens the class and gives a message for Dot with a key that only teaches. Dot hands lessons in by the API, by `/mcp` or on the page `/clase`. Each one is checked; the
   owner reads and publishes; the key is erased when the class closes. New table, migration `0079_roxi_school`.

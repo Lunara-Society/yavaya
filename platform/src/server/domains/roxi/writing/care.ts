@@ -1,7 +1,6 @@
 import 'server-only';
 import { listen } from '../guides/listen';
-import { thinksAbout } from '../mind/prompt';
-import { ANYWAY, BODY_PARTS, ELSEWHERE, ILL, TELLING, UNWELL, WRONG } from './care-words';
+import { ANYWAY, BODY_PARTS, ELSEWHERE, ILL, SORROW, TELLING, UNWELL, WRONG } from './care-words';
 import { exact, hear, says } from './hear';
 import { INTENTS, PHRASES } from './intents';
 import { bodyIn, meaningOf, shelfOf, type Meaning, type Shelf } from './meaning';
@@ -16,7 +15,7 @@ import { talk, type About, type Say } from './talk';
  *
  * How well it goes, on questions that nobody had used to make it: docs/roxi/WRITING.md.
  */
-const lines = { anyway: ANYWAY, ill: ILL, part: BODY_PARTS, wrong: WRONG, elsewhere: ELSEWHERE, unwell: UNWELL };
+const lines = { anyway: ANYWAY, ill: ILL, part: BODY_PARTS, wrong: WRONG, elsewhere: ELSEWHERE, unwell: UNWELL, sorrow: SORROW };
 const exactly = Object.fromEntries(Object.entries(lines).map(([which, all]) => [which, all.map(exact)])) as Record<keyof typeof lines, Array<ReturnType<typeof exact>>>;
 type Has = (which: keyof typeof lines) => boolean;
 const hasIn = (text: string): Has => { const said = listen(text); return (which) => exactly[which].some((line) => says(said, line)); };
@@ -64,19 +63,27 @@ export const HEARD = 0.5;
 const NO_DOUBT = 0.9;
 /** What she guesses with her general ear. The rest she reads by exact words: a sum with its numbers, a note, a danger. */
 const GUESSED: ReadonlySet<Say['do']> = new Set<Say['do']>(['lost', 'choose', 'guide', 'ask_country', 'ask']);
+/** She may be hearing somebody who is sad. Then only an illness said by its name goes to a doctor; the rest is listened to. */
+const MAY_BE_SAD = 0.3;
 
 type Talked = ReturnType<typeof talk>;
-/** What she says to the last of these messages (talk.ts), gone over: "ask a doctor" where it belongs, and only there. Any danger stays. */
+/** What she says to the last of these messages (talk.ts), gone over: "ask a doctor" where it belongs and only there, and somebody sad is listened to. Any danger stays. */
 export function talkWithCare(messages: readonly string[], about: About): Talked {
   const say = talk(messages, about);
-  const text = messages[messages.length - 1] ?? '';
   const suspected = say.do === 'words' && say.key === 'health';
-  const sure = hear(text, 1)[0]?.sure ?? 0;
-  if (suspected ? sure >= HEARD : !GUESSED.has(say.do)) return say;
+  if (!suspected && !GUESSED.has(say.do)) return say;
+  const text = messages[messages.length - 1] ?? '';
+  const heard = hear(text);
+  const [sure, has] = [heard[0]?.sure ?? 0, hasIn(text)];
+  const instead = (other: Say): Talked => ({ ...other, ...(say.country ? { country: say.country } : {}) });
   const alone = suspected || say.do === 'lost' || say.do === 'choose';
-  const guess = alone || sure < NO_DOUBT || (say.do === 'guide' && (thinksAbout(say.id) || say.id === 'write_letter'));
-  const itIs = guess ? isAboutIt(text, alone, suspected) : hasIn(text)('anyway') || nearTheBody(text) >= THE_SAME;
+  const guess = alone || sure < NO_DOUBT;
+  const ill = byWords(has, false) === true;
+  if (guess && !ill && has('sorrow')) return say.do === 'guide' && say.id === 'company' ? say : instead({ do: 'guide', id: 'company' });
+  if (suspected && sure >= HEARD) return say;
+  const sad = heard.some((one) => one.what === 'company' && one.sure >= MAY_BE_SAD);
+  const itIs = sad ? ill : guess ? isAboutIt(text, alone, suspected) : has('anyway') || nearTheBody(text) >= THE_SAME;
   if (itIs === suspected) return say;
-  const instead: Say = itIs ? { do: 'words', key: 'health' } : { do: 'lost' };
-  return { ...instead, ...(say.country ? { country: say.country } : {}) };
+  // It only sounded like an illness. Somebody who is sad is heard in what else it sounded like.
+  return instead(itIs ? { do: 'words', key: 'health' } : heard[0]?.what === 'company' ? { do: 'guide', id: 'company' } : { do: 'lost' });
 }
