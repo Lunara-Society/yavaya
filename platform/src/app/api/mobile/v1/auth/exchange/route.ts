@@ -6,6 +6,7 @@ import { openMobileCode } from '@/server/auth/mobile';
 import { createSession, revokeSession, validateSession } from '@/server/auth/session';
 import { consumeRateLimit, RATE_LIMITS } from '@/server/security/rate-limit';
 import { roxiMember } from '@/server/domains/roxi/service';
+import { alphaAccessRevoked } from '@/server/domains/access/alpha';
 
 import { HTTP } from '../../http';
 
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
   const verifier = typeof body?.verifier === 'string' ? body.verifier : '';
   const opened = openMobileCode(code, verifier);
   if (!opened) return NextResponse.json({ error: 'invalid_code' }, { status: HTTP.badRequest, headers: noStore });
+  if (await alphaAccessRevoked(db(), opened.userId)) return NextResponse.json({ error: 'alpha_access_ended' }, { status: HTTP.forbidden, headers: noStore });
 
   const session = await db().transaction((tx) =>
     createSession(tx, { userId: opened.userId, ipHash: context.addressHash, userAgent: context.userAgent, remember: true }),
