@@ -14,11 +14,11 @@ const from = path.resolve(process.argv[2] ?? 'out'); const to = path.join(root, 
 const HOUSES = ['mercadito', 'services', 'work', 'yavayago', 'community', 'sanctuary', 'animals', 'hogar', 'movilidad', 'salud', 'aprender', 'negocios', 'campo', 'barrio', 'diaspora'];
 const QUALITY = { house: [50, 74], inside: [48, 70], wide: [50, 72], sky: [52, 74], thing: [54, 78], row: [46, 66] };
 
-/** A little more colour than the camera gives, as the eye sees it at ten in the morning. */
-const daylight = (image) => image.modulate({ saturation: 1.13, brightness: 1.03 }); const lamplight = (image) => image.modulate({ saturation: 1.06, brightness: 1.12 });
+/** A little more light and colour than the camera gives, as the eye sees it at ten in the morning. */
+const daylight = (image) => image.linear(1.14, -8).modulate({ saturation: 1.16 }); const lamplight = (image) => image.modulate({ saturation: 1.08, brightness: 1.18 });
 async function save(image, name, [avif, webp]) {
   const file = path.join(to, name); const raw = await image.png().toBuffer();
-  await Promise.all([sharp(raw).avif({ quality: avif, effort: 7 }).toFile(`${file}.avif`), sharp(raw).webp({ quality: webp, effort: 6, alphaQuality: 90 }).toFile(`${file}.webp`)]);
+  await Promise.all([sharp(raw).avif({ quality: avif, effort: 5 }).toFile(`${file}.avif`), sharp(raw).webp({ quality: webp, effort: 5, alphaQuality: 90 }).toFile(`${file}.webp`)]);
 }
 
 for (const house of HOUSES) for (const [night, suffix, light] of [['', '', daylight], ['-night', '-n', lamplight]]) {
@@ -33,7 +33,19 @@ for (const house of HOUSES) for (const [night, suffix, light] of [['', '', dayli
 }
 if (existsSync(path.join(from, 'sky-g.png'))) await save(sharp(path.join(from, 'sky-g.png')).resize({ width: 1800 }), 'cielo', QUALITY.sky);
 if (existsSync(path.join(from, 'volcano-g.png'))) await save(sharp(path.join(from, 'volcano-g.png')).resize({ width: 1500 }), 'volcan', QUALITY.sky);
-const things = path.join(from, 'things'); if (existsSync(things)) for (const file of readdirSync(things)) await save(daylight(sharp(path.join(things, file))).resize({ width: 300, kernel: 'lanczos3' }), `cosas/${path.basename(file, '.png')}`, QUALITY.thing);
+/** The shadow of a thing goes on after its picture ends: it is let go little by little, so that no edge is seen on the paper. */
+const fade = (size, along) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><linearGradient id="g" ${along === 'x' ? 'x2="1" y2="0"' : 'x2="0" y2="1"'}><stop offset="0" stop-opacity="0"/><stop offset=".045" stop-opacity="1"/><stop offset=".84" stop-opacity="1"/><stop offset="1" stop-opacity="0"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`);
+const things = path.join(from, 'things'); if (existsSync(things)) for (const file of readdirSync(things)) {
+  const small = await daylight(sharp(path.join(things, file))).resize({ width: 300, height: 300, kernel: 'lanczos3' }).png().toBuffer();
+  await save(sharp(await sharp(small).composite([{ input: fade(300, 'x'), blend: 'dest-in' }]).png().toBuffer()).composite([{ input: fade(300, 'y'), blend: 'dest-in' }]), `cosas/${path.basename(file, '.png')}`, QUALITY.thing);
+}
+
+/** Her window (window.py): whole for a computer; for a telephone, the window and little more. The numbers are the ones of its scene. */
+for (const [night, suffix, light] of [['', '', daylight], ['-night', '-n', lamplight]]) {
+  const file = path.join(from, `window${night}.png`); if (!existsSync(file)) continue; const { width, height } = await sharp(file).metadata(); const metre = width / 3.80;
+  await save(light(sharp(file)).resize({ width: 1800, kernel: 'lanczos3' }), `ventana${suffix}`, QUALITY.wide);
+  await save(light(sharp(file).extract({ left: Math.round((1.90 - .80 - .62) * metre), top: Math.round((.78 + 1.50 - 2.12) * metre), width: Math.round(1.24 * metre), height: Math.min(height, Math.round(1.24 * metre)) })).resize({ width: 800, kernel: 'lanczos3' }), `ventana-m${suffix}`, QUALITY.wide);
+}
 
 /** The whole street, small, for the foot of every page: one picture, so that it costs one request. */
 for (const [night, suffix, light] of [['', '', daylight], ['-night', '-n', lamplight]]) {

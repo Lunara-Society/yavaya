@@ -1,0 +1,62 @@
+/**
+ * Where the one box of the home page leads (docs/LOOK.md): a thing goes to Mercadito's search, a trade to Servicios, a job to
+ * Trabajo; whatever is said as a sentence goes to Roxi, who answers it. Nobody has to know first which district has what.
+ *
+ * Only words that mean one thing here are listed. Anything else that is short is a thing to look for: Mercadito's search has its
+ * own words for things and forgives typing (docs/SEARCH.md), and it says so when there is nothing yet.
+ */
+const plain = (text: string): string => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}?¿ ]/gu, ' ').replace(/\s+/g, ' ').trim();
+
+/** Trades, by the kinds of help that Servicios has (config/services.ts). Each is the beginning of the word, so that "plomera" and "plomeros" are the same. */
+const TRADES: ReadonlyArray<readonly [category: string, words: RegExp]> = [
+  ['home_repairs', /^(plomer|fontaner|electricist|albanil|carpinter|cerrajer|pintor|soldador|techer|handyman|plumber|electrician|carpenter|locksmith|painter|bricklayer|welder)/],
+  ['cleaning_garden', /^(jardiner|limpiador|lavander|gardener|cleaner|maid)/],
+  ['vehicles', /^(mecanic|llanter|vulcanizador|mechanic)/],
+  ['children_lessons', /^(niner|babysitter|nanny|tutor)/],
+  ['legal_paperwork', /^(abogad|notari|lawyer|notary)/],
+  ['beauty', /^(barber|peluquer|estilist|manicurist|maquillador|hairdresser)/],
+  ['events', /^(fotograf|disc jockey|dj$|payaso|photographer|clown)/],
+];
+
+/** One word that has a page of its own. Read as whole words. */
+const PLACES: ReadonlyArray<readonly [address: string, words: RegExp, keep?: 'q']> = [
+  ['/bus', /^(bus|buses|autobus|ruta|rutas)$/],
+  ['/movilidad', /^(taxi|taxis|viaje|viajes|ride|trip)$/],
+  ['/yavayago', /^(comida|delivery|domicilio|pizza|restaurante|restaurantes|food)$/],
+  ['/animals', /^(perro|perros|perra|gato|gatos|gata|cachorro|cachorros|mascota|mascotas|dog|dogs|cat|cats|pet|pets|puppy)$/],
+  ['/salud', /^(farmacia|farmacias|clinica|clinicas|doctor|doctora|medico|medica|dentista|hospital|hospitales|pharmacy|clinic|dentist)$/, 'q'],
+  ['/hogar', /^(casa|casas|apartamento|apartamentos|cuarto|cuartos|habitacion|alquiler|alquileres|renta|house|houses|apartment|room|rooms|rent)$/, 'q'],
+  ['/aprender', /^(clase|clases|curso|cursos|class|classes|course|courses)$/, 'q'],
+  ['/community', /^(comunidad|voluntario|voluntarios|donacion|donaciones|volunteer)$/],
+];
+const JOB = /^(trabajo|trabajos|empleo|empleos|chamba|chambas|vacante|vacantes|job|jobs|work)$/;
+/** "Busco un…", "ocupo una…": what is left is what they want. "Necesito" is not here: with a trade it is taken off too, but "necesito dinero" is for Roxi. */
+const LOOKING = /^(?:busco|buscar|ocupo|compro|comprar|looking for|buy|find) (?:(?:un|una|unos|unas|el|la|los|las|a|an|the|some) )?/;
+const NEED = /^(?:necesito|quiero|i need|i want) (?:(?:un|una|unos|unas|el|la|a|an|the) )?/;
+/** Said by itself it is not a thing: somebody in need, or greeting, is answered. */
+const FOR_HER = /^(ayuda|auxilio|hola|buenas|dinero|plata|prestamo|deuda|deudas|deportado|deportada|estafa|roxi|gracias|emergencia|policia|ambulancia|help|hello|hi|money|loan|debt|scam|police|emergency)( |$)/;
+/** Longer than this, it is a sentence. */
+const A_FEW = 3;
+
+const mercadito = (text: string): string => `/mercadito?q=${encodeURIComponent(text.slice(0, 80))}`;
+/** Her page reads what is after `#di=`: it never reaches a server log. */
+const roxi = (text: string): string => `/roxi/chat#di=${encodeURIComponent(text.slice(0, 300))}`;
+
+export function whereTo(said: string, { talk }: { /** Not in Google Play's app, where her pages do not exist (config/app-store.ts). */ talk: boolean }): string {
+  const text = said.replace(/\s+/g, ' ').trim();
+  const words = plain(text);
+  if (!words.replace(/[?¿]/g, '')) return '/';
+  const wanted = words.replace(NEED, '').replace(LOOKING, '');
+  const few = wanted.split(' ').length <= A_FEW && !/[?¿]/.test(text);
+  const first = wanted.split(' ')[0] ?? '';
+  if (few) {
+    const trade = TRADES.find(([, starts]) => starts.test(wanted));
+    if (trade) return `/services?cat=${trade[0]}`;
+    if (JOB.test(first)) { const what = wanted.split(' ').slice(1).filter((word) => !/^(de|como|as|in|en)$/.test(word)).join(' '); return what ? `/work?q=${encodeURIComponent(what)}` : '/work'; }
+    const place = PLACES.find(([, is]) => is.test(first) && (wanted === first || first !== 'casa' && first !== 'house'));
+    if (place && wanted.split(' ').length <= 2) return place[2] ? `${place[0]}?q=${encodeURIComponent(wanted)}` : place[0];
+  }
+  if (!talk) return mercadito(LOOKING.test(words) || NEED.test(words) ? wanted : text);
+  if (FOR_HER.test(wanted) || !few || NEED.test(words)) return roxi(text);
+  return mercadito(LOOKING.test(words) ? wanted : text);
+}

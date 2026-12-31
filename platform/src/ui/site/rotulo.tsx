@@ -1,3 +1,4 @@
+import { plazaOn } from '@/ui/plaza/look';
 import type { DistrictId } from './blocks';
 
 /**
@@ -148,7 +149,9 @@ function Emblem({ id }: { id: DistrictId }) {
   }
 }
 
-export function Rotulo({ id, className }: { id: DistrictId; className?: string }) {
+export async function Rotulo({ id, className }: { id: DistrictId; className?: string }) {
+  // In "la plaza" the sign is the painted board on the wall (ui/plaza/wall.tsx).
+  if (await plazaOn()) return null;
   const gilded = id === 'sanctuary';
   return (
     <svg className={className ? `rotulo rt-${id} ${className}` : `rotulo rt-${id}`} viewBox="0 0 200 220" aria-hidden="true" focusable="false">

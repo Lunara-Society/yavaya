@@ -11,6 +11,7 @@ import { filmStudioEs } from './film-studio';
 import { mindEs } from './mind';
 import { schoolEs } from './school';
 import { nearEs } from './near';
+import { plazaEs } from './plaza';
 import { todayEs } from './today';
 import { togetherEs } from './together';
 import { turnsEs } from './turns';
@@ -5944,6 +5945,7 @@ export const es = {
   ...mindEs,
   ...schoolEs,
   ...nearEs,
+  ...plazaEs,
   ...todayEs,
   ...togetherEs,
   ...turnsEs,

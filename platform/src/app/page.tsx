@@ -1,6 +1,3 @@
-import './home-header.css';
-import './home.css';
-import './first-light/first-light.css';
 import { db } from '@/server/db/client';
 import { lookEnabled } from '@/server/domains/platform/looks';
 import { districtPulse } from '@/server/domains/discovery/pulse';
@@ -11,16 +8,22 @@ import { siteContext } from '@/ui/site/context';
 import { SiteShell } from '@/ui/site/site-shell';
 import { SOCIAL } from '@/config/social';
 import { HomeBody } from '@/ui/site/home';
+import { OldHomeStyles } from '@/ui/site/old-home-styles';
+import { PlazaHome } from '@/ui/plaza/home';
+import { byNight, plazaOn } from '@/ui/plaza/look';
+import { offerOf, plansAvailable } from '@/server/domains/plans/base';
 import { JsonLd } from '@/ui/site/json-ld';
 import { locationBarProps } from '@/ui/site/location-props';
 import { servedCountryNames, siteUrl } from '@/server/seo';
 
 /**
- * Yavaya home: the First Light (ui/first-light, docs/FIRST-LIGHT.md) while the
- * owner's switch says so (Admin → Diseño del sitio), otherwise the owner's
- * design of 31 October 2026 (ui/site/home.tsx). Turning the switch off is the
- * way back, without a deploy; both bodies stay in the tree for that. That
- * design's district cards gain depth while a second switch says so (ui/depth).
+ * Yavaya home: "la plaza" (ui/plaza/home.tsx, docs/LOOK.md) while the owner's
+ * switch says so (Admin → Diseño del sitio); otherwise, as it was until 31
+ * December 2026: the First Light (ui/first-light, docs/FIRST-LIGHT.md) or,
+ * with that switch off too, the owner's design of 31 October 2026
+ * (ui/site/home.tsx). Turning a switch off is the way back, without a deploy;
+ * all three stay in the tree for that. The design of October's district cards
+ * gain depth while another switch says so (ui/depth).
  *
  * Deliberately honest: every district card leads into the district itself,
  * one that is not open says so, the search is Mercadito's and labelled as
@@ -31,7 +34,8 @@ export default async function HomePage() {
   const { c, t, locale, language, theme, member } = await siteContext();
   const base = siteUrl();
   const talk = !(await fromStoreApp());
-  const [countries, location, firstLight, guardian2, depth, play, focus, place] = await Promise.all([
+  const now = new Date();
+  const [countries, location, firstLight, guardian2, depth, play, focus, place, plaza, night] = await Promise.all([
     servedCountryNames(),
     locationBarProps(t, locale),
     lookEnabled(db(), 'home'),
@@ -40,11 +44,16 @@ export default async function HomePage() {
     lookEnabled(db(), 'play'),
     lookEnabled(db(), 'focus'),
     chosenPlace(locale),
+    plazaOn(),
+    byNight(),
   ]);
   // The cards' real activity, near the visitor's chosen place (docs/DISTRICT-FOCUS.md).
-  const pulse = focus && !firstLight ? await districtPulse(db(), { locationCode: place?.code ?? null }) : null;
+  const pulse = focus && (plaza || !firstLight) ? await districtPulse(db(), { locationCode: place?.code ?? null }) : null;
+  // The plan for businesses: where it can be taken, and never in Google Play's app, where it does not exist.
+  const offer = plaza && talk && plansAvailable() ? await offerOf(db(), now) : null;
   return (
     <SiteShell c={c} t={t} language={language} theme={theme} member={member} current="home" home>
+      {plaza ? null : <OldHomeStyles />}
       <JsonLd
         data={[
           {
@@ -69,7 +78,9 @@ export default async function HomePage() {
           },
         ]}
       />
-      {firstLight ? (
+      {plaza ? (
+        <PlazaHome c={c} t={t} locale={locale} night={night} now={now} name={member?.displayName || null} talk={talk} pulse={pulse} offer={offer} />
+      ) : firstLight ? (
         <FirstLightBody talk={talk} c={c} t={t} signedIn={Boolean(member)} location={location} guardian={guardian2 ? 'second' : 'first'} />
       ) : (
         <HomeBody talk={talk} c={c} t={t} signedIn={Boolean(member)} location={location} depth={depth} play={play} pulse={pulse} />
