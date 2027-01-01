@@ -610,7 +610,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - His picture showed something else: **his browser has "Desktop site" on**, so he sees every page 980 wide and very small. Look at every page at that width too, in English and signed out; the first page now tells whoever is like that how to take it
   off (`platform/docs/LOOK.md`, "Desktop site").
 - **Santuario is in the same night, lit by its candles.** On 24 October he had asked for it "white and soft gold, at any hour"; beside the city a white page looked like another site. White letters and soft gold, in the dark. Told to him; if he wants the
-  white page back he only has to say so (the end of `platform/src/app/sanctuary/barrio.css`, and `themeAttributeAt` in `config/preferences.ts`).
+  white page back he only has to say so (the end of `platform/src/app/sanctuary/barrio.css`, and `themeAttributeAt` in `config/preferences.ts`). Live since 17:09 UTC the same day (`c20e1a17`).
 - **What it is** (`platform/docs/LOOK.md`, "La ciudad"): the home page is the real plan of Granada seen from the air at night, and the city is the menu; one box answers in place from what was already here (`/api/buscar`); "Publicar" in the middle of the dock; each district
   opens with its own building. Made by us in Blender (`tools/ciudad`): streets © colaboradores de OpenStreetMap, which has to stay in the foot.
 - **What it is not**: no new assistant, no new database, no server of anybody else's. Native apps, payments and live data were not touched.
