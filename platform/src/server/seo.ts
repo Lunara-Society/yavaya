@@ -1,4 +1,6 @@
 import 'server-only';
+import { headers } from 'next/headers';
+import { searchAlternates } from '@/config/search-index';
 import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/server/db/client';
 import { locations } from '@/server/db/schema';
@@ -19,4 +21,9 @@ export async function servedCountryNames(): Promise<string[]> {
   } catch {
     return [];
   }
+}
+
+/** Explicit canonical paths (for normalized slugs) still carry the address's language. */
+export async function publicAlternates(path: string) {
+  return searchAlternates(path, (await headers()).get('x-lang'));
 }

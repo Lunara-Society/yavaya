@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import { randomUUID } from 'node:crypto';
 import { SET_KEYS } from '@/config/studio-3d';
@@ -24,7 +25,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getTranslator();
   const words = studioWords(locale);
-  return { title: words.title, description: words.about, alternates: { canonical: '/estudio/3d' } };
+  return { title: words.title, description: words.about, alternates: await publicAlternates('/estudio/3d') };
 }
 
 /** An i18n key as our own redirect writes it. Matches "studio3d.error.already"; rejects "<b>". Tester: https://regex101.com/?flavor=javascript&regex=%5E%5Ba-z0-9_.%5D%7B3%2C60%7D%24 */
@@ -99,6 +100,7 @@ export default async function Studio3DPage({ searchParams }: { searchParams: Pro
               <a className="btn btn-gold" href={loginHref('/estudio/3d')}>{door.enter}</a>
             )}
             <p className="e3-small">{door.stop}</p>
+            <p><a className="gv-link" href="/cine/estudio">{t('cinema.watch')}</a></p>
           </div>
         </section>
 

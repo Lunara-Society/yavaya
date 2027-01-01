@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { cinemaPath, isCinemaGuide } from '@/config/cinema';
 import { SOCIAL } from '@/config/social';
 import type { MessageKey } from '@/i18n';
 import { GUIDE_CHAPTERS, GUIDE_SECONDS, guideFiles, type GuideKey } from '@/config/guide';
@@ -46,7 +47,7 @@ export default async function GuidePage() {
         <p className="lead">{t('guide.lead')}</p>
         <GuideVideoJsonLd guideKey="guia" name={t('guide.title')} description={t('guide.meta_description')} />
         <div className="gv-theatre">
-          <GuidePlayer guideKey="guia" t={t} locale={locale} id="guia-player" />
+          <GuidePlayer guideKey="guia" t={t} locale={locale} id="guia-player" eagerPoster />
           <aside>
             <h2 className="gv-side-h">{t('guide.chapters')}</h2>
             <p className="muted gv-note">{t('guide.chapter_hint')}</p>
@@ -62,11 +63,12 @@ export default async function GuidePage() {
         </p>
 
         <h2 className="gv-section-h">{t('guide.per_district')}</h2>
+        <Link className="gv-link" href="/cine">{t('cinema.all_films')} →</Link>
         <p className="muted">{t('guide.per_district_lead')}</p>
         <ul className="gv-grid">
           {DISTRICT_PAGES.map((d) => (
             <li key={d.key}>
-              <Link href={d.href} className="gv-card">
+              <Link href={isCinemaGuide(d.key) ? cinemaPath(d.key) : d.href} className="gv-card">
                 <img src={guideFiles(d.key).posterWebp} srcSet={guideFiles(d.key).posterSet} sizes="(min-width: 761px) 30vw, 50vw" alt="" loading="lazy" decoding="async" width={640} height={360} />
                 <span className="gv-card-t">{t(`guide.chapter.${d.key}` as MessageKey)}</span>
                 <span className="muted">{t('guide.minutes', { minutes: Math.ceil(GUIDE_SECONDS[d.key] / 60) })}</span>

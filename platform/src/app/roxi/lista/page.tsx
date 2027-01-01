@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { writingWords } from '@/i18n/writing';
@@ -16,7 +17,7 @@ import './lista.css';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getTranslator();
   const { list } = writingWords(locale);
-  return { title: list.title, description: list.lead, alternates: { canonical: '/roxi/lista' } };
+  return { title: list.title, description: list.lead, alternates: await publicAlternates('/roxi/lista') };
 }
 export const dynamic = 'force-dynamic';
 

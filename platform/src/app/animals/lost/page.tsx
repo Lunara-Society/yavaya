@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await siteContext();
-  return { title: t('animals.lost.title'), description: t('animals.lost.lead') };
+  return { title: t('search.lost.title'), description: t('search.lost.description') };
 }
 
 /** Lost and found. Public: a post nobody sees brings nobody home. */
@@ -60,6 +60,8 @@ export default async function LostFoundPage({ searchParams }: { searchParams: Pr
           </Link>
         </div>
         <p className="an-warning">{t('animals.lost.ransom_warning')}</p>
+        <p>{t('search.lost.help')}</p>
+        <p><Link href="/animals/about">{t('search.about.animals.title')}</Link> · <Link href="/cine/animales">{t('cinema.animales.title')}</Link></p>
 
         {mine.length > 0 ? (
           <section className="sc-section">

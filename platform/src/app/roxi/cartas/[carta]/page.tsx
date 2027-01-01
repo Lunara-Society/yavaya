@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslator } from '@/i18n/server';
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!kind) return {};
   const { locale } = await getTranslator();
   const { title, line } = letterWords(locale).kinds[kind];
-  return { title, description: line, alternates: { canonical: letterPath(kind) } };
+  return { title, description: line, alternates: await publicAlternates(letterPath(kind)) };
 }
 export const dynamic = 'force-dynamic';
 

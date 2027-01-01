@@ -19,8 +19,8 @@ import { isFrontPage } from '@/ui/site/front-page';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { c } = await siteContext();
-  return districtPreview('services', c.districts.services.name, c.pages.services.description);
+  const { t } = await siteContext();
+  return districtPreview('services', t('search.services.title'), t('search.services.description'));
 }
 
 /**

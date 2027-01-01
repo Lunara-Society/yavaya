@@ -1,3 +1,4 @@
+import { isKnownTestStore } from '@/config/search-index';
 import type { Metadata } from 'next';
 import { previewMetadata } from '@/ui/site/share-meta';
 import Link from 'next/link';
@@ -29,7 +30,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (!UUID.test(id)) return {};
   const store = await getStore(db(), id);
-  return store ? previewMetadata({ title: `${store.name} · YavayaGo`, description: store.about, imageId: store.photoMediaId, alt: store.name }) : {};
+  if (!store) return { robots: { index: false } };
+  const demo = isKnownTestStore(id) || await isDemoSubject(db(), id);
+  return { ...previewMetadata({ title: `${store.name} · YavayaGo`, description: store.about, imageId: store.photoMediaId, alt: store.name }),
+    ...(demo ? { robots: { index: false, follow: false } } : {}) };
 }
 
 /** A store and its menu. Ordering takes an account; looking does not. */
@@ -40,7 +44,7 @@ export default async function StorePage({ params, searchParams }: { params: Prom
   const store = await getStore(db(), id, userId);
   if (!store) notFound();
   const [items, country, demo] = await Promise.all([storeMenu(db(), store.id), countryOf(db(), store.locationId), isDemoSubject(db(), store.id)]);
-  const structured = storeData(store, { url: `${siteUrl()}/yavayago/stores/${store.id}`, base: siteUrl(), country, demo });
+  const structured = storeData(store, { url: `${siteUrl()}/yavayago/stores/${store.id}`, base: siteUrl(), country, demo: demo || isKnownTestStore(id) });
   const error = query.error && /^[a-z_.]+$/.test(query.error) ? query.error : null;
   const own = store.ownerUserId === userId;
 

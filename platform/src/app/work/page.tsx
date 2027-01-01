@@ -26,8 +26,8 @@ import { FirstBlock } from '@/ui/site/first-block';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { c } = await siteContext();
-  return districtPreview('work', c.districts.work.name, c.pages.work.description);
+  const { t } = await siteContext();
+  return districtPreview('work', t('search.work.title'), t('search.work.description'));
 }
 
 /** The work board. Public: a job nobody sees fills nobody's table. Applying takes an account and a profile. */

@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import type { MessageKey } from '@/i18n';
 import { monthName, priceWords } from '@/i18n/prices';
@@ -34,7 +35,7 @@ import './juntos.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
-  return { title: t('together.title'), description: t('together.lead'), alternates: { canonical: TOGETHER_PAGE } };
+  return { title: t('together.title'), description: t('together.lead'), alternates: await publicAlternates(TOGETHER_PAGE) };
 }
 export const dynamic = 'force-dynamic';
 

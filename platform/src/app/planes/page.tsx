@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BUSINESS_PLANS as P } from '@/config/business-rules';
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const [title, description] = [t('plans.title'), t('plans.description')];
   // The picture carries the price of the promotion, and goes away with it.
   const { open } = await offerOf(db(), new Date());
-  return { title, description, alternates: { canonical: '/planes' }, openGraph: { title, description, url: '/planes', ...(open ? { images: [PICTURE] } : {}) }, ...(open ? { twitter: { card: 'summary_large_image', title, description, images: [PICTURE.url] } } : {}) };
+  return { title, description, alternates: await publicAlternates('/planes'), openGraph: { title, description, url: '/planes', ...(open ? { images: [PICTURE] } : {}) }, ...(open ? { twitter: { card: 'summary_large_image', title, description, images: [PICTURE.url] } } : {}) };
 }
 export const dynamic = 'force-dynamic';
 const QUESTIONS = ['sell', 'facebook', 'who', 'stop', 'nocard', 'scam'] as const;

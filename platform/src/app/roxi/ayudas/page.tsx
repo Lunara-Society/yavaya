@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import { aidWords } from '@/i18n/aid';
 import { guidesContent } from '@/i18n/guides';
@@ -17,7 +18,7 @@ import './ayudas.css';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getTranslator();
   const { page } = aidWords(locale);
-  return { title: page.title, description: page.description, alternates: { canonical: AID_PAGE } };
+  return { title: page.title, description: page.description, alternates: await publicAlternates(AID_PAGE) };
 }
 
 /** Digits to call. Matches the "-" and the " " of "2422-2500" and "800 639 4264"; rejects digits. Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5CD */

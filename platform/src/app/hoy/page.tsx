@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import type { MessageKey } from '@/i18n';
 import { getTranslator } from '@/i18n/server';
@@ -27,7 +28,7 @@ import './hoy.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
-  return { title: t('today.title'), description: t('today.lead'), alternates: { canonical: '/hoy' } };
+  return { title: t('today.title'), description: t('today.lead'), alternates: await publicAlternates('/hoy') };
 }
 export const dynamic = 'force-dynamic';
 

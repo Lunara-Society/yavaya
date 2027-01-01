@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import { guidesContent } from '@/i18n/guides';
 import { monthName, nameAlone, priceWords } from '@/i18n/prices';
@@ -14,7 +15,7 @@ import './precios.css';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getTranslator();
   const { page } = priceWords(locale);
-  return { title: page.title, description: page.description, alternates: { canonical: '/a-cuanto-esta' } };
+  return { title: page.title, description: page.description, alternates: await publicAlternates('/a-cuanto-esta') };
 }
 export const dynamic = 'force-dynamic';
 

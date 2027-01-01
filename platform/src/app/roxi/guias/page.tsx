@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { guidesContent } from '@/i18n/guides';
@@ -15,7 +16,7 @@ import './guias.css';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getTranslator();
   const { ui } = guidesContent(locale);
-  return { title: ui.title, description: ui.lead, alternates: { canonical: '/roxi/guias' } };
+  return { title: ui.title, description: ui.lead, alternates: await publicAlternates('/roxi/guias') };
 }
 export const dynamic = 'force-dynamic';
 

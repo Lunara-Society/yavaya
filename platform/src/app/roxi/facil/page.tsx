@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata, Viewport } from 'next';
 import { easyWords } from '@/i18n/easy';
 import { guidesContent } from '@/i18n/guides';
@@ -17,7 +18,7 @@ const PAGE = '/roxi/facil';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getTranslator();
   const { title, description } = easyWords(locale);
-  return { title, description, alternates: { canonical: PAGE }, manifest: `${PAGE}/app.webmanifest` };
+  return { title, description, alternates: await publicAlternates(PAGE), manifest: `${PAGE}/app.webmanifest` };
 }
 export const viewport: Viewport = { themeColor: '#0b2027' };
 export const dynamic = 'force-dynamic';

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
+import { searchAlternates } from '@/config/search-index';
 import { resolveLocale, resolveThemeAttribute } from '@/server/preferences';
 import { themeAttributeAt } from '@/config/preferences';
 import { ThemeKeeper } from '@/ui/site/theme-keeper';
@@ -45,8 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
    * Each language its own address (hreflang): Spanish, the default, at the bare path; English at `?lang=en`
    * (middleware.ts). An English page names itself as canonical, so the two are not folded into one.
    */
-  const english = `${path}?lang=en`;
-  const canonical = named === 'en' ? english : path;
+  const alternates = searchAlternates(path, named);
   // The default title and description speak the visitor's language, like the page under them.
   const t = createTranslator(locale);
   return {
@@ -64,7 +64,7 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: [{ url: brand.apple, sizes: '180x180' }],
     },
     manifest: '/manifest.webmanifest',
-    alternates: { canonical, languages: { es: path, en: english, 'x-default': path } },
+    alternates,
     applicationName: 'Yavaya',
     formatDetection: { telephone: false },
     openGraph: {
