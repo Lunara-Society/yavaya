@@ -6,12 +6,20 @@
  */
 .cy-first { --top: 64px; --dock: 68px; --under: 216px; position: relative; background: #020606; }
 .cy-scene {
-  --ratio: 1.40866; --crop: 0.5;
+  --ratio: 1.40866; --crop: 0.5; --high: clamp(300px, calc(var(--screen) - var(--top) - var(--dock) - var(--under)), 620px);
+  /*
+   * The screen without the browser's own bars, and the size of the scene itself. A telephone that stopped being updated in 2022
+   * (Android 6, a Samsung browser of that year) does not know those units, and without them the city had no height at all: it
+   * is told the same with the ones it has always known.
+   */
+  --screen: 100vh; --cw: 100vw; --ch: var(--high);
   /* Which point of the picture is kept where: the square in front of the cathedral, a little under the middle. */
-  --see-x: 0.5; --see-y: 0.56; --at-x: 50cqw; --at-y: 57cqh;
-  position: relative; container-type: size; overflow: hidden; height: clamp(300px, calc(100svh - var(--top) - var(--dock) - var(--under)), 620px); background: #020606; isolation: isolate;
+  --see-x: 0.5; --see-y: 0.56; --at-x: calc(var(--cw) * 0.5); --at-y: calc(var(--ch) * 0.57);
+  position: relative; container-type: size; overflow: hidden; height: var(--high); background: #020606; isolation: isolate;
 }
-.cy-world { --h: max(100cqh, calc(100cqw / (var(--crop) * var(--ratio)))); --w: calc(var(--h) * var(--ratio)); position: absolute; width: var(--w); height: var(--h); left: clamp(calc(100cqw - var(--w)), calc(var(--at-x) - var(--see-x) * var(--w)), 0px); top: clamp(calc(100cqh - var(--h)), calc(var(--at-y) - var(--see-y) * var(--h)), 0px); transform-origin: 0 0; }
+@supports (height: 1svh) { .cy-scene { --screen: 100svh; } }
+@supports (width: 1cqw) { .cy-scene { --cw: 100cqw; --ch: 100cqh; } }
+.cy-world { --h: max(var(--ch), calc(var(--cw) / (var(--crop) * var(--ratio)))); --w: calc(var(--h) * var(--ratio)); position: absolute; width: var(--w); height: var(--h); left: clamp(calc(var(--cw) - var(--w)), calc(var(--at-x) - var(--see-x) * var(--w)), 0px); top: clamp(calc(var(--ch) - var(--h)), calc(var(--at-y) - var(--see-y) * var(--h)), 0px); transform-origin: 0 0; }
 .cy-pic { position: absolute; top: 0; left: 25%; width: 50%; height: 100%; }
 .cy-pic img { display: block; width: 100%; height: 100%; max-width: none; object-fit: fill; }
 .cy-pic.is-whole { left: 0; width: 100%; opacity: 0; transition: opacity 0.3s; }
@@ -44,7 +52,7 @@
 .cy-places li:is(.is-gold, .is-near, .is-going, .is-lit, .is-chosen) .cy-foot, .cy-places li:is(.is-gold, .is-near, .is-going, .is-lit, .is-chosen) .cy-foot::after { border-color: #ffc653; }
 
 /* Its name: cut corners, a fine line, and a solid dark behind the letters. */
-.cy-tag { --cy-edge: #2cc9ad; --cy-cut: 9px; --cy-lean: 50%; position: absolute; left: calc(var(--lx) * 100%); top: calc(var(--ly) * 100%); display: grid; place-items: center; width: max-content; min-height: 48px; translate: calc(-1 * var(--cy-lean)) calc(-100% + 3px); color: #f3faf8; font: 650 1rem/1 var(--sans); letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.cy-tag { --cy-edge: #2cc9ad; --cy-cut: 9px; --cy-lean: 50%; position: absolute; left: calc(var(--lx) * 100%); top: calc(var(--ly) * 100%); display: grid; place-items: center; width: max-content; min-height: 48px; transform: translate(calc(-1 * var(--cy-lean)), calc(-100% + 3px)); color: #f3faf8; font: 650 1rem/1 var(--sans); letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 .cy-tag > span { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px 0 11px; background: var(--cy-edge); clip-path: polygon(var(--cy-cut) 0, calc(100% - var(--cy-cut)) 0, 100% var(--cy-cut), 100% calc(100% - var(--cy-cut)), calc(100% - var(--cy-cut)) 100%, var(--cy-cut) 100%, 0 calc(100% - var(--cy-cut)), 0 var(--cy-cut)); isolation: isolate; transition: background-color 0.1s; }
 /* The dark inside leaves a hair of the edge all around: a border is not cut with its corners. */
 .cy-tag > span::before { content: ""; position: absolute; z-index: -1; inset: 1.5px; background: #051315; clip-path: inherit; transition: background-color 0.1s; }
@@ -84,7 +92,7 @@ html[data-city][data-theme="dark"] .site .cy-sheet h2 { margin: 0; font-size: 1.
 .cy-asks a { flex: none; display: block; width: 48px; height: 48px; border: 2px solid var(--gold); border-radius: 50%; background: #020606; }
 .cy-asks a:active { scale: 0.95; }
 .cy-asks .cy-her { width: 100%; height: 100%; }
-html[data-city][data-theme="dark"] body:has(.cy-first) .roxi-launch { display: none; }
+html[data-city][data-theme="dark"] .pz[data-home] ~ .roxi .roxi-launch { display: none; }
 .cy-ask { position: relative; display: flex; align-items: center; height: 58px; padding: 0 6px 0 16px; border: 1px solid #3f736c; border-radius: 17px; background: #04100f; transition: border-color 0.12s; }
 .cy-ask:focus-within { border-color: #36f5d0; box-shadow: 0 0 0 1px #36f5d0; }
 .cy-ask > svg { flex: none; width: 22px; height: 22px; color: #93a9a6; }
@@ -182,7 +190,7 @@ html[data-city][data-theme="dark"] .site .cy-band h2 { margin: 0 0 8px; font-siz
 
 /* ── Walking through the city ────────────────────────────────────── */
 html.cy-walking { overflow: hidden; }
-.cy-scene.is-walking { --crop: 1; position: fixed; z-index: 200; inset: 0; height: 100%; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.cy-scene.is-walking { --crop: 1; --high: 100vh; position: fixed; z-index: 200; inset: 0; height: 100%; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
 .cy-scene.is-walking:active { cursor: grabbing; }
 /* A finger that rests on it holds the city, and not a picture to be saved. */
 .is-walking .cy-pic { pointer-events: none; }
@@ -206,7 +214,7 @@ html.cy-walking { overflow: hidden; }
 .cy-walk-top p { margin: 0; padding: 9px 14px; border-radius: 14px; background: #051315; color: var(--text); font-size: 0.98rem; line-height: 1.3; }
 .cy-walk-hand { position: absolute; right: var(--gutter); bottom: calc(84px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
 /* Back to the page: the arrow that goes the other way. */
-.cy-walk-top .cy-round svg { rotate: 180deg; }
+.cy-walk-top .cy-round svg { transform: rotate(180deg); }
 .has-chosen .cy-walk-hand { display: none; }
 .cy-walk-foot { position: absolute; z-index: 2; inset: auto 0 0; display: grid; gap: 12px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); cursor: default; }
 .cy-row { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; padding: 4px var(--gutter); touch-action: pan-x; scrollbar-width: none; }
@@ -225,18 +233,18 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
 .cy-card .btn { width: 100%; justify-content: center; text-align: center; }
 
 /* A building rises from its ground in less than a second: what it stands on, its walls and its roof, which stays open. */
-.cy-rising { --size: min(88vw, 400px, calc(40svh / var(--tall))); position: absolute; z-index: 1; left: 50%; top: 37%; width: var(--size); height: calc(var(--size) * var(--tall)); translate: -50% -50%; }
-.cy-rising picture { position: absolute; inset: 0; opacity: 0; translate: 0 34%; scale: 0.9; transition: opacity 0.24s, translate 0.56s cubic-bezier(0.16, 0.8, 0.24, 1), scale 0.56s cubic-bezier(0.16, 0.8, 0.24, 1); }
+.cy-rising { --size: min(88vw, 400px, calc(var(--screen) * 0.4 / var(--tall))); position: absolute; z-index: 1; left: 50%; top: 37%; width: var(--size); height: calc(var(--size) * var(--tall)); transform: translate(-50%, -50%); }
+.cy-rising picture { position: absolute; inset: 0; opacity: 0; transform: translateY(34%) scale(0.9); transition: opacity 0.24s, transform 0.56s cubic-bezier(0.16, 0.8, 0.24, 1); }
 .cy-rising img { display: block; width: 100%; height: 100%; max-width: none; }
 /* Its light on the ground under it. */
 .cy-rising::before { content: ""; position: absolute; inset: 42% -6% -14%; background: radial-gradient(closest-side, rgba(255, 180, 58, 0.34), rgba(255, 180, 58, 0.1) 62%, transparent); opacity: 0; transition: opacity 0.5s 0.15s; }
 .cy-rising.is-up::before { opacity: 1; }
 .cy-rising [data-part="b"] { transition-delay: 0.11s; }
 .cy-rising [data-part="c"] { transition-delay: 0.22s; }
-.cy-rising.is-up picture { opacity: 1; scale: 1; }
-.cy-rising.is-up [data-part="a"] { translate: 0 7%; }
-.cy-rising.is-up [data-part="b"] { translate: 0 0; }
-.cy-rising.is-up [data-part="c"] { translate: 0 -17%; }
+.cy-rising.is-up picture { opacity: 1; }
+.cy-rising.is-up [data-part="a"] { transform: translateY(7%) scale(1); }
+.cy-rising.is-up [data-part="b"] { transform: translateY(0) scale(1); }
+.cy-rising.is-up [data-part="c"] { transform: translateY(-17%) scale(1); }
 /* The threads that hold it in line. */
 .cy-threads { position: absolute; z-index: 0; inset: 8% 7% 26%; background: linear-gradient(#36f5d0, #36f5d0) 0 42% / 1px 52% no-repeat, linear-gradient(#36f5d0, #36f5d0) 100% 30% / 1px 52% no-repeat, linear-gradient(#36f5d0, #36f5d0) 30% 100% / 1px 50% no-repeat, linear-gradient(#36f5d0, #36f5d0) 66% 0 / 1px 46% no-repeat; opacity: 0; transition: opacity 0.4s 0.3s; }
 .is-up .cy-threads { opacity: 0.5; }
@@ -257,15 +265,15 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
 @media (min-width: 900px) {
   /* The box at the left, over the lake; the city behind it and to its right. */
   .cy-first { --top: 72px; --side: clamp(28px, 4vw, 84px); }
-  .cy-scene { --crop: 1; height: clamp(560px, calc(100svh - var(--top)), 980px); }
-  .cy-world { top: calc((100cqh - var(--h)) * 0.36); }
+  .cy-scene { --crop: 1; --high: clamp(560px, calc(var(--screen) - var(--top)), 980px); }
+  .cy-world { top: calc((var(--ch) - var(--h)) * 0.36); }
   .cy-first > h1 { left: var(--side); top: 3.6%; max-width: none; z-index: 4; }
   html[data-city][data-theme="dark"] .site .cy-first > h1 { font-size: clamp(2.3rem, 3.4vw, 3.3rem); }
   .cy-sheet { position: absolute; left: var(--side); top: calc(3.6% + 72px); width: 392px; max-height: calc(96.4% - 92px); min-height: 0; margin: 0; padding: 20px 22px 22px; overflow: auto; overscroll-behavior: contain; border: 1px solid #1d4a45; border-radius: 24px; }
   .cy-hand { inset: 24px var(--side) 24px auto; align-items: flex-end; }
   .cy-round.is-explore { display: inline-flex; align-items: center; gap: 10px; width: auto; padding: 0 20px 0 16px; border-radius: 24px; font: 650 1rem/1 var(--sans); }
   .cy-round.is-explore span { display: inline; }
-  .cy-rising { --size: min(560px, calc(52svh / var(--tall))); top: 44%; }
+  .cy-rising { --size: min(560px, calc(var(--screen) * 0.52 / var(--tall))); top: 44%; }
   .cy-walk-foot { justify-items: center; }
   .cy-row { max-width: 100%; }
   .cy-card { width: min(560px, calc(100vw - 2 * var(--gutter))); }
@@ -286,8 +294,8 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
 /* Lying down: the box at the left and the city at the right, as on a computer. */
 @media (max-height: 560px) and (min-width: 560px) and (max-width: 1099px) {
   .cy-first { --side: max(var(--gutter), env(safe-area-inset-left)); }
-  .cy-scene { --crop: 0.68; height: max(236px, calc(100svh - var(--top) - var(--dock))); }
-  .cy-world { left: clamp(calc(100cqw - var(--w)), calc(71cqw - 0.5 * var(--w)), 0px); top: calc(var(--h) * -0.345); }
+  .cy-scene { --crop: 0.68; --high: max(236px, calc(var(--screen) - var(--top) - var(--dock))); }
+  .cy-world { left: clamp(calc(var(--cw) - var(--w)), calc(var(--cw) * 0.71 - 0.5 * var(--w)), 0px); top: calc(var(--h) * -0.345); }
   .cy-first > h1 { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
   .cy-sheet { position: absolute; left: var(--side); top: 10px; width: 44%; min-height: 0; max-height: calc(100% - 20px); margin: 0; padding: 8px 14px 12px; overflow: auto; overscroll-behavior: contain; border: 1px solid #1d4a45; border-radius: 20px; }
   .cy-asks { margin: 0 0 6px; }

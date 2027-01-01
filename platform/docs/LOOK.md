@@ -225,6 +225,18 @@ The same header, dark papers and dock. A district opens with its own building, l
 under its name (`head.tsx`). "Publicar", in the middle of the dock, asks what one has (`/publicar`) instead of asking which district
 it goes in. Santuario stays light.
 
+### Telephones that are not updated any more
+
+Android 6 stops at Chrome 106, and a Samsung browser of 2022 is a Chromium 99 to 106. They do not know `svh`, and the oldest of them
+neither `cqw` and `cqh`, nor `translate:`, nor `:has()`. Found while filming the first version: without them the city had no height at
+all, and the page began at the box. So the scene says its sizes once, in variables (`--screen`, `--high`, `--cw`, `--ch`): first in units
+that every one of them knows, and again in the newer ones inside `@supports`. A name and a building are put in their place with
+`transform`, and the first page is known by `data-home`. Keep it that way when something is added to `portada.css`: a newer rule may make
+the city nicer, and never be what holds it up.
+
+`tests/e2e/ciudad.cjs` opens the city with those units made unreadable and asks for the same names in the same places. On 1 January 2027
+it was also opened in the real Chromium 102 and 106: the home page, the walk, the box, Mercadito, Servicios, Roxi and Publicar.
+
 ### What is real in the picture, and what is not
 
 The streets, blocks and shore are the real ones of Granada (© colaboradores de OpenStreetMap, ODbL: the credit is at the foot and may not

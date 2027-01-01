@@ -11,16 +11,21 @@ const check = (what, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${
 const at = (page) => new URL(page.url()).pathname;
 /** How far to the left the city is, while somebody walks through it. */
 const where = (page) => page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.cy-ground')).transform).e);
+/** Where each name of the city stands on the screen, and how tall the city is. */
+const names = (page) => page.evaluate(() => ({ tall: document.querySelector('.cy-scene').clientHeight, at: [...document.querySelectorAll('.cy-tag')].filter((tag) => tag.offsetWidth).map((tag) => { const { x, y } = tag.getBoundingClientRect(); return [x, y]; }) }));
+/** The styles as a telephone reads them that stopped being updated in 2022: what it does not know is made unreadable. */
+const stopped = (page) => page.route('**/*.css*', async (route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, body: (await answer.text()).replace(/svh\b/g, 'zvh').replace(/\bcontainer-type/g, 'zontainer-type').replace(/(\d)cq(w|h)\b/g, '$1zq$2').replace(/([;{])(translate|scale|rotate):/g, '$1z$2:') }); });
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
   const errors = [];
   /** A phone of its own each time, that has opened the link. */
-  const visit = async (path = '/', more = {}) => {
+  const visit = async (path = '/', more = {}, before = async () => {}) => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-NI', timezoneId: 'America/Managua', ...more });
     await context.addCookies([{ name: 'yav_mirar', value: 'ciudad', url: BASE }]);
     const page = await context.newPage();
     page.on('pageerror', (error) => errors.push(error.message));
+    await before(page);
     await page.goto(BASE + path, { waitUntil: 'load' });
     await page.waitForTimeout(1200);
     return page;
@@ -40,6 +45,13 @@ const where = (page) => page.evaluate(() => new DOMMatrix(getComputedStyle(docum
     await page.locator('.cy-all a').nth(7).tap(); await page.waitForTimeout(2000); await page.goBack(); await page.waitForTimeout(1200);
     check('back from the list is at the same height', Math.abs((await page.evaluate(() => scrollY)) - 1100) < 160);
     await page.context().close();
+  }
+  {
+    const [now, before] = [await visit(), await visit('/', {}, stopped)];
+    const [a, b] = [await names(now), await names(before)];
+    const apart = Math.max(...a.at.map(([x, y], i) => Math.hypot(x - (b.at[i]?.[0] ?? 0), y - (b.at[i]?.[1] ?? 0))));
+    check('a telephone that is not updated any more sees the same city', b.tall > 290 && a.at.length > 1 && apart < 4, `${b.tall} px tall, names ${Math.round(apart)} px apart`);
+    await now.context().close(); await before.context().close();
   }
   {
     const page = await visit();

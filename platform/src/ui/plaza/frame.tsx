@@ -187,11 +187,14 @@ export function PlazaFoot(props: Frame & { night: boolean }) {
   );
 }
 
-/** What a page is inside of. `.site` stays as it is: every page's own rules look for it. */
+/**
+ * What a page is inside of. `.site` stays as it is: every page's own rules look for it. `data-home` is the first page of the city,
+ * which has its own sky and its own Roxi (ui/ciudad).
+ */
 export function PlazaPage({ frame, night, before, after, tone, district, house, focus, children }: { frame: Frame; night: boolean; before?: ReactNode; after?: ReactNode; tone?: string; district?: string; /** Whose paint the page takes, when neither of the two before says it. */ house?: string; focus: boolean; children: ReactNode }) {
   const its = houseOf(house ?? tone ?? district);
   return (
-    <div className="site pz" data-district={district} data-tone={tone} data-house={its?.key} style={its && !(frame.city && night) ? ({ '--house': night ? its.night : its.sign } as CSSProperties) : undefined} data-focus={focus ? '' : undefined}>
+    <div className="site pz" data-district={district} data-tone={tone} data-house={its?.key} style={its && !(frame.city && night) ? ({ '--house': night ? its.night : its.sign } as CSSProperties) : undefined} data-focus={focus ? '' : undefined} data-home={frame.city && frame.current === 'home' ? '' : undefined}>
       <a className="skip" href="#main">{frame.c.ui.skip}</a>
       {before}
       <PlazaTop {...frame} here={its?.key} />

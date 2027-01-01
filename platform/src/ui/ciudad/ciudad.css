@@ -60,7 +60,7 @@ html[data-city][data-theme="dark"] .site .page-photo img { object-position: 50% 
 
 /* ── The header: the same dark as the sky under it, so that on the first page there is no line between them. ──────────────────── */
 [data-city][data-theme="dark"] .pz .pz-top { background: #020606; border-color: var(--line); }
-[data-city][data-theme="dark"] .pz:has(.cy-first) .pz-top { border-color: transparent; }
+[data-city][data-theme="dark"] .pz[data-home] .pz-top { border-color: transparent; }
 [data-city][data-theme="dark"] .pz .brand > span { color: #ffc653; letter-spacing: 0.07em; }
 [data-city][data-theme="dark"] .pz .brand-logo img { border-radius: 50%; }
 [data-city][data-theme="dark"] .pz-tool span { color: var(--text-2); }
