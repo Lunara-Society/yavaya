@@ -9,9 +9,10 @@ import { useEffect, useRef } from 'react';
  * most visitors on a phone ever reach. Nothing else loads before play either
  * (`preload="none"`).
  */
-export function GuideVideoPlayer({ id, poster, sd, hd, captions, subtitlesEn, english, labels }: { id?: string; poster: string; sd: string; hd: string; captions: string; subtitlesEn: string; english: boolean; labels: { captions: string; captionsEn: string; unsupported: string } }) {
+export function GuideVideoPlayer({ id, poster, sd, hd, captions, subtitlesEn, english, labels, eagerPoster = false }: { id?: string; eagerPoster?: boolean; poster: string; sd: string; hd: string; captions: string; subtitlesEn: string; english: boolean; labels: { captions: string; captionsEn: string; unsupported: string } }) {
   const video = useRef<HTMLVideoElement>(null);
   useEffect(() => {
+    if (eagerPoster) return;
     const element = video.current;
     if (!element) return;
     if (!('IntersectionObserver' in window)) {
@@ -28,9 +29,9 @@ export function GuideVideoPlayer({ id, poster, sd, hd, captions, subtitlesEn, en
     );
     watch.observe(element);
     return () => watch.disconnect();
-  }, [poster]);
+  }, [poster, eagerPoster]);
   return (
-    <video ref={video} id={id} className="gv-video" controls preload="none" playsInline>
+    <video ref={video} id={id} className="gv-video" poster={eagerPoster ? poster : undefined} controls preload="none" playsInline>
       <source src={sd} type="video/mp4" media="(pointer: coarse)" />
       <source src={hd} type="video/mp4" />
       <track kind="captions" srcLang="es" label={labels.captions} src={captions} />

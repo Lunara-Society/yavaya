@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { siteUrl } from '@/server/seo';
+import { CRAWL_DISALLOWS, CRAWL_LANGUAGE_ALLOW } from '@/config/search-index';
 
 /**
  * What search engines may crawl. Everything public is open; what belongs to
@@ -16,9 +17,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         // A page's English address (`?lang=en`) is crawlable; other query strings (filters, sort orders) are not.
-        allow: ['/', '/*?lang='],
+        allow: ['/', CRAWL_LANGUAGE_ALLOW],
         // `/login` covers the password reset (/login/nueva-clave); the old `/reset` address never existed.
-        disallow: ['/account', '/admin', '/api/', '/mcp', '/oauth/', '/violeta', '/notifications', '/settings', '/login', '/register', '/verify', '/buscar', '/*/mine', '/*/new', '/*/publish', '/*?*'],
+        disallow: CRAWL_DISALLOWS,
       },
     ],
     sitemap: `${base}/sitemap.xml`,

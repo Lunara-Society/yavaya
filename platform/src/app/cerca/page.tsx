@@ -73,6 +73,7 @@ export default async function NearbyPage({ searchParams }: { searchParams: Promi
             <p className="lead">{t('nearby.lead')}</p>
             <LocateButton labels={{ use: t('nearby.use_location'), locating: t('nearby.locating'), denied: t('nearby.denied'), unsupported: t('nearby.unsupported') }} radius={radius} />
             <p className="muted bd-note">{t('nearby.privacy')}</p>
+            <p><Link href="/districts">{t('cinema.browse_districts')}</Link></p>
           </div>
         </section>
         <div className="wrap">
@@ -89,7 +90,7 @@ export default async function NearbyPage({ searchParams }: { searchParams: Promi
               {posts.length === 0 ? (
                 <div className="bd-empty">
                   <p>{t('nearby.empty', { km: radius })}</p>
-                  <Link className="btn btn-gold" href="/distritos">
+                  <Link className="btn btn-gold" href="/districts">
                     {t('nearby.publish')}
                   </Link>
                 </div>

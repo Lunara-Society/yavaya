@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import type { MessageKey } from '@/i18n';
 import { guidesContent } from '@/i18n/guides';
@@ -20,7 +21,7 @@ import './llego.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
-  return { title: t('near.title'), description: t('near.lead'), alternates: { canonical: '/llego' } };
+  return { title: t('near.title'), description: t('near.lead'), alternates: await publicAlternates('/llego') };
 }
 export const dynamic = 'force-dynamic';
 

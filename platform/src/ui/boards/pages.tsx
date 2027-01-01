@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { districtPreview } from '@/ui/site/share-meta';
+import { districtPreview, previewMetadata } from '@/ui/site/share-meta';
+import { isDemoSubject } from '@/server/domains/platform/demo';
 import { Dictate } from '@/ui/components/dictate';
 import { lookEnabled } from '@/server/domains/platform/looks';
 import { notFound, redirect } from 'next/navigation';
@@ -507,6 +508,17 @@ export async function BoardNew({ district, searchParams }: { district: BoardDist
       </div>
     </SiteShell>
   );
+}
+
+ /** Metadata only for a currently open public post, never the owner's private view. */
+export async function boardPostMetadata(district: BoardDistrict, params: Promise<{ id: string }>): Promise<Metadata> {
+  const { id } = await params;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return { robots: { index: false } };
+  const { t, locale } = await siteContext();
+  const post = await getBoardPost(db(), { postId: id, viewerId: null, locale });
+  if (!post || post.district !== district || await isDemoSubject(db(), id)) return { robots: { index: false } };
+  return previewMetadata({ title: post.title + ' · ' + t(DISTRICTS[district].nameKey as MessageKey),
+    description: post.body, imageId: post.photoIds[0], alt: post.title });
 }
 
 export async function BoardPost({ district, params, searchParams }: { district: BoardDistrict; params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; reported?: string }> }) {

@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BUSINESS_PLANS as P } from '@/config/business-rules';
@@ -14,7 +15,7 @@ import '../planes.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
-  return { title: t('plans.terms.title'), description: t('plans.description'), alternates: { canonical: '/planes/condiciones' } };
+  return { title: t('plans.terms.title'), description: t('plans.description'), alternates: await publicAlternates('/planes/condiciones') };
 }
 export const dynamic = 'force-dynamic';
 

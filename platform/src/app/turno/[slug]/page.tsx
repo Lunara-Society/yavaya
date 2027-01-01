@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -26,7 +27,7 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
   if (!shop) return { robots: { index: false } };
   const [title, description] = [t('turns.shop.share_title', { name: shop.name }), [t(`turns.trade.${shop.trade}`), shop.place, t('turns.shop.share_text')].join(' · ')];
   const picture = { url: '/share/turno.jpg', width: 1200, height: 630 };
-  return { title, description, alternates: { canonical: `/turno/${shop.slug}` }, openGraph: { title, description, url: `/turno/${shop.slug}`, images: [picture] }, twitter: { card: 'summary_large_image', title, description, images: [picture.url] } };
+  return { title, description, alternates: await publicAlternates(`/turno/${shop.slug}`), openGraph: { title, description, url: `/turno/${shop.slug}`, images: [picture] }, twitter: { card: 'summary_large_image', title, description, images: [picture.url] } };
 }
 export const dynamic = 'force-dynamic';
 const REASONS = ['scam', 'danger', 'harassment', 'spam', 'other'] as const;

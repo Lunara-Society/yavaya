@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Asked): Promise<Metadata> {
   if (!line) return {};
   const [title, description] = [t('bus.route.meta', { route: line.ref }), t('bus.route.description', { route: line.ref, from: line.from, to: line.to, n: line.stops.length })];
   const [url, images] = [routePage(line.ref), [{ url: '/share/bus.jpg', width: 1200, height: 630 }]];
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, images } };
+  return { title, description, alternates: await publicAlternates(url), openGraph: { title, description, url, images } };
 }
 export const dynamic = 'force-dynamic';
 

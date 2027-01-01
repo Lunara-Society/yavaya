@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { studyWords } from '@/i18n/study';
@@ -11,7 +12,7 @@ import './repaso.css';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getTranslator();
   const { title, description } = studyWords(locale);
-  return { title, description, alternates: { canonical: STUDY_PAGE }, openGraph: { title, description, url: STUDY_PAGE }, twitter: { title, description } };
+  return { title, description, alternates: await publicAlternates(STUDY_PAGE), openGraph: { title, description, url: STUDY_PAGE }, twitter: { title, description } };
 }
 export const dynamic = 'force-dynamic';
 

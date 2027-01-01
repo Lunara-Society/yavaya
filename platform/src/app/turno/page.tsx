@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslator } from '@/i18n/server';
@@ -23,7 +24,7 @@ const PICTURE = { url: '/share/turno.jpg', width: 1200, height: 630 };
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
   const [title, description] = [t('turns.title'), t('turns.lead')];
-  return { title, description, alternates: { canonical: '/turno' }, openGraph: { title, description, url: '/turno', images: [PICTURE] }, twitter: { card: 'summary_large_image', title, description, images: [PICTURE.url] } };
+  return { title, description, alternates: await publicAlternates('/turno'), openGraph: { title, description, url: '/turno', images: [PICTURE] }, twitter: { card: 'summary_large_image', title, description, images: [PICTURE.url] } };
 }
 export const dynamic = 'force-dynamic';
 

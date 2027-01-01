@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
+import { searchAlternates } from '@/config/search-index';
 import { resolveLocale, resolveThemeAttribute } from '@/server/preferences';
 import { themeAttributeAt } from '@/config/preferences';
 import { ThemeKeeper } from '@/ui/site/theme-keeper';
@@ -48,8 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
    * written by hand in the page (HomeAddresses): of an address that is only "/", Next keeps no query, and so the English
    * home page called itself the Spanish one and Google had never heard of it.
    */
-  const english = `${path}?lang=en`;
-  const canonical = named === 'en' ? english : path;
+  const alternates = searchAlternates(path, named);
   // The default title and description speak the visitor's language, like the page under them.
   const t = createTranslator(locale);
   return {
@@ -67,7 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: [{ url: brand.apple, sizes: '180x180' }],
     },
     manifest: '/manifest.webmanifest',
-    ...(path === '/' ? {} : { alternates: { canonical, languages: { es: path, en: english, 'x-default': path } } }),
+    ...(path === '/' ? {} : { alternates }),
     applicationName: 'Yavaya',
     formatDetection: { telephone: false },
     openGraph: {
@@ -84,7 +84,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The two addresses of the home page, which React takes up to the head of the page. */
 function HomeAddresses({ english }: { english: boolean }) {
-  const home = siteUrl(); const inEnglish = `${home}/?lang=en`;
+  const home = `${siteUrl()}/`; const inEnglish = `${home}?lang=en`;
   return (
     <>
       <link rel="canonical" href={english ? inEnglish : home} />

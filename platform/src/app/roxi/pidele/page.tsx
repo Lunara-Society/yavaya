@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import { batchWords } from '@/i18n/batch';
 import { cutsWords } from '@/i18n/cuts';
@@ -23,7 +24,7 @@ import './pidele.css';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getTranslator();
   const { page } = writingWords(locale).lesson;
-  return { title: page.title, description: page.lead, alternates: { canonical: '/roxi/pidele' } };
+  return { title: page.title, description: page.lead, alternates: await publicAlternates('/roxi/pidele') };
 }
 export const dynamic = 'force-dynamic';
 

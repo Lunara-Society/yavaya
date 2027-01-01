@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
@@ -14,7 +15,7 @@ import './publicar.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
-  return { title: t('ciudad.publish.title'), description: t('ciudad.publish.description'), alternates: { canonical: '/publicar' } };
+  return { title: t('ciudad.publish.title'), description: t('ciudad.publish.description'), alternates: await publicAlternates('/publicar') };
 }
 
 /**

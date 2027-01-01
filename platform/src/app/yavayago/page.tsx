@@ -22,8 +22,8 @@ import { isFrontPage } from '@/ui/site/front-page';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { c } = await siteContext();
-  return districtPreview('yavayago', c.pages.yavayago.title, c.pages.yavayago.description);
+  const { t } = await siteContext();
+  return districtPreview('yavayago', t('search.yavayago.title'), t('search.yavayago.description'));
 }
 
 const CATEGORY_ICON: Record<(typeof GO_CATEGORIES)[number], IconName> = {

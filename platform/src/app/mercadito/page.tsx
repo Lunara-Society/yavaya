@@ -43,8 +43,8 @@ const CATEGORY_ICON: Record<ListingCategory, IconName> = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { c } = await siteContext();
-  return districtPreview('mercadito', c.districts.mercadito.name, c.pages.mercadito.description);
+  const { t } = await siteContext();
+  return districtPreview('mercadito', t('search.mercadito.title'), t('search.mercadito.description'));
 }
 
 type Search = { q?: string; cat?: string; place?: string; page?: string; saved?: string };

@@ -16,7 +16,7 @@ export function GuideVideo({ guideKey, title, t, locale, note }: { guideKey: Gui
   const minutes = Math.ceil(GUIDE_SECONDS[guideKey] / 60);
   return (
     <section className="gv" aria-label={title}>
-      <GuideVideoJsonLd guideKey={guideKey} name={title} description={t('guide.video_description', { name: title })} />
+      {/* VideoObject belongs to the dedicated public watch page, not this district or the private space. */}
       <div className="gv-media">
         <GuidePlayer guideKey={guideKey} t={t} locale={locale} />
       </div>
@@ -47,12 +47,13 @@ export function GuideVideo({ guideKey, title, t, locale, note }: { guideKey: Gui
  * while someone reading the site in English gets English subtitles from the
  * first word.
  */
-export function GuidePlayer({ guideKey, t, locale, id }: { guideKey: GuideKey; t: Translator; locale: Locale; id?: string }) {
+export function GuidePlayer({ guideKey, t, locale, id, eagerPoster = false }: { guideKey: GuideKey; t: Translator; locale: Locale; id?: string; eagerPoster?: boolean }) {
   const files = guideFiles(guideKey);
   // The poster arrives when the film comes near the screen (guide-video-player.tsx).
   return (
     <GuideVideoPlayer
       id={id}
+      eagerPoster={eagerPoster}
       poster={files.posterWebp}
       sd={files.sd}
       hd={files.hd}

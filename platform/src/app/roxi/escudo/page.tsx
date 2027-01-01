@@ -1,3 +1,4 @@
+import { publicAlternates } from '@/server/seo';
 import type { Metadata } from 'next';
 import { getTranslator } from '@/i18n/server';
 import { shieldWords } from '@/i18n/shield';
@@ -16,7 +17,7 @@ import './escudo.css';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getTranslator();
   const words = shieldWords(locale);
-  return { title: words.title, description: words.description, alternates: { canonical: SHIELD_PAGE } };
+  return { title: words.title, description: words.description, alternates: await publicAlternates(SHIELD_PAGE) };
 }
 
 /** As much as /roxi/compartir takes. */
