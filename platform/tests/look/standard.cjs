@@ -43,7 +43,7 @@ function measure({ least, thumb }) {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode; const el = node.parentElement;
-    if (!node.data.trim() || !el || el.closest('script,style,noscript,template,option,svg,[hidden],[data-measured],.maplibregl-ctrl-attrib,.idcard')) continue; // Who drew the map, as its makers ask for it; and a member's own page and card, with the design that they chose.
+    if (!node.data.trim() || !el || el.closest('script,style,noscript,template,option,svg,[hidden],[data-measured],.maplibregl-ctrl-attrib,.idcard,.ids-stage')) continue; // Who drew the map, as its makers ask for it; and a member's own page and card, with the design that they chose, also small while they choose it.
     const range = document.createRange(); range.selectNodeContents(node);
     const box = [...range.getClientRects()].find((one) => one.width > 2 && one.height > 2);
     if (!box || box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth + 1) continue;
@@ -149,6 +149,8 @@ async function onThePicture(photo, { box: [left, top, width, height], colour: [r
       if (!answer || answer.status() >= 400) { console.log(`${path}: answered ${answer?.status()}`); away += 1; continue; }
       // A map says what it has to say once it has arrived.
       await page.waitForTimeout(await page.locator('.lm-map, .maplibregl-map').count() ? 5000 : 400);
+      // What is folded is read too, once somebody opens it. Not the menus of the frame: they open over the page.
+      await page.evaluate(() => { for (const one of document.querySelectorAll('main details:not([open])')) one.open = true; });
       const found = await page.evaluate(forbidden);
       const tall = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < Math.min(tall, 14_000); y += 520) {

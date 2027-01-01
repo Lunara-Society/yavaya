@@ -132,7 +132,7 @@ export default async function RoxiPlansPage({ searchParams }: { searchParams: Pr
 
       {!readiness.ready ? (
         <div className="rx-banner is-warn">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <strong>{t('roxi.plans.not_open_title')}</strong>
             <CapabilityBadge state="REQUIRES_CONFIGURATION" t={t} />
           </div>

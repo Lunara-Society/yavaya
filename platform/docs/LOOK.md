@@ -120,8 +120,9 @@ is there.
 | Sign-in | 432 KB, 1.5 s | 435 KB, 1.4 s |
 
 The first measuring found 73 places under the standard on 12 pages. The day it went out there were none on the 79 pages that
-anybody can open (by day and by night on a telephone, by day on a computer), nor on the 82 of members and of the team by day, nor
-on the 29 with something in them, by day and by night.
+anybody can open (by day and by night on a telephone, by day on a computer), nor on the 68 that only a member, the team or the
+owner opens, nor on the 29 filled with examples, by day and by night, with everything that is folded opened. Measure signed in as
+the owner and with things in the lists: on an empty page, signed in as nobody, the small things do not show.
 
 ## Adding to it
 

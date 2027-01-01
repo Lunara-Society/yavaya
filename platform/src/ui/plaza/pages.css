@@ -123,7 +123,7 @@ html[data-look="plaza"] .site .ops-ok { color: var(--color-positive); }
 html[data-look="plaza"] .site .ops-warn { color: var(--color-caution); }
 html[data-look="plaza"] .site .ops-card.clear { opacity: 1; }
 html[data-look="plaza"] .site .va-badge { font-size: 0.84rem; letter-spacing: 0; text-transform: none; }
-html[data-look="plaza"] .site .va-badge:is(.is-available, .is-collectible) { color: var(--text); }
+html[data-look="plaza"] .site .va-badge:is(.is-available, .is-collectible, .is-future) { color: var(--text); }
 html[data-look="plaza"] .site[data-tone] .vela-card-art { box-shadow: none; }
 html[data-look="plaza"] .site .reg-group { color: var(--text); font-size: 1.1rem; }
 html[data-look="plaza"] .site :is(.reg-note, .reg-note p, .sample-meta) { font-size: 0.95rem; }
@@ -242,6 +242,22 @@ html[data-look="plaza"] .site .cm-resolved { border-radius: 6px; font-size: 0.86
 html[data-look="plaza"] .site .idcard { box-shadow: var(--shadow); }
 html[data-look="plaza"] .site .an-detail :is(.an-health-list, .sv-meta, .btn, .cm-body) { margin-block: 14px; }
 
+/* ── Small pieces that only a member, the team or the owner sees ── */
+html[data-look="plaza"] .site .rx-tag { padding: 3px 9px; font: 700 0.88rem/1.35 var(--sans); letter-spacing: 0; text-transform: none; }
+/* What Roxi does not do yet says so in words, and is not harder to read for it. */
+html[data-look="plaza"] .site .rx-skills li.is-soon { opacity: 1; }
+html[data-look="plaza"] .site .member-hero p.role-badge { padding: 7px 14px; border-radius: 8px; background: #f7b32b; box-shadow: none; color: #1d1813; font-size: 0.96rem; font-weight: 700; letter-spacing: 0; }
+html[data-look="plaza"] .site .ops-feed time { font-size: 0.92rem; }
+html[data-look="plaza"] .site :is(.vs-axis-top, .vs-axis-x) { font-size: 0.88rem; }
+html[data-look="plaza"] .site .e3-tints { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 12px 8px; }
+html[data-look="plaza"] .site .e3-tints label { font-size: 0.9rem; }
+html[data-look="plaza"] .site :is(.vs-table-view, .staff-remove, details:has(> .wk-approved)) > summary { min-height: 44px; padding-block: 10px; }
+html[data-look="plaza"] .site .staff-danger { border-color: var(--color-critical) !important; color: var(--color-critical) !important; }
+/* A box to write in looks like one. */
+html[data-look="plaza"] .site :is(.sc-filter, .wk-approved .btn-row) input:not([type="hidden"]) { min-height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+/* Where an answer was read: one address under the other, each as tall as a thumb. */
+html[data-look="plaza"] .site :is(.ay-slip, .vp) details li > a { display: inline-block; padding-block: 12px; }
+
 /* A member's own page has the colours they chose, and everything that is put inside takes them. */
 html[data-look="plaza"] .site .idp {
   --surface: rgb(var(--idp-surface)); --surface-2: color-mix(in srgb, var(--idp-text) 9%, rgb(var(--idp-surface))); --text: var(--idp-text); --text-2: var(--idp-text2); --text-3: var(--idp-text2); --head: var(--idp-text);
@@ -255,6 +271,6 @@ html[data-look="plaza"] .pz .live { position: static; display: grid; align-items
 html[data-look="plaza"] .pz .live-toast { padding: 10px 8px 12px 16px; border: 0; border-radius: 14px; background: var(--surface-2); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
 html[data-look="plaza"] .pz .live-dot { display: none; }
 html[data-look="plaza"] .pz .live-meta { font-size: 0.94rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-2); }
-html[data-look="plaza"] .pz a.live-text { display: block; padding-block: 10px; margin-block: -10px; text-decoration: underline; text-underline-offset: 3px; }
+html[data-look="plaza"] .pz a.live-text { display: block; padding-block: 12px; margin-block: -12px; text-decoration: underline; text-underline-offset: 3px; }
 html[data-look="plaza"] .pz .live-x { width: 46px; height: 46px; margin: -4px 0 0 auto; font-size: 1.5rem; color: var(--text-2); }
 html[data-look="plaza"] .pz .live-pill { justify-self: center; min-height: 46px; padding: 0 20px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: 700 1rem/1 var(--sans); letter-spacing: 0; text-transform: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
