@@ -169,7 +169,7 @@ export const en: Dictionary = {
   'email.verify.ignore': "If you didn't create this account, you can ignore this message.",
 
   'settings.title': 'Settings',
-  'settings.subtitle': 'Language, appearance, alerts and privacy.',
+  'settings.subtitle': 'Language, alerts and privacy.',
   'settings.notifications': 'Alerts',
   'settings.location': 'Location & privacy',
   'settings.location.explain': 'Choose how precisely your location is shown to other people.',

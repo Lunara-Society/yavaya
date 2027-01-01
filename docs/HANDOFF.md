@@ -604,12 +604,17 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 ## 1 January 2027: "La ciudad", the night of the site
 - The owner about the daylight look: "Redo, this was okey but not what I want. Take inspiration from the image I send now, but make it much better. Take only inspiration. The higher quality is for you to expand and enhance." With it came a picture of Granada at night in gold
   and mint, a 25-page document by Dot ("Yavaya Atlas 02") and the end of a longer prompt that did not arrive ("OMNI"). Its last words are the brief: "intelligence is present everywhere, yet complexity is visible nowhere".
-- Dot's document says "design only, no build" and "stop before production"; the owner said "Redo". Resolved, and told to him: it is built, and **visitors keep seeing the plaza until he has looked at it on his own phone**.
-  The code is in production with `look.ciudad` **off**. He sees it with `https://yavaya.lat/?mirar=ciudad`, and one touch gives it to everybody: Admin → Diseño del sitio → "Encender la ciudad para todos". **Do not turn it on before he says so.**
+- **Everybody sees it since 1 January 2027, 16:13 UTC** (`7036c1a3`, `SITE_LOOK_RULES.ciudad`). Dot's document said "design only, no build" and "stop before production", so it was first in production with its switch off. He did not find the link
+  that showed it, came upon the daylight page again and wrote: "When will this interface be gone? This is the interface I didn't want. When will we be able to see the new interface that you built?" That was his yes. Nobody lands on the street
+  by daylight any more, and nobody is asked to choose between day and night. It is still measured, and one touch away: Admin → Diseño del sitio → "Volver a la calle de día".
+- His picture showed something else: **his browser has "Desktop site" on**, so he sees every page 980 wide and very small. Look at every page at that width too, in English and signed out; the first page now tells whoever is like that how to take it
+  off (`platform/docs/LOOK.md`, "Desktop site").
+- **Santuario is in the same night, lit by its candles.** On 24 October he had asked for it "white and soft gold, at any hour"; beside the city a white page looked like another site. White letters and soft gold, in the dark. Told to him; if he wants the
+  white page back he only has to say so (the end of `platform/src/app/sanctuary/barrio.css`, and `themeAttributeAt` in `config/preferences.ts`).
 - **What it is** (`platform/docs/LOOK.md`, "La ciudad"): the home page is the real plan of Granada seen from the air at night, and the city is the menu; one box answers in place from what was already here (`/api/buscar`); "Publicar" in the middle of the dock; each district
-  opens with its own building. By day the plaza stays. Made by us in Blender (`tools/ciudad`): streets © colaboradores de OpenStreetMap, which has to stay in the foot.
+  opens with its own building. Made by us in Blender (`tools/ciudad`): streets © colaboradores de OpenStreetMap, which has to stay in the foot.
 - **What it is not**: no new assistant, no new database, no server of anybody else's. Native apps, payments and live data were not touched.
-- **Live since 1 January 2027, 14:12 UTC** (`a2ab493f`), with `look.ciudad` off. On the live site, as a simple telephone with a slow connection sees it the first time: 1.9 seconds by night, 1.6 by day.
+- The code went out the same day at 14:12 UTC (`a2ab493f`). On the live site, as a simple telephone with a slow connection sees it the first time: 1.9 seconds by night, 1.6 by day.
 - The same day, filming it, three things were found and put right: the box gave the whole sentence to the search, and "¿cuánto cuesta el arroz?" brought rooms to rent; she heard "¿cuánto cuesta una cama?" as moving house, on her own page too;
   and with a mouse the walk stopped, because the browser carried the picture away as a file. Now the search looks for what Roxi understood (`platform/docs/LOOK.md`, "The box"), and each of them has its tests.
   Live since 14:54 UTC (`b5eca390`).

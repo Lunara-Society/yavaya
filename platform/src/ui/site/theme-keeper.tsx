@@ -11,13 +11,13 @@ import { themeAttributeAt } from '@/config/preferences';
  * candlelight onto every page after it, and one that arrives there from the
  * home page would stay dark. Runs before paint, so neither shows.
  */
-export function ThemeKeeper({ chosen }: { chosen: 'light' | 'dark' | null }) {
+export function ThemeKeeper({ chosen, city }: { chosen: 'light' | 'dark' | null; city: boolean }) {
   const pathname = usePathname();
   useLayoutEffect(() => {
-    const value = themeAttributeAt(pathname, chosen);
+    const value = themeAttributeAt(pathname, chosen, city);
     const html = document.documentElement;
     if (value) html.setAttribute('data-theme', value);
     else html.removeAttribute('data-theme');
-  }, [pathname, chosen]);
+  }, [pathname, chosen, city]);
   return null;
 }

@@ -249,6 +249,15 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
 .cy-threads { position: absolute; z-index: 0; inset: 8% 7% 26%; background: linear-gradient(#36f5d0, #36f5d0) 0 42% / 1px 52% no-repeat, linear-gradient(#36f5d0, #36f5d0) 100% 30% / 1px 52% no-repeat, linear-gradient(#36f5d0, #36f5d0) 30% 100% / 1px 50% no-repeat, linear-gradient(#36f5d0, #36f5d0) 66% 0 / 1px 46% no-repeat; opacity: 0; transition: opacity 0.4s 0.3s; }
 .is-up .cy-threads { opacity: 0.5; }
 
+/*
+ * A telephone whose browser has "Desktop site" on, which many turned on once without knowing: the page comes 980 wide, as on a
+ * computer, and everything is less than half its size. Told here, in letters that can be read, and only to a telephone like that.
+ */
+.cy-desk { display: none; }
+@media (pointer: coarse) and (min-width: 900px) and (max-device-width: 640px) {
+  .cy-desk { display: block; margin: 0; padding: 24px 32px 28px; background: #0b2e2a; color: #f3faf8; font-size: 2.1rem; font-weight: 600; line-height: 1.34; }
+}
+
 /* ── Wider screens ───────────────────────────────────────────────── */
 @media (max-width: 359px) { .cy-tools a { font-size: 0.84rem; } }
 @media (min-width: 700px) {

@@ -224,7 +224,12 @@ It comes last, after everything that somebody is waiting for, and it is not need
 
 The same header, dark papers and dock. A district opens with its own building, lit, and the thin gold line that came from the city
 under its name (`head.tsx`). "Publicar", in the middle of the dock, asks what one has (`/publicar`) instead of asking which district
-it goes in. Santuario stays light.
+it goes in.
+
+**Santuario** is the one place with a light of its own. In October the owner asked for a chapel by candlelight, "white and soft gold", at
+any hour, and in every other look it is a white page. In the city it stands in the same night as everything else and its candles light
+it: white letters, soft gold where the rest has mint, and papers as warm as wood (the end of `app/sanctuary/barrio.css`). Around it, the
+header, the dock and the foot are the city's.
 
 ### Telephones that are not updated any more
 
@@ -237,6 +242,13 @@ the city nicer, and never be what holds it up.
 
 `tests/e2e/ciudad.cjs` opens the city with those units made unreadable and asks for the same names in the same places. On 1 January 2027
 it was also opened in the real Chromium 102 and 106: the home page, the walk, the box, Mercadito, Servicios, Roxi and Publicar.
+
+### "Desktop site"
+
+A browser on a telephone can be told to ask for the page of a computer, and many turned it on once without knowing. Then every page is
+980 wide on a screen of some 412, and everything is less than half its size. The owner's own browser was like that on 1 January 2027, so
+**look at every page 980 wide too**, and not only 390 and 1366. The first page tells them how to take it off, in letters that can be read
+there (`.cy-desk`), by CSS alone: a finger, a page of 900 or more, and a screen under 640. A tablet and a computer never see it.
 
 ### What is real in the picture, and what is not
 

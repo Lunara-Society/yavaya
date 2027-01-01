@@ -94,7 +94,7 @@ export async function generateViewport(): Promise<Viewport> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [locale, theme, requestHeaders, plaza, city] = await Promise.all([resolveLocale(), resolveThemeAttribute(), headers(), plazaOn(), cityOn()]);
-  const themeHere = themeAttributeAt(requestHeaders.get('x-pathname'), theme);
+  const themeHere = themeAttributeAt(requestHeaders.get('x-pathname'), theme, city);
 
   /*
    * The theme is resolved on the server before the first byte, so the correct
@@ -133,7 +133,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* The error page's words, so the boundary needs no dictionary (src/i18n/error-texts.ts). Data, never run. */}
         <script id={ERROR_TEXTS_ID} type="application/json" dangerouslySetInnerHTML={{ __html: errorJson }} />
         {/* Santuario is candlelit whatever the member chose (config/preferences.ts); this keeps that true across navigation. */}
-        <ThemeKeeper chosen={theme} />
+        <ThemeKeeper chosen={theme} city={city} />
         {/* Every form that will not send says why, field by field (src/ui/site/form-check.tsx). */}
         <FormCheck labels={formCheck} />
         {/* Errors in this browser reach the team, through Yavaya's own server (src/ui/components/client-errors.tsx). */}

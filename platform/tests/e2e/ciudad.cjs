@@ -141,6 +141,11 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     await page.context().close();
   }
   {
+    // "Desktop site": the page is 980 wide on a screen of 412, and they are told how to see it in its size. Nobody else is.
+    const told = async (more) => { const page = await visit('/', { viewport: { width: 980, height: 1731 }, screen: { width: 412, height: 915 }, ...more }); const seen = await page.locator('.cy-desk').isVisible(); await page.context().close(); return seen; };
+    check('a telephone that asks for the page of a computer is told how to see it large', (await told({})) && !(await told({ screen: { width: 1024, height: 1366 } })) && !(await told({ isMobile: false, hasTouch: false })) && !(await told({ viewport: { width: 412, height: 883 } })));
+  }
+  {
     const page = await visit('/en', { locale: 'en-US' });
     check('and it speaks English', /Explore/.test(await page.locator('h1').innerText()));
     await page.context().close();

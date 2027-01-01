@@ -1,7 +1,7 @@
 /*
  * The city by night (docs/LOOK.md): what the night of "la plaza" looks like while the site has a city. Everything begins at
- * `[data-city][data-theme="dark"]` on <html>, so it stops being true at once when the owner turns the look off, when somebody
- * chooses the day, and in Santuario, which is always light (ui/plaza/plaza.css stays underneath and does the rest).
+ * `[data-city][data-theme="dark"]` on <html>, so it stops being true at once when the owner turns the look off (ui/plaza/plaza.css
+ * stays underneath and does the rest). Santuario is in the same night, lit by its own candles: app/sanctuary/barrio.css.
  *
  * Light means something here. Gold is Yavaya, where one is, and the one thing to do next. Mint is what can be touched and the
  * thin line of a thing. Everything else is the night: dark papers, one on the other, without glass and without glow.
@@ -40,6 +40,7 @@ html[data-look="plaza"][data-city][data-theme="dark"] .site[data-house], html[da
 html[data-city][data-theme="dark"] .site :is(.btn-gold, .btn-gold:hover) { box-shadow: none; }
 html[data-city][data-theme="dark"] .site .btn-gold:hover { background: #ffd27a; }
 html[data-city][data-theme="dark"] .site .btn-line { border: 1px solid var(--line-strong); background: transparent; }
+html[data-city][data-theme="dark"] .site .cm-support { border-color: var(--line-strong); }
 html[data-city][data-theme="dark"] .site .btn-line:hover { border-color: var(--mint); color: var(--mint); background: var(--accent-soft); }
 html[data-city][data-theme="dark"] .site .btn:active { translate: none; scale: 0.975; box-shadow: none; }
 
@@ -118,9 +119,17 @@ html[data-city][data-theme="dark"] .site .page-photo img { object-position: 50% 
   [data-city][data-theme="dark"] .pz :is(.pz-in, .pz-me) { display: none; }
   [data-city][data-theme="dark"] .pz .pz-place .locbar-chip svg { display: none; }
   /* A bell as well: the place gives it room. */
-  [data-city][data-theme="dark"] .pz .pz-place:has(+ a) .locbar-name { max-width: 4.4em; font-size: 0.9rem; }
+  [data-city][data-theme="dark"] .pz .pz-place:has(+ .pz-tool) .locbar-chip { gap: 5px; padding: 0 4px; }
+  [data-city][data-theme="dark"] .pz .pz-place:has(+ .pz-tool) .locbar-name { max-width: 5.5em; font-size: 0.88rem; }
 }
-@media (max-width: 379px) { [data-city][data-theme="dark"] .pz .pz-place .locbar-name { max-width: 4.9em; } }
+@media (max-width: 389px) {
+  [data-city][data-theme="dark"] .pz .brand { gap: 7px; }
+  [data-city][data-theme="dark"] .pz .pz-tools { gap: 2px; }
+  [data-city][data-theme="dark"] .pz .pz-tools .pz-tool { min-width: 46px; padding: 0 2px; }
+  [data-city][data-theme="dark"] .pz .pz-place:has(+ .pz-tool) .locbar-chip { padding: 0; }
+  [data-city][data-theme="dark"] .pz .pz-place:has(+ .pz-tool) .locbar-name { max-width: 5.4em; font-size: 0.84rem; }
+}
+@media (max-width: 379px) { [data-city][data-theme="dark"] .pz .pz-place .locbar-name { max-width: 5.4em; } }
 @media (min-width: 700px) {
   [data-city][data-theme="dark"] .pz-panel { border-radius: 20px; }
   .cy-head .wrap { min-height: 300px; }

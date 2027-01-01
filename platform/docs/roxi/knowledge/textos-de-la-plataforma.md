@@ -229,7 +229,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 
 ## settings
 - `settings.title`: Ajustes
-- `settings.subtitle`: Idioma, apariencia, avisos y privacidad.
+- `settings.subtitle`: Idioma, avisos y privacidad.
 - `settings.notifications`: Avisos
 - `settings.location`: Ubicación y privacidad
 - `settings.location.explain`: Elige con cuánta precisión se muestra tu ubicación a otras personas.
@@ -6650,8 +6650,9 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 ## ciudad
 - `ciudad.title`: Explora tu ciudad
 - `ciudad.places`: Lugares de la ciudad
-- `ciudad.place`: Elige tu zona
+- `ciudad.place`: Tu zona
 - `ciudad.skip`: Ir a la búsqueda
+- `ciudad.desk`: ¿Se ve muy pequeño? Abre el menú de tu navegador (⋮) y quita la marca de «Sitio para computadora».
 - `ciudad.explore`: Explorar la ciudad
 - `ciudad.explore.close`: Volver
 - `ciudad.explore.near`: Acercar

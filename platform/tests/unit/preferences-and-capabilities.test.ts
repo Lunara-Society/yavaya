@@ -59,16 +59,18 @@ describe('the candlelit sanctuary', () => {
   it('renders Santuario and its review page in the light theme whatever the member chose', () => {
     for (const path of ['/sanctuary', '/sanctuary/prayer', '/sanctuary/churches/abc', '/admin/sanctuary']) {
       expect(isCandlelit(path)).toBe(true);
-      expect(themeAttributeAt(path, 'dark')).toBe('light');
-      expect(themeAttributeAt(path, null)).toBe('light');
+      expect(themeAttributeAt(path, 'dark', false)).toBe('light');
+      expect(themeAttributeAt(path, null, false)).toBe('light');
+      // In the city it is night around the chapel too.
+      expect(themeAttributeAt(path, 'dark', true)).toBe('dark');
     }
   });
 
   it('leaves every other page to the member, including look-alike paths', () => {
     for (const path of ['/', '/community', '/sanctuarys', '/admin', '/members/sanctuary', null]) {
       expect(isCandlelit(path)).toBe(false);
-      expect(themeAttributeAt(path, 'dark')).toBe('dark');
-      expect(themeAttributeAt(path, null)).toBe(null);
+      for (const city of [true, false]) expect(themeAttributeAt(path, 'dark', city)).toBe('dark');
+      expect(themeAttributeAt(path, null, false)).toBe(null);
     }
   });
 });

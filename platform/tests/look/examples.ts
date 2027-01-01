@@ -13,6 +13,8 @@ import { register } from '@/server/domains/identity/service';
 import { storeImages } from '@/server/domains/media/service';
 import { listingInputSchema } from '@/server/domains/mercadito/rules';
 import { publishListing } from '@/server/domains/mercadito/service';
+import { lightCandle } from '@/server/domains/sanctuary/candles';
+import { churchInputSchema, devotionalInputSchema, publishDevotional, registerChurch, reviewChurch } from '@/server/domains/sanctuary/service';
 import { createRequest, providerInputSchema, requestInputSchema, saveProvider } from '@/server/domains/services/service';
 import { publishToday } from '@/server/domains/today/service';
 import { DAY } from '@/server/domains/trade/rules';
@@ -89,6 +91,15 @@ async function main() {
   const dog = await photos(marta.userId, 'animal_photo', 'hoy').then((images) => db().transaction((tx) => publishAnimal(tx, { rescuerUserId: marta.userId, images, input: animalInput.parse({ species: 'dog', name: 'Canela', sex: 'female', size: 'medium', ageMonths: 18, sterilised: true, vaccinated: false, dewormed: true, healthNotes: '', temperament: 'Tranquila, se lleva bien con niños.', description: 'La encontramos en el mercado, muy flaca. Hoy está sana y busca una familia que la quiera.', locationId }) })));
   const lost = await photos(ana.userId, 'animal_photo', 'guias').then((images) => db().transaction((tx) => publishLostFound(tx, { authorUserId: ana.userId, images, input: lostFoundInputSchema.parse({ kind: 'lost', species: 'dog', name: 'Toby', description: 'Perro café con collar rojo. Se asustó con los cohetes y salió corriendo.', locationId, seenOn: new Date().toISOString().slice(0, 10), whatsapp: PHONE }) })));
 
+  // Santuario: a church that was checked, with its hours and its word for today; somebody who asks for prayer, and a candle that burns.
+  await db().transaction((tx) => grantRole(tx, { userId: reviewer.userId, roleKey: 'moderator', grantedBy: null }));
+  const church = await db().transaction((tx) => registerChurch(tx, { ownerUserId: ana.userId, services: [{ weekday: 0, startTime: '09:00', title: 'Culto dominical' }, { weekday: 3, startTime: '19:00', title: 'Oración de miércoles' }], input: churchInputSchema.parse({ name: 'Iglesia Luz del Valle', denomination: 'Evangélica', description: 'Una congregación pequeña y familiar. Todos son bienvenidos a nuestros cultos.', locationId, address: 'Del parque central, dos cuadras al norte', whatsapp: PHONE, streamUrl: 'https://www.youtube.com/@luzdelvalle' }) }));
+  await db().transaction((tx) => reviewChurch(tx, { actor: { userId: reviewer.userId, status: 'active' }, churchId: church, decision: 'approve', note: null }));
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Managua' }).format(new Date());
+  const word = await db().transaction((tx) => publishDevotional(tx, { actorUserId: ana.userId, churchId: church, input: devotionalInputSchema.parse({ forDate: today, title: 'El Señor es mi pastor', scripture: 'Salmo 23:1-4', body: 'Hoy recordamos que no caminamos solos. Que este día encuentres descanso y fuerza.' }) }));
+  await db().transaction((tx) => createPost(tx, { authorUserId: rosa.userId, input: noteInput.parse({ kind: 'prayer', title: 'Oren por mi mamá', body: 'La operan el lunes. Les pido una oración por ella y por los doctores.', locationId: null, anonymous: false }) }));
+  const { id: candle } = await db().transaction((tx) => lightCandle(tx, { userId: ana.userId, forName: 'Mamá', intention: 'Por su salud', anonymous: false }));
+
   // YavayaGo: a place that is open, with a photo and its dishes, and one that is closed and has neither.
   const place = async (owner: string, name: string, about: string, thing: string | null, dishes: ReadonlyArray<readonly [string, string, string, number]>) => {
     const [photo] = thing ? await photos(owner, STORE_PHOTO_PURPOSE, thing) : [];
@@ -108,8 +119,8 @@ async function main() {
   for (const [by, price] of [[rosa.userId, '7,800'], [julio.userId, '8,400']] as const)
     await tradeCommand(by, { action: 'quote', id: crypto.randomUUID(), requestId: wanted.id, title: wanted.title, days: 7, currency: 'NIO', delivery: new Date(Date.now() + 5 * DAY).toISOString().slice(0, 10), description: 'Con un mes de garantía.', lines: [{ name: 'Refrigeradora', kind: 'product', quantity: 1, price }, { name: 'Transporte', kind: 'labor', quantity: 1, price: '350' }] });
 
-  const pages = ['/yavayago', open, shut, '/mercadito', camera, '/services', `/services/providers/${julio.yayId}`, '/work', `/work/posts/${job}`, '/hogar', `/hogar/${rent}`, '/animals', `/animals/${dog}`, '/animals/lost', `/animals/lost/${lost}`, '/hoy', `/members/${rosa.yayId}`, `/members/${rosa.yayId}/tarjeta`];
-  const signedIn = [`/services/requests/${roof}`, '/community', `/community/${note}`, mine, `${mine}/edit`, '/mercadito/mine', '/services/mine', '/mi-negocio', '/lo-busco', '/cotizaciones', '/mi-negocio/resultados', '/notifications', '/account', '/roxi/hoy'];
+  const pages = ['/yavayago', open, shut, '/mercadito', camera, '/services', `/services/providers/${julio.yayId}`, '/work', `/work/posts/${job}`, '/hogar', `/hogar/${rent}`, '/animals', `/animals/${dog}`, '/animals/lost', `/animals/lost/${lost}`, '/hoy', `/members/${rosa.yayId}`, `/members/${rosa.yayId}/tarjeta`, '/sanctuary', `/sanctuary/churches/${church}`, `/sanctuary/words/${word}`, `/sanctuary/vela/${candle}`];
+  const signedIn = [`/services/requests/${roof}`, '/community', `/community/${note}`, mine, `${mine}/edit`, '/mercadito/mine', '/services/mine', '/mi-negocio', '/lo-busco', '/cotizaciones', '/mi-negocio/resultados', '/notifications', '/account', '/roxi/hoy', '/sanctuary/prayer', '/sanctuary/vela', '/sanctuary/register', '/sanctuary/manage', `/sanctuary/manage/${church}`];
   console.log(JSON.stringify({ member: `${ana.email}:${PASSWORD}`, pages, signedIn }));
 }
 

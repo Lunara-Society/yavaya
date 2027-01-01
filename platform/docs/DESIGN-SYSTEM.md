@@ -1,6 +1,6 @@
 # Design system
 
-> **Since 31 December 2026 the site looks like a plaza by daylight: [LOOK.md](LOOK.md).** Read that first. What follows is the
+> **Since 1 January 2027 the site is a city by night: [LOOK.md](LOOK.md).** Read that first. What follows is the
 > foundation both looks share (type sizes, focus, touch, motion with a reason) and the look from before, black and gold with a
 > colour world for each district, which stays behind the switch "La plaza" (Admin → Diseño del sitio).
 

@@ -1,8 +1,9 @@
 /*
  * Santuario's own stylesheet — a white chapel by candlelight, ivory and soft
- * gold (colours in worlds.css; always rendered in the light theme, see
- * config/preferences.ts). Only Santuario's pages load it, and every rule is
- * scoped to its world (see mercadito/barrio.css).
+ * gold (colours in worlds.css; always rendered in the light theme, except in
+ * the city by night, at the end of this file: see config/preferences.ts). Only
+ * Santuario's pages load it, and every rule is scoped to its world (see
+ * mercadito/barrio.css).
  *
  * - Its object: the arch of a chapel window. The day's light, the words the
  *   churches write and the churches themselves sit under arches.
@@ -115,6 +116,37 @@
 .site[data-tone="sanctuary"] .vela-card-text strong { font-family: var(--font-serif); font-size: 1.25rem; color: #f3d77b; }
 .site[data-tone="sanctuary"] .vela-card-text span { color: #e9dcc2; font-size: 0.92rem; line-height: 1.45; }
 .site[data-tone="sanctuary"] .vela-card-text .vela-card-button { justify-self: start; margin-top: 4px; padding: 8px 16px; border-radius: 999px; background: linear-gradient(180deg, #f6dd8a, #d9a85a); color: #2a1a05; font-weight: 800; font-size: 0.9rem; }
+
+/* ── In the city by night (docs/LOOK.md) ──
+   The chapel stands in the same dark as everything else, and its own candles light it: white letters, soft gold for what can be
+   touched, and papers as warm as wood. Only the page is warmed; the header, the dock and the foot are the city's. */
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] main {
+  --bg: #0b0805; --bg-deep: #060402; --surface: #17110a; --surface-2: #221910; --line: #33281a; --line-strong: #80683f;
+  --text: #fdf6e8; --text-2: #dccfb8; --text-3: #b3a286; --head: #fdf6e8;
+  --accent: #f0d090; --accent-ink: #2a1c06; --accent-soft: #2b2011; --accent-strong: #f8e3b4; --accent-contrast-text: #2a1c06;
+  --mint: #f0d090; --house: #f0d090; --tone: #f0d090; --sanctuary: #e0bb74; --contour: #6e5729;
+  --surface-base: #0b0805; --surface-raised: #17110a; --surface-sunken: #060402; --surface-border: #33281a; --surface-border-strong: #80683f;
+  --text-primary: #fdf6e8; --text-secondary: #dccfb8; --text-muted: #b3a286; --text-on-accent: #2a1c06; --font-serif: var(--sans);
+  background: var(--bg); color: var(--text);
+}
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] .sc-hero { background: none; color: var(--text); }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] .sc-light { background: radial-gradient(70% 60% at 50% 0%, rgba(255, 196, 110, 0.17), transparent 72%), var(--surface); box-shadow: 0 0 0 1px rgba(224, 187, 116, 0.34); }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] :is(.sc-light-title, .sc-light .sc-daily-text::before) { color: var(--sanctuary); }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] :is(.sc-word, .sc-church, .sc-card, .cm-post) { border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] .sc-today { background: var(--accent-soft); color: var(--accent); }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] .vela-page { background: radial-gradient(90% 42% at 50% 0%, #2c1d0c, transparent 74%), var(--bg); }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] .vela-stage { box-shadow: 0 0 0 1px rgba(224, 187, 116, 0.5), 0 0 0 7px #0b0805, 0 0 0 8px rgba(224, 187, 116, 0.28); }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] :is(.vela-title, .vela-after .vela-from, .vela-field, .vela-sent h2) { color: var(--text); text-shadow: none; }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] :is(.vela-lead, .vela-intention, .vela-when, .vela-hidden, .vela-check, .vela-sent p, .vela-count, .vela-small) { color: var(--text-2); }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] :is(.vela-back a, .vela-link, .vela-more a, .vela-after .vela-for) { color: var(--accent); text-shadow: none; }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] .vela-field input { border-color: var(--line-strong); background: var(--surface); color: var(--text); }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] .vela-line { border-color: var(--line-strong); background: none; color: var(--accent); }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] .vela-error { color: var(--color-critical); }
+/* The same button as in the rest of the city: one flat gold, no glow under it. What shines here is the candle. */
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] :is(.vela-light, .vela-line) { min-height: 56px; border-radius: 14px; box-shadow: none; }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] .vela-card .vela-card-button { padding: 10px 16px; border-radius: 12px; }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] :is(.vela-light, .vela-card .vela-card-button) { background: var(--go); color: var(--go-ink); }
+html[data-city][data-theme="dark"] .site[data-tone="sanctuary"] .vela-card { border-radius: 20px; box-shadow: 0 0 0 1px rgba(224, 187, 116, 0.4); }
 
 @keyframes vela-rise { from { opacity: 0; translate: 0 10px; filter: blur(3px); } to { opacity: 1; translate: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) {

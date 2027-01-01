@@ -2,8 +2,9 @@
 export const ciudadEs = {
   'ciudad.title': 'Explora tu ciudad',
   'ciudad.places': 'Lugares de la ciudad',
-  'ciudad.place': 'Elige tu zona',
+  'ciudad.place': 'Tu zona',
   'ciudad.skip': 'Ir a la búsqueda',
+  'ciudad.desk': '¿Se ve muy pequeño? Abre el menú de tu navegador (⋮) y quita la marca de «Sitio para computadora».',
   'ciudad.explore': 'Explorar la ciudad',
   'ciudad.explore.close': 'Volver',
   'ciudad.explore.near': 'Acercar',
@@ -79,6 +80,7 @@ export const ciudadEn: Record<keyof typeof ciudadEs, string> = {
   'ciudad.places': 'Places in the city',
   'ciudad.place': 'Your area',
   'ciudad.skip': 'Go to the search',
+  'ciudad.desk': 'Does it look very small? Open your browser’s menu (⋮) and untick “Desktop site”.',
   'ciudad.explore': 'Explore the city',
   'ciudad.explore.close': 'Back',
   'ciudad.explore.near': 'Closer',

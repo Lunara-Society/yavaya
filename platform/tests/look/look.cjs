@@ -23,7 +23,7 @@ const PAGES = {
   salud: '/salud', ayuda: '/help', precios: '/pricing', entrar: '/login', registro: '/register', terminos: '/terms', escribele: '/roxi/chat',
 };
 /** The same site as the city by night (docs/LOOK.md), which whoever has its link sees while its switch is off. */
-const CITY = { ciudad: '/', 'ciudad-distritos': '/districts', 'ciudad-publicar': '/publicar', 'ciudad-mercadito': '/mercadito', 'ciudad-salud': '/salud', 'ciudad-entrar': '/login', 'ciudad-escribele': '/roxi/chat' };
+const CITY = { ciudad: '/', 'ciudad-distritos': '/districts', 'ciudad-publicar': '/publicar', 'ciudad-mercadito': '/mercadito', 'ciudad-salud': '/salud', 'ciudad-oracion': '/sanctuary/prayer', 'ciudad-entrar': '/login', 'ciudad-escribele': '/roxi/chat' };
 const WIDTHS = { telefono: [412, 915], tableta: [820, 1180], computadora: [1280, 800] };
 /** A page is photographed down to here: what is wrong is nearly always wrong near its top. */
 const DEEP = 3600;

@@ -55,9 +55,10 @@ html[data-look="plaza"] .site:has(.mc-fab) ~ .roxi { --rx-bottom: calc(80px + en
 html[data-look="plaza"] .site:has(.mc-fab) .live { bottom: calc(76px + env(safe-area-inset-bottom)); }
 
 /* A prayer lights a candle: it is alight once you have said that you pray with them. */
+html[data-look="plaza"] .site .cm-support { min-height: 44px; }
 html[data-look="plaza"] .site .cm-prayer .cm-support { position: relative; padding-left: 34px; }
-html[data-look="plaza"] .site .cm-prayer .cm-support::before { content: ""; position: absolute; left: 14px; bottom: 11px; width: 8px; height: 14px; border-radius: 2px 2px 1px 1px; background: #f1e2bd; box-shadow: 0 0 0 1px #8a6a2f; }
-html[data-look="plaza"] .site .cm-prayer .cm-support.on::after { content: ""; position: absolute; left: 14.5px; bottom: 26px; width: 7px; height: 11px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #f2951d; }
+html[data-look="plaza"] .site .cm-prayer .cm-support::before { content: ""; position: absolute; left: 14px; bottom: 15px; width: 8px; height: 14px; border-radius: 2px 2px 1px 1px; background: #f1e2bd; box-shadow: 0 0 0 1px #8a6a2f; }
+html[data-look="plaza"] .site .cm-prayer .cm-support.on::after { content: ""; position: absolute; left: 14.5px; bottom: 30px; width: 7px; height: 11px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #f2951d; }
 
 /* ── Servicios ─────────────────────────────────────────────────────── */
 html[data-look="plaza"] .site .sv-hero .sv-today { min-height: 52px; margin-bottom: 14px; padding: 8px 18px; border: 2px solid var(--sun-line); border-radius: 12px; background: color-mix(in srgb, var(--sun) 16%, var(--surface)); box-shadow: none; }
@@ -193,13 +194,15 @@ html[data-look="plaza"] .site main [data-capability="REAL"] { display: none; }
 html[data-look="plaza"] .site :is(.sv-kicker, .cm-kind, .bd-post-kind) { font-size: 0.94rem; font-weight: 700; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--accent); }
 html[data-look="plaza"] .site :is(.sv-kicker .sv-today, .an-status) { border-radius: 6px; font-size: 0.88rem; }
 html[data-look="plaza"] .site :is(.sv-title, .cm-title) { font-weight: 700; }
-html[data-look="plaza"] .site :is(.sv-title, .cm-title) a { display: block; padding-block: 11px; margin-block: -11px; }
+html[data-look="plaza"] .site :is(.sv-title, .cm-title, .sc-word-title) a { display: block; padding-block: 11px; margin-block: -11px; }
 html[data-look="plaza"] .site .cm-count { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.94rem; color: var(--text-2); }
 html[data-look="plaza"] .site :is(details.card, .bd-report, .idp-report details) > summary { min-height: 44px; padding-block: 9px; }
 html[data-look="plaza"] .site .idp-report > a { display: inline-flex; align-items: center; min-height: 44px; }
 html[data-look="plaza"] .site dd > a { display: inline-block; padding-block: 12px; margin-block: -12px; }
-html[data-look="plaza"] .site .sc-daily-box { min-height: 46px; gap: 10px; font-size: 1rem; }
-html[data-look="plaza"] .site .sc-daily-box input { width: 22px; height: 22px; }
+html[data-look="plaza"] .site :is(.sc-daily-box, .vela-check) { min-height: 46px; gap: 10px; font-size: 1rem; }
+html[data-look="plaza"] .site :is(.sc-daily-box, .vela-check) input { width: 22px; height: 22px; }
+html[data-look="plaza"] .site :is(.sc-read, .vela-link) { display: inline-flex; align-items: center; min-height: 44px; margin-block: 0 -10px; font-size: 1rem; }
+html[data-look="plaza"] .site :is(.sc-today, .sc-status, .sc-date, .vela-eyebrow) { font-size: 0.92rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
 /* The stamp on the pay is as wide as the pay, and a small heading stands by its own words. */
 html[data-look="plaza"] .site .sv-detail > .wk-pay { justify-self: start; }
 html[data-look="plaza"] .site .sv-detail > .sc-h-sm { margin-block: 12px -10px; }
@@ -258,7 +261,7 @@ html[data-look="plaza"] .site .e3-tints label { font-size: 0.9rem; }
 html[data-look="plaza"] .site :is(.vs-table-view, .staff-remove, details:has(> .wk-approved)) > summary { min-height: 44px; padding-block: 10px; }
 html[data-look="plaza"] .site .staff-danger { border-color: var(--color-critical) !important; color: var(--color-critical) !important; }
 /* A box to write in looks like one. */
-html[data-look="plaza"] .site :is(.sc-filter[action^="/admin"], .wk-approved .btn-row) input:not([type="hidden"]) { min-height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+html[data-look="plaza"] .site :is(.sc-filter[action^="/admin"], .wk-approved .btn-row) input:not([type="hidden"]), html[data-look="plaza"] .site .sc-filter input[name="q"] { min-height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
 /* A shop of YavayaGo: closed is a word on its card, and not a card that cannot be read. Without a photo, the paint of its wall. */
 html[data-look="plaza"] .site .go-store-card.closed { opacity: 1; }
 html[data-look="plaza"] .site .go-store-photo { background: #f19348; }

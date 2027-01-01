@@ -61,6 +61,7 @@ export function CityHome({ c, t, locale, talk, pulse, offer, name }: {
   const price = (minor: number) => formatLocalPrice(minor, currency, locale);
   return (
     <>
+      <p className="cy-desk">{say('desk')}</p>
       <section className="cy-first" aria-labelledby="cy-h">
         <a className="skip" href="#buscar">{say('skip')}</a>
         <Scene t={t} closed={closed} />

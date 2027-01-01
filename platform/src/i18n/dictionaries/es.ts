@@ -184,7 +184,7 @@ export const es = {
 
   // --- Settings -------------------------------------------------------------
   'settings.title': 'Ajustes',
-  'settings.subtitle': 'Idioma, apariencia, avisos y privacidad.',
+  'settings.subtitle': 'Idioma, avisos y privacidad.',
   'settings.notifications': 'Avisos',
   'settings.location': 'Ubicación y privacidad',
   'settings.location.explain':

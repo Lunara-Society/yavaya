@@ -60,7 +60,10 @@ export function isCandlelit(pathname: string | null | undefined): boolean {
   return CANDLELIT_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }
 
-/** The attribute a page renders with: the member's choice, except where it is always candlelit. */
-export function themeAttributeAt(pathname: string | null | undefined, chosen: 'light' | 'dark' | null): 'light' | 'dark' | null {
-  return isCandlelit(pathname) ? 'light' : chosen;
+/**
+ * The attribute a page renders with: the member's choice, except where it is always candlelit. In the city the chapel stands in the
+ * same night as everything else, and what lights it is its own candles (app/sanctuary/barrio.css).
+ */
+export function themeAttributeAt(pathname: string | null | undefined, chosen: 'light' | 'dark' | null, city: boolean): 'light' | 'dark' | null {
+  return isCandlelit(pathname) && !city ? 'light' : chosen;
 }
