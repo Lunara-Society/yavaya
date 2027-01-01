@@ -121,8 +121,10 @@ is there.
 
 The first measuring found 73 places under the standard on 12 pages. The day it went out there were none on the 79 pages that
 anybody can open (by day and by night on a telephone, by day on a computer), nor on the 68 that only a member, the team or the
-owner opens, nor on the 29 filled with examples, by day and by night, with everything that is folded opened. Measure signed in as
-the owner and with things in the lists: on an empty page, signed in as nobody, the small things do not show.
+owner opens, nor on the 32 filled with examples, by day and by night, with everything that is folded opened. Nor on yavaya.lat
+itself: its 194 addresses were measured on 1 January 2027, and that is where the last faults were found, because only there are
+real shops, real videos and six hundred lessons. So measure the live site after publishing (`BASE=https://yavaya.lat`), and measure
+signed in as the owner: on an empty page, signed in as nobody, the small things do not show.
 
 ## Adding to it
 

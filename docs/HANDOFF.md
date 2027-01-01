@@ -595,7 +595,8 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   Dot's pages of the same day (Lo Busco, Cotizaciones, Resultados, `/cotiza`, `220fca0`) came in dressed for the night and saying "vos": they have the new paint (`ui/plaza/trade.css`) and say "tú", and nothing of how they work was touched.
   **Live since 1 January 2027, 01:55 UTC** (`acd3518`), checked on yavaya.lat the same hour: the 193 addresses of the sitemap measured, no error in the server's log.
   Looked at empty, everything was well; filled with examples (`tests/look/examples.ts`) it was not, and that is now part of every push. On the way: prices say C$, Q, L, ₡ and not "NIO", and "En vivo" no longer floats over the page: it is "Lo último", at its end.
-  On the live site there were things that no example had (a shop of YavayaGo, a bright video under Mirador's names, Roxi's list with six hundred lessons): corrected the same night, and the examples have two shops now.
+  On the live site there were things that no example had (a shop of YavayaGo, a bright video under Mirador's names, Roxi's list with six hundred lessons): corrected the same night (`632492e`, live at 02:49 UTC; 194 addresses inside the standard), and the examples have two shops now.
+  The branches `claude/calle`, `claude/cosas` and `claude/plaza-wip` can be deleted: what they made is here, and this session may not delete branches.
   NOT DONE: the phone app keeps its own look (Dot's); the films of each district are the ones from before.
 - To decide with him: whether "Tokens" should be called "fichas". It is in the terms, the shop and Stripe, so nothing was renamed.
 - To ask the lawyer when there is a company: a business directory in Spain lists "Yavaya.es" as a brand of an advertising agency (seen once on 1 January 2027, not verified).
