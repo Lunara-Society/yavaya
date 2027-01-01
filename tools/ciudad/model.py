@@ -14,7 +14,7 @@ for i, (at, power, c, r) in enumerate(K.lights):
 for p, os_ in objs.items():
     for o in os_:
         if p not in show: o.visible_camera = False
-        if any(o.name.startswith(f'{p}-{k}') for k in ('lit', 'bell', 'lamp', 'sign', 'lamp_soft')): o.lightgroup = 'windows'
+        if any(o.name.startswith(f'{p}-{k}') for k in ('lit', 'church_lit', 'bell', 'lamp', 'sign', 'lamp_soft')): o.lightgroup = 'windows'
 def sun(name, az, el, e, c, size=0.05):
     L = bpy.data.lights.new(name, 'SUN'); L.energy = e; L.angle = size; L.color = rgb(c)[:3]; o = bpy.data.objects.new(name, L); d = Vector((-math.sin(math.radians(az)) * math.cos(math.radians(el)), -math.cos(math.radians(az)) * math.cos(math.radians(el)), -math.sin(math.radians(el)))); o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o); o.lightgroup = name; return o
 sun('moon', 35, 32, 0.55, '#a8e4ec'); sun('fill', 215, 50, 0.16, '#5fb8c0', 0.9)

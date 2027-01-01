@@ -2,7 +2,8 @@
  * The home page of the city by night (docs/LOOK.md): the city with its names, the box under it, and everything there is.
  *
  * `.cy-world` has the proportions of the whole picture, and whatever stands in it is placed by fractions of it (places.ts). On
- * a telephone only the middle half of its width is shown, so that the cathedral fills the screen and not the sky.
+ * a telephone only half of its width is shown, the one where the four real places are: the cathedral, the park, the offices on
+ * the square and the market.
  */
 .cy-first { --top: 64px; --dock: 68px; --under: 216px; position: relative; background: #020606; }
 .cy-scene {
@@ -13,14 +14,16 @@
    * is told the same with the ones it has always known.
    */
   --screen: 100vh; --cw: 100vw; --ch: var(--high);
-  /* Which point of the picture is kept where: the square in front of the cathedral, a little under the middle. */
-  --see-x: 0.5; --see-y: 0.56; --at-x: calc(var(--cw) * 0.5); --at-y: calc(var(--ch) * 0.57);
+  /* Which point of the picture is kept where: the corner of the cathedral and the park, a little under the middle. */
+  --see-x: 0.58; --see-y: 0.57; --at-x: calc(var(--cw) * 0.5); --at-y: calc(var(--ch) * 0.57);
   position: relative; container-type: size; overflow: hidden; height: var(--high); background: #020606; isolation: isolate;
 }
+/* Nothing that is reached with the keyboard may take the city to one side. */
+@supports (overflow: clip) { .cy-scene { overflow: clip; } }
 @supports (height: 1svh) { .cy-scene { --screen: 100svh; } }
 @supports (width: 1cqw) { .cy-scene { --cw: 100cqw; --ch: 100cqh; } }
 .cy-world { --h: max(var(--ch), calc(var(--cw) / (var(--crop) * var(--ratio)))); --w: calc(var(--h) * var(--ratio)); position: absolute; width: var(--w); height: var(--h); left: clamp(calc(var(--cw) - var(--w)), calc(var(--at-x) - var(--see-x) * var(--w)), 0px); top: clamp(calc(var(--ch) - var(--h)), calc(var(--at-y) - var(--see-y) * var(--h)), 0px); transform-origin: 0 0; }
-.cy-pic { position: absolute; top: 0; left: 25%; width: 50%; height: 100%; }
+.cy-pic { position: absolute; top: 0; left: 33%; width: 50%; height: 100%; }
 .cy-pic img { display: block; width: 100%; height: 100%; max-width: none; object-fit: fill; }
 .cy-pic.is-whole { left: 0; width: 100%; opacity: 0; transition: opacity 0.3s; }
 .cy-pic.is-whole.is-here { opacity: 1; }
@@ -65,9 +68,9 @@
 .cy-tag:focus-visible { outline: none; }
 .cy-tag:focus-visible > span::before { background: #ffc653; }
 .cy-tag:focus-visible, .cy-places li .cy-tag:focus-visible svg { color: #1d1304; }
-.cy-places [data-house="mercadito"] .cy-tag { --cy-lean: 34%; }
-.cy-places [data-house="services"] .cy-tag { --cy-lean: 56%; }
-/* On a telephone the three that people ask for most; the others, walking through the city and in the list below. */
+.cy-places [data-house="mercadito"] .cy-tag { --cy-lean: 60%; }
+.cy-places [data-house="work"] .cy-tag { --cy-lean: 42%; }
+/* On a telephone the four that stand where they stand in the real town; the others, walking through the city and in the list below. */
 .cy-places li:not(.is-first), .cy-names line:not(.is-first), .cy-glow i:not(.is-first) { display: none; }
 .cy-places li.is-lit, .cy-names line.is-lit, .cy-glow i.is-lit { display: block; }
 
@@ -237,22 +240,17 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
 .cy-card li a:hover { background: #143034; }
 .cy-card .btn { width: 100%; justify-content: center; text-align: center; }
 
-/* A building rises from its ground in less than a second: what it stands on, its walls and its roof, which stays open. */
-.cy-rising { --size: min(88vw, 400px, calc(var(--screen) * 0.4 / var(--tall))); position: absolute; z-index: 1; left: 50%; top: 37%; width: var(--size); height: calc(var(--size) * var(--tall)); transform: translate(-50%, -50%); }
+/* A building rises from its ground in less than a second: what it stands on, its walls, and the roof that comes down on them. Then it is whole. */
+.cy-rising { --most: min(88vw, 400px); --over: calc(var(--screen) * var(--room, 0.55)); --size: min(var(--most), calc((var(--over) - 84px) / var(--tall))); position: absolute; z-index: 1; left: 50%; top: min(37%, calc(var(--over) - 14px - var(--size) * var(--tall) / 2)); width: var(--size); height: calc(var(--size) * var(--tall)); transform: translate(-50%, -50%); }
 .cy-rising picture { position: absolute; inset: 0; opacity: 0; transform: translateY(34%) scale(0.9); transition: opacity 0.24s, transform 0.56s cubic-bezier(0.16, 0.8, 0.24, 1); }
 .cy-rising img { display: block; width: 100%; height: 100%; max-width: none; }
 /* Its light on the ground under it. */
 .cy-rising::before { content: ""; position: absolute; inset: 42% -6% -14%; background: radial-gradient(closest-side, rgba(255, 180, 58, 0.34), rgba(255, 180, 58, 0.1) 62%, transparent); opacity: 0; transition: opacity 0.5s 0.15s; }
 .cy-rising.is-up::before { opacity: 1; }
-.cy-rising [data-part="b"] { transition-delay: 0.11s; }
-.cy-rising [data-part="c"] { transition-delay: 0.22s; }
-.cy-rising.is-up picture { opacity: 1; }
-.cy-rising.is-up [data-part="a"] { transform: translateY(7%) scale(1); }
-.cy-rising.is-up [data-part="b"] { transform: translateY(0) scale(1); }
-.cy-rising.is-up [data-part="c"] { transform: translateY(-17%) scale(1); }
-/* The threads that hold it in line. */
-.cy-threads { position: absolute; z-index: 0; inset: 8% 7% 26%; background: linear-gradient(#36f5d0, #36f5d0) 0 42% / 1px 52% no-repeat, linear-gradient(#36f5d0, #36f5d0) 100% 30% / 1px 52% no-repeat, linear-gradient(#36f5d0, #36f5d0) 30% 100% / 1px 50% no-repeat, linear-gradient(#36f5d0, #36f5d0) 66% 0 / 1px 46% no-repeat; opacity: 0; transition: opacity 0.4s 0.3s; }
-.is-up .cy-threads { opacity: 0.5; }
+.cy-rising [data-part="-b"] { transition-delay: 0.11s; }
+.cy-rising [data-part="-c"] { transform: translateY(-46%); transition-delay: 0.26s; }
+.cy-rising [data-part=""] { transform: none; transition-delay: 0.8s; }
+.cy-rising.is-up picture { opacity: 1; transform: none; }
 
 /*
  * A telephone whose browser has "Desktop site" on, which many turned on once without knowing: the page comes 980 wide, as on a
@@ -261,13 +259,15 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
 .cy-desk { display: none; }
 @media (pointer: coarse) and (min-width: 900px) and (max-device-width: 640px) {
   .cy-desk { display: block; margin: 0; padding: 24px 32px 28px; background: #0b2e2a; color: #f3faf8; font-size: 2.1rem; font-weight: 600; line-height: 1.34; }
+  /* Until they do, the first screen is as large there as on any other telephone. */
+  .cy-first > h1, .cy-first :is(.cy-hand, .cy-tag, .cy-walk-top, .cy-walk-hand, .cy-walk-foot), .cy-sheet { zoom: 1.8; }
 }
 
 /* ── Wider screens ───────────────────────────────────────────────── */
 @media (max-width: 359px) { .cy-tools a { font-size: 0.84rem; } }
 @media (min-width: 700px) {
   .cy-pic { left: 0; width: 100%; }
-  .cy-scene { --crop: 0.9; }
+  .cy-scene { --crop: 0.9; --high: clamp(300px, calc(var(--screen) - var(--top) - var(--dock) - var(--under)), 900px); }
   .cy-all { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 34px 22px; }
   .cy-day { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px 14px; }
   .cy-day img { width: 92px; height: 92px; }
@@ -281,20 +281,26 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
   .cy-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px; }
 }
 @media (min-width: 900px) {
-  /* The box at the left, over the lake; the city behind it and to its right. */
-  .cy-first { --top: 72px; --side: clamp(28px, 4vw, 84px); }
-  .cy-scene { --crop: 1; --high: clamp(560px, calc(var(--screen) - var(--top)), 980px); }
-  .cy-world { top: calc((var(--ch) - var(--h)) * 0.36); }
-  .cy-first > h1 { left: var(--side); top: 3.6%; max-width: none; z-index: 4; }
+  .cy-first { --top: 72px; }
   html[data-city][data-theme="dark"] .site .cy-first > h1 { font-size: clamp(2.3rem, 3.4vw, 3.3rem); }
-  .cy-sheet { position: absolute; left: var(--side); top: calc(3.6% + 72px); width: 392px; max-height: calc(96.4% - 92px); min-height: 0; margin: 0; padding: 20px 22px 22px; overflow: auto; overscroll-behavior: contain; border: 1px solid #1d4a45; border-radius: 24px; }
-  .cy-hand { inset: 24px var(--side) 24px auto; align-items: flex-end; }
   .cy-round.is-explore { display: inline-flex; align-items: center; gap: 10px; width: auto; padding: 0 20px 0 16px; border-radius: 24px; font: 650 1rem/1 var(--sans); }
   .cy-round.is-explore span { display: inline; }
-  .cy-rising { --size: min(560px, calc(var(--screen) * 0.52 / var(--tall))); top: 44%; }
+  .cy-rising { --most: 560px; }
   .cy-walk-foot { justify-items: center; }
   .cy-row { max-width: 100%; }
-  .cy-card { width: min(560px, calc(100vw - 2 * var(--gutter))); }
+  .cy-card { width: min(560px, calc(100% - 2 * var(--gutter))); }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  /*
+   * The box at the left, over the lake, and the city behind it and to its right: on a screen that is wider than it is tall. The
+   * picture is never so small that the box comes over the square, and it is its right end that goes out of sight.
+   */
+  .cy-first { --side: clamp(28px, 4vw, 84px); }
+  .cy-scene { --crop: 1; --see-x: 0; --at-x: 0px; --high: clamp(560px, calc(var(--screen) - var(--top)), 980px); }
+  .cy-world { --h: max(var(--ch), calc(var(--cw) / var(--ratio)), 909px); top: calc((var(--ch) - var(--h)) * 0.45); }
+  .cy-first > h1 { left: var(--side); top: 3.6%; max-width: none; z-index: 4; }
+  .cy-sheet { position: absolute; left: var(--side); top: calc(3.6% + 72px); width: 392px; max-height: calc(96.4% - 92px); min-height: 0; margin: 0; padding: 20px 22px 22px; overflow: auto; overscroll-behavior: contain; border: 1px solid #1d4a45; border-radius: 24px; }
+  .cy-hand { inset: 24px var(--side) 24px auto; align-items: flex-end; }
 }
 /* With room for all of them, every place says its name. */
 @media (min-width: 1400px) {
@@ -304,7 +310,6 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
   .cy-places li:not(.is-first, .is-near, .is-going, .is-lit) .cy-tag { --cy-edge: #1f7d6f; }
   .cy-places li:not(.is-first) .cy-tag svg { width: 17px; height: 17px; }
   .cy-names line:not(.is-first, .is-near, .is-going, .is-lit) { stroke-width: 1px; opacity: 0.55; }
-  .cy-places [data-house="diaspora"] .cy-tag { --cy-lean: -4%; }
 }
 /* A short telephone: the scenery gives its room before the box does, and the title takes one line. */
 @media (max-height: 719px) and (max-width: 899px) { .cy-first > h1 { max-width: none; } html[data-city][data-theme="dark"] .site .cy-first > h1 { font-size: 1.5rem; } }
@@ -313,7 +318,7 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
 @media (max-height: 560px) and (min-width: 560px) and (max-width: 1099px) {
   .cy-first { --side: max(var(--gutter), env(safe-area-inset-left)); }
   .cy-scene { --crop: 0.68; --high: max(236px, calc(var(--screen) - var(--top) - var(--dock))); }
-  .cy-world { left: clamp(calc(var(--cw) - var(--w)), calc(var(--cw) * 0.71 - 0.5 * var(--w)), 0px); top: calc(var(--h) * -0.345); }
+  .cy-world { left: clamp(calc(var(--cw) - var(--w)), calc(var(--cw) * 0.745 - 0.6 * var(--w)), 0px); top: calc(var(--h) * -0.395); }
   .cy-first > h1 { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
   .cy-sheet { position: absolute; left: var(--side); top: 10px; width: 44%; min-height: 0; max-height: calc(100% - 20px); margin: 0; padding: 8px 14px 12px; overflow: auto; overscroll-behavior: contain; border: 1px solid #1d4a45; border-radius: 20px; }
   .cy-asks { margin: 0 0 6px; }
@@ -321,11 +326,16 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
   .cy-tools a { min-height: 58px; gap: 3px; padding: 6px 4px; }
   /* What is done to the city is beside the thumb, and not over a name. */
   .cy-hand { inset: auto var(--gutter) 10px auto; flex-direction: row-reverse; align-items: center; gap: 10px; }
-  .cy-places [data-house="mercadito"], .cy-names line[data-house="mercadito"], .cy-glow [data-house="mercadito"] { display: none; }
+  .cy-places [data-house="work"], .cy-names line[data-house="work"], .cy-glow [data-house="work"] { display: none; }
+  /* In the walk the building stands beside its card. */
+  .cy-card { justify-self: end; width: 48%; }
+  .cy-rising { --most: 42vw; --over: calc(var(--screen) - 64px); left: 27%; top: 46%; }
+  .cy-places [data-house="sanctuary"] .cy-tag { --cy-lean: 30%; }
+  .cy-places [data-house="mercadito"] .cy-tag { --cy-lean: 74%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cy-names line.is-going, .cy-card { animation: none; }
-  .cy-rising picture, .cy-threads, .cy-glow i, .cy-life, .cy-pic.is-whole { transition: none; }
+  .cy-rising picture, .cy-glow i, .cy-life, .cy-pic.is-whole { transition: none; }
 }
 @media (forced-colors: active) { .cy-tag > span { border: 1px solid; clip-path: none; } .cy-tag > span::before { content: none; } }
 @media print { .cy-scene { display: none; } }

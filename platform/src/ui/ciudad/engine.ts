@@ -1,4 +1,4 @@
-import { PICTURE } from './places';
+import { CAMERA, PICTURE } from './places';
 
 /**
  * What makes the city breathe (docs/LOOK.md, "Life"): one drawing over the still picture, made again some times a second. The
@@ -20,6 +20,8 @@ type Light = { x: number; y: number; size: number; power: number; far: number; c
 const SPOTS = 5;
 /** How near and how far the blue of the small picture goes, in metres, on a scale that gives most of it to what is near. */
 export const [NEAREST, FARTHEST] = [90, 40_000];
+/** What keeps its place when whoever looks leans, in metres: between the cathedral and the market. What is nearer goes one way, and what is farther the other. */
+const STILL = 686;
 
 const VERTEX = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}';
 const FRAGMENT = `precision highp float;
@@ -35,18 +37,18 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha
 void main(){
   vec2 p=view.xy+v*view.zw;
   vec3 f=texture2D(facts,at(p)).rgb;float z=far(f.b);
-  vec2 s=p-lean*(420./z-1.);
+  vec2 s=p-lean*(${STILL}./z-1.);
   f=texture2D(facts,at(s)).rgb;z=far(f.b);
-  s=p-lean*(420./z-1.);
-  float near=clamp(420./z,0.,3.);
-  float flat_=150./max(.012,p.y*1.2117-.2873);
+  s=p-lean*(${STILL}./z-1.);
+  float near=clamp(${STILL}./z,0.,3.);
+  float flat_=${CAMERA.height}./max(.012,p.y*${CAMERA.slope}-${CAMERA.rise});
   float deep=log2(flat_);
   float water=f.r;
   vec2 q=vec2((s.x-.5)*(3.+2200./(flat_+260.)),deep*2.2);
   if(water>.06){
     float a=sin(q.x*9.+q.y*7.3+t*.9)+.8*sin(q.x*-5.2+q.y*12.1-t*.7)+.7*sin(q.x*21.-q.y*17.+t*1.5);
     float b=noise(vec2(q.x*5.,q.y*9.)+vec2(t*.07,-t*.16))-.5;
-    s+=water*(a*.00046+b*.0036)*vec2(.35,1.)*(.3+.7*min(420./flat_,1.5));
+    s+=water*(a*.00046+b*.0036)*vec2(.35,1.)*(.3+.7*min(${STILL}./flat_,1.5));
   }
   vec2 g=vec2((s.x-.5)*z,z);
   float sway=f.g*(.25+wind)*(.7+near*.5)*step(.06,f.g);
@@ -149,17 +151,16 @@ export class City {
 
 /** Real streets of the centre of Granada as they run through the picture: corners in thousandths of it, and how far each one is, in metres (tools/ciudad/streets.py). */
 export const STREETS: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>> = [
-  [[649, 320, 1494], [646, 322, 1446], [640, 327, 1369], [635, 331, 1311], [628, 336, 1252], [621, 340, 1198], [611, 346, 1130], [596, 354, 1057], [577, 363, 981], [548, 374, 898], [496, 387, 820], [465, 387, 822], [443, 390, 805], [422, 399, 761], [420, 404, 741], [407, 412, 705], [407, 414, 698], [423, 425, 657], [419, 429, 641], [411, 435, 624], [351, 465, 541], [256, 509, 453], [110, 576, 364], [87, 601, 339], [-11, 645, 303]],
-  [[673, 378, 878], [628, 399, 764], [560, 431, 637], [468, 474, 521], [305, 551, 393], [-19, 703, 265]],
-  [[500, 457, 561], [545, 443, 600], [561, 446, 590], [605, 447, 587], [714, 471, 527], [837, 504, 462], [1004, 548, 397]],
-  [[986, 633, 311], [810, 574, 366], [651, 530, 421], [522, 493, 482]],
-  [[864, 422, 666], [858, 441, 606], [850, 467, 537], [838, 499, 471], [826, 532, 418], [810, 574, 366], [781, 680, 279], [723, 772, 230], [616, 946, 174]],
-  [[990, 756, 238], [793, 682, 277], [755, 677, 280], [619, 626, 317]],
-  [[367, 600, 340], [277, 655, 295], [27, 820, 211]],
+  [[817, 979, 350], [816, 882, 404], [811, 785, 477], [807, 707, 558], [808, 644, 647], [809, 602, 724], [811, 563, 815], [809, 544, 868], [808, 524, 932], [807, 506, 996], [808, 490, 1063], [809, 478, 1121], [807, 464, 1189], [806, 451, 1268], [805, 439, 1347], [803, 427, 1437], [803, 424, 1464], [797, 421, 1493]],
+  [[532, 685, 586], [491, 745, 515], [445, 815, 452], [356, 946, 367], [314, 996, 342]],
+  [[711, 492, 1052], [707, 511, 978], [702, 535, 893], [697, 557, 831], [690, 587, 757], [680, 625, 680], [674, 657, 627], [668, 695, 574], [639, 750, 511], [594, 835, 436]],
+  [[538, 506, 996], [526, 523, 933], [507, 549, 854], [485, 575, 786], [459, 605, 718], [407, 651, 636], [325, 715, 548]],
+  [[284, 708, 557], [226, 760, 500], [174, 811, 455], [92, 891, 398]],
+  [[899, 517, 954], [909, 535, 894], [939, 566, 807], [971, 602, 725], [1020, 657, 627]],
 ];
 
-/** Warm by day's end, mint for the one that only draws the line of a street. */
-const [GOLD, MINT] = [[1, 0.72, 0.34], [0.3, 1, 0.86]] as const;
+/** Warm, as the lamps of a town are. */
+const GOLD = [1, 0.72, 0.34] as const;
 
 /** Where something is along a street, from 0 to 1. Corners are far apart where the street is far away, so it goes by metres and not by corners. */
 function along(street: (typeof STREETS)[number], how: number): { x: number; y: number; far: number } {
@@ -190,10 +191,10 @@ export class Hours {
     const k = (seconds - event.from) / event.lasts;
     if (k >= 1) { this.now = null; this.next = seconds + 2.5 + this.chance() * 5; return { lights: [], wind: 0 }; }
     if (event.kind === 'gust') return { lights: [], wind: breath(k) * 1.5 };
-    if (event.kind === 'window') { const [x, y, far] = event.at!; return { lights: [{ x, y, far: far - 12, size: 0.0115 * Math.min(1.6, 420 / far), power: breath(k) * 0.55, colour: GOLD }], wind: 0 }; }
+    if (event.kind === 'window') { const [x, y, far] = event.at!; return { lights: [{ x, y, far: far - 12, size: 0.0115 * Math.min(1.6, STILL / far), power: breath(k) * 0.55, colour: GOLD }], wind: 0 }; }
     const { x, y, far } = along(STREETS[event.street!]!, event.back ? 1 - k : k);
-    const size = 0.0042 * Math.min(2.1, Math.max(0.42, 420 / far));
-    return { lights: [{ x, y: y - 0.0016 * (420 / far), far, size, power: Math.min(1, k * 9, (1 - k) * 9) * 0.95, colour: event.street === 0 ? MINT : GOLD }], wind: 0 };
+    const size = 0.0042 * Math.min(2.1, Math.max(0.42, STILL / far));
+    return { lights: [{ x, y: y - 0.0016 * (STILL / far), far, size, power: Math.min(1, k * 9, (1 - k) * 9) * 0.95, colour: GOLD }], wind: 0 };
   }
 
   private begin(seconds: number, view: View): Event {

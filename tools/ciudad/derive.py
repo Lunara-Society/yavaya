@@ -1,15 +1,16 @@
 """From what the workshop drew to the files that the site serves: `python derive.py <folder of the workshop> <platform/public/ciudad> [what ...]`.
 
-  picture   the city, wide for a computer and, for a telephone, the middle of it with its full height
+  picture   the city, wide for a computer and, for a telephone, the half of it where the four real places are, with its full height
   facts     for each point of it: is it water (red), does the wind move it (green), how far is it (blue)
   lights    the pool of light of each place, cut to its box: only how much light, so that the page gives it its colour
   places    the fifteen miniatures, whole and in the three parts that rise one after the other
+  windows   the lit windows that may grow warmer, for places.ts
   share     what a shared link shows
 AVIF first; WebP for the telephones that do not read it."""
 import sys, os, json, glob, numpy as np
 from PIL import Image, ImageFilter
-SRC, OUT = sys.argv[1], sys.argv[2]; what = set(sys.argv[3:]) or {'picture', 'facts', 'lights', 'places', 'share'}; os.makedirs(OUT, exist_ok=True)
-PHONE = (0.25, 0.75); NEAREST, FARTHEST = 90.0, 40000.0
+SRC, OUT = sys.argv[1], sys.argv[2]; what = set(sys.argv[3:]) or {'picture', 'facts', 'lights', 'places', 'windows', 'share'}; os.makedirs(OUT, exist_ok=True)
+PHONE = (0.33, 0.83); NEAREST, FARTHEST = 90.0, 40000.0
 ORDER = 'mercadito services work yavayago community sanctuary animals hogar movilidad salud aprender negocios campo barrio diaspora'.split()
 def save(im, name, avif, webp, alpha=None):
     im.save(f'{OUT}/{name}.avif', quality=avif, speed=3); im.save(f'{OUT}/{name}.webp', quality=webp, method=6, **({} if alpha is None else {'alpha_quality': alpha}))
@@ -43,7 +44,8 @@ if 'lights' in what:
         im = Image.new('LA', a.size, (255, 0)); im.putalpha(a); im = im.convert('RGBA'); im.save(f'{OUT}/luz-{k}.webp', quality=40, method=6, alpha_quality=62)
     print('lights', round(sum(os.path.getsize(f'{OUT}/luz-{k}.webp') for k in ORDER) / 1024, 1), 'KB in all')
 if 'places' in what:
-    for k in ORDER:
+    # Only the ones that were drawn this time: the others are still the ones of before.
+    for k in [k for k in ORDER if os.path.exists(f'{SRC}/models/{k}-basebodyroof.png')]:
         whole = Image.open(f'{SRC}/models/{k}-basebodyroof.png'); parts = {p: Image.open(f'{SRC}/models/{k}-{f}.png') for p, f in (('a', 'base'), ('b', 'body'), ('c', 'roof'))}
         # The same frame for the whole and for its parts, without the empty edge that no part uses.
         l, t, r, b_ = whole.getbbox()
@@ -52,5 +54,15 @@ if 'places' in what:
         m = 8; box = (max(0, l - m), max(0, t - m), min(whole.width, r + m), min(whole.height, b_ + m)); cut = whole.crop(box); w = 720; h = round(cut.height * w / cut.width)
         save(cut.resize((w, h), Image.LANCZOS), f'lugar-{k}', 52, 74, 82); save(cut.resize((280, round(280 * h / w)), Image.LANCZOS), f'lugar-{k}-280', 54, 76, 84)
         for p, im in parts.items(): save(im.crop(box).resize((w, h), Image.LANCZOS), f'lugar-{k}-{p}', 50, 72, 82)
+if 'windows' in what:
+    # Lit windows that may grow warmer, one here and one there: bright, with others beside them, and far from each other.
+    flat = np.load(f'{SRC}/flat.npy'); K = np.load(f'{SRC}/city-clean.npz'); h, w = flat.shape[:2]; small = lambda a: np.array(Image.fromarray(a.astype(np.float32)).resize((w, h), Image.BOX))
+    warm = small(K['windows'].astype(np.float32).max(-1)) * (flat[..., 2] > .25); d = small(np.where(K['Depth'] > 1e8, 0, K['Depth'])); from scipy.ndimage import gaussian_filter
+    warm = gaussian_filter(np.minimum(warm, 4), 3); yy, xx = np.mgrid[0:h, 0:w]; warm[(d < 300) | (d > 1000) | (xx < .03 * w) | (xx > .97 * w) | (yy < .47 * h) | (yy > .97 * h)] = 0; out = []
+    for _ in range(26):
+        y, x = np.unravel_index(warm.argmax(), warm.shape)
+        if warm[y, x] < .05: break
+        out.append([round(x / w * 1000), round(y / h * 1000), round(float(d[y, x]))]); warm[(xx - x) ** 2 + (yy - y) ** 2 < (.065 * w) ** 2] = 0
+    print('WINDOWS', json.dumps(out))
 if 'share' in what:
     im = city.crop((round(W * 0.10), round(H * 0.20), round(W * 0.92), round(H * 0.20) + round(W * 0.82 * 630 / 1200))).resize((1200, 630), Image.LANCZOS); im.save(f'{SRC}/share-base.png')

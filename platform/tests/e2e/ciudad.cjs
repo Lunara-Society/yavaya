@@ -98,6 +98,12 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     await page.locator('.cy-row button', { hasText: 'Comunidad' }).tap(); await page.waitForTimeout(1600);
     await shot(page, '5-comunidad');
     check('a place rises with what can be done in it', (await page.locator('.cy-card a').count()) >= 2);
+    const rests = [];
+    for (const name of ['Mercadito', 'Santuario', 'Diáspora']) {
+      await page.locator('.cy-row button', { hasText: name }).tap(); await page.waitForTimeout(1500);
+      rests.push(await page.evaluate(() => ({ aside: document.getElementById('ciudad').scrollLeft, free: Math.round(document.querySelector('.cy-card').getBoundingClientRect().top - document.querySelector('.cy-rising').getBoundingClientRect().bottom), top: Math.round(document.querySelector('.cy-rising').getBoundingClientRect().top) })));
+    }
+    check('each one is whole over its card, and the last of the row takes only the row with it', rests.every(({ aside, free, top }) => aside === 0 && free >= 0 && top > 60), JSON.stringify(rests));
     await page.goBack(); await page.waitForTimeout(900);
     check("the telephone's own back leaves the walk and stays in the page", at(page) === '/' && (await page.locator('#ciudad[role="dialog"]').count()) === 0);
     await page.context().close();

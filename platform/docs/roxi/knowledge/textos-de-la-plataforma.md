@@ -833,6 +833,33 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `search.note.any_price`: A ese precio no hay. Esto es lo que hay a otro precio.
 - `search.note.closest`: Justo eso no hay. Esto es lo que más se parece.
 - `search.note.no_prices`: Aquí el precio lo escribe cada persona a su manera, y no lo puedo comparar. Míralo en cada aviso.
+- `search.mercadito.title`: Compra y venta de productos cerca de ti
+- `search.mercadito.description`: Explora Mercadito: busca productos, vehículos, artículos del hogar y más; publica lo que quieres vender y contacta a la otra persona.
+- `search.work.title`: Empleo y oportunidades laborales
+- `search.work.description`: Busca vacantes y oportunidades de trabajo, consulta los requisitos y conecta con empleadores. Publica tu oferta laboral en Trabajo.
+- `search.services.title`: Servicios profesionales y ayuda local
+- `search.services.description`: Encuentra profesionales para reparaciones, trabajos y otros servicios cerca de ti, u ofrece tus habilidades y disponibilidad.
+- `search.yavayago.title`: Comida, entregas, viajes y mandados
+- `search.yavayago.description`: Descubre negocios locales, comida, entregas y opciones de transporte disponibles en YavayaGo. Consulta los comercios de tu zona.
+- `search.negocios.title`: Negocios locales y oportunidades comerciales
+- `search.negocios.description`: Promociona tu negocio, ofrece productos y servicios y encuentra oportunidades comerciales publicadas por otros integrantes de la comunidad.
+- `search.about.mercadito.title`: Guía para comprar y vender en Mercadito
+- `search.about.mercadito.description`: Aprende a publicar un artículo con fotos claras, descripción, precio y ubicación. Revisa la publicación y acuerda la entrega con la otra persona.
+- `search.about.services.title`: Guía para contratar y ofrecer servicios
+- `search.about.services.description`: Explica qué trabajo necesitas, cuándo y dónde; compara ofertas y acuerda el alcance antes de empezar. Si ofreces servicios, describe tus habilidades.
+- `search.about.work.title`: Guía para buscar empleo y contratar personal
+- `search.about.work.description`: Revisa los requisitos de las vacantes y prepara tu perfil. Si contratas, describe el puesto, ubicación y condiciones reales; nunca cobres por aplicar.
+- `search.about.yavayago.title`: Guía de pedidos, entregas y viajes en YavayaGo
+- `search.about.yavayago.description`: Conoce el funcionamiento de los pedidos locales, la preparación por el comercio, las entregas y el proceso de solicitar transporte.
+- `search.about.community.title`: Guía de ayuda y colaboración entre vecinos
+- `search.about.community.description`: Explica qué ayuda necesitas y comparte avisos útiles; conoce las reglas de convivencia y usa los reportes cuando algo no corresponde.
+- `search.about.animals.title`: Guía de adopción responsable y animales perdidos
+- `search.about.animals.description`: Conoce cómo publicar una adopción o ayudar a encontrar una mascota perdida. Incluye una foto, una descripción y el lugar donde fue vista.
+- `search.lost.title`: Mascotas perdidas y encontradas
+- `search.lost.description`: Busca avisos de perros, gatos y otros animales perdidos o encontrados; publica una foto reciente y una descripción. Protege los datos personales.
+- `search.lost.help`: Si perdiste un animal, anota el último lugar y fecha en que lo viste, agrega una foto reciente y describe señas distintivas. Si lo encontraste, pide una prueba de pertenencia antes de entregarlo.
+- `search.about.next`: Pasa de la guía a la práctica
+- `search.about.next_description`: Explora el distrito, revisa las publicaciones disponibles y consulta la guía en video antes de publicar o contactar a otra persona.
 
 ## share
 - `share.whatsapp`: Compartir por WhatsApp
@@ -4861,6 +4888,33 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `appeal.admin.uphold`: Mantener la sanción
 - `appeal.admin.done_lifted`: Sanción levantada. Le avisamos por correo.
 - `appeal.admin.done_upheld`: Sanción mantenida. Le enviamos tu respuesta por correo.
+
+## cinema
+- `cinema.title`: Cine Yavaya
+- `cinema.description`: Conoce Yavaya en video: compra, vende, busca trabajo, encuentra servicios y descubre cómo funciona cada distrito.
+- `cinema.watch`: Ver el video completo
+- `cinema.all_films`: Ver todos los videos
+- `cinema.open_district`: Explora este distrito
+- `cinema.more`: Más videos de Yavaya
+- `cinema.browse_districts`: Explora los distritos
+- `cinema.mercadito.title`: Cómo comprar y vender en Mercadito
+- `cinema.mercadito.description`: Una guía visual para publicar productos, buscar lo que necesitas y acordar una compra o venta directamente con la otra persona.
+- `cinema.servicios.title`: Cómo encontrar y ofrecer servicios
+- `cinema.servicios.description`: Descubre cómo buscar ayuda para una reparación o un trabajo, ofrecer tus habilidades profesionales y encontrar a personas disponibles.
+- `cinema.trabajo.title`: Cómo buscar empleo y publicar vacantes
+- `cinema.trabajo.description`: Conoce el distrito Trabajo: busca oportunidades laborales, consulta las vacantes y descubre cómo empleadores y candidatos pueden encontrarse.
+- `cinema.yavayago.title`: Cómo funciona YavayaGo
+- `cinema.yavayago.description`: Recorre la experiencia de pedir comida, hacer mandados o solicitar viajes con negocios y conductores disponibles cerca de ti.
+- `cinema.comunidad.title`: Cómo participar en Comunidad
+- `cinema.comunidad.description`: Descubre un espacio para pedir ayuda, compartir avisos útiles y colaborar con vecinos, con reglas que cuidan la convivencia.
+- `cinema.santuario.title`: Conoce Santuario: fe y esperanza
+- `cinema.santuario.description`: Una introducción al espacio dedicado a la oración, la reflexión y las comunidades de fe de Yavaya.
+- `cinema.animales.title`: Adopción y ayuda para los animales
+- `cinema.animales.description`: Conoce cómo ayudar a encontrar animales perdidos, adoptar con responsabilidad y participar en el distrito Animales.
+- `cinema.confianza.title`: Confianza y tokens en Yavaya
+- `cinema.confianza.description`: Entiende cómo la reputación, las reglas de convivencia y los tokens ayudan a mantener un espacio más confiable.
+- `cinema.estudio.title`: Demostración del Estudio 3D
+- `cinema.estudio.description`: Una breve muestra del Estudio 3D de Yavaya, donde puedes preparar imágenes y videos con tus propias fotos y palabras.
 
 ## guide
 - `guide.eyebrow`: Guía en video

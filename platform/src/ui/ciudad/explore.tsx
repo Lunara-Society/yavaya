@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '@/ui/site/icons';
 import type { Drawn, Spot, Words } from './life';
@@ -20,7 +20,7 @@ const clamp = (value: number, least: number, most: number): number => Math.min(m
 /** How far down the screen the ground of a chosen place is left. */
 const FOOT = 0.5;
 /** The three parts of a miniature, from the ground up. */
-const PARTS = ['a', 'b', 'c'] as const;
+const PARTS = ['-a', '-b', '-c', ''] as const;
 
 /**
  * A walk through the city (docs/LOOK.md, "Explorar"): it is moved with a finger, brought nearer with two, and every place can be
@@ -223,7 +223,10 @@ export function Explore({ places, words, drawn, onLeave }: { places: Spot[]; wor
   useEffect(() => {
     scene?.querySelectorAll('[data-house]').forEach((one) => one.classList.toggle('is-chosen', (one as HTMLElement).dataset.house === chosen));
     scene?.classList.toggle('has-chosen', chosen !== null);
-    if (chosen) { sheet.current?.querySelector<HTMLElement>('.cy-row [aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
+    // Only the row goes to it: asked to come into view, the last ones of the row took the whole city to one side with them.
+    const row = sheet.current?.querySelector('.cy-row');
+    const one = row?.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
+    if (row && one) { const box = row.getBoundingClientRect(); row.scrollBy({ left: one.left + one.width / 2 - box.left - box.width / 2, behavior: 'smooth' }); }
     return () => { scene?.classList.remove('has-chosen'); };
   }, [chosen, scene]);
 
@@ -262,18 +265,26 @@ export function Explore({ places, words, drawn, onLeave }: { places: Spot[]; wor
   );
 }
 
-/** A place rises from its own ground: what it stands on, its walls, and its roof, which stays a little open so that one sees in. */
+/** A place rises from its own ground: what it stands on, its walls, and the roof that comes down on them. Then it is whole, in the picture with which its page opens. */
 function Rising({ house }: { house: keyof typeof MINIATURE }) {
   const [up, setUp] = useState(false);
+  const building = useRef<HTMLDivElement>(null);
   useEffect(() => { const one = requestAnimationFrame(() => requestAnimationFrame(() => setUp(true))); return () => cancelAnimationFrame(one); }, []);
+  // As large as the room over its card lets it be: a card with three doors is tall, and it covered half of the market.
+  useLayoutEffect(() => {
+    const walk = building.current?.parentElement;
+    const foot = walk?.querySelector('.cy-walk-foot');
+    if (!walk || !foot) return;
+    const all = walk.getBoundingClientRect();
+    building.current!.style.setProperty('--room', String((foot.getBoundingClientRect().top - all.top) / all.height));
+  }, [house]);
   return (
-    <div className={up ? 'cy-rising is-up' : 'cy-rising'} aria-hidden="true" style={{ '--tall': MINIATURE[house] / MINIATURE_WIDTH } as CSSProperties}>
-      <i className="cy-threads" />
+    <div ref={building} className={up ? 'cy-rising is-up' : 'cy-rising'} aria-hidden="true" style={{ '--tall': MINIATURE[house] / MINIATURE_WIDTH } as CSSProperties}>
       {PARTS.map((part) => (
         <picture key={part} data-part={part}>
-          <source type="image/avif" srcSet={`/ciudad/lugar-${house}-${part}.avif`} />
+          <source type="image/avif" srcSet={`/ciudad/lugar-${house}${part}.avif`} />
           {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized, served from /public */}
-          <img src={`/ciudad/lugar-${house}-${part}.webp`} width={MINIATURE_WIDTH} height={MINIATURE[house]} alt="" decoding="async" />
+          <img src={`/ciudad/lugar-${house}${part}.webp`} width={MINIATURE_WIDTH} height={MINIATURE[house]} alt="" decoding="async" />
         </picture>
       ))}
     </div>

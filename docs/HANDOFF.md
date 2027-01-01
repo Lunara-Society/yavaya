@@ -630,7 +630,19 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
   **Still saying it, outside the site:** the reel of 5 November on Instagram, Product Hunt, the channel's text on YouTube, the description of this repository, a post by a "Rosario" in Aprender ("una asistente digital"), the narrated
   guide (29.9 to 33.5 s), and three places of Dot's phone app (`app-next/src/strings.ts`, `app-next/src/words/safety.ts`, `mobile/src/listing/schema.ts`).
 - **Her new photograph.** He sent one of Roxi ("I'll just send you a new Roxi photo you can use") and it is on the whole website: the first page, her page, the guides, what she remembers, and her round button. Only cut and made smaller
-  (`tools/roxi/README.md`). The app, her clips and the reference for 3D are the same as before.
+  (`tools/roxi/README.md`). The app, her clips and the reference for 3D are the same as before. Live since 19:16 UTC (`6155e817`).
+- **Four places stand where they stand in the real Granada.** His words: "Use correct location. The Santuario should obviously be where the most popular church or cathedral is. And same with market. The market is not where the real Granada
+  market is. Communication can maybe be the park. Work can be any office building, Claro for example. We will figure out others soon." So the city was drawn again from the north-west (`tools/ciudad/view.py`): Santuario is the cathedral,
+  Mercadito the municipal market four blocks to the south, built after the real one, Comunidad the central park, and Trabajo an office building on the corner of the Plaza de la Independencia, with no name on it, because Claro's name and sign
+  are theirs. The other eleven stand where there is room, off the streets. To propose to him: Movilidad is already a block and a half south of the park, near the buses to Managua; Negocios and Salud on Calle Atravesada; Diáspora at the
+  pier; Aprender at a school or the Casa de los Tres Mundos; Campo to the south.
+- **No green lines on the streets**: he asked "We need the green lines on some of the streets?", and a street is lit by its lamps. The thin mint lines of the volcano stayed.
+- With "Desktop site" on, or a tablet held upright, the city now takes the whole width with the box under it, and its names are large.
+- In the walk ("Explorar") three things were put right the same evening: a building stayed open, black inside, and now the roof comes down and it ends whole; a tall card covered half of it; and choosing one of the last places of the row
+  took the whole city to one side. `tests/e2e/ciudad.cjs` looks at them.
+- Dot published on `main` while this was made (`c4804520` to `ff652b9e`: better addresses and titles for search, and the pages `/cine` and `/cine/<film>`). It is all in, under this. Only its Spanish was changed, from "vos" to "tú", as the rest of
+  the site speaks. **Fetch `main` before every publication.**
+- Bing and the others were told of the changed pages (IndexNow, `node scripts/tell-search.mjs` in `platform/`): the first try was refused ("wait"), the second, at 19:28 UTC on 1 January, took all 385.
 - NOT DONE: other cities (only Granada is drawn; the zone they choose changes what is listed and not the picture); the phone app keeps its own look; nobody has tried it on a real Samsung yet.
 
 ## 26 December 2026: the founder offer for businesses

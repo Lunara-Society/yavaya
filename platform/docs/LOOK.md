@@ -157,7 +157,8 @@ to protect, so it needs no account.
 ### What light means
 
 - **Gold** is Yavaya, where one is, and the one thing to do next.
-- **Mint** is what can be touched, and the thin line of a thing.
+- **Mint** is what can be touched, and the thin line of a thing. It is not on the ground: the lines that first drew the streets went
+  away on 1 January 2027, when the owner asked whether they were needed. A street is lit by its lamps.
 - Everything else is night: dark papers one on the other, without glass and without glow. Nothing shines by itself outside of the
   picture, where what shines is a lamp or a window.
 
@@ -166,8 +167,9 @@ One family of letters, Jakarta. The name YAVAYA, the Guardian and Roxi's face ar
 ### The home page (`ui/ciudad`)
 
 1. The city (`scene.tsx`). A still picture, whole and useful before any script has run: names, lines and what they lead to are
-   plain links from the server. On a telephone three places say their name, the ones that people ask for most; from 1,400 px all
-   fifteen do. A place that is touched turns to gold at once, before its page is here.
+   plain links from the server. On a telephone four places say their name, the ones that stand where they stand in the real town
+   (below); from 1,400 px all fifteen do. A place that is touched turns to gold at once, before its page is here. On a screen that is
+   wider than tall the box lies over the lake, at the left; on one that is taller than wide, whatever its width, it is under the city.
 2. The box ("¿Qué necesitas hoy?"), Roxi's face beside it, and three tools.
 3. Everything there is in the city, with what was published there today; the everyday tools; Roxi; trust; and the plans.
    Roxi is in the photograph that the owner sent on 1 January 2027 (`tools/roxi/README.md`): over her words on a telephone, at
@@ -206,7 +208,8 @@ what is true.
 
 The round button with four arrows. The city fills the screen; it is moved with a finger, brought nearer with two, with the buttons
 or with the wheel, and every place is also in a row below, for whoever does not want to look for it. A place that is chosen here
-does not open at once: its building rises from the ground with what can be done in it. A drag never opens anything. The
+does not open at once: its building rises from the ground, the roof comes down on its walls, and it ends whole, beside what can be done
+in it. It is as large as the room over its card lets it be: nothing may lie over the cathedral or the market. A drag never opens anything. The
 telephone's "back", Escape and the arrow ("Volver") leave, and whoever leaves is where they were. Nobody needs it to use Yavaya.
 
 ### Life
@@ -257,8 +260,23 @@ alone: a finger, a page of 900 or more, and a screen under 640. A tablet and a c
 ### What is real in the picture, and what is not
 
 The streets, blocks and shore are the real ones of Granada (© colaboradores de OpenStreetMap, ODbL: the credit is at the foot and may not
-be taken away), and so are the heights of the Mombacho. The lake is nearer than it is and the volcano is turned, so that they are seen
-together. The houses and the fifteen places are imagined. All of it is drawn by us: `tools/ciudad/README.md`.
+be taken away), and so are the heights of the Mombacho. The lake is nearer than it is and the volcano is turned a little, so that they
+are seen together. The houses are imagined. All of it is drawn by us: `tools/ciudad/README.md`.
+
+**Where the places stand.** Until that evening all fifteen stood where there was room for them. The owner: "Use correct location. The
+Santuario should obviously be where the cathedral is. And same with market. Communication can maybe be the park. Work can be any office
+building, Claro for example. We will figure out others soon." So, from the real map:
+
+| Place | Where it is |
+| --- | --- |
+| Santuario | The cathedral, which is also its building everywhere on the site |
+| Mercadito | The municipal market, four blocks to the south, between Calle Atravesada and Calle Vega; its building is made after the real one, with its tower |
+| Comunidad | The central park |
+| Trabajo | The corner of the Plaza de la Independencia where the offices of Claro are. Ours has no name on it: the name and the sign are theirs |
+| The other eleven | Where there is room for them, off the streets, until he says where |
+
+`tools/ciudad/view.py` has the positions, in metres, and says what goes into `ui/ciudad/places.ts`; the names over them are put by hand,
+so that none hides another or the cathedral.
 
 ### What was already here
 

@@ -7,7 +7,7 @@ import { SERVICE_CATEGORY_KEYS } from '@/config/services';
 import { en } from '@/i18n/dictionaries/en';
 import { es } from '@/i18n/dictionaries/es';
 import { Hours, STREETS } from '@/ui/ciudad/engine';
-import { FIRST, MINIATURE, MINIATURE_WIDTH, PICTURE, PLACES, SHORTCUTS, SIGN, WINDOWS } from '@/ui/ciudad/places';
+import { CAMERA, FIRST, MINIATURE, MINIATURE_WIDTH, PICTURE, PLACES, SHORTCUTS, SIGN, WINDOWS } from '@/ui/ciudad/places';
 import { PUBLISH } from '@/ui/ciudad/publish';
 import { doorOf } from '@/ui/plaza/ask';
 import { HOUSES, houseOf } from '@/ui/plaza/houses';
@@ -97,7 +97,7 @@ describe('the picture of the city', () => {
     expect(width! / height!).toBeCloseTo(PICTURE.ratio, 2);
   });
 
-  it('has each of the fifteen places inside it, and the first three where a telephone shows them, one clear of the other', () => {
+  it('has each of the fifteen places inside it, and the first four where a telephone shows them, one clear of the other', () => {
     expect(Object.keys(PLACES).sort()).toEqual(HOUSES.map(({ key }) => key).sort());
     for (const [key, { foot, label, light: box }] of Object.entries(PLACES)) {
       for (const value of [...foot, ...label]) { expect(value, key).toBeGreaterThan(0); expect(value, key).toBeLessThan(1); }
@@ -111,6 +111,20 @@ describe('the picture of the city', () => {
     for (const [x] of names) { expect(x).toBeGreaterThan(from + 0.05); expect(x).toBeLessThan(to - 0.05); }
     names.forEach((one, i) => names.slice(i + 1).forEach((other) => expect(Math.abs(one[0] - other[0]) > 0.2 || Math.abs(one[1] - other[1]) > 0.03).toBe(true)));
     for (const { key } of HOUSES) expect(SIGN[key]).toBeTruthy();
+  });
+
+  it('keeps the four real places as they are in Granada, seen from the north with the lake on the left', () => {
+    // The office on its corner, then the park, then the cathedral across the street from it, and the market four blocks farther on.
+    const { work, community, sanctuary, mercadito } = PLACES;
+    expect([...FIRST].sort()).toEqual(['community', 'mercadito', 'sanctuary', 'work']);
+    expect([work.far, community.far, sanctuary.far, mercadito.far]).toEqual([...[work.far, community.far, sanctuary.far, mercadito.far]].sort((a, b) => a - b));
+    expect(mercadito.far - community.far).toBeGreaterThan(200);
+    // Every place is on the ground of the same picture that the lake moves in: a new drawing brings all its numbers or none.
+    for (const [key, { foot, far }] of Object.entries(PLACES)) expect(Math.abs(CAMERA.height / (foot[1] * CAMERA.slope - CAMERA.rise) - far), key).toBeLessThan(6);
+    // The cathedral has the lake behind it and the park before it; the market is on the other side, inland.
+    expect(sanctuary.foot[0]).toBeLessThan(community.foot[0]);
+    expect(community.foot[0]).toBeLessThan(mercadito.foot[0]);
+    expect(mercadito.foot[1]).toBeLessThan(community.foot[1]);
   });
 });
 
@@ -168,9 +182,10 @@ describe('the life of the city', () => {
   });
 
   it('lights only windows that are seen, and passes only along streets that are there', () => {
-    const phone = { x: 0.25, y: 0, w: 0.5, h: 1 };
+    const [from, to] = PICTURE.phone;
+    const phone = { x: from, y: 0, w: to - from, h: 1 };
     const hours = new Hours(WINDOWS, luck(5));
-    for (let second = 0; second < 600; second += 0.1) for (const { x, size } of hours.at(second, phone).lights) if (size > 0.0092 && size < 0.02) expect(x > 0.2 && x < 0.8).toBe(true);
+    for (let second = 0; second < 600; second += 0.1) for (const { x, size } of hours.at(second, phone).lights) if (size > 0.0092 && size < 0.02) expect(x > from - 0.05 && x < to + 0.05).toBe(true);
     for (const street of STREETS) { expect(street.length).toBeGreaterThan(2); for (const [, , metres] of street) expect(metres).toBeGreaterThan(90); }
     for (const [x, y, metres] of WINDOWS) { expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(1); expect(y).toBeGreaterThan(0.3); expect(metres).toBeGreaterThan(90); }
   });

@@ -3,6 +3,7 @@ small model in three pieces: what it stands on (`base`), the house (`body`) and 
 
 Local metres: the front looks at -y, x goes to the right of whoever arrives, and z is up."""
 import math, random
+import church
 from kit import rgb, Pile
 
 WHITE, CREAM, STONE, DARK = '#f1e9d8', '#e3d2ac', '#9a8d78', '#2a211a'
@@ -93,22 +94,59 @@ class Kit:
 
 # ── The fifteen ────────────────────────────────────────────────────────
 def mercadito(K):
-    K.lot(-15, -10, 15, 10); X0, Y0, X1, Y1, H = -12.5, -7.5, 12.5, 7.5, 5.0
-    for s, n in (('s', 7), ('n', 7), ('e', 4), ('w', 4)): K.arcade(K.side(s, X0, Y0, X1, Y1), n, H, .6, .6, '#dfb25a')
-    K.band(X0, Y0, X1, Y1, H + .3, .45, .35); red, grn, org = '#c8402c', '#2f7d5b', '#d98a26'
-    S = K.side('s', X0, Y0, X1, Y1); W = K.side('w', X0, Y0, X1, Y1); E = K.side('e', X0, Y0, X1, Y1)
-    for i, c in enumerate((red, grn, org, red, grn, org, red)): b = 25 / 7; K.awning(S, i * b + .3, (i + 1) * b - .3, 3.15, 1.9, .75, c)
-    for sd in (W, E):
-        for i, c in enumerate((grn, org, red, grn)): b = 15 / 4; K.awning(sd, i * b + .3, (i + 1) * b - .3, 3.15, 1.7, .7, c)
-    for i in range(7):
+    """The municipal market of Granada, after the real one and without copying a picture of it: pale green walls and round arches, the
+    square tower at its corner with a half-moon window on every side and a parapet on top, a small turret at each far corner, and around
+    it what is always around it: awnings, crates and lamps."""
+    K.lot(-15, -10, 15, 10); X0, Y0, X1, Y1, H = -12.5, -7.5, 12.5, 7.5, 5.0; GRN, CRM = '#9fc39f', '#f0e6cc'; TX, TY = X0 + 25 / 7, Y0 + 15 / 4
+    S, N_, W, E = (K.side(k, X0, Y0, X1, Y1) for k in 'snwe')
+    for sd, n in ((S, 7), (N_, 7), (E, 4), (W, 4)): K.arcade(sd, n, H, .6, .6, GRN, trim=CRM)
+    K.band(X0, Y0, X1, Y1, H + .12, .22, .16, CRM); K.band(X0, Y0, X1, Y1, H + .55, .4, .42, CRM)
+    red, grn, org, blu = '#c8402c', '#2f7d5b', '#d98a26', '#2d6f9c'
+    for i, c in enumerate((None, red, org, grn, red, blu, org)): b = 25 / 7; K.awning(S, i * b + .3, (i + 1) * b - .3, 3.15, 1.9, .75, c) if c else None
+    for i, c in enumerate((org, grn, red)): b = 15 / 4; K.awning(W, i * b + .3, (i + 1) * b - .3, 3.15, 1.7, .7, c)
+    for i, c in enumerate((grn, org, red, grn)): b = 15 / 4; K.awning(E, i * b + .3, (i + 1) * b - .3, 3.15, 1.7, .7, c)
+    for i in range(1, 7):
         x = X0 + 25 / 7 * (i + .5)
         for j in range(3): K.crate(x - 1.0 + j, Y0 - .55, .5 - .1 * (j % 2)); K.crate(x - 1.0 + j, Y0 - 1.15, .18)
         K.box(x - 1.3, Y0 - .9, .1, x + 1.3, Y0 - .2, .5, '#6f4a2a', 'wood'); K.light(x, Y0 - .9, 2.35, 55, '#ffcf8f', .1, .11)
-    for y in (-4.2, 0, 4.2):
+    for i in range(3): y = Y1 - 15 / 4 * (i + .5); K.light(X0 - .9, y, 2.35, 45, '#ffcf8f', .1, .11); K.crate(X0 - .8, y - .5, .18); K.crate(X0 - .8, y + .5, .18)
+    for y in (-3.0, .8, 4.6):
         for i in range(5): x = -9.5 + i * 4.75; K.box(x - 1.6, y - .55, 0, x + 1.6, y + .55, .8, '#7a5230', 'wood'); [K.crate(x - 1.1 + j * 1.1, y, .8) for j in range(3)]; K.light(x, y, 3.5, 160, '#ffca86', .15, .14)
     K.box(X0 + .8, Y0 + .8, 0, X1 - .8, Y1 - .8, .1, '#a5977d', 'plaza')
-    K.part = 'roof'; K.hip(X0, Y0, X1, Y1, H + .35, 3.3, 1.4, 1.1); K.box(-4.2, -1.3, 8.1, 4.2, 1.3, 9.3, WHITE, 'lit'); K.box(-4.3, -1.4, 7.9, 4.3, 1.4, 8.2, WHITE, 'trim'); K.hip(-4.2, -1.3, 4.2, 1.3, 9.35, 1.0, .5, 1.1)
-    for x in range(-4, 5): K.box(x - .07, -1.36, 8.1, x + .07, 1.36, 9.3, '#5a3c28', 'wood')
+    # The tower at the corner: it stands a little out of the walls, and every storey has its cornice
+    def walls(x0, y0, x1, y1): return [K.side(k, x0, y0, x1, y1) for k in 'snwe']
+    a, b, c, d = X0 - .28, Y0 - .28, TX + .1, TY + .1; w, dp = c - a, d - b
+    K.box(a, b, 0, c, d, 5.5, GRN); K.box(a - .1, b - .1, 0, c + .1, d + .1, .7, '#7f9c80', skip='-z')
+    for sd in walls(a, b, c, d)[::2]: K.opening(sd, sd[3] / 2, .1, 1.7, 3.3, 'lit', True, CRM, k=1.0, edge=.22)
+    for x in (a, c - .5):
+        for y in (b, d - .5): K.box(x - .06, y - .06, 0, x + .56, y + .56, 5.3, CRM, 'trim')
+    K.band(a, b, c, d, 5.75, .4, .34, CRM); K.box(a + .12, b + .12, 5.7, c - .12, d - .12, 8.3, GRN)
+    for x in (a + .12, c - .62):
+        for y in (b + .12, d - .62): K.box(x - .05, y - .05, 5.75, x + .55, y + .55, 8.2, CRM, 'trim')
+    for sd in walls(a + .12, b + .12, c - .12, d - .12): K.opening(sd, sd[3] / 2, 6.25, 1.15, 1.5, 'lit', False, CRM, k=.55, edge=.16)
+    K.part = 'roof'; K.band(a + .12, b + .12, c - .12, d - .12, 8.72, .5, .5, CRM); K.box(a + .3, b + .3, 8.7, c - .3, d - .3, 11.2, GRN)
+    for sd in walls(a + .3, b + .3, c - .3, d - .3):
+        (ox, oy), (tx, ty), (nx, ny), L = sd; r, m = 1.22, L / 2; q = lambda u, v, o: (ox + tx * (m + u) + nx * o, oy + ty * (m + u) + ny * o, 9.1 + v); ring = [(math.cos(math.pi * i / 14), math.sin(math.pi * i / 14)) for i in range(15)]
+        K.face('lit', [q(r * u, r * v, .05) for u, v in ring], (1, 1, 1, 1), [(.5 + u / 2, v * .8) for u, v in ring])
+        for (u0, v0), (u1, v1) in zip(ring, ring[1:]): K.face('trim', [q(r * u0, r * v0, .12), q(r * u1, r * v1, .12), q((r + .3) * u1, (r + .3) * v1, .12), q((r + .3) * u0, (r + .3) * v0, .12)], CRM)
+        for i in range(1, 6): t = math.pi * i / 6; u, v = r * math.cos(t), r * math.sin(t); e = .045; K.face('wood', [q(-e, 0, .1), q(e, 0, .1), q(u + e, v, .1), q(u - e, v, .1)], '#3c4a3a')
+        K.face('trim', [q(-r - .3, -.2, .12), q(r + .3, -.2, .12), q(r + .3, 0, .12), q(-r - .3, 0, .12)], CRM)
+    K.band(a + .3, b + .3, c - .3, d - .3, 11.6, .5, .5, CRM); x0, y0, x1, y1 = a + .2, b + .2, c - .2, d - .2
+    for sd in walls(x0, y0, x1, y1):
+        (ox, oy), (tx, ty), _, L = sd
+        for i in range(int(L / .36)): u = .2 + i * .36; x, y = ox + tx * u, oy + ty * u; K.box(x - .07, y - .07, 11.6, x + .07, y + .07, 12.15, CRM, 'trim')
+    for bx in ((x0 - .1, y0 - .1, x1 + .1, y0 + .1), (x0 - .1, y1 - .1, x1 + .1, y1 + .1), (x0 - .1, y0, x0 + .1, y1), (x1 - .1, y0, x1 + .1, y1)): K.box(bx[0], bx[1], 12.15, bx[2], bx[3], 12.32, CRM, 'trim')
+    for x in (x0, x1):
+        for y in (y0, y1): K.box(x - .24, y - .24, 11.6, x + .24, y + .24, 12.5, CRM, 'trim'); K.ball(x, y, 12.75, .25, 'trim', CRM, 8, 5)
+    K.light((a + c) / 2, (b + d) / 2, 12.0, 60, '#ffd9a0', .3, 0)
+    # The turrets at the far corners
+    for tx_, ty_, top in ((X1 - 1.05, Y0 + 1.05, 8.3), (X0 + 1.05, Y1 - 1.05, 7.6), (X1 - 1.05, Y1 - 1.05, 7.6)):
+        h = .95; K.box(tx_ - h, ty_ - h, 5.5, tx_ + h, ty_ + h, top, GRN); [K.opening(sd, h, 5.95, .8, top - 6.5, 'bell', True, CRM, k=1.0, edge=.13) for sd in walls(tx_ - h, ty_ - h, tx_ + h, ty_ + h)]; K.band(tx_ - h, ty_ - h, tx_ + h, ty_ + h, top + .2, .26, .22, CRM)
+        p = (tx_, ty_, top + 1.35); g = h + .22; ring = [(tx_ - g, ty_ - g), (tx_ + g, ty_ - g), (tx_ + g, ty_ + g), (tx_ - g, ty_ + g)]; [K.face('tiles_near', [(*ring[i], top + .2), (*ring[(i + 1) % 4], top + .2), p], (1, .5, .5, 1), [(0, 0), (2.3, 0), (1.15, 1.6)]) for i in range(4)]; K.ball(tx_, ty_, top + 1.5, .17, 'trim', CRM, 6, 4)
+    # Tiles over the halls, and the lit lantern along the middle
+    K.hip(TX + .35, Y0, X1, Y1, H + .58, 3.0, .75, 1.1); K.hip(X0, TY + .4, TX + 3.2, Y1, H + .58, 2.2, .75, 1.05)
+    x0, x1 = -4.2, 7.2; K.box(x0, -1.25, 7.5, x1, 1.25, 9.0, WHITE, 'lit'); K.box(x0 - .1, -1.35, 7.3, x1 + .1, 1.35, 7.75, CRM, 'trim'); K.hip(x0, -1.25, x1, 1.25, 9.05, .95, .45, 1.1); n = 13
+    for i in range(n + 1): x = x0 + (x1 - x0) * i / n; K.box(x - .07, -1.31, 7.6, x + .07, 1.31, 9.0, '#5a3c28', 'wood')
 def services(K):
     K.lot(-12, -9, 12, 9, '#6f675c'); K.room(-10, -2, 10, 7.5, 5.4, '#3f8f95', '#27565b'); S = K.side('s', -10, -2, 10, 7.5)
     for a in (3.6, 9.0): K.opening(S, a, .05, 4.2, 3.9, 'lit', c='#e9dfca', k=1.0)
@@ -160,13 +198,20 @@ def community(K):
     for i in range(n): a, b = math.pi / 8 + i * math.pi / 4, math.pi / 8 + (i + 1) * math.pi / 4; L = 2 * r1 * math.sin(math.pi / 8); K.p('tiles_near').face([K.w(q) for q in ((r1 * math.cos(a), r1 * math.sin(a), 4.75), (r1 * math.cos(b), r1 * math.sin(b), 4.75), (0, 0, 8.0))], [(0, 0), (L, 0), (L / 2, 6)], (1.1, .5, .5, 1)); K.face('wood', [(r1 * math.cos(b), r1 * math.sin(b), 4.74), (r1 * math.cos(a), r1 * math.sin(a), 4.74), (0, 0, 5.4)], '#7a5535')
     K.ball(0, 0, 8.15, .28, 'trim'); K.tube(0, 0, 8.2, 9.4, .05, WHITE, 'trim', 6)
 def sanctuary(K):
-    K.lot(-11, -11, 11, 11, '#8f8671'); K.room(-5, 0, 5, 10, 6.4, '#efe6d0', '#b8a888'); K.box(-5.4, -.5, 0, 5.4, .2, 7.6, '#f1e8d3'); S = K.side('s', -5.4, -.5, 5.4, .2); K.opening(S, 5.4, .1, 2.4, 4.4, 'lit', True, k=.9, edge=.3); [K.opening(S, a, 1.6, .9, 2.2, 'lit', True, k=.6) for a in (2.0, 8.8)]
-    K.box(-3.0, -.45, 7.6, 3.0, .15, 9.9, '#f1e8d3'); [K.opening(K.side('s', -3, -.45, 3, .15), a, 7.95, 1.1, 1.7, 'bell', True, k=.9, edge=.16) for a in (1.7, 4.3)]; K.face('wall', [(-2.0, -.45, 9.9), (2.0, -.45, 9.9), (0, -.45, 11.2)], '#f1e8d3'); K.face('wall', [(2.0, .15, 9.9), (-2.0, .15, 9.9), (0, .15, 11.2)], '#f1e8d3'); K.box(-.07, -.2, 11.1, .07, -.1, 12.5, WHITE, 'trim'); K.box(-.42, -.2, 11.9, .42, -.1, 12.04, WHITE, 'trim')
-    for s in ('e', 'w'): [K.opening(K.side(s, -5, 0, 5, 10), a, 2.2, .9, 2.6, 'lit', True, k=.7) for a in (2.4, 5.2, 8.0)]
-    K.arcade(K.side('w', 7.2, -9.5, 10, 10), 6, 3.6, .5, .45, '#e9dfc6'); K.box(9.6, -9.5, 0, 10, 10, 3.9, '#e9dfc6'); [K.light(8.7, -8 + i * 3.25, 2.9, 40, '#ffd9a0') for i in range(6)]
-    K.part = 'base'; K.tube(-.0, -6, .1, .75, 2.1, STONE, 'stone', 24); K.part = 'body'; K.tube(0, -6, .7, .76, 1.8, '#0d3a3c', 'pane', 24); K.tube(0, -6, .7, 1.7, .25, STONE, 'stone', 10); K.light(0, -6, 1.95, 60, '#bff5e6', .1, .1)
-    for i in range(9): x = -9.3 + (i % 3) * .55; y = -3 - (i // 3) * .55; K.tube(x, y, .1, .55 + .1 * (i % 2), .09, '#f4ecd6', 'trim', 8); K.ball(x, y, .78 + .1 * (i % 2), .07, 'lamp', WHITE, 6, 3, 1.7)
-    K.light(-8.8, -3.5, 1.2, 40, '#ffb060', .1, 0); K.tree(-8, 5, .5); K.tree(-8.6, -8.4, .7, 'palm'); K.part = 'roof'; K.hip(-5, 0, 5, 10, 6.45, 2.6, .7, .95, gable=True); K.hip(7.2, -9.5, 10, 10, 3.95, .9, .4)
+    """The cathedral of Granada, the same that stands in the city (church.py), small and on its own ground before the doors."""
+    k = .37; K.lot(-10.5, -11.5, 10.5, 16, '#8f8671'); put = lambda q: K.w((-q[1] * k, (q[0] - 22) * k, q[2] * k))
+    class High:
+        """What is over its cornice goes up by itself: the towers' belfries, the domes, the pediment and the roofs."""
+        def __init__(s, mat): s.mat = mat
+        def face(s, pts, uv=None, col=(1, 1, 1, 1)): (K.all['roof' if 'roof' in K.all and (s.mat == 'church_roof' or min(p[2] for p in pts) > 13.3 * k * K.k + K.z) else 'body'] if 'body' in K.all else K.all)[s.mat].face(pts, uv, col)
+        quad, box = lambda s, a, b, c, d, col=(1, 1, 1, 1), uv=None: s.face((a, b, c, d), uv, col), Pile.box
+    church.build({m: High(m) for m in ('church', 'trim', 'dome', 'hole', 'church_lit', 'bell', 'church_roof')}, put=put)
+    for x in (-3.4, 3.4): K.light(x, -10.0, 1.1, 120, '#ffdcae', .2, 0)
+    for x, y in ((-8.6, -2.5), (-8.9, 6.0), (8.6, -2.5), (8.9, 6.0)): K.light(x, y, .9, 150, '#ffd6a0', .25, 0)
+    K.light(0, 7.8, 7.0, 90, '#ffe3b8', .3, 0)
+    for i in range(9): x = -6.6 + (i % 3) * .5; y = -10.1 + (i // 3) * .5; K.tube(x, y, .1, .5 + .1 * (i % 2), .08, '#f4ecd6', 'trim', 8); K.ball(x, y, .72 + .1 * (i % 2), .07, 'lamp', WHITE, 6, 3, 1.7)
+    K.light(-6.1, -9.6, 1.1, 35, '#ffb060', .1, 0); K.pole(-9.6, -10.6, 3.2, 90); K.pole(9.6, -10.6, 3.2, 90)
+    K.tree(-9.2, 13.6, .5); K.tree(9.2, 13.4, .55); K.tree(-9.4, 1.8, .42, 'palm'); K.tree(9.4, 1.8, .42, 'palm')
 def animals(K):
     K.lot(-12, -10, 12, 10, '#24401a', mat='grass'); K.room(-10, 2, 2, 8.5, 4.4, '#8fae57', '#4f6a2a'); S = K.side('s', -10, 2, 2, 8.5); K.opening(S, 3, .05, 1.5, 2.6, 'lit', k=.9); K.opening(S, 6.6, 1.0, 2.6, 1.7, 'lit', k=1.0); K.opening(S, 10, 1.0, 1.6, 1.7, 'lit', k=.7); K.awning(S, 4.9, 11.2, 3.3, 1.5, .5, '#5c8a35', '#f1e9d8')
     for x, y, c in ((5.5, 5.6, '#c8703a'), (8.7, 4.2, '#3f8f95'), (6.8, -1.2, '#d9a441')):

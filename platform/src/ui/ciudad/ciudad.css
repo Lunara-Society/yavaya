@@ -57,7 +57,7 @@ html[data-city][data-theme="dark"] .site :is(.pl-offer b, .pq-scale figcaption b
 /* A page about a district shows its place, whole, on the dark that it stands in; Yavaya's own pages, the city. */
 html[data-city][data-theme="dark"] .site .page-hero-art { border-color: var(--line); background: #020606; box-shadow: none; }
 html[data-city][data-theme="dark"] .site .page-hero-art .district-photo img { box-sizing: border-box; padding: 18px 12px 14px; object-fit: contain; }
-html[data-city][data-theme="dark"] .site .page-photo img { object-position: 50% 52%; }
+html[data-city][data-theme="dark"] .site .page-photo img { object-position: 50% 63%; }
 
 /* ── The header: the same dark as the sky under it, so that on the first page there is no line between them. ──────────────────── */
 [data-city][data-theme="dark"] .pz .pz-top { background: #020606; border-color: var(--line); }
@@ -143,7 +143,9 @@ html[data-city][data-theme="dark"] .site .page-photo img { object-position: 50% 
   [data-city][data-theme="dark"] .roxi-launch-text { display: grid; }
   [data-city][data-theme="dark"] .roxi-launch-text strong { color: var(--text-2); }
   [data-city][data-theme="dark"] .roxi-launch-text small { color: var(--text); }
-  [data-city][data-theme="dark"] .pz-nav a { font-weight: 600; }
+  [data-city][data-theme="dark"] .pz-nav a { font-weight: 600; white-space: nowrap; }
   [data-city][data-theme="dark"] .pz-nav a[aria-current="page"] { background: none; color: var(--mint); }
 }
+/* A tablet on its side: one line, and a new account is in "Entrar" and in the menu. */
+@media (min-width: 1000px) and (max-width: 1119px) { [data-city][data-theme="dark"] .pz .pz-join { display: none; } }
 @media (prefers-reduced-motion: reduce) { .cy-head strong::after { animation: none; } }

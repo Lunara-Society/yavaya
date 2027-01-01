@@ -49,7 +49,7 @@ def bloom(x, s, amounts=((0.0012, 0.42), (0.004, 0.22), (0.013, 0.11), (0.045, 0
         if step > 1: g = np.stack([zoom(g[..., i], (x.shape[0] / g.shape[0], x.shape[1] / g.shape[1]), order=1)[:x.shape[0], :x.shape[1]] for i in range(3)], -1)
         acc += k * g
     return x + acc
-GAIN = dict(street=2.5, windows=1.7, church=1.5, mint=1.1, moon=9.5, glint=0.2, fill=15.0, sky=5.0)
+GAIN = dict(street=3.0, windows=1.7, church=1.5, mint=0.75, moon=9.5, glint=1.0, fill=15.0, sky=6.5)
 def finish(L, gain=GAIN, clean=None, scale=1.0, haze=1.0, glow=1.0, w=None):
     c = clean or Clean(); al, no = L.get('Denoising Albedo'), L.get('Denoising Normal')
     if al is not None: al, no = c.run(np.clip(al, 0, 1), hdr=False), c.run(no, hdr=False) if False else no

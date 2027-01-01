@@ -4,36 +4,43 @@ import type { IconName } from '@/ui/site/icons';
 
 /**
  * Where each place of Yavaya stands in the picture of the city (public/ciudad/granada-*), as fractions of the whole picture from
- * its upper left. The workshop writes them when it draws (tools/ciudad/city.py): the picture, the names over it, the beams, the
- * pools of light and what moves all read from here, so that they cannot drift apart.
+ * its upper left. The workshop says them (tools/ciudad/view.py) and only the names are put by hand: the picture, the names over it,
+ * the beams, the pools of light and what moves all read from here, so that they cannot drift apart.
  *
  * `foot`: where its beam touches the ground. `label`: where its name stands over the roofs. `far`: how far it is from whoever
  * looks, in metres, for what is nearer to pass in front. `light`: the box of its own pool of light (left, top, width, height).
  */
 export type Place = { foot: readonly [number, number]; label: readonly [number, number]; far: number; light: readonly [number, number, number, number] };
 export const PLACES: Readonly<Record<HouseKey, Place>> = {
-  mercadito: { foot: [0.3303, 0.8251], label: [0.3166, 0.663], far: 210, light: [0.1992, 0.6732, 0.2395, 0.2844] },
-  services: { foot: [0.6339, 0.5336], label: [0.6392, 0.4426], far: 417, light: [0.5846, 0.4714, 0.1043, 0.0898] },
-  work: { foot: [0.4108, 0.5239], label: [0.4065, 0.4108], far: 431, light: [0.3581, 0.4623, 0.102, 0.0882] },
-  yavayago: { foot: [0.8305, 0.6817], label: [0.847, 0.5743], far: 278, light: [0.7637, 0.594, 0.1514, 0.1402] },
-  community: { foot: [0.6301, 0.7363], label: [0.6381, 0.6091], far: 247, light: [0.5746, 0.6405, 0.1192, 0.1488] },
-  sanctuary: { foot: [0.8698, 0.7759], label: [0.8971, 0.6239], far: 229, light: [0.7787, 0.6528, 0.2144, 0.2125] },
-  animals: { foot: [0.5784, 0.4691], label: [0.5812, 0.3864], far: 533, light: [0.5337, 0.4165, 0.0929, 0.0723] },
-  hogar: { foot: [0.155, 0.6018], label: [0.1384, 0.495], far: 339, light: [0.0735, 0.525, 0.1471, 0.1182] },
-  movilidad: { foot: [0.7773, 0.6062], label: [0.7887, 0.5147], far: 335, light: [0.7176, 0.5349, 0.1309, 0.1108] },
-  salud: { foot: [0.9045, 0.562], label: [0.9235, 0.4561], far: 380, light: [0.8364, 0.4871, 0.1566, 0.1121] },
-  aprender: { foot: [0.2835, 0.619], label: [0.2736, 0.5177], far: 324, light: [0.2084, 0.5393, 0.1385, 0.1252] },
-  negocios: { foot: [0.9149, 0.6238], label: [0.9321, 0.5325], far: 319, light: [0.8525, 0.5522, 0.1421, 0.1112] },
-  campo: { foot: [0.6221, 0.37], label: [0.6258, 0.2947], far: 930, light: [0.5788, 0.328, 0.0908, 0.0529] },
-  barrio: { foot: [0.8053, 0.4511], label: [0.8164, 0.365], far: 577, light: [0.7526, 0.3974, 0.1162, 0.0733] },
-  diaspora: { foot: [0.3252, 0.4589], label: [0.3194, 0.356], far: 557, light: [0.2925, 0.4175, 0.0619, 0.0531] },
+  mercadito: { foot: [0.7548, 0.5616], label: [0.735, 0.455], far: 820, light: [0.6675, 0.4707, 0.1833, 0.1225] },
+  services: { foot: [0.5225, 0.6014], label: [0.562, 0.535], far: 727, light: [0.4747, 0.5446, 0.0956, 0.0758] },
+  work: { foot: [0.3971, 0.8204], label: [0.41, 0.785], far: 448, light: [0.3332, 0.7359, 0.1259, 0.1247] },
+  yavayago: { foot: [0.7029, 0.6791], label: [0.723, 0.619], far: 596, light: [0.6543, 0.6182, 0.1004, 0.0845] },
+  community: { foot: [0.5671, 0.746], label: [0.6, 0.645], far: 515, light: [0.522, 0.6754, 0.0906, 0.0959] },
+  sanctuary: { foot: [0.5074, 0.7196], label: [0.462, 0.545], far: 544, light: [0.3066, 0.5302, 0.236, 0.2397] },
+  animals: { foot: [0.4379, 0.5702], label: [0.395, 0.49], far: 798, light: [0.3857, 0.5124, 0.1033, 0.0764] },
+  hogar: { foot: [0.7092, 0.8089], label: [0.713, 0.735], far: 457, light: [0.6353, 0.7121, 0.1541, 0.1446] },
+  movilidad: { foot: [0.648, 0.6546], label: [0.655, 0.565], far: 632, light: [0.5983, 0.5964, 0.102, 0.0812] },
+  salud: { foot: [0.8456, 0.6088], label: [0.85, 0.54], far: 712, light: [0.7926, 0.55, 0.1101, 0.0794] },
+  aprender: { foot: [0.8634, 0.8412], label: [0.869, 0.77], far: 432, light: [0.7816, 0.7393, 0.172, 0.1555] },
+  negocios: { foot: [0.8441, 0.6802], label: [0.869, 0.655], far: 594, light: [0.7928, 0.6206, 0.1066, 0.0835] },
+  campo: { foot: [0.4434, 0.4554], label: [0.445, 0.395], far: 1243, light: [0.3984, 0.4126, 0.0893, 0.0531] },
+  barrio: { foot: [0.5436, 0.494], label: [0.546, 0.43], far: 1047, light: [0.5005, 0.4493, 0.0862, 0.0566] },
+  diaspora: { foot: [0.121, 0.5975], label: [0.14, 0.568], far: 735, light: [0.0785, 0.5446, 0.0811, 0.0673] },
 };
 
-/** The whole picture, and the part of its width that a telephone is shown: the middle, with its full height. */
-export const PICTURE = { ratio: 3840 / 2726, phone: [0.25, 0.75] } as const;
+/** The whole picture, and the part of its width that a telephone is shown, with its full height: the half where the four real places are. */
+export const PICTURE = { ratio: 3840 / 2726, phone: [0.33, 0.83] } as const;
 
-/** The three that have their name on the first screen of a telephone, as people ask for them most. Mercadito is the one in gold. */
-export const FIRST: readonly HouseKey[] = ['work', 'services', 'mercadito'];
+/** From where it is seen, in metres over the lake, and how a row of it becomes a distance on flat ground: height / (row × slope − rise). */
+export const CAMERA = { height: 190, slope: 0.7418, rise: 0.1852 } as const;
+
+/**
+ * The four that have their name on the first screen of a telephone: the ones that stand where they stand in the real Granada
+ * (tools/ciudad/view.py). Santuario is the cathedral, Comunidad the central park, Trabajo the offices on the corner of the Plaza de
+ * la Independencia, and Mercadito, in gold, the municipal market four blocks to the south.
+ */
+export const FIRST: readonly HouseKey[] = ['work', 'sanctuary', 'community', 'mercadito'];
 export const IN_GOLD: HouseKey = 'mercadito';
 
 /** The sign of each place, from the icons that the site already has. */
@@ -59,8 +66,8 @@ export const SHORTCUTS: Readonly<Record<HouseKey, ReadonlyArray<readonly [label:
 };
 
 /** The size of each miniature, as derive.py cuts it, so that nothing jumps when it arrives. */
-export const MINIATURE: Readonly<Record<HouseKey, number>> = { mercadito: 386, services: 451, work: 551, yavayago: 413, community: 401, sanctuary: 465, animals: 401, hogar: 438, movilidad: 379, salud: 421, aprender: 416, negocios: 415, campo: 421, barrio: 390, diaspora: 570 };
+export const MINIATURE: Readonly<Record<HouseKey, number>> = { mercadito: 430, services: 451, work: 551, yavayago: 413, community: 401, sanctuary: 548, animals: 401, hogar: 438, movilidad: 379, salud: 421, aprender: 416, negocios: 415, campo: 421, barrio: 390, diaspora: 570 };
 export const MINIATURE_WIDTH = 720;
 
 /** Lit windows of the picture that may grow warmer: where, in thousandths of it, and how far, in metres (tools/ciudad). */
-export const WINDOWS: ReadonlyArray<readonly [number, number, number]> = [[975, 913, 181], [1, 685, 274], [673, 968, 168], [824, 448, 572], [311, 457, 553], [685, 641, 303], [317, 671, 282], [454, 775, 228], [829, 810, 208], [628, 512, 421], [171, 714, 257], [389, 726, 251], [570, 462, 541], [68, 780, 226], [200, 590, 348], [776, 552, 379], [746, 773, 229], [121, 629, 312], [767, 669, 284], [636, 624, 317], [907, 871, 193], [235, 672, 281]].map(([x, y, far]) => [x! / 1000, y! / 1000, far!] as const);
+export const WINDOWS: ReadonlyArray<readonly [number, number, number]> = [[509, 596, 727], [717, 559, 808], [864, 823, 441], [695, 674, 596], [732, 813, 451], [391, 818, 434], [472, 963, 357], [433, 564, 802], [107, 594, 731], [390, 711, 542], [312, 925, 377], [32, 913, 384], [778, 527, 806], [179, 897, 393], [246, 911, 385], [471, 684, 523], [545, 681, 590], [141, 751, 497], [623, 831, 437], [395, 941, 367], [219, 752, 507], [953, 799, 462], [298, 756, 493], [932, 706, 547], [545, 968, 348], [618, 680, 580]].map(([x, y, far]) => [x! / 1000, y! / 1000, far!] as const);

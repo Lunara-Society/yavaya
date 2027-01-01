@@ -4,9 +4,10 @@ import math
 from kit import rgb
 YEL, WHI, RED, DAR = tuple(rgb('#d9981f')), tuple(rgb('#f0e8d6')), tuple(rgb('#8a3326')), (0.02, 0.016, 0.012, 1)
 
-def build(P, at=(13, -4), k=1.0, kz=1.0):
-    """Local metres: u goes in from the front (east), v to the left of who enters (north), w up."""
-    def W(p): return (at[0] + p[0] * k, at[1] + p[1] * k, p[2] * k * kz)
+def build(P, at=(13, -4), k=1.0, kz=1.0, put=None):
+    """Local metres: u goes in from the front (east), v to the left of who enters (north), w up. `put` says where a corner goes, for
+    whoever wants it turned or small: its miniature is this same one (places.sanctuary)."""
+    W = put or (lambda p: (at[0] + p[0] * k, at[1] + p[1] * k, p[2] * k * kz))
     plaster, trim, dome, hole, lit = P['church'], P['trim'], P['dome'], P['hole'], P['church_lit']
     def box(pile, u0, v0, w0, u1, v1, w1, col, skip=''): pile.box(u0, v0, w0, u1, v1, w1, col, W, skip)
     def frame(face, c, w, h, arch='round', pile=None, edge=0.22, out=0.06, col=WHI, sill=0.0):

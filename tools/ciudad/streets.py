@@ -1,16 +1,11 @@
 """The streets along which a light passes: real ones, as they are seen in the picture (fractions of it), with how far each corner is.
-`python streets.py <points.json>`, with the points that city.py says of each place"""
-import sys, json, math, numpy as np
+`python streets.py` prints `STREETS` of `platform/src/ui/ciudad/engine.ts`."""
+import json, math, numpy as np
 import plan
+from view import RATIO as R, see as at
 from shapely.ops import linemerge, unary_union
 from shapely.geometry import LineString, Point
-cam = np.array([-120., 215., 150.]); tgt = np.array([84., -41., 40.]); F = 0.5 / math.tan(math.radians(42)); R = 3840 / 2726
-f = tgt - cam; f /= np.linalg.norm(f); r = np.cross(f, [0, 0, 1]); r /= np.linalg.norm(r); u = np.cross(r, f)
-def see(p):
-    d = np.array(p, float) - cam; z = d @ f
-    return (0.5 + (d @ r) / z * F, 0.5 - (d @ u) / z * F * R, float(z), z)
-pts = json.load(open(sys.argv[1]))
-for k, s in dict(mercadito=(37, 121), work=(186, -58), services=(44, -152), barrio=(-20, -420)).items(): print(k, [round(v, 4) for v in see((*s, 0))], pts[k][0])
+def see(p): x, y, far = at(*p); return x, y, far, far
 P = plan.make(); roads = [g for _, g in P['roads']]
 m = linemerge(unary_union([LineString([(round(x, 1), round(y, 1)) for x, y in g.coords]) for g in roads])); segs = list(getattr(m, 'geoms', [m])); print(len(segs))
 # Joined into long streets: from each piece, straight on at every corner.
@@ -58,5 +53,12 @@ def thin(run, tol=0.0016):
     for i, j in zip(idx, idx[1:]):
         if abs(a[i][2] - a[j][2]) > 90 and j - i > 3: more |= set(np.linspace(i, j, 2 + int(min(4, abs(a[i][2] - a[j][2]) // 90))).astype(int).tolist())
     return [[round(float(x) * 1000), round(float(y) * 1000), round(float(z))] for x, y, z in a[sorted(more)]]
-pick = [0, 1, 4, 6, 7, 8, 10, 12, 14]; out = [thin(cand[i][1]) for i in pick]; print([len(o) for o in out], sum(len(o) for o in out)); json.dump(out, open('streets.json', 'w'))
-print(json.dumps(out, separators=(',', ':')))
+# The ones that come towards whoever looks: across, the houses hide them.
+def towards(run): a = np.array(run); return abs(a[-1][1] - a[0][1]) > 0.55 * abs(a[-1][0] - a[0][0]) * R
+runs = [c for c in cand if towards(c[1])]; out = []
+for c in runs:
+    # Each one in a part of the picture of its own.
+    a = np.array(c[1]); mid = a[len(a) // 2]
+    if all(abs(mid[0] - np.array(o)[:, 0][np.abs(np.array(o)[:, 1] - mid[1]).argmin()]) > 0.035 for o, _ in out): out.append((c[1], c[0]))
+out = [thin(run) for run, _ in out[:7]]
+print('\n'.join(f'  {json.dumps(street)},' for street in out))
