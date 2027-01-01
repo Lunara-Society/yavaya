@@ -15,6 +15,7 @@ import { CityStyles } from '@/ui/ciudad/styles';
 import { byNight, plazaOn } from '@/ui/plaza/look';
 import { OldWorldsStyles } from '@/ui/site/old-worlds-styles';
 import { ERROR_TEXTS_ID, errorTexts } from '@/i18n/error-texts';
+import { siteUrl } from '@/server/seo';
 import './globals.css';
 
 /**
@@ -44,7 +45,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const path = pathname === '/' ? '/' : pathname.replace(/\/$/, '');
   /*
    * Each language its own address (hreflang): Spanish, the default, at the bare path; English at `?lang=en`
-   * (middleware.ts). An English page names itself as canonical, so the two are not folded into one.
+   * (middleware.ts). An English page names itself as canonical, so the two are not folded into one. The home page's are
+   * written by hand in the page (HomeAddresses): of an address that is only "/", Next keeps no query, and so the English
+   * home page called itself the Spanish one and Google had never heard of it.
    */
   const alternates = searchAlternates(path, named);
   // The default title and description speak the visitor's language, like the page under them.
@@ -64,7 +67,7 @@ export async function generateMetadata(): Promise<Metadata> {
       apple: [{ url: brand.apple, sizes: '180x180' }],
     },
     manifest: '/manifest.webmanifest',
-    alternates,
+    ...(path === '/' ? {} : { alternates }),
     applicationName: 'Yavaya',
     formatDetection: { telephone: false },
     openGraph: {
@@ -77,6 +80,19 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: 'summary_large_image', images: [brand.card] },
     ...(verification ? { verification: { google: verification } } : {}),
   };
+}
+
+/** The two addresses of the home page, which React takes up to the head of the page. */
+function HomeAddresses({ english }: { english: boolean }) {
+  const home = `${siteUrl()}/`; const inEnglish = `${home}?lang=en`;
+  return (
+    <>
+      <link rel="canonical" href={english ? inEnglish : home} />
+      <link rel="alternate" hrefLang="es" href={home} />
+      <link rel="alternate" hrefLang="en" href={inEnglish} />
+      <link rel="alternate" hrefLang="x-default" href={home} />
+    </>
+  );
 }
 
 /*
@@ -127,6 +143,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} data-theme={themeHere ?? undefined} data-look={plaza ? 'plaza' : undefined} data-city={city ? '' : undefined} style={artNote}>
       <body>
+        {(requestHeaders.get('x-pathname') ?? '/') === '/' ? <HomeAddresses english={requestHeaders.get('x-lang') === 'en'} /> : null}
         {plaza ? null : <OldWorldsStyles />}
         {/* The plaza's night, where it is a city (docs/LOOK.md): its rules ask for the night too, so a visit by day keeps the day. */}
         {city ? <CityStyles /> : null}

@@ -3,7 +3,7 @@ import { routes } from '@/ui/bus/network';
 import type { MetadataRoute } from 'next';
 import { sql } from 'drizzle-orm';
 import { db } from '@/server/db/client';
-import { siteUrl } from '@/server/seo';
+import { PAGES_CHANGED, siteUrl } from '@/server/seo';
 import { searchLanguagePaths, isKnownTestStore } from '@/config/search-index';
 import { CINEMA_KEYS, cinemaPath, cinemaFilm, isCinemaGuide } from '@/config/cinema';
 import { GUIDE_SECONDS, GUIDE_PUBLISHED, guideFiles } from '@/config/guide';
@@ -46,31 +46,35 @@ async function rows(query: ReturnType<typeof sql>): Promise<Row[]> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   /*
-   * The site's own pages carry no lastmod: they have no date of their own to give, and stamping the time of the
-   * request made every URL "changed" on every fetch, which teaches crawlers to ignore the field. Content rows keep
-   * theirs (their real updated_at). Each page names its English address (`?lang=en`, middleware.ts).
+   * The site's own pages say the day on which their words or their look last changed (PAGES_CHANGED, written by hand).
+   * Stamping the time of the request made every URL "changed" on every fetch, which teaches crawlers to ignore the field;
+   * and with no date at all, Google went on showing for weeks a title that the page no longer had (docs/VOICE.md). Content
+   * rows keep theirs (their real updated_at). Each page names its English address (`?lang=en`, middleware.ts).
    */
 
   // Open districts are as important as the original ones: the board districts (Hogar … Diáspora) were missing here.
   const districtPaths = Object.values(DISTRICTS).filter((d) => d.status === 'available').map((d) => `/${d.slug}`);
   const important = new Set(['/', '/districts', ...districtPaths]);
+  const lastModified = PAGES_CHANGED;
   const pages: MetadataRoute.Sitemap = [...new Set([...Object.values(PAGE_PATHS), ...districtPaths, '/cerca', '/publicar', '/cine'])].map((path) => ({
     url: `${base}${path}`,
+    lastModified,
     changeFrequency: important.has(path) ? 'daily' : 'weekly',
     priority: path === '/' ? 1 : important.has(path) ? 0.9 : 0.6,
   }));
   // Mirador, while its switch has it open to everyone (otherwise the page does not exist for visitors).
   const mirador = await lookEnabled(db(), 'mirador').catch(() => false);
-  if (mirador) pages.push({ url: `${base}/mirador`, changeFrequency: 'daily', priority: 0.8 });
+  if (mirador) pages.push({ url: `${base}/mirador`, lastModified, changeFrequency: 'daily', priority: 0.8 });
   // Roxi's guides answer what people search for ("cuánto me toca de aguinaldo"), so each has its own address.
-  pages.push(...GUIDE_IDS.map((id) => ({ url: `${base}/roxi/guias/${id}`, changeFrequency: 'weekly' as const, priority: 0.6 })));
-  pages.push(...['/roxi/chat', '/roxi/pidele', '/roxi/lista', '/a-cuanto-esta', '/llego', '/hoy', '/juntos', '/turno', '/planes', '/planes/condiciones', '/felicita', '/imagen', '/fotos-a-pdf', '/cortes', '/alcanza', '/repaso', '/roxi/ayudas', '/roxi/volvi', '/roxi/escudo', '/roxi/facil', '/roxi/cartas', ...LETTER_KINDS.map(letterPath)].map((path) => ({ url: `${base}${path}`, changeFrequency: 'monthly' as const, priority: 0.6 })));
+  pages.push(...GUIDE_IDS.map((id) => ({ url: `${base}/roxi/guias/${id}`, lastModified, changeFrequency: 'weekly' as const, priority: 0.6 })));
+  pages.push(...['/roxi/chat', '/roxi/pidele', '/roxi/lista', '/a-cuanto-esta', '/llego', '/hoy', '/juntos', '/turno', '/planes', '/planes/condiciones', '/felicita', '/imagen', '/fotos-a-pdf', '/cortes', '/alcanza', '/repaso', '/roxi/ayudas', '/roxi/volvi', '/roxi/escudo', '/roxi/facil', '/roxi/cartas', ...LETTER_KINDS.map(letterPath)].map((path) => ({ url: `${base}${path}`, lastModified, changeFrequency: 'monthly' as const, priority: 0.6 })));
   // "Ruta 110 Managua" is what people write: each one has its page.
-  pages.push(...routes(busNetwork()).map((ref) => ({ url: `${base}${routePage(ref)}`, changeFrequency: 'monthly' as const, priority: 0.6 })));
+  pages.push(...routes(busNetwork()).map((ref) => ({ url: `${base}${routePage(ref)}`, lastModified, changeFrequency: 'monthly' as const, priority: 0.6 })));
   // Not the prayer wall: it is for members only and marked noindex, so listing it only contradicted itself.
   pages.push(
     ...['/mercadito/about', '/services/about', '/work/about', '/yavayago/about', '/yavayago/viajes', '/community/about', '/animals/about', '/animals/learn', '/animals/lost'].map((path) => ({
       url: `${base}${path}`,
+      lastModified,
       changeFrequency: 'weekly' as const,
       priority: 0.7,
     })),
@@ -99,7 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const locale of ['es', 'en'] as const) {
       const t = createTranslator(locale);
       localized.push({
-        url: languages[locale], alternates: { languages },
+        url: languages[locale], lastModified, alternates: { languages },
         changeFrequency: 'monthly', priority: 0.7,
         videos: [{
           title: t(`cinema.${key}.title`), description: t(`cinema.${key}.description`),

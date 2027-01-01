@@ -363,7 +363,7 @@ not built.
 - Comments: the author or the video's creator can take one down.
 - Upload rights notice on the form; metadata stripped; only members' own
   things can be linked.
-- AI videos carry "Hecho con IA" wherever they appear (`source = 'ai'`), ready
+- Videos that a program made carry "Hecho por computadora" wherever they appear (`source = 'ai'`), ready
   for phase 5.
 - Rate limits: uploads per day, comments per hour, taps per hour.
 
@@ -424,7 +424,7 @@ Needed: a HeyGen API key with `videos:write`, `videos:read` and
 on that HeyGen account. It will follow the voiceover's path: a provider
 interface, the price shown first, the charge with the job's id as its
 idempotency key, a refund if HeyGen fails, cost per job in Admin, and
-"Hecho con IA" on the video.
+"Hecho por computadora" on the video.
 
 ## Files
 

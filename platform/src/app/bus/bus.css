@@ -18,6 +18,7 @@
 /* The number of the route. */
 .bus-plate { display: inline-grid; place-items: center; min-width: 2.5em; padding: 0.24em 0.42em; border-radius: 6px; background: var(--c); color: var(--i); font: 800 1.12rem/1 var(--sans); letter-spacing: -0.01em; font-variant-numeric: lining-nums tabular-nums; }
 .bus-plate.is-large { font-size: clamp(2.6rem, 13vw, 4.2rem); letter-spacing: -0.04em; border-radius: 10px; padding: 0.14em 0.24em; }
+.bus-plate.is-long:not(.is-large) { padding-inline: 0.28em; font-size: 0.94rem; } .bus-card .bus-plate.is-long { font-size: min(2.9rem, 25cqw); }
 
 /* Where from and where to. */
 .bus-ask { position: relative; display: grid; gap: 16px; margin: 0; padding: 20px; border-radius: 20px; background: var(--surface); }

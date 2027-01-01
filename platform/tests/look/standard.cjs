@@ -115,7 +115,7 @@ function forbidden() {
     // A card, a button or a box whose words are wider than itself.
     if (el.scrollWidth > el.clientWidth + 2 && s.overflowX === 'visible' && (parseFloat(s.borderRightWidth) || !/^(rgba\(.*, 0\)|transparent)$/.test(s.backgroundColor)) && !/^(HTML|BODY|MAIN|HEADER|FOOTER|SECTION)$/.test(el.tagName)) {
       const edge = el.getBoundingClientRect().right;
-      const out = [...el.querySelectorAll('*')].find((one) => one.getClientRects().length && one.textContent.trim() && ![...one.children].some((child) => child.textContent.trim()) && getComputedStyle(one).position !== 'absolute' && (() => { const range = document.createRange(); range.selectNodeContents(one); return [...range.getClientRects()].some((box) => box.right > edge + 1); })());
+      const out = [el, ...el.querySelectorAll('*')].find((one) => one.getClientRects().length && one.textContent.trim() && ![...one.children].some((child) => child.textContent.trim()) && (one === el || getComputedStyle(one).position !== 'absolute') && (() => { const range = document.createRange(); range.selectNodeContents(one); return [...range.getClientRects()].some((box) => box.right > edge + 1); })());
       if (out) found.push({ kind: 'out of its frame', where: name(el), detail: `${el.scrollWidth - el.clientWidth}px`, text: out.textContent.trim().replace(/\s+/g, ' ').slice(0, 60) });
     }
     if (s.backdropFilter && s.backdropFilter !== 'none') found.push({ kind: 'glass', where: name(el), detail: s.backdropFilter, text: '' });

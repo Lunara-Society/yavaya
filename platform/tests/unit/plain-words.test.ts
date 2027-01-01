@@ -5,11 +5,13 @@ import { es } from '@/i18n/dictionaries/es';
 import { en } from '@/i18n/dictionaries/en';
 import { siteEs } from '@/i18n/site/es';
 import { siteEn } from '@/i18n/site/en';
+import { CAPABILITIES } from '@/config/capabilities';
 
 /**
  * How Yavaya talks (docs/VOICE.md). On 31 December 2026 the owner saw "El hogar digital de Centroamérica" in Google and
  * wrote: "Word like digital and AI makes people feel uncomfortable and don't wanna interact with it." So nothing that people
- * read says those words, and no page describes itself as a platform, an ecosystem or an infrastructure.
+ * read says those words, and no page describes itself as a platform, an ecosystem or an infrastructure. The next day he met the
+ * old sentence in Google again: "We can't have digital or AI. People think everything is AI and will never open the website."
  *
  * Two things are not negotiable the other way: whoever talks to Roxi is told that she is a program and not a person, and the
  * privacy page names what it is that reads what they write.
@@ -23,15 +25,10 @@ const has = (text: string): string | null => NOT_HERE.map((word) => word.exec(te
 /** Where one of those words is the honest or the only one. Each with its reason. */
 const FILES_LEFT_OUT = [
   'site/', // walked below, page by page: the privacy page and the terms name things as they are
-  'dictionaries/connect.ts', // for whoever already uses ChatGPT or Claude and wants to connect it
-  'dictionaries/film-ads.ts', // a video made by a program has to be said to be one
-  'dictionaries/film-studio.ts',
   'dictionaries/mind.ts', // the founder's own pages, and Cloudflare's button by its name
   'dictionaries/school.ts',
 ];
 const LINES_LEFT_OUT = [
-  /'roxi\.ui\.disclosure'/, // the small print of a conversation by voice names what ElevenLabs is
-  /'?"?mirador\.feed\.ai/, // the label of a video that a program made
   /'play\.trials\.hint\.moving'/, // a platform that moves, in a game
   /\bwho: /, // "who are you?" gets the whole truth
   /\bprivate: /, // and so does "what do you do with my photo?"
@@ -61,9 +58,21 @@ describe('Yavaya talks like a neighbour', () => {
     const texts = (value: unknown, path: string): Array<[string, string]> => (typeof value === 'string' ? [[path, value]] : value && typeof value === 'object' ? Object.entries(value).flatMap(([key, inner]) => texts(inner, `${path}.${key}`)) : []);
     for (const [name, site] of [['es', siteEs], ['en', siteEn]] as const) {
       const { privacy: _privacy, terms: _terms, ...pages } = site.pages;
-      const found = texts({ ...site, pages }, name).filter(([, text]) => has(text) && !/Es un programa, no una persona|She is a program, not a person/.test(text));
+      const found = texts({ ...site, pages }, name).filter(([, text]) => has(text));
       expect(found).toEqual([]);
     }
+  });
+
+  it('and the privacy page says what Roxi is once, where whoever asks will look for it', () => {
+    for (const [site, words] of [[siteEs, /inteligencia artificial/g], [siteEn, /artificial intelligence/g]] as const) {
+      const page = JSON.stringify(site.pages.privacy);
+      expect(page.match(words)).toHaveLength(1);
+      expect(page).not.toMatch(/(?<!\p{L})(IA|AI)(?!\p{L})/u);
+    }
+  });
+
+  it('nor in the notes of what is missing, which anybody can read on /status', () => {
+    expect(CAPABILITIES.map((one) => one.blockedBy ?? '').filter((note) => has(note))).toEqual([]);
   });
 
   it('nor in what is told to Google, to a shared link and to the telephone that installs it', () => {
