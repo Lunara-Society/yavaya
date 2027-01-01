@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { cinemaPath, isCinemaGuide } from '@/config/cinema';
 import type { Locale, Translator } from '@/i18n';
 import { GUIDE_PUBLISHED, GUIDE_SECONDS, guideDuration, guideFiles, type GuideKey } from '@/config/guide';
 import { siteUrl } from '@/server/seo';
@@ -32,8 +31,8 @@ export function GuideVideo({ guideKey, title, t, locale, note }: { guideKey: Gui
         <p className="muted gv-note">{t('guide.spoken')}</p>
         {note ? <p className="muted gv-note">{note}</p> : null}
         <p>
-          <Link className="gv-link" href={isCinemaGuide(guideKey) ? cinemaPath(guideKey) : '/guia'}>
-            {isCinemaGuide(guideKey) ? t('cinema.watch') : t('guide.full_link')} →
+          <Link className="gv-link" href="/guia">
+            {t('guide.full_link')} →
           </Link>
         </p>
       </div>

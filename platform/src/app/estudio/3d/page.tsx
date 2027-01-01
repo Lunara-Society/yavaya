@@ -100,7 +100,6 @@ export default async function Studio3DPage({ searchParams }: { searchParams: Pro
               <a className="btn btn-gold" href={loginHref('/estudio/3d')}>{door.enter}</a>
             )}
             <p className="e3-small">{door.stop}</p>
-            <p><a className="gv-link" href="/cine/estudio">{t('cinema.watch')}</a></p>
           </div>
         </section>
 
