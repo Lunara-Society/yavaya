@@ -9,7 +9,7 @@ import plan as PL, houses, church, green, mats, places
 from kit import *
 
 out, W, H, SPP = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
-opt = dict(cx=-120., cy=215., cz=150., tx=84., ty=-41., tz=40., lens=84., shift=0.0, church=1.25, near=330., seed=7, far=950., moon=0.22, sky=0.16, ev=1.6, turn=30., tall=1.15, lamp=2600., mintw=0.075, az0=118., az1=196., maz=136., mel=24., inside=3.2, gaz=133., glint=0.006)
+opt = dict(cx=-150., cy=490., cz=190., tx=-28.54, ty=116.19, tz=115.73, lens=56., shift=0.0, church=1.25, near=760., seed=7, far=1450., moon=0.22, sky=0.16, ev=1.6, turn=14., tall=1.0, market=2.2, square=0.5, lamp=2600., az0=118., az1=205., maz=136., mel=24., inside=3.2, gaz=152., glint=0.03)
 for a in sys.argv[5:]:
     k, v = a.split('='); opt[k] = type(opt.get(k, ''))(v)
 T0 = time.time()
@@ -20,12 +20,16 @@ cam_at = Vector((opt['cx'], opt['cy'], opt['cz']))
 M = mats.make()
 piles = {k: Pile(k, v) for k, v in M.items()}
 
-SITES = dict(mercadito=(37, 121, -92, 1.4), work=(186, -58, 180, 1.55), services=(44, -152, 180, 1.5), community=(-34, 14, 200, 1.3), yavayago=(-98, -78, 90, 1.25), movilidad=(-62, -126, 180, 1.25), sanctuary=(-120, -30, 180, 1.35),
-             negocios=(-128, -158, 180, 1.2), aprender=(160, 66, 180, 1.35), hogar=(236, 106, 180, 1.4), salud=(-118, -232, 180, 1.6), animals=(140, -232, 180, 1.7), barrio=(-20, -420, 180, 1.9), campo=(300, -640, 200, 2.6), diaspora=(352, -96, -100, 1.5))
-SIZE = dict(movilidad=(15, 10), campo=(15, 11), hogar=(14, 10), barrio=(14, 11), negocios=(14, 10), mercadito=(16, 11), community=(0, 0), aprender=(14, 11), sanctuary=(12, 12), animals=(13, 11), salud=(13, 11), diaspora=(0, 0))
+# Four of them stand where they stand in the real Granada (positions from OpenStreetMap): Mercadito at the municipal market, Santuario at
+# the cathedral, Comunidad in the central park and Trabajo in the office building on the corner of the Plaza de la Independencia.
+SITES = dict(mercadito=(-114.5, -338, 180, 2.8), work=(26.5, 105.5, -90, 1.2), services=(51, -185, 180, 1.5), community=(-34, 14, 200, 1.3), yavayago=(-96, -92, 180, 1.25), movilidad=(-57, -118, -90, 1.25), sanctuary=(56, -4, -90, 1.0),
+             negocios=(-181, -118, 90, 1.2), aprender=(-184, 54, 90, 1.35), hogar=(-114, 50, 180, 1.4), salud=(-186, -246, 90, 1.5), animals=(140, -232, 180, 1.7), barrio=(122, -504, 180, 1.8), campo=(301, -656, 180, 2.1), diaspora=(352, -96, -100, 1.5))
+# Where the beam of a place touches the ground and where its name stands, when it is not in the middle of it: (x, y, height of the name).
+STANDS = dict(sanctuary=(6, -4, 74))
+SIZE = dict(movilidad=(15, 10), campo=(15, 11), hogar=(14, 10), barrio=(14, 11), negocios=(14, 10), mercadito=(15, 10), community=(0, 0), aprender=(14, 11), sanctuary=(18, 42), animals=(13, 11), salud=(13, 11), diaspora=(0, 0))
 def foot(k):
     x, y, turn, size = SITES[k]; a, b = SIZE.get(k, (13, 10)); t = math.radians(turn); c, n = math.cos(t), math.sin(t); return Polygon([(x + (u * c - v * n) * size, y + (u * n + v * c) * size) for u, v in ((-a, -b), (a, -b), (a, b), (-a, b))]) if a else Polygon()
-SQUARE = Polygon([(9, 88), (78, 90), (78, 160), (10, 160)]); TAKEN = unary_union([foot(k) for k in SITES] + [SQUARE])
+SQUARE = Polygon([(-157, -533), (-65, -534), (-69, -420), (-72, -308), (-157, -303)]); TAKEN = unary_union([foot(k) for k in SITES] + [SQUARE])
 # ── The plan ───────────────────────────────────────────────────────────
 p = PL.make(); zone = box(-700, -1000, 760, 620); bl = []
 def cut(b):
@@ -37,7 +41,7 @@ def cut(b):
         if q.geom_type == 'Polygon' and q.area > 200: out += cut(q)
     return out
 new = []
-for b in PL.blocks(p, zone): bl += cut(b) if b.distance(Point(-34, 14)) > 30 else [b]
+for b in PL.blocks(p, zone): bl += cut(b) if b.distance(Point(-34, 14)) > 30 and not b.contains(Point(-111, -420)) else [b]
 p['roads'] += [('minor', g) for w in new for g in PL.parts(w) if g.geom_type == 'LineString']
 PL_FAR = [(k, g) for k, g in PL.make((-2600, -4200, 3200, 1400))['roads']]
 # Loose ends that lead nowhere are not streets.
@@ -101,7 +105,9 @@ if park:
         if beds.contains(q) and all(math.dist((q.x, q.y), t[:2]) > 7.5 for t in trees[-60:]): trees.append((q.x, q.y, rnd.uniform(0.85, 1.35), 'palm' if rnd.random() < 0.45 else 'leaf'))
     for i in range(20):
         a = 2 * math.pi * i / 20; lamps.append(((cx + 15 * math.cos(a), cy + 15 * math.sin(a), 3.4), 'park'))
-    for q in [ways.interpolate(0, True)] if hasattr(ways, 'interpolate') and False else []: pass
+    for i in range(8):
+        a = i * math.pi / 4; far_ = next(r for r in range(60, 10, -1) if grass.buffer(3).contains(Point(cx + r * math.cos(a), cy + r * math.sin(a)))); n = int((far_ - 14) / 9)
+        for j in range(n + 1): r = 16 + (far_ - 16) * j / max(1, n); [lamps.append(((cx + r * math.cos(a) - sd * 3.4 * math.sin(a), cy + r * math.sin(a) + sd * 3.4 * math.cos(a), 3.6), 'plaza')) for sd in (-1, 1)]
 if church_block: fill(piles['plaza'], church_block, 0.18); skirt(piles['stone'], church_block, 0, 0.18); church.build(piles, (16, -4), opt['church'], 1.1)
 
 if market_block:
@@ -110,15 +116,26 @@ if market_block:
         q = rim.interpolate(i * 11 + 3)
         if i % 3 == 1: trees.append((q.x, q.y, rnd.uniform(.55, .8), 'leaf' if rnd.random() < .6 else 'palm'))
         elif i % 3 == 0: lamps.append(((q.x, q.y, 4.2), 'park'))
-    # Small stalls under their cloth, each with its lamp
-    free = market_block.buffer(-4).difference(foot('mercadito').buffer(2.5)); n = 0
-    for _ in range(900):
-        x, y = rnd.uniform(*free.bounds[::2]), rnd.uniform(*free.bounds[1::2]); q = Point(x, y)
-        if not free.contains(q) or any(math.dist((x, y), o) < 6.4 for o in STALLS): continue
-        STALLS.append((x, y)); a = rnd.uniform(0, 6.28); c = rnd.choice(['#c8402c', '#2f7d5b', '#d98a26', '#2d6f9c', '#b8336a']); K = places.Kit(piles, (x, y), a, 1.25, .18, INNER, rnd=rnd)
+    # The land of the market goes on behind its building: rows of stalls under their cloth, each with its lamp, and lanes between them
+    free = market_block.buffer(-4).difference(foot('mercadito').buffer(2.0)); colours = ['#c8402c', '#2f7d5b', '#d98a26', '#2d6f9c', '#b8336a']; x0_, y0_, x1_, y1_ = free.bounds
+    def stall(x, y, turn_, size, c):
+        STALLS.append((x, y)); K = places.Kit(piles, (x, y), turn_, size, .18, INNER, rnd=rnd)
         for i in range(8):
             a0, a1 = i * math.pi / 4, (i + 1) * math.pi / 4; r = 1.9; K.face('cloth', [(r * math.cos(a0), r * math.sin(a0), 2.35), (r * math.cos(a1), r * math.sin(a1), 2.35), (0, 0, 3.15)], c if i % 2 else '#f1e9d8')
         K.tube(0, 0, 0, 3.2, .05, '#2a211a', 'wood', 6); K.box(-1.1, -.6, 0, 1.1, .6, .8, '#7a5230', 'wood'); [K.crate(-.6 + j * 1.1, 0, .8) for j in range(2)]; K.light(.3, .2, 2.05, 75, '#ffcf8f', .1, .12)
+    def tarp(x, y, c):
+        """A stall of the rows: a cloth in two slopes with its stripes, a table and a lamp."""
+        STALLS.append((x, y)); K = places.Kit(piles, (x, y), math.pi + rnd.uniform(-.05, .05), 1.0, .18, INNER, rnd=rnd); w, d, h, e = 2.75, 2.35, rnd.uniform(3.5, 4.0), 2.6
+        for i in range(6):
+            u0, u1 = -w + i * w / 3, -w + (i + 1) * w / 3; k_ = c if i % 2 else '#f1e9d8'
+            K.face('cloth', [(u0, -d, e), (u1, -d, e), (u1, 0, h), (u0, 0, h)], k_); K.face('cloth', [(u1, d, e), (u0, d, e), (u0, 0, h), (u1, 0, h)], k_); K.face('cloth', [(u0, -d, e - .4), (u1, -d, e - .4), (u1, -d, e), (u0, -d, e)], k_)
+        for q in ((-w, -d), (w, -d), (-w, d), (w, d)): K.box(q[0] - .05, q[1] - .05, 0, q[0] + .05, q[1] + .05, e, '#2a211a', 'wood')
+        K.box(-2.2, -1.9, 0, 2.2, -1.0, .8, '#7a5230', 'wood'); [K.crate(-1.5 + j_ * 1.5, -1.45, .8, 1.2, .8, .4, r=.15) for j_ in range(3)]; K.light(0, -1.7, 2.3, 95, '#ffcf8f', .1, .15)
+    for j in range(int((y1_ - y0_) / 8.2)):
+        for i in range(int((x1_ - x0_) / 6.1)):
+            x, y = x0_ + 4 + i * 6.1, y0_ + 5 + j * 8.2
+            if free.buffer(-2.2).contains(Point(x, y)) and i % 6 != 3 and rnd.random() < .95: tarp(x, y, rnd.choice(colours))
+    for i in range(7): stall(x0_ + 8 + i * 12, -306.5 - i * .75, rnd.uniform(-.3, .3), 1.35, rnd.choice(colours)) if Point(x0_ + 8 + i * 12, -306.5 - i * .75).distance(market_block) < .1 else None
 # Lamps along the streets
 for kind, l in p['roads']:
     wide = PL.WIDE[kind] / 2 + 0.7; n = int(l.length / 23)
@@ -131,25 +148,23 @@ for x, y, tx, ty, e in ((-9, 16, 24, 2, 7000), (-9, -25, 24, -10, 7000), (24, 27
     L = bpy.data.lights.new('flood', 'SPOT'); L.energy = e * 5; L.color = rgb('#ffe0b0')[:3]; L.spot_size = 1.5; L.spot_blend = 0.9; L.shadow_soft_size = 0.5; o = bpy.data.objects.new('flood', L); o.location = (x, y, 2.0); o.rotation_euler = (Vector((tx, ty, 26)) - o.location).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
 for i in range(6):
     a = i * math.pi / 3 + .3; L = bpy.data.lights.new('flood', 'SPOT'); L.energy = 2600; L.color = rgb('#ffe3b8')[:3]; L.spot_size = 1.3; L.spot_blend = 1.0; L.shadow_soft_size = 0.3; o = bpy.data.objects.new('flood', L); o.location = (16 + 43 * 1.25 + 13 * math.cos(a), -4 + 13 * math.sin(a), 21.0); o.rotation_euler = (Vector((16 + 43 * 1.25, -4, 36)) - o.location).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
-# Lines of light along the kerbs: the blocks, drawn
-for b in bl:
-    d = b.distance(Point(cam_at.x, cam_at.y))
-    if d > opt['far'] * 1.25: continue
-    c = list(b.buffer(1.75, join_style=2).exterior.segmentize(25).coords); w = opt['mintw'] * max(1.0, d / 300)
-    for p0, p1 in zip(c, c[1:]):
-        t = (p1[0] - p0[0], p1[1] - p0[1]); k = math.hypot(*t) or 1; nx, ny = -t[1] / k * w, t[0] / k * w; piles['mint'].quad((p0[0] - nx, p0[1] - ny, .2), (p1[0] - nx, p1[1] - ny, .2), (p1[0] + nx, p1[1] + ny, .2), (p0[0] + nx, p0[1] + ny, .2))
 for b in bl:
     d = b.distance(Point(cam_at.x, cam_at.y)); q0 = b.buffer(-13)
-    if d > 620 or q0.is_empty: continue
+    if d > 900 or q0.is_empty: continue
     for _ in range(int(q0.area / 700) + 1):
         q = Point(rnd.uniform(*q0.bounds[::2]), rnd.uniform(*q0.bounds[1::2]))
         if q0.contains(q) and not TAKEN.contains(q) and rnd.random() < .6: INNER.append(((q.x, q.y, 3.0), rnd.uniform(60, 190), rnd.choice(['#ffbf78', '#ffd49c', '#ffb060']), .2)); ball(piles['lamp'], (q.x, q.y, 3.0), .12, 5)
+# The market, lit from the street as the towns here light theirs: its walls, its tower and the turrets
+mx, my, _, mk = SITES['mercadito']
+for x, y, tx, ty, z, e, wide in ((14.5, 14.5, 11, 7, 7, 1500, 1.0), (17.5, 9, 12.5, 5, 7, 900, 1.0), (4.5, 14.5, 4.5, 7.5, 2.6, 2600, 1.8), (-3.5, 14.5, -3.5, 7.5, 2.6, 2600, 1.8), (-10.5, 14.5, -10, 7.5, 3.2, 2400, 1.7), (-16.5, 9, -12.5, 5, 3.2, 1600, 1.5)):
+    L = bpy.data.lights.new('flood', 'SPOT'); L.energy = e * 5 * opt['market']; L.color = rgb('#ffdfae')[:3]; L.spot_size = wide; L.spot_blend = .9; L.shadow_soft_size = .6; o = bpy.data.objects.new('flood', L); o.location = (mx + x * mk, my + y * mk, 1.5); o.rotation_euler = (Vector((mx + tx * mk, my + ty * mk, z * mk)) - o.location).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
 # The fifteen places
 inside, OWN = [], []
 for k, (x, y, turn, size) in SITES.items():
     own = []; K = places.Kit(piles, (x, y), math.radians(turn), size, 0.18 if k != 'diaspora' else 0.9, own, rnd=random.Random(11))
     if k == 'community': K.lot = lambda *a, **q: None
-    places.ALL[k](K); inside += [(a_, pw * {'mercadito': 2.2, 'community': 1.5}.get(k, 1.0), c_, r_) for a_, pw, c_, r_ in own]; OWN += K.trees if k != 'community' else []; trees += [(q[0], q[1], q[2], q[3]) for q in K.trees] if k != 'community' else []
+    if k == 'sanctuary': continue
+    places.ALL[k](K); inside += [(a_, pw * {'mercadito': 2.6, 'community': 1.5}.get(k, 1.0), c_, r_) for a_, pw, c_, r_ in own]; OWN += K.trees if k != 'community' else []; trees += [(q[0], q[1], q[2], q[3]) for q in K.trees] if k != 'community' else []
 for at, power, c, r in inside + INNER:
     L = bpy.data.lights.new('in', 'POINT'); L.energy = power * opt['inside']; L.color = rgb(c)[:3]; L.shadow_soft_size = r; o = bpy.data.objects.new('in', L); o.location = at; sc.collection.objects.link(o)
 # La Calzada, the street of the restaurants: small lamps hung across it, down to the lake
@@ -172,10 +187,14 @@ def car(x, y, way, c, moving=True):
 WHITE_ = '#ffffff'; far_ok = [(k_, l) for k_, l in p['roads'] if k_ in ('tertiary', 'minor', 'secondary') and l.length > 60]; cars = []
 for _ in range(400):
     k_, l = rnd.choice(far_ok); t = rnd.uniform(8, l.length - 8); q, r = l.interpolate(t), l.interpolate(t + 1); d = dist((q.x, q.y))
-    if d > 560 or any(math.dist((q.x, q.y), o) < 34 for o in cars) or len(cars) >= 34: continue
+    if d > 820 or any(math.dist((q.x, q.y), o) < 34 for o in cars) or len(cars) >= 60: continue
     w_ = math.atan2(r.y - q.y, r.x - q.x); cars.append((q.x, q.y)); car(q.x + 1.7 * math.sin(w_), q.y - 1.7 * math.cos(w_), w_, rnd.choice(['#d8d2c2', '#8a3326', '#2d4f6c', '#3a3a3a', '#c9a23a']))
 # A fountain before the church, lit from inside
 piles['stone'].box(-2.0, 50.0, .1, 6.6, 58.6, .2, rgb('#8b7f6c')); K = places.Kit(piles, (2.3, 54.3), 0, 1.15, .18, INNER, rnd=rnd); K.tube(0, 0, 0, .7, 3.2, '#a5977d', 'stone', 24); K.tube(0, 0, .6, .72, 2.9, '#0d5a55', 'pane', 24); K.tube(0, 0, .7, 1.9, .3, '#a5977d', 'stone', 10); K.tube(0, 0, 1.9, 2.05, 1.5, '#a5977d', 'stone', 18); K.ball(0, 0, 2.5, .34, 'fount', '#ffffff', 8, 5, 1.6); INNER.append((K.w((0, 0, 3.0)), 420, '#8ffbe2', .3))
+# The obelisk of the square, north of the fountain
+K = places.Kit(piles, (11, 92), 0, 1.25, .18, INNER, rnd=rnd); [K.box(-h, -h, z0, h, h, z1, '#efe7d6', 'trim') for h, z0, z1 in ((2.3, 0, .5), (1.8, .5, 1.0), (1.15, 1.0, 3.2), (1.35, 3.2, 3.5))]; ring = [(-.75, -.75), (.75, -.75), (.75, .75), (-.75, .75)]
+for i in range(4): p0, p1 = ring[i], ring[(i + 1) % 4]; K.face('trim', [(*p0, 3.5), (*p1, 3.5), (p1[0] * .62, p1[1] * .62, 9.4), (p0[0] * .62, p0[1] * .62, 9.4)], '#efe7d6'); K.face('trim', [(p0[0] * .62, p0[1] * .62, 9.4), (p1[0] * .62, p1[1] * .62, 9.4), (0, 0, 10.2)], '#efe7d6')
+for q in ((-3, -2.4), (3, -2.4), (0, 3.4)): INNER.append((K.w((*q, .7)), 130, '#ffe0b0', .3))
 # The pier, and boats that came back
 def pier(x, y, l, way):
     t = (math.cos(way), math.sin(way)); n = (-t[1], t[0]); f = lambda q: (x + t[0] * q[0] + n[0] * q[1], y + t[1] * q[0] + n[1] * q[1], q[2])
@@ -188,6 +207,7 @@ for x, y, turn, size in ((430, -110, .4, 1.0), (470, -260, 1.2, 1.3), (560, -90,
     f = lambda q: (x + (q[0] * math.cos(turn) - q[1] * math.sin(turn)) * size, y + (q[0] * math.sin(turn) + q[1] * math.cos(turn)) * size, -1.5 + q[2] * size); piles['trim'].box(-4.5, -1.3, 0, 4.5, 1.3, 1.1, rgb('#d8d2c2'), f); piles['trim'].box(-2.5, -1, 1.1, 1.0, 1, 2.6, rgb('#e8dcc0'), f); piles['lit'].box(-2.3, -1.03, 1.5, .8, 1.03, 2.2, (1, 1, 1, 1), f); lamps.append((f((1.4, 0, 3.4)), 'boat'))
 bulb = bpy.data.lights.new('street', 'POINT'); bulb.color = rgb('#ffc46e')[:3]; bulb.energy = opt['lamp']; bulb.shadow_soft_size = 0.22
 small = bpy.data.lights.new('wall', 'POINT'); small.color = rgb('#ffca80')[:3]; small.energy = opt['lamp'] * 0.16; small.shadow_soft_size = 0.12
+squarel = bpy.data.lights.new('square', 'POINT'); squarel.color = rgb('#ffcf96')[:3]; squarel.energy = opt['lamp'] * opt['square']; squarel.shadow_soft_size = 0.2
 parkl = bpy.data.lights.new('park', 'POINT'); parkl.color = rgb('#ffcf96')[:3]; parkl.energy = opt['lamp'] * 0.45; parkl.shadow_soft_size = 0.2
 kept, cells = [], {}
 for q, kind in lamps:
@@ -196,7 +216,7 @@ for q, kind in lamps:
     cells.setdefault(c, []).append(q); kept.append((q, kind))
 lamps = kept
 for (x, y, z), kind in lamps:
-    o = bpy.data.objects.new('l', {'street': bulb, 'wall': small, 'park': parkl, 'boat': parkl}[kind]); o.location = (x, y, z); sc.collection.objects.link(o)
+    o = bpy.data.objects.new('l', {'street': bulb, 'wall': small, 'park': parkl, 'plaza': squarel, 'boat': parkl}[kind]); o.location = (x, y, z); sc.collection.objects.link(o)
     ball(piles['lamp'], (x, y, z + 0.25), 0.16 if kind != 'wall' else 0.10, 6)
     if kind not in ('wall', 'boat'): piles['iron'].box(x - .05, y - .05, 0, x + .05, y + .05, z + .1)
 # Trees
@@ -229,11 +249,14 @@ for at, c in ((0.05, '#0c343b'), (0.15, '#071f26'), (0.35, '#04151b')): x = e.ne
 nt.links.new(cr.outputs[0], bg.inputs[0])
 moon = bpy.data.lights.new('moon', 'SUN'); moon.energy = opt.get('moon', 0.5); moon.angle = 0.02; moon.color = rgb('#9fd8e6')[:3]; o = bpy.data.objects.new('moon', moon); o.rotation_euler = Vector((-math.sin(math.radians(opt['maz'])) * math.cos(math.radians(opt['mel'])), -math.cos(math.radians(opt['maz'])) * math.cos(math.radians(opt['mel'])), -math.sin(math.radians(opt['mel'])))).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
 grd = bpy.data.collections.new('ground'); bpy.data.objects['moon'].light_linking.receiver_collection = grd
-for n in ('street', 'walk', 'plaza', 'land'):
+for n in ('street', 'walk', 'plaza', 'land', 'lake'):
     if n in bpy.data.objects: grd.objects.link(bpy.data.objects[n])
 for c in grd.collection_objects: c.light_linking.link_state = 'EXCLUDE'
-lo = bpy.data.lights.new('glint', 'SUN'); lo.energy = opt['glint']; lo.angle = 0.05; lo.color = rgb('#a8f0e8')[:3]; o = bpy.data.objects.new('moonlow', lo); a, e = math.radians(opt['gaz']), math.radians(7.5); o.rotation_euler = Vector((-math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), -math.sin(e))).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
-only = bpy.data.collections.new('water only'); only.objects.link(bpy.data.objects['lake']); o.light_linking.receiver_collection = only
+only = bpy.data.collections.new('water only'); only.objects.link(bpy.data.objects['lake']); a, e = math.radians(opt['gaz']), math.radians(7.5)
+# The low moon on the lake: its path, and around it a wider and much fainter light, as the haze over the water gives
+for power, wide in ((1.0, .06), (.55, .42)):
+    lo = bpy.data.lights.new('glint', 'SUN'); lo.energy = opt['glint'] * power; lo.angle = wide; lo.color = rgb('#a8f0e8')[:3]; o = bpy.data.objects.new('moonlow', lo); o.rotation_euler = Vector((-math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), -math.sin(e))).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
+    o.light_linking.receiver_collection = only; o.light_linking.blocker_collection = only
 fl = bpy.data.lights.new('fill', 'SUN'); fl.energy = 0.075; fl.angle = 1.2; fl.color = rgb('#6fc3cc')[:3]; o = bpy.data.objects.new('fill', fl); o.rotation_euler = Vector((0.25, -0.35, -0.9)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
 cam = bpy.data.cameras.new('c'); cam.sensor_fit = 'HORIZONTAL'; cam.angle = math.radians(opt['lens']); cam.clip_end = 40000; cam.shift_y = opt['shift']; co = bpy.data.objects.new('c', cam); co.location = cam_at; co.rotation_euler = (Vector((opt['tx'], opt['ty'], opt['tz'])) - cam_at).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(co); sc.camera = co
 sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = SPP; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.use_light_tree = True; cy.max_bounces = 5; cy.diffuse_bounces = 2; cy.glossy_bounces = 2; cy.transparent_max_bounces = 6; cy.sample_clamp_indirect = 4; cy.sample_clamp_direct = 0; cy.caustics_reflective = False; cy.caustics_refractive = False
@@ -241,7 +264,7 @@ sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.resolution_perc
 if opt.get('points'):
     import json, bpy_extras.object_utils as bo; bpy.context.view_layer.update(); res = {}
     for k, (x, y, turn, size) in SITES.items():
-        top = {'work': 15, 'sanctuary': 11, 'hogar': 9, 'diaspora': 12, 'community': 8.5, 'mercadito': 9.5, 'aprender': 7.2, 'campo': 7.5}.get(k, 7.5) * size; res[k] = [[round(v, 5) for v in (lambda q: (q.x, 1 - q.y, q.z))(bo.world_to_camera_view(sc, co, Vector((x, y, z_))))] for z_ in (0.3, top, top + 26 * size)]
+        top = {'work': 15, 'sanctuary': 11, 'hogar': 9, 'diaspora': 12, 'community': 8.5, 'mercadito': 9.5, 'aprender': 7.2, 'campo': 7.5}.get(k, 7.5) * size; x, y, up = STANDS.get(k, (x, y, top + 26 * size)); res[k] = [[round(v, 5) for v in (lambda q: (q.x, 1 - q.y, q.z))(bo.world_to_camera_view(sc, co, Vector((x, y, z_))))] for z_ in (0.3, top, up)]
     json.dump(res, open(opt['points'], 'w')); print(json.dumps(res)); sys.exit()
 if opt.get('ask'):
     dg = bpy.context.evaluated_depsgraph_get(); fr = cam.view_frame(scene=sc); mw = co.matrix_world
@@ -269,7 +292,7 @@ if opt.get('place'):
         t = 6.28318 * i / 96
         for rr in (r0 * 0.97, r0 * 0.97 + .55 * size): v.append((x + rr * math.cos(t), y + rr * math.sin(t), .55))
     f = [(2 * i, 2 * ((i + 1) % 96), 2 * ((i + 1) % 96) + 1, 2 * i + 1) for i in range(96)]; mesh('ring', v, f, ring)
-    fr = cam.view_frame(scene=sc); import bpy_extras.object_utils as bo; bpy.context.view_layer.update(); qs = [bo.world_to_camera_view(sc, co, Vector((x + r0 * 1.5 * math.cos(t), y + r0 * 1.5 * math.sin(t), z_))) for t in [i * .3927 for i in range(16)] for z_ in (0, 16 * size)]
+    fr = cam.view_frame(scene=sc); import bpy_extras.object_utils as bo; bpy.context.view_layer.update(); qs = [bo.world_to_camera_view(sc, co, Vector((x + r0 * 1.5 * math.cos(t), y + r0 * 1.5 * math.sin(t), z_))) for t in [i * .3927 for i in range(16)] for z_ in (0, {'sanctuary': 62}.get(k, 16 * size))]
     x0, x1, y0, y1 = max(0, min(q.x for q in qs)), min(1, max(q.x for q in qs)), max(0, 1 - max(q.y for q in qs)), min(1, 1 - min(q.y for q in qs)); opt['crop'] = f'{x0},{x1},{y0},{y1}'; print('BOX', k, round(x0, 5), round(x1, 5), round(y0, 5), round(y1, 5))
     cy.diffuse_bounces = 1
 if opt.get('flat'):
