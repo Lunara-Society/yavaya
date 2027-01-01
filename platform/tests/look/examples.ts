@@ -8,6 +8,7 @@ import { lostFoundInputSchema, publishLostFound } from '@/server/domains/animals
 import { applyAsRescuer, listingInputSchema as animalInput, publishAnimal, rescuerInputSchema, reviewRescuer } from '@/server/domains/animals/service';
 import { boardInputSchema, createBoardPost } from '@/server/domains/boards/service';
 import { createPost, postInputSchema as noteInput } from '@/server/domains/community/service';
+import { addMenuItem, reviewStore, saveStore, setStoreOpen, STORE_PHOTO_PURPOSE, storeInputSchema } from '@/server/domains/go/service';
 import { register } from '@/server/domains/identity/service';
 import { storeImages } from '@/server/domains/media/service';
 import { listingInputSchema } from '@/server/domains/mercadito/rules';
@@ -88,13 +89,26 @@ async function main() {
   const dog = await photos(marta.userId, 'animal_photo', 'hoy').then((images) => db().transaction((tx) => publishAnimal(tx, { rescuerUserId: marta.userId, images, input: animalInput.parse({ species: 'dog', name: 'Canela', sex: 'female', size: 'medium', ageMonths: 18, sterilised: true, vaccinated: false, dewormed: true, healthNotes: '', temperament: 'Tranquila, se lleva bien con niños.', description: 'La encontramos en el mercado, muy flaca. Hoy está sana y busca una familia que la quiera.', locationId }) })));
   const lost = await photos(ana.userId, 'animal_photo', 'guias').then((images) => db().transaction((tx) => publishLostFound(tx, { authorUserId: ana.userId, images, input: lostFoundInputSchema.parse({ kind: 'lost', species: 'dog', name: 'Toby', description: 'Perro café con collar rojo. Se asustó con los cohetes y salió corriendo.', locationId, seenOn: new Date().toISOString().slice(0, 10), whatsapp: PHONE }) })));
 
+  // YavayaGo: a place that is open, with a photo and its dishes, and one that is closed and has neither.
+  const place = async (owner: string, name: string, about: string, thing: string | null, dishes: ReadonlyArray<readonly [string, string, string, number]>) => {
+    const [photo] = thing ? await photos(owner, STORE_PHOTO_PURPOSE, thing) : [];
+    const input = storeInputSchema.parse({ name, category: 'food', about, locationId, address: 'Del parque central, media cuadra al sur', latitude: 12.1364, longitude: -86.2514, whatsapp: PHONE, hours: 'Lunes a sábado, 10 am a 8 pm', deliveryFee: '30', minimumOrder: '100', prepMinutes: 20 });
+    const storeId = await db().transaction((tx) => saveStore(tx, { userId: owner, input, photo: photo ?? null }));
+    await db().transaction((tx) => reviewStore(tx, { actor: { userId: reviewer.userId, status: 'active' }, storeId, decision: 'approve', note: null }));
+    for (const [section, dish, description, price] of dishes) await db().transaction((tx) => addMenuItem(tx, { userId: owner, input: { section, name: dish, description, price } }));
+    await db().transaction((tx) => setStoreOpen(tx, { userId: owner, open: dishes.length > 0 }));
+    return `/yavayago/stores/${storeId}`;
+  };
+  const open = await place(rosa.userId, 'Comedor Doña Rosa', 'Comida casera: gallo pinto, sopas y refrescos naturales.', 'alcanza', [['Platos', 'Gallo pinto con queso', 'Con crema y tortilla.', 9_000], ['Platos', 'Sopa de mondongo', '', 16_000], ['Refrescos', 'Cacao con leche', 'Vaso grande.', 4_500]]);
+  const shut = await place(marta.userId, 'Pulpería La Esquina', 'Lo de todos los días, cerca de tu casa.', null, []);
+
   // Lo Busco: Ana asks and two neighbours offer.
   const wanted = { id: crypto.randomUUID(), action: 'publish', title: 'Refrigeradora de dos puertas', details: 'Usada, que enfríe bien. La paso a traer.', locationId, category: 'home', currency: 'NIO', budget: '9,000', days: 7 };
   await tradeCommand(ana.userId, wanted);
   for (const [by, price] of [[rosa.userId, '7,800'], [julio.userId, '8,400']] as const)
     await tradeCommand(by, { action: 'quote', id: crypto.randomUUID(), requestId: wanted.id, title: wanted.title, days: 7, currency: 'NIO', delivery: new Date(Date.now() + 5 * DAY).toISOString().slice(0, 10), description: 'Con un mes de garantía.', lines: [{ name: 'Refrigeradora', kind: 'product', quantity: 1, price }, { name: 'Transporte', kind: 'labor', quantity: 1, price: '350' }] });
 
-  const pages = ['/mercadito', camera, '/services', `/services/providers/${julio.yayId}`, '/work', `/work/posts/${job}`, '/hogar', `/hogar/${rent}`, '/animals', `/animals/${dog}`, '/animals/lost', `/animals/lost/${lost}`, '/hoy', `/members/${rosa.yayId}`, `/members/${rosa.yayId}/tarjeta`];
+  const pages = ['/yavayago', open, shut, '/mercadito', camera, '/services', `/services/providers/${julio.yayId}`, '/work', `/work/posts/${job}`, '/hogar', `/hogar/${rent}`, '/animals', `/animals/${dog}`, '/animals/lost', `/animals/lost/${lost}`, '/hoy', `/members/${rosa.yayId}`, `/members/${rosa.yayId}/tarjeta`];
   const signedIn = [`/services/requests/${roof}`, '/community', `/community/${note}`, mine, `${mine}/edit`, '/mercadito/mine', '/services/mine', '/mi-negocio', '/lo-busco', '/cotizaciones', '/mi-negocio/resultados', '/notifications', '/account', '/roxi/hoy'];
   console.log(JSON.stringify({ member: `${ana.email}:${PASSWORD}`, pages, signedIn }));
 }

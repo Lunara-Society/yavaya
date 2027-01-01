@@ -255,6 +255,31 @@ html[data-look="plaza"] .site :is(.vs-table-view, .staff-remove, details:has(> .
 html[data-look="plaza"] .site .staff-danger { border-color: var(--color-critical) !important; color: var(--color-critical) !important; }
 /* A box to write in looks like one. */
 html[data-look="plaza"] .site :is(.sc-filter, .wk-approved .btn-row) input:not([type="hidden"]) { min-height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+/* A shop of YavayaGo: closed is a word on its card, and not a card that cannot be read. Without a photo, the paint of its wall. */
+html[data-look="plaza"] .site .go-store-card.closed { opacity: 1; }
+html[data-look="plaza"] .site .go-store-photo { background: #f19348; }
+html[data-look="plaza"] .site .go-store-photo > span[aria-hidden] { color: #1d1813; }
+html[data-look="plaza"] .site .go-badge { border-radius: 6px; font-size: 0.94rem; font-weight: 700; letter-spacing: 0; }
+html[data-look="plaza"] .site .go-badge.shut { background: #1d1813; color: #ffffff; }
+html[data-look="plaza"] .site .go-badge.open { background: #17794a; color: #ffffff; }
+html[data-look="plaza"] .site .go-meta { color: var(--text-2); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+html[data-look="plaza"] .site .go-store-head .go-meta { margin: 14px 0 0; }
+html[data-look="plaza"] .site .go-store-head :is(h1, .lead) { margin-block: 0 12px; }
+html[data-look="plaza"] .site .go-store-head p:has(> .btn) { margin-top: 18px; }
+html[data-look="plaza"] .site .go-meta > .go-badge { margin-right: 6px; }
+html[data-look="plaza"] .site .go-qty-btn { width: 46px; height: 46px; border: 2px solid var(--line-strong); border-radius: 12px; font-size: 1.5rem; font-weight: 700; }
+html[data-look="plaza"] .site .go-qty-btn.add { border: 0; background: #f7b32b; color: #1d1813; box-shadow: inset 0 -3px 0 #c47c06; }
+html[data-look="plaza"]:not([data-theme="dark"]) .site .go-map { background: #ece7dc; }
+html[data-look="plaza"] .site .go-live-link { display: inline-flex; align-items: center; min-height: 44px; }
+html[data-look="plaza"] .site .go-live-link::before { box-shadow: none; }
+/* What Roxi makes and does not only write, each with its thing of every day (houses.ts, EVERYDAY). */
+html[data-look="plaza"] .site .pd-picture { --pic: none; padding-right: 116px; border: 1px solid var(--line-strong); background: var(--surface) var(--pic) right 14px center / 88px 88px no-repeat; color: var(--text); }
+html[data-look="plaza"] .site .pd-picture[href="/fotos-a-pdf"] { --pic: image-set(url("/calle/cosas/papeles.avif") type("image/avif"), url("/calle/cosas/papeles.webp") type("image/webp")); }
+html[data-look="plaza"] .site .pd-picture[href="/imagen"] { --pic: image-set(url("/calle/cosas/imagen.avif") type("image/avif"), url("/calle/cosas/imagen.webp") type("image/webp")); }
+html[data-look="plaza"] .site .pd-picture[href="/alcanza"] { --pic: image-set(url("/calle/cosas/alcanza.avif") type("image/avif"), url("/calle/cosas/alcanza.webp") type("image/webp")); }
+html[data-look="plaza"] .site .pd-picture[href="/cortes"] { --pic: image-set(url("/calle/cosas/cortes.avif") type("image/avif"), url("/calle/cosas/cortes.webp") type("image/webp")); }
+html[data-look="plaza"] .site .pd-picture[href="/repaso"] { --pic: image-set(url("/calle/cosas/repaso.avif") type("image/avif"), url("/calle/cosas/repaso.webp") type("image/webp")); }
+html[data-look="plaza"] .site .pd-turn a { color: var(--accent); }
 /* Where an answer was read: one address under the other, each as tall as a thumb. */
 html[data-look="plaza"] .site :is(.ay-slip, .vp) details li > a { display: inline-block; padding-block: 12px; }
 

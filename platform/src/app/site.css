@@ -1548,7 +1548,8 @@ a.roxi-retry { display: table; line-height: 36px; text-decoration: none; }
 .go-store-card:hover { translate: 0 -3px; border-color: color-mix(in srgb, var(--yavayago) 60%, transparent); }
 .go-store-card.closed { opacity: .72; }
 .go-store-photo { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, color-mix(in srgb, var(--yavayago) 55%, #2a1203), #1b0e05); display: grid; place-items: center; }
-.go-store-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* Out of the flow: a square photo would stretch its card. */
+.go-store-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .go-store-photo > span[aria-hidden] { font: 700 3rem/1 var(--serif); color: rgba(255, 255, 255, .85); }
 .go-store-text { display: grid; gap: 4px; padding: 14px 16px 18px; }
 .go-meta { font-size: .92rem; color: var(--text-2); }
@@ -1568,6 +1569,8 @@ p .go-badge, .go-open-toggle .go-badge, summary .go-badge { position: static; di
 .go-sub { font-size: 1rem; margin: 18px 0 8px; color: var(--yavayago); }
 .go-items { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 10px; }
 .go-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); transition: border-color .25s, background .25s; }
+/* Without a photo the words take its place, and the button stays at the end. */
+.go-item:not(:has(> .go-item-photo)) { grid-template-columns: minmax(0, 1fr) auto; }
 .go-item.in-cart { border-color: var(--yavayago); background: color-mix(in srgb, var(--yavayago) 8%, var(--surface)); }
 .go-item-photo { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; }
 .go-item-text { display: grid; gap: 3px; }

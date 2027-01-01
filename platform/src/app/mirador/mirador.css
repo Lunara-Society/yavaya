@@ -35,7 +35,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) 12px 26px;
+  /* The names are read over any video, also over a bright one. */
+  background: linear-gradient(rgba(5, 4, 7, 0.78), rgba(5, 4, 7, 0.62) 55%, rgba(5, 4, 7, 0));
   pointer-events: none;
 }
 .mf-top > * {
@@ -46,8 +48,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
   color: var(--mr-text);
   background: rgba(5, 4, 7, 0.45);
@@ -77,10 +79,13 @@
 }
 .mf-tabs a {
   flex: none;
-  padding: 8px 10px;
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 0.94rem;
   font-weight: 600;
-  color: rgba(244, 235, 216, 0.72);
+  color: rgba(244, 235, 216, 0.92);
   text-decoration: none;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
   border-bottom: 2px solid transparent;
@@ -133,6 +138,16 @@
     object-fit: cover;
   }
 }
+/* What is written over a video is read over any of them, also over a bright one: one soft shade, at the side and at the foot. */
+.mf-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to left, rgba(5, 4, 7, 0.64), rgba(5, 4, 7, 0.5) 52px, rgba(5, 4, 7, 0) 132px),
+    linear-gradient(to top, rgba(5, 4, 7, 0.88), rgba(5, 4, 7, 0.56) 96px, rgba(5, 4, 7, 0) 230px);
+  pointer-events: none;
+}
 .mf-play {
   position: absolute;
   color: rgba(244, 235, 216, 0.85);
@@ -160,7 +175,7 @@
   border: 0;
   background: none;
   color: var(--mr-text);
-  font: 600 0.78rem/1 var(--font-sans);
+  font: 700 0.88rem/1 var(--font-sans);
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
   cursor: pointer;
 }
@@ -168,7 +183,9 @@
   color: var(--mr-gold-strong);
 }
 .mf-btn-small {
-  opacity: 0.9;
+  min-height: 44px;
+  place-content: center;
+  margin-block: -7px;
 }
 .mf-btn:focus-visible,
 .mf-follow:focus-visible,
@@ -180,7 +197,7 @@
 }
 .mf-creator {
   position: relative;
-  margin-bottom: 6px;
+  margin-bottom: 18px;
 }
 .mf-avatar {
   display: grid;
@@ -203,17 +220,31 @@
 .mf-follow {
   position: absolute;
   left: 50%;
-  bottom: -9px;
+  bottom: -33px;
   transform: translateX(-50%);
-  width: 22px;
-  height: 22px;
+  display: grid;
+  place-items: start center;
+  width: 44px;
+  height: 44px;
+  padding: 2px 0 0;
   border: 0;
-  border-radius: 999px;
-  background: var(--mr-gold);
+  background: none;
   color: #120d04;
   font-weight: 800;
-  line-height: 1;
+  line-height: 22px;
   cursor: pointer;
+}
+/* The coin is small to see, and the button around it is as big as a thumb. */
+.mf-follow::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 2px;
+  left: 11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--mr-gold);
 }
 
 .mf-info {
@@ -223,7 +254,6 @@
   right: 72px;
   bottom: 0;
   padding: 48px 14px calc(env(safe-area-inset-bottom, 0px) + 18px);
-  background: linear-gradient(to top, rgba(5, 4, 7, 0.82), rgba(5, 4, 7, 0));
   pointer-events: none;
 }
 /* Taps go to the video except on what can be pressed: links, and the offer's button. */
@@ -237,6 +267,9 @@
   font-size: 0.95rem;
 }
 .mf-who a {
+  display: inline-block;
+  padding-block: 13px;
+  margin-block: -13px;
   color: var(--mr-text);
   text-decoration: none;
 }
@@ -555,6 +588,10 @@ body:has(.mf-sheet) .roxi-launch {
   }
   .mf-rail {
     right: calc(50% - min(28.125dvh, 50%) - 72px);
+  }
+  /* The buttons stand beside the video here, and not on it. */
+  .mf-stage::after {
+    background: linear-gradient(to top, rgba(5, 4, 7, 0.88), rgba(5, 4, 7, 0.56) 96px, rgba(5, 4, 7, 0) 230px);
   }
   .mf-info {
     left: calc(50% - min(28.125dvh, 50%));

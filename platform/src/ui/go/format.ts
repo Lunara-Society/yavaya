@@ -1,12 +1,7 @@
-/** Minor units to a price in the currency's own precision. Used on both server and client. */
-export function money(minor: number, currency: string): string {
-  try {
-    const format = new Intl.NumberFormat('es', { style: 'currency', currency, currencyDisplay: 'narrowSymbol' });
-    return format.format(minor / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2));
-  } catch {
-    return `${(minor / 100).toFixed(2)} ${currency}`;
-  }
-}
+import { formatPrice } from '@/ui/mercadito/format';
+
+/** Minor units to a price, written as in the rest of the site ("C$30"). Used on both server and client. */
+export const money = (minor: number, currency: string): string => formatPrice(minor, currency, 'es');
 
 /** Minor units back to what a person types in a price field. */
 export function moneyInput(minor: number): string {

@@ -109,7 +109,7 @@
 .gf summary::-webkit-details-marker { display: none; }
 .gf details ul { margin: 0; padding: 0; list-style: none; }
 .gf details li { margin: 0; }
-.gf details a { display: inline-flex; align-items: center; min-height: 40px; color: var(--text-2); overflow-wrap: anywhere; }
+.gf details a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); overflow-wrap: anywhere; }
 
 .gc { display: grid; margin-top: 24px; border-radius: 24px; overflow: hidden; background: var(--surface); border: 1px solid var(--line-strong); scroll-margin-top: 88px; }
 @media (min-width: 820px) { .gc { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } }
