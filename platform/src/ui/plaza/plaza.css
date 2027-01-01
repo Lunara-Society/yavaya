@@ -203,7 +203,7 @@ html[data-look="plaza"] .vt .btn-gold { background: #5a3391; color: #ffffff; bor
 /* ── Roxi's button: she asks from the corner, with her face, and after a moment only the face stays. ───────────────────────────── */
 [data-look="plaza"] .roxi-launch { gap: 10px; padding: 5px 18px 5px 5px; border: 0; border-radius: 30px; background: #ffffff; color: #1d1813; box-shadow: 0 0 0 2px #1d1813, 4px 7px 16px -3px rgba(29, 24, 19, 0.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
 [data-look="plaza"] .roxi-launch:hover { box-shadow: 0 0 0 2px #1d1813, 5px 10px 20px -3px rgba(29, 24, 19, 0.55); }
-[data-look="plaza"] .roxi-launch-orb { width: 48px; height: 48px; border-radius: 50%; background: url("/roxi/roxi-cara.webp") 50% / cover; }
+[data-look="plaza"] .roxi-launch-orb { width: 48px; height: 48px; border-radius: 50%; background: url("/roxi/cara-184.webp") 50% / cover; }
 [data-look="plaza"] .roxi-launch-orb::before, [data-look="plaza"] .roxi-launch-orb::after, [data-look="plaza"] .roxi-launch-orb.is-halo::before, [data-look="plaza"] .roxi-launch-orb.is-halo::after { content: none; }
 [data-look="plaza"] .roxi-launch-orb > * { display: none; }
 [data-look="plaza"] .roxi-launch-text { display: grid; }

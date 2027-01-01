@@ -192,8 +192,8 @@ export function Chat({ words, away, locale, home, hello, starters, examples, ale
     <div className="wr">
       <header className="wr-head">
         <picture>
-          <source media="(max-width: 979px)" srcSet="/roxi/roxi-face-434.webp" />
-          <img src="/roxi/roxi-portrait-720.webp" alt="" width={720} height={800} decoding="async" />
+          <source media="(max-width: 979px)" srcSet="/roxi/busto-560.webp" />
+          <img src="/roxi/retrato-900.webp" alt="" width={900} height={1000} decoding="async" />
         </picture>
         <div>
           <h1>{words.title}</h1>

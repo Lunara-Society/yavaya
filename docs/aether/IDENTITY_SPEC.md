@@ -22,6 +22,12 @@ Nothing replaces this image as the reference except the owner's explicit decisio
 (violet and black, `mobile/art/roxi/roxi-source.png`) stays in the old app until the new app takes over,
 and is kept as history only.
 
+**On the website since 1 January 2027.** The owner sent a photograph of her ("I'll just send you a new Roxi
+photo you can use"): `tools/roxi/roxi-arco.png`, 1440 × 3088, full length under an arch at dusk; SHA-256
+`a3f2ff6087c78341d1e8ce94e25472f011ea4ec7dab15d105316d26ce097c872`. Wherever the website shows a still picture
+of her it is this one, only cut and made smaller (`tools/roxi/fotos.mjs`), never painted or drawn again. The
+reference above is still the reference for the app, for 3D and for films, and her moving clips are the same.
+
 ## 2. Invariants
 
 | Part | Must stay |

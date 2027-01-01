@@ -170,6 +170,8 @@ One family of letters, Jakarta. The name YAVAYA, the Guardian and Roxi's face ar
    fifteen do. A place that is touched turns to gold at once, before its page is here.
 2. The box ("¿Qué necesitas hoy?"), Roxi's face beside it, and three tools.
 3. Everything there is in the city, with what was published there today; the everyday tools; Roxi; trust; and the plans.
+   Roxi is in the photograph that the owner sent on 1 January 2027 (`tools/roxi/README.md`): over her words on a telephone, at
+   their left on a computer. It is cut and nothing else; the page's own night comes over its edges and never over her.
 
 ### The box
 
