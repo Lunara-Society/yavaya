@@ -9,7 +9,9 @@ that is for whoever looks at the picture.
 
 Then `standard.cjs` measures the real pages against the standard of the look
 (`docs/LOOK.md`): letters that can be read, buttons a thumb can touch, nothing
-wider than the screen. And at the end the look is turned off and three pages
+wider than the screen. First the empty pages, then the same with something in
+them (`examples.ts`: ads, requests, jobs, notes, animals), as a visitor and as
+a member. And at the end the look is turned off and three pages
 are compared with `before/`, as they were until 31 December 2026: the way back
 is one switch, and it has to work the day somebody needs it.
 

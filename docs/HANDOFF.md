@@ -590,6 +590,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **The look** (`platform/docs/LOOK.md`, "La plaza"): a street of fifteen painted houses by daylight, made by us (`tools/calle`). New frame, home page, openings of every district, share card. The look from before is one switch away: Admin → Diseño del sitio → "La plaza".
   What it has to respect is written as numbers and measured on the real pages (`tests/look/standard.cjs`). The coin of the tokens left the centre of the bar for the thumb, where "Vender" is now; the balance is in the menu.
   Dot's pages of the same day (Lo Busco, Cotizaciones, Resultados, `/cotiza`, `220fca0`) came in dressed for the night and saying "vos": they have the new paint (`ui/plaza/trade.css`) and say "tú", and nothing of how they work was touched.
+  Looked at empty, everything was well; filled with examples (`tests/look/examples.ts`) it was not, and that is now part of every push. On the way: prices say C$, Q, L, ₡ and not "NIO", and "En vivo" no longer floats over the page: it is "Lo último", at its end.
   NOT DONE: the phone app keeps its own look (Dot's); the films of each district are the ones from before.
 - To decide with him: whether "Tokens" should be called "fichas". It is in the terms, the shop and Stripe, so nothing was renamed.
 

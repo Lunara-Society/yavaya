@@ -6,6 +6,7 @@
  *   … /mercadito /work                                                   only these pages
  *   … --all                                                              every finding, not only the kinds of it
  *   STATE=session.json …                                                 as whoever signed in (Playwright's storage state)
+ *   SIGN_IN=email:password …                                             as that member, who signs in first
  *
  * It fails when something is under the standard. Letters over a picture or a shaded colour are measured on a photograph of what is
  * under them, taken with every letter made transparent.
@@ -42,7 +43,7 @@ function measure({ least, thumb }) {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode; const el = node.parentElement;
-    if (!node.data.trim() || !el || el.closest('script,style,noscript,template,option,svg,[hidden],[data-measured],.maplibregl-ctrl-attrib,.idp,.idcard')) continue; // Who drew the map, as its makers ask for it; and a member's own page and card, with the design that they chose.
+    if (!node.data.trim() || !el || el.closest('script,style,noscript,template,option,svg,[hidden],[data-measured],.maplibregl-ctrl-attrib,.idcard')) continue; // Who drew the map, as its makers ask for it; and a member's own page and card, with the design that they chose.
     const range = document.createRange(); range.selectNodeContents(node);
     const box = [...range.getClientRects()].find((one) => one.width > 2 && one.height > 2);
     if (!box || box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth + 1) continue;
@@ -133,6 +134,13 @@ async function onThePicture(photo, { box: [left, top, width, height], colour: [r
   const browser = await chromium.launch();
   const context = await browser.newContext({ ...(wide ? { viewport: { width: 1280, height: 860 } } : { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }), locale: 'es-NI', timezoneId: 'America/Managua', storageState: process.env.STATE });
   if (night) await context.addCookies([{ name: 'yav_theme', value: 'dark', url: BASE }]);
+  if (process.env.SIGN_IN) {
+    const [email, ...password] = process.env.SIGN_IN.split(':'); const page = await context.newPage();
+    await page.goto(`${BASE}/login`, { waitUntil: 'load' });
+    await page.fill('input[name="email"]', email); await page.fill('input[name="password"]', password.join(':'));
+    await Promise.all([page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 60_000 }), page.locator('form:has(input[name="password"]) button[type="submit"]').first().click()]);
+    await page.close();
+  }
   const kinds = new Map(); let measured = 0; let away = 0;
   for (const path of only.length ? only : OPEN) {
     const page = await context.newPage();

@@ -185,3 +185,71 @@ html[data-look="plaza"] .site .ac-doors a > span { display: none; }
 /* What works needs no label to say so; what does not yet keeps its own (docs/CONFIGURATION.md, the register at /status). */
 html[data-look="plaza"] .site main [data-capability="REAL"] { display: none; }
 @media (max-width: 699px) { html[data-look="plaza"] .site main table.table { display: block; overflow-x: auto; } }
+
+/* ── What neighbours put here: ads, requests, jobs, notes, animals (looked at with examples in every district) ───────────────── */
+html[data-look="plaza"] .site :is(.sv-kicker, .cm-kind, .bd-post-kind) { font-size: 0.94rem; font-weight: 700; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--accent); }
+html[data-look="plaza"] .site :is(.sv-kicker .sv-today, .an-status) { border-radius: 6px; font-size: 0.88rem; }
+html[data-look="plaza"] .site :is(.sv-title, .cm-title) { font-weight: 700; }
+html[data-look="plaza"] .site :is(.sv-title, .cm-title) a { display: block; padding-block: 11px; margin-block: -11px; }
+html[data-look="plaza"] .site .cm-count { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.94rem; color: var(--text-2); }
+html[data-look="plaza"] .site :is(details.card, .bd-report, .idp-report details) > summary { min-height: 44px; padding-block: 9px; }
+html[data-look="plaza"] .site .idp-report > a { display: inline-flex; align-items: center; min-height: 44px; }
+html[data-look="plaza"] .site dd > a { display: inline-block; padding-block: 12px; margin-block: -12px; }
+html[data-look="plaza"] .site .sc-daily-box { min-height: 46px; gap: 10px; font-size: 1rem; }
+html[data-look="plaza"] .site .sc-daily-box input { width: 22px; height: 22px; }
+/* No stripe down one side: an edge all around, and a stronger one for what hurries. */
+html[data-look="plaza"] .site :is(.wk-post, .sv-available, .vt-msg, .vt-thread) { box-shadow: none; }
+html[data-look="plaza"] .site .bd-post .bd-post-link { border: 2px solid var(--line); background: var(--surface); }
+html[data-look="plaza"] .site .bd-post[data-kind="request"] .bd-post-link { border-style: dashed; border-color: var(--line-strong); }
+html[data-look="plaza"] .site .bd-post-meta { font-size: 0.94rem; opacity: 1; color: var(--text-2); }
+html[data-look="plaza"] .site .sv-urgent { border: 2px solid #c47c06; box-shadow: none; }
+html[data-look="plaza"] .site .sv-available.on { border: 2px solid var(--color-positive); }
+html[data-look="plaza"] .site .an-report-abuse { border: 2px solid var(--color-critical); }
+html[data-look="plaza"] .site .nt-unread { border: 2px solid var(--accent); }
+html[data-look="plaza"] .site :is(.fe-said, .pl-offer, .pl-todo, .tn-note, blockquote.vt-text) { padding: 12px 16px; border: 0; border-radius: 12px; background: var(--surface-2); }
+html[data-look="plaza"] .site .wk-pay { font-family: inherit; font-weight: 700; }
+html[data-look="plaza"] .site .mk-card :is(.pl, .tr-score, .tr-status, .tr-check) { font-size: 0.86rem; letter-spacing: 0; }
+html[data-look="plaza"] .site .mk-card .tr-score { color: var(--color-caution); }
+html[data-look="plaza"] .site .mk-card .tr-check { padding: 0; border: 0; color: var(--color-positive); }
+html[data-look="plaza"] .site .mk-card .ph > span { font-size: 0.94rem; }
+html[data-look="plaza"] .site .mk-gallery-count { padding: 4px 12px; border-radius: 6px; background: #1d1813; color: #ffffff; font-size: 0.94rem; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look="plaza"] .site .btn.mk-wa { background: #0b6b52; color: #ffffff; box-shadow: inset 0 -4px 0 #06402f; }
+html[data-look="plaza"] .site .an-health-list li { border-width: 2px; border-radius: 8px; font-size: 0.94rem; }
+html[data-look="plaza"] .site .an-health-list li.yes { border-color: var(--color-positive); color: var(--color-positive); }
+html[data-look="plaza"] .site .an-health-list li.no { border-color: var(--color-caution); color: var(--color-caution); }
+
+html[data-look="plaza"] .site :is(.medal-name, .medal-state) { font-size: 0.86rem; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site .earned .medal-state { color: var(--color-caution); }
+html[data-look="plaza"] .site .idp .earned .medal-state { color: inherit; }
+html[data-look="plaza"] .site .mk-card .st { font-size: 0.86rem; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site .cm-column > p.muted { font-size: 0.94rem !important; }
+html[data-look="plaza"] .site .mk-photos button { inset: auto 6px 6px; min-height: 44px; background: #1d1813; font-size: 1rem; font-weight: 700; }
+html[data-look="plaza"] .site :is(.wl-eyebrow, .wl-sign) { color: var(--accent); font-size: 1rem; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site .wl-can svg { color: var(--accent); }
+
+/* How a thing stands: well, with care, no. By day the bright greens, ambers and reds of the night are not read on white paper. */
+html[data-look="plaza"] .site :is(.cm-resolved, .mk-verified, .sc-status-approved, .sc-verified, .sv-chosen, .sv-licence-verified, .an-certificate, .an-health, .wk-verified, .ops-looks-saved, .staff-on, .va-ok, .an-answers li.right > span:first-of-type) { border-color: currentColor !important; color: var(--color-positive) !important; }
+html[data-look="plaza"] .site :is(.sc-status-rejected, .sc-status-suspended, .sv-licence-rejected, .an-lost-text, .ops-card.late .ops-age, .staff-danger, .locbar-fail, .bd-sun[data-state="late"] .bd-state, .an-answers li.wrong > span:first-of-type) { color: var(--color-critical); }
+html[data-look="plaza"] .site :is(.sv-stars label, .sv-reviews strong, .go-warn, .cm-candles) { color: var(--color-caution); }
+/* A photo with its paper edge is paper by night too. */
+html[data-look="plaza"] .site .an-card .an-health { color: #17794a !important; }
+html[data-look="plaza"] .site .cm-resolved { border-radius: 6px; font-size: 0.86rem; }
+html[data-look="plaza"] .site .idcard { box-shadow: var(--shadow); }
+html[data-look="plaza"] .site .an-detail :is(.an-health-list, .sv-meta, .btn, .cm-body) { margin-block: 14px; }
+
+/* A member's own page has the colours they chose, and everything that is put inside takes them. */
+html[data-look="plaza"] .site .idp {
+  --surface: rgb(var(--idp-surface)); --surface-2: color-mix(in srgb, var(--idp-text) 9%, rgb(var(--idp-surface))); --text: var(--idp-text); --text-2: var(--idp-text2); --text-3: var(--idp-text2); --head: var(--idp-text);
+  --line: color-mix(in srgb, var(--idp-text) 18%, transparent); --line-strong: color-mix(in srgb, var(--idp-text) 34%, transparent);
+}
+html[data-look="plaza"] .site .idp:not([data-tone="day"]) { --color-positive: #6fd3a0; --color-caution: #f0bf5e; --color-critical: #ff9b9b; }
+html[data-look="plaza"] .site .idp[data-tone="day"] { --color-positive: #17794a; --color-caution: #8a5e00; --color-critical: #b0243d; }
+
+/* ── The last thing that happened: a slip of paper at the end of the page, and not a label that floats over what is being read ── */
+html[data-look="plaza"] .pz .live { position: static; display: grid; align-items: center; width: min(100% - 32px, 560px); max-width: none; min-height: 92px; margin: 32px auto 0; }
+html[data-look="plaza"] .pz .live-toast { padding: 10px 8px 12px 16px; border: 0; border-radius: 14px; background: var(--surface-2); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+html[data-look="plaza"] .pz .live-dot { display: none; }
+html[data-look="plaza"] .pz .live-meta { font-size: 0.94rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-2); }
+html[data-look="plaza"] .pz a.live-text { display: block; padding-block: 10px; margin-block: -10px; text-decoration: underline; text-underline-offset: 3px; }
+html[data-look="plaza"] .pz .live-x { width: 46px; height: 46px; margin: -4px 0 0 auto; font-size: 1.5rem; color: var(--text-2); }
+html[data-look="plaza"] .pz .live-pill { justify-self: center; min-height: 46px; padding: 0 20px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: 700 1rem/1 var(--sans); letter-spacing: 0; text-transform: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }

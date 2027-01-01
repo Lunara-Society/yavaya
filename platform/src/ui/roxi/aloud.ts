@@ -16,9 +16,13 @@ const MONEY: ReadonlyArray<readonly [RegExp, es: string, en: string]> = [
   [/\b(?:L|HNL)\s?(-?[\d.,]*\d)/g, 'lempiras', 'lempiras'],
   // Matches "₡1,800" and "CRC 500"; rejects "1,800". Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%28%3F%3A%E2%82%A1%7C%5CbCRC%29%5Cs%3F%28-%3F%5B%5Cd.%2C%5D*%5Cd%29
   [/(?:₡|\bCRC)\s?(-?[\d.,]*\d)/g, 'colones', 'colones'],
-  // Matches "MXN 200"; rejects "$200". Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5CbMXN%5Cs%3F%28-%3F%5B%5Cd.%2C%5D*%5Cd%29
-  [/\bMXN\s?(-?[\d.,]*\d)/g, 'pesos', 'pesos'],
-  // Matches "$20", "US$20" and "USD 20"; "C$20" is gone by now. Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%28%3F%3A%28%3F%3AUS%29%3F%5C%24%7C%5CbUSD%29%5Cs%3F%28-%3F%5B%5Cd.%2C%5D*%5Cd%29
+  // Matches "MXN 200" and "MX$200"; rejects "$200". Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5CbMX(%3F%3AN%7C%5C%24)%5Cs%3F(-%3F%5B%5Cd.%2C%5D*%5Cd)
+  [/\bMX(?:N|\$)\s?(-?[\d.,]*\d)/g, 'pesos', 'pesos'],
+  // Matches "BZ$ 20" and "BZD 20"; rejects "$20". Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%5CbBZ(%3F%3AD%7C%5C%24)%5Cs%3F(-%3F%5B%5Cd.%2C%5D*%5Cd)
+  [/\bBZ(?:D|\$)\s?(-?[\d.,]*\d)/g, 'dólares de Belice', 'Belize dollars'],
+  // Matches "B/. 40" and "PAB 40"; rejects "B 40". Tester: https://regex101.com/?flavor=javascript&flags=g&regex=(%3F%3AB%5C%2F%5C.%7C%5CbPAB)%5Cs%3F(-%3F%5B%5Cd.%2C%5D*%5Cd)
+  [/(?:B\/\.|\bPAB)\s?(-?[\d.,]*\d)/g, 'balboas', 'balboas'],
+  // Matches "$20", "US$20" and "USD 20"; "C$20", "MX$20" and "BZ$20" are gone by now. Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%28%3F%3A%28%3F%3AUS%29%3F%5C%24%7C%5CbUSD%29%5Cs%3F%28-%3F%5B%5Cd.%2C%5D*%5Cd%29
   [/(?:(?:US)?\$|\bUSD)\s?(-?[\d.,]*\d)/g, 'dólares', 'dollars'],
 ];
 /** The comma of the thousands, which some voices read as a decimal. Matches the "," of "1,800"; rejects the one of "5, 200". Tester: https://regex101.com/?flavor=javascript&flags=g&regex=%28%3F%3C%3D%5Cd%29%2C%28%3F%3D%5Cd%7B3%7D%5Cb%29 */

@@ -192,8 +192,8 @@ export function PlazaPage({ frame, night, before, after, tone, district, house, 
       {before}
       <PlazaTop {...frame} here={its?.key} />
       <main id="main" className={tone ? `tone-${tone}` : undefined}>{children}</main>
-      <PlazaFoot {...frame} night={night} />
       {after}
+      <PlazaFoot {...frame} night={night} />
       <PlazaDock {...frame} />
     </div>
   );

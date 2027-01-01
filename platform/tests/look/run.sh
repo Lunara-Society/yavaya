@@ -13,7 +13,7 @@ node dist/scripts/release.cjs > /dev/null
 # Started without npx, so that closing it closes the site itself and not only what called it.
 node node_modules/next/dist/bin/next start -p 3100 > /tmp/look-server.log 2>&1 &
 SITE=$!
-trap 'kill "$SITE" 2>/dev/null || true; wait "$SITE" 2>/dev/null || true' EXIT
+trap 'kill $SITE ${FULL:-} ${BUCKET:-} 2>/dev/null || true; wait 2>/dev/null || true' EXIT
 for _ in $(seq 60); do curl -sf -o /dev/null http://localhost:3100/help && break; sleep 1; done
 kill -0 "$SITE" || { cat /tmp/look-server.log >&2; exit 1; }
 export NODE_PATH="${NODE_PATH:-$(npm root -g)}"
@@ -29,6 +29,17 @@ node tests/look/standard.cjs > /tmp/standard-day.txt 2>&1 & DAY=$!
 WELL=0; wait "$DAY" || WELL=1; wait "$MORE" || WELL=1
 cat /tmp/standard-day.txt /tmp/standard-more.txt
 [ "$WELL" -eq 0 ] || { echo "Something is under the standard: docs/LOOK.md says what each one is." >&2; exit 1; }
+
+# The same with something in the pages (examples.ts): an empty page hides what is wrong with a card. A second site, because this one keeps pictures.
+node tests/e2e/media-stand-in.cjs 9333 > /dev/null 2>&1 & BUCKET=$!
+export MEDIA_STORAGE_PROVIDER=s3 MEDIA_S3_ENDPOINT=http://127.0.0.1:9333 MEDIA_S3_BUCKET=look MEDIA_S3_ACCESS_KEY_ID=look MEDIA_S3_SECRET_ACCESS_KEY=look MEDIA_S3_FORCE_PATH_STYLE=true
+npx tsx --conditions=react-server tests/look/examples.ts > /tmp/look-examples.json
+APP_URL=http://localhost:3101 node node_modules/next/dist/bin/next start -p 3101 > /tmp/look-full.log 2>&1 & FULL=$!
+for _ in $(seq 60); do curl -sf -o /dev/null http://localhost:3101/help && break; sleep 1; done
+of() { node -p "const it = require('/tmp/look-examples.json').$1; Array.isArray(it) ? it.join(' ') : it"; }
+BASE=http://localhost:3101 node tests/look/standard.cjs $(of pages)
+SIGN_IN="$(of member)" BASE=http://localhost:3101 node tests/look/standard.cjs $(of pages) $(of signedIn)
+SIGN_IN="$(of member)" BASE=http://localhost:3101 node tests/look/standard.cjs --night $(of pages) $(of signedIn)
 
 # The look that was there before is one switch away, so it has to open as it was.
 psql -q "$DATABASE_URL" -c "insert into feature_flags (key, description, enabled) values ('look.plaza', 'La plaza', false) on conflict (key) do update set enabled = false"

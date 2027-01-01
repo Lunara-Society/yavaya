@@ -172,6 +172,7 @@ describe('out loud', () => {
     expect(say('$1,200.50')).toBe('1200.50 dólares');
     expect(say('entre NIO 1,100 y USD 40')).toBe('entre 1100 córdobas y 40 dólares');
     expect(say('$1,200', 'mx')).toBe('1200 pesos');
+    expect(say('US$40, MX$1,200, BZ$20 y B/. 15')).toBe('40 dólares, 1200 pesos, 20 dólares de Belice y 15 balboas');
     expect(say('«Pagar la luz», mira https://yavaya.lat/x')).toBe('Pagar la luz, mira');
     expect(toSay({ lines: ['Llama ahora.'], phones: [{ label: 'Policía', number: '118' }], links: [], chips: [] }, { locale: 'es' })).toEqual(['Llama ahora.', 'Policía: 1 1 8.']);
   });

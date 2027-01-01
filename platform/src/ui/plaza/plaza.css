@@ -98,7 +98,7 @@ html[data-look="plaza"][data-theme="dark"] .site[data-house], html[data-look="pl
 .pz-tool svg { width: 25px; height: 25px; stroke-width: 2; }
 .pz-tool:hover { background: var(--surface-2); }
 .pz-me span { max-width: 7ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pz-count { position: absolute; top: 3px; right: 5px; min-width: 20px; padding: 2px 5px; border-radius: 10px; background: #b3261e; color: #ffffff; font-size: 0.75rem; line-height: 1.3; text-align: center; }
+.pz-count { position: absolute; top: 3px; right: 5px; min-width: 20px; padding: 2px 5px; border-radius: 10px; background: #b3261e; color: #ffffff; font-size: 0.82rem; line-height: 1.3; text-align: center; }
 
 .pz-menu { position: relative; }
 .pz-menu[open] > summary { background: var(--surface-2); }

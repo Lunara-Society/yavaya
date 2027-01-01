@@ -16,7 +16,10 @@ tamales, look for a plumber or are afraid of being cheated have to feel that the
 
 These are measured, not felt. `tests/unit/plaza.test.ts` checks the first group in every run, and
 `tests/look/standard.cjs` opens the real pages and measures the second one. Both run in the automatic checks: every open page
-on a telephone by day, and one of each kind by night and on a computer (`tests/look/run.sh`).
+on a telephone by day, one of each kind by night and on a computer, and 29 with something in them, as a visitor and as a member
+(`tests/look/run.sh`, `tests/look/examples.ts`). An empty page hides what is wrong with a card: until 1 January 2027 only empty
+ones had been looked at, and the small letters, a label over the prices and white words on white paper were all where somebody
+had published something.
 
 | What | How much | Why |
 | --- | --- | --- |
@@ -72,6 +75,20 @@ It opens with its own wall and what stands beside its door in the street, and un
 white (`ui/plaza/wall.tsx`, `pages.css`). Where the title said only the district's name, the board is the title: the `h1`
 is still there for whoever listens to the page.
 
+### What just happened
+
+One message at a time, at the end of the page and before the street, on a slip of paper ("Lo último"). It used to float over the
+page with a green dot and covered prices. Its place is kept whether there is a message or not, so nothing jumps.
+
+### A member's own page
+
+It keeps the colours that its owner chose, and everything put inside takes them (`.idp` in `pages.css`).
+
+### Prices
+
+With the sign that people write at home: C$5,200, Q 100, L 200, ₡5,000, B/. 40, US$40 (`formatPrice`). Never the code of a bank
+("NIO 5,200"), and never a bare "$", which would be pesos for some and dollars for others.
+
 ### By night
 
 Whoever chose dark colours sees the same street with its lamps on. Nobody is shown it without asking: with nothing chosen,
@@ -102,7 +119,8 @@ is there.
 | Sign-in | 432 KB, 1.5 s | 435 KB, 1.4 s |
 
 The first measuring found 73 places under the standard on 12 pages. The day it went out there were none on the 79 pages that
-anybody can open (by day and by night on a telephone, by day on a computer), nor on the 82 of members and of the team by day.
+anybody can open (by day and by night on a telephone, by day on a computer), nor on the 82 of members and of the team by day, nor
+on the 29 with something in them, by day and by night.
 
 ## Adding to it
 

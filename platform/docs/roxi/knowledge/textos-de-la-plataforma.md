@@ -2,6 +2,28 @@
 
 Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mensajes de error, agrupados por área. La clave dice dónde aparece cada texto (por ejemplo `mercadito.error.*` son los errores al publicar en Mercadito). Las palabras entre llaves, como {max}, se reemplazan por un número real cuando se muestran.
 
+## trade
+- `trade.invalid`: Revisa los campos, las cantidades y los precios. Usa hasta dos decimales.
+- `trade.contact`: Por privacidad, quita teléfonos, enlaces y correos. El contacto se habilita al aceptar.
+- `trade.stale`: Esta propuesta cambió o ya se atendió. Actualiza para ver cómo está ahora.
+- `trade.expired`: El plazo terminó. Vuelve a revisar tus solicitudes.
+- `trade.date`: Elige una fecha válida en los próximos 12 meses.
+- `trade.limit`: Llegaste al límite por ahora. Intenta más tarde.
+- `trade.access`: No tienes acceso a esto. Revisa tu cuenta y el enlace.
+- `trade.photos`: Elige hasta tres fotos JPG, PNG o WebP de hasta 8 MB cada una.
+- `trade.seller`: Agrega tu WhatsApp en Mis anuncios antes de enviar una propuesta.
+- `trade.total`: Revisa el total de la cotización.
+- `trade.town`: Elige una localidad de la lista y su moneda o dólares.
+- `trade.offer`: Recibiste una oferta en Lo Busco
+- `trade.change`: Te pidieron un cambio en una cotización
+- `trade.accept`: Aceptaron tu propuesta. Ya puedes programar el pedido.
+- `trade.decline`: Rechazaron tu propuesta
+- `trade.withdraw`: Se retiró una propuesta
+- `trade.schedule`: Tu pedido ya tiene fecha y hora
+- `trade.deliver`: Revisa la entrega antes de confirmar la compra
+- `trade.confirm`: Tu cliente confirmó la compra
+- `trade.revise`: Tienes una propuesta actualizada
+
 ## brand
 - `brand.name`: Yavaya
 - `brand.tagline`: La plaza de Centroamérica
@@ -432,10 +454,10 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `place.widened`: Todavía no hay nada en {place}. Te mostramos lo de {wider}.
 
 ## live
-- `live.label`: En vivo
-- `live.region`: Novedades en vivo
+- `live.label`: Lo último
+- `live.region`: Lo último que pasó
 - `live.snooze`: Pausar avisos
-- `live.resume`: Ver novedades en vivo
+- `live.resume`: Ver lo último que pasó
 - `live.close`: Cerrar aviso
 - `live.ago_now`: ahora
 - `live.ago_minutes`: hace {count} min
