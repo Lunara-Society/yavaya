@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { en } from '@/i18n/dictionaries/en';
 import { es } from '@/i18n/dictionaries/es';
+import { isFrontPage } from '@/ui/site/front-page';
 import { BOARD_COLOUR, EVERYDAY, HOUSES, houseOf, ON_HOME, PAGE_WALL } from '@/ui/plaza/houses';
 
 /**
@@ -106,5 +107,18 @@ describe('its rules', () => {
     expect(all).not.toMatch(/backdrop-filter:(?!\s*none)/);
     expect(all).not.toMatch(/animation[^;]*infinite/);
     expect(all).not.toMatch(/filter:\s*drop-shadow/);
+  });
+});
+
+describe('the painted wall of a district', () => {
+  it('is there for whoever comes by a link that Facebook, an advert or our own app wrote on', () => {
+    expect(isFrontPage({})).toBe(true);
+    for (const word of ['fbclid', 'igsh', 'gclid', 'srsltid', 'ttclid', 'utm_source', 'utm_campaign', 'tienda']) expect(isFrontPage({ [word]: 'x' }), word).toBe(true);
+    expect(isFrontPage({ fbclid: 'x', utm_medium: 'y' })).toBe(true);
+  });
+
+  it('gives its place to what somebody searched for', () => {
+    for (const word of ['q', 'place', 'category', 'page', 'cat', 'species']) expect(isFrontPage({ [word]: 'x' }), word).toBe(false);
+    expect(isFrontPage({ q: 'refri', fbclid: 'x' })).toBe(false);
   });
 });

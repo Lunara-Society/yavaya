@@ -107,7 +107,7 @@ export default async function WorkPostPage({ params, searchParams }: Params) {
           <p className="cm-body">{post.description}</p>
           {post.requirements ? (
             <>
-              <h2 className="sc-h-sm">{t('work.form.requirements')}</h2>
+              <h2 className="sc-h-sm">{t('work.post.requirements')}</h2>
               <p className="cm-body">{post.requirements}</p>
             </>
           ) : null}

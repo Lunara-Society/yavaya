@@ -22,6 +22,7 @@ import { MERCADITO_RULES } from '@/config/business-rules';
 import { FabWhenAway } from '@/ui/components/fab-when-away';
 import { Rotulo } from '@/ui/site/rotulo';
 import { DistrictWorld } from '@/ui/first-light/district-world';
+import { isFrontPage } from '@/ui/site/front-page';
 import { lookEnabled } from '@/server/domains/platform/looks';
 import { FirstBlock } from '@/ui/site/first-block';
 import { RoxiPhotoButton } from '@/ui/roxi/photo-button';
@@ -94,7 +95,7 @@ export default async function MercaditoPage({ searchParams }: { searchParams: Pr
 
   return (
     <SiteShell c={c} t={t} language={language} theme={theme} member={member} current="mercadito" tone="mercadito">
-      <DistrictWorld id="mercadito" show={Object.keys(params).length === 0} />
+      <DistrictWorld id="mercadito" show={isFrontPage(params)} />
       {/* Mercadito's own shape: a market stall. The awning on top, one big
           search, categories you swipe through, and the goods in a tight grid. */}
       <section className="mc-top">

@@ -18,6 +18,7 @@ import { currentLightDate, memberTimezone, readDailyKinds } from '@/server/domai
 import { setDailyKindsAction } from './actions';
 import { loginHref } from '@/server/auth/return-path';
 import { DistrictWorld } from '@/ui/first-light/district-world';
+import { isFrontPage } from '@/ui/site/front-page';
 import { lookEnabled } from '@/server/domains/platform/looks';
 import { FirstBlock } from '@/ui/site/first-block';
 
@@ -63,7 +64,7 @@ export default async function SanctuaryPage({ searchParams }: { searchParams: Pr
 
   return (
     <SiteShell c={c} t={t} language={language} theme={theme} member={member} current="sanctuary" tone="sanctuary">
-      <DistrictWorld id="sanctuary" show={Object.keys(query).length === 0} />
+      <DistrictWorld id="sanctuary" show={isFrontPage(query)} />
       {/* The Sanctuary's own shape: candlelight and a page of a book. A tall,
           quiet photograph with the title in its centre; then the day's light
           set like an epigraph, alone on the page; then the churches' words

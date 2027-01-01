@@ -73,7 +73,8 @@ Distritos, **Vender**, Confianza (Mirador or the panel for whoever has them) and
 
 It opens with its own wall and what stands beside its door in the street, and under it the words and the first step, on
 white (`ui/plaza/wall.tsx`, `pages.css`). Where the title said only the district's name, the board is the title: the `h1`
-is still there for whoever listens to the page.
+is still there for whoever listens to the page. The wall gives its place to the answer of a search,
+and stays for whoever comes by a link that Facebook, an advert or our own app wrote on (`ui/site/front-page.ts`).
 
 ### What just happened
 

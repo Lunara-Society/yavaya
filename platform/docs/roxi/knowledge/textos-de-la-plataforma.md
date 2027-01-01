@@ -1035,6 +1035,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `work.post.published`: Tu oferta está publicada. Te avisaremos cuando alguien postule. Se cierra sola en 30 días.
 - `work.post.by`: Publicado por {name} · reputación {score}
 - `work.post.open_until`: Abierta hasta el {date}
+- `work.post.requirements`: Requisitos
 - `work.post.never_pay`: Nunca pagues por postular. Si te piden dinero, repórtalo.
 - `work.post.applications`: {count} postulaciones
 - `work.post.applications_one`: 1 postulación

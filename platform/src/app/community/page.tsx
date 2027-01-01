@@ -14,6 +14,7 @@ import { Rotulo } from '@/ui/site/rotulo';
 import { listPosts, NEIGHBOUR_KINDS, type PostKind } from '@/server/domains/community/service';
 import { loginHref } from '@/server/auth/return-path';
 import { DistrictWorld } from '@/ui/first-light/district-world';
+import { isFrontPage } from '@/ui/site/front-page';
 import { lookEnabled } from '@/server/domains/platform/looks';
 
 export const dynamic = 'force-dynamic';
@@ -52,7 +53,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
 
   return (
     <SiteShell c={c} t={t} language={language} theme={theme} member={member} current="community" tone="community">
-      <DistrictWorld id="community" show={Object.keys(params).length === 0} />
+      <DistrictWorld id="community" show={isFrontPage(params)} />
       {/* Comunidad's own shape: a town square. The photograph runs edge to
           edge with the title in the middle of it, and below, three columns as
           on a square: what people come here for, the conversation itself,

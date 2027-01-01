@@ -45,7 +45,7 @@ export const siteEs = {
       'Con una sola cuenta y tu buen nombre. Lo que haces bien aquí cuenta en todo Yavaya.',
     footer: {
       about: 'La plaza de Centroamérica: aquí la gente compra, vende, trabaja y se ayuda.',
-      copy: '© 2026 Yavaya',
+      copy: '© Yavaya',
       imagery: 'Las fotografías del sitio son escenas ilustrativas creadas para Yavaya: no muestran miembros, vendedores ni publicaciones reales.',
       honest: 'Sin cifras inventadas. Sin gente falsa. Sin reseñas falsas.',
       contact: 'Escríbenos por WhatsApp',

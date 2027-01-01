@@ -197,6 +197,9 @@ html[data-look="plaza"] .site .idp-report > a { display: inline-flex; align-item
 html[data-look="plaza"] .site dd > a { display: inline-block; padding-block: 12px; margin-block: -12px; }
 html[data-look="plaza"] .site .sc-daily-box { min-height: 46px; gap: 10px; font-size: 1rem; }
 html[data-look="plaza"] .site .sc-daily-box input { width: 22px; height: 22px; }
+/* The stamp on the pay is as wide as the pay, and a small heading stands by its own words. */
+html[data-look="plaza"] .site .sv-detail > .wk-pay { justify-self: start; }
+html[data-look="plaza"] .site .sv-detail > .sc-h-sm { margin-block: 12px -10px; }
 /* No stripe down one side: an edge all around, and a stronger one for what hurries. */
 html[data-look="plaza"] .site :is(.wk-post, .sv-available, .vt-msg, .vt-thread) { box-shadow: none; }
 html[data-look="plaza"] .site .bd-post .bd-post-link { border: 2px solid var(--line); background: var(--surface); }

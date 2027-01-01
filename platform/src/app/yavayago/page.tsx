@@ -17,6 +17,7 @@ import { Rotulo } from '@/ui/site/rotulo';
 import { ANY_PLACE, browsePlace } from '@/server/place-choice';
 import { subtreeIds } from '@/server/domains/geography/service';
 import { DistrictWorld } from '@/ui/first-light/district-world';
+import { isFrontPage } from '@/ui/site/front-page';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,7 +63,7 @@ export default async function YavayaGo({ searchParams }: { searchParams: Promise
 
   return (
     <SiteShell c={c} t={t} language={language} theme={theme} member={member} current="yavayago" tone="yavayago">
-      <DistrictWorld id="yavayago" show={Object.keys(query).length === 0} />
+      <DistrictWorld id="yavayago" show={isFrontPage(query)} />
       {/* YavayaGo's own shape: a delivery app. Where you are comes first, in
           a bar over the photograph; then the two things you can ask for, the
           kinds of shop as big round icons, the shops themselves, and at the

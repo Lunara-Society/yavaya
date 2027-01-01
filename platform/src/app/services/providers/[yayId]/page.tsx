@@ -39,7 +39,7 @@ export default async function ProviderPublicPage({ params, searchParams }: { par
         {query.reported ? <p className="mk-banner" role="status">{t('services.report.done', { code: query.reported.slice(0, 16) })}</p> : null}
         {error ? <p className="mk-error">{t(error as MessageKey)}</p> : null}
         <h1 className="h-md">{summary.displayName}</h1>
-        <ProviderLine provider={summary} t={t} />
+        <ProviderLine provider={summary} t={t} named={false} />
         <p className="sv-meta">{summary.categories.map((key) => categoryName(t, key)).join(' · ')}</p>
         {summary.licenceClaim ? (
           <p className="muted">

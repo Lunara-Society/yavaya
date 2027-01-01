@@ -2152,6 +2152,7 @@ export const en: Dictionary = {
   'work.post.published': 'Your offer is published. We will let you know when someone applies. It closes by itself after 30 days.',
   'work.post.by': 'Posted by {name} · reputation {score}',
   'work.post.open_until': 'Open until {date}',
+  'work.post.requirements': 'Requirements',
   'work.post.never_pay': 'Never pay to apply. If someone asks you for money, report it.',
   'work.post.applications': '{count} applications',
   'work.post.applications_one': '1 application',

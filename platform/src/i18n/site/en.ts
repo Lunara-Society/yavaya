@@ -33,7 +33,7 @@ export const siteEn: SiteContent = {
     sharedLead: 'One account and your good name. What you do well here counts everywhere in Yavaya.',
     footer: {
       about: 'The town square of Central America: where people buy, sell, work and help each other.',
-      copy: '© 2026 Yavaya',
+      copy: '© Yavaya',
       imagery: 'The photographs on this site are illustrative scenes made for Yavaya: they show no real members, sellers or listings.',
       honest: 'No invented numbers. No fake people. No fake reviews.',
       contact: 'Message us on WhatsApp',

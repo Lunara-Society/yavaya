@@ -52,11 +52,12 @@ export function LicenceBadge({ status, t }: { status: ProviderSummary['licenceSt
   return <span className={`sv-licence sv-licence-${status}`}>{t(`services.licence.${status}` as MessageKey)}</span>;
 }
 
-export function ProviderLine({ provider, t }: { provider: ProviderSummary; t: Translator }) {
+/** `named` is off on the provider's own page, where the name is the title already. */
+export function ProviderLine({ provider, t, named = true }: { provider: ProviderSummary; t: Translator; named?: boolean }) {
   return (
     <div className="sv-provider">
       <p className="sv-provider-name">
-        <Link href={`/services/providers/${provider.yayId}`}>{provider.displayName}</Link>
+        {named ? <Link href={`/services/providers/${provider.yayId}`}>{provider.displayName}</Link> : null}
         {provider.availableToday ? <span className="sv-today">{t('services.provider.available_badge')}</span> : null}
         <LicenceBadge status={provider.licenceStatus} t={t} />
       </p>
