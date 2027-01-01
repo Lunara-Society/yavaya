@@ -35,6 +35,16 @@ describe('the box of the home page', () => {
     expect(to('clases')).toBe('/aprender?q=clases');
   });
 
+  it('knows what a few words say together, and the pages of Yavaya itself', () => {
+    expect(to('comida a domicilio')).toBe('/yavayago');
+    expect(to('comida para perro')).toBe('/mercadito?q=comida para perro');
+    expect(to('clases de inglés')).toBe('/aprender?q=clases de ingles');
+    expect(to('taxi al aeropuerto')).toBe('/movilidad');
+    expect(to('iglesia')).toBe('/sanctuary');
+    for (const said of ['publicar', 'cómo publico', '¿Cómo publico?', 'quiero poner un anuncio']) expect(to(said), said).toBe('/publicar');
+    for (const said of ['borrar mi cuenta', 'quiero eliminar mi cuenta', '¿cómo borro mi cuenta?', 'delete my account']) expect(to(said), said).toBe('/account/delete');
+  });
+
   it('gives Roxi what is said to somebody, and after the # so that no server is told', () => {
     for (const said of ['¿es estafa?', 'me deportaron y no tengo cédula', 'hola', 'ayuda', 'dinero', 'necesito dinero', '¿cuánto me toca de aguinaldo?', 'quiero vender mi moto']) expect(to(said)).toBe(`/roxi/chat#di=${said}`);
   });

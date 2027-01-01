@@ -3,7 +3,7 @@ import { isFor } from '@/server/search/fit';
 import { fold, keyOf, whole, written } from '@/server/search/letters';
 import { LITTLE, THINGS } from '@/server/search/names';
 import { apart, meant, seek } from '@/server/search/seek';
-import { isEmpty, mainOf, understand } from '@/server/search/understand';
+import { isEmpty, mainOf, understand, wantedIn } from '@/server/search/understand';
 
 const finds = (query: string, text: string): boolean => isFor(understand(query), { title: text });
 const said = (query: string) => understand(query).groups.map((group) => group.said);
@@ -30,6 +30,15 @@ describe('what somebody looks for', () => {
     expect(said('hola, quiero comprar zapatos')).toEqual(['zapatos']);
     expect(said('cuarto entre 2 y 3 personas')).toEqual(['cuarto', 'personas']);
     expect(said('para')).toEqual(['para']);
+  });
+  it('does not look for the words that only ask', () => {
+    for (const asked of ['cuánto cuesta una refri', 'precio de una refri', '¿dónde venden refris?', 'cuánto vale la refri']) expect(finds(asked, 'Refri Mabe'), asked).toBe(true);
+    expect(said('cuánto cuesta el arroz')).toEqual(['arroz']);
+    expect([wantedIn('¿Dónde venden gas?'), wantedIn('cuánto cuesta el arroz'), wantedIn('Zapatos de niña'), wantedIn('hay trabajo en León'), wantedIn('¿cuánto cuesta?')]).toEqual(['gas', 'arroz', 'Zapatos de niña', 'trabajo en León', '']);
+  });
+  it('knows several of what ends in "is", and that "tenis" is one', () => {
+    expect([understand('refris').groups[0]!.thing, understand('bicis').groups[0]!.thing]).toEqual([true, true]);
+    expect([finds('refris', 'Refri Mabe'), finds('bicis', 'Bicicleta'), finds('tenis', 'Tenis Nike')]).toEqual([true, true, true]);
   });
   it('reads a name of several words as one', () => {
     expect(said('silla de ruedas usada')).toEqual(['silla de ruedas', 'usada']);

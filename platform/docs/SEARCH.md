@@ -21,6 +21,7 @@ haya…"), saved searches and alerts, the price check, the phone app and the con
 | del 2015 al 2020 | any of those years |
 | casa en Masaya | a house that is there, whether or not the ad says so again |
 | a54, 128 gb | just that: a model or a number is never bent |
+| ¿cuánto cuesta una refri?, ¿dónde venden refris? | a fridge: the words that only ask are not looked for (`LITTLE`, since 1 January 2027; "cuánto" was read as "cuarto") |
 
 What an ad has "sin" (sin fiador, sin muebles) is something that the ad says, so it is looked for and not left out.
 
@@ -60,6 +61,10 @@ so that nobody has to know first which one has what. It asks each district's own
 All of them take the same step together: while one has exactly what was asked for, the others do not offer something that only looks like it. First
 where they chose to look, and when there is nothing there, everywhere, **and it says so**. Three things of each place and five places at most; the same
 thing published twice is shown once. In a word that has a page of its own ("plomero"), only what is exactly that stands beside it.
+
+It is not given the sentence but the thing in it, which Roxi has already told from the words around it (`wishOf` in `discovery/at-once.ts`); where she does not
+exist, the words that only ask are taken off both ends (`wantedIn`). Beside an answer, and for a question, only the first step is taken: a typing mistake is put right
+in the name of a thing, and never in "¿cuánto cuesta…?". "Trabajo en casa" looks only in Trabajo, and "adoptar un perro" only among the animals.
 
 It adds one reading of each list to each pause of whoever writes, so it waits 0.42 seconds after the last letter and a request that is not
 wanted any more is let go (`RATE_LIMITS.askBox`).

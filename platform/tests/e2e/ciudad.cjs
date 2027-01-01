@@ -9,6 +9,8 @@ const [BASE, SHOTS] = [process.env.BASE || 'http://localhost:3000', process.env.
 let failed = 0;
 const check = (what, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${more ? `  (${more})` : ''}`); if (!ok) failed += 1; };
 const at = (page) => new URL(page.url()).pathname;
+/** How far to the left the city is, while somebody walks through it. */
+const where = (page) => page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.cy-ground')).transform).e);
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
@@ -60,6 +62,10 @@ const at = (page) => new URL(page.url()).pathname;
     check('what Roxi does with them goes on in her page, with what they wrote', /recibo de 500/.test(await page.locator('main').innerText()));
     await shot(page, '3-recibo');
     await page.goto(`${BASE}/`, { waitUntil: 'load' }); await page.waitForTimeout(700);
+    await write(page, 'cuánto cuesta el arroz', '.cy-says');
+    check('a question is answered, and not read as the name of a thing', (await page.locator('.cy-note, .cy-none').count()) === 0, (await page.locator('.cy-says').first().innerText()).replace(/\s+/g, ' ').slice(0, 80));
+    await write(page, 'qué bus tomo', '.cy-door[href="/bus"]');
+    check('"¿Qué bus tomo?" leads to who finds it', true);
     await write(page, 'huele a gas', '.cy-calls a');
     check('danger has telephones to call, and nothing for sale beside them', (await page.locator('.cy-calls a[href^="tel:"]').count()) > 0 && (await page.locator('.cy-found, .cy-door').count()) === 0);
     await shot(page, '4-peligro');
@@ -69,13 +75,29 @@ const at = (page) => new URL(page.url()).pathname;
     const page = await visit();
     await page.locator('.is-explore').tap(); await page.waitForTimeout(1500);
     check('the walk fills the screen, and what is behind it waits', await page.evaluate(() => { const city = document.getElementById('ciudad'); return city.getAttribute('role') === 'dialog' && Math.round(city.getBoundingClientRect().height) >= innerHeight - 1; }));
-    await page.mouse.move(200, 400); await page.mouse.down(); for (let i = 1; i <= 10; i += 1) await page.mouse.move(200 - i * 12, 400 + i * 2); await page.mouse.up(); await page.waitForTimeout(600);
+    const before = await where(page);
+    const finger = await page.context().newCDPSession(page);
+    const touch = (type, x, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+    await touch('touchStart', 300, 400); for (let i = 1; i <= 12; i += 1) { await touch('touchMove', 300 - i * 12, 400 + i); await page.waitForTimeout(16); }
+    const during = await where(page); await touch('touchEnd'); await page.waitForTimeout(600);
+    check('the city follows the finger', before - during > 90, `${Math.round(before - during)} px`);
     check('a drag opens nothing', at(page) === '/' && (await page.locator('.cy-card').count()) === 0);
     await page.locator('.cy-row button', { hasText: 'Comunidad' }).tap(); await page.waitForTimeout(1600);
     await shot(page, '5-comunidad');
     check('a place rises with what can be done in it', (await page.locator('.cy-card a').count()) >= 2);
     await page.goBack(); await page.waitForTimeout(900);
     check("the telephone's own back leaves the walk and stays in the page", at(page) === '/' && (await page.locator('#ciudad[role="dialog"]').count()) === 0);
+    await page.context().close();
+  }
+  {
+    // With a mouse, a browser would rather carry the picture away as a file than let the city be moved.
+    const page = await visit('/', { viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false });
+    await page.locator('.is-explore').click(); await page.waitForTimeout(1500);
+    await page.locator('.cy-walk-hand button').first().click(); await page.waitForTimeout(700);
+    const before = await where(page);
+    await page.mouse.move(800, 420); await page.mouse.down(); for (let i = 1; i <= 15; i += 1) { await page.mouse.move(800 - i * 12, 420 + i); await page.waitForTimeout(12); }
+    const during = await where(page); await page.mouse.up();
+    check('and a mouse on a computer', before - during > 150, `${Math.round(before - during)} px`);
     await page.context().close();
   }
   {

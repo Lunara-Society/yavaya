@@ -176,13 +176,21 @@ What somebody writes is answered right under it, at each pause, from what was he
 
 | What they write | What they see | From |
 | --- | --- | --- |
-| "bicicleta" | What people have published, in every district at once, and whose each thing is | `discovery/everywhere.ts` |
-| "arroz" | The price in their country's own office, and who sells it | `discovery/at-once.ts` |
-| "¿cuánto me toca de aguinaldo?" | Roxi's answer, in a line or a number, with its source | `roxi/writing/glance.ts` |
-| "plomero", "bus", "pdf" | The page that is for it | `ui/plaza/ask.ts`, `doorOf` |
+| "bicicleta", "¿dónde venden bicis?" | What people have published, in every district at once, and whose each thing is | `discovery/everywhere.ts` |
+| "¿cuánto cuesta el arroz?" | The price in their country's own office, with its month, and who sells it | `discovery/at-once.ts` |
+| "¿cuánto cuesta una refri?" | What the ads ask for one, and the ones that there are | `roxi/writing/talk.ts`, `thingPriced` |
+| "busco trabajo", "hay trabajo en León" | The newest offers there; if there are none there, it says so and shows the others | `newest` in `everywhere.ts` |
+| "¿cuánto es el 15 % de 350?", "¿quién eres?" | Roxi's answer, in a line or a number | `roxi/writing/glance.ts` |
+| "mi perro se perdió", "¿qué bus tomo?", "iglesia", "borrar mi cuenta" | The page that is for it, by its name, and the guide when there is one | `ui/plaza/ask.ts`, and where she would send them |
 | "huele a gas", "quiero morirme" | The telephones of their country and nothing else. Nothing for sale stands beside them | `glance.ts` |
 | Something that she does *with* them | That she can, and the way to her page with what they wrote already there | `glance.ts`, `hers` |
-| Something that nobody has | That nobody has it, and how to ask for it | |
+| A thing that nobody has | That nobody has it, by its name, and how to ask for it | |
+| What nobody here understood | That she did not understand, and what is nearest, as on her own page | |
+
+**Roxi listens first, and the search looks for what she understood**: "¿dónde venden gas?" is gas, and "quiero adoptar un perro" is the animals.
+Until 1 January 2027 at noon the search was given the whole sentence, and "¿cuánto cuesta el arroz?" brought rooms to rent, because "cuánto"
+is one letter away from "cuarto". So a question is never put right as if it were the name of a thing (`exactly`), and only of a thing is it
+said that nobody has published it (`wishOf` in `at-once.ts`).
 
 It asks nobody outside, and it keeps nothing: the words come in the body of the request, which no log writes down. Nothing happens
 by asking: no reminder, no list, no count. What is asked for in Servicios says what happens in somebody's house, so only

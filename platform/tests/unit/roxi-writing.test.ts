@@ -200,6 +200,16 @@ describe('a conversation', () => {
     expect(says(['cuánto cuesta el pasaporte'], { country: 'ni' })).toMatchObject({ do: 'guide', country: 'ni' });
     expect(says(['cuánto cuesta el pasaporte', 'honduras', 'y en guatemala?'])).toMatchObject({ do: 'guide', id: 'papers_passport', country: 'gt' });
   });
+  it('hears what a thing costs by the thing, and not by what else is known of it', () => {
+    // A fridge spends light, a dog gets lost and a bed is moved: none of that was asked.
+    for (const [said, query] of [['cuánto cuesta una refri', 'refri'], ['cuánto vale una cama', 'cama'], ['¿cuánto cuesta un abanico?', 'abanico'], ['a cómo están los zapatos', 'zapatos'], ['precio de una lavadora', 'lavadora'], ['cuánto cuestan las gallinas', 'gallinas'], ['how much is a fridge', 'fridge']] as const) expect(says([said], { country: 'ni' }), said).toMatchObject({ do: 'price', query });
+    expect(says(['cuánto vale una moto pulsar usada en Masaya'])).toMatchObject({ do: 'price', query: 'moto pulsar', place: 'Masaya' });
+    // A house is sold or rented by the month: its ads say which, and a figure between the two would say nothing.
+    expect(says(['cuánto cuesta una casa en Managua'])).toMatchObject({ do: 'search', query: 'casa', place: 'Managua' });
+    // Another thing is asked of it, or it is somebody's work.
+    for (const said of ['cuánto gasta una refri', 'cuánto cuesta arreglar una refri', 'cuánto cuesta mandar una moto a Estelí', 'cuánto cuesta el seguro de una moto', 'cuánto cuesta un mecánico', 'cuánto cuesta una clase de inglés', 'cuánto cuesta alquilar un cuarto']) expect(says([said], { country: 'ni' }).do, said).not.toBe('price');
+    expect(says(['cuánto cuesta el arroz'], { country: 'ni' })).toMatchObject({ do: 'food' });
+  });
   it('fills in a paper with what was said', () => {
     expect(says(['haceme un recibo por 1500 córdobas'])).toMatchObject({ do: 'paper', kind: 'receipt', given: { money: '1500', currency: 'NIO' } });
     expect(says(['un papel donde diga que me debe 6000 en 5 pagos cada quincena'], { country: 'hn' })).toMatchObject({ do: 'paper', kind: 'debt_deal', given: { money: '6000', currency: 'HNL', times: '5', every: 'fortnight' } });

@@ -609,7 +609,9 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **What it is** (`platform/docs/LOOK.md`, "La ciudad"): the home page is the real plan of Granada seen from the air at night, and the city is the menu; one box answers in place from what was already here (`/api/buscar`); "Publicar" in the middle of the dock; each district
   opens with its own building. By day the plaza stays. Made by us in Blender (`tools/ciudad`): streets © colaboradores de OpenStreetMap, which has to stay in the foot.
 - **What it is not**: no new assistant, no new database, no server of anybody else's. Native apps, payments and live data were not touched.
-- Built and checked on 1 January 2027. When it went out, and what was measured on the live site, is written here after the release.
+- **Live since 1 January 2027, 14:12 UTC** (`a2ab493f`), with `look.ciudad` off. On the live site, as a simple telephone with a slow connection sees it the first time: 1.9 seconds by night, 1.6 by day.
+- The same day, filming it, three things were found and put right: the box gave the whole sentence to the search, and "¿cuánto cuesta el arroz?" brought rooms to rent; she heard "¿cuánto cuesta una cama?" as moving house, on her own page too;
+  and with a mouse the walk stopped, because the browser carried the picture away as a file. Now the search looks for what Roxi understood (`platform/docs/LOOK.md`, "The box"), and each of them has its tests.
 - NOT DONE: other cities (only Granada is drawn; the zone they choose changes what is listed and not the picture); the phone app keeps its own look; nobody has tried it on a real Samsung yet.
 
 ## 26 December 2026: the founder offer for businesses

@@ -25,13 +25,15 @@ const SMALL = /^([a-zñ]{3,})it([oa])$/;
 const NOT_SMALL = new Set(['visita', 'carrito', 'favorito', 'favorita', 'escrito', 'bonito', 'bonita', 'requisito', 'deposito', 'transito', 'credito']);
 /** One of several that ends in a single "s". Matches "camas"; rejects "tenis", "gas" and "bus". Tester: https://regex101.com/?flavor=javascript&regex=%5E%5Ba-z%C3%B1%5D%7B2%2C%7D%5B%5Esiu%5Ds%24 */
 const SEVERAL = /^[a-zñ]{2,}[^siu]s$/;
+/** And the few that end in "is" and are several all the same: "tenis" is one. */
+const SEVERAL_IN_IS = new Set(['refris', 'bicis', 'taxis']);
 /** An "e" that may belong to the word or to its plural: "muebles", "colchones". Matches "colchone"; rejects "pie". Tester: https://regex101.com/?flavor=javascript&regex=%5E%28%5Ba-z%C3%B1%5D%7B2%2C%7D%5B%5Eaeiou%5D%29e%24 */
 const LAST_E = /^([a-zñ]{2,}[^aeiou])e$/;
 
 type Shape = { stem: string; small: boolean; end: string };
 /** What stays of a word, and how it may end. */
 function shapeOf(word: string): Shape {
-  const one = SEVERAL.test(word) ? word.slice(0, -1) : word;
+  const one = SEVERAL.test(word) || SEVERAL_IN_IS.has(word) ? word.slice(0, -1) : word;
   const little = NOT_SMALL.has(one) ? null : SMALL.exec(one);
   if (little) return { stem: little[1]!, small: true, end: BOTH.has(little[1]!) ? '[oa]s?' : `${little[2]}s?` };
   const last = one.at(-1)!;

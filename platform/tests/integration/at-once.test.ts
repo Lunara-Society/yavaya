@@ -2,10 +2,11 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { eq, sql } from 'drizzle-orm';
 import { createTranslator } from '@/i18n';
 import { closeDb, db } from '@/server/db/client';
-import { boardPosts, locations, mercaditoListings, users } from '@/server/db/schema';
+import { boardPosts, locations, mercaditoListings, users, workEmployers } from '@/server/db/schema';
 import { answerAtOnce, countryOf, type AskedAtOnce } from '@/server/domains/discovery/at-once';
 import { register } from '@/server/domains/identity/service';
 import { createRequest, requestInputSchema } from '@/server/domains/services/service';
+import { employerInputSchema, postInputSchema, publishPost, saveEmployer } from '@/server/domains/work/service';
 import { resetTransactionalData } from '../helpers/database';
 
 /**
@@ -94,9 +95,70 @@ describe('the one box', () => {
   });
 
   it('opens the page that is for it', async () => {
-    expect((await ask('plomero')).door).toMatchObject({ house: 'services', href: '/services?cat=home_repairs' });
-    expect((await ask('pdf')).door).toMatchObject({ href: '/fotos-a-pdf' });
-    expect((await ask('qué bus tomo')).says ?? (await ask('bus')).door).toBeTruthy();
+    const doors: Array<[said: string, href: string]> = [
+      ['plomero', '/services?cat=home_repairs'], ['pdf', '/fotos-a-pdf'], ['bus', '/bus'], ['qué bus tomo', '/bus'], ['mi perro se perdió', '/animals/lost'], ['quién arregla refris', '/services'], ['quiero adoptar un perro', '/animals'],
+      ['comida a domicilio', '/yavayago'], ['¿dónde queda el centro de salud más cercano?', '/salud'], ['iglesia', '/sanctuary'], ['cómo publico', '/publicar'], ['borrar mi cuenta', '/account/delete'],
+    ];
+    for (const [said, href] of doors) {
+      const answer = await ask(said);
+      expect(answer.door?.href, said).toBe(href);
+      expect(answer.door?.label, said).toBeTruthy();
+      // Nobody is told that what they said about themselves "is not published".
+      expect([answer.none, answer.note], said).toEqual([undefined, undefined]);
+    }
+    // Whoever writes only its name may want one: the door to who repairs it is for whoever says that it broke.
+    expect((await ask('lavadora')).door).toBeUndefined();
+  });
+
+  it('answers a question, and never reads it as the name of something for sale', async () => {
+    // There is a house with rooms in every search of these, and "cuánto" is one letter away from "cuarto".
+    for (const said of ['cuánto cuesta el arroz', 'cuanto vale el arroz', 'cuánto cuesta una moto', 'cuánto me toca de aguinaldo', 'cuántos días de vacaciones tengo', 'qué hora es', 'qué día es hoy', 'cuánto es el 15% de 350', 'buenos días roxi', 'quién eres', 'qué puedes hacer', 'ayuda', 'gracias', 'aprender inglés', 'cuánto es un quintal', 'me siento solo']) {
+      const answer = await ask(said);
+      expect([answer.found, answer.note, answer.none], said).toEqual([[], undefined, undefined]);
+      expect(Boolean(answer.says?.lines.length || answer.hers || answer.guide), said).toBe(true);
+    }
+  });
+
+  it('looks for the thing that is in the sentence, and for no more than that', async () => {
+    for (const said of ['¿dónde venden bicicletas?', 'quién vende una bicicleta', 'necesito una bicicleta', 'hay bicis']) expect((await ask(said)).found[0]?.things[0]?.title, said).toBe('Bicicleta montañesa');
+    // What it costs, and the one that there is.
+    const priced = await ask('cuánto cuesta una refri');
+    expect(priced.found[0]?.things[0]?.title).toBe('Refrigeradora Mabe');
+    expect(priced.says?.lines.length).toBeGreaterThan(0);
+    expect(priced.guide).toBeUndefined();
+    // Nobody has it: what is said, and what they can ask for, is the thing.
+    const gas = await ask('dónde venden gas');
+    expect(gas.none).toContain('«gas»');
+    expect(gas.wanted).toBe('gas');
+  });
+
+  it('looks where they said: work at home is no house, and a house is no work', async () => {
+    const home = await ask('trabajo en casa');
+    expect(houses(home)).not.toContain('hogar');
+    expect(home.door?.house).toBe('work');
+    expect(houses(await ask('casa de dos cuartos'))).toEqual(['hogar']);
+  });
+
+  it('does not say of somebody\'s own story that nobody has published it', async () => {
+    for (const said of ['me caí de la moto', 'va a llover', 'mi perro se perdió', 'clima', 'no tengo trabajo', 'estoy triste']) expect((await ask(said)).none, said).toBeUndefined();
+  });
+
+  it('shows the newest work to whoever looks for work, and says when it is not where they are or not what they do', async () => {
+    const input = employerInputSchema.parse({ kind: 'business', name: 'Ferretería El Sol', registration: 'J0310000012345', about: 'Negocio familiar desde 1998. Contratamos a gente del barrio.', website: '', locationId: managua, whatsapp: '+505 8888 3333' });
+    await db().transaction((tx) => saveEmployer(tx, { userId: neighbour, input }));
+    await db().update(workEmployers).set({ status: 'approved' }).where(eq(workEmployers.userId, neighbour));
+    const post = postInputSchema.parse({ kind: 'job', employment: 'full_time', field: 'sales', title: 'Ayudante de bodega', description: 'Cargar, ordenar y despachar en la ferretería, de lunes a sábado de ocho a cinco.', requirements: '', payText: 'C$9,000 al mes', companyName: 'Ferretería El Sol', locationId: managua, placeMode: 'onsite', whatsapp: '+505 8888 2222', noFeePromise: true });
+    await db().transaction((tx) => publishPost(tx, { employerUserId: neighbour, input: post }));
+    for (const said of ['busco trabajo', 'chamba', 'necesito trabajo', 'hay trabajo en managua']) {
+      const answer = await ask(said);
+      expect(answer.found[0]?.things[0]?.title, said).toBe('Ayudante de bodega');
+      expect(answer.note, said).toBeUndefined();
+      expect(answer.door?.href, said).toBe('/work');
+    }
+    const far = await ask('hay trabajo en masaya');
+    expect(far.note).toContain('Masaya');
+    expect(far.found[0]?.things).toHaveLength(1);
+    expect((await ask('quiero trabajar de cajera')).note).toContain('«cajera»');
   });
 
   it('leaves for Roxi\'s own page what she does with them, and does none of it here', async () => {
@@ -111,11 +173,18 @@ describe('the one box', () => {
   });
 
   it('does not send people from Google Play\'s app to pages that do not exist there', async () => {
-    for (const said of ['lista de compras', 'hazme un recibo', 'arroz', 'huele a gas']) {
+    for (const said of ['lista de compras', 'hazme un recibo', 'arroz', 'quién eres']) {
       const answer = await ask(said, { talk: false });
       expect([answer.says, answer.hers, answer.guide], said).toEqual([undefined, undefined, undefined]);
       expect(answer.door?.href ?? '', said).not.toMatch(/^\/roxi/);
     }
+    // Nobody publishes that they look for "who are you".
+    expect((await ask('quién eres', { talk: false })).wanted).toBeUndefined();
+    // Whoever may be in danger has the telephones there too, and no way to a page that is not there.
+    const gas = await ask('huele a gas', { talk: false });
+    expect(gas.urgent).toBe(true);
+    expect(gas.says!.phones!.length).toBeGreaterThan(0);
+    expect(gas.says!.links.filter(({ href }) => href.startsWith('/roxi'))).toEqual([]);
   });
 
   it('takes the country from the place they chose, and only then from the clock of their telephone', () => {

@@ -18,6 +18,7 @@ export type Answer = {
   found: Array<{ house: HouseKey; name: string; things: AnswerThing[]; see?: string }>;
   /** When what was found is not exactly what they asked for: which part was given up. Never left out. */
   note?: string;
-  /** Nobody has published anything like it. */
+  /** Nobody has published anything like it. `wanted`: the thing itself, to ask for it. */
   none?: string;
+  wanted?: string;
 };

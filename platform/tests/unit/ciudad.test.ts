@@ -135,6 +135,8 @@ describe('what the city offers', () => {
     expect(doorOf('bus')).toMatchObject({ href: '/bus' });
     expect(doorOf('bus a Masaya')).toMatchObject({ href: '/movilidad' });
     expect(doorOf('pdf')).toMatchObject({ tool: 'papeles' });
+    // A page that is nobody's house goes by a name of its own, and it exists.
+    for (const said of ['cómo publico', 'borrar mi cuenta']) { const { href, name } = doorOf(said)!; expect(existsSync(join(ROOT, 'src/app', href, 'page.tsx')), href).toBe(true); expect((es as Record<string, string>)[name!], name).toBeTruthy(); }
     for (const said of ['refrigeradora', '¿cuánto cuesta el arroz?', 'necesito que alguien me ayude con el techo de mi casa', '', '?']) expect(doorOf(said), said).toBeNull();
     // Each trade that it knows is a kind of help that Servicios has.
     for (const said of ['plomero', 'jardinero', 'mecánico', 'niñera', 'abogado', 'barbero', 'fotógrafo']) expect(SERVICE_CATEGORY_KEYS as readonly string[]).toContain(doorOf(said)?.trade);

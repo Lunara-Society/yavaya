@@ -6679,7 +6679,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `ciudad.answer.hers`: Eso lo hacemos juntos. Te hago unas preguntas cortas y queda listo.
 - `ciudad.answer.go_on`: Seguir con Roxi
 - `ciudad.answer.ask_her`: Preguntarle a Roxi
-- `ciudad.answer.door`: Aquí te ayudan con eso
+- `ciudad.answer.door`: Es por aquí
 - `ciudad.answer.wanted`: Publicar que lo busco
 - `ciudad.answer.wanted_note`: Gratis. Quien lo tenga te escribe.
 - `ciudad.answer.no_signal`: No hay señal. Lo que escribiste sigue aquí.

@@ -40,7 +40,8 @@ price and telephone comes from the same places as on the pages.
    time. So there is no conversation in any database, and the site and WhatsApp talk the same way. In this order: danger,
    the button that was pressed, the yes or no to what she asked, the answer to her question, another subject, or a
    correction of a finished sum. Sure (≥ 0.5) she goes ahead; doubtful, she asks "¿es alguna de estas?"; otherwise she says
-   that she did not understand.
+   that she did not understand. Some things are heard by a rule and not by how near they sound: what a thing costs is decided by the thing
+   (`thingPriced`), because "¿cuánto cuesta una refri?" sounded like the light it spends, and "una cama" like moving house.
 5. **`reply-known.ts`: what she carries with her** (guides, sums, emergencies, frauds), without a database: it also runs on a telephone without signal (AWAY.md).
    **`reply.ts`: the rest of the answers.** The only part that touches the database: looks for ads (docs/SEARCH.md: by any
    name of the thing, with the price and the "que no sea"), works out the sum and always says with which numbers, prepares the paper with the amount in it,
@@ -195,8 +196,9 @@ nothing is added to what she was asked today, and she does not look at who they 
 - What she knows or looks up, she says there: a sum with its numbers, a price of the country's own office, a guide, a fraud, the telephones to call.
 - What she does *with* somebody (a letter, an ad, the notebook, a reminder) is begun on her own page, with what they wrote already in it. In the box she only
   says that she can.
-- A thing to look for is not hers: then the districts answer, and she says nothing.
-- Danger answers alone. Nothing for sale stands beside it.
+- A thing to look for is not hers: she says which thing it is ("¿dónde venden gas?" is gas), the districts answer, and she says nothing.
+- What she did not understand, she says, as on her own page. Nobody is told that "me caí de la moto" is not published.
+- Danger answers alone. Nothing for sale stands beside it. Its telephones are for whoever comes from the store app too, where the rest of her is not.
 
 ## Where people find it
 

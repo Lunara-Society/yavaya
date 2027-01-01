@@ -184,6 +184,8 @@ html[data-city][data-theme="dark"] .site .cy-band h2 { margin: 0 0 8px; font-siz
 html.cy-walking { overflow: hidden; }
 .cy-scene.is-walking { --crop: 1; position: fixed; z-index: 200; inset: 0; height: 100%; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
 .cy-scene.is-walking:active { cursor: grabbing; }
+/* A finger that rests on it holds the city, and not a picture to be saved. */
+.is-walking .cy-pic { pointer-events: none; }
 /* Where it is, explore.tsx says. */
 .is-walking .cy-world { left: 0; top: 0; }
 .is-walking :is(.cy-ground, .cy-glow) { will-change: transform; }

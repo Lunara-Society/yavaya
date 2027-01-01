@@ -207,9 +207,13 @@ export function Explore({ places, words, drawn, onLeave }: { places: Spot[]; wor
       if ((event.target as Element).closest('.cy-row') && event.key.startsWith('Arrow')) return;
       if (ways[event.key]) { event.preventDefault(); ways[event.key]!(); }
     };
+    // With a mouse, a browser begins to carry a picture or a link away as if it were a file, and the walk would stop there.
+    const carry = (event: Event) => event.preventDefault();
+    scene.addEventListener('dragstart', carry);
     scene.addEventListener('pointerdown', press); scene.addEventListener('pointermove', move); scene.addEventListener('pointerup', lift); scene.addEventListener('pointercancel', lift);
     scene.addEventListener('wheel', wheel, { passive: false }); scene.addEventListener('click', touch, true); document.addEventListener('keydown', keys);
     return () => {
+      scene.removeEventListener('dragstart', carry);
       scene.removeEventListener('pointerdown', press); scene.removeEventListener('pointermove', move); scene.removeEventListener('pointerup', lift); scene.removeEventListener('pointercancel', lift);
       scene.removeEventListener('wheel', wheel); scene.removeEventListener('click', touch, true); document.removeEventListener('keydown', keys);
     };

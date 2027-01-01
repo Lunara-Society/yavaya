@@ -41,36 +41,39 @@ const [EACH, DISTRICTS] = [3, 5];
 const photo = (id: string | null | undefined): { image: string } | object => (id ? { image: `/media/${id}` } : {});
 const line = (...parts: Array<string | null | undefined>): string => parts.filter(Boolean).join(' · ');
 
-type Asking = { t: Translator; locale: string; /** The member who asks, or nobody. */ viewerId: string | null; /** The place they chose at the top of the page. */ placeCode?: string; query: string; /** There is a page for just this: nothing that is only like it is wanted beside it. */ exactly?: boolean };
+const workThing = (post: Awaited<ReturnType<typeof listPosts>>['items'][number]): FoundThing => ({ title: post.title, detail: line(post.payText, post.placeName, post.companyName ?? post.employerName), href: `/work/posts/${post.id}` });
 
-async function through(executor: Executor, { t, locale, viewerId, placeCode, query }: Asking, look: Look, how: How): Promise<FoundIn[]> {
+/** The same thing published twice is one thing here. */
+const things = <T,>(items: readonly T[], as: (item: T) => FoundThing): FoundThing[] => [...new Map(items.map(as).reverse().map((thing) => [`${thing.title}|${thing.detail}`, thing])).values()].reverse().slice(0, EACH);
+type Asking = { t: Translator; locale: string; /** The member who asks, or nobody. */ viewerId: string | null; /** The place they chose at the top of the page. */ placeCode?: string; query: string; /** There is a page for just this: nothing that is only like it is wanted beside it. */ exactly?: boolean; /** They said which: "trabajo en casa" is no house. */ only?: 'work' | 'animals' };
+
+async function through(executor: Executor, { t, locale, viewerId, placeCode, query, only }: Asking, look: Look, how: How): Promise<FoundIn[]> {
   const q = encodeURIComponent(query);
-  // The same thing published twice is one thing here.
-  const things = <T,>(items: readonly T[], as: (item: T) => FoundThing): FoundThing[] => [...new Map(items.map(as).reverse().map((thing) => [`${thing.title}|${thing.detail}`, thing])).values()].reverse().slice(0, EACH);
   const has = (title: string, text: string, place?: string) => isFor(look, { title, text, place });
   const [market, work, boards, shops, animals, requests] = await Promise.all([
-    browseListings(executor, { look, how, placeCode, locale, viewerId }),
-    listPosts(executor, { look, how, placeCode, locale, viewerId }),
-    listBoardPosts(executor, { look, how, placeCode, locale, viewerId }),
+    only ? null : browseListings(executor, { look, how, placeCode, locale, viewerId }),
+    only === 'animals' ? null : listPosts(executor, { look, how, placeCode, locale, viewerId }),
+    only ? null : listBoardPosts(executor, { look, how, placeCode, locale, viewerId }),
     // Few, and with no words of their own in the database: they are read whole and compared here.
-    subtreeIdsOf(executor, placeCode).then((locationIds) => (locationIds?.length === 0 ? [] : browseStores(executor, { locationIds }))),
-    listAnimals(executor, { locale, placeCode }),
-    viewerId ? listBoard(executor, { viewerId, locale }) : null,
+    only ? [] : subtreeIdsOf(executor, placeCode).then((locationIds) => (locationIds?.length === 0 ? [] : browseStores(executor, { locationIds }))),
+    only === 'work' ? null : listAnimals(executor, { locale, placeCode }),
+    viewerId && !only ? listBoard(executor, { viewerId, locale }) : null,
   ]);
   const name = (key: string) => t(key as MessageKey);
   const open = shops.filter((shop) => has(shop.name, line(shop.about, name(`go.category.${shop.category}`)), shop.placeName));
-  const home = animals.items.filter((animal) => has(animal.name, name(`animals.species.${animal.species}`), animal.placeName));
+  const home = (animals?.items ?? []).filter((animal) => has(animal.name, name(`animals.species.${animal.species}`), animal.placeName));
   // A request has no search of its own, so the place is compared by its name, as it is written on it.
   const asked = (requests?.items ?? []).filter((request) => has(request.title, line(request.body, name(`services.category.${request.category}`)), request.placeName));
   const all: FoundIn[] = [
-    { house: 'mercadito', see: `/mercadito?q=${q}`, more: market.items.length > EACH, things: things(market.items, (item) => ({ title: item.title, detail: line(formatPrice(item.priceMinor, item.currencyCode, locale), item.placeName), href: `/mercadito/${item.id}`, ...photo(item.coverMediaId) })) },
-    { house: 'work', see: `/work?q=${q}`, more: work.items.length > EACH, things: things(work.items, (post) => ({ title: post.title, detail: line(post.payText, post.placeName, post.companyName ?? post.employerName), href: `/work/posts/${post.id}` })) },
+    { house: 'mercadito', see: `/mercadito?q=${q}`, more: (market?.items.length ?? 0) > EACH, things: things(market?.items ?? [], (item) => ({ title: item.title, detail: line(formatPrice(item.priceMinor, item.currencyCode, locale), item.placeName), href: `/mercadito/${item.id}`, ...photo(item.coverMediaId) })) },
+    { house: 'work', see: `/work?q=${q}`, more: (work?.items.length ?? 0) > EACH, things: things(work?.items ?? [], workThing) },
     { house: 'services', see: '/services', more: asked.length > EACH, things: things(asked, (request) => ({ title: request.title, detail: line(name(`services.category.${request.category}`), request.placeName), href: `/services/requests/${request.id}` })) },
     { house: 'yavayago', see: '/yavayago', more: open.length > EACH, things: things(open, (shop) => ({ title: shop.name, detail: line(name(`go.category.${shop.category}`), shop.placeName, name(shop.isOpen ? 'roxi.result.open' : 'roxi.result.closed')), href: `/yavayago/stores/${shop.id}` })) },
     { house: 'animals', see: '/animals', more: home.length > EACH, things: things(home, (animal) => ({ title: animal.name, detail: line(name(`animals.species.${animal.species}`), animal.placeName), href: `/animals/${animal.id}`, ...photo(animal.photoId) })) },
   ];
-  for (const district of new Set(boards.items.map((post) => post.district))) {
-    const posts = boards.items.filter((post) => post.district === district);
+  const onBoards = boards?.items ?? [];
+  for (const district of new Set(onBoards.map((post) => post.district))) {
+    const posts = onBoards.filter((post) => post.district === district);
     const { slug } = BOARD_DISTRICTS[district];
     all.push({ house: district, see: `/${slug}?q=${q}`, more: posts.length > EACH, things: things(posts, (post) => ({ title: post.title, detail: line(name(`board.kind.${post.kind}`), post.priceText, post.placeName), href: `/${slug}/${post.id}`, ...photo(post.photoIds[0]) })) });
   }
@@ -90,4 +93,16 @@ export async function lookEverywhere(executor: Executor, asking: Asking): Promis
   let [{ found, step, respelled }, elsewhere] = [await run(asking), false];
   if (!found.length && asking.placeCode) { ({ found, step, respelled } = await run({ ...asking, placeCode: undefined })); elsewhere = found.length > 0; }
   return found.length ? { found: found.slice(0, DISTRICTS), step, respelled, elsewhere } : nothing;
+}
+
+/** "Busco trabajo", and nothing else: the newest there is, where they are looking first. */
+export async function newest(executor: Executor, house: 'work', { locale, viewerId, placeCode }: Omit<Asking, 'query' | 'exactly'>): Promise<Everywhere> {
+  const look = async (code: string | undefined): Promise<FoundIn[]> => {
+    const { items } = await listPosts(executor, { placeCode: code, locale, viewerId });
+    return items.length ? [{ house, see: '/work', more: items.length > EACH, things: things(items, workThing) }] : [];
+  };
+  const near = await look(placeCode);
+  if (near.length || !placeCode) return { found: near, step: 'all', respelled: [], elsewhere: false };
+  const far = await look(undefined);
+  return { found: far, step: 'all', respelled: [], elsewhere: far.length > 0 };
 }

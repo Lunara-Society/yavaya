@@ -62,7 +62,13 @@ export function Said({ answer, state, said, words, talk, again, ask }: { answer:
               <span><strong>{answer.door.label}</strong><small>{words.door}</small></span><Icon name="arrow" />
             </Link>
           ) : null}
-          {answer.none ? <div className="cy-none"><p>{answer.none}</p><p className="cy-links"><Link className="btn btn-gold" href={`/lo-busco?q=${encodeURIComponent(said.slice(0, 80))}`} prefetch={false}>{words.wanted}</Link></p><p className="cy-small">{words.wanted_note}</p></div> : null}
+          {answer.none ? (
+            <div className="cy-none">
+              <p>{answer.none}</p>
+              {/* Only a thing can be asked for: nobody publishes that they look for "who are you". */}
+              {answer.wanted ? <><p className="cy-links"><Link className="btn btn-gold" href={`/lo-busco?q=${encodeURIComponent(answer.wanted.slice(0, 80))}`} prefetch={false}>{words.wanted}</Link></p><p className="cy-small">{words.wanted_note}</p></> : null}
+            </div>
+          ) : null}
           {answer.guide ? <Link className="cy-door is-guide" href={answer.guide.href} prefetch={false}><Icon name="book" /><span><strong>{answer.guide.label}</strong><small>{words.guide}</small></span><Icon name="arrow" /></Link> : null}
           {talk && !answer.hers ? <p className="cy-her-too"><a href={toRoxi(said)}><span className="cy-her" aria-hidden="true" />{words.ask_her}</a></p> : null}
         </>

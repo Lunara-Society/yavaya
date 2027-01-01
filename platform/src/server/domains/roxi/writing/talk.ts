@@ -35,7 +35,7 @@ import { listIn, type ListOrder } from './list';
 import { check, messageIn, speaksOfHarm, type Checked } from './scam';
 import { capital, DIGITS, firstOf, placeIn, words } from './text';
 import { foodAsked, type FoodQuestion } from '../../prices/foods';
-import { inMessage, mainOf } from '@/server/search/understand';
+import { inMessage, isPlace, mainOf } from '@/server/search/understand';
 
 /**
  * A conversation with Roxi in writing: what to say next, given what was said. It decides and does nothing (reply.ts looks
@@ -189,7 +189,7 @@ const ordinal = (text: string): number => { const said = listen(text).map(({ let
 const pets = ['adoptar', 'adopcion', 'adopt'];
 const helpers = ['fontanero', 'plomero', 'electricista', 'albanil', 'carpintero', 'mecanico', 'pintor', 'soldador', 'ninera', 'costurera', 'jardinero', 'cerrajero', 'plumber', 'electrician'];
 /** What says that they look for something, and not what. */
-const ASIDE = new Set('hola buenas buenos dias tardes noches roxi por favor busco buscame buscar ando buscando necesito ocupo quiero quisiera quiere das dan dame puedes podes manana ver viendo comprar compro consigo conseguir encuentro encontrar encontrame mostrame muestrame hay habra tienen venden vende vendan venda venta quien quienes que alguien sabe si donde cuanto cuesta vale cuestan valen precio una un uno unos unas el la los las lo de del segunda mano usado usada usados usadas barato barata baratos baratas bueno buena bonito urge urgente me mi mis para por aqui algun alguna algo puedo a al y o con no pase mas looking for buy a an the i want need where can some vendo pido puedo pedir es normal le pongo pongo como estan anda en cual valor tiene esta esto este sera caro ofrecen plazos cuotas credito contado abonos regalado adoptar adopcion adopt'.split(' '));
+const ASIDE = new Set('hola buenas buenos dias tardes noches roxi por favor busco buscame buscar ando buscando necesito ocupo quiero quisiera quiere das dan dame puedes podes manana ver viendo comprar compro consigo conseguir encuentro encontrar encontrame mostrame muestrame hay habra tienen venden vende vendan venda venta quien quienes que alguien sabe si donde cuanto cuesta vale cuestan valen precio una un uno unos unas el la los las lo de del segunda mano usado usada usados usadas barato barata baratos baratas bueno buena bonito urge urgente me mi mis para por aqui algun alguna algo puedo a al y o con no pase mas looking for buy a an the i want need where can some vendo pido puedo pedir es normal le pongo pongo como estan anda en cual valor tiene esta esto este sera caro ofrecen plazos cuotas credito contado abonos regalado adoptar adopcion adopt how much is are of does cost costs price worth used'.split(' '));
 const MONEY = new Set(['dolares', 'dolar', 'cordobas', 'cordoba', 'lempiras', 'lempira', 'quetzales', 'quetzal', 'colones', 'pesos', 'balboas', 'usd', 'mil', 'varos', 'pisto', 'menos', 'hasta', 'maximo', 'dollars']);
 const SEEK = new Set(['busco', 'buscando', 'busca', 'venden', 'vende', 'vendan', 'comprar', 'compro', 'hay', 'consigo', 'conseguir', 'encuentro', 'encontrar', 'tienen', 'quiero', 'necesito', 'ocupo', 'adoptar', 'buscame', 'mostrame', 'muestrame']);
 
@@ -206,6 +206,20 @@ function seeksWithLimits(text: string): boolean {
   return main !== undefined && main.thing && !main.deed && look.parts.some(({ kind }) => kind !== 'cheapest');
 }
 const MANNERLY = new Set(['hola', 'buenas', 'buenos', 'dias', 'tardes', 'noches', 'roxi', 'y', 'oye', 'hello', 'hi', 'por', 'favor']);
+
+/** What asks what something costs. "¿A cuánto vendo…?" asks another thing: what to ask for their own. */
+const COSTS = ['cuanto cuesta', 'cuanto cuestan', 'cuanto vale', 'cuanto valen', 'cuanto sale', 'cuanto salen', 'a cuanto esta', 'a cuanto estan', 'a como esta', 'a como estan', 'en cuanto esta', 'en cuanto estan', 'que precio tiene', 'que precio tienen', 'precio de', 'precio del', 'precios de', 'how much is', 'how much are', 'price of'].map((said) => said.split(' '));
+/** Work and trips, which have names too and no ads to compare. Matches "mecanico" and "bus"; rejects "moto". Tester: https://regex101.com/?flavor=javascript&regex=%5E%28%3F%3Aplomer%7Cfontaner%7Celectricist%7Calban%7Cconstructor%7Cmaestro%7Ccarpinter%7Cebanist%7Cpintor%7Cherrer%7Cmecanic%7Ctaller%7Cjardiner%7Ccostur%7Cmodist%7Csastre%7Cniner%7Cnana%7Cdomestic%7Cemplead%7Casistent%7Cayudant%7Climpieza%7Caseo%7Cmeser%7Ccamarer%7Csalon%7Ccociner%7Cchofer%7Cconductor%7Cmotorist%7Cvigilant%7Cguardia%7Cguarda%24%7Cpeluquer%7Cbarber%7Cestilist%7Cuna%7Cmanicur%7Cacrilic%7Cpedicur%7Cmudanza%7Cflete%7Cacarreo%7Cmandad%7Cdomicilio%7Cenvio%7Crepartidor%7Cvendedor%7Cdependient%7Ccajer%7Ccontad%7Cabogad%7Cnotari%7Cviaje%7Craid%7Caventon%7Cjalon%7Cbus%24%7Cautobus%7Cmicrobus%29 */
+const WORK_OR_TRIP = /^(?:plomer|fontaner|electricist|alban|constructor|maestro|carpinter|ebanist|pintor|herrer|mecanic|taller|jardiner|costur|modist|sastre|niner|nana|domestic|emplead|asistent|ayudant|limpieza|aseo|meser|camarer|salon|cociner|chofer|conductor|motorist|vigilant|guardia|guarda$|peluquer|barber|estilist|una|manicur|acrilic|pedicur|mudanza|flete|acarreo|mandad|domicilio|envio|repartidor|vendedor|dependient|cajer|contad|abogad|notari|viaje|raid|aventon|jalon|bus$|autobus|microbus)/;
+/** Something to be done: "¿cuánto cuesta mandar una moto?" is not about the moto. Matches "mandar"; rejects "moto". Tester: https://regex101.com/?flavor=javascript&regex=%5Ba-z%5D%7B2%7D%28%3F%3Aar%7Cer%7Cir%29%24 */
+const DOING = /[a-z]{2}(?:ar|er|ir)$/;
+/** "¿Cuánto cuesta una refri?": the thing decides, and not what else is known of a fridge, as the light it spends. */
+function thingPriced(text: string): boolean {
+  const said = words(text).map((word) => plain(word));
+  if (!COSTS.some((cue) => said.some((_, i) => cue.every((part, k) => said[i + k] === part)))) return false;
+  const [first, ...rest] = inMessage(text).groups;
+  return Boolean(first?.thing && !first.deed && !WORK_OR_TRIP.test(plain(first.said)) && !rest.some((group) => group.deed || (!group.thing && DOING.test(plain(group.said)))));
+}
 
 /** "busco una refri usada en León" → what, and where. */
 export function lookedFor(text: string, seek = true): { query: string; place?: string } {
@@ -664,6 +678,8 @@ function next(before: State, text: string, about: About): State {
     const food = foodAsked(text, where) ?? (before.say.do === 'food' ? foodAsked(`precio ${text}`, where && { from: where.from + 1, end: where.end + 1 }) : null);
     if (food) return { country: state.country, say: { do: 'food', ...food } };
     if (said && before.say.do === 'food' && words(text).length <= A_FEW + 1) return { country: state.country, say: before.say };
+    // What a house costs is in the ads themselves: one is sold and another is rented by the month.
+    if (thingPriced(text)) return begin(isPlace(inMessage(text)) ? 'search' : 'fair_price', text, state, about);
   }
 
   if (order !== 'stop' && order !== 'remind') {

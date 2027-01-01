@@ -6,6 +6,7 @@
  * own words for things and forgives typing (docs/SEARCH.md), and it says so when there is nothing yet.
  */
 import { isClosed } from '@/config/app-store';
+import type { MessageKey } from '@/i18n';
 import { EVERYDAY, type EverydayKey, type HouseKey } from './houses';
 
 const plain = (text: string): string => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}?¿ ]/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -45,6 +46,22 @@ const TOOLS: ReadonlyArray<readonly [tool: EverydayKey, words: RegExp]> = [
   ['felicita', /^(cumpleanos|feliz cumpleanos|birthday|happy birthday)$/],
   ['guias', /^(guia|guias|guide|guides)$/],
 ];
+/** Said whole: what comes after the first word says which of them it is. "Comida para perro" is for Mercadito, and "comida a domicilio" is not. */
+const PHRASES: ReadonlyArray<readonly [address: string, house: HouseKey, words: RegExp, keep?: 'q']> = [
+  ['/yavayago', 'yavayago', /^(pedir comida|comida (a domicilio|rapida|hecha|preparada)|(servicio |pedir )a domicilio|food delivery)$/],
+  ['/hogar', 'hogar', /^(casas?|cuartos?|apartamentos?|habitacion(es)?) (en|de|para) (alquiler|alquilar|renta|rentar)$/, 'q'],
+  ['/hogar', 'hogar', /^(house|room|apartment)s? (for|to) rent$/, 'q'],
+  ['/aprender', 'aprender', /^(clases?|cursos?) de \S+$/, 'q'],
+  ['/movilidad', 'movilidad', /^(taxi|viaje|raid|aventon|jalon) (a|al|para|hasta) \S+$/],
+  ['/salud', 'salud', /^(salud|(centro|puesto)s? de salud|health (center|centre|post))$/],
+  ['/animals', 'animals', /^(adoptar|adopt|adopcion|adoption)( \S+){0,2}$/],
+  ['/sanctuary', 'sanctuary', /^(iglesias?|misas?|oracion(es)?|rezar|orar|capilla|santuario|church|mass|prayers?|pray)( \S+){0,2}$/],
+];
+/** What is done with Yavaya itself, which is in nobody's house: its page, and the name it goes by. */
+const PAGES: ReadonlyArray<readonly [address: string, name: MessageKey, words: RegExp]> = [
+  ['/publicar', 'ciudad.publish.title', /^(como )?(publicar|publico|anunciar|anunciarme|(poner|subir|hacer|pongo|subo) (un )?anuncio|how (do i|to) post|post an ad)$/],
+  ['/account/delete', 'account.delete.title', /^(como )?(borrar|eliminar|cerrar|cancelar|borro|elimino|cierro|cancelo|delete|close) (mi |la |my )?(cuenta|account)$/],
+];
 const JOB = /^(trabajo|trabajos|empleo|empleos|chamba|chambas|vacante|vacantes|job|jobs|work)$/;
 /** "Busco un…", "ocupo una…": what is left is what they want. "Necesito" is not here: with a trade it is taken off too, but "necesito dinero" is for Roxi. */
 const LOOKING = /^(?:busco|buscar|ocupo|compro|comprar|looking for|buy|find) (?:(?:un|una|unos|unas|el|la|los|las|a|an|the|some) )?/;
@@ -66,9 +83,11 @@ const isShort = (said: string, wanted: string): boolean => wanted.split(' ').len
  * What has a page of its own, and whose house it is: a trade, a job, a bus, a lost dog. Null for a thing to look for, and for a
  * sentence. `trade`: which kind of help of Servicios. `tool`: one of the everyday tools, which are in nobody's house.
  */
-export type Door = { href: string; house?: HouseKey; trade?: string; tool?: EverydayKey };
+export type Door = { href: string; house?: HouseKey; trade?: string; tool?: EverydayKey; /** The name of a page that is none of those. */ name?: MessageKey };
 export function doorOf(said: string): Door | null {
   const wanted = wantedIn(plain(said));
+  const page = PAGES.find(([, , is]) => is.test(wanted.replace(/[?¿]/g, '').trim()));
+  if (page) return { href: page[0], name: page[1] };
   if (!wanted || !isShort(said, wanted)) return null;
   const all = wanted.split(' ');
   const first = all[0] ?? '';
@@ -77,10 +96,19 @@ export function doorOf(said: string): Door | null {
   if (JOB.test(first)) { const what = all.slice(1).filter((word) => !/^(de|como|as|in|en)$/.test(word)).join(' '); return { href: what ? `/work?q=${encodeURIComponent(what)}` : '/work', house: 'work' }; }
   const tool = TOOLS.find(([, is]) => is.test(wanted));
   if (tool) return { href: EVERYDAY.find(({ key }) => key === tool[0])!.href, tool: tool[0] };
+  const phrase = PHRASES.find(([, , is]) => is.test(wanted));
+  if (phrase) return { href: phrase[3] ? `${phrase[0]}?q=${encodeURIComponent(wanted)}` : phrase[0], house: phrase[1] };
   const place = PLACES.find(([, , is]) => is.test(first) && (wanted === first || (first !== 'casa' && first !== 'house')));
   // The finder of buses knows Managua. "Bus a Masaya" is a trip between towns.
   if (place?.[0] === '/bus' && all.length > 1) return { href: '/movilidad', house: 'movilidad' };
   return place && all.length <= 2 ? { href: place[3] ? `${place[0]}?q=${encodeURIComponent(wanted)}` : place[0], house: place[1] } : null;
+}
+
+/** The door for something in the middle of a sentence that nobody understood whole: "¿dónde queda el centro de salud más cercano?". */
+export function doorWithin(said: string): Door | null {
+  const words = plain(said).replace(/[?¿]/g, '').split(' ').filter(Boolean);
+  for (let many = A_FEW; many > 0; many -= 1) for (let at = 0; at + many <= words.length; at += 1) { const door = doorOf(words.slice(at, at + many).join(' ')); if (door) return door; }
+  return null;
 }
 
 export function whereTo(said: string, { talk }: { /** Not in Google Play's app, where her pages do not exist (config/app-store.ts). */ talk: boolean }): string {

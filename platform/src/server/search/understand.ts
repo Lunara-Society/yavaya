@@ -331,3 +331,14 @@ const SOMEWHERE = BOOK.filter(({ es }) => ['casa', 'apartamento', 'cuarto', 'ter
 export const instead = (look: Look, words: ReadonlyMap<string, string>): Look => ({ ...look, groups: look.groups.map((group) => { const word = words.get(group.said); return word ? groupOf([word], BY_NAME.get(nameKey([word]))) : group; }) });
 /** The same search at any price. */
 export const anyPrice = (look: Look): Look => ({ ...look, least: undefined, most: undefined, coin: undefined });
+
+/** Signs around a word. Matches the "¿" of "¿dónde" and the "?" of "gas?"; rejects "gas". Tester: https://regex101.com/?flavor=javascript&flags=gu&regex=%5E%5B%5E%5Cp%7BL%7D%5Cp%7BN%7D%5D%2B%7C%5B%5E%5Cp%7BL%7D%5Cp%7BN%7D%5D%2B%24 */
+const SIGNS = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
+/** "¿Dónde venden gas?" wants gas: the words that only ask are taken off both ends, and the rest stays as they wrote it. */
+export function wantedIn(said: string): string {
+  const words = said.split(' ').map((word) => word.replace(SIGNS, '')).filter(Boolean);
+  const little = (word: string | undefined) => word !== undefined && LITTLE.has(fold(word));
+  while (little(words[0])) words.shift();
+  while (little(words.at(-1))) words.pop();
+  return words.join(' ');
+}
