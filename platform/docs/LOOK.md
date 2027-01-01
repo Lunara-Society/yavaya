@@ -33,7 +33,7 @@ had published something.
 | Letters against their paper, also on boards, walls and pictures, by day and by night | 4.5 to 1 at least; 3 to 1 from 24 px; 7 to 1 for the main text | A cheap screen in the sun |
 | Smallest letters | 13 px; what is read, 16 px or more | Whoever reads slowly or sees little |
 | What a thumb touches | 44 px high at least on a telephone | Older hands, a moving bus |
-| Width | Nothing wider than the screen, from 390 px | |
+| Width | Nothing wider than the screen, from 390 px, and no words wider than the card or the button they are on | |
 | Spaced capitals, glass, glows | None | They are the signs of a machine, and the capitals are the hardest to read |
 | Movement without end | None. What moves is moved by whoever looks | docs/DESIGN-SYSTEM.md, "Motion with a reason" |
 | The wall that opens a district, on a telephone | Under 60 KB | Prepaid data |
@@ -247,8 +247,10 @@ it was also opened in the real Chromium 102 and 106: the home page, the walk, th
 
 A browser on a telephone can be told to ask for the page of a computer, and many turned it on once without knowing. Then every page is
 980 wide on a screen of some 412, and everything is less than half its size. The owner's own browser was like that on 1 January 2027, so
-**look at every page 980 wide too**, and not only 390 and 1366. The first page tells them how to take it off, in letters that can be read
-there (`.cy-desk`), by CSS alone: a finger, a page of 900 or more, and a screen under 640. A tablet and a computer never see it.
+**look at every page 980 wide too**, and not only 390 and 1366; it is also the width of a tablet on its side. `standard.cjs --tablet`
+measures it, and the first time it found the words of the way in written over the lights of the city, and a district's page squeezed
+between its two sides. The first page tells them how to take "Desktop site" off, in letters that can be read there (`.cy-desk`), by CSS
+alone: a finger, a page of 900 or more, and a screen under 640. A tablet and a computer never see it.
 
 ### What is real in the picture, and what is not
 

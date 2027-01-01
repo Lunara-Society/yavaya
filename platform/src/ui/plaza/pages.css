@@ -202,7 +202,7 @@ html[data-look="plaza"] .site dd > a { display: inline-block; padding-block: 12p
 html[data-look="plaza"] .site :is(.sc-daily-box, .vela-check) { min-height: 46px; gap: 10px; font-size: 1rem; }
 html[data-look="plaza"] .site :is(.sc-daily-box, .vela-check) input { width: 22px; height: 22px; }
 html[data-look="plaza"] .site :is(.sc-read, .vela-link) { display: inline-flex; align-items: center; min-height: 44px; margin-block: 0 -10px; font-size: 1rem; }
-html[data-look="plaza"] .site :is(.sc-today, .sc-status, .sc-date, .vela-eyebrow) { font-size: 0.92rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site :is(.sc-today, .sc-status, .sc-date, .vela-eyebrow, .sc-service-head) { font-size: 0.92rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
 /* The stamp on the pay is as wide as the pay, and a small heading stands by its own words. */
 html[data-look="plaza"] .site .sv-detail > .wk-pay { justify-self: start; }
 html[data-look="plaza"] .site .sv-detail > .sc-h-sm { margin-block: 12px -10px; }

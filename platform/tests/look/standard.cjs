@@ -3,6 +3,7 @@
  *
  *   BASE=http://localhost:3100 node tests/look/standard.cjs              every open page, on a telephone, by day
  *   … --night --wide                                                     by night, on a computer
+ *   … --tablet                                                           on a tablet on its side, or a telephone with "Desktop site" on
  *   … --city                                                             the city, as whoever has its link sees it while it is off
  *   … /mercadito /work                                                   only these pages
  *   … --all                                                              every finding, not only the kinds of it
@@ -111,6 +112,12 @@ function forbidden() {
   for (const el of document.querySelectorAll('body *')) {
     if (!el.getClientRects().length || el.closest('.idp,.idcard')) continue;
     const s = getComputedStyle(el);
+    // A card, a button or a box whose words are wider than itself.
+    if (el.scrollWidth > el.clientWidth + 2 && s.overflowX === 'visible' && (parseFloat(s.borderRightWidth) || !/^(rgba\(.*, 0\)|transparent)$/.test(s.backgroundColor)) && !/^(HTML|BODY|MAIN|HEADER|FOOTER|SECTION)$/.test(el.tagName)) {
+      const edge = el.getBoundingClientRect().right;
+      const out = [...el.querySelectorAll('*')].find((one) => one.getClientRects().length && one.textContent.trim() && ![...one.children].some((child) => child.textContent.trim()) && getComputedStyle(one).position !== 'absolute' && (() => { const range = document.createRange(); range.selectNodeContents(one); return [...range.getClientRects()].some((box) => box.right > edge + 1); })());
+      if (out) found.push({ kind: 'out of its frame', where: name(el), detail: `${el.scrollWidth - el.clientWidth}px`, text: out.textContent.trim().replace(/\s+/g, ' ').slice(0, 60) });
+    }
     if (s.backdropFilter && s.backdropFilter !== 'none') found.push({ kind: 'glass', where: name(el), detail: s.backdropFilter, text: '' });
     const halo = s.boxShadow.match(/(rgba?\([^)]*\)|color\([^)]*\)|#\w+) 0px 0px (\d+)px/);
     if (halo && Number(halo[2]) > 12) found.push({ kind: 'glow', where: name(el), detail: halo[0], text: '' });
@@ -135,9 +142,9 @@ async function onThePicture(photo, { box: [left, top, width, height], colour: [r
 
 (async () => {
   const args = process.argv.slice(2); const flag = (f) => args.includes(f); const only = args.filter((one) => one.startsWith('/'));
-  const wide = flag('--wide'); const night = flag('--night'); const city = flag('--city');
+  const wide = flag('--wide'); const tablet = flag('--tablet'); const night = flag('--night'); const city = flag('--city');
   const browser = await chromium.launch();
-  const context = await browser.newContext({ ...(wide ? { viewport: { width: 1280, height: 860 } } : { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }), locale: 'es-NI', timezoneId: 'America/Managua', storageState: process.env.STATE });
+  const context = await browser.newContext({ ...(wide ? { viewport: { width: 1280, height: 860 } } : { viewport: tablet ? { width: 980, height: 1100 } : { width: 390, height: 780 }, isMobile: true, hasTouch: true }), locale: 'es-NI', timezoneId: 'America/Managua', storageState: process.env.STATE });
   if (night) await context.addCookies([{ name: 'yav_theme', value: 'dark', url: BASE }]);
   if (city) await context.addCookies([{ name: 'yav_mirar', value: 'ciudad', url: BASE }]);
   if (process.env.SIGN_IN) {
@@ -189,14 +196,14 @@ async function onThePicture(photo, { box: [left, top, width, height], colour: [r
     } catch (error) { console.log(`${path}: ${String(error).split('\n')[0]}`); away += 1; } finally { await page.close(); }
   }
   await browser.close();
-  const all = [...kinds.values()]; const order = ['wider than the screen', 'hard to read', 'small to touch', 'small letters', 'glow', 'glass', 'moves without end', 'spaced capitals'];
+  const all = [...kinds.values()]; const order = ['wider than the screen', 'out of its frame', 'hard to read', 'small to touch', 'small letters', 'glow', 'glass', 'moves without end', 'spaced capitals'];
   for (const kind of order) {
     const these = all.filter((one) => one.kind === kind).sort((a, b) => b.pages.size - a.pages.size || b.times - a.times);
     if (!these.length) continue;
     console.log(`\n── ${kind}: ${these.reduce((sum, one) => sum + one.times, 0)} in ${these.length} places`);
     for (const one of flag('--all') ? these : these.slice(0, 40)) console.log(`  ${one.detail.padEnd(9)} ${one.where}  “${one.text}”  ${one.pages.size > 3 ? `${one.pages.size} pages, ${[...one.pages][0]}` : [...one.pages].join(' ')}`);
   }
-  const failing = all.filter((one) => ['wider than the screen', 'hard to read', 'small to touch', 'small letters', 'glow', 'glass', 'moves without end'].includes(one.kind));
-  console.log(`\n${measured} pages measured ${city ? 'in the city' : night ? 'by night' : 'by day'} on a ${wide ? 'computer' : 'telephone'}: ${failing.length ? `${failing.length} places under the standard` : 'all of them inside the standard'}.`);
+  const failing = all.filter((one) => ['wider than the screen', 'out of its frame', 'hard to read', 'small to touch', 'small letters', 'glow', 'glass', 'moves without end'].includes(one.kind));
+  console.log(`\n${measured} pages measured ${city ? 'in the city' : night ? 'by night' : 'by day'} on a ${wide ? 'computer' : tablet ? 'tablet' : 'telephone'}: ${failing.length ? `${failing.length} places under the standard` : 'all of them inside the standard'}.`);
   process.exit(failing.length || away ? 1 : 0);
 })();

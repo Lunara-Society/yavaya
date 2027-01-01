@@ -218,10 +218,10 @@ html[data-look="plaza"] .vt .btn-gold { background: #5a3391; color: #ffffff; bor
   .pz-panel { position: absolute; inset: calc(100% + 8px) 0 auto auto; width: min(920px, calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - 96px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; padding: 10px 28px 20px; border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: var(--shadow); }
   .pz-panel li > a, .pz-panel li button { min-height: 42px; }
   .pz-foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pz-foot li a { min-height: 34px; }
 }
 @media (min-width: 1000px) {
   .pz-foot { padding-bottom: 40px; }
+  .pz-foot li a { min-height: 34px; }
   .pz .pz-dock { display: none; }
   .pz-foot-in { grid-template-columns: 1.1fr 1.2fr 1.2fr 1fr; }
   .pz-foot ul:not(.pz-houses) { grid-template-columns: minmax(0, 1fr); }
@@ -237,7 +237,9 @@ html[data-look="plaza"] .vt .btn-gold { background: #5a3391; color: #ffffff; bor
   .pz-menu { order: 3; }
   .pz-wall img { height: clamp(250px, 25vw, 380px); object-position: 50% 86%; }
   .pz-board { top: 14%; }
-  /* The words at the left of the wall, on a paper of their own. */
+}
+/* The way in, from where its picture stands beside the form: its words on a paper of their own, and not over the picture. */
+@media (min-width: 900px) {
   html[data-look="plaza"] .site .auth-split { border: 1px solid var(--line); border-radius: 18px; box-shadow: none; background: var(--surface); }
   html[data-look="plaza"] .site .auth-art { display: block; background: var(--surface-2); }
   html[data-look="plaza"] .site .auth-art-photo { position: static; aspect-ratio: 16 / 8; }

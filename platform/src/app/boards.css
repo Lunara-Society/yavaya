@@ -26,7 +26,9 @@
 .bd-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; }
 /* The subdistricts scroll sideways on a phone; without this the row would widen the whole page. */
 .bd-rail, .bd-main, .bd-side { min-width: 0; }
-@media (min-width: 900px) { .bd-layout { grid-template-columns: 240px minmax(0, 1fr) 260px; align-items: start; } }
+/* Three columns need the width of a computer. On a tablet on its side what is beside the page goes under it, or the page is a strip. */
+@media (min-width: 900px) { .bd-layout { grid-template-columns: 220px minmax(0, 1fr); align-items: start; } .bd-side { grid-column: 2; } }
+@media (min-width: 1160px) { .bd-layout { grid-template-columns: 240px minmax(0, 1fr) 260px; } .bd-side { grid-column: auto; } }
 .bd-column { max-width: 720px; padding: 32px var(--gutter) 0; }
 
 .bd-rail-title { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; margin: 0 0 10px; }

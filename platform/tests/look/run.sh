@@ -24,14 +24,16 @@ node tests/look/look.cjs "$@"
 # With something after it, somebody is approving or looks at one page. The rest is the whole check.
 [ "$#" -eq 0 ] || exit 0
 
-# The standard of the look, on the real pages (docs/LOOK.md): every open page on a telephone by day and in the city, and one of each kind by night and on a computer.
+# The standard of the look, on the real pages (docs/LOOK.md): every open page on a telephone by day and in the city, in the city also as wide as a tablet on
+# its side, and one of each kind by night and on a computer.
 KINDS="/ /districts /publicar /mercadito /work /salud /sanctuary /a-cuanto-esta /roxi/chat /roxi/guias /help /login /planes"
 export BASE=http://localhost:3100
 node tests/look/standard.cjs > /tmp/standard-day.txt 2>&1 & DAY=$!
 { node tests/look/standard.cjs --night $KINDS && node tests/look/standard.cjs --wide $KINDS && node tests/look/standard.cjs --city --wide $KINDS; } > /tmp/standard-more.txt 2>&1 & MORE=$!
 node tests/look/standard.cjs --city > /tmp/standard-city.txt 2>&1 & CITY=$!
-WELL=0; wait "$DAY" || WELL=1; wait "$MORE" || WELL=1; wait "$CITY" || WELL=1
-cat /tmp/standard-day.txt /tmp/standard-more.txt /tmp/standard-city.txt
+node tests/look/standard.cjs --city --tablet > /tmp/standard-tablet.txt 2>&1 & TABLET=$!
+WELL=0; for ONE in "$DAY" "$MORE" "$CITY" "$TABLET"; do wait "$ONE" || WELL=1; done
+cat /tmp/standard-day.txt /tmp/standard-more.txt /tmp/standard-city.txt /tmp/standard-tablet.txt
 [ "$WELL" -eq 0 ] || { echo "Something is under the standard: docs/LOOK.md says what each one is." >&2; exit 1; }
 
 # The look that was there before is one switch away, so it has to open as it was. Before the examples go in: its pictures are of empty pages.
@@ -53,3 +55,4 @@ BASE=http://localhost:3101 node tests/look/standard.cjs $(of pages)
 SIGN_IN="$(of member)" BASE=http://localhost:3101 node tests/look/standard.cjs $(of pages) $(of signedIn)
 SIGN_IN="$(of member)" BASE=http://localhost:3101 node tests/look/standard.cjs --night $(of pages) $(of signedIn)
 SIGN_IN="$(of member)" BASE=http://localhost:3101 node tests/look/standard.cjs --city $(of pages) $(of signedIn)
+SIGN_IN="$(of member)" BASE=http://localhost:3101 node tests/look/standard.cjs --city --tablet $(of pages) $(of signedIn)
