@@ -1,0 +1,90 @@
+name: Ciudad
+# Makes the picture of the city by night (tools/ciudad), cut in pieces so that many machines draw at once, and the small models of
+# the fifteen places. Everything is left in the run's files; nothing is published. It starts when tools/ciudad/call.json changes.
+on:
+  push:
+    branches: [claude/cosas]
+    paths: ['tools/ciudad/call.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ciudad
+  cancel-in-progress: false
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tiles: ${{ steps.read.outputs.tiles }}
+      shares: ${{ steps.read.outputs.shares }}
+      models: ${{ steps.read.outputs.models }}
+      size: ${{ steps.read.outputs.size }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false, sparse-checkout: tools/ciudad }
+      - id: read
+        run: |
+          python3 - <<'P' >> "$GITHUB_OUTPUT"
+          import json, re
+          c = json.load(open('tools/ciudad/call.json')); keys = c['places'] + c['models']
+          if not all(re.fullmatch(r'[a-z]+', k) for k in keys): raise SystemExit('call.json')
+          w, h, n, x, y = (int(c[k]) for k in ('width', 'height', 'samples', 'across', 'down'))
+          print('size=' + f'{w} {h} {n} {x} {y}'); print('tiles=' + json.dumps(list(range(x * y)) if c['city'] else []))
+          cut = lambda a, k: [' '.join(a[i::k]) for i in range(k) if a[i::k]]
+          print('shares=' + json.dumps(cut(c['places'], 3))); print('models=' + json.dumps(cut(c['models'], 5)))
+          P
+  tile:
+    needs: call
+    if: needs.call.outputs.tiles != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { tile: '${{ fromJSON(needs.call.outputs.tiles) }}' }
+    steps: &draw
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false, sparse-checkout: tools/ciudad }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Bring Blender
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libx11-6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+          pip install --no-cache-dir -q bpy==5.3.1 shapely==2.2.0 scipy
+      - name: Draw
+        env:
+          SIZE: ${{ needs.call.outputs.size }}
+          TILE: ${{ matrix.tile }}
+          PLACES: ${{ matrix.places }}
+          MODELS: ${{ matrix.models }}
+        run: |
+          mkdir -p out; cd tools/ciudad; read -r W H N X Y <<< "$SIZE"; O="$GITHUB_WORKSPACE/out"
+          if [ -n "$TILE" ]; then python city.py "$O/tile-$TILE.exr" "$W" "$H" "$N" "tile=$TILE,$X,$Y" | grep -vE '^Fra:|^$' | tail -5; test -s "$O/tile-$TILE.exr"; fi
+          for p in $PLACES; do python city.py "$O/place-$p.exr" "$W" "$H" 48 "place=$p" | grep -E 'BOX|done' | tee -a "$O/boxes-$p.txt"; test -s "$O/place-$p.exr"; done
+          if [ -n "$PLACES" ] && [[ "$PLACES" == *mercadito* ]]; then python city.py "$O/flat.exr" 1920 1363 24 flat=1 | tail -1; fi
+          for m in $MODELS; do for part in base,body,roof base body roof; do python model.py "$m" "$O/model-$m-${part//,/}.exr" 1000 720 72 "$part" | tail -1; done; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ github.job }}-${{ strategy.job-index }}
+          path: out
+          compression-level: 0
+          retention-days: 10
+  place:
+    needs: call
+    if: needs.call.outputs.shares != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { places: '${{ fromJSON(needs.call.outputs.shares) }}' }
+    steps: *draw
+  model:
+    needs: call
+    if: needs.call.outputs.models != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { models: '${{ fromJSON(needs.call.outputs.models) }}' }
+    steps: *draw
