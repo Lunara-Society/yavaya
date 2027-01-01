@@ -30,6 +30,14 @@ WELL=0; wait "$DAY" || WELL=1; wait "$MORE" || WELL=1
 cat /tmp/standard-day.txt /tmp/standard-more.txt
 [ "$WELL" -eq 0 ] || { echo "Something is under the standard: docs/LOOK.md says what each one is." >&2; exit 1; }
 
+# The look that was there before is one switch away, so it has to open as it was. Before the examples go in: its pictures are of empty pages.
+psql -q "$DATABASE_URL" -c "insert into feature_flags (key, description, enabled) values ('look.plaza', 'La plaza', false) on conflict (key) do update set enabled = false"
+# A switch is noticed within a minute.
+for _ in $(seq 45); do curl -s "$BASE/" | grep -q 'data-look="plaza"' || break; sleep 2; done
+LOOK_APPROVED=before node tests/look/look.cjs inicio mercadito trabajo
+# On again, for the site that opens next.
+psql -q "$DATABASE_URL" -c "update feature_flags set enabled = true where key = 'look.plaza'"
+
 # The same with something in the pages (examples.ts): an empty page hides what is wrong with a card. A second site, because this one keeps pictures.
 node tests/e2e/media-stand-in.cjs 9333 > /dev/null 2>&1 & BUCKET=$!
 export MEDIA_STORAGE_PROVIDER=s3 MEDIA_S3_ENDPOINT=http://127.0.0.1:9333 MEDIA_S3_BUCKET=look MEDIA_S3_ACCESS_KEY_ID=look MEDIA_S3_SECRET_ACCESS_KEY=look MEDIA_S3_FORCE_PATH_STYLE=true
@@ -40,9 +48,3 @@ of() { node -p "const it = require('/tmp/look-examples.json').$1; Array.isArray(
 BASE=http://localhost:3101 node tests/look/standard.cjs $(of pages)
 SIGN_IN="$(of member)" BASE=http://localhost:3101 node tests/look/standard.cjs $(of pages) $(of signedIn)
 SIGN_IN="$(of member)" BASE=http://localhost:3101 node tests/look/standard.cjs --night $(of pages) $(of signedIn)
-
-# The look that was there before is one switch away, so it has to open as it was.
-psql -q "$DATABASE_URL" -c "insert into feature_flags (key, description, enabled) values ('look.plaza', 'La plaza', false) on conflict (key) do update set enabled = false"
-# A switch is noticed within a minute.
-for _ in $(seq 45); do curl -s "$BASE/" | grep -q 'data-look="plaza"' || break; sleep 2; done
-LOOK_APPROVED=before node tests/look/look.cjs inicio mercadito trabajo

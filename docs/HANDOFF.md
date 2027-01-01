@@ -587,12 +587,16 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **The words** (`platform/docs/VOICE.md`): Yavaya is now **"La plaza de Centroamérica"**, in the title, the descriptions, shared links, e-mails, WhatsApp and Roxi. A test (`tests/unit/plain-words.test.ts`) keeps "digital", "IA", "plataforma" and "ecosistema" out of what
   people read. Kept on purpose, because they are the honest answer: privacy, terms, the label "Hecho con IA" on videos, "Conecta tu IA", and Roxi's own "soy un programa". **Live since 31 December, 21:29 UTC** (`5745d1f`), with Dot's Closed Alpha access of the same day.
   Google shows the old title until it reads the page again. The narrated guide video still says "el hogar digital" (29.9 to 33.3 s): it needs the narrator's voice.
+  **Outside our site**, read on 1 January 2027, the old words are still on: Product Hunt ("Spanish-first AI for local commerce and everyday life", with the tag Artificial Intelligence), the YouTube channel ("la plataforma digital de Centroamérica
+  y México … tu asistente inteligente") and the description of this repository ("La Civilización Digital de Centroamérica"; its settings are closed to this session). The bio on Instagram is well. No LinkedIn page was found by a search. The
+  owner got the new texts on that day, to paste or to hand to Dot. Search Console is verified for yavaya.lat: he can ask there for the home page to be read again.
 - **The look** (`platform/docs/LOOK.md`, "La plaza"): a street of fifteen painted houses by daylight, made by us (`tools/calle`). New frame, home page, openings of every district, share card. The look from before is one switch away: Admin → Diseño del sitio → "La plaza".
   What it has to respect is written as numbers and measured on the real pages (`tests/look/standard.cjs`). The coin of the tokens left the centre of the bar for the thumb, where "Vender" is now; the balance is in the menu.
   Dot's pages of the same day (Lo Busco, Cotizaciones, Resultados, `/cotiza`, `220fca0`) came in dressed for the night and saying "vos": they have the new paint (`ui/plaza/trade.css`) and say "tú", and nothing of how they work was touched.
   Looked at empty, everything was well; filled with examples (`tests/look/examples.ts`) it was not, and that is now part of every push. On the way: prices say C$, Q, L, ₡ and not "NIO", and "En vivo" no longer floats over the page: it is "Lo último", at its end.
   NOT DONE: the phone app keeps its own look (Dot's); the films of each district are the ones from before.
 - To decide with him: whether "Tokens" should be called "fichas". It is in the terms, the shop and Stripe, so nothing was renamed.
+- To ask the lawyer when there is a company: a business directory in Spain lists "Yavaya.es" as a brand of an advertising agency (seen once on 1 January 2027, not verified).
 
 ## 26 December 2026: the founder offer for businesses
 - The owner approved the prices of the first campaign in Nicaragua: **30 days free from the day the business is published, then C$490 a month** for the first 50 businesses, until 31 January 2027, fixed for 12 months from

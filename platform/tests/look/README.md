@@ -9,11 +9,12 @@ that is for whoever looks at the picture.
 
 Then `standard.cjs` measures the real pages against the standard of the look
 (`docs/LOOK.md`): letters that can be read, buttons a thumb can touch, nothing
-wider than the screen. First the empty pages, then the same with something in
-them (`examples.ts`: ads, requests, jobs, notes, animals), as a visitor and as
-a member. And at the end the look is turned off and three pages
-are compared with `before/`, as they were until 31 December 2026: the way back
-is one switch, and it has to work the day somebody needs it.
+wider than the screen. Then the look is turned off and three pages are compared
+with `before/`, as they were until 31 December 2026: the way back is one switch,
+and it has to work the day somebody needs it. Last, on again, the pages with
+something in them (`examples.ts`: ads, requests, jobs, notes, animals), as a
+visitor and as a member. In that order: the pictures of `before/` are of pages
+without ads.
 
 ```bash
 npm run build
