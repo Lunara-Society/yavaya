@@ -612,6 +612,10 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **Live since 1 January 2027, 14:12 UTC** (`a2ab493f`), with `look.ciudad` off. On the live site, as a simple telephone with a slow connection sees it the first time: 1.9 seconds by night, 1.6 by day.
 - The same day, filming it, three things were found and put right: the box gave the whole sentence to the search, and "¿cuánto cuesta el arroz?" brought rooms to rent; she heard "¿cuánto cuesta una cama?" as moving house, on her own page too;
   and with a mouse the walk stopped, because the browser carried the picture away as a file. Now the search looks for what Roxi understood (`platform/docs/LOOK.md`, "The box"), and each of them has its tests.
+  Live since 14:54 UTC (`b5eca390`).
+- And a fourth: on a browser of 2022 (Android 6, or a Samsung browser that was never updated) the city had no height. Put right and live since 15:17 UTC (`163f19bf`); `platform/docs/LOOK.md`, "Telephones that are not updated any more".
+  To look at a page in the real ones: `https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64/<number>/chrome-linux.zip`, 1036826 is Chromium 106 and 992733 is 102; the Playwright that is here opens both with `executablePath`.
+- After each of the three the whole visit was made on the live site (`BASE=https://yavaya.lat node tests/e2e/ciudad.cjs`, 20 checks without an account) and the server's log had nothing. He was sent the link, a film of 28 seconds and three pictures.
 - NOT DONE: other cities (only Granada is drawn; the zone they choose changes what is listed and not the picture); the phone app keeps its own look; nobody has tried it on a real Samsung yet.
 
 ## 26 December 2026: the founder offer for businesses
