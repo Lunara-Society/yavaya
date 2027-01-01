@@ -585,7 +585,7 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - The owner saw how a search engine described Yavaya ("the digital home of Central America", "a digital ecosystem positioned as infrastructure") and wrote: "Word like digital and AI males people feel uncomfortable and don't wanna interact with
   it. We need to change that. We need something much better. And we need a major update on website. The visual interface needs a massive update." He pasted only the end of a "master directive" written by another AI: the directive itself never arrived.
 - **The words** (`platform/docs/VOICE.md`): Yavaya is now **"La plaza de Centroamérica"**, in the title, the descriptions, shared links, e-mails, WhatsApp and Roxi. A test (`tests/unit/plain-words.test.ts`) keeps "digital", "IA", "plataforma" and "ecosistema" out of what
-  people read. Kept on purpose, because they are the honest answer: privacy, terms, the label "Hecho con IA" on videos, "Conecta tu IA", and Roxi's own "soy un programa". **Live since 31 December, 21:29 UTC** (`5745d1f`), with Dot's Closed Alpha access of the same day.
+  people read. Kept on purpose, because they are the honest answer: privacy, terms, the label "Hecho con IA" on videos, "Conecta tu IA", and Roxi's own "soy un programa". (On 1 January he asked for those to go too: see that day.) **Live since 31 December, 21:29 UTC** (`5745d1f`), with Dot's Closed Alpha access of the same day.
   Google shows the old title until it reads the page again. The narrated guide video still says "el hogar digital" (29.9 to 33.3 s): it needs the narrator's voice.
   **Outside our site**, read on 1 January 2027, the old words are still on: Product Hunt ("Spanish-first AI for local commerce and everyday life", with the tag Artificial Intelligence), the YouTube channel ("la plataforma digital de Centroamérica
   y México … tu asistente inteligente") and the description of this repository ("La Civilización Digital de Centroamérica"; its settings are closed to this session). The bio on Instagram is well. No LinkedIn page was found by a search. The
@@ -621,6 +621,16 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - And a fourth: on a browser of 2022 (Android 6, or a Samsung browser that was never updated) the city had no height. Put right and live since 15:17 UTC (`163f19bf`); `platform/docs/LOOK.md`, "Telephones that are not updated any more".
   To look at a page in the real ones: `https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64/<number>/chrome-linux.zip`, 1036826 is Chromium 106 and 992733 is 102; the Playwright that is here opens both with `executablePath`.
 - After each of the three the whole visit was made on the live site (`BASE=https://yavaya.lat node tests/e2e/ciudad.cjs`, 20 checks without an account) and the server's log had nothing. He was sent the link, a film of 28 seconds and three pictures.
+- Every page also fits a tablet on its side and a telephone with "Desktop site" on: live since 17:40 UTC (`166186a2`).
+- **No "digital", no "IA", no "AI" at all.** He sent a screenshot of Google ("El hogar digital de Centroamérica") and wrote: "And this must change. We can't have digital or AI. People think everything is AI and will never open the website. Change that."
+  The site had said "La plaza de Centroamérica" since the night before, but Google had last read the first page on 19 December. What was left is gone too: "Conecta tu IA" is "Conecta ChatGPT o Claude", a video is "Hecho por computadora", and
+  the privacy page says "inteligencia artificial" once, where it explains what Roxi is, and asks search engines not to quote it. Live since 18:36 UTC (`c2dca6f6`). The sitemap carries the day on which the pages changed
+  (`PAGES_CHANGED` in `platform/src/server/seo.ts`, by hand; `platform/docs/VOICE.md`), the English first page tells Google that it exists, and the sitemap was sent again in Search Console at 18:37 UTC. Only he can press "Request
+  indexing" there, and nobody can promise a date.
+  **Still saying it, outside the site:** the reel of 5 November on Instagram, Product Hunt, the channel's text on YouTube, the description of this repository, a post by a "Rosario" in Aprender ("una asistente digital"), the narrated
+  guide (29.9 to 33.5 s), and three places of Dot's phone app (`app-next/src/strings.ts`, `app-next/src/words/safety.ts`, `mobile/src/listing/schema.ts`).
+- **Her new photograph.** He sent one of Roxi ("I'll just send you a new Roxi photo you can use") and it is on the whole website: the first page, her page, the guides, what she remembers, and her round button. Only cut and made smaller
+  (`tools/roxi/README.md`). The app, her clips and the reference for 3D are the same as before.
 - NOT DONE: other cities (only Granada is drawn; the zone they choose changes what is listed and not the picture); the phone app keeps its own look; nobody has tried it on a real Samsung yet.
 
 ## 26 December 2026: the founder offer for businesses

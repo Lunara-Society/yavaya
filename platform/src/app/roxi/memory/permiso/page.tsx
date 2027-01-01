@@ -35,7 +35,7 @@ export default async function RoxiMemoryPermissionPage({ searchParams }: { searc
   return (
     <AppShell t={t} language={language} theme={theme} member={member}>
       <section className="mm-permit">
-        <img src="/roxi/roxi-portrait-720.webp" alt="Roxi" width={720} height={800} />
+        <img src="/roxi/retrato-900.webp" alt="Roxi" width={900} height={1000} />
         <div className="mm-permit-words">
           <h1 className="rx-title">{t('roxi.memory.permission.title')}</h1>
           <p className="rx-lead">{t('roxi.memory.permission.lead')}</p>

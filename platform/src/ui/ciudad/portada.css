@@ -119,7 +119,7 @@ html[data-city][data-theme="dark"] .site .cy-ask input { flex: 1; min-width: 0; 
 .cy-looking, .cy-note, .cy-trouble p, .cy-none p { color: var(--text-2); font-size: 1.02rem; }
 .cy-note { padding-left: 12px; border-left: 2px solid var(--gold); }
 .cy-trouble, .cy-none { display: grid; gap: 12px; justify-items: start; }
-.cy-her { flex: none; display: block; width: 46px; height: 46px; border-radius: 50%; background: url("/roxi/roxi-cara.webp") 50% / cover; }
+.cy-her { flex: none; display: block; width: 46px; height: 46px; border-radius: 50%; background: url("/roxi/cara-184.webp") 50% / cover; }
 .cy-says { display: flex; gap: 12px; align-items: flex-start; }
 .cy-says > div { flex: 1; display: grid; gap: 9px; min-width: 0; }
 .cy-says p { font-size: 1.02rem; line-height: 1.45; color: var(--text-2); }
@@ -177,7 +177,12 @@ html[data-city][data-theme="dark"] .site .cy-band h2 { margin: 0 0 8px; font-siz
 .cy-day img { display: block; width: 74px; height: 74px; }
 .cy-day a:hover { background: var(--surface); }
 .cy-roxi .wrap, .cy-shop .wrap { display: grid; gap: 22px; }
-.cy-roxi img { width: 168px; height: 168px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; }
+/* Roxi under her arch, at dusk. The picture ends where the page's own night begins: above it, at its foot, and at its sides on a wide screen. */
+.cy-roxi { position: relative; padding-top: 0; overflow: hidden; }
+.cy-arch { display: block; position: relative; aspect-ratio: 1140 / 1311; margin-bottom: -64px; }
+.cy-arch img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; }
+.cy-arch::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#030a0b, rgba(3, 10, 11, 0) 7%, rgba(3, 10, 11, 0) 60%, rgba(3, 10, 11, 0.86) 87%, #030a0b); }
+.cy-roxi .wrap { position: relative; }
 .cy-roxi p, .cy-shop p { margin: 0 0 16px; color: var(--text-2); font-size: 1.06rem; }
 .cy-roxi .cy-chips { margin-bottom: 20px; }
 .cy-trust { display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; }
@@ -267,8 +272,12 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
   .cy-day { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px 14px; }
   .cy-day img { width: 92px; height: 92px; }
   .cy-band { padding: 64px 0; }
-  .cy-roxi .wrap, .cy-shop .wrap { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 44px; align-items: center; }
-  .cy-roxi img { width: 260px; height: 260px; }
+  .cy-shop .wrap { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 44px; align-items: center; }
+  .cy-roxi { display: grid; align-items: center; min-height: clamp(560px, 50vw, 760px); padding: 72px 0; }
+  .cy-arch { position: absolute; inset: 0 auto 0 max(0px, calc(50% - 760px)); width: min(52vw, 780px); margin: 0; aspect-ratio: auto; }
+  .cy-arch::after { background: linear-gradient(to right, #030a0b, rgba(3, 10, 11, 0) 14%, rgba(3, 10, 11, 0) 60%, #030a0b 99%), linear-gradient(#030a0b, rgba(3, 10, 11, 0) 9%, rgba(3, 10, 11, 0) 72%, #030a0b); }
+  .cy-roxi .wrap { grid-template-columns: 1fr 1fr; gap: 0; }
+  .cy-roxi .wrap > div { grid-column: 2; padding-left: 28px; }
   .cy-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px; }
 }
 @media (min-width: 900px) {

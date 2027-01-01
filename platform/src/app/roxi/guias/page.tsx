@@ -53,8 +53,8 @@ export default async function GuidesPage({ searchParams }: { searchParams: Promi
           <p className="rx-lead">{ui.lead}</p>
         </div>
         <picture>
-          <source media="(max-width: 819px)" srcSet="/roxi/roxi-face-434.webp" />
-          <img src="/roxi/roxi-portrait-720.webp" alt="" width={720} height={800} decoding="async" />
+          <source media="(max-width: 819px)" srcSet="/roxi/busto-560.webp" />
+          <img src="/roxi/retrato-900.webp" alt="" width={900} height={1000} decoding="async" />
         </picture>
         <form className="gg-search" action="/roxi/guias" role="search">
           <input type="search" name="q" defaultValue={said} placeholder={ui.placeholder} aria-label={ui.heading} maxLength={300} enterKeyHint="search" />

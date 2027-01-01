@@ -111,9 +111,9 @@ export default async function RoxiMemoryPage({ searchParams }: { searchParams: P
           <p className="rx-lead">{t('roxi.memory.lead')}</p>
         </div>
         <picture>
-          {/* On a phone the column is narrow: her face and collar, so that YAVAYA on the jacket is never cut in half. */}
-          <source media="(max-width: 819px)" srcSet="/roxi/roxi-face-434.webp" />
-          <img src="/roxi/roxi-portrait-720.webp" alt="" width={720} height={800} />
+          {/* On a phone the column is narrow: her face down to her collar, so that YAVAYA on the jacket is never cut in half. */}
+          <source media="(max-width: 819px)" srcSet="/roxi/busto-560.webp" />
+          <img src="/roxi/retrato-900.webp" alt="" width={900} height={1000} />
         </picture>
       </section>
 

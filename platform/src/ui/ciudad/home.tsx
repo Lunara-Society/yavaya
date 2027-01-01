@@ -95,9 +95,15 @@ export function CityHome({ c, t, locale, talk, pulse, offer, name }: {
 
       {talk ? (
         <section className="cy-band cy-roxi" aria-labelledby="cy-r">
+          {/* The owner's photograph of her, under an arch at dusk, only cut (tools/roxi/fotos.mjs): the night of the page comes over its edges, never over her. */}
+          <picture className="cy-arch">
+            <source media="(max-width: 699px)" type="image/avif" srcSet="/roxi/arco-m-720.avif 720w, /roxi/arco-m-1140.avif 1140w" sizes="100vw" />
+            <source media="(max-width: 699px)" srcSet="/roxi/arco-m-720.webp 720w, /roxi/arco-m-1140.webp 1140w" sizes="100vw" />
+            <source type="image/avif" srcSet="/roxi/arco-960.avif 960w, /roxi/arco-1440.avif 1440w" sizes="min(52vw, 780px)" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized, served from /public */}
+            <img src="/roxi/arco-960.webp" srcSet="/roxi/arco-960.webp 960w, /roxi/arco-1440.webp 1440w" sizes="min(52vw, 780px)" width={1440} height={1870} alt="" loading="lazy" decoding="async" />
+          </picture>
           <div className="wrap">
-            {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized, served from /public; her approved portrait as it is */}
-            <img src="/roxi/roxi-portrait-720.webp" width={720} height={800} alt="" loading="lazy" decoding="async" />
             <div>
               <h2 id="cy-r">{t('plaza.roxi.title')} {t('plaza.roxi.offer')}</h2>
               <p>{t('plaza.roxi.text')}</p>
