@@ -81,7 +81,7 @@ export const plazaEs = {
   'plaza.foot.pictures': 'Las casas y las cosas de estas páginas son imágenes hechas para Yavaya, no fotos de lugares ni de anuncios reales.',
 
   'ops.looks.plaza.name': 'La plaza: la calle de casas pintadas',
-  'ops.looks.plaza.on_note': 'Todo el sitio va de día: la portada es una calle con una casa por distrito, y cada distrito abre con su pared pintada. Quien eligió «Oscuro» la ve de noche.',
+  'ops.looks.plaza.on_note': 'Es lo que se ve cuando la ciudad de noche está apagada: todo el sitio de día, con una calle y una casa por distrito. La ciudad va encima de la plaza: si apagas esta, se apagan las dos.',
   'ops.looks.plaza.off_note': 'El sitio está como estaba hasta el 31 de diciembre de 2026: oscuro, dorado y con las fotos de antes. Los otros interruptores de esta página vuelven a contar.',
   'ops.looks.plaza.turn_off': 'Volver al diseño oscuro de antes',
   'ops.looks.plaza.turn_on': 'Usar la plaza',
@@ -169,7 +169,7 @@ export const plazaEn: Record<keyof typeof plazaEs, string> = {
   'plaza.foot.pictures': 'The houses and things on these pages are pictures made for Yavaya, not photos of real places or listings.',
 
   'ops.looks.plaza.name': 'La plaza: the street of painted houses',
-  'ops.looks.plaza.on_note': 'The whole site is by daylight: the home page is a street with a house for each district, and every district opens with its painted wall. Whoever chose "Dark" sees it by night.',
+  'ops.looks.plaza.on_note': 'It is what is seen while the city by night is off: the whole site by daylight, a street with a house for each district. The city stands on la plaza: turn this off and both go off.',
   'ops.looks.plaza.off_note': 'The site is as it was until 31 December 2026: dark, gold and with the pictures from before. The other switches on this page count again.',
   'ops.looks.plaza.turn_off': 'Go back to the dark design from before',
   'ops.looks.plaza.turn_on': 'Use la plaza',

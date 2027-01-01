@@ -10,6 +10,9 @@ export SESSION_SECRET=look-only-secret-value-that-is-long-enough-000000 SIGNAL_P
 if curl -s -o /dev/null http://localhost:3100/; then echo "Port 3100 is taken: close what is there first." >&2; exit 1; fi
 psql -q "$SERVER/postgres" -c 'drop database if exists yavaya_look with (force)' -c 'create database yavaya_look'
 node dist/scripts/release.cjs > /dev/null
+# Everybody sees the city. The street by daylight that was there before it is one switch away, so it is measured too: here that switch is turned, and the
+# city is seen by its link (docs/LOOK.md, "Seeing it first").
+psql -q "$DATABASE_URL" -c "insert into feature_flags (key, description, enabled) values ('look.ciudad', 'La ciudad', false) on conflict (key) do update set enabled = false"
 # Started without npx, so that closing it closes the site itself and not only what called it.
 node node_modules/next/dist/bin/next start -p 3100 > /tmp/look-server.log 2>&1 &
 SITE=$!

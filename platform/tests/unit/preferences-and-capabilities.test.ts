@@ -7,6 +7,7 @@ import {
   isLanguagePreference,
   isCandlelit,
   isThemePreference,
+  siteTheme,
   themeAttributeAt,
   themeAttributeFor,
 } from '@/config/preferences';
@@ -38,6 +39,19 @@ describe('display preferences', () => {
     expect(themeAttributeFor('system')).toBeNull();
     expect(themeAttributeFor('light')).toBe('light');
     expect(themeAttributeFor('dark')).toBe('dark');
+  });
+});
+
+describe('the colours of the site', () => {
+  const all = ['system', 'light', 'dark'] as const;
+
+  it('are the night for everybody while the city is on, whatever they chose before it', () => {
+    for (const preference of all) for (const plaza of [true, false]) expect(siteTheme({ city: true, plaza, preference })).toBe('dark');
+  });
+
+  it('are what each one chose when the owner goes back: by day in the plaza, and the telephone\'s before it', () => {
+    expect(all.map((preference) => siteTheme({ city: false, plaza: true, preference }))).toEqual(['light', 'light', 'dark']);
+    expect(all.map((preference) => siteTheme({ city: false, plaza: false, preference }))).toEqual([null, 'light', 'dark']);
   });
 });
 

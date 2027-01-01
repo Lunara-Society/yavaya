@@ -18,7 +18,7 @@ export const LOOK_KEYS = ['ciudad', 'plaza', 'home', 'worlds', 'guardian', 'logo
 export type LookKey = (typeof LOOK_KEYS)[number];
 
 const FLAG: Record<LookKey, string> = {
-  // The city by night (docs/LOOK.md, ui/ciudad): the plaza's night, for whoever has chosen nothing. Off, only whoever opens its link sees it.
+  // The city by night (docs/LOOK.md, ui/ciudad), for everybody. Off, the street by daylight, and only whoever opens its link sees the city.
   ciudad: 'look.ciudad',
   // The street of painted houses, by daylight (docs/LOOK.md, ui/plaza); off, the site by night as it was until 31 December 2026.
   plaza: 'look.plaza',

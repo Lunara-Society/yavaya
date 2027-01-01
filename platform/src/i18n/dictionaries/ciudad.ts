@@ -67,12 +67,11 @@ export const ciudadEs = {
   'ciudad.publish.diaspora': 'Algo para los que están lejos',
 
   'ops.looks.ciudad.name': 'La ciudad de noche',
-  'ops.looks.ciudad.on_note': 'Todo el mundo entra a la ciudad de noche: la portada es Granada vista desde arriba, con un lugar encendido por distrito. Quien elige «De día» ve la plaza.',
-  'ops.looks.ciudad.off_note': 'Solo la ve quien abre yavaya.lat/?mirar=ciudad. Los demás ven la plaza.',
-  'ops.looks.ciudad.turn_off': 'Volver a la plaza',
+  'ops.looks.ciudad.on_note': 'Todo el mundo entra a la ciudad de noche: la portada es Granada vista desde arriba, con un lugar encendido por distrito. La calle de día no la ve nadie; queda guardada por si un día la quieres.',
+  'ops.looks.ciudad.off_note': 'Solo la ve quien abre yavaya.lat/?mirar=ciudad. Los demás ven la calle de día.',
+  'ops.looks.ciudad.turn_off': 'Volver a la calle de día',
   'ops.looks.ciudad.turn_on': 'Encender la ciudad para todos',
   'ops.looks.ciudad.see': 'Verla antes que los demás',
-  'ciudad.theme.hint': 'De día es la plaza; de noche, la ciudad.',
 } as const;
 
 export const ciudadEn: Record<keyof typeof ciudadEs, string> = {
@@ -143,10 +142,9 @@ export const ciudadEn: Record<keyof typeof ciudadEs, string> = {
   'ciudad.publish.diaspora': 'Something for those far away',
 
   'ops.looks.ciudad.name': 'The city by night',
-  'ops.looks.ciudad.on_note': 'Everybody comes into the city by night: the home page is Granada seen from above, with a lit place for each district. Whoever chooses "By day" sees la plaza.',
-  'ops.looks.ciudad.off_note': 'Only whoever opens yavaya.lat/?mirar=ciudad sees it. Everybody else sees la plaza.',
-  'ops.looks.ciudad.turn_off': 'Go back to la plaza',
+  'ops.looks.ciudad.on_note': 'Everybody comes into the city by night: the home page is Granada seen from above, with a lit place for each district. Nobody sees the daylight street; it is kept in case you ever want it.',
+  'ops.looks.ciudad.off_note': 'Only whoever opens yavaya.lat/?mirar=ciudad sees it. Everybody else sees the daylight street.',
+  'ops.looks.ciudad.turn_off': 'Go back to the daylight street',
   'ops.looks.ciudad.turn_on': 'Turn the city on for everybody',
   'ops.looks.ciudad.see': 'See it before everybody else',
-  'ciudad.theme.hint': 'By day it is la plaza; by night, the city.',
 };

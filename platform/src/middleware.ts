@@ -242,7 +242,7 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
 
   // A design that is still off for everybody, for whoever opened its link (config/look-preview.ts).
   const look = lookVisit({ param: request.nextUrl.searchParams.get(LOOK_PARAM), cookie: request.cookies.get(LOOK_COOKIE)?.value });
-  if (look === 'arrives' || look === 'stays') requestHeaders.set(LOOK_HEADER, look);
+  if (look === 'arrives' || look === 'stays') requestHeaders.set(LOOK_HEADER, '1');
   else requestHeaders.delete(LOOK_HEADER);
 
   const init = { request: { headers: requestHeaders } };
@@ -256,11 +256,7 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
   const response = !closed ? NextResponse.next(init) : reads ? NextResponse.rewrite(new URL(STORE_CLOSED_PATH, request.url), init) : NextResponse.redirect(why, 303);
   if (visit === 'arrives') response.cookies.set(STORE_COOKIE, '1', { maxAge: STORE_MAX_AGE, path: '/', sameSite: 'lax', httpOnly: true, secure: isSecureRequest(request) });
   if (visit === 'leaves') response.cookies.delete(STORE_COOKIE);
-  if (look === 'arrives') {
-    response.cookies.set(LOOK_COOKIE, LOOK_VALUE, { maxAge: LOOK_MAX_AGE, path: '/', sameSite: 'lax', httpOnly: true, secure: isSecureRequest(request) });
-    // It is a city by night: whoever had chosen light colours came to see this.
-    response.cookies.delete('yav_theme');
-  }
+  if (look === 'arrives') response.cookies.set(LOOK_COOKIE, LOOK_VALUE, { maxAge: LOOK_MAX_AGE, path: '/', sameSite: 'lax', httpOnly: true, secure: isSecureRequest(request) });
   if (look === 'leaves') response.cookies.delete(LOOK_COOKIE);
   response.headers.set('content-security-policy', csp);
   // Ask the browser for its effective connection type, so a page can spare a 2G visitor heavy extras (site-shell.tsx).

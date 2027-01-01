@@ -6709,7 +6709,6 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `ciudad.publish.negocios`: Algo para negocios
 - `ciudad.publish.salud`: Un servicio de salud
 - `ciudad.publish.diaspora`: Algo para los que están lejos
-- `ciudad.theme.hint`: De día es la plaza; de noche, la ciudad.
 
 ## today
 - `today.title`: Hoy cerca de ti

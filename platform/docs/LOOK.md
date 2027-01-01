@@ -1,8 +1,9 @@
-# How Yavaya looks: "La plaza" by day, "La ciudad" by night
+# How Yavaya looks: "La ciudad", and "La plaza" under it
 
-One town, two lights. By day it is a street of painted houses ("La plaza", the first half of this page). By night it is the same
-town from above: Granada with its lamps on, and a place in it for each district ("La ciudad", the second half). Each has its own
-switch in Admin → Diseño del sitio, and the older looks stay behind them.
+**What everybody sees is the city by night** (the second half of this page): Granada from above with its lamps on, and a place in it
+for each district. Under it, one switch away, is the street of painted houses by daylight ("La plaza", the first half), which was the
+site for one day. The owner said of it: "this was okay but not what I want", and then "this is the interface I didn't want. When will
+this interface be gone?" Each has its own switch in Admin → Diseño del sitio, and the older looks stay behind them.
 
 ## La plaza
 
@@ -98,8 +99,7 @@ With the sign that people write at home: C$5,200, Q 100, L 200, ₡5,000, B/. 40
 
 ### By night
 
-Whoever chose dark colours sees the same street with its lamps on, and while the city is on, the city instead. Santuario has no
-night, in either.
+Whoever chose dark colours sees the same street with its lamps on. Santuario has no night.
 
 ## Measuring it
 
@@ -142,14 +142,15 @@ picture of Granada at night in gold and mint, to be made "much better", with the
 So the home page is a city seen from the air, and the city is the menu: one touches the place that one needs. Under it there is one
 box, and whatever is written in it is answered where it is.
 
-**To turn it on or off:** Admin → Diseño del sitio → "La ciudad de noche" (`look.ciudad`, `SITE_LOOK_RULES.ciudad`, off until the owner
-has seen it). It is the night of the plaza, so without the plaza there is no city. While it is on, whoever has chosen nothing
-arrives by night; "De día" is one touch away, in the menu and in Ajustes. Every rule of it begins at
+**To turn it on or off:** Admin → Diseño del sitio → "La ciudad de noche" (`look.ciudad`, `SITE_LOOK_RULES.ciudad`, on for everybody
+since 1 January 2027, at his word). It stands on the plaza, so without the plaza there is no city. **The city has one light.** While it
+is on there is no day to choose, in the menu or in Ajustes, and whoever had chosen it before sees the city too (`siteTheme`,
+config/preferences.ts); their choice is kept and counts again if he goes back. Every rule of it begins at
 `[data-city][data-theme="dark"]` or at one of its own pieces (`.cy-…`), and a test keeps it so.
 
 ### Seeing it first
 
-`https://yavaya.lat/?mirar=ciudad` shows it in that browser while it is still off for everybody else, and `/?mirar=no` puts it back
+While its switch is off, `https://yavaya.lat/?mirar=ciudad` shows it in that browser, and `/?mirar=no` puts it back
 (`config/look-preview.ts`). It is remembered for sixty days. It changes colours and pictures and nothing else: there is nothing behind it
 to protect, so it needs no account.
 
@@ -264,8 +265,9 @@ BASE=… node tests/look/standard.cjs --city --wide /mercadito /work        # so
 The standard is the one above, by night. On 1 January 2027, before it went out, these were measured and none was under it: the 80 pages
 that anybody can open, on a telephone; one of each kind on a computer; the ones with something in them, as a member; and the home page
 with each kind of answer in its box, with its menu and its zones open, and in the walk. At 320 px nothing was wider than the screen.
-Every push measures them again (`tests/look/run.sh`), and `tests/e2e/ciudad.cjs` goes through a whole visit; it only reads, so it runs on
-the live site too.
+Every push measures them again (`tests/look/run.sh`), and the street by daylight too, because it has to open as it was: there its switch
+is turned and the city is seen by its link. `tests/e2e/ciudad.cjs` goes through a whole visit; it only reads, so it runs on the live
+site too.
 
 The same telephone and the same slow connection as below, the same day:
 
@@ -275,7 +277,7 @@ The same telephone and the same slow connection as below, the same day:
 | Mercadito | 429 KB, 1.4 s | 390 KB, 1.3 s |
 | Sign-in | 438 KB, 1.5 s | 500 KB, 1.4 s |
 
-Nobody who sees the site by day pays for the city: its styles and its movement are asked for apart, and `scripts/check-budget.mjs` holds
+Whoever does not see the city does not pay for it: its styles and its movement are asked for apart, and `scripts/check-budget.mjs` holds
 what each of them may weigh.
 
 **Not known yet:** how it moves on a real prepaid telephone. It was only seen on a computer that draws without a graphics card.

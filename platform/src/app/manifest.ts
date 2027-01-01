@@ -2,14 +2,14 @@ import type { MetadataRoute } from 'next';
 import { db } from '@/server/db/client';
 import { lookEnabled } from '@/server/domains/platform/looks';
 
-// Read per request: the icons follow the owner's "logo" switch, and the colours the "plaza" one.
+// Read per request: the icons follow the owner's "logo" switch, and the colours the looks that are on.
 export const dynamic = 'force-dynamic';
 
 /** Lets Yavaya be added to a phone's home screen with its own name and icon. */
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  const [logo, plaza] = await Promise.all([lookEnabled(db(), 'logo'), lookEnabled(db(), 'plaza')]);
+  const [logo, plaza, city] = await Promise.all([lookEnabled(db(), 'logo'), lookEnabled(db(), 'plaza'), lookEnabled(db(), 'ciudad')]);
   const p = logo ? '/logo-' : '/';
-  const colour = plaza ? '#ffffff' : '#071b22';
+  const colour = !plaza ? '#071b22' : city ? '#020606' : '#ffffff';
   return {
     name: 'Yavaya — La plaza de Centroamérica',
     short_name: 'Yavaya',

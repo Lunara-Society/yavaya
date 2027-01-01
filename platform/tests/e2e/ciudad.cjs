@@ -1,8 +1,9 @@
 /**
  * The city by night (docs/LOOK.md), as somebody uses it on a phone: a place and back, their zone, the one box, the walk, publishing
- * and coming back from signing in. It only reads, so it can be run on the live site, where the link of "Seeing it first" shows it.
+ * and coming back from signing in. It only reads, so it can be run on the live site. LINK=1 comes in by the link of "Seeing it
+ * first", for when its switch is off.
  *
- *   BASE=http://localhost:3000 [SIGN_IN=email:password] [SHOTS=dir] node tests/e2e/ciudad.cjs
+ *   BASE=http://localhost:3000 [LINK=1] [SIGN_IN=email:password] [SHOTS=dir] node tests/e2e/ciudad.cjs
  */
 const { chromium } = require('playwright');
 const [BASE, SHOTS] = [process.env.BASE || 'http://localhost:3000', process.env.SHOTS];
@@ -19,10 +20,10 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
   const errors = [];
-  /** A phone of its own each time, that has opened the link. */
+  /** A phone of its own each time, that was never here. */
   const visit = async (path = '/', more = {}, before = async () => {}) => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-NI', timezoneId: 'America/Managua', ...more });
-    await context.addCookies([{ name: 'yav_mirar', value: 'ciudad', url: BASE }]);
+    if (process.env.LINK) await context.addCookies([{ name: 'yav_mirar', value: 'ciudad', url: BASE }]);
     const page = await context.newPage();
     page.on('pageerror', (error) => errors.push(error.message));
     await before(page);
@@ -123,6 +124,14 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
       await page.locator('form:has(input[name=password]) button[type=submit]').first().tap(); await page.waitForURL('**/services/new**', { timeout: 60_000 });
       check('and takes them there', true);
     }
+    await page.context().close();
+  }
+  {
+    // The street by daylight is gone for everybody: also for whoever had chosen it, and there is nowhere to choose it.
+    const page = await visit('/', {}, (one) => one.context().addCookies([{ name: 'yav_theme', value: 'light', url: BASE }]));
+    const city = () => page.evaluate(() => document.documentElement.dataset.theme === 'dark' && 'city' in document.documentElement.dataset);
+    const first = await city(); await page.goto(`${BASE}/mercadito`); const second = await city(); await page.goto(`${BASE}/settings`);
+    check('whoever had chosen the day is in the city too, and is not asked again', first && second && (await city()) && (await page.locator('input[name="theme"]').count()) === 0);
     await page.context().close();
   }
   {

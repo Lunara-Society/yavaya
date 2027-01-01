@@ -126,8 +126,8 @@ export function PlazaTop({ here, ...props }: Frame & { /** The district they are
                 <h2>{t('plaza.menu.settings')}</h2>
                 <div className="pz-place-in"><LocationBar {...location} detail /></div>
                 <SegmentedControl action={setLanguageAction} name="language" legend={t('common.language')} current={language} options={[{ value: 'auto', label: t('common.language.auto'), hint: t('common.language.auto_hint') }, { value: 'es', label: t('common.language.es') }, { value: 'en', label: t('common.language.en') }]} />
-                {/* Two ways to see it, not three: whoever has said nothing sees the city where there is one, and the street by day where there is not. */}
-                <SegmentedControl action={setThemeAction} name="theme" legend={t('common.theme')} current={theme === 'system' ? (city ? 'dark' : 'light') : theme} options={[{ value: 'light', label: t('plaza.menu.theme.system') }, { value: 'dark', label: t('plaza.menu.theme.dark') }]} />
+                {/* The street has two ways to be seen, and not three: whoever has said nothing sees it by day. The city has one. */}
+                {city ? null : <SegmentedControl action={setThemeAction} name="theme" legend={t('common.theme')} current={theme === 'system' ? 'light' : theme} options={[{ value: 'light', label: t('plaza.menu.theme.system') }, { value: 'dark', label: t('plaza.menu.theme.dark') }]} />}
               </section>
             </div>
           </details>

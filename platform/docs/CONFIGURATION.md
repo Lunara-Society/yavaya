@@ -423,11 +423,12 @@ street of painted houses by daylight, on by default. While it is on, the ones
 below change nothing that is seen; off, the site is at once as it was the day
 before, with whatever each of the others says. See [`LOOK.md`](LOOK.md).
 
-**"La ciudad de noche"** (`look.ciudad`, 1 January 2027) is the night of the
-plaza: Granada seen from the air, as the menu of the site. **Off** until the
-owner has looked at it: until then only whoever opens `/?mirar=ciudad` sees it,
-in that browser (a cookie, `yav_mirar`, for sixty days; `/?mirar=no` ends it).
-On, whoever has chosen no colours arrives by night and the plaza is "De día".
+**"La ciudad de noche"** (`look.ciudad`, 1 January 2027) stands on the plaza and
+covers it: Granada seen from the air, as the menu of the site. **On for
+everybody** since that day, at the owner's word, and with no day to choose
+beside it. Off, everybody is back in the street by daylight, and only whoever
+opens `/?mirar=ciudad` sees the city, in that browser (a cookie, `yav_mirar`,
+for sixty days; `/?mirar=no` ends it).
 The box of its home page asks `/api/buscar` at each pause
 (`RATE_LIMITS.askBox`) and keeps nothing. See [`LOOK.md`](LOOK.md), "La ciudad".
 

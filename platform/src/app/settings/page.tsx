@@ -94,13 +94,13 @@ export default async function SettingsPage() {
         </p>
       </Section>
 
-      {/* --- Appearance ---------------------------------------------------- */}
-      <Section id="appearance" title={t('common.theme')} state="REAL" t={t}>
+      {/* --- Appearance: the city has one way to be seen (docs/LOOK.md), so there is nothing to choose ------------------- */}
+      {city ? null : <Section id="appearance" title={t('common.theme')} state="REAL" t={t}>
         <SegmentedControl
           action={setThemeAction}
           name="theme"
           legend={t('common.theme')}
-          current={plaza && theme === 'system' ? (city ? 'dark' : 'light') : theme}
+          current={plaza && theme === 'system' ? 'light' : theme}
           options={[
             // "La plaza" has two ways to be seen, by day and by night, and does not follow the telephone (docs/LOOK.md).
             ...(plaza
@@ -108,8 +108,8 @@ export default async function SettingsPage() {
               : [{ value: 'system', label: t('common.theme.system') }, { value: 'light', label: t('common.theme.light') }, { value: 'dark', label: t('common.theme.dark') }]),
           ]}
         />
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">{plaza ? (city ? t('ciudad.theme.hint') : null) : t('common.theme.system_hint')}</p>
-      </Section>
+        {plaza ? null : <p className="mt-2 text-sm text-[var(--text-secondary)]">{t('common.theme.system_hint')}</p>}
+      </Section>}
 
       {/* --- Notifications -------------------------------------------------- */}
       <Section id="notifications" title={t('settings.notifications')} state="REAL" t={t}>

@@ -38,6 +38,15 @@ export function themeAttributeFor(preference: ThemePreference): 'light' | 'dark'
 }
 
 /**
+ * The colours of the site, before a page has its say. The city is one, by night: with it on nobody is shown the daylight street,
+ * whatever they had chosen before (docs/LOOK.md); their choice is kept, and counts again if the owner goes back to the plaza. With
+ * the plaza alone it is day for whoever has not chosen; with both looks off, the dark brand, as it was until 31 December 2026.
+ */
+export function siteTheme({ city, plaza, preference }: { city: boolean; plaza: boolean; preference: ThemePreference }): 'light' | 'dark' | null {
+  return city ? 'dark' : (themeAttributeFor(preference) ?? (plaza ? 'light' : null));
+}
+
+/**
  * Santuario's pages are a chapel by candlelight — white and soft gold — at
  * any hour (owner's direction, 24 October 2026), so they render in the light
  * theme whatever the member chose. Its colour world is light in both themes;
