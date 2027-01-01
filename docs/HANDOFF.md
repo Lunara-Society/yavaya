@@ -601,6 +601,17 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - To decide with him: whether "Tokens" should be called "fichas". It is in the terms, the shop and Stripe, so nothing was renamed.
 - To ask the lawyer when there is a company: a business directory in Spain lists "Yavaya.es" as a brand of an advertising agency (seen once on 1 January 2027, not verified).
 
+## 1 January 2027: "La ciudad", the night of the site
+- The owner about the daylight look: "Redo, this was okey but not what I want. Take inspiration from the image I send now, but make it much better. Take only inspiration. The higher quality is for you to expand and enhance." With it came a picture of Granada at night in gold
+  and mint, a 25-page document by Dot ("Yavaya Atlas 02") and the end of a longer prompt that did not arrive ("OMNI"). Its last words are the brief: "intelligence is present everywhere, yet complexity is visible nowhere".
+- Dot's document says "design only, no build" and "stop before production"; the owner said "Redo". Resolved, and told to him: it is built, and **visitors keep seeing the plaza until he has looked at it on his own phone**.
+  The code is in production with `look.ciudad` **off**. He sees it with `https://yavaya.lat/?mirar=ciudad`, and one touch gives it to everybody: Admin → Diseño del sitio → "Encender la ciudad para todos". **Do not turn it on before he says so.**
+- **What it is** (`platform/docs/LOOK.md`, "La ciudad"): the home page is the real plan of Granada seen from the air at night, and the city is the menu; one box answers in place from what was already here (`/api/buscar`); "Publicar" in the middle of the dock; each district
+  opens with its own building. By day the plaza stays. Made by us in Blender (`tools/ciudad`): streets © colaboradores de OpenStreetMap, which has to stay in the foot.
+- **What it is not**: no new assistant, no new database, no server of anybody else's. Native apps, payments and live data were not touched.
+- Built and checked on 1 January 2027. When it went out, and what was measured on the live site, is written here after the release.
+- NOT DONE: other cities (only Granada is drawn; the zone they choose changes what is listed and not the picture); the phone app keeps its own look; nobody has tried it on a real Samsung yet.
+
 ## 26 December 2026: the founder offer for businesses
 - The owner approved the prices of the first campaign in Nicaragua: **30 days free from the day the business is published, then C$490 a month** for the first 50 businesses, until 31 January 2027, fixed for 12 months from
   the first payment; C$790 for whoever comes later. It pays for **work done for them** (their page, 4 images and 1 video a month, 5 changes, one featured week), never for what Yavaya gives for free. Prices are always in

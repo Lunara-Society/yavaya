@@ -48,6 +48,22 @@ The phone app only shows a list, so it gets steps 1 and 2. An assistant that use
   "solar" is land in some places, and here it is mostly a panel.
 - Nothing about what is searched is kept, but for what somebody saves.
 
+## Everywhere at once (1 January 2027)
+
+The one box of the home page (docs/LOOK.md, "The box") looks through every district with the same words (`server/domains/discovery/everywhere.ts`),
+so that nobody has to know first which one has what. It asks each district's own list, with that list's own rules about who may see what:
+
+- Mercadito, Trabajo, the boards, the open shops of YavayaGo and the animals that look for a home: for anybody.
+- What is asked for in Servicios: only for members. It says what is broken in somebody's house and where that is.
+- What is told in Comunidad: never. People write there about themselves.
+
+All of them take the same step together: while one has exactly what was asked for, the others do not offer something that only looks like it. First
+where they chose to look, and when there is nothing there, everywhere, **and it says so**. Three things of each place and five places at most; the same
+thing published twice is shown once. In a word that has a page of its own ("plomero"), only what is exactly that stands beside it.
+
+It adds one reading of each list to each pause of whoever writes, so it waits 0.42 seconds after the last letter and a request that is not
+wanted any more is let go (`RATE_LIMITS.askBox`).
+
 ## How much it can carry
 
 Every open ad is read again for each search. With 10,000 ads it took 0.2 seconds, and 0.7 when nothing fits and it has to try all the steps (this machine, 27 December 2026).
@@ -55,5 +71,5 @@ From about there on the compared text should be kept in a column of its own, wit
 
 ## Checked by
 
-`tests/unit/search.test.ts` (words, prices, exclusions, names, steps), `tests/integration/search.test.ts` (a small market, both readers), `tests/integration/roxi-writing.test.ts` (what she answers) and
+`tests/unit/search.test.ts` (words, prices, exclusions, names, steps), `tests/integration/search.test.ts` (a small market, both readers), `tests/integration/at-once.test.ts` (everywhere at once), `tests/integration/roxi-writing.test.ts` (what she answers) and
 `tests/e2e/search.cjs` (a phone; it only reads, so it runs on the live site too). **Not known:** what people really look for and do not find. No search is counted yet.

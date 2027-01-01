@@ -186,6 +186,18 @@ their language. The same conversation is behind it, whole, when they leave.
 - `BRAIN.md`: a free AI behind her. `PRICES.md`: what basic things cost. `DATES.md`: papers that run out, and "¿cómo te fue?". `AWAY.md`: without signal. One level up, `NEAR.md`: arriving
   well and earthquakes, and `TODAY.md`: work and food for today.
 
+## At a glance (1 January 2027)
+
+In the city by night (docs/LOOK.md, "The box") the home page has one box, and she answers in it while somebody is still writing (`glance.ts`). It is asked
+again at every pause, so **nothing may happen by asking**: nobody's list grows, no reminder is kept, no suspicious message is counted, her brain is not asked,
+nothing is added to what she was asked today, and she does not look at who they are.
+
+- What she knows or looks up, she says there: a sum with its numbers, a price of the country's own office, a guide, a fraud, the telephones to call.
+- What she does *with* somebody (a letter, an ad, the notebook, a reminder) is begun on her own page, with what they wrote already in it. In the box she only
+  says that she can.
+- A thing to look for is not hers: then the districts answer, and she says nothing.
+- Danger answers alone. Nothing for sale stands beside it.
+
 ## Where people find it
 
 The home page ("¿No sabes por dónde empezar?"), her button on every page for whoever has no account, the menu and the foot of every page,
@@ -199,6 +211,7 @@ well, and when there is nothing in the town that they said, she looks in the oth
 
 - `tests/unit/roxi-writing.test.ts`: the exam, danger and its false alarms, reading, whole conversations, every button in both languages.
 - `tests/integration/roxi-writing.test.ts`: the address the page uses, ads, reminders once and at the right hour, never-keep, WhatsApp.
+- `tests/integration/at-once.test.ts`: what she may say at a glance, and that nothing happens by asking.
 - `tests/integration/whatsapp-inbox.test.ts`: the fallback inside the real WhatsApp path.
 - `tests/e2e/roxi-writing.cjs`: a phone and a computer, going to a paper and back, without connection, clearing it.
 - `tests/unit/roxi-selling.test.ts`: the ad, the notebook, what they wait for, and what is read out loud.

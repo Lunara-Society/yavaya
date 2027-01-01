@@ -101,8 +101,22 @@ if (!depth.length) failures.push('the depth engine was not found among the on-de
 if (depth.some((f) => f.endsWith('.css'))) failures.push('the depth engine loads a stylesheet on demand, which adds a loader to every page (ui/depth/styles.ts)');
 if (depthKb > 10) failures.push(`the depth engine: ${depthKb.toFixed(1)} KB (budget 10 KB)`);
 
+/*
+ * The city by night (ui/ciudad, docs/LOOK.md) asks for its pieces by itself, so that nobody who sees the site by day pays for
+ * them, and no page counts them above. Held here, since 1 January 2027: its styles, which every page of the city has on top of
+ * its own (7.1 KB when written), and what comes after the first screen: the movement, the walk and how an answer looks.
+ */
+const CITY = { 'styles-css': 8, alive: 7, explore: 6, said: 4 };
+const city = Object.entries(CITY).map(([piece, most]) => {
+  const files = Object.entries(lazy).find(([key]) => key.includes('ui/ciudad/') && key.endsWith(`./${piece}`))?.[1]?.files ?? [];
+  const weighs = files.reduce((sum, f) => sum + kb(f), 0);
+  if (!files.length) failures.push(`the city's "${piece}" was not found among the on-demand chunks`);
+  if (weighs > most) failures.push(`the city's "${piece}": ${weighs.toFixed(1)} KB (budget ${most} KB)`);
+  return `${piece} ${weighs.toFixed(1)}/${most}`;
+});
+
 if (failures.length) {
   console.error(`Size budget exceeded:\n  ${failures.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`Size budget: heaviest page ${heaviest.route} ${heaviest.kb.toFixed(1)}/${BUDGET.pageJsKb} KB JS; styles ${css.route} ${css.kb.toFixed(1)}/${BUDGET.cssKb} KB; depth engine ${depthKb.toFixed(1)}/10 KB.`);
+console.log(`Size budget: heaviest page ${heaviest.route} ${heaviest.kb.toFixed(1)}/${BUDGET.pageJsKb} KB JS; styles ${css.route} ${css.kb.toFixed(1)}/${BUDGET.cssKb} KB; depth engine ${depthKb.toFixed(1)}/10 KB; the city: ${city.join(', ')} KB.`);

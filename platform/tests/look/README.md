@@ -1,7 +1,7 @@
 # Does it still look the way it was approved?
 
-Photographs thirteen pages at three widths (telephone, tablet, computer) and
-compares each with its approved picture in `approved/`. A page that looks
+Photographs fourteen pages at three widths (telephone, tablet, computer), and
+seven of them again as the city by night, and compares each with its approved picture in `approved/`. A page that looks
 different fails, with a picture of what changed marked in red.
 
 It says that something looks different, never whether it is better or worse:
@@ -16,12 +16,17 @@ something in them (`examples.ts`: ads, requests, jobs, notes, animals), as a
 visitor and as a member. In that order: the pictures of `before/` are of pages
 without ads.
 
+The city by night (`docs/LOOK.md`) is off for the public until the owner says
+so. It is looked at as he sees it, with the cookie that its link leaves
+(`yav_mirar`): the names that begin with `ciudad`, and `standard.cjs --city`.
+
 ```bash
 npm run build
 bash tests/look/run.sh                      # all of it
 bash tests/look/run.sh mercadito            # compare one page, and nothing else
 bash tests/look/run.sh --approve            # today's pages are the approved ones
 bash tests/look/run.sh --approve entrar     # only that page
+bash tests/look/run.sh --approve ciudad     # only the city
 ```
 
 `run.sh` makes an empty, seeded database (`yavaya_look`) and a site on port

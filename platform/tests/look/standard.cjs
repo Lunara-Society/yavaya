@@ -3,10 +3,13 @@
  *
  *   BASE=http://localhost:3100 node tests/look/standard.cjs              every open page, on a telephone, by day
  *   … --night --wide                                                     by night, on a computer
+ *   … --city                                                             the city, as whoever has its link sees it while it is off
  *   … /mercadito /work                                                   only these pages
  *   … --all                                                              every finding, not only the kinds of it
  *   STATE=session.json …                                                 as whoever signed in (Playwright's storage state)
  *   SIGN_IN=email:password …                                             as that member, who signs in first
+ *   TAP='.pz-place .locbar-chip' …                                       after touching that: what opens over a page is measured too
+ *   WRITE='#cy-q=plomero' …                                              after writing that
  *
  * It fails when something is under the standard. Letters over a picture or a shaded colour are measured on a photograph of what is
  * under them, taken with every letter made transparent.
@@ -15,7 +18,7 @@ const { chromium } = require('playwright');
 const sharp = require('sharp');
 
 const BASE = process.env.BASE ?? 'http://localhost:3100';
-const OPEN = `/ /districts /mercadito /mercadito/about /mercadito/listo /services /services/about /work /work/about /yavayago /yavayago/about /yavayago/mapa /yavayago/viajes /community /community/about
+const OPEN = `/ /districts /publicar /mercadito /mercadito/about /mercadito/listo /services /services/about /work /work/about /yavayago /yavayago/about /yavayago/mapa /yavayago/viajes /community /community/about
 /sanctuary /sanctuary/vela /animals /animals/about /animals/learn /animals/lost /hogar /movilidad /salud /salud/buenos-dias /salud/compania /aprender /negocios /campo /barrio /diaspora
 /hoy /a-cuanto-esta /alcanza /bus /cerca /cortes /felicita /fotos-a-pdf /imagen /juntos /llego /repaso /turno /planes /planes/condiciones /clase /conecta
 /roxi/chat /roxi/ayudas /roxi/cartas /roxi/escudo /roxi/facil /roxi/guias /roxi/lista /roxi/pidele /roxi/volvi /roxi/negocio /estudio /estudio/3d
@@ -48,7 +51,8 @@ function measure({ least, thumb }) {
     const box = [...range.getClientRects()].find((one) => one.width > 2 && one.height > 2);
     if (!box || box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth + 1) continue;
     const style = getComputedStyle(el);
-    if (style.visibility !== 'visible' || style.clipPath !== 'none') continue;
+    // What is folded (the menu while it is closed) has a place on the page and is not seen.
+    if (style.visibility !== 'visible' || style.clipPath !== 'none' || !el.checkVisibility()) continue;
     const [x, y] = [box.left + Math.min(box.width / 2, 40), box.top + box.height / 2];
     const stack = document.elementsFromPoint(x, y);
     const at = stack.findIndex((one) => one === el || el.contains(one) || one.contains(el));
@@ -84,6 +88,7 @@ function measure({ least, thumb }) {
   // What a thumb touches. A link inside a sentence is as tall as its line, and that is fine.
   for (const el of document.querySelectorAll('a[href],button,select,summary,input:not([type="hidden"]),textarea,[role="button"]')) {
     if (el.hasAttribute('data-touched') || el.closest('.maplibregl-ctrl-attrib,.idp')) continue;
+    if (!el.checkVisibility()) continue;
     const target = /^(checkbox|radio|file)$/.test(el.type) ? el.closest('label') ?? el : el;
     const box = target.getBoundingClientRect(); const style = getComputedStyle(el);
     if (!box.width || !box.height || box.top < 0 || box.bottom > innerHeight || style.visibility !== 'visible' || (style.clipPath !== 'none' && box.width < 3) || box.width < 2) continue;
@@ -130,10 +135,11 @@ async function onThePicture(photo, { box: [left, top, width, height], colour: [r
 
 (async () => {
   const args = process.argv.slice(2); const flag = (f) => args.includes(f); const only = args.filter((one) => one.startsWith('/'));
-  const wide = flag('--wide'); const night = flag('--night');
+  const wide = flag('--wide'); const night = flag('--night'); const city = flag('--city');
   const browser = await chromium.launch();
   const context = await browser.newContext({ ...(wide ? { viewport: { width: 1280, height: 860 } } : { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }), locale: 'es-NI', timezoneId: 'America/Managua', storageState: process.env.STATE });
   if (night) await context.addCookies([{ name: 'yav_theme', value: 'dark', url: BASE }]);
+  if (city) await context.addCookies([{ name: 'yav_mirar', value: 'ciudad', url: BASE }]);
   if (process.env.SIGN_IN) {
     const [email, ...password] = process.env.SIGN_IN.split(':'); const page = await context.newPage();
     await page.goto(`${BASE}/login`, { waitUntil: 'load' });
@@ -151,6 +157,8 @@ async function onThePicture(photo, { box: [left, top, width, height], colour: [r
       await page.waitForTimeout(await page.locator('.lm-map, .maplibregl-map').count() ? 5000 : 400);
       // What is folded is read too, once somebody opens it. Not the menus of the frame: they open over the page.
       await page.evaluate(() => { for (const one of document.querySelectorAll('main details:not([open])')) one.open = true; });
+      if (process.env.WRITE) { const [where, ...what] = process.env.WRITE.split('='); await page.locator(where).first().click(); await page.locator(where).first().pressSequentially(what.join('='), { delay: 20 }); await page.waitForTimeout(2500); }
+      if (process.env.TAP) { await page.locator(process.env.TAP).first().click(); await page.waitForTimeout(1200); }
       const found = await page.evaluate(forbidden);
       const tall = await page.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < Math.min(tall, 14_000); y += 520) {
@@ -189,6 +197,6 @@ async function onThePicture(photo, { box: [left, top, width, height], colour: [r
     for (const one of flag('--all') ? these : these.slice(0, 40)) console.log(`  ${one.detail.padEnd(9)} ${one.where}  “${one.text}”  ${one.pages.size > 3 ? `${one.pages.size} pages, ${[...one.pages][0]}` : [...one.pages].join(' ')}`);
   }
   const failing = all.filter((one) => ['wider than the screen', 'hard to read', 'small to touch', 'small letters', 'glow', 'glass', 'moves without end'].includes(one.kind));
-  console.log(`\n${measured} pages measured ${night ? 'by night' : 'by day'} on a ${wide ? 'computer' : 'telephone'}: ${failing.length ? `${failing.length} places under the standard` : 'all of them inside the standard'}.`);
+  console.log(`\n${measured} pages measured ${city ? 'in the city' : night ? 'by night' : 'by day'} on a ${wide ? 'computer' : 'telephone'}: ${failing.length ? `${failing.length} places under the standard` : 'all of them inside the standard'}.`);
   process.exit(failing.length || away ? 1 : 0);
 })();

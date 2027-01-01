@@ -1,0 +1,303 @@
+/*
+ * The home page of the city by night (docs/LOOK.md): the city with its names, the box under it, and everything there is.
+ *
+ * `.cy-world` has the proportions of the whole picture, and whatever stands in it is placed by fractions of it (places.ts). On
+ * a telephone only the middle half of its width is shown, so that the cathedral fills the screen and not the sky.
+ */
+.cy-first { --top: 64px; --dock: 68px; --under: 216px; position: relative; background: #020606; }
+.cy-scene {
+  --ratio: 1.40866; --crop: 0.5;
+  /* Which point of the picture is kept where: the square in front of the cathedral, a little under the middle. */
+  --see-x: 0.5; --see-y: 0.56; --at-x: 50cqw; --at-y: 57cqh;
+  position: relative; container-type: size; overflow: hidden; height: clamp(300px, calc(100svh - var(--top) - var(--dock) - var(--under)), 620px); background: #020606; isolation: isolate;
+}
+.cy-world { --h: max(100cqh, calc(100cqw / (var(--crop) * var(--ratio)))); --w: calc(var(--h) * var(--ratio)); position: absolute; width: var(--w); height: var(--h); left: clamp(calc(100cqw - var(--w)), calc(var(--at-x) - var(--see-x) * var(--w)), 0px); top: clamp(calc(100cqh - var(--h)), calc(var(--at-y) - var(--see-y) * var(--h)), 0px); transform-origin: 0 0; }
+.cy-pic { position: absolute; top: 0; left: 25%; width: 50%; height: 100%; }
+.cy-pic img { display: block; width: 100%; height: 100%; max-width: none; object-fit: fill; }
+.cy-pic.is-whole { left: 0; width: 100%; opacity: 0; transition: opacity 0.3s; }
+.cy-pic.is-whole.is-here { opacity: 1; }
+/* The sky begins where the header ends, and the title is read over it. */
+.cy-scene::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 132px; background: linear-gradient(#020606, rgba(2, 6, 6, 0.55) 46%, transparent); pointer-events: none; }
+/* What moves goes over the still picture and under the light and the names. */
+.cy-life { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; pointer-events: none; }
+.cy-life.is-on { opacity: 1; }
+/* Each place's own pool of light, as it was drawn with the city: the workshop says how much there is, and the colour is from here. */
+.cy-glow { z-index: 2; mix-blend-mode: screen; pointer-events: none; }
+.cy-glow i { position: absolute; left: calc(var(--px) * 100%); top: calc(var(--py) * 100%); width: calc(var(--pw) * 100%); height: calc(var(--ph) * 100%); background: #36f5d0; -webkit-mask: var(--luz) 50% / 100% 100% no-repeat; mask: var(--luz) 50% / 100% 100% no-repeat; opacity: 0; transition: opacity 0.16s, background-color 0.16s; }
+.cy-glow .is-first { opacity: 0.3; }
+.cy-glow .is-gold { background: #ffb43a; opacity: 0.46; }
+.cy-glow i:is(.is-near, .is-going, .is-lit, .is-chosen) { background: #ffb43a; opacity: 0.95; }
+
+/* ── The names: a thin beam from the ground of each place to its name ── */
+.cy-names { z-index: 3; pointer-events: none; }
+.cy-names svg:not(.cy-tag svg) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cy-names line { stroke: #36f5d0; stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-linecap: round; opacity: 0.85; transition: stroke 0.14s, opacity 0.14s; }
+.cy-names line.is-gold { stroke: #ffc653; }
+.cy-names line:is(.is-near, .is-going, .is-lit, .is-chosen) { stroke: #ffc653; stroke-width: 2.5px; opacity: 1; }
+.cy-names line.is-going { animation: cy-climb 0.34s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+@keyframes cy-climb { from { stroke-dashoffset: -1; } }
+.cy-places { margin: 0; padding: 0; list-style: none; }
+.cy-places li { position: absolute; inset: 0; }
+/* Where the beam touches the ground: a point and two thin rings, seen from above as the ground is. */
+.cy-foot { position: absolute; left: calc(var(--fx) * 100%); top: calc(var(--fy) * 100%); width: 26px; height: 12px; margin: -6px 0 0 -13px; border: 1.5px solid #36f5d0; border-radius: 50%; background: radial-gradient(closest-side, #ffffff 0 16%, transparent 24%); }
+.cy-foot::after { content: ""; position: absolute; inset: -5px -10px; border: 1px solid #36f5d0; border-radius: 50%; opacity: 0.4; }
+.cy-places li:is(.is-gold, .is-near, .is-going, .is-lit, .is-chosen) .cy-foot, .cy-places li:is(.is-gold, .is-near, .is-going, .is-lit, .is-chosen) .cy-foot::after { border-color: #ffc653; }
+
+/* Its name: cut corners, a fine line, and a solid dark behind the letters. */
+.cy-tag { --cy-edge: #2cc9ad; --cy-cut: 9px; --cy-lean: 50%; position: absolute; left: calc(var(--lx) * 100%); top: calc(var(--ly) * 100%); display: grid; place-items: center; width: max-content; min-height: 48px; translate: calc(-1 * var(--cy-lean)) calc(-100% + 3px); color: #f3faf8; font: 650 1rem/1 var(--sans); letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.cy-tag > span { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px 0 11px; background: var(--cy-edge); clip-path: polygon(var(--cy-cut) 0, calc(100% - var(--cy-cut)) 0, 100% var(--cy-cut), 100% calc(100% - var(--cy-cut)), calc(100% - var(--cy-cut)) 100%, var(--cy-cut) 100%, 0 calc(100% - var(--cy-cut)), 0 var(--cy-cut)); isolation: isolate; transition: background-color 0.1s; }
+/* The dark inside leaves a hair of the edge all around: a border is not cut with its corners. */
+.cy-tag > span::before { content: ""; position: absolute; z-index: -1; inset: 1.5px; background: #051315; clip-path: inherit; transition: background-color 0.1s; }
+.cy-tag svg { flex: none; width: 21px; height: 21px; color: #36f5d0; stroke-width: 1.9; }
+.is-gold .cy-tag { --cy-edge: #ffc653; }
+.is-gold .cy-tag svg { color: #ffc653; }
+.cy-places li:is(.is-near, .is-going, .is-lit, .is-chosen) .cy-tag { --cy-edge: #ffc653; }
+.cy-places li:is(.is-near, .is-going, .is-lit, .is-chosen) .cy-tag svg { color: #ffc653; }
+.cy-tag:active > span::before, .is-going .cy-tag > span::before { background: #33270d; }
+.cy-tag:focus-visible { outline: none; }
+.cy-tag:focus-visible > span::before { background: #ffc653; }
+.cy-tag:focus-visible, .cy-places li .cy-tag:focus-visible svg { color: #1d1304; }
+.cy-places [data-house="mercadito"] .cy-tag { --cy-lean: 34%; }
+.cy-places [data-house="services"] .cy-tag { --cy-lean: 56%; }
+/* On a telephone the three that people ask for most; the others, walking through the city and in the list below. */
+.cy-places li:not(.is-first), .cy-names line:not(.is-first), .cy-glow i:not(.is-first) { display: none; }
+.cy-places li.is-lit, .cy-names line.is-lit, .cy-glow i.is-lit { display: block; }
+
+/* ── What is said and done over the city ─────────────────────────── */
+.cy-first > h1 { position: absolute; left: var(--gutter); top: 10px; max-width: 9ch; margin: 0; color: #f3faf8; }
+html[data-city][data-theme="dark"] .site .cy-first > h1 { font-size: clamp(1.75rem, 7.4vw, 2.15rem); line-height: 1.08; }
+.cy-hand { position: absolute; z-index: 4; inset: 10px var(--gutter) 34px auto; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.cy-round { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid #2f5f59; border-radius: 50%; background: #051315; color: #d9f5ef; cursor: pointer; pointer-events: auto; transition: background-color 0.1s, scale 0.09s; }
+.cy-round svg { width: 23px; height: 23px; }
+.cy-round span { display: none; }
+.cy-round:hover { border-color: #36f5d0; color: #36f5d0; }
+.cy-round:active { scale: 0.94; }
+.cy-round:disabled { color: #5c7673; border-color: #1d3b38; cursor: default; }
+.cy-round.is-quiet { width: 44px; height: 44px; border-color: transparent; background: rgba(5, 19, 21, 0.72); color: #a9c2be; }
+.cy-round.is-quiet svg { width: 19px; height: 19px; }
+
+/* ── The box and its sheet ───────────────────────────────────────── */
+.cy-sheet { position: relative; z-index: 4; min-height: calc(var(--under) + 22px); margin-top: -22px; padding: 18px var(--gutter) 20px; border-top: 1px solid #1d4a45; border-radius: 24px 24px 0 0; background: #091719; }
+.cy-asks { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: -6px 0 10px; }
+html[data-city][data-theme="dark"] .site .cy-sheet h2 { margin: 0; font-size: 1.44rem; }
+/* Roxi asks it, and she is one touch away. */
+.cy-asks a { flex: none; display: block; width: 48px; height: 48px; border: 2px solid var(--gold); border-radius: 50%; background: #020606; }
+.cy-asks a:active { scale: 0.95; }
+.cy-asks .cy-her { width: 100%; height: 100%; }
+html[data-city][data-theme="dark"] body:has(.cy-first) .roxi-launch { display: none; }
+.cy-ask { position: relative; display: flex; align-items: center; height: 58px; padding: 0 6px 0 16px; border: 1px solid #3f736c; border-radius: 17px; background: #04100f; transition: border-color 0.12s; }
+.cy-ask:focus-within { border-color: #36f5d0; box-shadow: 0 0 0 1px #36f5d0; }
+.cy-ask > svg { flex: none; width: 22px; height: 22px; color: #93a9a6; }
+html[data-city][data-theme="dark"] .site .cy-ask input { flex: 1; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0 10px; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: #f3faf8; font: 500 1.1rem/1.2 var(--sans); }
+.cy-ask input::placeholder { color: #93a9a6; opacity: 1; }
+.cy-clear, .cy-send { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 13px; cursor: pointer; }
+.cy-clear { background: none; color: #93a9a6; }
+.cy-clear svg { width: 20px; height: 20px; }
+.cy-send { background: #36f5d0; color: #03211b; }
+.cy-send svg { width: 24px; height: 24px; stroke-width: 2.2; }
+.cy-send:active { scale: 0.95; }
+.cy-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.cy-tools a { display: grid; justify-items: center; align-content: start; gap: 6px; height: 100%; min-height: 74px; padding: 11px 4px 8px; border-radius: 14px; background: #0e2124; color: #e6f3f0; font-size: 0.9rem; font-weight: 600; line-height: 1.15; text-align: center; text-decoration: none; }
+.cy-tools a:hover { background: #143034; }
+.cy-tools a:active { scale: 0.975; }
+.cy-tools svg { width: 25px; height: 25px; color: #36f5d0; }
+.cy-today { margin: 12px 0 0; }
+.cy-today a { display: inline-flex; align-items: center; min-height: 44px; color: #8ffbe6; font-weight: 600; }
+
+/* ── What it answers ─────────────────────────────────────────────── */
+.cy-answer { display: grid; gap: 18px; margin-top: 16px; }
+.cy-answer[aria-busy="true"] > :not(.cy-looking) { opacity: 0.5; transition: opacity 0.2s 0.25s; }
+.cy-answer p { margin: 0; }
+.cy-looking, .cy-note, .cy-trouble p, .cy-none p { color: var(--text-2); font-size: 1.02rem; }
+.cy-note { padding-left: 12px; border-left: 2px solid var(--gold); }
+.cy-trouble, .cy-none { display: grid; gap: 12px; justify-items: start; }
+.cy-her { flex: none; display: block; width: 46px; height: 46px; border-radius: 50%; background: url("/roxi/roxi-cara.webp") 50% / cover; }
+.cy-says { display: flex; gap: 12px; align-items: flex-start; }
+.cy-says > div { flex: 1; display: grid; gap: 9px; min-width: 0; }
+.cy-says p { font-size: 1.02rem; line-height: 1.45; color: var(--text-2); }
+.cy-says .is-main { color: var(--text); font-size: 1.14rem; font-weight: 600; }
+.cy-says.is-stop .is-main { color: #ffb3ab; }
+.cy-says.is-care .is-main { color: #ffd98a; }
+.cy-says.is-urgent { padding: 16px; border: 1px solid #ff9d94; border-radius: 16px; background: #1c1010; }
+.cy-calls { display: grid; gap: 10px; margin: 2px 0; padding: 0; list-style: none; }
+.cy-calls .btn { width: 100%; justify-content: center; gap: 10px; font-size: 1.1rem; }
+.cy-calls svg { width: 22px; height: 22px; }
+.cy-rows { margin: 0; padding: 0; list-style: none; }
+.cy-rows li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.cy-answer .cy-small, .cy-band .cy-small { color: var(--text-3); font-size: 0.9rem; }
+.cy-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.cy-links a:not(.btn), .cy-see { display: inline-flex; align-items: center; min-height: 44px; color: #8ffbe6; font-weight: 600; text-decoration: underline; text-decoration-color: #2b6f65; text-underline-offset: 4px; }
+.cy-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cy-chips :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 15px; border: 1px solid #3f736c; border-radius: 22px; background: none; color: var(--text); font: 600 0.98rem/1.2 var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
+.cy-chips :is(a, button):hover { border-color: #36f5d0; color: #36f5d0; }
+html[data-city][data-theme="dark"] .site .cy-found h3 { margin: 0 0 4px; font-size: 1rem; color: var(--text-2); font-weight: 650; }
+.cy-found h3::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 9px 2px 1px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px #2c2410; }
+.cy-found ul { margin: 0; padding: 0; list-style: none; }
+.cy-found li a { display: flex; align-items: center; gap: 13px; min-height: 72px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.cy-found li :is(img, .cy-thumb) { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: #020606; }
+.cy-thumb { display: grid; place-items: center; overflow: hidden; }
+.cy-found li .cy-thumb img { width: 76px; height: auto; max-width: none; border-radius: 0; background: none; }
+.cy-found strong, .cy-door strong { display: block; font-size: 1.04rem; line-height: 1.25; font-weight: 650; }
+.cy-found small, .cy-door small { display: block; margin-top: 3px; color: var(--text-2); font-size: 0.94rem; }
+.cy-found li a:hover strong { color: #8ffbe6; }
+.cy-door { display: flex; align-items: center; gap: 14px; min-height: 78px; padding: 10px 16px 10px 12px; border: 1px solid #3f736c; border-radius: 16px; background: #0e2124; color: var(--text); text-decoration: none; }
+.cy-door picture { flex: none; width: 92px; }
+.cy-door img { display: block; width: 100%; height: auto; }
+.cy-door > span { flex: 1; min-width: 0; }
+.cy-door > svg { flex: none; width: 24px; height: 24px; color: #36f5d0; }
+.cy-door:hover { border-color: #36f5d0; }
+.cy-door.is-guide { padding-left: 18px; }
+.cy-her-too a { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; color: var(--text); font-weight: 600; text-decoration: none; }
+.cy-her-too .cy-her { width: 38px; height: 38px; }
+
+/* ── Everything there is ─────────────────────────────────────────── */
+.cy-band { padding: 44px 0; border-top: 1px solid var(--line); background: #030a0b; }
+html[data-city][data-theme="dark"] .site .cy-band h2 { margin: 0 0 8px; font-size: clamp(1.5rem, 6vw, 2.1rem); max-width: 22ch; }
+.cy-lead { margin: 0 0 22px; max-width: 54ch; color: var(--text-2); font-size: 1.05rem; }
+.cy-places-page { padding-bottom: 48px; }
+.cy-all { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 10px; margin: 0; padding: 0; list-style: none; }
+.cy-all a { display: grid; justify-items: center; align-content: start; gap: 3px; height: 100%; color: var(--text); text-align: center; text-decoration: none; }
+.cy-all picture { display: block; width: 100%; aspect-ratio: 1.42; margin-bottom: 8px; }
+.cy-all img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transition: translate 0.18s; }
+.cy-all strong { font-size: 1rem; font-weight: 650; line-height: 1.2; }
+.cy-all a > span { color: var(--text-2); font-size: 0.86rem; line-height: 1.3; text-wrap: balance; }
+.cy-all em { margin-top: 4px; color: #ffd98a; font-size: 0.86rem; font-style: normal; font-weight: 650; }
+.cy-all a:hover img { translate: 0 -3px; }
+.cy-all a:hover strong { color: #8ffbe6; }
+.cy-day { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; margin: 0; padding: 0; list-style: none; }
+.cy-day a { display: grid; justify-items: center; align-content: start; gap: 8px; height: 100%; padding: 8px 2px; border-radius: 14px; color: var(--text); font-size: 0.95rem; font-weight: 600; line-height: 1.22; text-align: center; text-decoration: none; text-wrap: balance; }
+.cy-day img { display: block; width: 74px; height: 74px; }
+.cy-day a:hover { background: var(--surface); }
+.cy-roxi .wrap, .cy-shop .wrap { display: grid; gap: 22px; }
+.cy-roxi img { width: 168px; height: 168px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; }
+.cy-roxi p, .cy-shop p { margin: 0 0 16px; color: var(--text-2); font-size: 1.06rem; }
+.cy-roxi .cy-chips { margin-bottom: 20px; }
+.cy-trust { display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.cy-trust li { display: flex; gap: 15px; }
+.cy-trust svg { flex: none; width: 28px; height: 28px; color: #36f5d0; }
+.cy-trust h3 { margin: 0 0 4px; font-size: 1.08rem; }
+.cy-trust p { margin: 0; color: var(--text-2); }
+.cy-shop picture { width: min(100%, 380px); }
+.cy-shop img { display: block; width: 100%; height: auto; }
+
+/* ── Walking through the city ────────────────────────────────────── */
+html.cy-walking { overflow: hidden; }
+.cy-scene.is-walking { --crop: 1; position: fixed; z-index: 200; inset: 0; height: 100%; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.cy-scene.is-walking:active { cursor: grabbing; }
+/* Where it is, explore.tsx says. */
+.is-walking .cy-world { left: 0; top: 0; }
+.is-walking :is(.cy-ground, .cy-glow) { will-change: transform; }
+.is-walking .cy-places li, .is-walking .cy-names line, .is-walking .cy-glow i { display: block; }
+.is-walking .cy-hand { display: none; }
+.is-walking .cy-tag { font-size: 0.94rem; }
+.is-walking .cy-tag > span { min-height: 36px; padding: 0 11px 0 9px; gap: 6px; }
+.is-walking .cy-tag svg { width: 18px; height: 18px; }
+.is-walking .cy-names line { stroke-width: 1px; }
+.is-walking .cy-foot { width: 18px; height: 8px; margin: -4px 0 0 -9px; }
+/* One is chosen: the city steps back, and only its light stays. */
+.cy-scene::after { content: ""; position: absolute; z-index: 1; inset: 0; background: #020606; opacity: 0; pointer-events: none; transition: opacity 0.35s; }
+.cy-scene.has-chosen::after { opacity: 0.52; }
+.has-chosen .cy-names { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+.cy-walk { position: absolute; z-index: 5; inset: 0; pointer-events: none; }
+.cy-walk :is(button, a, .cy-card, .cy-row) { pointer-events: auto; }
+.cy-walk-top { position: absolute; inset: calc(12px + env(safe-area-inset-top)) var(--gutter) auto; display: flex; align-items: center; gap: 14px; }
+.cy-walk-top p { margin: 0; padding: 9px 14px; border-radius: 14px; background: #051315; color: var(--text); font-size: 0.98rem; line-height: 1.3; }
+.cy-walk-hand { position: absolute; right: var(--gutter); bottom: calc(84px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+/* Back to the page: the arrow that goes the other way. */
+.cy-walk-top .cy-round svg { rotate: 180deg; }
+.has-chosen .cy-walk-hand { display: none; }
+.cy-walk-foot { position: absolute; z-index: 2; inset: auto 0 0; display: grid; gap: 12px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); cursor: default; }
+.cy-row { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; padding: 4px var(--gutter); touch-action: pan-x; scrollbar-width: none; }
+.cy-row::-webkit-scrollbar { display: none; }
+.cy-row button { flex: none; min-height: 46px; padding: 0 16px; border: 1px solid #2f5f59; border-radius: 23px; background: #051315; color: var(--text); font: 600 0.98rem/1 var(--sans); cursor: pointer; }
+.cy-row button[aria-pressed="true"] { border-color: #ffc653; background: #ffc653; color: #1d1304; }
+.cy-card { display: grid; gap: 16px; margin: 0 var(--gutter); padding: 18px; border: 1px solid #3f736c; border-radius: 22px; background: #091719; animation: cy-card 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes cy-card { from { opacity: 0; translate: 0 14px; } }
+.cy-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6rem; }
+.cy-card p { margin: 3px 0 0; color: var(--text-2); font-size: 1.04rem; }
+.cy-card .cy-round { flex: none; margin: -4px -4px 0 0; background: #0e2124; border-color: transparent; }
+.cy-card ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cy-card li a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 14px; border-radius: 13px; background: #0e2124; color: #8ffbe6; font-weight: 600; text-decoration: none; }
+.cy-card li a:hover { background: #143034; }
+.cy-card .btn { width: 100%; justify-content: center; text-align: center; }
+
+/* A building rises from its ground in less than a second: what it stands on, its walls and its roof, which stays open. */
+.cy-rising { --size: min(88vw, 400px, calc(40svh / var(--tall))); position: absolute; z-index: 1; left: 50%; top: 37%; width: var(--size); height: calc(var(--size) * var(--tall)); translate: -50% -50%; }
+.cy-rising picture { position: absolute; inset: 0; opacity: 0; translate: 0 34%; scale: 0.9; transition: opacity 0.24s, translate 0.56s cubic-bezier(0.16, 0.8, 0.24, 1), scale 0.56s cubic-bezier(0.16, 0.8, 0.24, 1); }
+.cy-rising img { display: block; width: 100%; height: 100%; max-width: none; }
+/* Its light on the ground under it. */
+.cy-rising::before { content: ""; position: absolute; inset: 42% -6% -14%; background: radial-gradient(closest-side, rgba(255, 180, 58, 0.34), rgba(255, 180, 58, 0.1) 62%, transparent); opacity: 0; transition: opacity 0.5s 0.15s; }
+.cy-rising.is-up::before { opacity: 1; }
+.cy-rising [data-part="b"] { transition-delay: 0.11s; }
+.cy-rising [data-part="c"] { transition-delay: 0.22s; }
+.cy-rising.is-up picture { opacity: 1; scale: 1; }
+.cy-rising.is-up [data-part="a"] { translate: 0 7%; }
+.cy-rising.is-up [data-part="b"] { translate: 0 0; }
+.cy-rising.is-up [data-part="c"] { translate: 0 -17%; }
+/* The threads that hold it in line. */
+.cy-threads { position: absolute; z-index: 0; inset: 8% 7% 26%; background: linear-gradient(#36f5d0, #36f5d0) 0 42% / 1px 52% no-repeat, linear-gradient(#36f5d0, #36f5d0) 100% 30% / 1px 52% no-repeat, linear-gradient(#36f5d0, #36f5d0) 30% 100% / 1px 50% no-repeat, linear-gradient(#36f5d0, #36f5d0) 66% 0 / 1px 46% no-repeat; opacity: 0; transition: opacity 0.4s 0.3s; }
+.is-up .cy-threads { opacity: 0.5; }
+
+/* ── Wider screens ───────────────────────────────────────────────── */
+@media (max-width: 359px) { .cy-tools a { font-size: 0.84rem; } }
+@media (min-width: 700px) {
+  .cy-pic { left: 0; width: 100%; }
+  .cy-scene { --crop: 0.9; }
+  .cy-all { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 34px 22px; }
+  .cy-day { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 26px 14px; }
+  .cy-day img { width: 92px; height: 92px; }
+  .cy-band { padding: 64px 0; }
+  .cy-roxi .wrap, .cy-shop .wrap { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 44px; align-items: center; }
+  .cy-roxi img { width: 260px; height: 260px; }
+  .cy-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px; }
+}
+@media (min-width: 900px) {
+  /* The box at the left, over the lake; the city behind it and to its right. */
+  .cy-first { --top: 72px; --side: clamp(28px, 4vw, 84px); }
+  .cy-scene { --crop: 1; height: clamp(560px, calc(100svh - var(--top)), 980px); }
+  .cy-world { top: calc((100cqh - var(--h)) * 0.36); }
+  .cy-first > h1 { left: var(--side); top: 3.6%; max-width: none; z-index: 4; }
+  html[data-city][data-theme="dark"] .site .cy-first > h1 { font-size: clamp(2.3rem, 3.4vw, 3.3rem); }
+  .cy-sheet { position: absolute; left: var(--side); top: calc(3.6% + 72px); width: 392px; max-height: calc(96.4% - 92px); min-height: 0; margin: 0; padding: 20px 22px 22px; overflow: auto; overscroll-behavior: contain; border: 1px solid #1d4a45; border-radius: 24px; }
+  .cy-hand { inset: 24px var(--side) 24px auto; align-items: flex-end; }
+  .cy-round.is-explore { display: inline-flex; align-items: center; gap: 10px; width: auto; padding: 0 20px 0 16px; border-radius: 24px; font: 650 1rem/1 var(--sans); }
+  .cy-round.is-explore span { display: inline; }
+  .cy-rising { --size: min(560px, calc(52svh / var(--tall))); top: 44%; }
+  .cy-walk-foot { justify-items: center; }
+  .cy-row { max-width: 100%; }
+  .cy-card { width: min(560px, calc(100vw - 2 * var(--gutter))); }
+}
+/* With room for all of them, every place says its name. */
+@media (min-width: 1400px) {
+  .cy-places li:not(.is-first), .cy-names line:not(.is-first), .cy-glow i:not(.is-first) { display: block; }
+  .cy-places li:not(.is-first) .cy-tag { font-size: 0.95rem; }
+  .cy-places li:not(.is-first) .cy-tag > span { min-height: 34px; padding: 0 11px 0 9px; gap: 6px; }
+  .cy-places li:not(.is-first, .is-near, .is-going, .is-lit) .cy-tag { --cy-edge: #1f7d6f; }
+  .cy-places li:not(.is-first) .cy-tag svg { width: 17px; height: 17px; }
+  .cy-names line:not(.is-first, .is-near, .is-going, .is-lit) { stroke-width: 1px; opacity: 0.55; }
+  .cy-places [data-house="diaspora"] .cy-tag { --cy-lean: -4%; }
+}
+/* A short telephone: the scenery gives its room before the box does, and the title takes one line. */
+@media (max-height: 719px) and (max-width: 899px) { .cy-first > h1 { max-width: none; } html[data-city][data-theme="dark"] .site .cy-first > h1 { font-size: 1.5rem; } }
+@media (min-width: 560px) and (max-width: 899px) { .cy-first > h1 { max-width: none; } }
+/* Lying down: the box at the left and the city at the right, as on a computer. */
+@media (max-height: 560px) and (min-width: 560px) and (max-width: 1099px) {
+  .cy-first { --side: max(var(--gutter), env(safe-area-inset-left)); }
+  .cy-scene { --crop: 0.68; height: max(236px, calc(100svh - var(--top) - var(--dock))); }
+  .cy-world { left: clamp(calc(100cqw - var(--w)), calc(71cqw - 0.5 * var(--w)), 0px); top: calc(var(--h) * -0.345); }
+  .cy-first > h1 { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+  .cy-sheet { position: absolute; left: var(--side); top: 10px; width: 44%; min-height: 0; max-height: calc(100% - 20px); margin: 0; padding: 8px 14px 12px; overflow: auto; overscroll-behavior: contain; border: 1px solid #1d4a45; border-radius: 20px; }
+  .cy-asks { margin: 0 0 6px; }
+  .cy-tools { margin-top: 10px; }
+  .cy-tools a { min-height: 58px; gap: 3px; padding: 6px 4px; }
+  /* What is done to the city is beside the thumb, and not over a name. */
+  .cy-hand { inset: auto var(--gutter) 10px auto; flex-direction: row-reverse; align-items: center; gap: 10px; }
+  .cy-places [data-house="mercadito"], .cy-names line[data-house="mercadito"], .cy-glow [data-house="mercadito"] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cy-names line.is-going, .cy-card { animation: none; }
+  .cy-rising picture, .cy-threads, .cy-glow i, .cy-life, .cy-pic.is-whole { transition: none; }
+}
+@media (forced-colors: active) { .cy-tag > span { border: 1px solid; clip-path: none; } .cy-tag > span::before { content: none; } }
+@media print { .cy-scene { display: none; } }

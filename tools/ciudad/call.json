@@ -1,0 +1,3 @@
+{"city": true, "width": 3840, "height": 2726, "samples": 176, "across": 5, "down": 4,
+ "places": ["mercadito", "services", "work", "yavayago", "community", "sanctuary", "animals", "hogar", "movilidad", "salud", "aprender", "negocios", "campo", "barrio", "diaspora"],
+ "models": ["mercadito", "services", "work", "yavayago", "community", "sanctuary", "animals", "hogar", "movilidad", "salud", "aprender", "negocios", "campo", "barrio", "diaspora"]}

@@ -13,14 +13,14 @@ html[data-look="plaza"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):
 html[data-look="plaza"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):has(.btn) .btn-gold { background: var(--go); color: var(--go-ink); border: 0; box-shadow: inset 0 -4px 0 var(--go-edge); }
 html[data-look="plaza"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):has(.btn) .btn-line { background: var(--surface); color: var(--text); border: 2px solid var(--line-strong); }
 html[data-look="plaza"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):has(.btn) { --accent: var(--house, #1c4f9c); --focus: #1c4f9c; }
-html[data-look="plaza"][data-theme="dark"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):has(.btn) { --accent: var(--house, #9cc0ff); --focus: #f7b32b; }
+html[data-look="plaza"][data-theme="dark"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty):has(.btn) { --accent: var(--house, #9cc0ff); --focus: var(--sun); }
 html[data-look="plaza"] .site.pz :is(.cm-gate, .sc-empty, .mk-empty, .go-empty)::before { content: none; }
 html[data-look="plaza"] .site .first-example { border: 2px dashed var(--line-strong); border-radius: 14px; background: var(--surface); }
 html[data-look="plaza"] .site .first-example ul { padding: 0; list-style: none; font-size: 1rem; }
 html[data-look="plaza"] .site .first-example li { position: relative; padding-left: 26px; }
 html[data-look="plaza"] .site .first-example li::before { content: "\2713" / ""; position: absolute; left: 2px; color: var(--accent); font-weight: 800; }
 html[data-look="plaza"] .site .first-example figcaption { color: var(--text-3); font-size: 0.9rem; opacity: 1; }
-html[data-look="plaza"] .site .demo-tag { padding: 4px 10px; border: 0; border-radius: 6px; background: #f7b32b; color: #1d1813; font-size: 0.86rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] .site .demo-tag { padding: 4px 10px; border: 0; border-radius: 6px; background: var(--sun); color: var(--sun-ink); font-size: 0.86rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
 html[data-look="plaza"] .site .first-chips a { min-height: 46px; padding: 0 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 1rem; }
 html[data-look="plaza"] .site .mc-opening-fine { font-size: 1rem; }
 
@@ -39,9 +39,12 @@ html[data-look="plaza"] .site .bd-side li a { display: inline-flex; align-items:
 html[data-look="plaza"] .site.pz :is(.mc-guide .center, .go-about-link) a, html[data-look="plaza"] .site.pz main p.center.mt > a[href$="/about"] { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border: 2px solid var(--line-strong); border-radius: 12px; color: var(--text); font-weight: 700; text-decoration: none; background: var(--surface); }
 html[data-look="plaza"] .site.pz main p.center.mt > a[href$="/about"]:hover { border-color: var(--accent); box-shadow: none; }
 html[data-look="plaza"] .site.pz main p.center.mt > a[href$="/about"]::after { content: none; }
-html[data-look="plaza"] .site :is(main, .pz-panel) :is(select, textarea, input:not(.pz-ask input, [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"])) { border-color: var(--line-strong); border-radius: 12px; background-color: var(--surface); color: var(--text); font-size: 1.02rem; }
+html[data-look="plaza"] .site :is(main, .pz-panel) :is(select, textarea, input:not(.pz-ask input, .cy-ask input, [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"])) { border-color: var(--line-strong); border-radius: 12px; background-color: var(--surface); color: var(--text); font-size: 1.02rem; }
+/* A box to tick is a box, and stands beside its words: the form's own rule made it as wide as a field. */
+html[data-look="plaza"] .site .mk-form input:is([type="checkbox"], [type="radio"]) { display: inline-block; width: 22px; min-width: 22px; height: 22px; min-height: 0; margin: 0 7px 0 0; padding: 0; vertical-align: -5px; accent-color: var(--accent); }
+html[data-look="plaza"] .site p.bd-empty { padding: 18px 20px; }
 html[data-look="plaza"] .site select { min-height: 48px; padding: 0 12px; border: 2px solid var(--line-strong); font-family: inherit; font-weight: 600; }
-html[data-look="plaza"] .site main :is(input:not(.pz-ask input), textarea)::placeholder { color: var(--text-3); opacity: 1; }
+html[data-look="plaza"] .site main :is(input:not(.pz-ask input, .cy-ask input), textarea)::placeholder { color: var(--text-3); opacity: 1; }
 
 /* ── Mercadito: the search beside the words on a wide screen ───────── */
 html[data-look="plaza"] .site .mc-head { display: block; }
@@ -57,8 +60,8 @@ html[data-look="plaza"] .site .cm-prayer .cm-support::before { content: ""; posi
 html[data-look="plaza"] .site .cm-prayer .cm-support.on::after { content: ""; position: absolute; left: 14.5px; bottom: 26px; width: 7px; height: 11px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #f2951d; }
 
 /* ── Servicios ─────────────────────────────────────────────────────── */
-html[data-look="plaza"] .site .sv-hero .sv-today { min-height: 52px; margin-bottom: 14px; padding: 8px 18px; border: 2px solid #c47c06; border-radius: 12px; background: color-mix(in srgb, #f7b32b 16%, var(--surface)); box-shadow: none; }
-html[data-look="plaza"] .site .sv-hero .sv-today:hover { background: color-mix(in srgb, #f7b32b 30%, var(--surface)); }
+html[data-look="plaza"] .site .sv-hero .sv-today { min-height: 52px; margin-bottom: 14px; padding: 8px 18px; border: 2px solid var(--sun-line); border-radius: 12px; background: color-mix(in srgb, var(--sun) 16%, var(--surface)); box-shadow: none; }
+html[data-look="plaza"] .site .sv-hero .sv-today:hover { background: color-mix(in srgb, var(--sun) 30%, var(--surface)); }
 html[data-look="plaza"] .site :is(.sv-request, .sv-cat) { padding-left: 14px; border: 2px solid var(--line); border-radius: 14px; -webkit-mask: none; mask: none; }
 html[data-look="plaza"] .site .sv-cat .muted { font-size: 0.96rem; }
 /* What is further down is there already: it does not wait to be reached. */
@@ -157,16 +160,16 @@ html[data-look="plaza"][data-theme="dark"] .site.pz .lm-map { background: #0b152
 html[data-look="plaza"] .site.pz .lm-status .lm-status-h { color: var(--text); font-size: 1.1rem; letter-spacing: 0; text-transform: none; }
 
 /* ── The tools of every day, each with a sheet of its own: the same mango, and the same main button as everywhere ────────────── */
-html[data-look="plaza"] .site main :is(.lg, .hy, .pa, .es, .ay, .jt, .ct, .st, .bt, .li, .fe, .po, .tn, .pl, .bus, .gd, .gg, .pd, .fz, .wr) { --gold: #f7b32b; --brass: #f7b32b; --sol: #f7b32b; }
-html[data-look="plaza"] .site main :is(button.is-main, a.is-main, .pa-file.is-main span, .bus-go, .es-box button, .pq-do a:first-child, .li-do a, .li-add button, .hy-put > summary, .jt-put > summary) { border: 0; border-radius: 12px; background: #f7b32b; color: #1d1813; box-shadow: inset 0 -4px 0 #c47c06; }
+html[data-look="plaza"] .site main :is(.lg, .hy, .pa, .es, .ay, .jt, .ct, .st, .bt, .li, .fe, .po, .tn, .pl, .bus, .gd, .gg, .pd, .fz, .wr) { --gold: var(--sun); --brass: var(--sun); --sol: var(--sun); }
+html[data-look="plaza"] .site main :is(button.is-main, a.is-main, .pa-file.is-main span, .bus-go, .es-box button, .pq-do a:first-child, .li-do a, .li-add button, .hy-put > summary, .jt-put > summary) { border: 0; border-radius: var(--round); background: var(--sun); color: var(--sun-ink); box-shadow: inset 0 -4px 0 var(--sun-edge); }
 
 /* ── The one thing to do next, in the forms and pages that write its colour by hand ─────────────────────────────────────────── */
-html[data-look="plaza"] .site main :is(button, a):is([style*="background-color:var(--accent)"], [style*="background-color: var(--accent)"]) { min-height: 52px; padding-bottom: 3px; border-radius: 12px; background-color: #f7b32b !important; color: #1d1813 !important; font-weight: 700; box-shadow: inset 0 -4px 0 #c47c06; }
-html[data-look="plaza"] .site main :is(.tk-buy, .tk-hero-go, .rx-cta, .rx-door-btn.is-talk, .pa-on) { border: 0; border-radius: 12px; background: #f7b32b; color: #1d1813; box-shadow: inset 0 -4px 0 #c47c06; }
+html[data-look="plaza"] .site main :is(button, a):is([style*="background-color:var(--accent)"], [style*="background-color: var(--accent)"]) { min-height: 52px; padding-bottom: 3px; border-radius: var(--round); background-color: var(--sun) !important; color: var(--sun-ink) !important; font-weight: 700; box-shadow: inset 0 -4px 0 var(--sun-edge); }
+html[data-look="plaza"] .site main :is(.tk-buy, .tk-hero-go, .rx-cta, .rx-door-btn.is-talk, .pa-on) { border: 0; border-radius: var(--round); background: var(--sun); color: var(--sun-ink); box-shadow: inset 0 -4px 0 var(--sun-edge); }
 html[data-look="plaza"] .site main .rx-door-btn { min-height: 48px; border-radius: 12px; }
 html[data-look="plaza"] .site .tk-pack { border-radius: 14px; background: var(--surface); }
-html[data-look="plaza"] .site .tk-pack.tk-best { border-color: #c47c06; }
-html[data-look="plaza"] .site .tk-ribbon { padding: 3px 8px; border-radius: 6px; background: #f7b32b; color: #1d1813; font-size: 0.84rem; white-space: nowrap; }
+html[data-look="plaza"] .site .tk-pack.tk-best { border-color: var(--sun-line); }
+html[data-look="plaza"] .site .tk-ribbon { padding: 3px 8px; border-radius: 6px; background: var(--sun); color: var(--sun-ink); font-size: 0.84rem; white-space: nowrap; }
 
 /* ── Whose page it is: the wall, and the name under it ─────────────── */
 html[data-look="plaza"] .site .member-hero { display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); overflow: visible; }
@@ -205,7 +208,8 @@ html[data-look="plaza"] .site :is(.wk-post, .sv-available, .vt-msg, .vt-thread) 
 html[data-look="plaza"] .site .bd-post .bd-post-link { border: 2px solid var(--line); background: var(--surface); }
 html[data-look="plaza"] .site .bd-post[data-kind="request"] .bd-post-link { border-style: dashed; border-color: var(--line-strong); }
 html[data-look="plaza"] .site .bd-post-meta { font-size: 0.94rem; opacity: 1; color: var(--text-2); }
-html[data-look="plaza"] .site .sv-urgent { border: 2px solid #c47c06; box-shadow: none; }
+html[data-look="plaza"] .site main .sv-urgent-check input { display: inline-block; width: 22px; height: 22px; min-height: 0; margin: 0 8px 0 0; vertical-align: -4px; }
+html[data-look="plaza"] .site .sv-urgent { border: 2px solid var(--sun-line); box-shadow: none; }
 html[data-look="plaza"] .site .sv-available.on { border: 2px solid var(--color-positive); }
 html[data-look="plaza"] .site .an-report-abuse { border: 2px solid var(--color-critical); }
 html[data-look="plaza"] .site .nt-unread { border: 2px solid var(--accent); }
@@ -246,7 +250,7 @@ html[data-look="plaza"] .site .an-detail :is(.an-health-list, .sv-meta, .btn, .c
 html[data-look="plaza"] .site .rx-tag { padding: 3px 9px; font: 700 0.88rem/1.35 var(--sans); letter-spacing: 0; text-transform: none; }
 /* What Roxi does not do yet says so in words, and is not harder to read for it. */
 html[data-look="plaza"] .site .rx-skills li.is-soon { opacity: 1; }
-html[data-look="plaza"] .site .member-hero p.role-badge { padding: 7px 14px; border-radius: 8px; background: #f7b32b; box-shadow: none; color: #1d1813; font-size: 0.96rem; font-weight: 700; letter-spacing: 0; }
+html[data-look="plaza"] .site .member-hero p.role-badge { padding: 7px 14px; border-radius: 8px; background: var(--sun); box-shadow: none; color: var(--sun-ink); font-size: 0.96rem; font-weight: 700; letter-spacing: 0; }
 html[data-look="plaza"] .site .ops-feed time { font-size: 0.92rem; }
 html[data-look="plaza"] .site :is(.vs-axis-top, .vs-axis-x) { font-size: 0.88rem; }
 html[data-look="plaza"] .site .e3-tints { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 12px 8px; }
@@ -268,7 +272,7 @@ html[data-look="plaza"] .site .go-store-head :is(h1, .lead) { margin-block: 0 12
 html[data-look="plaza"] .site .go-store-head p:has(> .btn) { margin-top: 18px; }
 html[data-look="plaza"] .site .go-meta > .go-badge { margin-right: 6px; }
 html[data-look="plaza"] .site .go-qty-btn { width: 46px; height: 46px; border: 2px solid var(--line-strong); border-radius: 12px; font-size: 1.5rem; font-weight: 700; }
-html[data-look="plaza"] .site .go-qty-btn.add { border: 0; background: #f7b32b; color: #1d1813; box-shadow: inset 0 -3px 0 #c47c06; }
+html[data-look="plaza"] .site .go-qty-btn.add { border: 0; background: var(--sun); color: var(--sun-ink); box-shadow: inset 0 -3px 0 var(--sun-edge); }
 html[data-look="plaza"]:not([data-theme="dark"]) .site .go-map { background: #ece7dc; }
 html[data-look="plaza"] .site .go-live-link { display: inline-flex; align-items: center; min-height: 44px; }
 html[data-look="plaza"] .site .go-live-link::before { box-shadow: none; }

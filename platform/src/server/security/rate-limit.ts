@@ -102,6 +102,8 @@ export const RATE_LIMITS = {
   roxiPrice: { bucket: 'roxi_price', limit: 600, windowSeconds: 60 * 60 },
   /** Messages written to Roxi (docs/roxi/WRITING.md): by member, or by network for whoever has no account; a phone company puts many people behind one address. */
   roxiWrite: { bucket: 'roxi_write', limit: 600, windowSeconds: 60 * 60 },
+  /** The one box of the home page, which asks at every pause of whoever is writing: a few for each question. By member or by network, like the one above. */
+  askBox: { bucket: 'ask_box', limit: 1_500, windowSeconds: 60 * 60 },
   /** Questions that need Roxi's brain (docs/roxi/BRAIN.md): so that nobody uses up everybody's free day. */
   roxiMindMember: { bucket: 'roxi_mind_member', limit: MIND_RULES.perDay.member, windowSeconds: 24 * 60 * 60 },
   roxiMindNetwork: { bucket: 'roxi_mind_network', limit: MIND_RULES.perDay.network, windowSeconds: 24 * 60 * 60 },

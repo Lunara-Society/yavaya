@@ -2,6 +2,7 @@ import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { eq } from 'drizzle-orm';
 import { db } from '@/server/db/client';
+import { cityArrives, cityOn } from '@/server/city';
 import { lookEnabled } from '@/server/domains/platform/looks';
 import { users } from '@/server/db/schema';
 import { DEFAULT_LOCALE, negotiateLocale, type Locale } from '@/i18n/config';
@@ -68,11 +69,13 @@ export async function resolveLocale(): Promise<Locale> {
  * byte — so the correct palette is in the first paint, with no flash and no
  * render-blocking inline script.
  *
- * Whoever has not chosen gets daylight while the site is "la plaza" (docs/LOOK.md);
- * with that look off, the dark brand, as it was until 31 December 2026.
+ * Whoever has not chosen gets the night where the site has a city for it, and daylight
+ * where it is only "la plaza" (docs/LOOK.md); with both looks off, the dark brand, as it
+ * was until 31 December 2026.
  */
 export async function resolveThemeAttribute(): Promise<'light' | 'dark' | null> {
-  return themeAttributeFor(await readThemePreference()) ?? ((await lookEnabled(db(), 'plaza')) ? 'light' : null);
+  const chosen = (await cityArrives()) ? null : themeAttributeFor(await readThemePreference());
+  return chosen ?? ((await lookEnabled(db(), 'plaza')) ? ((await cityOn()) ? 'dark' : 'light') : null);
 }
 
 export async function writeLanguagePreference(preference: LanguagePreference): Promise<void> {

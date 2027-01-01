@@ -1,0 +1,140 @@
+/*
+ * The city by night (docs/LOOK.md): what the night of "la plaza" looks like while the site has a city. Everything begins at
+ * `[data-city][data-theme="dark"]` on <html>, so it stops being true at once when the owner turns the look off, when somebody
+ * chooses the day, and in Santuario, which is always light (ui/plaza/plaza.css stays underneath and does the rest).
+ *
+ * Light means something here. Gold is Yavaya, where one is, and the one thing to do next. Mint is what can be touched and the
+ * thin line of a thing. Everything else is the night: dark papers, one on the other, without glass and without glow.
+ */
+html:root[data-look="plaza"][data-city][data-theme="dark"] {
+  --serif: var(--sans);
+  --bg: #030a0b; --bg-deep: #020606; --surface: #091719; --surface-2: #0e2124;
+  --line: #17302f; --line-strong: #3f736c; --line-gold: #17302f;
+  --text: #f3faf8; --text-2: #bfcecd; --text-3: #93a9a6; --head: #f3faf8;
+  --accent: #36f5d0; --accent-ink: #03211b; --accent-soft: #0b2e2a; --focus: #ffc653;
+  --go: #ffc653; --go-edge: #ffc653; --go-ink: #1d1304; --gold: #ffc653; --mint: #36f5d0; --contour: #168d83;
+  --sun: #ffc653; --sun-edge: transparent; --sun-line: #ffc653; --sun-ink: #1d1304; --round: 14px; --head-weight: 680;
+  --shadow: none;
+  --radius: 18px; --radius-sm: 12px;
+  --surface-base: #030a0b; --surface-raised: #091719; --surface-sunken: #020606; --surface-border: #17302f; --surface-border-strong: #3f736c;
+  --text-primary: #f3faf8; --text-secondary: #bfcecd; --text-muted: #93a9a6; --text-on-accent: #03211b;
+  --accent-strong: #8ffbe6; --accent-contrast-text: #03211b;
+  --color-positive: #5fe3a1; --color-caution: #ffc653; --color-critical: #ff9d94; --color-info: #8ffbe6;
+}
+/* Every district in the same light: what tells one from another is its building at the head of the page, and not a colour over everything. */
+html[data-look="plaza"][data-city][data-theme="dark"] .site[data-house], html[data-look="plaza"][data-city][data-theme="dark"] .site[data-house] .bd {
+  --house: #36f5d0;
+  --accent: #36f5d0; --accent-ink: #03211b; --accent-soft: #0b2e2a; --accent-strong: #8ffbe6; --accent-contrast-text: #03211b;
+  --go: #ffc653; --go-edge: #ffc653; --go-ink: #1d1304; --tone: #36f5d0; --bd: #36f5d0; --focus: #ffc653;
+  --btn-hi: #ffc653; --btn-mid: #ffc653; --btn-lo: #ffc653; --btn-ink: #1d1304;
+  --bg: #030a0b; --bg-deep: #020606; --surface: #091719; --surface-2: #0e2124; --line: #17302f; --line-strong: #3f736c; --text: #f3faf8; --text-2: #bfcecd; --text-3: #93a9a6; --head: #f3faf8;
+}
+
+/* ── Letters: one family, close together when they are large. ──────────────────────────────────────────────────────────────────── */
+[data-city][data-theme="dark"] .site :is(h1, h2):not(:where(.idp *, .mf *, .ms-page *, .mu-page *)) { font-family: var(--sans); font-weight: 680; letter-spacing: -0.022em; line-height: 1.14; }
+[data-city][data-theme="dark"] .site h1 { font-size: clamp(1.9rem, 7.4vw, 3rem); }
+[data-city][data-theme="dark"] .site h3 { letter-spacing: -0.008em; }
+
+/* ── Buttons: gold for the one thing to do, a fine line for the rest. Pressed, they give way. ─────────────────────────────────── */
+[data-city][data-theme="dark"] .site .btn { min-height: 52px; padding: 0 22px; border-radius: 14px; font-weight: 700; transition: scale 0.09s, background-color 0.12s, border-color 0.12s; }
+html[data-city][data-theme="dark"] .site :is(.btn-gold, .btn-gold:hover) { box-shadow: none; }
+html[data-city][data-theme="dark"] .site .btn-gold:hover { background: #ffd27a; }
+html[data-city][data-theme="dark"] .site .btn-line { border: 1px solid var(--line-strong); background: transparent; }
+html[data-city][data-theme="dark"] .site .btn-line:hover { border-color: var(--mint); color: var(--mint); background: var(--accent-soft); }
+html[data-city][data-theme="dark"] .site .btn:active { translate: none; scale: 0.975; box-shadow: none; }
+
+/* ── Things in a list: a price is read at once and does not shout. ───────────────────────────────────────────────────────────── */
+html[data-city][data-theme="dark"] .site .mk-card .pr { background: var(--accent-soft); color: var(--accent-strong); font-weight: 750; }
+html[data-city][data-theme="dark"] .site .mk-card .pr::before { background: var(--bg); box-shadow: none; }
+html[data-city][data-theme="dark"] .site .sv-hero .sv-today { background: #2a210d; color: #ffe2a6; }
+/* Papers, one on the other: the older pages have a wash of coloured lights under them and an edge that shines. */
+html[data-look="plaza"][data-city][data-theme="dark"] .site .section.alt::before { content: none; }
+html[data-look="plaza"][data-city][data-theme="dark"] .site :is(.card, .steps li, .table-wrap, .mk-card, .go-store-card) { border: 1px solid var(--line); background: var(--surface); box-shadow: none; }
+html[data-look="plaza"][data-city][data-theme="dark"] .site :is(.mk-card, .go-store-card).is-featured { border-color: var(--gold); }
+/* A number that is said loud weighs as much as a title. */
+html[data-city][data-theme="dark"] .site :is(.pl-offer b, .pq-scale figcaption b, .pq-movers li b, .pq-cost b, .bus-sum > b, .e3-price b, .tn-near li b) { font-weight: 680; letter-spacing: -0.02em; }
+/* A page about a district shows its place, whole, on the dark that it stands in; Yavaya's own pages, the city. */
+html[data-city][data-theme="dark"] .site .page-hero-art { border-color: var(--line); background: #020606; box-shadow: none; }
+html[data-city][data-theme="dark"] .site .page-hero-art .district-photo img { box-sizing: border-box; padding: 18px 12px 14px; object-fit: contain; }
+html[data-city][data-theme="dark"] .site .page-photo img { object-position: 50% 52%; }
+
+/* ── The header: the same dark as the sky under it, so that on the first page there is no line between them. ──────────────────── */
+[data-city][data-theme="dark"] .pz .pz-top { background: #020606; border-color: var(--line); }
+[data-city][data-theme="dark"] .pz:has(.cy-first) .pz-top { border-color: transparent; }
+[data-city][data-theme="dark"] .pz .brand > span { color: #ffc653; letter-spacing: 0.07em; }
+[data-city][data-theme="dark"] .pz .brand-logo img { border-radius: 50%; }
+[data-city][data-theme="dark"] .pz-tool span { color: var(--text-2); }
+[data-city][data-theme="dark"] .pz-tool .pz-count { background: #b3261e; color: #fff; }
+[data-city][data-theme="dark"] .pz-panel { background: #061113; }
+[data-city][data-theme="dark"] .pz-houses a::before { width: 8px; height: 8px; margin: 0 14px 0 4px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px var(--accent-soft); }
+[data-city][data-theme="dark"] .pz-houses a[aria-current="page"]::before { background: var(--gold); box-shadow: 0 0 0 4px #2c2410; }
+[data-city][data-theme="dark"] .pz .locbar-chip { border: 1px solid var(--line-strong); border-radius: 14px; }
+/* Where they are, beside the name of the house; the way in is under the thumb. */
+[data-city][data-theme="dark"] .pz .pz-place { display: block; min-width: 0; }
+[data-city][data-theme="dark"] .pz-panel .pz-place-in { display: none; }
+[data-city][data-theme="dark"] .pz .pz-place .locbar-chip { gap: 7px; max-width: none; min-height: 48px; padding: 0 8px; border: 0; background: none; font: 600 0.98rem/1.24 var(--sans); text-align: left; }
+[data-city][data-theme="dark"] .pz .pz-place .locbar-chip:hover { color: var(--mint); }
+[data-city][data-theme="dark"] .pz .pz-place .locbar-chip svg { width: 20px; height: 20px; color: var(--mint); }
+[data-city][data-theme="dark"] .pz .pz-place .locbar-name { display: -webkit-box; max-width: 15ch; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+[data-city][data-theme="dark"] .pz .pz-place .locbar-chip::after { content: ""; position: static; flex: none; width: 7px; height: 7px; margin: -4px 3px 0 1px; border: solid currentColor; border-width: 0 2px 2px 0; border-radius: 0; background: none; rotate: 45deg; }
+
+/* ── Under the thumb ─────────────────────────────────────────────── */
+[data-city][data-theme="dark"] .pz .pz-dock { background: #050f11; border-color: var(--line); }
+[data-city][data-theme="dark"] .pz .pz-dock a { position: relative; min-height: 68px; font-weight: 600; }
+[data-city][data-theme="dark"] .pz .pz-dock a i { width: 48px; height: 30px; }
+[data-city][data-theme="dark"] .pz .pz-dock a[aria-current="page"] { color: var(--mint); }
+[data-city][data-theme="dark"] .pz .pz-dock a[aria-current="page"] i { background: none; color: inherit; }
+[data-city][data-theme="dark"] .pz .pz-dock a[aria-current="page"]::after { content: ""; position: absolute; bottom: 3px; width: 26px; height: 3px; border-radius: 2px; background: var(--mint); }
+[data-city][data-theme="dark"] .pz .pz-dock .is-main { color: var(--text); }
+[data-city][data-theme="dark"] .pz .pz-dock .is-main i { width: 46px; height: 46px; margin-top: -19px; border-radius: 50%; background: var(--gold); color: #1d1304; box-shadow: 0 0 0 5px #050f11; }
+[data-city][data-theme="dark"] .pz .pz-dock .is-main svg { width: 27px; height: 27px; stroke-width: 2.3; }
+
+/* Roxi, wherever one is: her face, and on a wide screen what she says as well. */
+[data-city][data-theme="dark"] .roxi-launch { padding: 0; border-radius: 50%; background: #020606; color: var(--text); box-shadow: 0 0 0 2px var(--gold), 0 0 0 6px #030a0b; }
+[data-city][data-theme="dark"] .roxi-launch:hover { box-shadow: 0 0 0 2px var(--gold), 0 0 0 6px #030a0b; }
+[data-city][data-theme="dark"] .roxi-launch:active { scale: 0.95; }
+[data-city][data-theme="dark"] .roxi-launch-orb { width: 54px; height: 54px; }
+[data-city][data-theme="dark"] .roxi-launch-text { display: none; }
+
+/* ── The foot ────────────────────────────────────────────────────── */
+[data-city][data-theme="dark"] .pz-foot { background: #020606; }
+.cy-row-end { display: flex; align-items: flex-end; justify-content: center; gap: 4px; overflow: hidden; padding: 26px 0 6px; border-top: 1px solid var(--line); }
+.cy-row-end picture { flex: none; width: 104px; opacity: 0.86; }
+.cy-row-end img { display: block; width: 100%; height: auto; }
+[data-city][data-theme="dark"] .pz-foot-base p { border-color: var(--line); }
+
+/* ── The head of a place: its building, lit, on the night, and its name over the thin gold line that came from the city. ──────── */
+.cy-head { position: relative; overflow: hidden; background: #020606; border-bottom: 1px solid var(--line); }
+.cy-head .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; min-height: 250px; padding-top: 10px; padding-bottom: 20px; }
+/* On a telephone the building stands clear of its name. */
+.cy-head picture { position: absolute; right: -5%; bottom: 46px; width: min(80%, 440px); }
+.cy-head img { display: block; width: 100%; height: auto; max-height: 190px; object-fit: contain; object-position: 100% 100%; }
+.cy-head strong { position: relative; display: inline-block; justify-self: start; padding: 4px 0 12px; font: 720 clamp(2rem, 8.6vw, 3.4rem)/1.06 var(--sans); letter-spacing: -0.03em; color: var(--text); text-shadow: 0 0 14px #020606, 0 0 5px #020606; }
+.cy-head strong::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; min-width: 96px; height: 3px; border-radius: 2px; background: var(--gold); transform-origin: 0 50%; animation: cy-arrive 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes cy-arrive { from { scale: 0 1; } }
+.cy-head svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--contour); stroke-width: 1; fill: none; opacity: 0.34; }
+
+@media (max-width: 699px) {
+  [data-city][data-theme="dark"] .pz :is(.pz-in, .pz-me) { display: none; }
+  [data-city][data-theme="dark"] .pz .pz-place .locbar-chip svg { display: none; }
+  /* A bell as well: the place gives it room. */
+  [data-city][data-theme="dark"] .pz .pz-place:has(+ a) .locbar-name { max-width: 4.4em; font-size: 0.9rem; }
+}
+@media (max-width: 379px) { [data-city][data-theme="dark"] .pz .pz-place .locbar-name { max-width: 4.9em; } }
+@media (min-width: 700px) {
+  [data-city][data-theme="dark"] .pz-panel { border-radius: 20px; }
+  .cy-head .wrap { min-height: 300px; }
+  .cy-head picture { right: 0; bottom: 10px; width: min(52%, 520px); }
+  .cy-head img { max-height: 284px; }
+  .cy-row-end picture { width: 128px; }
+}
+@media (min-width: 1000px) {
+  [data-city][data-theme="dark"] .roxi-launch { gap: 12px; padding: 5px 20px 5px 5px; border-radius: 34px; background: #0e2124; box-shadow: 0 0 0 1px var(--line-strong); }
+  [data-city][data-theme="dark"] .roxi-launch:hover { background: #143034; box-shadow: 0 0 0 1px var(--gold); }
+  [data-city][data-theme="dark"] .roxi-launch-text { display: grid; }
+  [data-city][data-theme="dark"] .roxi-launch-text strong { color: var(--text-2); }
+  [data-city][data-theme="dark"] .roxi-launch-text small { color: var(--text); }
+  [data-city][data-theme="dark"] .pz-nav a { font-weight: 600; }
+  [data-city][data-theme="dark"] .pz-nav a[aria-current="page"] { background: none; color: var(--mint); }
+}
+@media (prefers-reduced-motion: reduce) { .cy-head strong::after { animation: none; } }

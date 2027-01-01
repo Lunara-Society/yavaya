@@ -9,6 +9,8 @@ import { ClientErrors } from '@/ui/components/client-errors';
 import { createTranslator } from '@/i18n';
 import { db } from '@/server/db/client';
 import { lookEnabled } from '@/server/domains/platform/looks';
+import { cityOn } from '@/server/city';
+import { CityStyles } from '@/ui/ciudad/styles';
 import { byNight, plazaOn } from '@/ui/plaza/look';
 import { OldWorldsStyles } from '@/ui/site/old-worlds-styles';
 import { ERROR_TEXTS_ID, errorTexts } from '@/i18n/error-texts';
@@ -31,13 +33,13 @@ export async function generateMetadata(): Promise<Metadata> {
    * sort orders (`?category=…`) count as the page they filter. Rendered as a
    * tag, not a header: the host's edge merges duplicate Link headers.
    */
-  const [[pathname, named], locale, newLogo, plaza] = await Promise.all([(async () => { const h = await headers(); return [h.get('x-pathname') ?? '/', h.get('x-lang')] as const; })(), resolveLocale(), lookEnabled(db(), 'logo'), plazaOn()]);
+  const [[pathname, named], locale, newLogo, plaza, city] = await Promise.all([(async () => { const h = await headers(); return [h.get('x-pathname') ?? '/', h.get('x-lang')] as const; })(), resolveLocale(), lookEnabled(db(), 'logo'), plazaOn(), cityOn()]);
   // The owner's new logo while its switch is on (Admin → Diseño del sitio); the seal's files otherwise, untouched.
   const brand = newLogo
     ? { favicon: '/logo-favicon.ico', icon: '/logo-icon-192.png', apple: '/logo-apple-touch-icon.png', card: '/og-logo.jpg' }
     : { favicon: '/favicon.ico', icon: '/icon-192.png', apple: '/apple-touch-icon.png', card: '/og.jpg' };
-  // What a shared link shows: the street, while the site is the street.
-  if (plaza) brand.card = '/calle/compartir.jpg';
+  // What a shared link shows: what whoever opens it will see first.
+  if (plaza) brand.card = city ? '/ciudad/compartir.jpg' : '/calle/compartir.jpg';
   const path = pathname === '/' ? '/' : pathname.replace(/\/$/, '');
   /*
    * Each language its own address (hreflang): Spanish, the default, at the bare path; English at `?lang=en`
@@ -86,12 +88,12 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export async function generateViewport(): Promise<Viewport> {
   // The bar of the telephone takes the colour of the page under it: white by day, the evening's blue for whoever chose dark.
-  const [plaza, night] = await Promise.all([plazaOn(), byNight()]);
-  return { width: 'device-width', initialScale: 1, themeColor: !plaza ? '#071b22' : night ? '#121a2c' : '#ffffff' };
+  const [plaza, night, city] = await Promise.all([plazaOn(), byNight(), cityOn()]);
+  return { width: 'device-width', initialScale: 1, themeColor: !plaza ? '#071b22' : !night ? '#ffffff' : city ? '#020606' : '#121a2c' };
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locale, theme, requestHeaders, plaza] = await Promise.all([resolveLocale(), resolveThemeAttribute(), headers(), plazaOn()]);
+  const [locale, theme, requestHeaders, plaza, city] = await Promise.all([resolveLocale(), resolveThemeAttribute(), headers(), plazaOn(), cityOn()]);
   const themeHere = themeAttributeAt(requestHeaders.get('x-pathname'), theme);
 
   /*
@@ -123,9 +125,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // The word in the corner of illustrative photographs (ArtNote in src/ui/site/art.tsx), read by site.css.
   const artNote = { ['--art-note' as string]: JSON.stringify(t('art.note')) } as React.CSSProperties;
   return (
-    <html lang={locale} data-theme={themeHere ?? undefined} data-look={plaza ? 'plaza' : undefined} style={artNote}>
+    <html lang={locale} data-theme={themeHere ?? undefined} data-look={plaza ? 'plaza' : undefined} data-city={city ? '' : undefined} style={artNote}>
       <body>
         {plaza ? null : <OldWorldsStyles />}
+        {/* The plaza's night, where it is a city (docs/LOOK.md): its rules ask for the night too, so a visit by day keeps the day. */}
+        {city ? <CityStyles /> : null}
         {/* The error page's words, so the boundary needs no dictionary (src/i18n/error-texts.ts). Data, never run. */}
         <script id={ERROR_TEXTS_ID} type="application/json" dangerouslySetInnerHTML={{ __html: errorJson }} />
         {/* Santuario is candlelit whatever the member chose (config/preferences.ts); this keeps that true across navigation. */}

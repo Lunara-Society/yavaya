@@ -10,15 +10,17 @@ import { SOCIAL } from '@/config/social';
 import { HomeBody } from '@/ui/site/home';
 import { OldHomeStyles } from '@/ui/site/old-home-styles';
 import { PlazaHome } from '@/ui/plaza/home';
-import { byNight, plazaOn } from '@/ui/plaza/look';
+import { byNight, cityHere, plazaOn } from '@/ui/plaza/look';
+import { CityHome } from '@/ui/ciudad/home';
 import { offerOf, plansAvailable } from '@/server/domains/plans/base';
 import { JsonLd } from '@/ui/site/json-ld';
 import { locationBarProps } from '@/ui/site/location-props';
 import { servedCountryNames, siteUrl } from '@/server/seo';
 
 /**
- * Yavaya home: "la plaza" (ui/plaza/home.tsx, docs/LOOK.md) while the owner's
- * switch says so (Admin → Diseño del sitio); otherwise, as it was until 31
+ * Yavaya home: the city by night (ui/ciudad/home.tsx) or "la plaza" by day
+ * (ui/plaza/home.tsx), both in docs/LOOK.md, while the owner's switches say so
+ * (Admin → Diseño del sitio); otherwise, as it was until 31
  * December 2026: the First Light (ui/first-light, docs/FIRST-LIGHT.md) or,
  * with that switch off too, the owner's design of 31 October 2026
  * (ui/site/home.tsx). Turning a switch off is the way back, without a deploy;
@@ -35,7 +37,7 @@ export default async function HomePage() {
   const base = siteUrl();
   const talk = !(await fromStoreApp());
   const now = new Date();
-  const [countries, location, firstLight, guardian2, depth, play, focus, place, plaza, night] = await Promise.all([
+  const [countries, location, firstLight, guardian2, depth, play, focus, place, plaza, night, city] = await Promise.all([
     servedCountryNames(),
     locationBarProps(t, locale),
     lookEnabled(db(), 'home'),
@@ -46,6 +48,7 @@ export default async function HomePage() {
     chosenPlace(locale),
     plazaOn(),
     byNight(),
+    cityHere(),
   ]);
   // The cards' real activity, near the visitor's chosen place (docs/DISTRICT-FOCUS.md).
   const pulse = focus && (plaza || !firstLight) ? await districtPulse(db(), { locationCode: place?.code ?? null }) : null;
@@ -78,7 +81,9 @@ export default async function HomePage() {
           },
         ]}
       />
-      {plaza ? (
+      {city ? (
+        <CityHome c={c} t={t} locale={locale} talk={talk} pulse={pulse} offer={offer} name={member?.displayName || null} />
+      ) : plaza ? (
         <PlazaHome c={c} t={t} locale={locale} night={night} now={now} name={member?.displayName || null} talk={talk} pulse={pulse} offer={offer} />
       ) : firstLight ? (
         <FirstLightBody talk={talk} c={c} t={t} signedIn={Boolean(member)} location={location} guardian={guardian2 ? 'second' : 'first'} />

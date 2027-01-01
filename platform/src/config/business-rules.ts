@@ -166,6 +166,12 @@ export const TRUST_BANDS = [
  */
 export const SITE_LOOK_RULES = {
   /**
+   * The city by night (ui/ciudad, docs/LOOK.md): the owner's order of 1 January 2027, after seeing the plaza ("this was okay but
+   * not what I want"), with a picture of Granada at night. Off until he has looked at it on his telephone, by its link
+   * (`/?mirar=ciudad`): what he sent with it says that nothing is shown to people without his word. The plaza is its daylight.
+   */
+  ciudad: false,
+  /**
    * "La plaza" (ui/plaza, docs/LOOK.md): the owner's order of 31 December 2026, after seeing that words and pictures of
    * technology put people off: "the visual interface needs a massive update". A street of painted houses by daylight, and
    * light pages for whoever has not chosen dark ones. Off, the site is exactly as it was, with the looks below.

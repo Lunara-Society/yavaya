@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, desc, eq, gt, gte, inArray, ne, or, sql, isNotNull } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, inArray, ne, or, sql, isNotNull, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Executor } from '@/server/db/client';
 import { fits, isFor, nearness, type How } from '@/server/search/fit';
@@ -297,18 +297,22 @@ function view(row: Record<keyof typeof columns, unknown>, viewerId: string | nul
 }
 
 /** The words of a district's newest posts, for a typing mistake to be compared with. */
-export const boardWords = (executor: Executor, district: BoardDistrict): Promise<string[]> =>
-  wordsOf(executor, sql`select concat_ws(' ', ${boardPosts.title}, ${boardPosts.body}) as said from ${boardPosts} where ${and(eq(boardPosts.district, district), live())} order by ${boardPosts.createdAt} desc`);
+export const boardWords = (executor: Executor, district: BoardDistrict): Promise<string[]> => wordsWhere(executor, and(eq(boardPosts.district, district), live()));
+/** The same, of every board district: for the search through all of Yavaya (discovery/everywhere.ts). */
+export const allBoardWords = (executor: Executor): Promise<string[]> => wordsWhere(executor, live());
+const wordsWhere = (executor: Executor, where: SQL | undefined): Promise<string[]> =>
+  wordsOf(executor, sql`select concat_ws(' ', ${boardPosts.title}, ${boardPosts.body}) as said from ${boardPosts} where ${where} order by ${boardPosts.createdAt} desc`);
 
-/** A district's open posts: what is searched for first, and then the newest. Public: no viewer is needed to read. */
+/** A district's open posts, or every board district's: what is searched for first, and then the newest. Public: no viewer is needed to read. */
 export async function listBoardPosts(
   executor: Executor,
-  params: { district: BoardDistrict; subdistrict?: string; kind?: BoardKind; query?: string; look?: Look; how?: How; placeCode?: string; viewerId?: string | null; page?: number; locale: string },
+  params: { district?: BoardDistrict; subdistrict?: string; kind?: BoardKind; query?: string; look?: Look; how?: How; placeCode?: string; viewerId?: string | null; page?: number; locale: string },
 ): Promise<{ items: BoardPostView[]; hasMore: boolean; page: number }> {
   const page = Math.max(1, Math.min(params.page ?? 1, 200));
   const size = BOARD_RULES.pageSize;
-  const conditions = [eq(boardPosts.district, params.district), live()];
-  if (params.subdistrict && isSubdistrict(params.district, params.subdistrict)) conditions.push(eq(boardPosts.subdistrict, params.subdistrict));
+  const conditions = [live()];
+  if (params.district) conditions.push(eq(boardPosts.district, params.district));
+  if (params.subdistrict && params.district && isSubdistrict(params.district, params.subdistrict)) conditions.push(eq(boardPosts.subdistrict, params.subdistrict));
   if (params.kind) conditions.push(eq(boardPosts.kind, params.kind));
   if (params.viewerId) conditions.push(apart(params.viewerId, boardPosts.authorUserId));
   const query = params.query?.trim().slice(0, 80);

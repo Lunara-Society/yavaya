@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { isClosed, STORE_CLOSED_PATH, STORE_COOKIE, STORE_HEADER, STORE_MAX_AGE, STORE_PARAM, storeVisit } from '@/config/app-store';
+import { LOOK_COOKIE, LOOK_HEADER, LOOK_MAX_AGE, LOOK_PARAM, LOOK_VALUE, lookVisit } from '@/config/look-preview';
 import { RIBBON_SEEN_COOKIE, RIBBON_SEEN_MAX_AGE } from '@/ui/site/ribbon';
 
 /**
@@ -239,6 +240,11 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
   if (inStore) requestHeaders.set(STORE_HEADER, '1');
   else requestHeaders.delete(STORE_HEADER);
 
+  // A design that is still off for everybody, for whoever opened its link (config/look-preview.ts).
+  const look = lookVisit({ param: request.nextUrl.searchParams.get(LOOK_PARAM), cookie: request.cookies.get(LOOK_COOKIE)?.value });
+  if (look === 'arrives' || look === 'stays') requestHeaders.set(LOOK_HEADER, look);
+  else requestHeaders.delete(LOOK_HEADER);
+
   const init = { request: { headers: requestHeaders } };
   const closed = inStore && isClosed(request.nextUrl.pathname);
   // A page cannot be sent something (it answered 500): whoever sends it goes to the page that says why.
@@ -250,6 +256,12 @@ function withSecurityHeaders(request: NextRequest, existing: NextResponse | null
   const response = !closed ? NextResponse.next(init) : reads ? NextResponse.rewrite(new URL(STORE_CLOSED_PATH, request.url), init) : NextResponse.redirect(why, 303);
   if (visit === 'arrives') response.cookies.set(STORE_COOKIE, '1', { maxAge: STORE_MAX_AGE, path: '/', sameSite: 'lax', httpOnly: true, secure: isSecureRequest(request) });
   if (visit === 'leaves') response.cookies.delete(STORE_COOKIE);
+  if (look === 'arrives') {
+    response.cookies.set(LOOK_COOKIE, LOOK_VALUE, { maxAge: LOOK_MAX_AGE, path: '/', sameSite: 'lax', httpOnly: true, secure: isSecureRequest(request) });
+    // It is a city by night: whoever had chosen light colours came to see this.
+    response.cookies.delete('yav_theme');
+  }
+  if (look === 'leaves') response.cookies.delete(LOOK_COOKIE);
   response.headers.set('content-security-policy', csp);
   // Ask the browser for its effective connection type, so a page can spare a 2G visitor heavy extras (site-shell.tsx).
   response.headers.set('accept-ch', 'ECT');

@@ -1,7 +1,8 @@
 import './pages.css';
 import type { Translator } from '@/i18n';
 import { houseOf, type HouseKey } from './houses';
-import { byNight, plazaOn } from './look';
+import { CityHead } from '@/ui/ciudad/head';
+import { byNight, cityHere, plazaOn } from './look';
 
 /**
  * The painted wall that opens a district's page: the same paint, the same sun and the same things as beside its door in the
@@ -14,6 +15,8 @@ export async function Wall({ house, t }: { house: HouseKey; t?: Translator }) {
   const it = houseOf(house);
   const after = (await byNight()) ? '-n' : '';
   if (!it) return null;
+  // In the city by night a page opens with its building, and not with a wall (docs/LOOK.md).
+  if (await cityHere()) return <CityHead house={it.key} name={t ? t(it.name) : null} />;
   return (
     <div className="pz-wall" data-house={house} aria-hidden="true">
       <picture>

@@ -19,9 +19,11 @@ const OUT = process.env.LOOK_OUT ?? path.join(__dirname, 'out');
 const APPROVED = path.join(__dirname, process.env.LOOK_APPROVED ?? 'approved');
 /** Pages anybody can open, one of each kind. */
 const PAGES = {
-  inicio: '/', distritos: '/districts', mercadito: '/mercadito', estudio3d: '/estudio/3d', guias: '/roxi/guias', trabajo: '/work',
+  inicio: '/', distritos: '/districts', publicar: '/publicar', mercadito: '/mercadito', estudio3d: '/estudio/3d', guias: '/roxi/guias', trabajo: '/work',
   salud: '/salud', ayuda: '/help', precios: '/pricing', entrar: '/login', registro: '/register', terminos: '/terms', escribele: '/roxi/chat',
 };
+/** The same site as the city by night (docs/LOOK.md), which whoever has its link sees while its switch is off. */
+const CITY = { ciudad: '/', 'ciudad-distritos': '/districts', 'ciudad-publicar': '/publicar', 'ciudad-mercadito': '/mercadito', 'ciudad-salud': '/salud', 'ciudad-entrar': '/login', 'ciudad-escribele': '/roxi/chat' };
 const WIDTHS = { telefono: [412, 915], tableta: [820, 1180], computadora: [1280, 800] };
 /** A page is photographed down to here: what is wrong is nearly always wrong near its top. */
 const DEEP = 3600;
@@ -64,9 +66,11 @@ async function photograph(page, url) {
   const browser = await chromium.launch({ args: ['--disable-3d-apis', '--font-render-hinting=none', '--disable-font-subpixel-positioning', '--disable-lcd-text'] });
   const wrong = [];
   for (const [size, [width, height]] of Object.entries(WIDTHS)) {
-    const context = await browser.newContext({ viewport: { width, height }, locale: 'es-NI', timezoneId: 'America/Managua', reducedMotion: 'reduce', isMobile: size === 'telefono', hasTouch: size !== 'computadora' });
-    for (const [name, url] of Object.entries(PAGES).filter(([one]) => !only.length || only.some((begins) => one.startsWith(begins)))) {
-      const page = await context.newPage();
+    const visit = { viewport: { width, height }, locale: 'es-NI', timezoneId: 'America/Managua', reducedMotion: 'reduce', isMobile: size === 'telefono', hasTouch: size !== 'computadora' };
+    const [context, city] = [await browser.newContext(visit), await browser.newContext(visit)];
+    await city.addCookies([{ name: 'yav_mirar', value: 'ciudad', url: BASE }]);
+    for (const [name, url] of Object.entries({ ...PAGES, ...CITY }).filter(([one]) => !only.length || only.some((begins) => one.startsWith(begins)))) {
+      const page = await (name in CITY ? city : context).newPage();
       page.setDefaultTimeout(60_000);
       const now = await photograph(page, url);
       await page.close();
@@ -85,6 +89,7 @@ async function photograph(page, url) {
       writeFileSync(path.join(OUT, `${name}-${size}.webp`), await sideBySide(readFileSync(kept), now, seen));
     }
     await context.close();
+    await city.close();
   }
   await browser.close();
   if (wrong.length) {

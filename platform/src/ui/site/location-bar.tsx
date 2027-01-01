@@ -35,6 +35,7 @@ export function LocationBar({
   cookieName,
   maxAgeSeconds,
   detail = false,
+  empty,
 }: {
   labels: LocationBarLabels;
   initial: Choice;
@@ -43,6 +44,8 @@ export function LocationBar({
   maxAgeSeconds: number;
   /** Name the place with its state as well ("Nandaime, Granada"), where there is room for it. */
   detail?: boolean;
+  /** What is said before any place is chosen, where "everywhere" would not fit. */
+  empty?: string;
 }) {
   const router = useRouter();
   const [choice, setChoice] = useState<Choice>(initial);
@@ -50,7 +53,7 @@ export function LocationBar({
   // Its department, unless it carries the same name ("Managua, Managua" said nothing): then its country.
   const parts = choice?.context.split(',').map((part) => part.trim()).filter(Boolean) ?? [];
   const region = parts.find((part) => part !== choice?.name);
-  const shown = choice ? (detail && region ? `${choice.name}, ${region}` : choice.name) : labels.everywhere;
+  const shown = choice ? (detail && region ? `${choice.name}, ${region}` : choice.name) : (empty ?? labels.everywhere);
   const [open, setOpen] = useState(false);
   const [locating, setLocating] = useState(false);
   const [failed, setFailed] = useState(false);

@@ -912,12 +912,17 @@ export const siteEn: SiteContent = {
       eyebrow: 'Privacy',
       title: 'What data we keep, and why',
       description: 'What Yavaya keeps when you create an account, why, and what we never keep.',
-      lead: 'This page describes what the platform keeps today, as it is built. No hidden small print.',
+      lead: 'This page says what Yavaya keeps today, as it is made. No hidden small print.',
       sections: [
         {
           title: 'If you only visit',
           text: 'Without an account we keep nothing about you. For some protections, such as limiting repeated attempts, we use a keyed digest of your network address; the address itself is not stored.',
-          list: ['`yav_locale` and `yav_theme`: cookies holding the language and theme you chose.'],
+          list: [
+            '`yav_locale` and `yav_theme`: cookies holding the language and theme you chose.',
+            '`yav_mirar`: a cookie that only exists if you opened a link to see a new design before everybody else. It lasts 60 days and says only that.',
+            '`yav_quieto`: if you asked for the city on the home page not to move, your browser remembers it. It does not leave your phone.',
+            'What you write in “What do you need today?” is answered at that moment and is not kept.',
+          ],
         },
         {
           title: 'If you create an account',
@@ -1175,10 +1180,10 @@ export const siteEn: SiteContent = {
           text: 'We do not sell data. There is no third-party advertising or analytics. These providers help us operate:',
           list: [
             '**Stripe** processes payments when you buy tokens: it receives the amount, a purchase reference and the details you enter on its payment page. Yavaya does not receive your card details.',
-            '**Railway** hosts the platform, its database and Mercadito photos (United States).',
+            '**Railway** hosts Yavaya, its database and Mercadito photos (United States).',
             '**Resend** sends verification emails: it receives your email address and the message content.',
             '**WhatsApp** (by Meta) and **Dualhook**, which connects Yavaya\'s number, carry the messages you send to that number to the team inbox.',
-            '**Sentry** (United States) receives the platform\'s technical errors, so the team knows what failed and where: the kind of error, the page and the type of browser. It does not receive your name, your email, your YAY ID, your IP address, your cookies or what you type, and nothing from Espacio Violeta.',
+            '**Sentry** (United States) receives Yavaya\'s technical errors, so the team knows what failed and where: the kind of error, the page and the type of browser. It does not receive your name, your email, your YAY ID, your IP address, your cookies or what you type, and nothing from Espacio Violeta.',
             '**ElevenLabs**, and the **OpenAI** and **Google** language models it uses, handle conversations with Roxi, on the site and on WhatsApp: they receive what is said in them, and the voice notes you send to Yavaya\'s WhatsApp when Roxi answers (see «If you talk to Roxi» and «If you write to Yavaya on WhatsApp»).',
             '**Cloudflare**, with its artificial intelligence service, receives what Roxi has to think about and the photos you ask her to look at, without your name (see “If you talk to Roxi”). It does not keep them.',
           ],

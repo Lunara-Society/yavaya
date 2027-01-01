@@ -6647,6 +6647,70 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `plaza.sell`: Vender
 - `plaza.foot.pictures`: Las casas y las cosas de estas páginas son imágenes hechas para Yavaya, no fotos de lugares ni de anuncios reales.
 
+## ciudad
+- `ciudad.title`: Explora tu ciudad
+- `ciudad.places`: Lugares de la ciudad
+- `ciudad.place`: Elige tu zona
+- `ciudad.skip`: Ir a la búsqueda
+- `ciudad.explore`: Explorar la ciudad
+- `ciudad.explore.close`: Volver
+- `ciudad.explore.near`: Acercar
+- `ciudad.explore.far`: Alejar
+- `ciudad.explore.all`: Ver toda la ciudad
+- `ciudad.explore.hint`: Mueve la ciudad con el dedo y toca un lugar.
+- `ciudad.explore.leave`: Dejar este lugar
+- `ciudad.open`: Abrir {place}
+- `ciudad.still`: Detener el movimiento
+- `ciudad.alive`: Dar vida a la ciudad
+- `ciudad.ask.title`: ¿Qué necesitas hoy?
+- `ciudad.ask.roxi`: Hablar con Roxi
+- `ciudad.ask.label`: Dilo con tus palabras
+- `ciudad.ask.placeholder`: Busca en Yavaya
+- `ciudad.ask.go`: Buscar
+- `ciudad.ask.clear`: Borrar lo escrito
+- `ciudad.tool.scam`: ¿Es estafa?
+- `ciudad.tool.bus`: ¿Qué bus tomo?
+- `ciudad.tool.pdf`: Crear PDF
+- `ciudad.answer.label`: Lo que hay para ti
+- `ciudad.answer.looking`: Buscando…
+- `ciudad.answer.more`: Ver más en {place}
+- `ciudad.answer.roxi`: Roxi te responde
+- `ciudad.answer.guide`: Te lo explica paso a paso
+- `ciudad.answer.hers`: Eso lo hacemos juntos. Te hago unas preguntas cortas y queda listo.
+- `ciudad.answer.go_on`: Seguir con Roxi
+- `ciudad.answer.ask_her`: Preguntarle a Roxi
+- `ciudad.answer.door`: Aquí te ayudan con eso
+- `ciudad.answer.wanted`: Publicar que lo busco
+- `ciudad.answer.wanted_note`: Gratis. Quien lo tenga te escribe.
+- `ciudad.answer.no_signal`: No hay señal. Lo que escribiste sigue aquí.
+- `ciudad.answer.failed`: Ahora mismo no pudimos buscar. Lo que escribiste sigue aquí.
+- `ciudad.answer.again`: Intentar otra vez
+- `ciudad.answer.call`: Llamar al {number}
+- `ciudad.all.title`: Todo lo que hay en la ciudad
+- `ciudad.all.lead`: Mirar es gratis. Para publicar abres tu cuenta, que también es gratis.
+- `ciudad.day.title`: Para el día a día
+- `ciudad.dock.publish`: Publicar
+- `ciudad.foot.pictures`: La ciudad y las cosas de estas páginas son imágenes hechas para Yavaya, no fotos de lugares ni de anuncios reales. El trazo de las calles es de los colaboradores de OpenStreetMap.
+- `ciudad.publish.title`: ¿Qué quieres publicar?
+- `ciudad.publish.lead`: Publicar es gratis. Si todavía no tienes cuenta, la abres en el camino.
+- `ciudad.publish.description`: Vende algo, pide un arreglo, ofrece trabajo o avisa a tu barrio. Publicar en Yavaya es gratis.
+- `ciudad.publish.mercadito`: Algo que vendo
+- `ciudad.publish.wanted`: Algo que busco
+- `ciudad.publish.services`: Un arreglo que necesito
+- `ciudad.publish.offer`: Lo que yo sé hacer
+- `ciudad.publish.work`: Un trabajo que ofrezco
+- `ciudad.publish.hogar`: Una casa o un cuarto
+- `ciudad.publish.community`: Una ayuda que pido o doy
+- `ciudad.publish.animals`: Un animal perdido
+- `ciudad.publish.barrio`: Un aviso para mi barrio
+- `ciudad.publish.movilidad`: Un viaje o un transporte
+- `ciudad.publish.aprender`: Una clase que doy
+- `ciudad.publish.campo`: Mi cosecha
+- `ciudad.publish.negocios`: Algo para negocios
+- `ciudad.publish.salud`: Un servicio de salud
+- `ciudad.publish.diaspora`: Algo para los que están lejos
+- `ciudad.theme.hint`: De día es la plaza; de noche, la ciudad.
+
 ## today
 - `today.title`: Hoy cerca de ti
 - `today.lead`: Trabajos de un rato y comida de última hora. Cada aviso se borra solo cuando pasa su hora.

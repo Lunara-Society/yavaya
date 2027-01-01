@@ -423,6 +423,14 @@ street of painted houses by daylight, on by default. While it is on, the ones
 below change nothing that is seen; off, the site is at once as it was the day
 before, with whatever each of the others says. See [`LOOK.md`](LOOK.md).
 
+**"La ciudad de noche"** (`look.ciudad`, 1 January 2027) is the night of the
+plaza: Granada seen from the air, as the menu of the site. **Off** until the
+owner has looked at it: until then only whoever opens `/?mirar=ciudad` sees it,
+in that browser (a cookie, `yav_mirar`, for sixty days; `/?mirar=no` ends it).
+On, whoever has chosen no colours arrives by night and the plaza is "De día".
+The box of its home page asks `/api/buscar` at each pause
+(`RATE_LIMITS.askBox`) and keeps nothing. See [`LOOK.md`](LOOK.md), "La ciudad".
+
 A fifth switch, **"Distritos en 3D"** (12 November 2026, the owner's request),
 gives the classic home page's district cards depth on devices that can afford
 it; off, the classic cards exactly as they were. Its depth maps are estimated

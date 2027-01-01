@@ -7,9 +7,11 @@ import { alertWords } from '@/ui/alerts/words';
 import { preferenceDefault } from '@/server/domains/notifications/service';
 import Link from 'next/link';
 import { LOCATION_PRIVACY } from '@/config/business-rules';
+import { cityOn } from '@/server/city';
 import { AppShell } from '@/ui/components/app-shell';
 import { SegmentedControl } from '@/ui/components/segmented-control';
 import { CapabilityBadge } from '@/ui/components/capability-badge';
+import { plazaOn } from '@/ui/plaza/look';
 import { shellContext } from '@/ui/shell-context';
 import type { MessageKey } from '@/i18n';
 import { db } from '@/server/db/client';
@@ -47,6 +49,7 @@ export const dynamic = 'force-dynamic';
  */
 export default async function SettingsPage() {
   const { t, locale, language, theme, member, userId } = await shellContext();
+  const [plaza, city] = await Promise.all([plazaOn(), cityOn()]);
 
   const [notificationPrefs, locationPrecision] = userId
     ? await Promise.all([readNotificationPreferences(userId), readLocationPrecision(userId)])
@@ -97,14 +100,15 @@ export default async function SettingsPage() {
           action={setThemeAction}
           name="theme"
           legend={t('common.theme')}
-          current={theme}
+          current={plaza && theme === 'system' ? (city ? 'dark' : 'light') : theme}
           options={[
-            { value: 'system', label: t('common.theme.system') },
-            { value: 'light', label: t('common.theme.light') },
-            { value: 'dark', label: t('common.theme.dark') },
+            // "La plaza" has two ways to be seen, by day and by night, and does not follow the telephone (docs/LOOK.md).
+            ...(plaza
+              ? [{ value: 'light', label: t('plaza.menu.theme.system') }, { value: 'dark', label: t('plaza.menu.theme.dark') }]
+              : [{ value: 'system', label: t('common.theme.system') }, { value: 'light', label: t('common.theme.light') }, { value: 'dark', label: t('common.theme.dark') }]),
           ]}
         />
-        <p className="mt-2 text-sm text-[var(--text-secondary)]">{t('common.theme.system_hint')}</p>
+        <p className="mt-2 text-sm text-[var(--text-secondary)]">{plaza ? (city ? t('ciudad.theme.hint') : null) : t('common.theme.system_hint')}</p>
       </Section>
 
       {/* --- Notifications -------------------------------------------------- */}

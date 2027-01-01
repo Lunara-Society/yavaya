@@ -33,6 +33,7 @@ import { lookEnabled } from '@/server/domains/platform/looks';
 import { CLOSED, STORE_HEADER } from '@/config/app-store';
 import { RIBBON_SEEN_COOKIE } from './ribbon';
 import { PlazaPage, type Frame } from '@/ui/plaza/frame';
+import { cityOn } from '@/server/city';
 import { byNight, plazaOn } from '@/ui/plaza/look';
 
 /**
@@ -155,7 +156,7 @@ export async function SiteShell({
   );
   // "La plaza" (docs/LOOK.md), while the owner's switch says so: its own frame, around the same pages.
   if (await plazaOn()) {
-    const frame: Frame = { c, t, member, current, language, theme, ways, google: googleSignIn().available, location, mirador, shops, entrance: authBar };
+    const frame: Frame = { c, t, member, current, language, theme, ways, google: googleSignIn().available, location, mirador, shops, entrance: authBar, city: await cityOn() };
     const before = (
       <>
         {shops ? null : <style dangerouslySetInnerHTML={{ __html: NO_CLOSED_LINKS }} />}

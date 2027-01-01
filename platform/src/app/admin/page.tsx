@@ -18,6 +18,7 @@ import { recentActivity, type FeedItem } from '@/server/domains/notifications/ac
 import { isTwoStepEnabled, twoStepAvailable } from '@/server/domains/identity/two-step';
 import { LIVE_FEED_RULES } from '@/config/business-rules';
 import { signInPath } from '@/server/auth/sign-in-path';
+import { LOOK_PARAM } from '@/config/look-preview';
 import { allLooks, LOOK_KEYS } from '@/server/domains/platform/looks';
 import { setLookAction } from './actions';
 import { viewerTimeZone, zonedFormat } from '@/server/time/viewer';
@@ -115,6 +116,8 @@ export default async function OpsPage({ searchParams }: { searchParams: Promise<
                       <strong>{t(`ops.looks.${key}.name` as MessageKey)}</strong>{' '}
                       <span className={on ? 'ops-ok' : 'ops-warn'}>{on ? t('ops.looks.on') : t('ops.looks.off')}</span>
                       <p className="muted mb0">{t(`ops.looks.${key}.${on ? 'on_note' : 'off_note'}` as MessageKey)}</p>
+                      {/* A whole address and not a step inside the site: the colours of the page change with it. */}
+                      {key === 'ciudad' && !on ? <p className="mb0"><a className="btn btn-line" href={`/?${LOOK_PARAM}=ciudad`}>{t('ops.looks.ciudad.see')}</a></p> : null}
                     </div>
                     <form action={setLookAction}>
                       <input type="hidden" name="look" value={key} />

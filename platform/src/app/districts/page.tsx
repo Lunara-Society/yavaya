@@ -5,7 +5,8 @@ import Link from 'next/link';
 import type { MessageKey } from '@/i18n';
 import { DistrictsBody, DistrictsLayer } from '@/ui/site/pages';
 import { PageHero } from '@/ui/site/blocks';
-import { byNight, plazaOn } from '@/ui/plaza/look';
+import { AllPlaces } from '@/ui/ciudad/home';
+import { byNight, cityHere, plazaOn } from '@/ui/plaza/look';
 import { Block } from '@/ui/plaza/street';
 import { BOARD_DISTRICTS, BOARD_DISTRICT_KEYS } from '@/config/boards';
 import '../boards.css';
@@ -18,12 +19,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   const { c, t, language, theme, member } = await siteContext();
   const p = c.pages.districts;
-  // "La plaza" (docs/LOOK.md): the whole street at once, instead of a card with a photograph for each.
+  // "La plaza" (docs/LOOK.md): the whole street at once, instead of a card with a photograph for each; by night, the places of the city.
   if (await plazaOn()) {
     return (
       <SiteShell c={c} t={t} language={language} theme={theme} member={member} current="districts">
         <PageHero eyebrow={p.eyebrow} title={p.title} lead={p.lead} />
-        <Block t={t} night={await byNight()} />
+        {(await cityHere()) ? <div className="wrap cy-places-page"><AllPlaces t={t} pulse={null} /></div> : <Block t={t} night={await byNight()} />}
         <DistrictsLayer c={c} />
       </SiteShell>
     );

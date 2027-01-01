@@ -1,4 +1,10 @@
-# "La plaza": how Yavaya looks
+# How Yavaya looks: "La plaza" by day, "La ciudad" by night
+
+One town, two lights. By day it is a street of painted houses ("La plaza", the first half of this page). By night it is the same
+town from above: Granada with its lamps on, and a place in it for each district ("La ciudad", the second half). Each has its own
+switch in Admin → Diseño del sitio, and the older looks stay behind them.
+
+## La plaza
 
 Yavaya is the plaza of a town in Central America, by daylight: a street of fifteen painted houses, each with its board,
 its door and its things outside. Whoever arrives sees one question, "¿Qué necesitas hoy?", one box to answer it, and the
@@ -92,8 +98,8 @@ With the sign that people write at home: C$5,200, Q 100, L 200, ₡5,000, B/. 40
 
 ### By night
 
-Whoever chose dark colours sees the same street with its lamps on. Nobody is shown it without asking: with nothing chosen,
-the site is by day. Santuario has no night.
+Whoever chose dark colours sees the same street with its lamps on, and while the city is on, the city instead. Santuario has no
+night, in either.
 
 ## Measuring it
 
@@ -126,10 +132,140 @@ itself: its 194 addresses were measured on 1 January 2027, and that is where the
 real shops, real videos and six hundred lessons. So measure the live site after publishing (`BASE=https://yavaya.lat`), and measure
 signed in as the owner: on an empty page, signed in as nobody, the small things do not show.
 
+## La ciudad
+
+On 1 January 2027 the owner said of the daylight street: "this was okay but not what I want". He sent, as inspiration only, a
+picture of Granada at night in gold and mint, to be made "much better", with the words that decide everything else here:
+
+> It would be creating a website where intelligence is present everywhere, yet complexity is visible nowhere.
+
+So the home page is a city seen from the air, and the city is the menu: one touches the place that one needs. Under it there is one
+box, and whatever is written in it is answered where it is.
+
+**To turn it on or off:** Admin → Diseño del sitio → "La ciudad de noche" (`look.ciudad`, `SITE_LOOK_RULES.ciudad`, off until the owner
+has seen it). It is the night of the plaza, so without the plaza there is no city. While it is on, whoever has chosen nothing
+arrives by night; "De día" is one touch away, in the menu and in Ajustes. Every rule of it begins at
+`[data-city][data-theme="dark"]` or at one of its own pieces (`.cy-…`), and a test keeps it so.
+
+### Seeing it first
+
+`https://yavaya.lat/?mirar=ciudad` shows it in that browser while it is still off for everybody else, and `/?mirar=no` puts it back
+(`config/look-preview.ts`). It is remembered for sixty days. It changes colours and pictures and nothing else: there is nothing behind it
+to protect, so it needs no account.
+
+### What light means
+
+- **Gold** is Yavaya, where one is, and the one thing to do next.
+- **Mint** is what can be touched, and the thin line of a thing.
+- Everything else is night: dark papers one on the other, without glass and without glow. Nothing shines by itself outside of the
+  picture, where what shines is a lamp or a window.
+
+One family of letters, Jakarta. The name YAVAYA, the Guardian and Roxi's face are as they were.
+
+### The home page (`ui/ciudad`)
+
+1. The city (`scene.tsx`). A still picture, whole and useful before any script has run: names, lines and what they lead to are
+   plain links from the server. On a telephone three places say their name, the ones that people ask for most; from 1,400 px all
+   fifteen do. A place that is touched turns to gold at once, before its page is here.
+2. The box ("¿Qué necesitas hoy?"), Roxi's face beside it, and three tools.
+3. Everything there is in the city, with what was published there today; the everyday tools; Roxi; trust; and the plans.
+
+### The box
+
+What somebody writes is answered right under it, at each pause, from what was here already and used to be behind a page each:
+
+| What they write | What they see | From |
+| --- | --- | --- |
+| "bicicleta" | What people have published, in every district at once, and whose each thing is | `discovery/everywhere.ts` |
+| "arroz" | The price in their country's own office, and who sells it | `discovery/at-once.ts` |
+| "¿cuánto me toca de aguinaldo?" | Roxi's answer, in a line or a number, with its source | `roxi/writing/glance.ts` |
+| "plomero", "bus", "pdf" | The page that is for it | `ui/plaza/ask.ts`, `doorOf` |
+| "huele a gas", "quiero morirme" | The telephones of their country and nothing else. Nothing for sale stands beside them | `glance.ts` |
+| Something that she does *with* them | That she can, and the way to her page with what they wrote already there | `glance.ts`, `hers` |
+| Something that nobody has | That nobody has it, and how to ask for it | |
+
+It asks nobody outside, and it keeps nothing: the words come in the body of the request, which no log writes down. Nothing happens
+by asking: no reminder, no list, no count. What is asked for in Servicios says what happens in somebody's house, so only
+members find it. `tests/integration/at-once.test.ts` holds it to all this. Without JavaScript it is a plain form (`/buscar`).
+
+The places where something was found grow bright in the city, and only those: it is the one light that says something, and it says
+what is true.
+
+### Explorar
+
+The round button with four arrows. The city fills the screen; it is moved with a finger, brought nearer with two, with the buttons
+or with the wheel, and every place is also in a row below, for whoever does not want to look for it. A place that is chosen here
+does not open at once: its building rises from the ground with what can be done in it. A drag never opens anything. The
+telephone's "back", Escape and the arrow ("Volver") leave, and whoever leaves is where they were. Nobody needs it to use Yavaya.
+
+### Life
+
+The lake moves, leaves answer a breath of wind, mist goes by, a light passes along a real street and is hidden by the houses in
+front of it, one window grows warmer (`engine.ts`, by hand, without a library). **One thing at a time, with quiet between them**,
+and a test listens for twenty minutes. None of it is a person, a car or a sale, and it is never said to be.
+
+It comes last, after everything that somebody is waiting for, and it is not needed:
+
+- never for whoever asked their telephone for less movement, or pressed "Detener el movimiento" (remembered in that browser), nor for
+  whoever saves data or has little signal;
+- not while the page is hidden, the city is out of sight, or somebody is writing;
+- a telephone that cannot keep up draws less, and if it still cannot, the city stays still.
+
+### Every other page
+
+The same header, dark papers and dock. A district opens with its own building, lit, and the thin gold line that came from the city
+under its name (`head.tsx`). "Publicar", in the middle of the dock, asks what one has (`/publicar`) instead of asking which district
+it goes in. Santuario stays light.
+
+### What is real in the picture, and what is not
+
+The streets, blocks and shore are the real ones of Granada (© colaboradores de OpenStreetMap, ODbL: the credit is at the foot and may not
+be taken away), and so are the heights of the Mombacho. The lake is nearer than it is and the volcano is turned, so that they are seen
+together. The houses and the fifteen places are imagined. All of it is drawn by us: `tools/ciudad/README.md`.
+
+### What was already here
+
+Before building anything, what Roxi and Yavaya could already do was gone through, one by one, in `config/capabilities.ts`: of 57, 38 are
+real, 18 wait for a key, a payment or a paper, and one is a demonstration. Nothing had to be invented for the box:
+
+- **Joined:** understanding by words, by sound and by meaning; the prices; the bus finder; some 600 lessons and 66 guides and calculators
+  with their sources; the search of each district; the scam check and the numbers to call. Each had its page; now one box reaches them all.
+- **Missing, and made now:** one search through every district, an answer in the home page itself, and the city.
+- **Not needed:** another assistant, another database, another server.
+
+### Measuring it
+
+```bash
+npx vitest run tests/unit/ciudad.test.ts tests/integration/at-once.test.ts
+BASE=http://localhost:3000 node tests/look/standard.cjs --city            # every open page of the city, on a telephone
+BASE=… node tests/look/standard.cjs --city --wide /mercadito /work        # some of them, on a computer
+```
+
+The standard is the one above, by night. On 1 January 2027, before it went out, these were measured and none was under it: the 80 pages
+that anybody can open, on a telephone; one of each kind on a computer; the ones with something in them, as a member; and the home page
+with each kind of answer in its box, with its menu and its zones open, and in the walk. At 320 px nothing was wider than the screen.
+Every push measures them again (`tests/look/run.sh`), and `tests/e2e/ciudad.cjs` goes through a whole visit; it only reads, so it runs on
+the live site too.
+
+The same telephone and the same slow connection as below, the same day:
+
+| Page | The plaza, by day | The city, by night |
+| --- | --- | --- |
+| Home | 673 KB, seen at 1.6 s | 599 KB, 1.9 s |
+| Mercadito | 429 KB, 1.4 s | 390 KB, 1.3 s |
+| Sign-in | 438 KB, 1.5 s | 500 KB, 1.4 s |
+
+Nobody who sees the site by day pays for the city: its styles and its movement are asked for apart, and `scripts/check-budget.mjs` holds
+what each of them may weigh.
+
+**Not known yet:** how it moves on a real prepaid telephone. It was only seen on a computer that draws without a graphics card.
+
 ## Adding to it
 
 - **A page:** put it in `SiteShell`. If it belongs to a district that has no tone of its own, pass `house`. Use `.btn`,
   `.btn-gold`, `.btn-line`; no colour written by hand.
 - **An everyday tool:** its object in `tools/calle/things.py`, its line in `EVERYDAY` and its words in
   `i18n/dictionaries/plaza.ts`. The home page shows whole rows (`ON_HOME`).
-- **A district:** a house in `tools/calle/doors.py` and `HOUSES`. The tests ask for the pictures and check the letters.
+- **A district:** a house in `tools/calle/doors.py` and `HOUSES`, and a place in `tools/ciudad/places.py` and `PLACES`. The tests ask
+  for the pictures and check the letters.
+- **Something that can be published:** a line in `ui/ciudad/publish.ts`.

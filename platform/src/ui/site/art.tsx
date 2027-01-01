@@ -17,8 +17,9 @@
  * assistive technology.
  */
 
-import { PAGE_WALL } from '@/ui/plaza/houses';
-import { byNight, plazaOn } from '@/ui/plaza/look';
+import { Miniature, Shot } from '@/ui/ciudad/picture';
+import { houseOf, PAGE_WALL } from '@/ui/plaza/houses';
+import { byNight, cityHere, plazaOn } from '@/ui/plaza/look';
 import { Pic } from '@/ui/plaza/pic';
 import type { DistrictId } from './blocks';
 import { HeroFilm } from './hero-film';
@@ -229,7 +230,9 @@ const PEOPLE_PHOTOS: ReadonlySet<string> = new Set(['districts', 'trust', 'reput
  * fits instead of one twice the size.
  */
 export async function DistrictScene({ id, className, priority, sizes = DISTRICT_SIZES }: { id: DistrictId; className?: string; priority?: boolean; sizes?: string }) {
-  // "La plaza": the district's painted wall, with its things (docs/LOOK.md). Late on purpose: where its page opens with the wall itself, this one is not shown and never asked for.
+  // "La plaza": the district's painted wall, with its things, and in the city by night its own place in it (docs/LOOK.md). Late on purpose: where its page opens with the wall itself, this one is not shown and never asked for.
+  const place = houseOf(id);
+  if (place && (await cityHere())) return <Miniature house={place.key} className={className ? `district-photo ${className}` : 'district-photo'} />;
   if (await plazaOn()) return <Pic name={`${id}-m${(await byNight()) ? '-n' : ''}`} className={className ? `district-photo ${className}` : 'district-photo'} width={800} height={606} />;
   // Every district photograph has people in it.
   return (
@@ -447,6 +450,7 @@ export const PAGE_PHOTOS = ['districts', 'trust', 'reputation', 'tokens', 'roadm
 export type PagePhoto = (typeof PAGE_PHOTOS)[number];
 
 export async function PageScene({ name, className }: { name: PagePhoto; className?: string }) {
+  if (await cityHere()) return <div className={className} aria-hidden="true"><Shot name="granada-ancha-1440" className="page-photo" width={1440} height={1022} /></div>;
   if (await plazaOn()) return <div className={className} aria-hidden="true"><Pic name={`${PAGE_WALL[name]}-w${(await byNight()) ? '-n' : ''}`} className="page-photo" width={1680} height={700} /></div>;
   return (
     <div className={className} aria-hidden="true">

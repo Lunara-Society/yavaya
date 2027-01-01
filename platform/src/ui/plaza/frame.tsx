@@ -15,6 +15,7 @@ import { LocationBar } from '@/ui/site/location-bar';
 import type { locationBarProps } from '@/ui/site/location-props';
 import type { ShellMember } from '@/ui/site/site-shell';
 import { WhatsAppChannelLink } from '@/ui/site/whatsapp-channel-link';
+import { Miniature } from '@/ui/ciudad/picture';
 import { EVERYDAY, HOUSES, houseOf } from './houses';
 import { MenuShut } from './menu-shut';
 import { Pic } from './pic';
@@ -34,6 +35,8 @@ export type Frame = {
   shops: boolean;
   /** Off on the pages that are the way in themselves. */
   entrance: boolean;
+  /** The plaza by night is a city (ui/ciudad): the same frame, with what it says and shows there. */
+  city: boolean;
 };
 
 const everyday = ({ t, shops }: Pick<Frame, 't' | 'shops'>) => EVERYDAY.filter(({ href }) => shops || !isClosed(href)).map(({ key, href }) => ({ href, label: t(`plaza.everyday.${key}` as MessageKey) }));
@@ -46,7 +49,7 @@ function Houses({ t, here }: { t: Translator; here?: string }) {
 }
 
 export function PlazaTop({ here, ...props }: Frame & { /** The district they are in. */ here?: string }) {
-  const { c, t, member, current, language, theme, ways, google, location, mirador, shops, entrance } = props;
+  const { c, t, member, current, language, theme, ways, google, location, mirador, shops, entrance, city } = props;
   const nav: Array<{ href: string; label: string; id?: PageId }> = [
     { id: 'districts', href: PAGE_PATHS.districts, label: c.nav.districts },
     { href: '/#dia-a-dia', label: t('plaza.everyday.title') },
@@ -64,7 +67,7 @@ export function PlazaTop({ here, ...props }: Frame & { /** The district they are
           {nav.map(({ id, href, label }) => <Link key={href} href={href} aria-current={id && id === current ? 'page' : undefined}>{label}</Link>)}
         </nav>
         <div className="pz-tools">
-          <div className="pz-place"><LocationBar {...location} detail /></div>
+          <div className="pz-place"><LocationBar {...location} detail={!city} empty={city ? t('ciudad.place') : undefined} /></div>
           {member ? (
             <>
               <Link className="pz-tool" href="/notifications" aria-label={member.unread ? t('notifications.bell_unread', { count: member.unread }) : t('notifications.title')}>
@@ -123,8 +126,8 @@ export function PlazaTop({ here, ...props }: Frame & { /** The district they are
                 <h2>{t('plaza.menu.settings')}</h2>
                 <div className="pz-place-in"><LocationBar {...location} detail /></div>
                 <SegmentedControl action={setLanguageAction} name="language" legend={t('common.language')} current={language} options={[{ value: 'auto', label: t('common.language.auto'), hint: t('common.language.auto_hint') }, { value: 'es', label: t('common.language.es') }, { value: 'en', label: t('common.language.en') }]} />
-                {/* By day unless they say otherwise: there are two ways to see the street, not three. */}
-                <SegmentedControl action={setThemeAction} name="theme" legend={t('common.theme')} current={theme === 'dark' ? 'dark' : 'light'} options={[{ value: 'light', label: t('plaza.menu.theme.system') }, { value: 'dark', label: t('plaza.menu.theme.dark') }]} />
+                {/* Two ways to see it, not three: whoever has said nothing sees the city where there is one, and the street by day where there is not. */}
+                <SegmentedControl action={setThemeAction} name="theme" legend={t('common.theme')} current={theme === 'system' ? (city ? 'dark' : 'light') : theme} options={[{ value: 'light', label: t('plaza.menu.theme.system') }, { value: 'dark', label: t('plaza.menu.theme.dark') }]} />
               </section>
             </div>
           </details>
@@ -134,15 +137,15 @@ export function PlazaTop({ here, ...props }: Frame & { /** The district they are
   );
 }
 
-/** Five places for the thumb. Selling is in the middle, because it is what fills the rest. */
-export function PlazaDock({ c, t, member, current, ways, mirador }: Frame) {
+/** Five places for the thumb. Selling is in the middle, because it is what fills the rest; in the city, whatever somebody wants to publish. */
+export function PlazaDock({ c, t, member, current, ways, mirador, city }: Frame) {
   const fourth: { href: string; icon: IconName; label: string; id?: PageId } = member?.owner
     ? { href: '/admin', icon: 'grid', label: t('nav.panel') }
     : mirador ? { href: '/mirador', icon: 'mirador', label: t('mirador.nav') } : { id: 'trust', href: PAGE_PATHS.trust, icon: 'shield', label: c.nav.trust };
   const items: Array<{ href: string; icon: IconName; label: string; id?: PageId; main?: true }> = [
     { id: 'home', href: '/', icon: 'home', label: c.nav.home },
     { id: 'districts', href: PAGE_PATHS.districts, icon: 'store', label: c.nav.districts },
-    { href: '/mercadito/publish', icon: 'plus', label: t('plaza.sell'), main: true },
+    city ? { href: '/publicar', icon: 'plus', label: t('ciudad.dock.publish'), main: true } : { href: '/mercadito/publish', icon: 'plus', label: t('plaza.sell'), main: true },
     fourth,
     { href: member ? '/account' : ways.login, icon: 'id', label: member ? t('plaza.menu.account') : t('nav.sign_in') },
   ];
@@ -159,10 +162,11 @@ export function PlazaDock({ c, t, member, current, ways, mirador }: Frame) {
 }
 
 export function PlazaFoot(props: Frame & { night: boolean }) {
-  const { c, t, night, shops } = props;
+  const { c, t, night, shops, city } = props;
   return (
     <footer className="pz-foot">
-      <div className="pz-row-end" aria-hidden="true"><Pic name={night ? 'fila-n' : 'fila'} width={1800} height={200} /></div>
+      {/* The whole street; or the fifteen places of the city, one beside the other. */}
+      {city && night ? <div className="cy-row-end" aria-hidden="true">{HOUSES.map(({ key }) => <Miniature key={key} house={key} small />)}</div> : <div className="pz-row-end" aria-hidden="true"><Pic name={night ? 'fila-n' : 'fila'} width={1800} height={200} /></div>}
       <div className="wrap pz-foot-in">
         <div className="pz-foot-brand">
           <Link className="brand" href="/"><BrandMark size={44} /><span>YAVAYA</span></Link>
@@ -177,7 +181,7 @@ export function PlazaFoot(props: Frame & { night: boolean }) {
       </div>
       <div className="wrap pz-foot-base">
         <p>{c.ui.footer.copy} · {c.ui.footer.honest}</p>
-        <p>{t('plaza.foot.pictures')} {t('place.attribution')}</p>
+        <p>{t(city && night ? 'ciudad.foot.pictures' : 'plaza.foot.pictures')} {t('place.attribution')}</p>
       </div>
     </footer>
   );
@@ -187,7 +191,7 @@ export function PlazaFoot(props: Frame & { night: boolean }) {
 export function PlazaPage({ frame, night, before, after, tone, district, house, focus, children }: { frame: Frame; night: boolean; before?: ReactNode; after?: ReactNode; tone?: string; district?: string; /** Whose paint the page takes, when neither of the two before says it. */ house?: string; focus: boolean; children: ReactNode }) {
   const its = houseOf(house ?? tone ?? district);
   return (
-    <div className="site pz" data-district={district} data-tone={tone} data-house={its?.key} style={its ? ({ '--house': night ? its.night : its.sign } as CSSProperties) : undefined} data-focus={focus ? '' : undefined}>
+    <div className="site pz" data-district={district} data-tone={tone} data-house={its?.key} style={its && !(frame.city && night) ? ({ '--house': night ? its.night : its.sign } as CSSProperties) : undefined} data-focus={focus ? '' : undefined}>
       <a className="skip" href="#main">{frame.c.ui.skip}</a>
       {before}
       <PlazaTop {...frame} here={its?.key} />

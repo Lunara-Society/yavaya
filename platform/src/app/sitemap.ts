@@ -50,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Open districts are as important as the original ones: the board districts (Hogar … Diáspora) were missing here.
   const districtPaths = Object.values(DISTRICTS).filter((d) => d.status === 'available').map((d) => `/${d.slug}`);
   const important = new Set(['/', '/districts', ...districtPaths]);
-  const pages: MetadataRoute.Sitemap = [...new Set([...Object.values(PAGE_PATHS), ...districtPaths, '/cerca'])].map((path) => ({
+  const pages: MetadataRoute.Sitemap = [...new Set([...Object.values(PAGE_PATHS), ...districtPaths, '/cerca', '/publicar'])].map((path) => ({
     url: `${base}${path === '/' ? '' : path}`,
     changeFrequency: important.has(path) ? 'daily' : 'weekly',
     priority: path === '/' ? 1 : important.has(path) ? 0.9 : 0.6,
