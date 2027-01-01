@@ -16,6 +16,7 @@ export function CapabilityBadge({ state, t }: { state: CapabilityState; t: Trans
 
   return (
     <span
+      data-capability={state}
       className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-2xs font-semibold tracking-wide uppercase"
       style={{ borderColor: style.border, color: style.text }}
     >

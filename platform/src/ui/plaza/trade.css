@@ -1,0 +1,49 @@
+/*
+ * "Lo Busco", the quotes and the results of a business (ui/trade), by daylight. Their places and sizes are in trade.css beside them;
+ * this is only the paint and the letters, and it stops when the look is turned off (docs/LOOK.md).
+ */
+html[data-look="plaza"] .tr-shell {
+  --gold: var(--accent); --soft: var(--text-2); --line: inherit; --text: inherit; --text-3: inherit; --surface-2: inherit; --accent: inherit; --accent-soft: inherit;
+  color-scheme: inherit; min-height: 60dvh; padding-top: clamp(20px, 4vw, 40px); background: none; color: var(--text); font-family: inherit;
+}
+html[data-look="plaza"] .tr-shell :is(h1, h2) { font-family: var(--serif); font-weight: 400; line-height: 1.12; letter-spacing: 0; color: var(--head); }
+html[data-look="plaza"] .tr-shell h1 { margin: 6px 0 8px; font-size: clamp(2.1rem, 8.4vw, 3.2rem); }
+html[data-look="plaza"] .tr-shell h2 { font-size: clamp(1.35rem, 4.6vw, 1.7rem); }
+html[data-look="plaza"] .tr-shell :is(small, .tr-by) { font-size: 0.94rem; }
+html[data-look="plaza"] .tr-shell .tr-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html[data-look="plaza"] main.tr-shell .tr-back { align-self: flex-start; font-family: "Yavaya Rotulo", Georgia, serif; font-size: 1.5rem; letter-spacing: 0.05em; color: #8a6410; }
+html[data-look="plaza"][data-theme="dark"] main.tr-shell .tr-back { color: #f2cf5b; }
+html[data-look="plaza"] .tr-shell :is(p, div) > a:not(.tr-btn) { font-weight: 700; }
+
+/* Three places, one beside the other. */
+html[data-look="plaza"] .tr-shell nav { gap: 8px; border-bottom: 2px solid var(--line); }
+html[data-look="plaza"] .tr-shell nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 8px; margin-bottom: -2px; border-bottom-width: 4px; font-size: 1rem; font-weight: 700; }
+html[data-look="plaza"] .tr-shell nav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Paper, and what stands on it. */
+html[data-look="plaza"] .tr-card { border: 2px solid var(--line); border-radius: 18px; background: var(--surface); }
+html[data-look="plaza"] .tr-card .tr-card { border: 0; background: var(--surface-2); }
+html[data-look="plaza"] .tr-card:is(.tr-highlight, :target) { border-color: var(--accent); }
+html[data-look="plaza"] .tr-hero { border: 0; background: var(--surface-2); }
+html[data-look="plaza"] .tr-line { background: var(--surface-2); }
+html[data-look="plaza"] .tr-compare a { background: var(--surface-2); color: var(--text); }
+html[data-look="plaza"] .tr-shell :is(blockquote, .tr-check) { border: 0; border-radius: 12px; background: var(--surface-2); color: var(--text); }
+html[data-look="plaza"] .tr-card .tr-card :is(blockquote, .tr-check) { background: var(--surface); }
+html[data-look="plaza"] .tr-shell :is(.tr-price, .tr-revenue) { color: var(--head); }
+html[data-look="plaza"] .tr-shell .tr-revenue { font-family: var(--serif); font-weight: 400; }
+html[data-look="plaza"] .tr-shell .tr-tag { border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 0.94rem; }
+html[data-look="plaza"] .tr-shell :is(.tr-saved, [role="alert"]) { border-radius: 12px; background: color-mix(in srgb, var(--color-positive) 14%, var(--surface)); color: var(--text); font-weight: 700; }
+html[data-look="plaza"] .tr-shell [role="alert"] { background: color-mix(in srgb, var(--color-critical) 12%, var(--surface)); }
+html[data-look="plaza"] .tr-toast { border-radius: 12px; background: var(--text); color: var(--bg); }
+
+/* What a thumb touches, and one thing to do next. */
+html[data-look="plaza"] .tr-shell :is(.tr-btn, button:not(.pp-clear)) { min-height: 48px; padding: 8px 16px; border: 2px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 1rem; font-weight: 700; box-shadow: none; }
+html[data-look="plaza"] .tr-shell :is(.tr-btn, button:not(.tr-gold, .pp-clear)):hover { border-color: var(--text-3); box-shadow: none; }
+html[data-look="plaza"] .tr-shell button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+html[data-look="plaza"] .tr-shell :is(.tr-btn, button).tr-gold { border: 0; background: #f7b32b; color: #1d1813; box-shadow: inset 0 -4px 0 #c47c06; }
+html[data-look="plaza"] .tr-shell button:disabled { opacity: 0.6; }
+html[data-look="plaza"] .tr-shell :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+html[data-look="plaza"] .tr-shell :is(label, .tr-place) { color: var(--text); font-size: 1rem; }
+html[data-look="plaza"] .tr-shell :is(input:not([type="checkbox"]), select, textarea, .place-picker input[type="text"]) { min-height: 48px; border: 2px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: 1.02rem; }
+html[data-look="plaza"] .tr-shell :is(input, textarea)::placeholder { color: var(--text-3); }
+html[data-look="plaza"] .tr-shell .place-picker .pp-list { border: 2px solid var(--line-strong); background: var(--surface); }

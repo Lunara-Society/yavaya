@@ -4499,7 +4499,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `board.kind.request`: Busco
 - `board.kind.all`: Todo
 - `board.all`: Todo el distrito
-- `board.subdistricts`: Subdistritos
+- `board.subdistricts`: Secciones
 - `board.search`: Buscar
 - `board.search_placeholder`: ¿Qué buscas?
 - `board.publish`: Publicar gratis
@@ -4513,7 +4513,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `board.form.title`: Nueva publicación
 - `board.form.free`: Publicar aquí es gratis.
 - `board.form.kind`: ¿Ofreces o buscas?
-- `board.form.subdistrict`: Subdistrito
+- `board.form.subdistrict`: Sección
 - `board.form.headline`: Título
 - `board.form.body`: Descripción
 - `board.form.body_hint`: Di qué es, en qué estado está y lo que alguien necesita saber antes de escribirte. No pongas tu dirección exacta.
@@ -4541,7 +4541,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `board.report.done`: Recibimos tu reporte. Número de caso: {code}.
 - `board.error.district`: Ese distrito no existe.
 - `board.error.kind`: Elige si ofreces o buscas.
-- `board.error.subdistrict`: Elige un subdistrito.
+- `board.error.subdistrict`: Elige una sección.
 - `board.error.title`: El título debe tener entre {min} y {max} caracteres.
 - `board.error.body`: La descripción debe tener entre {min} y {max} caracteres.
 - `board.error.price`: El precio debe tener como máximo {max} caracteres.
@@ -4595,7 +4595,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `board.sub.diaspora.celebrations`: Fiestas y celebraciones
 - `board.sub.diaspora.property_care`: Cuidado de casas y terrenos
 - `board.more.title`: Más distritos
-- `board.more.lead`: Ocho distritos más, cada uno con sus subdistritos. Publica gratis lo que ofreces o lo que buscas.
+- `board.more.lead`: Ocho distritos más, cada uno con sus secciones. Publica gratis lo que ofreces o lo que buscas.
 
 ## first
 - `first.example`: Ejemplo
@@ -6549,6 +6549,81 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `near.error.link`: Ese enlace ya no abre.
 - `near.error.full`: Esa persona ya tiene a toda la gente que cabe.
 
+## plaza
+- `plaza.hello.morning`: Buenos días
+- `plaza.hello.afternoon`: Buenas tardes
+- `plaza.hello.night`: Buenas noches
+- `plaza.hello.named`: {hello}, {name}
+- `plaza.today`: Lo que tienes hoy
+- `plaza.title`: ¿Qué necesitas hoy?
+- `plaza.ask.label`: Dilo con tus palabras
+- `plaza.ask.placeholder`: Un plomero, una bici…
+- `plaza.ask.go`: Buscar
+- `plaza.street.label`: Los distritos, casa por casa
+- `plaza.street.back`: Volver a las casas anteriores
+- `plaza.street.next`: Seguir por la calle
+- `plaza.what.mercadito`: Compra y vende
+- `plaza.what.services`: Alguien que lo arregle
+- `plaza.what.work`: Busca empleo o contrata
+- `plaza.what.yavayago`: Que te lo lleven
+- `plaza.what.community`: Pide o da una mano
+- `plaza.what.sanctuary`: Una vela, una oración
+- `plaza.what.animals`: Perdidos y en adopción
+- `plaza.what.hogar`: Casas y cuartos
+- `plaza.what.movilidad`: Buses y viajes
+- `plaza.what.salud`: A dónde ir, a quién llamar
+- `plaza.what.aprender`: Clases y estudio
+- `plaza.what.negocios`: Tu negocio, a la vista
+- `plaza.what.campo`: Cosechas y herramientas
+- `plaza.what.barrio`: Lo que pasa cerca
+- `plaza.what.diaspora`: Los tuyos, cerca
+- `plaza.doors.title`: Quince puertas, una sola cuenta
+- `plaza.doors.lead`: Mirar es gratis. Para publicar abres tu cuenta, que también es gratis.
+- `plaza.everyday.title`: Para el día a día
+- `plaza.everyday.lead`: Gratis. La mayoría, sin crear cuenta.
+- `plaza.everyday.estafa`: ¿Es estafa?
+- `plaza.everyday.precios`: ¿A cuánto está?
+- `plaza.everyday.bus`: ¿Qué bus me lleva?
+- `plaza.everyday.papeles`: Papeles en PDF
+- `plaza.everyday.cartas`: Cartas y recibos
+- `plaza.everyday.ayudas`: ¿Qué ayuda me toca?
+- `plaza.everyday.hoy`: Hoy cerca de ti
+- `plaza.everyday.turno`: Reserva tu turno
+- `plaza.everyday.juntos`: Compremos juntos
+- `plaza.everyday.lista`: Lista de compras
+- `plaza.everyday.alcanza`: ¿Para cuántos alcanza?
+- `plaza.everyday.repaso`: Repasa tu examen
+- `plaza.everyday.cortes`: ¿Cómo lo corto?
+- `plaza.everyday.felicita`: Un video con su nombre
+- `plaza.everyday.imagen`: Una imagen para vender
+- `plaza.everyday.volvi`: Volví a mi país
+- `plaza.everyday.llego`: Avísame al llegar
+- `plaza.everyday.facil`: Letra grande
+- `plaza.everyday.guias`: Guías paso a paso
+- `plaza.roxi.title`: Soy Roxi.
+- `plaza.roxi.offer`: ¿En qué te ayudo?
+- `plaza.roxi.text`: Escríbeme como le escribes a una vecina. Te hago la carta, te saco la cuenta y te recuerdo lo que se te olvida.
+- `plaza.roxi.honest`: Soy un programa, no una persona. Para la salud, la ley o el dinero te digo con quién ir.
+- `plaza.roxi.go`: Escríbele a Roxi
+- `plaza.roxi.ask_1`: Hazme un recibo
+- `plaza.roxi.ask_2`: ¿Cuánto me toca de aguinaldo?
+- `plaza.roxi.ask_3`: Recuérdame pagar la luz
+- `plaza.roxi.button`: ¿Te ayudo?
+- `plaza.shop.title`: ¿Tienes un negocio?
+- `plaza.shop.text`: Hacemos tu página contigo y cada mes te damos imágenes y un video para tu WhatsApp. Los primeros {days} días no pagas nada; después son {price} al mes.
+- `plaza.shop.text_normal`: Hacemos tu página contigo y cada mes te damos imágenes y un video para tu WhatsApp. Son {price} al mes.
+- `plaza.shop.go`: Ver cómo funciona
+- `plaza.shop.free`: También puedes publicar gratis, sin plan.
+- `plaza.nav.about`: Sobre Yavaya
+- `plaza.menu`: Menú
+- `plaza.menu.account`: Tu cuenta
+- `plaza.menu.settings`: Idioma y colores
+- `plaza.menu.theme.system`: De día
+- `plaza.menu.theme.dark`: De noche
+- `plaza.menu.tokens`: Tus tokens: {count}
+- `plaza.sell`: Vender
+- `plaza.foot.pictures`: Las casas y las cosas de estas páginas son imágenes hechas para Yavaya, no fotos de lugares ni de anuncios reales.
+
 ## today
 - `today.title`: Hoy cerca de ti
 - `today.lead`: Trabajos de un rato y comida de última hora. Cada aviso se borra solo cuando pasa su hora.
@@ -6661,6 +6736,16 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `app.mod.subject.turns`: Una agenda de Reserva tu turno
 - `app.count.sunrise.up`: Levantaron su sol
 - `app.count.sunrise.shared`: Aceptaron una invitación de Buenos días
+- `app.alpha.title`: Acceso a la prueba cerrada Alpha
+- `app.alpha.lead`: Autorizá o revocá una cuenta registrada de Yavaya. No elimina la cuenta ni bloquea la web. Las versiones nuevas verifican el permiso al abrirse; una copia antigua sin conexión puede seguir abriendo.
+- `app.alpha.email`: Correo registrado de la persona
+- `app.alpha.grant`: Autorizar Alpha
+- `app.alpha.revoke`: Revocar Alpha
+- `app.alpha.result.saved`: Cambio guardado.
+- `app.alpha.result.not_found`: No encontramos una cuenta con ese correo.
+- `app.alpha.result.unverified`: La persona debe verificar su correo antes de recibir acceso.
+- `app.alpha.result.administrator`: La cuenta administradora conserva su acceso.
+- `app.alpha.result.invalid`: Ingresá un correo y elegí una acción.
 - `app.mod.title`: La app: reportes y salud
 - `app.mod.lead`: Lo que las personas reportan desde el teléfono, y cómo va la app en los suyos. Los números no dicen quién: nadie puede saberlo.
 - `app.mod.empty`: No hay reportes esperando.

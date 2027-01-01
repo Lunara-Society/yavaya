@@ -16,7 +16,7 @@ export function WhatsAppChannelLink({ t, compact = false }: { t: Translator; com
       </svg>
       <span style={{ minWidth: 0, lineHeight: 1.35, overflowWrap: 'anywhere' }}>
         <strong style={{ display: 'block', fontSize: '1rem' }}>{t('social.whatsapp_channel.follow')}</strong>
-        {compact ? null : <small style={{ display: 'block', marginTop: 3, fontSize: '0.8rem', color: '#e4f5ef' }}>{t('social.whatsapp_channel.subtitle')}</small>}
+        {compact ? null : <small style={{ display: 'block', marginTop: 3, fontSize: 'var(--small-print, 0.8rem)', color: '#e4f5ef' }}>{t('social.whatsapp_channel.subtitle')}</small>}
       </span>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{ flexShrink: 0 }}>
         <path d="M7 17 17 7M7 7h10v10" />

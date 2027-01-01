@@ -68,7 +68,7 @@ export default async function SunrisePage({ searchParams }: { searchParams: Prom
   );
 
   return (
-    <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
+    <SiteShell c={c} t={t} language={language} theme={theme} member={member} house="salud">
       <section className="bd-hero">
         <div className="wrap">
           <p className="eyebrow">{t('district.salud.name')}</p>

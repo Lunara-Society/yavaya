@@ -6,6 +6,7 @@ import { placePickerLabels } from '@/ui/components/place-labels';
 import { type Mode, words } from './core';
 import { Desk } from './desk';
 import './trade.css';
+import '@/ui/plaza/trade.css';
 
 export type PageProps = { searchParams: Promise<{ focus?: string; q?: string }> };
 export async function TradePage({ mode, searchParams }: PageProps & { mode: Mode }) {
@@ -24,17 +25,17 @@ export async function TradePage({ mode, searchParams }: PageProps & { mode: Mode
   };
   const lead = {
     board: say(
-      'Pedí lo que no encontrás. Compará precio, entrega y reputación.',
+      'Pide lo que no encuentras. Compara precio, entrega y reputación.',
       'Ask for what you need. Compare prices, delivery and reputation.',
     ),
     quotes: say(
-      'De la propuesta a la entrega. Compartí un enlace por WhatsApp.',
+      'De la propuesta a la entrega. Comparte un enlace por WhatsApp.',
       'From quote to delivery. Share a link through WhatsApp.',
     ),
-    results: say('Tus ventas, tus clientes y lo que buscan cerca de vos.', 'Your sales, your customers and local demand.'),
+    results: say('Tus ventas, tus clientes y lo que buscan cerca de ti.', 'Your sales, your customers and local demand.'),
   };
   return (
-    <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
+    <SiteShell c={c} t={t} language={language} theme={theme} member={member} house="mercadito">
       <div className="tr-shell">
         <div className="tr-wrap">
           <a className="tr-back" href={mode === 'board' ? '/mercadito' : '/mi-negocio'}>
@@ -68,10 +69,10 @@ export async function TradePage({ mode, searchParams }: PageProps & { mode: Mode
               <p>
                 {mode === 'board'
                   ? say(
-                      'Publicá gratis con tu ciudad y presupuesto. Solo vos podés comparar las ofertas que te lleguen.',
+                      'Publica gratis con tu ciudad y tu presupuesto. Solo tú puedes comparar las ofertas que te lleguen.',
                       'Post for free with your town and budget. Only you can compare the offers you receive.',
                     )
-                  : say('Entrá para revisar tus propuestas y tus resultados.', 'Sign in to review your quotes and results.')}
+                  : say('Entra para revisar tus propuestas y tus resultados.', 'Sign in to review your quotes and results.')}
               </p>
               <div>
                 <a

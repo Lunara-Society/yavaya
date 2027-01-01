@@ -5,12 +5,12 @@ type End = { amount: string; month: string };
 type Way = 'up' | 'down' | 'same';
 
 export function Arrow({ way }: { way: Way }) {
-  return <svg className="pz-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={way === 'up' ? 'M8 13V3M3.5 7.5 8 3l4.5 4.5' : way === 'down' ? 'M8 3v10M3.5 8.5 8 13l4.5-4.5' : 'M3 8h10'} /></svg>;
+  return <svg className="pq-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={way === 'up' ? 'M8 13V3M3.5 7.5 8 3l4.5 4.5' : way === 'down' ? 'M8 3v10M3.5 8.5 8 13l4.5-4.5' : 'M3 8h10'} /></svg>;
 }
 
 /** The last months of one thing. Every line uses its own height: they say how each one moved, and not which one is dearer. */
 export function Line({ points, big = false, label, ends }: { points: readonly Point[]; big?: boolean; label?: string; ends?: [End, End] }) {
-  if (points.length < 3) return <span className="pz-line" aria-hidden="true" />;
+  if (points.length < 3) return <span className="pq-line" aria-hidden="true" />;
   const [w, h, edge] = big ? [600, 150, 10] : [96, 30, 4];
   const amounts = points.map(({ amount }) => amount);
   const [low, high] = [Math.min(...amounts), Math.max(...amounts)];
@@ -21,13 +21,13 @@ export function Line({ points, big = false, label, ends }: { points: readonly Po
   const path = at.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
   const [x, y] = at[at.length - 1]!;
   return (
-    <span className={big ? 'pz-line is-big' : 'pz-line'}>
+    <span className={big ? 'pq-line is-big' : 'pq-line'}>
       <svg viewBox={`0 0 ${w} ${h}`} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} preserveAspectRatio="none">
-        {big ? <path className="pz-under" d={`${path}L${x.toFixed(1)} ${h}L${at[0]![0].toFixed(1)} ${h}Z`} /> : null}
-        <path className="pz-path" d={path} pathLength={1} vectorEffect="non-scaling-stroke" />
+        {big ? <path className="pq-under" d={`${path}L${x.toFixed(1)} ${h}L${at[0]![0].toFixed(1)} ${h}Z`} /> : null}
+        <path className="pq-path" d={path} pathLength={1} vectorEffect="non-scaling-stroke" />
       </svg>
       <i style={{ left: `${(x / w) * 100}%`, top: `${(y / h) * 100}%` }} aria-hidden="true" />
-      {ends ? <span className="pz-ends">{ends.map(({ amount, month }) => <span key={month}><b>{amount}</b>{month}</span>)}</span> : null}
+      {ends ? <span className="pq-ends">{ends.map(({ amount, month }) => <span key={month}><b>{amount}</b>{month}</span>)}</span> : null}
     </span>
   );
 }
@@ -41,16 +41,16 @@ export function Scale({ months, title, cost, month, each, change }: { months: re
   const turn = (amount: number) => (high > low ? -TURN + ((amount - low) / (high - low)) * TURN * 2 : 0);
   const [from, to] = [turn(amounts[0] ?? 0), turn(amounts[amounts.length - 1] ?? 0)];
   return (
-    <figure className="pz-scale" style={{ '--from': `${from.toFixed(1)}deg`, '--to': `${to.toFixed(1)}deg` } as React.CSSProperties}>
+    <figure className="pq-scale" style={{ '--from': `${from.toFixed(1)}deg`, '--to': `${to.toFixed(1)}deg` } as React.CSSProperties}>
       <svg viewBox="0 0 300 330" aria-hidden="true">
-        <path className="pz-hook" d="M150 8a13 13 0 1 1 13 13c-9 0-13 5-13 13v16" />
-        <path className="pz-bow" d="M96 68q54-34 108 0" />
-        <circle className="pz-rim" cx={CX} cy={CY} r="128" />
-        <circle className="pz-face" cx={CX} cy={CY} r="116" />
-        {Array.from({ length: 25 }, (_, i) => { const degrees = -TURN + (i / 24) * TURN * 2; const long = i % 6 === 0; return <path key={i} className={long ? 'pz-mark is-long' : 'pz-mark'} d={`M${polar(degrees, 108)}L${polar(degrees, long ? 92 : 99)}`} />; })}
-        <g className="pz-needle"><path d={`M${CX - 4} ${CY + 24}L${CX} ${CY - 86}L${CX + 4} ${CY + 24}Z`} /></g>
-        <circle className="pz-pin" cx={CX} cy={CY} r="9" />
-        <path className="pz-bow" d="M112 298v18M188 298v18M92 318h116" />
+        <path className="pq-hook" d="M150 8a13 13 0 1 1 13 13c-9 0-13 5-13 13v16" />
+        <path className="pq-bow" d="M96 68q54-34 108 0" />
+        <circle className="pq-rim" cx={CX} cy={CY} r="128" />
+        <circle className="pq-face" cx={CX} cy={CY} r="116" />
+        {Array.from({ length: 25 }, (_, i) => { const degrees = -TURN + (i / 24) * TURN * 2; const long = i % 6 === 0; return <path key={i} className={long ? 'pq-mark is-long' : 'pq-mark'} d={`M${polar(degrees, 108)}L${polar(degrees, long ? 92 : 99)}`} />; })}
+        <g className="pq-needle"><path d={`M${CX - 4} ${CY + 24}L${CX} ${CY - 86}L${CX + 4} ${CY + 24}Z`} /></g>
+        <circle className="pq-pin" cx={CX} cy={CY} r="9" />
+        <path className="pq-bow" d="M112 298v18M188 298v18M92 318h116" />
       </svg>
       <figcaption><span>{title}, {month}</span><b>{cost}</b><small>{each}</small>{change?.map((line) => <em key={line}>{line}</em>)}</figcaption>
     </figure>

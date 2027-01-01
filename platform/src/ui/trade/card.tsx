@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { format, words, post, states, when, lineKinds, type QuoteView, type Send } from './core';
+import { format, words, post, states, when, lineKinds, type QuoteView, type Send, day } from './core';
 
 export function QuoteCard({
   q,
@@ -53,7 +53,7 @@ export function QuoteCard({
         <h2>{q.title}</h2>
         <div className="tr-by">
           {q.seller ? (
-            t('Enviada por vos', 'Sent by you')
+            t('Enviada por ti', 'Sent by you')
           ) : (
             <>
               <a href={'/members/' + q.yay} target="_blank" rel="noreferrer">
@@ -93,7 +93,7 @@ export function QuoteCard({
         </div>
       </div>
       <div className="tr-by">
-        {t('Entrega hasta el', 'Deliver by')} {q.delivery}
+        {t('Entrega hasta el', 'Deliver by')} {day(q.delivery, en)}
         {pending ? ' · ' + t('Vence', 'Expires') + ' ' + when(q.expiresAt, en) : ''}
       </div>
       {q.scheduledAt && (
@@ -184,7 +184,7 @@ export function QuoteCard({
         >
           {intent === 'negotiate' ? (
             <label>
-              {t('¿Qué querés cambiar?', 'What should change?')}
+              {t('¿Qué quieres cambiar?', 'What should change?')}
               <textarea name="feedback" required minLength={3} maxLength={350} autoFocus />
             </label>
           ) : intent === 'schedule' ? (
@@ -210,7 +210,7 @@ export function QuoteCard({
                       'The customer will need to confirm receipt.',
                     ),
                     confirm: t(
-                      'Confirmá solo si recibiste el pedido y pagaste el total acordado.',
+                      'Confirma solo si recibiste el pedido y pagaste el total acordado.',
                       'Confirm only if you received the order and paid the agreed total.',
                     ),
                     withdraw: t(
@@ -255,7 +255,7 @@ export function Guest({ q, token, en, signed }: { q: QuoteView; token: string; e
       if (cmd.action === 'decline') finish(true);
       else window.location.reload();
     } catch {
-      tell(t('No pudimos comprobar la respuesta. Actualizá antes de reintentar.', 'Check the latest status before retrying.'));
+      tell(t('No pudimos comprobar la respuesta. Actualiza antes de intentar otra vez.', 'Check the latest status before retrying.'));
     } finally {
       set(false);
     }

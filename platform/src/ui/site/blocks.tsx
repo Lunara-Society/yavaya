@@ -5,6 +5,9 @@ import { DISTRICTS, type DistrictKey } from '@/config/districts';
 import { Icon, type IconName } from './icons';
 import { DistrictScene, PageScene, type PagePhoto } from './art';
 import { Md, Paras } from './md';
+import { PAGE_WALL } from '@/ui/plaza/houses';
+import { plazaOn } from '@/ui/plaza/look';
+import { Wall } from '@/ui/plaza/wall';
 
 /**
  * Building blocks of the public pages. Each takes its text from the site
@@ -53,7 +56,7 @@ export function Badge({ c, state }: { c: SiteContent; state: SiteState }) {
   return <span className={`badge badge-${state}`}>{c.ui.states[state]}</span>;
 }
 
-export function PageHero({
+export async function PageHero({
   eyebrow,
   title,
   lead,
@@ -72,9 +75,13 @@ export function PageHero({
   /** A photograph behind the whole header, for the platform's own pages. */
   photo?: PagePhoto;
 }) {
+  // "La plaza": the painted wall first, and the words under it on white (docs/LOOK.md).
+  const wall = photo && (await plazaOn()) ? PAGE_WALL[photo] : null;
   return (
-    <section className={`page-hero${tinted ? ' tinted' : ''}${art ? ' with-art' : ''}${photo ? ' with-photo' : ''}`}>
-      {photo ? <PageScene name={photo} className="page-hero-photo" /> : null}
+    <>
+    {wall ? <Wall house={wall} /> : null}
+    <section className={`page-hero${tinted ? ' tinted' : ''}${art ? ' with-art' : ''}${photo && !wall ? ' with-photo' : ''}`}>
+      {photo && !wall ? <PageScene name={photo} className="page-hero-photo" /> : null}
       <div className="wrap">
         <div className="page-hero-text">
           <div className="eyebrow">{eyebrow}</div>
@@ -87,6 +94,7 @@ export function PageHero({
         {art ? <div className="page-hero-art">{art}</div> : null}
       </div>
     </section>
+    </>
   );
 }
 

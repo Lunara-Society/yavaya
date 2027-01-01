@@ -14,10 +14,12 @@ import { isFlagEnabled, setFlag } from './settings';
  * Changing one needs `flags.manage` (administrators), checked here, on the
  * server, inside the transaction that writes the flag and its audit record.
  */
-export const LOOK_KEYS = ['home', 'worlds', 'guardian', 'logo', 'depth', 'play', 'trials', 'vault_collectibles', 'roxi_review', 'roxi_halo', 'focus', 'mirador'] as const;
+export const LOOK_KEYS = ['plaza', 'home', 'worlds', 'guardian', 'logo', 'depth', 'play', 'trials', 'vault_collectibles', 'roxi_review', 'roxi_halo', 'focus', 'mirador'] as const;
 export type LookKey = (typeof LOOK_KEYS)[number];
 
 const FLAG: Record<LookKey, string> = {
+  // The street of painted houses, by daylight (docs/LOOK.md, ui/plaza); off, the site by night as it was until 31 December 2026.
+  plaza: 'look.plaza',
   home: 'look.first_light_home',
   worlds: 'look.district_worlds',
   guardian: 'look.guardian_2',

@@ -1,5 +1,5 @@
 'use client';
-import { words, format, type Results } from './core';
+import { words, format, type Results, day } from './core';
 export function Report({
   data: d,
   days,
@@ -18,7 +18,7 @@ export function Report({
     <div className="tr-stack">
       <div className="tr-between">
         <small>
-          {t('Desde', 'Since')} {d.start}
+          {t('Desde', 'Since')} {day(d.start, en)}
         </small>
         <div className="tr-actions">
           {[7, 30, 90].map((n) => (

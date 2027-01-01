@@ -18,7 +18,9 @@ const small = async (picture, width, height) => {
   return data;
 };
 
-/** Approved pictures are kept at half their size, so that they weigh little in the repository. */
+/** As the approved pictures are kept: half as wide, so that they weigh little in the repository. */
+const light = async (picture) => { const { width } = await sharp(picture).metadata(); return sharp(picture).resize(Math.round(width / 2)).webp({ quality: 72 }).toBuffer(); };
+
 const asWideAs = async (kept, now) => {
   const [a, b] = await Promise.all([sharp(kept).metadata(), sharp(now).metadata()]);
   return a.width === b.width ? kept : sharp(kept).resize(b.width, Math.round(a.height * b.width / a.width), { fit: 'fill' }).png().toBuffer();
@@ -27,9 +29,12 @@ const asWideAs = async (kept, now) => {
 /** @returns {Promise<{ share: number, taller: number, cells: { x: number, y: number }[], cell: number }>} `share`: the part of the page that looks different, from 0 to 1. */
 async function compare(kept, now) {
   const approved = await asWideAs(kept, now);
-  const [a, b] = await Promise.all([sharp(approved).metadata(), sharp(now).metadata()]);
+  // Today's picture goes the same way as the approved one did. Made small and light, the edge of a yellow button on white or of a roof tile
+  // comes out a little different, and that is not the page (31 December 2026).
+  const today = approved === kept ? now : await asWideAs(await light(now), now);
+  const [a, b] = await Promise.all([sharp(approved).metadata(), sharp(today).metadata()]);
   const [width, height] = [a.width, Math.min(a.height, b.height)];
-  const [was, is] = await Promise.all([small(approved, width, height), small(now, width, height)]);
+  const [was, is] = await Promise.all([small(approved, width, height), small(today, width, height)]);
   const across = Math.max(1, Math.floor(width / CELL));
   const cells = [];
   for (let i = 0; i < was.length; i += 3) {
@@ -52,4 +57,4 @@ async function sideBySide(kept, now, { cells, cell }) {
     .webp({ quality: 80 }).toBuffer();
 }
 
-module.exports = { compare, sideBySide, CELL };
+module.exports = { compare, sideBySide, light, CELL };

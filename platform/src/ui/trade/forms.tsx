@@ -38,7 +38,7 @@ export function Publish({
   }
   return (
     <form className="tr-card tr-stack" onSubmit={submit}>
-      <h2>{t('¿Qué necesitás?', 'What do you need?')}</h2>
+      <h2>{t('¿Qué necesitas?', 'What do you need?')}</h2>
       <p>
         {t(
           'Los vendedores verán tu solicitud y localidad. Tu nombre y tu teléfono siguen privados.',
@@ -89,7 +89,7 @@ export function Publish({
           maxLength={380}
           rows={3}
           placeholder={t(
-            'Estado, medidas, entrega. Omití tu dirección exacta.',
+            'Estado, medidas, entrega. No pongas tu dirección exacta.',
             'Condition, size, delivery. Leave out your address.',
           )}
         />
@@ -146,10 +146,10 @@ export function Composer({ send, cancel, t, busy, request, quote }: Base & { req
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    if (!total) return warn(t('Revisá los precios y las cantidades.', 'Check the prices and quantities.'));
+    if (!total) return warn(t('Revisa los precios y las cantidades.', 'Check the prices and quantities.'));
     const files = f.getAll('photos').filter((v): v is File => typeof v !== 'string' && v.size > 0);
     if (files.length > 3 || files.some((v) => v.size > 8 * 1024 * 1024))
-      return warn(t('Elegí hasta tres fotos de 8 MB cada una.', 'Choose up to three photos, 8 MB each.'));
+      return warn(t('Elige hasta tres fotos de 8 MB cada una.', 'Choose up to three photos, 8 MB each.'));
     warn('');
     void send(
       {
@@ -172,7 +172,7 @@ export function Composer({ send, cancel, t, busy, request, quote }: Base & { req
     <form className="tr-card tr-stack" onSubmit={submit}>
       <h2>
         {quote
-          ? t('Revisá tu propuesta', 'Revise your quote')
+          ? t('Revisa tu propuesta', 'Revise your quote')
           : request
             ? t('Hacer una oferta', 'Make an offer')
             : t('Nueva cotización', 'New quotation')}
@@ -197,7 +197,7 @@ export function Composer({ send, cancel, t, busy, request, quote }: Base & { req
           maxLength={650}
           rows={2}
           placeholder={t(
-            'Describí condiciones y alcance. Sin datos de contacto.',
+            'Describe las condiciones y lo que incluye. Sin datos de contacto.',
             'Describe scope and terms. Leave out contact details.',
           )}
         />
@@ -307,7 +307,7 @@ export function Composer({ send, cancel, t, busy, request, quote }: Base & { req
         {request || quote?.requestId
           ? t('Solo quien pidió la oferta podrá responder.', 'Only the requester can respond.')
           : t(
-              'Quien reciba el enlace podrá responder sin instalar la app. Compartilo solo con tu cliente.',
+              'Quien reciba el enlace podrá responder sin instalar la app. Compártelo solo con tu cliente.',
               'Anyone with the link can reply without installing the app. Share it only with your customer.',
             )}
       </p>

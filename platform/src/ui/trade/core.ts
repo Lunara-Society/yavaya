@@ -14,10 +14,12 @@ export const format = (amount: number, currency: string) => {
   const whole = Number(value[0]).toLocaleString('en-US');
   return (currency === 'NIO' ? 'C$' : currency === 'USD' ? 'US$' : currency + ' ') + whole + (value[1] ? '.' + value[1] : '');
 };
+/** A day as people here write it. */
+export const day = (iso: string, en: boolean) => (en ? iso : iso.split('-').reverse().join('/'));
 export function when(iso: string, en: boolean) {
   const stamp = new Date(Date.parse(iso) - 21600000).toISOString();
   const date = en ? stamp.slice(0, 10) : stamp.slice(8, 10) + '/' + stamp.slice(5, 7) + '/' + stamp.slice(0, 4);
-  return date + ' · ' + stamp.slice(11, 16) + ' (UTC−6)';
+  return date + ' · ' + stamp.slice(11, 16) + (en ? ' (UTC−6)' : ', hora de Centroamérica');
 }
 export const today = () => new Date(Date.now() - 21600000).toISOString().slice(0, 10);
 export const states = (t: Translate) => ({

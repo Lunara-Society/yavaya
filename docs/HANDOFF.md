@@ -581,6 +581,18 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - **"Repasa para tu examen"** (`/repaso`, `platform/docs/STUDY.md`): notes as question and answer, asked back until they are known, on the days they are needed. On their telephone, and with a link for a classmate. **Live since 14:40 UTC** (`5fd30b2`).
 - On the way, two mistakes of Roxi's put right: "vender mi moto en menos de 500 dólares" broke her, and she dropped the price from what people asked her to look for.
 
+## 31 December 2026: words of people and not of machines, and a new look
+- The owner saw how a search engine described Yavaya ("the digital home of Central America", "a digital ecosystem positioned as infrastructure") and wrote: "Word like digital and AI males people feel uncomfortable and don't wanna interact with
+  it. We need to change that. We need something much better. And we need a major update on website. The visual interface needs a massive update." He pasted only the end of a "master directive" written by another AI: the directive itself never arrived.
+- **The words** (`platform/docs/VOICE.md`): Yavaya is now **"La plaza de Centroamérica"**, in the title, the descriptions, shared links, e-mails, WhatsApp and Roxi. A test (`tests/unit/plain-words.test.ts`) keeps "digital", "IA", "plataforma" and "ecosistema" out of what
+  people read. Kept on purpose, because they are the honest answer: privacy, terms, the label "Hecho con IA" on videos, "Conecta tu IA", and Roxi's own "soy un programa". **Live since 31 December, 21:29 UTC** (`5745d1f`), with Dot's Closed Alpha access of the same day.
+  Google shows the old title until it reads the page again. The narrated guide video still says "el hogar digital" (29.9 to 33.3 s): it needs the narrator's voice.
+- **The look** (`platform/docs/LOOK.md`, "La plaza"): a street of fifteen painted houses by daylight, made by us (`tools/calle`). New frame, home page, openings of every district, share card. The look from before is one switch away: Admin → Diseño del sitio → "La plaza".
+  What it has to respect is written as numbers and measured on the real pages (`tests/look/standard.cjs`). The coin of the tokens left the centre of the bar for the thumb, where "Vender" is now; the balance is in the menu.
+  Dot's pages of the same day (Lo Busco, Cotizaciones, Resultados, `/cotiza`, `220fca0`) came in dressed for the night and saying "vos": they have the new paint (`ui/plaza/trade.css`) and say "tú", and nothing of how they work was touched.
+  NOT DONE: the phone app keeps its own look (Dot's); the films of each district are the ones from before.
+- To decide with him: whether "Tokens" should be called "fichas". It is in the terms, the shop and Stripe, so nothing was renamed.
+
 ## 26 December 2026: the founder offer for businesses
 - The owner approved the prices of the first campaign in Nicaragua: **30 days free from the day the business is published, then C$490 a month** for the first 50 businesses, until 31 January 2027, fixed for 12 months from
   the first payment; C$790 for whoever comes later. It pays for **work done for them** (their page, 4 images and 1 video a month, 5 changes, one featured week), never for what Yavaya gives for free. Prices are always in

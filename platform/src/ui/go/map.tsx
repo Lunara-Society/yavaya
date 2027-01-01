@@ -1,6 +1,5 @@
 'use client';
 
-import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PLACE_CHOSEN_EVENT } from '@/ui/components/place-picker';
@@ -16,12 +15,16 @@ import type { Map as MapLibreMap, Marker } from 'maplibre-gl';
  *    the order they hold — and only while this page is open.
  *
  * Tiles, fonts and icons come from /api/map on this origin, never from a
- * tile server directly (see that route). The library's worker is served from
- * /maplibre/<version>/, a copy of the package's own file.
+ * tile server directly (see that route). The library's worker and its styles
+ * are served from /maplibre/<version>/, copies of the package's own files.
  */
 
 export const MAPLIBRE_VERSION = '6.11.2';
-export const STYLE = '/api/map/styles/dark';
+/** The colours of the map are the ones of the page around it: by day on "la plaza" (docs/LOOK.md), and dark on dark pages and on the site as it was before. */
+export function mapStyle(): string {
+  const { look, theme } = document.documentElement.dataset;
+  return `${window.location.origin}/api/map/styles/${look === 'plaza' && theme !== 'dark' ? 'liberty' : 'dark'}`;
+}
 
 type Point = { latitude: number; longitude: number };
 
@@ -40,8 +43,25 @@ type Tracking = {
   driver: (Point & { accuracy: number | null; heading: number | null; ageSeconds: number; live: boolean }) | null;
 };
 
+/**
+ * The library's own styles, asked for together with it: 10 KB that nobody waits for before the page is drawn. An import would
+ * put them among the page's stylesheets, so they are a copy of the package's file, beside its worker's. If they do not come
+ * the map still does, a little out of place.
+ */
+function mapStyles(): Promise<void> {
+  const href = `/maplibre/${MAPLIBRE_VERSION}/maplibre-gl.css`;
+  if (document.querySelector(`link[href="${href}"]`)) return Promise.resolve();
+  return new Promise((done) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.onload = link.onerror = () => done();
+    document.head.append(link);
+  });
+}
+
 export async function loadMapLibre() {
-  const maplibre = await import('maplibre-gl');
+  const [maplibre] = await Promise.all([import('maplibre-gl'), mapStyles()]);
   maplibre.setWorkerUrl(`/maplibre/${MAPLIBRE_VERSION}/maplibre-gl-worker.mjs`);
   return maplibre;
 }
@@ -82,7 +102,7 @@ export function GoMap(props: Props) {
       const center = props.mode === 'pick' ? props.initial : props.mode === 'track' ? null : props.store;
       const instance = new maplibre.Map({
         container: container.current,
-        style: `${window.location.origin}${STYLE}`,
+        style: mapStyle(),
         center: center ? [center.longitude, center.latitude] : [-87.2, 14.1],
         zoom: props.mode === 'pick' ? (props.zoom ?? 15) : 14,
         attributionControl: { compact: true },

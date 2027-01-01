@@ -1,0 +1,240 @@
+/*
+ * "La plaza" (docs/LOOK.md): the frame around every page, its colours and letters, and the painted walls. What only the home
+ * page has is in street.css.
+ *
+ * Outside every layer on purpose: the site's own rules are inside one, so these win over them whatever their weight, and all of
+ * this stops being true at once when the owner turns the look off (`data-look` on <html>, src/app/layout.tsx).
+ *
+ * The sun is at the upper left, as in the pictures: every shadow falls to the lower right, and nothing glows by itself.
+ */
+@font-face { font-family: "Calistoga"; src: url("/fonts/calistoga.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+/* Yavaya's own letters, as they have always been: only the ones of its name, so that they cost 2 KB on every page. */
+@font-face { font-family: "Yavaya Rotulo"; src: url("/fonts/yavaya.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+
+/* ── Colours ───────────────────────────────────────────────────────── */
+html:root[data-look="plaza"] {
+  --serif: "Calistoga", Georgia, "Times New Roman", serif;
+  --bg: #ffffff; --bg-deep: #f8f2e6; --surface: #ffffff; --surface-2: #f8f2e6;
+  --line: #e6dccb; --line-strong: #c9bca5; --line-gold: #e6dccb;
+  --text: #1d1813; --text-2: #4b4239; --text-3: #6b6054; --head: #1d1813;
+  --accent: #1c4f9c; --accent-ink: #ffffff; --accent-soft: #e9eff8; --focus: #1c4f9c;
+  --go: #f7b32b; --go-edge: #c47c06; --go-ink: #1d1813;
+  --board: #f8efd9;
+  --shadow: 6px 10px 26px -8px rgba(60, 42, 20, 0.28);
+  --radius: 14px; --radius-sm: 10px; --small-print: 0.88rem;
+  --surface-base: #ffffff; --surface-raised: #ffffff; --surface-sunken: #f8f2e6; --surface-border: #e6dccb; --surface-border-strong: #c9bca5;
+  --text-primary: #1d1813; --text-secondary: #4b4239; --text-muted: #6b6054; --text-on-accent: #ffffff;
+  --accent-strong: #163f7e; --accent-contrast-text: #ffffff;
+  --color-positive: #17794a; --color-caution: #8a5e00; --color-critical: #b0243d; --color-info: #1f55c4;
+  font-synthesis: none; background: var(--bg);
+}
+html:root[data-look="plaza"][data-theme="dark"] {
+  --bg: #121a2c; --bg-deep: #0e1524; --surface: #1a2439; --surface-2: #222e47;
+  --line: #2c3954; --line-strong: #4a5876; --line-gold: #2c3954;
+  --text: #f8efd9; --text-2: #d5ccba; --text-3: #aaa694; --head: #f8efd9;
+  --accent: #9cc0ff; --accent-ink: #0e1524; --accent-soft: #22304e; --focus: #f7b32b;
+  --shadow: 6px 10px 26px -8px rgba(0, 0, 0, 0.6);
+  --surface-base: #121a2c; --surface-raised: #1a2439; --surface-sunken: #0e1524; --surface-border: #2c3954; --surface-border-strong: #4a5876;
+  --text-primary: #f8efd9; --text-secondary: #d5ccba; --text-muted: #aaa694; --text-on-accent: #0e1524;
+  --accent-strong: #c3d9ff; --accent-contrast-text: #0e1524;
+  --color-positive: #6fd3a0; --color-caution: #f0bf5e; --color-critical: #ff9b9b; --color-info: #9cc0ff;
+}
+/*
+ * A district is its own paint: the letters of its board (houses.ts), wherever a page needs a colour. `--house` is written on
+ * the page itself (frame.tsx), already the one for day or for night. The names of each district's old colour stand for it too,
+ * because many rules of the pages ask for them.
+ */
+html[data-look="plaza"] .site[data-house], html[data-look="plaza"] .site[data-house] .bd {
+  --accent: var(--house); --accent-ink: #ffffff; --accent-soft: color-mix(in srgb, var(--house) 9%, #ffffff); --accent-strong: var(--house); --accent-contrast-text: #ffffff;
+  --go: var(--house); --go-edge: color-mix(in srgb, var(--house) 62%, #000000); --go-ink: #ffffff; --tone: var(--house); --bd: var(--house); --focus: #1c4f9c;
+  --btn-hi: var(--house); --btn-mid: var(--house); --btn-lo: var(--house); --btn-ink: #ffffff; --btn-glow: transparent;
+  --mercadito: var(--house); --services: var(--house); --work: var(--house); --yavayago: var(--house); --community: var(--house); --sanctuary: var(--house); --animals: var(--house);
+  --bg: #ffffff; --bg-deep: #f8f2e6; --surface: #ffffff; --surface-2: #f8f2e6; --line: #e6dccb; --line-strong: #c9bca5; --text: #1d1813; --text-2: #4b4239; --text-3: #6b6054; --head: #1d1813;
+}
+html[data-look="plaza"][data-theme="dark"] .site[data-house], html[data-look="plaza"][data-theme="dark"] .site[data-house] .bd {
+  --accent-ink: #0e1524; --accent-soft: color-mix(in srgb, var(--house) 16%, #121a2c); --accent-contrast-text: #0e1524; --go-ink: #0e1524; --btn-ink: #0e1524; --focus: #f7b32b;
+  --bg: #121a2c; --bg-deep: #0e1524; --surface: #1a2439; --surface-2: #222e47; --line: #2c3954; --line-strong: #4a5876; --text: #f8efd9; --text-2: #d5ccba; --text-3: #aaa694; --head: #f8efd9;
+}
+
+/* ── Paper and letters ─────────────────────────────────────────────── */
+[data-look="plaza"] body, [data-look="plaza"] .site, [data-look="plaza"] body:has(.site[data-tone]), [data-look="plaza"] .site[data-tone] { background: var(--bg); color: var(--text); }
+[data-look="plaza"] body { line-height: 1.6; padding-bottom: 0; }
+/* Not on a member's own page, which has the letters they chose, nor over the videos of Mirador, which stay dark. */
+[data-look="plaza"] .site :is(h1, h2):not(:where(.idp *, .mf *, .ms-page *, .mu-page *)) { font-family: var(--serif); font-weight: 400; letter-spacing: 0; line-height: 1.1; color: var(--head); background: none; -webkit-text-fill-color: currentColor; text-shadow: none; }
+[data-look="plaza"] .site h1 { font-size: clamp(2.1rem, 8.4vw, 3.6rem); }
+[data-look="plaza"] .site h3 { line-height: 1.25; }
+[data-look="plaza"] .site .eyebrow { letter-spacing: 0; text-transform: none; font-size: 1rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+[data-look="plaza"] .site .eyebrow::before { content: none; }
+[data-look="plaza"] .site .lead { font-size: clamp(1.08rem, 2vw, 1.22rem); color: var(--text-2); }
+[data-look="plaza"] main#main::before, [data-look="plaza"] main#main::after { content: none !important; }
+[data-look="plaza"] :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* ── Buttons: a painted piece of wood with a thick lower edge, which goes down when it is pressed. ─────────────────────────────── */
+[data-look="plaza"] .site .btn { min-height: 50px; padding: 0 22px 3px; border-radius: 12px; font-weight: 700; font-size: 1.02rem; box-shadow: none; text-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: translate 0.12s, box-shadow 0.12s; }
+[data-look="plaza"] .site :is(.btn-gold, .btn-gold:hover) { background: var(--go); color: var(--go-ink); border: 0; box-shadow: inset 0 -4px 0 var(--go-edge); filter: none; animation: none; }
+[data-look="plaza"] .site .btn-gold:hover { background: color-mix(in srgb, var(--go) 92%, #ffffff); }
+[data-look="plaza"] .site .btn-line { background: var(--surface); color: var(--text); border: 2px solid var(--line-strong); padding-bottom: 0; }
+[data-look="plaza"] .site .btn-line:hover { border-color: var(--accent); color: var(--accent); }
+[data-look="plaza"] .site .btn:active { translate: 0 2px; }
+[data-look="plaza"] .site .btn-gold:active { box-shadow: inset 0 -2px 0 var(--go-edge); }
+[data-look="plaza"] .site .btn::before, [data-look="plaza"] .site .btn::after { content: none; }
+
+/* ── The header ────────────────────────────────────────────────────── */
+.pz .pz-top { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.pz .pz-top::after { content: none; }
+.pz-top-in { display: flex; align-items: center; gap: 10px; min-height: 64px; }
+.pz .brand { gap: 9px; min-height: 46px; font-family: "Yavaya Rotulo", "Fraunces", Georgia, serif; font-size: 1.34rem; font-weight: 700; letter-spacing: 0.05em; text-decoration: none; }
+.pz .brand > span { background: none; color: #8a6410; -webkit-text-fill-color: currentColor; }
+[data-theme="dark"] .pz .brand > span { color: #f2cf5b; }
+.pz .brand-logo img { border-radius: 10px; box-shadow: none; }
+.pz-nav { display: none; }
+.pz-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.pz-place, .pz .pz-join { display: none; }
+/* The way in is the same colour on every page, and so is selling, in the bar below. */
+.pz .pz-in, .pz .pz-enter .btn-gold { --go: #f7b32b; --go-edge: #c47c06; --go-ink: #1d1813; }
+.pz .pz-in { min-height: 44px; padding: 0 18px 3px; }
+.pz-tool { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-width: 50px; min-height: 50px; padding: 0 6px; border-radius: 12px; color: var(--text); font-size: 0.82rem; font-weight: 700; line-height: 1.1; text-decoration: none; cursor: pointer; list-style: none; }
+.pz-tool::-webkit-details-marker { display: none; }
+.pz-tool svg { width: 25px; height: 25px; stroke-width: 2; }
+.pz-tool:hover { background: var(--surface-2); }
+.pz-me span { max-width: 7ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pz-count { position: absolute; top: 3px; right: 5px; min-width: 20px; padding: 2px 5px; border-radius: 10px; background: #b3261e; color: #ffffff; font-size: 0.75rem; line-height: 1.3; text-align: center; }
+
+.pz-menu { position: relative; }
+.pz-menu[open] > summary { background: var(--surface-2); }
+.pz-panel { position: fixed; z-index: 70; inset: 65px 0 0; overflow: auto; overscroll-behavior: contain; padding: 6px var(--gutter) calc(96px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); }
+.pz-panel section { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.pz-panel section:last-child { border: 0; }
+.pz .pz-panel h2, .pz .pz-foot h2 { margin-bottom: 8px; font-size: 1.32rem; }
+.pz-panel ul, .pz-foot ul { display: grid; gap: 0 18px; margin: 0; padding: 0; list-style: none; }
+.pz-panel ul:is(.is-two, .pz-houses), .pz-foot .pz-houses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pz-panel li > a, .pz-panel li button, .pz-enter > a:not(.btn, .btn-google) { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 4px 0; border: 0; background: none; color: var(--text); font: 600 1.02rem/1.25 var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
+.pz-panel li > a:hover, .pz-panel li button:hover, .pz-foot li a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.pz-panel a[aria-current="page"] { font-weight: 800; }
+/* Each district with the colour of its wall, so that it is found by it too. */
+.pz-houses a::before { content: ""; flex: none; width: 18px; height: 22px; margin-right: 10px; border-radius: 3px; background: var(--sign); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sign) 70%, #ffffff); }
+.pz-enter { display: grid; gap: 10px; }
+.pz-set { display: grid; gap: 12px; }
+.pz .pz-set h2 { margin: 0; }
+.pz .locbar-chip { max-width: 100%; min-height: 48px; border: 2px solid var(--line-strong); border-radius: 12px; color: var(--text); font-size: 1rem; letter-spacing: 0; }
+.pz .locbar-chip .locbar-name { display: inline; }
+.pz .locbar-panel { background: var(--bg); }
+
+/* ── The bar for the thumb ─────────────────────────────────────────── */
+.pz .pz-dock { position: fixed; z-index: 60; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.pz .pz-dock a { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 66px; padding: 4px 2px; color: var(--text-2); font-size: 0.82rem; font-weight: 700; line-height: 1.1; text-align: center; text-decoration: none; text-shadow: none; }
+.pz .pz-dock i { display: grid; place-items: center; width: 52px; height: 32px; border-radius: 10px; }
+.pz .pz-dock svg { width: 25px; height: 25px; stroke-width: 2; }
+.pz .pz-dock a[aria-current="page"] { color: var(--text); text-shadow: none; }
+.pz .pz-dock a[aria-current="page"] i { background: var(--accent-soft); color: var(--accent); }
+.pz .pz-dock .is-main { color: var(--text); }
+.pz .pz-dock .is-main i { background: #f7b32b; color: #1d1813; box-shadow: inset 0 -3px 0 #c47c06; }
+
+/* ── The foot: the whole street, seen from the corner. ─────────────── */
+.pz-foot { padding: 0 0 calc(92px + env(safe-area-inset-bottom)); border: 0; background: var(--bg-deep); color: var(--text-2); font-size: 1rem; }
+.pz-row-end { display: flex; justify-content: center; overflow: hidden; padding-top: 34px; background: linear-gradient(#ffffff 0, #c9dbec 100%); }
+[data-theme="dark"] .pz-row-end { background: linear-gradient(#121a2c, #2a3a5e); }
+.pz-row-end img { display: block; flex: none; width: auto; max-width: none; height: clamp(118px, 12.5vw, 200px); }
+.pz-foot-in { display: grid; gap: 30px; padding-top: 34px; }
+.pz-foot li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text); font-weight: 600; text-decoration: none; }
+.pz-foot p { margin: 0 0 12px; }
+.pz-foot-brand p > a { display: inline-flex; align-items: center; min-height: 46px; }
+.pz-foot-brand p:has(> a) { margin: 0; }
+.pz-foot ul:not(.pz-houses) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pz-foot-base { margin-top: 30px; padding-top: 18px; font-size: 0.9rem; }
+.pz-foot-base p { padding-top: 12px; border-top: 1px solid var(--line-strong); }
+
+/* ── A district's wall ─────────────────────────────────────────────── */
+.pz-wall { position: relative; overflow: hidden; background: #cfc5b8; }
+.pz-wall img { display: block; width: 100%; max-width: none; height: clamp(196px, 56vw, 330px); object-fit: cover; object-position: 50% 78%; }
+.pz-wall-in { position: absolute; inset: 0; display: block; }
+.pz-board { position: absolute; left: var(--gutter); top: 11%; padding: 0.24em 0.62em 0.3em; border: 0.14em solid currentColor; border-radius: 0.16em; background: #f8efd9; box-shadow: 0.12em 0.2em 0.1em rgba(29, 24, 19, 0.34); font: 400 clamp(1.7rem, 7.6vw, 2.9rem)/1.1 var(--serif); }
+[data-theme="dark"] .pz-wall .pz-board { background: #f3dfb4; }
+
+/*
+ * Under the wall: the words and the first step, on white. The pictures that each opening had are not drawn (and so never asked
+ * for: they are late ones), and where its title says only what the board already says, the board is the title.
+ */
+html[data-look="plaza"] .site :is(.mc-top, .sv-hero, .wk-hero, .go-hero, .sq-hero, .sc-hero, .an-hero, .bd-hero, .page-hero) { display: block; min-height: 0; padding: 26px 0 30px; background: none; border: 0; color: var(--text); text-align: left; overflow: visible; }
+html[data-look="plaza"] .site :is(.mc-awning, .mc-top-art, .sv-hero-photo, .wk-hero-art, .go-hero-art, .sq-hero-photo, .sc-hero-photo, .sc-hero-glow, .an-hero-photo, .art-note) { display: none; }
+html[data-look="plaza"] .site .bd-hero::before { content: none; }
+html[data-look="plaza"] .site :is(.mc-top-in, .sv-hero-in, .wk-hero-in, .go-hero-in, .sq-hero-in, .sc-hero-in, .an-hero-in) { padding-top: 0; padding-bottom: 0; justify-items: start; grid-template-columns: minmax(0, 1fr); }
+html[data-look="plaza"] .site :is(.mc-top, .sv-hero, .wk-hero, .go-hero, .sq-hero, .sc-hero, .an-hero, .bd-hero, .page-hero) :is(h1, .lead) { max-width: 24ch; margin: 0 0 12px; padding: 0; color: var(--text); font-size: clamp(2.1rem, 8.4vw, 3.4rem); text-align: left; text-shadow: none; }
+html[data-look="plaza"] .site :is(.mc-top, .sv-hero, .wk-hero, .go-hero, .sq-hero, .sc-hero, .an-hero, .bd-hero, .page-hero) .lead { max-width: 52ch; margin-bottom: 18px; color: var(--text-2); font-size: clamp(1.1rem, 2vw, 1.25rem); }
+html[data-look="plaza"] .site :is(.sq-hero, .sc-hero) .btn-row, html[data-look="plaza"] .site .hero-actions { justify-content: flex-start; margin-top: 0; }
+html[data-look="plaza"] .site .pz-wall + section .eyebrow { display: none; }
+html[data-look="plaza"] :has(> .pz-wall) > :is(.mc-top, .wk-hero, .sc-hero, .bd-hero) h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-look="plaza"] :has(> .pz-wall) > :is(.mc-top, .wk-hero, .sc-hero, .bd-hero) .lead { max-width: 34ch; color: var(--text); font-size: clamp(1.28rem, 5vw, 1.62rem); font-weight: 600; line-height: 1.32; }
+
+/* ── The way in ────────────────────────────────────────────────────── */
+html[data-look="plaza"] .site .auth-split { box-shadow: none; }
+html[data-look="plaza"] .site .auth-card { border: 0; background: none; box-shadow: none; }
+html[data-look="plaza"] .site :is(.auth-head h1, .auth-art-title) { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
+html[data-look="plaza"] .site .auth-art { border: 0; border-radius: 16px; background: var(--surface-2); color: var(--text); box-shadow: none; }
+html[data-look="plaza"] .site .auth-art-photo::after { content: none; }
+html[data-look="plaza"] .site :is(.auth-art-lead, .auth-art-points li, .auth-art-points b, .auth-art-title) { color: var(--text); text-shadow: none; }
+html[data-look="plaza"] .site .auth-art-icon { border: 0; background: none; box-shadow: none; color: var(--accent); }
+
+html[data-look="plaza"] .site :is(.text-sm > a.underline, p > a.underline) { display: inline-block; padding-block: 12px; font-size: 1rem; }
+
+/* Mirador stays dark, by day too: what is on it is a video. */
+html[data-look="plaza"] :is(.mf, .ms-page, .mu-page) { --text: #f4ebd8; --text-2: #d2c9b7; --text-3: #aba291; --head: #f4ebd8; color: #f4ebd8; }
+
+/* ── Espacio Violeta has a frame of its own, with nothing of Yavaya's on it; its letters and its colours are these. ──────────── */
+[data-look="plaza"] .vt :is(h1, h2) { font-family: var(--serif); font-weight: 400; letter-spacing: 0; line-height: 1.1; }
+[data-look="plaza"] .vt-brand { display: inline-flex; align-items: center; min-height: 46px; font-weight: 400; }
+[data-look="plaza"] .vt .vt-exit { display: inline-flex; align-items: center; min-height: 46px; background: #b3261e; }
+[data-look="plaza"] .vt .eyebrow { letter-spacing: 0; text-transform: none; font-size: 1rem; font-weight: 700; }
+[data-look="plaza"] .vt .eyebrow::before { content: none; }
+[data-look="plaza"] .vt .vt-nav a { min-height: 46px; }
+[data-look="plaza"] .vt .btn { min-height: 50px; border-radius: 12px; font-weight: 700; }
+[data-look="plaza"] .vt .gv { border: 0; border-radius: 18px; background: var(--surface-2); box-shadow: none; }
+[data-look="plaza"] .vt .gv-media { border-radius: 12px; box-shadow: none; }
+[data-look="plaza"] .vt .gv-link { display: inline-flex; align-items: center; min-height: 46px; }
+[data-look="plaza"] .vt .gv-play { font-size: 0.86rem; }
+
+/* ── Roxi's button: she asks from the corner, with her face, and after a moment only the face stays. ───────────────────────────── */
+[data-look="plaza"] .roxi-launch { gap: 10px; padding: 5px 18px 5px 5px; border: 0; border-radius: 30px; background: #ffffff; color: #1d1813; box-shadow: 0 0 0 2px #1d1813, 4px 7px 16px -3px rgba(29, 24, 19, 0.5); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-look="plaza"] .roxi-launch:hover { box-shadow: 0 0 0 2px #1d1813, 5px 10px 20px -3px rgba(29, 24, 19, 0.55); }
+[data-look="plaza"] .roxi-launch-orb { width: 48px; height: 48px; border-radius: 50%; background: url("/roxi/roxi-cara.webp") 50% / cover; }
+[data-look="plaza"] .roxi-launch-orb::before, [data-look="plaza"] .roxi-launch-orb::after, [data-look="plaza"] .roxi-launch-orb.is-halo::before, [data-look="plaza"] .roxi-launch-orb.is-halo::after { content: none; }
+[data-look="plaza"] .roxi-launch-orb > * { display: none; }
+[data-look="plaza"] .roxi-launch-text { display: grid; }
+[data-look="plaza"] .roxi-launch-text strong { color: #4b4239; font: 700 0.86rem/1.2 var(--sans); letter-spacing: 0; }
+[data-look="plaza"] .roxi-launch-text small { color: #1d1813; font: 700 1.04rem/1.2 var(--sans); letter-spacing: 0; }
+
+@media (max-width: 699px) {
+  /* On a telephone the menu has the lists: at the foot stays what is not in it. */
+  .pz-foot nav:not(:last-of-type) { display: none; }
+}
+@media (min-width: 700px) {
+  .pz-panel { position: absolute; inset: calc(100% + 8px) 0 auto auto; width: min(920px, calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - 96px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; padding: 10px 28px 20px; border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: var(--shadow); }
+  .pz-panel li > a, .pz-panel li button { min-height: 42px; }
+  .pz-foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pz-foot li a { min-height: 34px; }
+}
+@media (min-width: 1000px) {
+  .pz-foot { padding-bottom: 40px; }
+  .pz .pz-dock { display: none; }
+  .pz-foot-in { grid-template-columns: 1.1fr 1.2fr 1.2fr 1fr; }
+  .pz-foot ul:not(.pz-houses) { grid-template-columns: minmax(0, 1fr); }
+  .pz-foot nav:nth-of-type(2) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pz-top-in { min-height: 72px; gap: 18px; }
+  .pz .brand { font-size: 1.5rem; }
+  .pz-nav { display: flex; gap: 4px; }
+  .pz-nav a { padding: 11px 12px; border-radius: 10px; color: var(--text); font-weight: 700; text-decoration: none; }
+  .pz-nav a:hover { background: var(--surface-2); }
+  .pz-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+  .pz .pz-join { display: inline-flex; min-height: 46px; padding: 0 16px; font-size: 0.98rem; }
+  .pz .pz-in { min-height: 46px; order: 2; }
+  .pz-menu { order: 3; }
+  .pz-wall img { height: clamp(250px, 25vw, 380px); object-position: 50% 86%; }
+  .pz-board { top: 14%; }
+  /* The words at the left of the wall, on a paper of their own. */
+  html[data-look="plaza"] .site .auth-split { border: 1px solid var(--line); border-radius: 18px; box-shadow: none; background: var(--surface); }
+  html[data-look="plaza"] .site .auth-art { display: block; background: var(--surface-2); }
+  html[data-look="plaza"] .site .auth-art-photo { position: static; aspect-ratio: 16 / 8; }
+  html[data-look="plaza"] .site .auth-art-copy { max-width: none; padding: 30px 40px 40px; }
+}
+@media (min-width: 1240px) { .pz-place { display: block; } .pz .pz-place .locbar-chip { max-width: 210px; min-height: 46px; } .pz-panel .pz-place-in { display: none; } }
+@media print { .pz-top, .pz-dock, .pz-row-end { display: none; } }

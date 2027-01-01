@@ -32,6 +32,8 @@ import { db } from '@/server/db/client';
 import { lookEnabled } from '@/server/domains/platform/looks';
 import { CLOSED, STORE_HEADER } from '@/config/app-store';
 import { RIBBON_SEEN_COOKIE } from './ribbon';
+import { PlazaPage, type Frame } from '@/ui/plaza/frame';
+import { byNight, plazaOn } from '@/ui/plaza/look';
 
 /**
  * `unread` is the count of unread notifications, shown on the bell;
@@ -65,6 +67,7 @@ export async function SiteShell({
   current,
   district,
   tone,
+  house,
   authBar = true,
   googlePrompt = 'auto',
   home = false,
@@ -80,6 +83,8 @@ export async function SiteShell({
   district?: string;
   /** A website district page's colour: its tone (tone-*) on the page, and its whole colour world (worlds.css) on the shell. */
   tone?: string;
+  /** The house of the street (ui/plaza/houses.ts) that a page belongs to, when it has no tone of its own: the eight board districts. */
+  house?: string;
   /** The sign-in bar for signed-out visitors; off on the sign-in pages themselves. */
   authBar?: boolean;
   /**
@@ -129,6 +134,40 @@ export async function SiteShell({
     [c.ui.menu.yavaya, ['chat', 'guides', 'bus', 'greeting', 'studio', 'plans', 'about', 'guide', 'roadmap', 'status', 'help', 'privacy', 'terms']],
   ];
 
+  // Google's own prompt, and the notes of what is really happening: the same in both frames.
+  const prompt = !member && googlePrompt !== 'off' && !savingData && googleSignIn().available ? <GooglePrompt locale={locale} afterSignOut={googlePrompt === 'after-sign-out'} /> : null;
+  const ticker = (
+    <LiveTicker
+      place={place?.code ?? null}
+      rules={LIVE_FEED_RULES}
+      labels={{
+        label: t('live.label'),
+        region: t('live.region'),
+        snooze: t('live.snooze'),
+        resume: t('live.resume'),
+        close: t('live.close'),
+        nearby: t('live.nearby'),
+        agoNow: t('live.ago_now'),
+        agoMinutes: t('live.ago_minutes', { count: '{count}' }),
+        agoHours: t('live.ago_hours', { count: '{count}' }),
+      }}
+    />
+  );
+  // "La plaza" (docs/LOOK.md), while the owner's switch says so: its own frame, around the same pages.
+  if (await plazaOn()) {
+    const frame: Frame = { c, t, member, current, language, theme, ways, google: googleSignIn().available, location, mirador, shops, entrance: authBar };
+    const before = (
+      <>
+        {shops ? null : <style dangerouslySetInnerHTML={{ __html: NO_CLOSED_LINKS }} />}
+        {member?.owner ? null : <SiteMetrics />}
+        {/* Only to say that a session has ended: the header has the way in. */}
+        {ended && authBar ? <AuthBar t={t} ways={ways} google={googleSignIn().available} ended /> : null}
+        {prompt}
+      </>
+    );
+    return <PlazaPage frame={frame} night={await byNight()} before={before} after={ticker} tone={tone} district={district} house={house} focus={focus}>{children}</PlazaPage>;
+  }
+
   return (
     // data-tone puts the header, footer and dock in the district's colour world too (worlds.css), not only the page between them.
     // data-focus turns on the districts' first screen (site.css, "District focus"), while that look is on.
@@ -142,7 +181,7 @@ export async function SiteShell({
       </a>
       {/* On the home page the header carries its own Entrar; the row stays only to say a session has ended. */}
       {!member && authBar && (!home || ended) ? <AuthBar t={t} ways={ways} google={googleSignIn().available} ended={ended} /> : null}
-      {!member && googlePrompt !== 'off' && !savingData && googleSignIn().available ? <GooglePrompt locale={locale} afterSignOut={googlePrompt === 'after-sign-out'} /> : null}
+      {prompt}
       {/* A member's header holds more than a visitor's (balance, notices); its phone layout gives way sooner. */}
       <header className={['top', member ? 'is-member' : null, home ? 'is-home' : null].filter(Boolean).join(' ')}>
         {home ? <TopScroll /> : null}
@@ -327,21 +366,7 @@ export async function SiteShell({
         </div>
       </footer>
 
-      <LiveTicker
-        place={place?.code ?? null}
-        rules={LIVE_FEED_RULES}
-        labels={{
-          label: t('live.label'),
-          region: t('live.region'),
-          snooze: t('live.snooze'),
-          resume: t('live.resume'),
-          close: t('live.close'),
-          nearby: t('live.nearby'),
-          agoNow: t('live.ago_now'),
-          agoMinutes: t('live.ago_minutes', { count: '{count}' }),
-          agoHours: t('live.ago_hours', { count: '{count}' }),
-        }}
-      />
+      {ticker}
 
       <nav className="dock" aria-label={c.ui.dockLabel}>
         <Link href="/" aria-current={cur('home')}>

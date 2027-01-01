@@ -5,6 +5,7 @@ import { Guest } from '@/ui/trade/card';
 import { words } from '@/ui/trade/core';
 import { isDomainError } from '@/server/errors';
 import '@/ui/trade/trade.css';
+import '@/ui/plaza/trade.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -29,7 +30,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
           <h1>Yavaya</h1>
           <p>
             {t(
-              'Este enlace ya no está disponible. Pedí al negocio el enlace más reciente o entrá con la cuenta con la que respondiste.',
+              'Este enlace ya no está disponible. Pide al negocio el enlace más reciente o entra con la cuenta con la que respondiste.',
               'This link is unavailable. Ask for the latest one or sign in with the account you used to reply.',
             )}
           </p>

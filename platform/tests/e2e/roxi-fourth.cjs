@@ -49,12 +49,12 @@ const standIn = http.createServer((request, response) => {
   // What things cost, for anybody.
   const page = await open();
   await page.goto(`${BASE}/a-cuanto-esta?pais=ni`);
-  await page.locator('.pz-tag').first().waitFor();
+  await page.locator('.pq-tag').first().waitFor();
   await page.waitForTimeout(1800);
   await shot('1-prices', page);
-  check((await page.locator('.pz-scale b').innerText()).startsWith('C$'), 'the scale shows what the basic basket costs');
-  await page.locator('.pz-tag summary').first().click();
-  check(await page.locator('.pz-more').first().isVisible() && await wide(page), 'a thing opens to its months, and nothing goes out of the screen');
+  check((await page.locator('.pq-scale b').innerText()).startsWith('C$'), 'the scale shows what the basic basket costs');
+  await page.locator('.pq-tag summary').first().click();
+  check(await page.locator('.pq-more').first().isVisible() && await wide(page), 'a thing opens to its months, and nothing goes out of the screen');
   await page.goto(`${BASE}/roxi/chat`);
   await page.locator('.wr-box textarea').waitFor();
   await page.waitForTimeout(400);

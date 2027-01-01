@@ -3,6 +3,9 @@ import '@/ui/site/district-focus.css';
 import type { CSSProperties } from 'react';
 import { db } from '@/server/db/client';
 import { lookEnabled } from '@/server/domains/platform/looks';
+import { getTranslator } from '@/i18n/server';
+import { plazaOn } from '@/ui/plaza/look';
+import { Wall } from '@/ui/plaza/wall';
 import type { DistrictId } from '@/ui/site/blocks';
 import { DISTRICT_LIGHT, DOORS_WITH_PEOPLE, WORLD_CROP, WORLD_LIGHT_BELOW, WORLD_SIZE, WORLD_WIDTHS, flSrc, flSrcSet } from './assets';
 
@@ -23,6 +26,8 @@ import { DISTRICT_LIGHT, DOORS_WITH_PEOPLE, WORLD_CROP, WORLD_LIGHT_BELOW, WORLD
  * district's front page only (`show`), not over search results.
  */
 export async function DistrictWorld({ id, show = true }: { id: DistrictId; show?: boolean }) {
+  // "La plaza" (docs/LOOK.md) opens it with its painted wall and its board instead.
+  if (await plazaOn()) return show ? <Wall house={id} t={(await getTranslator()).t} /> : null;
   if (!show || !(await lookEnabled(db(), 'worlds'))) return null;
   const crop = WORLD_CROP[id];
   const name = `world-${id}`;

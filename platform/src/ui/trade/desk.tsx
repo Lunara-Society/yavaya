@@ -6,6 +6,7 @@ import {
   format,
   post,
   when,
+  day,
   type Mode,
   type Results,
   type BoardView,
@@ -112,13 +113,13 @@ export function Desk({
           t('Solicitud publicada. Te avisaremos cuando llegue una oferta.', 'Request published. We will notify you of offers.'),
         );
       } else if (cmd.action === 'quote' && market) {
-        say(t('Oferta enviada. Podés seguirla en Cotizaciones.', 'Offer sent. Follow it in Quotes.'));
+        say(t('Oferta enviada. Puedes seguirla en Cotizaciones.', 'Offer sent. Follow it in Quotes.'));
       } else if (cmd.action === 'quote') {
         filter('all');
         select(result.id);
         say(
           t(
-            'Propuesta lista. Compartí el enlace actualizado con tu cliente.',
+            'Propuesta lista. Comparte el enlace actualizado con tu cliente.',
             'Ready. Share the latest link with your customer.',
           ),
         );
@@ -127,7 +128,7 @@ export function Desk({
       reload((n) => n + 1);
       upper();
     } catch {
-      tell(t('No se pudo verificar el cambio. Actualizá antes de reintentar.', 'Check the latest status before retrying.'));
+      tell(t('No se pudo verificar el cambio. Actualiza antes de intentar otra vez.', 'Check the latest status before retrying.'));
     } finally {
       lock.current = false;
       setBusy(false);
@@ -178,7 +179,7 @@ export function Desk({
             <Composer {...base} request={edit.request} quote={edit.quote} />
           ) : (
             <div className="tr-card tr-stack">
-              <h2>{t('Conectá tu WhatsApp', 'Connect WhatsApp')}</h2>
+              <h2>{t('Conecta tu WhatsApp', 'Connect WhatsApp')}</h2>
               <p>{t('Solo se mostrará al cliente que acepte tu propuesta.', 'Only a customer who accepts can see it here.')}</p>
               <div className="tr-actions">
                 <a className="tr-btn tr-gold" href="/mercadito/mine">
@@ -255,11 +256,11 @@ export function Desk({
                     <p>
                       {mine
                         ? t(
-                            'Pedí ofertas sin publicar tu nombre ni tu número.',
+                            'Pide ofertas sin publicar tu nombre ni tu número.',
                             'Get offers without posting your name or number.',
                           )
                         : t(
-                            'Probá otra zona o categoría. También podés pedir algo que no encontrás en Mercadito.',
+                            'Prueba otra zona o categoría. También puedes pedir algo que no encuentras en Mercadito.',
                             'Try another area or category, or request an item you could not find in Mercadito.',
                           )}
                     </p>
@@ -330,7 +331,7 @@ export function Desk({
                                   {q.name}
                                   <b>{format(q.totalMinor, q.currency)}</b>
                                   <small>
-                                    {q.delivery} · ★ {q.score}
+                                    {day(q.delivery, en)} · ★ {q.score}
                                   </small>
                                 </a>
                               ))}
@@ -386,7 +387,7 @@ export function Desk({
                     <h2>{t('Sin propuestas en esta vista', 'No proposals in this view')}</h2>
                     <p>
                       {t(
-                        'Creá una cotización con fotos y precios. El cliente puede responder desde un enlace.',
+                        'Crea una cotización con fotos y precios. El cliente puede responder desde un enlace.',
                         'Create an itemized quote with photos. Customers can reply using a link.',
                       )}
                     </p>

@@ -418,6 +418,11 @@ October 2026, the district pages as they were, the first Guardian and the
 seal come back. See
 [`FIRST-LIGHT.md`](FIRST-LIGHT.md).
 
+**The first of them is "La plaza"** (`look.plaza`, 31 December 2026): the
+street of painted houses by daylight, on by default. While it is on, the ones
+below change nothing that is seen; off, the site is at once as it was the day
+before, with whatever each of the others says. See [`LOOK.md`](LOOK.md).
+
 A fifth switch, **"Distritos en 3D"** (12 November 2026, the owner's request),
 gives the classic home page's district cards depth on devices that can afford
 it; off, the classic cards exactly as they were. Its depth maps are estimated
@@ -1132,9 +1137,10 @@ reviewer's judgement and local law and are recorded in the note.
 **Maps.** Tiles from OpenFreeMap (no key, no account), proxied through
 `/api/map` so visitors never contact a third party. If OpenFreeMap ever has
 to be replaced, only that route's `UPSTREAM` and allowed paths change. The
-map worker is a copy of `maplibre-gl`'s own file in
+map's worker and its stylesheet are copies of `maplibre-gl`'s own files in
 `public/maplibre/<version>/`; upgrading the package means copying the new
-one (a unit test checks they match).
+ones (a unit test checks they match). By day the map is OpenFreeMap's
+"liberty"; for whoever chose dark colours, "dark" (`src/ui/go/map.tsx`).
 
 **Live map** (`/yavayago/mapa`, since 31 October 2026). Open to anyone,
 with or without an account and with or without anything happening. It shows

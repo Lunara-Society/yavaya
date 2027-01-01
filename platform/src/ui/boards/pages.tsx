@@ -10,6 +10,8 @@ import { BOARD_RULES } from '@/config/business-rules';
 import { BOARD_DISTRICTS, BOARD_KINDS, isSubdistrict, type BoardDistrict, type BoardKind } from '@/config/boards';
 import { DISTRICTS } from '@/config/districts';
 import { siteContext } from '@/ui/site/context';
+import { plazaOn } from '@/ui/plaza/look';
+import { Wall } from '@/ui/plaza/wall';
 import { SiteShell } from '@/ui/site/site-shell';
 import { formatDate } from '@/ui/mercadito/format';
 import { PlacePicker } from '@/ui/components/place-picker';
@@ -201,22 +203,23 @@ export async function BoardHome({ district, searchParams }: { district: BoardDis
     return text ? `${base}?${text}` : base;
   };
   const filtered = Boolean(subdistrict || kind || query || placeCode);
-  const focus = await lookEnabled(db(), 'focus');
+  const [focus, plaza] = await Promise.all([lookEnabled(db(), 'focus'), plazaOn()]);
   // Barrio's board of cuts, above its feed (docs/DISTRICT-FOCUS.md): only on the whole district's front, with the look on.
   const cuts = focus && district === 'barrio' && !mine && !subdistrict && !kind && !query ? await utilityReports(db(), { locale, placeCode, viewerId: userId }) : null;
   const publish = userId ? `${base}/new${subdistrict ? `?sub=${subdistrict}` : ''}` : loginHref(`${base}/new`);
 
   return (
-    <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
+    <SiteShell c={c} t={t} language={language} theme={theme} member={member} house={district}>
       <div className="bd" data-board={district} data-layout={DISTRICTS[district].theme.layout}>
+        {plaza ? <Wall house={district} t={t} /> : null}
         <section className="bd-hero">
           {/* The district's illustrative scene, the same one as on its home card. */}
           {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized, served from /public */}
-          <img className="bd-hero-photo" src={`/art/home-card-${district}-960.webp`} srcSet={`/art/home-card-${district}-640.webp 640w, /art/home-card-${district}-960.webp 960w`} sizes="100vw" width={960} height={540} alt="" decoding="async" />
+          {plaza ? null : <img className="bd-hero-photo" src={`/art/home-card-${district}-960.webp`} srcSet={`/art/home-card-${district}-640.webp 640w, /art/home-card-${district}-960.webp 960w`} sizes="100vw" width={960} height={540} alt="" decoding="async" />}
           <div className="wrap">
             {/* The same gold medallion that floats on the district's home card (the "Distritos en 3D" look). */}
             {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized, served from /public */}
-            {(await lookEnabled(db(), 'depth')) ? <img className="bd-medal" src={`/art/depth/medal-${district}.webp`} width={160} height={160} alt="" decoding="async" /> : null}
+            {!plaza && (await lookEnabled(db(), 'depth')) ? <img className="bd-medal" src={`/art/depth/medal-${district}.webp`} width={160} height={160} alt="" decoding="async" /> : null}
             <p className="eyebrow">{t('nav.districts' as MessageKey)}</p>
             <h1>{t(DISTRICTS[district].nameKey as MessageKey)}</h1>
             <p className="lead">{t(`board.lead.${district}` as MessageKey)}</p>
@@ -428,7 +431,7 @@ export async function BoardNew({ district, searchParams }: { district: BoardDist
   const initialSub = params.sub && isSubdistrict(district, params.sub) ? params.sub : '';
 
   return (
-    <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
+    <SiteShell c={c} t={t} language={language} theme={theme} member={member} house={district}>
       <div className="bd" data-board={district}>
         <div className="wrap bd-column">
           <p>
@@ -522,7 +525,7 @@ export async function BoardPost({ district, params, searchParams }: { district: 
   const whatsapp = post.contact?.whatsapp ? `https://wa.me/${post.contact.whatsapp.replace(/^\+/, '')}?text=${encodeURIComponent(`Yavaya · ${post.title}`)}` : null;
 
   return (
-    <SiteShell c={c} t={t} language={language} theme={theme} member={member}>
+    <SiteShell c={c} t={t} language={language} theme={theme} member={member} house={district}>
       <div className="bd" data-board={district}>
         <article className="wrap bd-column">
           <p>

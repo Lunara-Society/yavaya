@@ -59,18 +59,26 @@ export function DistrictsBody({ c, more }: { c: SiteContent; more?: ReactNode })
         </div>
       </section>
       {more}
-      <section className="section alt">
-        <div className="wrap narrow">
-          <SectionHead {...p.layer} />
-          <Checks items={p.layer.items} />
-          <p className="mt">
-            <Link className="btn btn-gold" href={PAGE_PATHS.trust}>
-              {c.nav.trust}
-            </Link>
-          </p>
-        </div>
-      </section>
+      <DistrictsLayer c={c} />
     </>
+  );
+}
+
+/** What is under all fifteen: the same in both looks of the page. */
+export function DistrictsLayer({ c }: { c: SiteContent }) {
+  const p = c.pages.districts;
+  return (
+    <section className="section alt">
+      <div className="wrap narrow">
+        <SectionHead {...p.layer} />
+        <Checks items={p.layer.items} />
+        <p className="mt">
+          <Link className="btn btn-gold" href={PAGE_PATHS.trust}>
+            {c.nav.trust}
+          </Link>
+        </p>
+      </div>
+    </section>
   );
 }
 
