@@ -228,8 +228,10 @@ html[data-look="plaza"] .site :is(.wl-eyebrow, .wl-sign) { color: var(--accent);
 html[data-look="plaza"] .site .wl-can svg { color: var(--accent); }
 
 /* How a thing stands: well, with care, no. By day the bright greens, ambers and reds of the night are not read on white paper. */
-html[data-look="plaza"] .site :is(.cm-resolved, .mk-verified, .sc-status-approved, .sc-verified, .sv-chosen, .sv-licence-verified, .an-certificate, .an-health, .wk-verified, .ops-looks-saved, .staff-on, .va-ok, .an-answers li.right > span:first-of-type) { border-color: currentColor !important; color: var(--color-positive) !important; }
-html[data-look="plaza"] .site :is(.sc-status-rejected, .sc-status-suspended, .sv-licence-rejected, .an-lost-text, .ops-card.late .ops-age, .staff-danger, .locbar-fail, .bd-sun[data-state="late"] .bd-state, .an-answers li.wrong > span:first-of-type) { color: var(--color-critical); }
+html[data-look="plaza"] .site :is(.cm-resolved, .mk-verified, .sc-status-approved, .sc-verified, .sv-chosen, .sv-licence-verified, .an-certificate, .an-health, .wk-verified, .ops-looks-saved, .staff-on, .va-ok) { border-color: currentColor !important; color: var(--color-positive) !important; }
+html[data-look="plaza"] .site .an-answers li.right > span:first-of-type { color: var(--color-positive); }
+html[data-look="plaza"] .site :is(.sc-status-rejected, .sc-status-suspended, .sv-licence-rejected, .an-lost-text, .ops-card.late .ops-age, .staff-danger, .locbar-fail, .bd-sun[data-state="late"] .bd-state) { color: var(--color-critical); }
+html[data-look="plaza"] .site .an-answers li.wrong > span:first-of-type { color: var(--color-critical); }
 html[data-look="plaza"] .site :is(.sv-stars label, .sv-reviews strong, .go-warn, .cm-candles) { color: var(--color-caution); }
 /* A photo with its paper edge is paper by night too. */
 html[data-look="plaza"] .site .an-card .an-health { color: #17794a !important; }
