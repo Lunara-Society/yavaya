@@ -6,7 +6,7 @@ import { ROOMS } from '../../src/hub/rooms.ts';
 const rooms = Object.keys(ROOMS).map((district) => `/app/${district}`);
 const seen = new Set(['film', 'read', 'street']);
 const tools = Object.entries(ROOMS).flatMap(([district, { tools: own }]) => own.filter((tool) => !seen.has(tool) && seen.add(tool)).map((tool) => `/app/${district}/${tool}`));
-const said = ['me duele la rodilla izquierda', 'cuando hay luna llena', 'mi papa se desmayo', 'vendo mi bici a 1500'].map((text) => `/app/mercado/ask?with=${encodeURIComponent(text)}`);
+const said = ['me duele la rodilla izquierda', 'cuando hay luna llena', 'mi papa se desmayo', 'vendo mi bici a 1500', 'Se me llueve la casa en Nandaime antes del viernes', 'Busco una moto en Nandaime hasta C$25,000'].map((text) => `/app/mercado/ask?with=${encodeURIComponent(text)}`);
 const doubts = ['Felicidades, su numero fue seleccionado como ganador. Reclame su premio en https://bit.ly/3xYz y deposite 500 de tramite', 'Sabemos donde vive. Si llama a la policia atengase a las consecuencias'].map((text) => `/app/barrio/trick?with=${encodeURIComponent(text)}`);
 const aid = ['respira', 'respira:baby', 'ahoga', 'quema', 'convulsion', 'parto', 'ritmo'].map((topic) => `/app/salud/aid?with=${topic}`);
 const sunrise = ['gente', 'los-mios', 'codigo'].map((page) => `/app/salud/sunrise?with=${page}`);

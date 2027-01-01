@@ -18,6 +18,12 @@ import { takeTurn } from './aloud';
 import { answer, type Answer } from './answers';
 import { districtOf, thingIn, understand, type Hit } from './askFacts';
 import { Compass } from './Compass';
+import { ActionList } from '../market/StudioPaths';
+import { finishFor, districtId } from '../market/interiors';
+import { Sculpture } from '../market/Sculpture';
+import { STUDIO as ST } from '../words/studio';
+import { KeepPlan } from './PlanMemory';
+import { planFor } from './plan';
 import { RING } from './ring';
 
 /**
@@ -52,6 +58,7 @@ export function Ask({ district, with: start, onBack }: ToolProps) {
   useEffect(() => { const timer = setTimeout(() => setPaused(said), PAUSE_MS); return () => clearTimeout(timer); }, [said]);
   const hits = useMemo(() => understand(said, district), [district, said]);
   const found = useMemo(() => answer(said, { now: new Date(), place, town: name, code: town?.code }), [name, place, said, town]);
+  const plan = useMemo(() => !found && !listening ? planFor(said, hits) : null,[found,listening,said,hits]);
   const example = W.examples[turn % W.examples.length]!;
 
   // Until something is written, the needle shows what can be asked, one example after another.
@@ -66,14 +73,20 @@ export function Ask({ district, with: start, onBack }: ToolProps) {
     driver.show({ kind: 'tool', district, tool: 'ask', ...(said ? { with: said } : {}) }, true);
     driver.show(screen);
   };
-  const unknown = said.length >= SHORTEST && hits.length === 0 && !found;
+  const unknown = !plan && said.length >= SHORTEST && hits.length === 0 && !found;
   const lost = unknown && paused === said && !listening;
-  const first = hits[0]?.screen ?? found?.more?.screen ?? (unknown ? searchFor(said) : undefined);
+  const first = plan?.actions[0]?.screen ?? hits[0]?.screen ?? found?.more?.screen ?? (unknown ? searchFor(said) : undefined);
   const more = found?.more?.screen;
-  const points = !said ? example.district : hits[0] ? districtOf(hits[0]) : more && 'district' in more ? more.district : null;
+  const points = plan ? plan.district : !said ? example.district : hits[0] ? districtOf(hits[0]) : more && 'district' in more ? more.district : null;
   return (
     <Room title={W.title} line={hears ? W.line : W.lineWritten} onBack={onBack}
-      stage={<Compass size={Math.min(width - 36, LARGEST, height * SHARE)} district={points} sure={listening && !said ? 0 : !said || (hits[0]?.score ?? CERTAIN) >= CERTAIN ? 1 : 0.5} felt={Boolean(said)} />}
+      stage={plan ? <View style={styles.planHead}>
+        <Sculpture id={districtId(plan.district)} size={68}/>
+        <View style={kit.grow}>
+          <Text style={words.heading} accessibilityRole="header">{plan.title}</Text>
+          <Text style={words.soft}>{ST.hint}</Text>
+        </View>
+      </View> : <Compass size={Math.min(width - 36, LARGEST, height * SHARE)} district={points} sure={listening && !said ? 0 : !said || (hits[0]?.score ?? CERTAIN) >= CERTAIN ? 1 : 0.5} felt={Boolean(said)} />}
       footer={(
         <View style={styles.bar}>
           <View style={[recess, styles.well]}>
@@ -95,7 +108,11 @@ export function Ask({ district, with: start, onBack }: ToolProps) {
       )}>
       {problem ? <Note tone="warn">{H.unheard[problem]}</Note> : null}
       {found ? <Rise key={`${found.title}${found.line}`}><Told found={found} go={go} /></Rise> : null}
-      {hits.map((hit, order) => <Rise key={`${hit.id}${hit.title ?? ''}`} order={order}><Offer hit={hit} go={go} /></Rise>)}
+      {plan ? <Slab>
+        <ActionList actions={plan.actions} go={go} edge={finishFor(plan.district).light}/>
+        {plan.remember && <KeepPlan text={said}/>}
+      </Slab> : null}
+      {!plan && hits.map((hit, order) => <Rise key={`${hit.id}${hit.title ?? ''}`} order={order}><Offer hit={hit} go={go} /></Rise>)}
       {lost ? (
         <>
           <Note>{W.none}</Note>
@@ -154,6 +171,7 @@ function Offer({ hit, go }: { hit: Hit; go: (screen: Screen) => void }) {
 }
 
 const styles = StyleSheet.create({
+  planHead: {flexDirection:'row',alignItems:'center',gap:16,paddingVertical:8},
   bar: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   well: { flex: 1, flexDirection: 'row', alignItems: 'center', borderRadius: 18 },
   input: { flex: 1, minWidth: 0, minHeight: 56, paddingHorizontal: 18, fontSize: 18, color: ink.text },

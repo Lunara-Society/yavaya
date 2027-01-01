@@ -21,15 +21,16 @@ async function find(query: string): Promise<Town[]> {
   return places.slice(0, SHOWN).map((place) => ({ id: place.id, code: place.code, name: place.name, context: place.context, currency: place.currencyCode ?? 'USD' }));
 }
 
-export function PlaceField({ label, placeholder = 'Escribí tu pueblo o ciudad', town, onChange, error }: { label: string; placeholder?: string; town: Town | null; onChange: (town: Town | null) => void; error?: string | null }) {
-  const [text, setText] = useState(town?.name ?? '');
+export function PlaceField({ label, initialText, placeholder = 'Escribí tu pueblo o ciudad', town, onChange, error }: { label: string; initialText?: string; placeholder?: string; town: Town | null; onChange: (town: Town | null) => void; error?: string | null }) {
+  const [text, setText] = useState(town?.name ?? initialText ?? '');
   const [hits, setHits] = useState<Town[]>([]);
   useEffect(() => { if (town) setText(town.name); }, [town]);
   useEffect(() => {
+    setHits([]);
     const asked = text.trim();
     if (asked.length < 2 || asked === town?.name) { setHits([]); return undefined; }
     let alive = true;
-    const timer = setTimeout(() => void find(asked).then((found) => { if (alive) setHits(found); }), PAUSE_MS);
+    const timer = setTimeout(() => void find(asked).then((found) => { if (alive) setHits(found); }).catch(()=>{if(alive)setHits([]);}), PAUSE_MS);
     return () => { alive = false; clearTimeout(timer); };
   }, [text, town?.name]);
   return (

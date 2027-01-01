@@ -7,6 +7,8 @@ import { S } from '../strings';
 import type { FilmExit } from './useFilmBack';
 import { Film } from './Film';
 import { reelFooter } from './glass';
+import { STUDIO as W } from '../words/studio';
+import { previewListing } from './miradorFacts';
 import { clipMark } from './home';
 import type { Exhibit } from './roomLogic';
 import type { useReel } from './useReel';
@@ -19,11 +21,12 @@ type Action=()=>void;
 const noop=()=>{};
 const gold='#EBC889';
 
-export function MiradorPreview({reel,id,open}:{reel:Reel;id:number;open:Action}) {
+export function MiradorPreview({reel,id,open,interrupt}:{reel:Reel;id:number;open:Action;interrupt:Action}) {
   const {clip,loading,offline}=reel;
+  const target=previewListing(clip);
   const title=loading?'Mirador':clip.title||'Mirador';
-  const byline=loading?'Buscando publicaciones…':offline?'Película del distrito':clip.byline || (clip.id?'Ver publicación':'Cine');
-  return <Pressable accessibilityRole="button" accessibilityLabel={['Abrir Mirador',title,byline].join(', ')}
+  const byline=loading?'Buscando publicaciones…':offline?(reel.unreachable?W.offline:W.cinema):clip.byline || (clip.id?'Ver publicación':'Cine');
+  return <><Pressable accessibilityRole="button" accessibilityLabel={['Abrir Mirador',title,byline].join(', ')}
     onPress={open} style={({pressed})=>[s.preview,pressed&&s.down]}>
     <View style={s.art}>
       {clip.id?<Icon name="play" size={20} tint={gold}/>:<Sculpture id={id} size={46}/>}
@@ -36,7 +39,13 @@ export function MiradorPreview({reel,id,open}:{reel:Reel;id:number;open:Action})
     </View>
     {!loading&&<Text style={s.more} maxFontSizeMultiplier={1.2}>Mirador</Text>}
     <Icon name="next" size={15} tint={gold}/>
-  </Pressable>;
+  </Pressable>
+    {!!target && !loading && <Pressable accessibilityRole="button" accessibilityLabel={W.listing+', '+title}
+      onPress={()=>{interrupt();driver.show({kind:'listing',id:target});}}
+      style={({pressed})=>[s.shortcut,pressed&&s.down]}>
+      <Icon name="tag" size={18}/><Text style={s.more}>{W.listing}</Text><Icon name="next" size={15}/>
+    </Pressable>}
+  </>;
 }
 
 type Props={
@@ -117,6 +126,7 @@ export function SavedHome({pins,exit}:{pins:Pins;exit:Action}) {
 
 const s=StyleSheet.create({
   page:{...StyleSheet.absoluteFill,zIndex:10,backgroundColor:'#080809'},
+  shortcut:{minHeight:48,marginHorizontal:16,paddingHorizontal:6,gap:10,flexDirection:'row',alignItems:'center'},
   preview:{minHeight:64,marginHorizontal:14,marginTop:9,borderRadius:17,flexDirection:'row',alignItems:'center',
     padding:8,paddingRight:11,gap:6,backgroundColor:'#120F0C',borderColor:'#57402A',borderWidth:StyleSheet.hairlineWidth},
   art:{alignItems:'center',justifyContent:'center',width:46,height:46,borderRadius:11,overflow:'hidden',backgroundColor:'#000'},

@@ -172,6 +172,13 @@ if [ -n "${PHONE:-}" ]; then
   part "studio"
   sleep 2; picture "01-studio"
   studio_cinema "Ampliar video de Mercadito" "01-studio-cinema" "01-studio-back" Mercadito
+  if touch_on "Ver película de Mercadito" press; then
+    sleep 2; picture "01-studio-actions"
+    studio_has "(Buscar un producto|Buscar una moto|Buscar zapatos)" || problem "studio: missing film actions"
+    ask shell input keyevent KEYCODE_BACK
+    sleep 2
+    studio_has "Ampliar video de Mercadito" || problem "studio: film actions did not return to Mercadito"
+  fi
   if touch_on "Pausar vista previa" press; then
     sleep 1; picture "01-studio-paused"
     touch_on "Continuar vista previa" press
@@ -224,6 +231,12 @@ while read -r address <&3; do
       sleep 3; picture "santuario-roxi"
     fi
     alive "Santuario: replay"
+  fi
+  if [[ "$address" = /app/mercado/ask?with=Se%20me%20llueve* ]] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
+    studio_has "Pedir cotizaciones para mi techo" || problem "studio: missing repair plan"
+  fi
+  if [[ "$address" = /app/mercado/ask?with=Busco%20una%20moto* ]] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
+    studio_has "Buscar una moto" || problem "studio: missing motorcycle plan"
   fi
   if [ "$address" = /app/aprender ] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
     check_empty_aprender

@@ -4,6 +4,8 @@ import * as Crypto from 'expo-crypto';
 import { Choice, Field, Gold, Heading, Note, Quiet, Sure, Switch } from '../hub/kit';
 import { useLocal } from '../local/store';
 import type { Quote as Budget } from '../work/documents';
+import { requestSeed } from './requestSeed';
+import { STUDIO as W } from '../words/studio';
 import { PlaceField, useTown } from '../hub/PlaceField';
 import { PhotoStrip, type Photo } from '../hub/photos';
 import { ink, words } from '../hub/material';
@@ -34,14 +36,20 @@ const validity = [
 
 export function Publish({ busy, send, cancel, seed, error }: Props & { seed: string }) {
   const [id] = useState(() => Crypto.randomUUID());
-  const [town, pick] = useTown(),
-    [title, name] = useState(seed),
-    [details, detail] = useState('');
-  const [budget, price] = useState(''),
-    [usd, dollars] = useState(false);
-  const [days, setDays] = useState('7'),
-    [category, choose] = useState('');
+  const [draft] = useState(()=>requestSeed(seed,seed ? require('../market/places.json') : []));
+  const [remembered, remember] = useTown();
+  // A written location is always the member's choice to confirm. Never
+  // attach the previous town to someone else's request.
+  const [town, selectTown] = useState(draft.place || /\ben\s/i.test(seed) || (draft.currency==='NIO' && remembered?.currency!=='NIO') ? null : remembered);
+  const [title, name] = useState(draft.title), [details, detail] = useState(draft.details);
+  const [budget, price] = useState(draft.budget), [usd, dollars] = useState(draft.currency==='USD');
+  const [days, setDays] = useState('7'), [category, choose] = useState(draft.category);
   const currency = usd ? 'USD' : town?.currency || 'NIO';
+  const pick = (next:typeof town) => {
+    if (budget && !usd && currency!==(next?.currency??'NIO')) price('');
+    selectTown(next);
+    if (next) remember(next);
+  };
   const bad = !!budget && !priceOf(budget);
   return (
     <>
@@ -49,7 +57,8 @@ export function Publish({ busy, send, cancel, seed, error }: Props & { seed: str
       <Note>Se verá tu solicitud y tu localidad. Tu nombre y tu número quedan privados.</Note>
       <Field label="Busco" placeholder="Una refrigeradora de dos puertas" value={title} onChangeText={name} maxLength={84} />
       <Choice label="Categoría" options={options(categories)} value={category} onChange={choose} />
-      <PlaceField label="Ciudad o pueblo" town={town} onChange={pick} />
+      {!!draft.place && !town && <Note>{W.chooseTown(draft.place)}</Note>}
+      <PlaceField label="Ciudad o pueblo" town={town} initialText={draft.place} onChange={pick} />
       <Field
         label="Detalles"
         value={details}
@@ -62,7 +71,7 @@ export function Publish({ busy, send, cancel, seed, error }: Props & { seed: str
         label="Moneda"
         options={codes([town?.currency || 'NIO', 'USD'])}
         value={currency}
-        onChange={(v) => dollars(v === 'USD')}
+        onChange={(v) => { if (v!==currency) price(''); dollars(v === 'USD'); }}
       />
       <Field
         label="Presupuesto opcional"

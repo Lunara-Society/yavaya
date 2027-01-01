@@ -22,7 +22,7 @@ export type Screen =
   | { kind: 'meet'; id: string; title: string; role: 'buyer' | 'seller' }
   /** A district's own room (src/hub), and one of its tools. `with` is what the tool needs to start: an id, a code. */
   | { kind: 'hub'; district: string }
-  | { kind: 'tool'; district: string; tool: string; with?: string };
+  | { kind: 'tool'; district: string; tool: string; with?: string; fromStudio?: true };
 
 /** The screens the shop's window holds; the hubs have their own (src/hub/HubHost.tsx). */
 export const inShop = (screen: Screen | null): boolean => screen !== null && screen.kind !== 'hub' && screen.kind !== 'tool';

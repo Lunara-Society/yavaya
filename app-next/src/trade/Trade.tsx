@@ -19,7 +19,7 @@ const tabs = [
 ] as const;
 export function Trade(props: ToolProps) {
   const { district, with: start, onBack } = props;
-  const seed = start?.startsWith('new:') ? start.slice(4, 88) : '';
+  const seed = start?.startsWith('new:') ? start.slice(4, 164) : '';
   const [tab, select] = useState<Tab>(
     start === 'results'
       ? 'results'

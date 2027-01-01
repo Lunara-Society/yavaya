@@ -271,3 +271,27 @@ Autoplay on the small screen pauses and dims during an absence. The same player 
 interaction unless it was manually paused. The video surfaces, gestures and timers should
 also be tested on a physical Android phone with reduced motion, large text and slow connectivity.
 The Play application uses its own package, runtime and channel.
+
+### Nexus 8.4 · Estudio vivo
+
+This preview connects existing Android capabilities. The table describes the mobile
+code inspected for this change. It does not certify the backend, live inventory,
+provider accounts, operational costs or a complete OMNI implementation.
+
+| Evidence before the change | Decision and expected outcome | Limits and checks |
+| --- | --- | --- |
+| HomeStudio, PortalFilm and DistrictCinema already share the film library. A tap on the wall and Ampliar opened the same player. | CONNECT the wall clock to studioActions. Tap the wall for relevant actions or Ampliar for the full edit. | Only the checked 29 s Mercadito edit has product cues. Recheck the timing and film hash before replacing it. A poster or unknown duration uses general options. |
+| The original photograph, district art, gestures and quality controls are in studioLayout, DistrictRail, interiors and aurora. | EXTEND the room with a directional reflection, a single opening seam and selection arcs. Reuse the existing film texture and SVG library. | Check a fast reverse swipe, the sound switch, Directo, reduced motion and a background interruption on hardware. |
+| The native driver, ROOMS and registry already expose district-specific tools. Aprender is intentionally empty. | REUSE the same authorized destinations from 15 films and keep Aprender clear. Return through the native history. | Check every target against the registry and excluded build features. Tapping a suggestion must never publish or enroll anyone. |
+| Ask, listen and answers already handle common requests and direct answers. A leak could lead to a calculator and C$ could trigger Celsius. | EXTEND local Spanish matching for repair, motorcycle buying, job search and lost pets. Preserve direct answers. | These are deterministic suggestions. Test negative phrases, sensitive queries, changing one's mind, currency and the full Ask priority order. |
+| The existing shop, trade desk, places index and YavayaGo already handle searches, quotations and travel. | CONNECT an unsuccessful search to nearby towns and a reviewable Lo Busco draft. Preserve explicit limits, currency and the request text. | Town names require confirmation. A strict upper bound stays in text. Check sign-in, changed currency and failure versus empty response. |
+| Session history, SecureStore and account state already exist. A goal had no explicit resume control. | EXTEND with one optional query per member on this device for up to seven days. Home shows a neutral label. | Rebuild choices from the query. No step history. Exclude jobs and lost pets from saving. Check replacement, deletion, expiry and sign-out. Expired data is removed on access. |
+| Mirador, /api/mirador/screen and saved search counts already exist. A preview could stay unchanged while open. | OPTIMIZE foreground refresh after five minutes, retry failures after one minute, and link only an explicit accessible listing. | Check that active viewing continues, account and place changes drop old items, and a local fallback never looks like a new post. |
+| The current Roxi presentation, voice integration points, Guardian, Nexus, Atlas and Directo already exist. | PRESERVE the identity, provider settings and navigation. | No new voice, avatar, background automation, model training, pricing or production configuration. |
+
+Run npm run check and export Android. The virtual phone tour covers both cinema entries,
+Back, district changes, two example plans and the empty room. Exercise signed-in flows with
+a test account before any production rollout. Review time to first relevant action and
+correctly retained constraints against the old flow using the same prompts and device.
+No private search text is added to analytics. Roll back with a reviewed revert on the
+preview branch and republish for the same runtime. No server migration is needed.

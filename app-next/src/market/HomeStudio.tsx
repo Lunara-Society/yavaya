@@ -1,9 +1,12 @@
-import {useCallback, useLayoutEffect, useMemo, useState} from 'react';
+import {useCallback, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Image, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {filmOf, playable} from '../films/library';
 import {Icon} from '../hub/icons';
 import {S} from '../strings';
-import {finishFor} from './interiors';
+import {STUDIO as W} from '../words/studio';
+import {StudioLight, studioTone} from './StudioLight';
+import {WallReveal} from './StudioPortal';
+import {subjectAt, type Subject, type WallCue} from './studioActions';
 import {courier, sanctuaryCover} from './Light';
 import {PortalFilm} from './PortalFilm';
 import {Sculpture} from './Sculpture';
@@ -16,12 +19,12 @@ const gold='#EBC889';
 type Props={
   id:number; active:boolean; warm:boolean; still:boolean; busy:boolean;
   sound:boolean; speaking:boolean; listen:boolean; mute:()=>void; enableSound:()=>void;
-  cine:()=>void; open:(id:number)=>void;
+  ambient:boolean; origin:number; cine:(at?:WallCue)=>void; open:(id:number)=>void;
 };
 
 // Only the projection is replaced on selection. Keep the photo and the
 // controls mounted so loading a film cannot move the rail or the touch targets.
-export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute,enableSound,cine,open}:Props) {
+export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute,enableSound,cine,open,ambient,origin}:Props) {
   const [loaded,setLoaded]=useState(false);
   const [paused,pause]=useState(false);
   const {width,fontScale}=useWindowDimensions();
@@ -30,6 +33,16 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute
   const [error,fail]=useState(false);
   const failed=useCallback(()=>fail(true),[]);
   const playing=loaded && !error && canPreview(source,active||warm,still);
+  const position=useRef(0);
+  const [subject,setSubject]=useState<Subject>(()=>subjectAt(district.key));
+  const last=useRef(subject);
+  const clock=useCallback((seconds:number,duration:number)=>{
+    position.current=seconds;
+    const next=subjectAt(district.key,seconds,duration);
+    if (next!==last.current) {last.current=next;setSubject(next);}
+  },[district.key]);
+  useLayoutEffect(()=>{clock(0,0);},[clock,playing]);
+  const tone=studioTone(district.key,playing?subject:subjectAt(district.key));
   const audio=wallAudio(active&&playing,sound,speaking,listen,paused);
   const name=district.key==='salud'?S.healthShort:district.title;
   const compact=width<360 || fontScale>1.2;
@@ -48,12 +61,14 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute
       <View style={[s.plate,plate]}>
         <Image source={master} resizeMode="contain" fadeDuration={0} style={s.picture}
           onLoad={()=>setLoaded(true)} accessible={false}/>
+        {loaded && !still && <StudioLight active={active&&ambient&&!paused&&!busy} tone={tone} from={origin}/>}
         <Pressable testID="studio-screen" accessibilityRole="button" accessibilityLabel={S.studioFilm(district.title)}
-          disabled={busy} onPress={cine} style={[s.glass,aperture,
-            {backgroundImage:spill(district.aspect,finishFor(district.key).edge)}]}>
+          accessibilityHint={W.choices(name)} disabled={busy} onPress={()=>cine({seconds:playing?position.current:0,subject:playing?last.current:subjectAt(district.key)})} style={[s.glass,aperture,
+            {backgroundImage:spill(district.aspect,tone)}]}>
           <View pointerEvents="none" style={[s.projection,projection(district.aspect)]}>
-            {playing ? <Projection key={id} id={id} source={source} paused={paused||!active}
+            {playing ? <Projection key={id} id={id} source={source} clock={clock} paused={paused||!active}
               audible={audio} failed={failed}/> : <Still key={id} id={id}/>}
+            <WallReveal key={district.key} tone={tone} motion={active&&ambient&&!still&&!busy&&!paused}/>
           </View>
         </Pressable>
       </View>
@@ -79,7 +94,7 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute
         </Pressable>
       </>}
       <Pressable testID="studio-expand" accessibilityRole="button" accessibilityLabel={S.studioExpandLabel(district.title)}
-        onPress={cine} style={({pressed})=>[s.button,pressed&&s.down]}>
+        onPress={()=>cine()} style={({pressed})=>[s.button,pressed&&s.down]}>
         <View pointerEvents="none" style={s.caption}>
           <Icon name="film" size={compact?22:19} tint={gold}/>
           {!compact && <Text maxFontSizeMultiplier={1.2} style={s.label}>{S.enlargeFilm}</Text>}
@@ -101,7 +116,8 @@ function Still({id}:{id:number}) {
   </View>;
 }
 
-function Projection({id,source,paused,audible,failed}:{
+function Projection({id,source,paused,audible,failed,clock}:{
+  clock:(time:number,duration:number)=>void;
   id:number;source:number|string;paused:boolean;audible:boolean;failed:()=>void;
 }) {
   const [ready,show]=useState(false);
@@ -111,7 +127,7 @@ function Projection({id,source,paused,audible,failed}:{
   const start=showcases[id]!.key==='mercado'?1.12:0;
   return <>
     <View style={[StyleSheet.absoluteFill,!ready&&s.hidden]}>
-      <PortalFilm asset={asset} ready={reveal} failed={failed} paused={paused} start={start} audible={ready&&audible}/>
+      <PortalFilm asset={asset} clock={clock} ready={reveal} failed={failed} paused={paused} start={start} audible={ready&&audible}/>
     </View>
     {!ready&&<Still id={id}/>}
   </>;

@@ -39,6 +39,10 @@ test('a wall and a room, with the same figures as the calculator', () => {
 });
 
 test('a thermometer in the other degrees', () => {
+  assert.equal(says('Busco una moto en Nandaime hasta C$25,000'), null);
+  assert.equal(says('Vendo una moto a C $4000'), null);
+  assert.equal(says('Reparación de techo en Nandaime hasta c$2,500'), null);
+  assert.deepEqual(says('25 °C'), ['77 °F', '25 °C']);
   assert.deepEqual(says('101 fahrenheit'), ['38.3 °C', '101 °F']);
   assert.deepEqual(says('38 grados a fahrenheit'), ['100.4 °F', '38 °C']);
 });

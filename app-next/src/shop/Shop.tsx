@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Keyboard, Modal, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRoxi } from '../../../mobile/src/roxi/voice-context';
@@ -14,6 +14,8 @@ import { color, space, type } from '../design/tokens';
 import { Passage } from '../market/Passage';
 import { type useBookmarks, SaveMark, SavedRow } from '../market/SavedPins';
 import { markListing, markQuery } from '../market/bookmarks';
+import { nearbySearches } from '../trade/requestSeed';
+import { STUDIO as ST } from '../words/studio';
 import { S } from '../strings';
 import { H, TOOLS } from '../words/hubs';
 import { Icon } from '../hub/icons';
@@ -171,7 +173,7 @@ function Market({pins,visit,active,comparing,show}:{
           </Pressable>}
           {spotlight && card(spotlight,true)}
         </View>}
-        ListEmptyComponent={loading || spotlight ? null : <Nothing failed={!!failure} query={search} retry={advance}/>}
+        ListEmptyComponent={loading || spotlight ? null : <Nothing failed={!!failure} query={search} retry={advance} change={setQuery}/>}
         ListFooterComponent={<Footer loading={loading} failed={!!failure && shelf.rows.length>0}
           more={!failure && next!==null} retry={advance}/>}
       />
@@ -222,22 +224,26 @@ function Card({item,onPress,pins,width,hero,selected,toggle}:{
 }
 
 /** Nobody sells that: the phone can say when somebody does. And an empty market is waiting for its first seller. */
-function Nothing({ failed, query, retry }: { failed: boolean; query: string; retry: () => void }) {
+function Nothing({ failed, query, retry, change }: { failed: boolean; query: string; retry: () => void; change:(q:string)=>void }) {
+  const near = useMemo(()=>!failed && query ? nearbySearches(query,require('../market/places.json')) : [],[failed,query]);
   if (failed) return <View style={styles.nothing}><Text style={styles.note}>{S.shopError}</Text><Quiet label={S.shopRetry} onPress={retry} /></View>;
   if (query) return (
     <View style={styles.nothing}>
-      <Text style={styles.note}>{S.shopEmpty}</Text>
-      <Gold label="Pedir ofertas" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'trade', with: 'new:' + query.slice(0, 84) })} />
-      <Quiet label={S.shopTell} icon="bell" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'wanted', with: query })} />
+      <Text style={styles.note}>{ST.noMatch(query)}</Text>
+      <Gold label={ST.offers} onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'trade', with: 'new:' + query.slice(0, 84) })} />
+      {query.length>=3 && <Quiet label={S.shopTell} icon="bell" onPress={() => driver.show({ kind: 'tool', district: 'mercado', tool: 'wanted', with: query })} />}
+      {near.length>0 && <Text style={styles.note}>{ST.nearby}</Text>}
+      {near.map(item=><Quiet key={item.query} label={ST.town(item.name)} icon="route" onPress={()=>change(item.query)}/>)}
+      <Quiet label={ST.newSearch} icon="search" onPress={()=>change('')}/>
     </View>
   );
   return <View style={styles.nothing}>
     <Interior district="mercado" motion={false}>
       <View style={styles.first}><Sculpture id={marketId} size={140}/></View>
     </Interior>
-    <Text style={styles.note}>{S.shopFirst}</Text>
-    <Quiet label="Lo Busco · Pedir ofertas" onPress={() => driver.go('/lo-busco')} />
-    <Gold label={S.shopPublish} icon="camera" onPress={() => driver.show({ kind: 'sell', fields: {} })} />
+    <Text style={styles.note}>{ST.noPosts}</Text>
+    <Gold label={ST.offers} icon="tag" onPress={() => driver.go('/lo-busco')} />
+    <Quiet label={S.shopPublish} icon="camera" onPress={() => driver.show({ kind: 'sell', fields: {} })} />
   </View>;
 }
 

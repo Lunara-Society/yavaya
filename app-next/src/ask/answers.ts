@@ -122,6 +122,8 @@ function convert(text: string): Answer | null {
 
 /** A thermometer in the other degrees: many here are in Fahrenheit. */
 function degrees(text: string): Answer | null {
+  // Tokenization would strip the dollar sign, turning C$ into Celsius.
+  if (/\$/.test(text)) return null;
   const all = read(text);
   const [hot, cold] = [has(all, SAID.fahrenheit), has(all, SAID.celsius)];
   const at = all.findIndex(isNumber);

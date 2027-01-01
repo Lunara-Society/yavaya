@@ -12,7 +12,7 @@ import { showcases } from './showcase';
 type Props = {
   selected: number | null; live: boolean; follow:boolean; tactile:boolean;
   choose: (id: number, origin: number) => void;
-  open: (id: number) => void;
+  open: (id: number, at?: {x:number;y:number}) => void;
   activity: () => void;
   onSwipeStart: () => void;
 };
@@ -145,7 +145,9 @@ export function DistrictRail({ selected, live, choose, open, activity, follow, t
               }}
               // A preview moves the row beneath the held finger. Its release
               // must never activate the new neighbour in the original slot.
-              onPress={() => { if (!dragging.current && !held.current) open(id); }}
+              onPress={({nativeEvent:e}) => {
+                if (!dragging.current && !held.current) open(id,live?{x:e.pageX,y:e.pageY}:undefined);
+              }}
               delayLongPress={430} onLongPress={() => {
                 if (dragging.current) return;
                 held.current=true;

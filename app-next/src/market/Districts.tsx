@@ -27,6 +27,7 @@ import { S } from '../strings';
 import { createDirector } from './gesture';
 import { useDriver } from '../roxi/useDriver';
 import { driver } from '../roxi/driver';
+import { ResumePlan } from '../ask/PlanMemory';
 import { AskLine } from '../ask/AskLine';
 import { Icon } from '../hub/icons';
 import { Report } from '../hub/Report';
@@ -42,10 +43,13 @@ import { RoxiPhotoButton } from '../roxi/PhotoButton';
 import { ROXI_WHATSAPP } from '../roxi/whatsapp';
 import { useIdle, type Scene } from './useIdle';
 import { useReturn } from './useReturn';
+import { MarketNews } from './MarketNews';
 import { Mirador, MiradorPreview, SavedHome } from './Mirador';
 import { useScreenChoice } from './useScreenChoice';
 import type { StageBox } from './glass';
 import { Presenter } from './Presenter';
+import type { WallCue } from './studioActions';
+import { tick } from '../hub/feel';
 import { HomeStudio } from './HomeStudio';
 import { useFilmBack } from './useFilmBack';
 import { screenBottom } from './studioLayout';
@@ -110,6 +114,13 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
   const [panel,setPanel]=useState<'atlas'|'options'|'presencia'|'vitrina'|'exhibit'|null>(null);
   const [feature,offer]=useState<{account:string;request:Exhibit}|null>(null);
   const profile=usePlace();
+  // Drop the in-memory navigation trail (including editable questions) when a
+  // member leaves. Guest -> member is allowed so sign-in can resume a draft.
+  const previousAccount=useRef(profile.account);
+  useLayoutEffect(()=>{
+    if (previousAccount.current.startsWith('member.') && previousAccount.current!==profile.account) driver.close();
+    previousAccount.current=profile.account;
+  },[profile.account]);
   const leave = useCallback(() => {setPanel(null);offer(null);}, []);
   useEffect(()=>{if(panel==='exhibit'&&feature?.account!==profile.account)leave();},[panel,feature,profile.account,leave]);
   const [direct] = useState(createDirector);
@@ -162,7 +173,9 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
   const screenChoice = useScreenChoice();
   const preview = quality.loaded && !list && screenChoice.off === false && !calling && !notice && !replaying;
   const id=selected??marketId;
-  const reel=useReel(id,all,profile.account,foreground && !opening && !calling && (wide || preview),profile.place?.code);
+  const watching=foreground && !opening && !calling && !screen && wide;
+  const reading=preview && available && !opening && !expanded;
+  const reel=useReel(id,all,profile.account,watching || reading,profile.place?.code,wide);
   const eligible=mayIdle({home:available,opening,expanded,calling,speaking,notice:!!notice,watching:wide,still,reader});
   // The studio owns the stage. Only an explicitly requested scene may
   // replace it. Never start a timed idle or mount a presenter behind the room.
@@ -320,13 +333,18 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
   const districts=()=>{interrupt();closeSheets();cancel();setGrid(true);};
   const mirador=()=>{interrupt();closeSheets();cancel();setWide(true);};
   const savedItems=()=>{interrupt();setMenu(false);setSaved(true);};
-  const cine=()=>{
+  const [glassTime,setGlassTime]=useState<WallCue|undefined>();
+  const watch=(at?:WallCue)=>{
+    if (at && quality.tactile && !still) tick();
+    setGlassTime(at);
     interrupt();closeSheets();setNotice(null);
     dispatch({type:'cinema',id});
   };
+  const cine=()=>watch();
   const routes={atlas:()=>present('atlas'),fiado:()=>{closeSheets();interrupt();driver.show({kind:'fiado'});},call,districts,mirador};
   const question=<View style={styles.ask}>
     <AskLine direct={list} call={call} short={format.compact||reader} onPress={ask}/>
+    {homeReady && <ResumePlan key={profile.account} interrupt={interrupt}/>}
   </View>;
   const favorite=remember.favorite;
   const performing=replaying||quiet;
@@ -335,7 +353,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
   const studio=<HomeStudio id={id} active={visible&&!opening} warm={visible&&warmStudio}
     sound={sound} speaking={speaking} listen={wallSpeaker===id} mute={muteWall}
     enableSound={()=>{interrupt();setSound(true);setWallSpeaker(id);}}
-    still={still} busy={calling||!!notice} open={open} cine={cine}/>;
+    still={still} busy={calling||!!notice} open={open} cine={watch} ambient={quality.ambient} origin={origin??.5}/>;
   const rail=<DistrictRail selected={selected} tactile={quality.tactile} live={(live && !quiet && !still) || (obsidiana && awake && available && quality.ambient)}
     choose={choose} open={open} activity={reset} onSwipeStart={muteWall}
     follow={available&&!opening&&!calling&&!performing&&!reader}/>;
@@ -412,7 +430,9 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
             </View>
             <View style={styles.tools}>
               {question}
-              {preview && <MiradorPreview reel={reel} id={id} open={mirador}/>}
+              {preview && <MiradorPreview reel={reel} id={id} open={mirador} interrupt={interrupt}/>}
+              {reading && (all || id===marketId) && profile.account.startsWith('member.') &&
+                <MarketNews key={profile.account} interrupt={interrupt}/>}
               <Invitation key={profile.account} account={profile.account} offer={showExhibit}
                 visible={available&&!opening&&!expanded&&total>=745}/>
               {google && <View style={styles.account}>{google}</View>}
@@ -451,7 +471,11 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
       {panel==='options'&&<Options weather={weather} quality={quality} reduced={reduced} exit={leave}/>}
       {cinema && selected !== null && <View style={[StyleSheet.absoluteFill,styles.cinema]} accessibilityViewIsModal>
         <DistrictCinema key={selected} id={selected} autoStart={!still} browsing={screen !== null}
-          sound={sound} toggleSound={toggleSound} browse={browse} close={cancel} />
+          sound={sound} toggleSound={toggleSound} browse={browse} close={cancel}
+          studio={{at:glassTime, tactile:quality.tactile, motion:quality.ambient&&!still, go:target=>{
+            if (!foreground || calling || driver.get().screen) return;
+            interrupt();reset();remember.opened(selected);driver.show(target.kind==='tool'?{...target,fromStudio:true}:target);
+          }}} />
         <View style={styles.actions}>
           <Pressable accessibilityRole="button" style={styles.action} onPress={() => open(selected)}
             accessibilityLabel={S.openNamed(S.districtNames[selected]!)}>

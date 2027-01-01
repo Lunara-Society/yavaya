@@ -4,14 +4,16 @@ import {useLayoutEffect} from 'react';
 import {StyleSheet} from 'react-native';
 
 // Local wall previews can warm behind the opening. Palm films are always silent.
-export function PortalFilm({asset,ready,failed,paused=false,audible=false,start=0}:{
-  asset:VideoSource;audible?:boolean;start?:number;paused?:boolean;ready:()=>void;failed:()=>void}){
+export function PortalFilm({asset,ready,failed,paused=false,audible=false,start=0,clock}:{
+  clock?:(time:number,duration:number)=>void;asset:VideoSource;audible?:boolean;start?:number;paused?:boolean;ready:()=>void;failed:()=>void}){
   const player=useVideoPlayer(asset,p=>{
     p.muted=true;
     p.loop=true;
+    if(clock)p.timeUpdateEventInterval=.22;
     if (start>0) p.currentTime=start;
     p.audioMixingMode='mixWithOthers';
   });
+  useEventListener(player,'timeUpdate',({currentTime})=>clock?.(currentTime,player.duration));
   useEventListener(player,'statusChange',({status})=>{if(status==='error')failed();});
   useLayoutEffect(()=>{
     if(player.status==='error'){failed();return;}
