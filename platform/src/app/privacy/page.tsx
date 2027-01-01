@@ -5,7 +5,8 @@ import { PrivacyBody } from '@/ui/site/pages';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { c } = await siteContext();
-  return { title: c.pages.privacy.title, description: c.pages.privacy.description };
+  // It names things as they are, and it is read by whoever looks for it: no line of it, out of its place, as the description of Yavaya (docs/VOICE.md).
+  return { title: c.pages.privacy.title, description: c.pages.privacy.description, robots: { nosnippet: true } };
 }
 
 export default async function Page() {

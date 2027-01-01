@@ -170,7 +170,9 @@ html[data-look="plaza"] .site main :is(.tk-buy, .tk-hero-go, .rx-cta, .rx-door-b
 html[data-look="plaza"] .site main .rx-door-btn { min-height: 48px; border-radius: 12px; }
 html[data-look="plaza"] .site .tk-pack { border-radius: 14px; background: var(--surface); }
 html[data-look="plaza"] .site .tk-pack.tk-best { border-color: var(--sun-line); }
-html[data-look="plaza"] .site .tk-ribbon { padding: 3px 8px; border-radius: 6px; background: var(--sun); color: var(--sun-ink); font-size: 0.84rem; white-space: nowrap; }
+/* It may pass the edges of its card by a few points, where there is nothing: two cards share a telephone, and the letters of each machine are a little wider or narrower. */
+html[data-look="plaza"] .site .tk-ribbon { max-width: calc(100% + 16px); padding: 3px 8px; border-radius: 6px; background: var(--sun); color: var(--sun-ink); font-size: 0.84rem; white-space: nowrap; }
+@media (max-width: 380px) { html[data-look="plaza"] .site .tk-ribbon { padding-inline: 4px; } }
 
 /* ── Whose page it is: the wall, and the name under it ─────────────── */
 html[data-look="plaza"] .site .member-hero { display: block; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); overflow: visible; }

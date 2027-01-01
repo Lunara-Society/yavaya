@@ -558,7 +558,7 @@ export const CAPABILITIES: readonly Capability[] = [
      */
     state: 'REQUIRES_CONFIGURATION',
     group: 'platform',
-    blockedBy: 'A free Cloudflare Workers AI key, given by the founder on /admin/cerebro. See docs/roxi/BRAIN.md.',
+    blockedBy: 'A free Cloudflare key, given by the founder on /admin/cerebro. See docs/roxi/BRAIN.md.',
   },
   {
     key: 'roxi_school',

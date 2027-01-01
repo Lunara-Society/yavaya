@@ -8,6 +8,13 @@ export function siteUrl(): string {
   return (process.env.APP_URL ?? 'https://yavaya.lat').replace(/\/$/, '');
 }
 
+/**
+ * The day on which the words or the look of the site's own pages last changed for whoever reads them. Google reads a page again
+ * when it sees a newer date here, and stops believing the field if it moves without a reason: so it is written by hand, when
+ * the pages change, and never taken from a deploy or from the clock. Afterwards, `scripts/tell-search.ts` (docs/VOICE.md).
+ */
+export const PAGES_CHANGED = '2027-01-01';
+
 /** The countries Yavaya serves, from the geography rows: never a list in code. */
 export async function servedCountryNames(): Promise<string[]> {
   try {

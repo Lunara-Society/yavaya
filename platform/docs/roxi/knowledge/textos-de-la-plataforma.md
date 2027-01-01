@@ -3418,7 +3418,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `roxi.ui.photo_error`: No pude enviar la foto. Inténtalo otra vez.
 - `roxi.ui.refusal`: Con eso no te puedo ayudar. Sigamos con otra cosa: escríbeme cuando quieras.
 - `roxi.ui.results`: Lo que encontré
-- `roxi.ui.disclosure`: Roxi es un programa, no una persona, y puede equivocarse: revisa siempre antes de publicar. Lo que le dices y las fotos que le envías pasan por ElevenLabs, una empresa de inteligencia artificial. Tu voz no se graba. La conversación escrita y las fotos se guardan 30 días, para revisar la calidad y prevenir abusos, y después se borran.
+- `roxi.ui.disclosure`: Roxi es un programa, no una persona, y puede equivocarse: revisa siempre antes de publicar. Lo que le dices y las fotos que le envías pasan por ElevenLabs, la empresa que le da la voz y la hace contestar. Tu voz no se graba. La conversación escrita y las fotos se guardan 30 días, para revisar la calidad y prevenir abusos, y después se borran.
 - `roxi.ui.privacy`: Privacidad
 - `roxi.ui.voice_switch`: Seguir con voz
 - `roxi.ui.new`: Nueva conversación
@@ -4128,7 +4128,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `mirador.feed.sound_off`: Silenciar
 - `mirador.feed.play`: Reproducir
 - `mirador.feed.pause`: Pausar
-- `mirador.feed.ai`: Hecho con IA
+- `mirador.feed.ai`: Hecho por computadora
 - `mirador.feed.why_title`: ¿Por qué veo esto?
 - `mirador.feed.why_none`: Es uno de los videos más nuevos de Mirador. Para ti ordena por lo que cada video ganó por vista —me gusta, guardados, compartidos y quien lo vio completo—, lo más fresco primero.
 - `mirador.feed.report`: Reportar
@@ -6074,7 +6074,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `identity.asset.pro-gradient-plum.desc`: Un degradado sereno de ciruela y violeta.
 
 ## connect
-- `connect.title`: Conecta tu IA
+- `connect.title`: Conecta ChatGPT o Claude
 - `connect.lead`: Tu Claude o tu ChatGPT pueden buscar en Yavaya por ti y dejarte listo un anuncio. Tú decides y tú publicas.
 - `connect.can.title`: Qué puede hacer
 - `connect.can.search`: Buscar cosas en venta, trabajo, avisos de cada distrito y animales en adopción.
@@ -6083,7 +6083,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `connect.can.prepare`: Preparar un anuncio y darte un enlace. No sale nada hasta que tú lo abres, pones las fotos y publicas.
 - `connect.cannot.title`: Qué no puede hacer nunca
 - `connect.cannot`: Publicar, pagar, usar tus tokens, escribirle a alguien o ver el teléfono de nadie. Tampoco ve tu contraseña, tu correo ni tus mensajes.
-- `connect.address`: Dirección para tu IA
+- `connect.address`: La dirección que vas a pegar
 - `connect.copy`: Copiar
 - `connect.copied`: Copiado
 - `connect.claude.title`: En Claude
@@ -6108,7 +6108,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `connect.sees_mine`: Ve tus anuncios
 - `connect.end`: Desconectar
 - `connect.keys.title`: Claves para tus programas
-- `connect.keys.lead`: Para quien programa, o para otra IA que pida una clave. Trata cada clave como una contraseña: quien la tenga puede buscar en tu nombre.
+- `connect.keys.lead`: Para quien programa, o para otro programa que pida una clave. Trata cada clave como una contraseña: quien la tenga puede buscar en tu nombre.
 - `connect.keys.name`: Nombre, para reconocerla
 - `connect.keys.name_hint`: Ejemplo: mi asistente
 - `connect.keys.mine`: También puede ver mis anuncios
@@ -6124,15 +6124,15 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `connect.ask.as`: Entraste como {name}.
 - `connect.ask.allow`: Sí, permitir
 - `connect.ask.deny`: No
-- `connect.ask.after`: Puedes desconectarlo cuando quieras en "Conecta tu IA".
+- `connect.ask.after`: Puedes desconectarlo cuando quieras en "Conecta ChatGPT o Claude".
 - `connect.ask.gone`: Este permiso ya no está
-- `connect.ask.gone_text`: Pasó mucho tiempo, o lo que lo pidió no es de confianza. Empieza otra vez desde tu IA.
+- `connect.ask.gone_text`: Pasó mucho tiempo, o lo que lo pidió no es de confianza. Empieza otra vez desde donde lo pediste.
 - `connect.studio.can`: Solo para ti: hacer videos en tu Estudio Yavaya, sin plan ni créditos. Te dice antes cuánto cobra Higgsfield y espera tu sí.
 - `connect.studio.allow`: También puede hacer videos en mi Estudio Yavaya (los cobra Higgsfield, siempre con el precio antes)
 - `connect.studio.has`: Hace videos en tu estudio
 - `connect.error.name`: Ponle un nombre a la clave.
 - `connect.error.too_many`: Ya tienes {most} claves. Borra una para crear otra.
-- `connect.error.confirm_first`: Primero confirma tu correo. Después puedes conectar tu IA.
+- `connect.error.confirm_first`: Primero confirma tu correo. Después ya puedes conectarlo.
 - `connect.error.busy`: Creaste muchas claves seguidas. Prueba en una hora.
 
 ## studio3d
@@ -6177,7 +6177,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `ads.films.failed`: No salió. Tus créditos volvieron.
 - `ads.films.failed_founder`: No salió.
 - `ads.films.save`: Guardar el video
-- `ads.ai`: Es un video hecho con inteligencia artificial a partir de tus fotos. Dilo cuando lo compartas, y mira bien que se parezca a lo que vendes.
+- `ads.ai`: Es un video hecho por computadora a partir de tus fotos, no una grabación. Dilo cuando lo compartas, y mira bien que se parezca a lo que vendes.
 - `ads.plans`: Planes
 - `ads.plans.lead`: Cada mes se llenan otra vez. Lo que no usaste no se suma. Cancelas cuando quieras.
 - `ads.plan.starter`: Inicio
@@ -6200,9 +6200,9 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `ads.rules`: Reglas del estudio
 - `ads.rules.1`: Tienes 18 años o más.
 - `ads.rules.2`: Las fotos son tuyas y muestran de verdad lo que vendes.
-- `ads.rules.3`: Si en las fotos se ve o se reconoce a una persona, tienes su permiso para usarla en un video hecho con IA.
+- `ads.rules.3`: Si en las fotos se ve o se reconoce a una persona, tienes su permiso para usarla en un video hecho por computadora.
 - `ads.rules.4`: Nada sexual, violento, ilegal, engañoso ni que se haga pasar por otra persona o marca.
-- `ads.rules.5`: No usas los videos para entrenar otra inteligencia artificial, ni vendes a otros el uso del estudio.
+- `ads.rules.5`: No usas los videos para entrenar a ningún programa, ni vendes a otros el uso del estudio.
 - `ads.rules.6`: Las fotos se envían a Higgsfield, la empresa que hace el video con el modelo de Meta, de Alibaba o de Kling que elijas. Puede rechazar un video, y no promete que salga igual a la realidad.
 - `ads.rules.7`: Si no se cumplen, Yavaya puede cerrar tu acceso al estudio.
 - `ads.rules.agree`: Tengo 18 años o más y acepto estas reglas

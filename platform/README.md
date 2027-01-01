@@ -2,10 +2,9 @@
 
 La plaza de Centroamérica: where people buy, sell, work and help each other.
 
-One identity → one YAY ID → one reputation → multiple districts → shared trust
-infrastructure.
+One account → one YAY ID → one good name → many districts, all in the same place.
 
-Yavaya is not a marketplace with extra pages bolted on. It is one platform:
+Yavaya is not a marketplace with extra pages bolted on. It is one place:
 a person registers once, earns one reputation, and carries it across every
 district — services, commerce, delivery, professional work, community support,
 fundraising, animal welfare and entertainment.

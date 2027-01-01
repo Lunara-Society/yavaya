@@ -810,7 +810,7 @@ export const siteEn: SiteContent = {
         { q: 'Does Yavaya take a commission on donations?', a: 'No. Community causes have 0% Yavaya commission.' },
         { q: 'Which countries will it cover?', a: 'Guatemala, Belize, El Salvador, Honduras, Nicaragua, Costa Rica and Panama.' },
         { q: 'How do I contact you?', a: 'On WhatsApp at +505 5836 5522. The link is at the bottom of every page.' },
-        { q: 'Who is Roxi?', a: 'Yavaya\'s guide. She is a program, not a person: inside she uses artificial intelligence. Once you are signed in, the «Talk to Roxi» button lets you speak or write to her: she explains how everything works, searches the districts for you and prepares your posts. Send her a photo of something you want to sell and she writes the listing; you set the price and publish it. Roxi never publishes, pays or sends anything for you, and she can make mistakes: always check.' },
+        { q: 'Who is Roxi?', a: 'Yavaya\'s guide. She is a program, not a person, and “Privacy” says which companies make her work. Once you are signed in, the «Talk to Roxi» button lets you speak or write to her: she explains how everything works, searches the districts for you and prepares your posts. Send her a photo of something you want to sell and she writes the listing; you set the price and publish it. Roxi never publishes, pays or sends anything for you, and she can make mistakes: always check.' },
         { q: 'What does "DEMO" mean?', a: 'An illustrative example. It is not a real person or listing, it never counts in any statistic, and it disappears once real activity arrives.' },
       ],
     },
@@ -940,11 +940,11 @@ export const siteEn: SiteContent = {
           ],
         },
         {
-          title: 'If you connect your AI',
-          text: 'You can let your Claude, your ChatGPT or another program search Yavaya for you. It comes in only if you say yes, and you disconnect it whenever you want in "Connect your AI".',
+          title: 'If you connect ChatGPT or Claude',
+          text: 'You can let your Claude, your ChatGPT or another program search Yavaya for you. It comes in only if you say yes, and you disconnect it whenever you want in "Connect ChatGPT or Claude".',
           list: [
             'We keep what you connected, since when, and when it was last used. We do not keep what it asked.',
-            'What your AI gets from Yavaya (what is public already and, if you allow it, your own listings) stays with the company of that AI too, under its rules.',
+            'What that program gets from Yavaya (what is public already and, if you allow it, your own listings) stays with the company that makes it too, under its rules.',
             "It never gets your password, your email, your messages or anybody's telephone.",
           ],
         },
@@ -1114,7 +1114,7 @@ export const siteEn: SiteContent = {
         {
           id: 'roxi',
           title: 'If you talk to Roxi',
-          text: 'Roxi is Yavaya\'s assistant, powered by artificial intelligence. She runs on **ElevenLabs**, which turns your voice into text and her answer into speech, and on a language model from **OpenAI** that ElevenLabs uses to answer; if that model does not answer in time, ElevenLabs uses one from **Google**. She only takes part when you open a conversation.',
+          text: 'Roxi is Yavaya\'s assistant: an artificial intelligence program, not a person. She runs on **ElevenLabs**, which turns your voice into text and her answer into speech, and on a language model from **OpenAI** that ElevenLabs uses to answer; if that model does not answer in time, ElevenLabs uses one from **Google**. She only takes part when you open a conversation.',
           list: [
             'When it starts, Roxi receives your first name, your YAY ID, your city, whether you verified your email, your language and the page you are on. Nothing else from your account.',
             'What you say or write, and the photos you send her, are processed by ElevenLabs and those language models to answer you. **Your voice is not recorded.** The text of the conversation is kept at ElevenLabs for 30 days, to review quality and possible abuse, and is then deleted.',
@@ -1124,7 +1124,7 @@ export const siteEn: SiteContent = {
             'On your device, Roxi keeps her settings and, if you allow it, the conversation in that tab, which is erased when you close it; none of it is stored at Yavaya, and you can erase it all from her settings. Of her greetings and simulated calls, Yavaya only counts per day how many there were and what happened, without knowing whose.',
             'What Roxi remembers about you (a goal, a reminder, your work, something you like) is kept at Yavaya, **encrypted**. She asks first each time, or keeps it on her own if you allowed that in “Do you want me to remember you?”, where you can take it back whenever you like. You can see, correct and delete all of it in “My things with Roxi”. On the notices page and in emails, a reminder never carries its text.',
             '**If you write or talk to her in “Talk to Roxi”**, a program of Yavaya answers you, without going through ElevenLabs. What you say there is not kept at Yavaya, except what you ask her to remember or write down. Of a **suspicious message** that you show her, here or on WhatsApp, two marks that cannot be read stay for 30 days: one to recognise it if somebody else gets it, and one to count you only once without knowing who you are. So does whether they asked you for money, a code or nothing. That is how she warns the next person; the message is not kept for this. If you use the microphone, your browser turns your voice into text and may send it to its provider (in Chrome, Google).',
-            '**When Roxi has to think** (a question that her guides do not answer, writing something for you, explaining a photo), what you wrote, the last part of that conversation and the photo go through an artificial intelligence on the servers of **Cloudflare**. They go without your name, your email or your phone. Cloudflare does not keep them or use them to teach its models. If you allowed Roxi to remember, the things you asked her to remember go too, except the private ones and those about your health, your money or your faith. The photo is made small on your phone, loses the mark of where you took it, and is not kept in Yavaya. Under each answer of this kind it says that a program wrote it.',
+            '**When Roxi has to think** (a question that her guides do not answer, writing something for you, explaining a photo), what you wrote, the last part of that conversation and the photo go through a language model on the servers of **Cloudflare**. They go without your name, your email or your phone. Cloudflare does not keep them or use them to teach its models. If you allowed Roxi to remember, the things you asked her to remember go too, except the private ones and those about your health, your money or your faith. The photo is made small on your phone, loses the mark of where you took it, and is not kept in Yavaya. Under each answer of this kind it says that a program wrote it.',
             '**If you ask for your phone to ring**, the alert arrives through your browser\'s message service (Google, Mozilla, Apple or Microsoft) and travels **encrypted**: that service cannot read it. A reminder is shown on the screen with its own words; if it is private, it only says that there is something. For that we keep, also encrypted, the address your browser gives to that device. It is deleted when you turn it off, when you sign out there or when you delete your account.',
             '**“Tell me when you get there”**: Yavaya keeps, **encrypted**, where you said you are going and when you arrive, and tells your people: those of your “Good morning” and those who pressed “Tell me” on your link. Whoever has your link sees it too, and you can change it. **We never see where you are.** A day after it ends, the journey is erased. If there is a strong earthquake near the place of your profile, we ask if you are well, and your people only know what you answer.',
             '**What runs out** (your ID card, your licence, a warranty) is kept **encrypted**, with its date in the clear so that we can tell you in time. We never ask for the number of the document, nor keep it. And the morning after an interview, an exam or an appointment that you asked her to remind you of, Roxi asks **how it went**: what you answer is not kept, and the question erases itself.',
@@ -1155,8 +1155,8 @@ export const siteEn: SiteContent = {
           list: [
             'We keep your number, your WhatsApp profile name and your text messages, with the team\'s replies. The name and the texts are stored **encrypted**. When Roxi answers, **voice notes** are downloaded so she can understand them: they go through **ElevenLabs**, which turns them into text; the audio is not kept by Yavaya and the text is stored encrypted, like a written message. Photos are downloaded only if your number is tied to your account and Roxi drafts a Mercadito listing from them. Other files are not downloaded: only the fact that you sent one is noted.',
             'Only Yavaya staff allowed to handle WhatsApp see them. They are not linked to your Yavaya account, if you have one.',
-            'You may be answered by **Roxi**, Yavaya\'s AI assistant: she says so, talks only about Yavaya and only answers what you write, within the following 24 hours. The team reads the conversations and can reply at any time; if you ask for a person, Roxi passes the conversation to the team. Yavaya sends no bulk or advertising WhatsApp messages.',
-            'For Roxi to answer, the messages in that conversation and your profile name go through **ElevenLabs** and its language model, as in conversations with Roxi on the site, and the text is kept there for 30 days. If ElevenLabs does not answer, a program of Yavaya does, and when it has to think it uses the artificial intelligence of **Cloudflare**, as on the site.',
+            'You may be answered by **Roxi**, Yavaya\'s assistant, who is a program and not a person: she says so, talks only about Yavaya and only answers what you write, within the following 24 hours. The team reads the conversations and can reply at any time; if you ask for a person, Roxi passes the conversation to the team. Yavaya sends no bulk or advertising WhatsApp messages.',
+            'For Roxi to answer, the messages in that conversation and your profile name go through **ElevenLabs** and its language model, as in conversations with Roxi on the site, and the text is kept there for 30 days. If ElevenLabs does not answer, a program of Yavaya does, and when it has to think it uses the language model of **Cloudflare**, as on the site.',
             'There is no fixed deletion period yet: they are kept until the team deletes the conversation, and you can ask us to delete it by writing to the same number.',
           ],
         },
@@ -1185,7 +1185,7 @@ export const siteEn: SiteContent = {
             '**WhatsApp** (by Meta) and **Dualhook**, which connects Yavaya\'s number, carry the messages you send to that number to the team inbox.',
             '**Sentry** (United States) receives Yavaya\'s technical errors, so the team knows what failed and where: the kind of error, the page and the type of browser. It does not receive your name, your email, your YAY ID, your IP address, your cookies or what you type, and nothing from Espacio Violeta.',
             '**ElevenLabs**, and the **OpenAI** and **Google** language models it uses, handle conversations with Roxi, on the site and on WhatsApp: they receive what is said in them, and the voice notes you send to Yavaya\'s WhatsApp when Roxi answers (see «If you talk to Roxi» and «If you write to Yavaya on WhatsApp»).',
-            '**Cloudflare**, with its artificial intelligence service, receives what Roxi has to think about and the photos you ask her to look at, without your name (see “If you talk to Roxi”). It does not keep them.',
+            '**Cloudflare**, with its language model, receives what Roxi has to think about and the photos you ask her to look at, without your name (see “If you talk to Roxi”). It does not keep them.',
           ],
         },
         {

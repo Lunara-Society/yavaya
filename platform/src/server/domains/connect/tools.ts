@@ -231,7 +231,7 @@ export const schemaOf = (tool: Tool) => {
 
 /** Runs one for a member. A refusal is told to the model in words; anything else is ours to look at. */
 export async function runTool(tool: Tool, args: unknown, context: Context): Promise<Record<string, unknown>> {
-  if (!context.caller.scopes.includes(tool.scope)) throw new ToolRefusal('The person did not allow this. They can connect again, or make another key, on their Yavaya page "Conecta tu IA".', 403);
+  if (!context.caller.scopes.includes(tool.scope)) throw new ToolRefusal('The person did not allow this. They can connect again, or make another key, on their Yavaya page "Conecta ChatGPT o Claude".', 403);
   const parsed = tool.input.safeParse(args ?? {});
   if (!parsed.success) throw new ToolRefusal(parsed.error.issues.map((issue) => `${issue.path.join('.') || 'arguments'}: ${issue.message}`).join('. '));
   return tool.run(parsed.data as never, context);
