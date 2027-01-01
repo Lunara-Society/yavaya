@@ -254,7 +254,7 @@ html[data-look="plaza"] .site .e3-tints label { font-size: 0.9rem; }
 html[data-look="plaza"] .site :is(.vs-table-view, .staff-remove, details:has(> .wk-approved)) > summary { min-height: 44px; padding-block: 10px; }
 html[data-look="plaza"] .site .staff-danger { border-color: var(--color-critical) !important; color: var(--color-critical) !important; }
 /* A box to write in looks like one. */
-html[data-look="plaza"] .site :is(.sc-filter, .wk-approved .btn-row) input:not([type="hidden"]) { min-height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+html[data-look="plaza"] .site :is(.sc-filter[action^="/admin"], .wk-approved .btn-row) input:not([type="hidden"]) { min-height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
 /* A shop of YavayaGo: closed is a word on its card, and not a card that cannot be read. Without a photo, the paint of its wall. */
 html[data-look="plaza"] .site .go-store-card.closed { opacity: 1; }
 html[data-look="plaza"] .site .go-store-photo { background: #f19348; }
