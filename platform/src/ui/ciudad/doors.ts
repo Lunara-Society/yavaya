@@ -1,4 +1,5 @@
 import { ears } from './ears';
+import { feel } from './felt';
 import { NOISE } from './noise';
 import { MINIATURE, MINIATURE_WIDTH } from './places';
 
@@ -191,7 +192,7 @@ export function doors(still: () => boolean): () => void {
     let [began, last, through, leaves, built, dark, shown] = [0, 0, 0, 0, 0, 0.74, false];
     it.show(null);
     document.body.append(it.paper);
-    ears.hear?.('door');
+    ears.hear?.('door'); feel('door', link.pathname);
     const turn = (now: number) => {
       began ||= now; last ||= now;
       const since = now - began;

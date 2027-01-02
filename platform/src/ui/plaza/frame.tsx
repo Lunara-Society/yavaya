@@ -125,7 +125,7 @@ export function PlazaTop({ here, ...props }: Frame & { /** The district they are
               <section className="pz-set">
                 <h2>{t('plaza.menu.settings')}</h2>
                 <div className="pz-place-in"><LocationBar {...location} detail /></div>
-                {/* Both of its faces are written here, and which one is seen goes by whether it is pressed (ui/ciudad/listening.ts wires it). */}
+                {/* Both of its faces are written here, and which one is seen goes by whether it is pressed (ui/ciudad/where.ts wires it). */}
                 {city ? <button type="button" id="cy-ear" className="cy-ear" data-ear="" aria-pressed="false"><span><Icon name="silent" />{t('ciudad.sound.on')}</span><span><Icon name="sound" />{t('ciudad.sound.off')}</span></button> : null}
                 <SegmentedControl action={setLanguageAction} name="language" legend={t('common.language')} current={language} options={[{ value: 'auto', label: t('common.language.auto'), hint: t('common.language.auto_hint') }, { value: 'es', label: t('common.language.es') }, { value: 'en', label: t('common.language.en') }]} />
                 {/* The street has two ways to be seen, and not three: whoever has said nothing sees it by day. The city has one. */}

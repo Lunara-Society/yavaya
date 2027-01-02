@@ -296,7 +296,7 @@ marimba in the park now and then, the hooves of a carriage, the bell of the cath
 moves says what it does in `ears.ts`, and does not know whether somebody hears it. The night is heard while the city is in sight, and
 nowhere else.
 
-**It begins with the first click** (`listening.ts`), wherever that is: a street, a button, the box. The owner asked for it on 2 January 2027
+**It begins with the first click** (`listening.ts`, and `where.ts` for where it does not), wherever that is: a street, a button, the box. The owner asked for it on 2 January 2027
 ("make it so that the first click any user does will activate sound"); until then it was off until somebody pressed for it. No browser lets
 a page sound before a click. What keeps that from being rude:
 
@@ -306,6 +306,11 @@ a page sound before a click. What keeps that from being rude:
 - **Nothing begins in Violeta, Salud, Santuario and "Avísame cuando llegue"**, nor with a click that goes there: a telephone that sounds can
   put somebody in danger, or disturb whoever is ill or praying. Nor where there is another sound, or somebody is listened to (Roxi, the films).
   A new page of that kind goes into `PRIVATE` or `ITS_OWN`.
+
+### In the hand
+
+Where the telephone can (Android), what happens is felt too (`felt.ts`): a tap where the city is touched, one more when the street has a name, two
+when a light arrives, and the door. Never where nothing sounds, nor for whoever turned the sound off or stopped the movement.
 
 ### Every other page
 

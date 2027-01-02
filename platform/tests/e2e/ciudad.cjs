@@ -32,7 +32,7 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     return page;
   };
   // Counts what is sounding: the browser gives each sound its own context.
-  const hear = (page) => page.addInitScript(() => { const all = []; const Real = window.AudioContext; window.AudioContext = class extends Real { constructor(...how) { super(...how); all.push(this); } }; window.__loud = () => all.filter(({ state }) => state === 'running').length; });
+  const hear = (page) => page.addInitScript(() => { const all = []; const Real = window.AudioContext; window.AudioContext = class extends Real { constructor(...how) { super(...how); all.push(this); } }; window.__loud = () => all.filter(({ state }) => state === 'running').length; window.__felt = []; navigator.vibrate = (how) => { window.__felt.push([how].flat().length); return true; }; });
   const loud = (page) => page.evaluate(() => window.__loud());
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/ciudad-${name}.png` }); };
   const write = async (page, words, answer) => { await page.locator('#cy-q').tap(); await page.locator('#cy-q').fill(''); await page.locator('#cy-q').pressSequentially(words, { delay: 20 }); await page.locator(answer).first().waitFor({ timeout: 15_000 }); };
@@ -67,7 +67,10 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     check('with the first touch, wherever it is, the city is heard', (await ear.getAttribute('aria-pressed')) === 'true' && (await loud(page)) === 1, `${await loud(page)} sounding`);
     await ear.tap(); await page.waitForTimeout(500);
     const off = (await ear.getAttribute('aria-pressed')) === 'false' && (await loud(page)) === 0;
+    const felt = await page.evaluate(() => window.__felt);
+    check('a street with a name is felt in the hand', felt.includes(3), JSON.stringify(felt));
     await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500); await page.touchscreen.tap(200, 420); await page.waitForTimeout(700);
+    check('nor is anything felt then', (await page.evaluate(() => window.__felt.length)) === 0);
     check('whoever turns it off does not hear it again by itself, not even when they come back', off && (await ear.getAttribute('aria-pressed')) === 'false' && (await loud(page)) === 0);
     await ear.tap(); await page.waitForTimeout(500);
     check('and its button turns it on', (await loud(page)) === 1);

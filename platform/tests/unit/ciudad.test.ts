@@ -7,7 +7,7 @@ import { SERVICE_CATEGORY_KEYS } from '@/config/services';
 import { en } from '@/i18n/dictionaries/en';
 import { es } from '@/i18n/dictionaries/es';
 import { ears } from '@/ui/ciudad/ears';
-import { begins } from '@/ui/ciudad/listening';
+import { begins } from '@/ui/ciudad/where';
 import { groundAt, pointAt, see } from '@/ui/ciudad/engine';
 import { CAMERA, FIRST, MINIATURE, MINIATURE_WIDTH, PICTURE, PLACES, SHORTCUTS, SIGN } from '@/ui/ciudad/places';
 import { PUBLISH } from '@/ui/ciudad/publish';

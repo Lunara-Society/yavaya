@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { ears } from './ears';
+import { feel } from './felt';
 import { City, groundAt, pointAt, see, STILL, type Lamp, type Thing, type View } from './engine';
 import type { Drawn } from './life';
 import { CAMERA, PICTURE, PLACES } from './places';
@@ -196,7 +197,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
       const steps = from ? wayTo(from, [x, y]) : [];
       const whole = steps.at(-1)?.gone ?? 0;
       // One wave at a time, and it is the first place's: the others are lit by their own lights and names.
-      const there = i ? () => {} : () => { arrive(key); chosen.at = [x, y]; chosen.until = clock + 5; send(x, y, 0.9, 2.9); ears.hear?.('place', foot[0]); };
+      const there = i ? () => {} : () => { arrive(key); chosen.at = [x, y]; chosen.until = clock + 5; send(x, y, 0.9, 2.9); ears.hear?.('place', foot[0]); feel('place'); };
       ways.push({ steps, whole, lasts: whole ? within(whole / RUN.speed, RUN.least, RUN.most) : 0, began: clock, there });
     });
     go();
@@ -260,6 +261,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     const point = (Math.hypot(at[0] - CAMERA.at[0], at[1] - CAMERA.at[1]) * view().w) / (CAMERA.zoom * box.width);
     const found = streetAt(at[0], at[1], Math.max(8, 20 * point));
     if (found) tell(found, x, y);
+    feel(found ? 'street' : 'touch');
   };
   let level: readonly [number, number] | null = null;
   // In the hand: how it was being held is straight ahead, and it is followed slowly.
@@ -289,7 +291,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
         if (over || !city || picture.naturalWidth > city.widest) return;
         whole.add('ancha'); city.show({ picture, facts: all, form, span: [0, 1] }); if (!frame) paint();
       },
-      light: (key) => { if (!key) { chosen.at = null; return; } const [x, y] = near(key as keyof typeof PLACES); chosen.at = [x, y]; chosen.until = Infinity; send(x, y, 1, 3.1); ears.hear?.('place', PLACES[key as keyof typeof PLACES].foot[0]); },
+      light: (key) => { if (!key) { chosen.at = null; return; } const [x, y] = near(key as keyof typeof PLACES); chosen.at = [x, y]; chosen.until = Infinity; send(x, y, 1, 3.1); ears.hear?.('place', PLACES[key as keyof typeof PLACES].foot[0]); feel('place', `/${key}`); },
     };
     told.found = find; told.moved = drawn.current.look;
     watch.observe(scene); measure.observe(scene);
