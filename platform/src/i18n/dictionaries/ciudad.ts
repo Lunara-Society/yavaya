@@ -17,6 +17,10 @@ export const ciudadEs = {
   'ciudad.alive': 'Dar vida a la ciudad',
   'ciudad.sound.on': 'Escuchar la ciudad',
   'ciudad.sound.off': 'Quitar el sonido',
+  'ciudad.hour': 'Granada, {time}',
+  'ciudad.moon.grows': 'Luna creciente',
+  'ciudad.moon.full': 'Luna llena',
+  'ciudad.moon.wanes': 'Luna menguante',
 
   'ciudad.ask.title': '¿Qué necesitas hoy?',
   'ciudad.ask.roxi': 'Hablar con Roxi',
@@ -97,6 +101,10 @@ export const ciudadEn: Record<keyof typeof ciudadEs, string> = {
   'ciudad.alive': 'Bring the city to life',
   'ciudad.sound.on': 'Hear the city',
   'ciudad.sound.off': 'Turn the sound off',
+  'ciudad.hour': 'Granada, {time}',
+  'ciudad.moon.grows': 'Waxing moon',
+  'ciudad.moon.full': 'Full moon',
+  'ciudad.moon.wanes': 'Waning moon',
 
   'ciudad.ask.title': 'What do you need today?',
   'ciudad.ask.roxi': 'Talk to Roxi',

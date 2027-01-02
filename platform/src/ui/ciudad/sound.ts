@@ -1,8 +1,9 @@
 import { ears, type Heard } from './ears';
+import { tolls } from './hour';
 
 /**
  * The sound of the city at night (docs/LOOK.md, "Sound"): crickets, the lake, a marimba in the park now and then, a carriage that
- * goes by, and the bell of the cathedral. And what is touched answers: a note of the marimba where the city is touched, higher to
+ * goes by, and the bell of the cathedral, that gives the real hour of Granada (hour.ts). And what is touched answers: a note of the marimba where the city is touched, higher to
  * the right, and a door that opens.
  *
  * It is made here, note by note, by the telephone itself: there is nothing to download, and no recording of anybody. When it begins
@@ -19,7 +20,9 @@ export class Sound {
   private readonly out: GainNode;
   private readonly night: GainNode;
   private readonly room: ConvolverNode;
-  private next = { phrase: 3, carriage: 9, bell: 41 };
+  private next = { phrase: 3, carriage: 9 };
+  /** Until when the bell already has its strokes, by the clock on the wall. */
+  private rung = 0;
 
   constructor(readonly at: BaseAudioContext, private readonly chance: () => number = Math.random) {
     const flat = at.createDynamicsCompressor();
@@ -80,10 +83,10 @@ export class Sound {
     }
   }
 
-  bell(when: number, loud: number, to: Out = this.room): void {
+  bell(when: number, loud: number, to: Out = this.room, high = 1): void {
     for (const [times, much, lasts] of BELL) {
       const [tone, fall] = [this.at.createOscillator(), this.at.createGain()];
-      tone.frequency.value = 196 * times;
+      tone.frequency.value = 196 * times * high;
       fall.gain.setValueAtTime(0, when); fall.gain.linearRampToValueAtTime(loud * much, when + 0.008); fall.gain.exponentialRampToValueAtTime(0.0001, when + lasts);
       tone.connect(fall); fall.connect(to); tone.start(when); tone.stop(when + lasts);
     }
@@ -128,7 +131,9 @@ export class Sound {
     const until = now + seconds;
     if (this.next.phrase < until) { this.phrase(Math.max(now, this.next.phrase)); this.next.phrase = until + 5 + this.chance() * 7; }
     if (this.next.carriage < until) { this.carriage(Math.max(now, this.next.carriage)); this.next.carriage = until + 22 + this.chance() * 26; }
-    if (this.next.bell < until) { this.bell(Math.max(now, this.next.bell), 0.2); this.next.bell = until + 70 + this.chance() * 50; }
+    const wall = Date.now();
+    for (const { at, deep } of tolls(Math.max(this.rung, wall), wall + seconds * 1000)) this.bell(now + (at - wall) / 1000, deep ? 0.3 : 0.15, this.room, deep ? 1 : 2);
+    this.rung = wall + seconds * 1000;
   }
 
   /** The city comes near, or goes away. */

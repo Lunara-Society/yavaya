@@ -55,6 +55,8 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     const page = await visit('/', {}, hear);
     const silent = (await loud(page)) === 0 && (await page.locator('.cy-hand button[aria-pressed]').getAttribute('aria-pressed')) === 'false';
     check('nothing sounds before somebody touches it', silent);
+    const hour = await page.evaluate(async () => { const it = document.querySelector('.cy-hour'); for (let i = 0; i < 40 && !it.classList.contains('is-read'); i += 1) await new Promise((done) => setTimeout(done, 250)); const say = (ago) => new Intl.DateTimeFormat(document.documentElement.lang, { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'America/Managua' }).format(Date.now() - ago * 60_000); const first = it.firstElementChild?.textContent ?? ''; return { first, ok: [0, 1].some((ago) => first === `Granada, ${say(ago)}`) }; });
+    check('the city says what hour it is in Granada, and it is that one', hour.ok, hour.first);
     const alive = await page.waitForSelector('.cy-life.is-on', { timeout: 20_000 }).then(() => true, () => false);
     check('the city lives', alive);
     await page.waitForTimeout(3000);

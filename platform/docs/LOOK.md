@@ -280,6 +280,22 @@ It comes last, after everything that somebody is waiting for, and it is not need
 - never in more points than the telephone's glass shows (`POINTS`): with "Desktop site" on, the page is as large as a computer's;
 - a telephone that cannot keep up draws fewer points, then fewer times, and if it still cannot, the city stays still.
 
+### The real hour
+
+Since 2 January 2027 the city follows the real hour of Granada (`hour.ts`), worked out from the telephone's own clock: nobody is asked and
+nothing is sent. It is always night in it, because the owner did not want the look of the day, but it is a different night at each hour:
+
+- **How many go about, and which windows are lit.** Full from five to eight in the evening; at three in the morning three cars and hardly
+  a lit window, and the houses go to sleep one after the other. The numbers were written by hand, as a town like this is. They count nobody.
+- **The moon** is the one of that very moment: as much of it lit as there is, on the side that it is, and only if it is up in Granada. It
+  comes up at the left, which is the east, and sets behind the Mombacho. Its place in the picture is not its real height, which would
+  not fit. It leaves a path on the lake. Checked against five eclipses in `tests/unit/ciudad.test.ts`.
+- **The first and the last light**: the mountains stand dark against it, in the east before six in the morning and in the west before six in
+  the evening. Through the day the sky is as blue as when the night begins, and no lighter.
+- **The bell** gives the hour in as many strokes as it is, and a small one for each quarter, for whoever has the sound on. At the hour a
+  light goes over the streets from the cathedral for everybody else.
+- On the sky it says "Granada, 9:07 a. m." and how the moon is. There is no weather: for that there is no source that we may use yet.
+
 ### Doors of light
 
 Whoever goes into one of the fifteen places, from any page, sees a door of Granada open where they touched (`doors.ts`): its light falls on
@@ -292,7 +308,7 @@ asked for quiet, saves data, or has a telephone that cannot draw it.
 ### Sound
 
 It is made note by note by the browser (`sound.ts`), so there is nothing to download and no recording of anybody: crickets, the lake, a
-marimba in the park now and then, the hooves of a carriage, the bell of the cathedral; and a note where the city is touched, and a door. What
+marimba in the park now and then, the hooves of a carriage, the bell of the cathedral at the real hour; and a note where the city is touched, and a door. What
 moves says what it does in `ears.ts`, and does not know whether somebody hears it. The night is heard while the city is in sight, and
 nowhere else.
 

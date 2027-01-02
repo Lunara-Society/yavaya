@@ -39,6 +39,9 @@ export const PICTURE = { ratio: 3840 / 2726, phone: [0.33, 0.83] } as const;
  */
 export const CAMERA = { height: 190, slope: 0.7418, rise: 0.1852, at: [-150, 490, 190], right: [-0.95106, -0.30902, 0], up: [0.05738, -0.17659, 0.98261], ahead: [0.30365, -0.93452, -0.18567], zoom: 0.94036 } as const;
 
+/** Where that corner is on the map, in degrees, and how many hours its clocks are behind those of Greenwich: for its real hour and its real moon (hour.ts). */
+export const GRANADA = { north: 11.93, east: -85.954, behind: 6 } as const;
+
 /**
  * The four that have their name on the first screen of a telephone: the ones that stand where they stand in the real Granada
  * (tools/ciudad/view.py). Santuario is the cathedral, Comunidad the central park, Trabajo the offices on the corner of the Plaza de

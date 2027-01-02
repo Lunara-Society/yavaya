@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { ears } from './ears';
 import { feel } from './felt';
 import { City, groundAt, pointAt, see, STILL, type Lamp, type Thing, type View } from './engine';
+import { clockIn, hourIn, lifeAt, skyAt } from './hour';
 import type { Drawn } from './life';
 import { CAMERA, PICTURE, PLACES } from './places';
 import { told } from './told';
@@ -22,7 +23,16 @@ const POINTS = { little: 0.6e6, touch: 1.5e6, mouse: 3e6 } as const;
 const RUN = { speed: 430, least: 0.5, most: 1.3, stays: 1.5, goes: 1, dark: 0.55 } as const;
 /** The light under a finger: how high over the street, how far it reaches and how strong it is. Farther away it is larger, or nobody would see it there. */
 const HAND = { high: 26, reach: 78, power: 4.2, at: 550 } as const;
+const TURN = Math.PI / 180;
 const [GOLD, WHITE, MINT] = [[1, 0.72, 0.34], [1, 0.9, 0.7], [0.18, 0.96, 0.8]] as const;
+/**
+ * Where the moon is put in the picture, on a tall screen and on a wide one: it comes up at the left, which is the east, goes over the
+ * volcano, and sets behind it. The real sky does not fit, what is seen of it here is ten degrees high; but if the moon is up in Granada
+ * it is up here, and if it is not, it is not. `top`: how far down from the header it is when it is highest, of the height of the city.
+ */
+const MOON = { tall: { middle: 0.625, aside: 0.105, top: 0.072 }, wide: { middle: 0.395, aside: 0.07, top: 0.05 }, horizon: 0.245, half: 0.0185 } as const;
+/** How tall the shade under the header is, in points of the screen (portada.css has the same one for the still picture), and how much of its own light the city keeps in the emptiest hour. */
+const [HEAD, LATE] = [132, 0.22] as const;
 /** From where the wave comes that wakes the city up: the door of the cathedral. Once for each time that the page is opened. */
 const WAKES = [8, -4] as const;
 let awoken = false;
@@ -70,6 +80,39 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
   const under = (x: number, y: number): readonly [number, number] | null => {
     const [here, { left, top, width, height }] = [view(), scene.getBoundingClientRect()];
     return groundAt(here.x + ((x - left) / width) * here.w, here.y + ((y - top) / height) * here.h, city?.cam, city?.still);
+  };
+
+  // ── The real hour of Granada (hour.ts): how many go about, which windows are lit, the moon, and the first and the last light. ──
+  const says = scene.querySelector<HTMLElement>('.cy-hour');
+  let [read, hour] = [-9, -1];
+  /** What is seen of the picture while nobody walks through it: the moon has its place by that, and keeps it. */
+  let rests = view();
+  const strike = () => {
+    if (!city || clock - read < 1) return;
+    read = clock;
+    if (!walking()) rests = view();
+    city.head = walking() ? 0 : HEAD / scene.clientHeight;
+    const now = Date.now();
+    const next = hourIn(now);
+    // At the hour the bell rings (sound.ts), and from the cathedral a light goes over the streets for whoever does not hear it.
+    if (awoken && hour >= 0 && Math.floor(next) !== Math.floor(hour)) send(WAKES[0], WAKES[1], 0.7, 3);
+    hour = next;
+    traffic.life = lifeAt(hour);
+    const { sun, moon } = skyAt(now);
+    const [east, up] = [Math.cos(moon.high * TURN) * Math.sin(moon.towards * TURN), Math.max(0, Math.sin(moon.high * TURN))];
+    const put = scene.clientWidth > scene.clientHeight ? MOON.wide : MOON.tall;
+    const top = rests.y + rests.h * put.top;
+    city.sky = {
+      moon: [put.middle - put.aside * east, MOON.horizon - (MOON.horizon - top) * (1 - (1 - up) ** 2.6), MOON.half, soft(-1, 4, moon.high) * soft(0.004, 0.03, moon.lit) * soft(0, 3, clock) * (1 - 0.3 * soft(-9, 5, sun.high))],
+      side: moon.side,
+      sun: [sun.towards < 180 ? 0.1 : 0.95, soft(-15, -4, sun.high) * soft(10, 0, sun.high) * soft(0, 3, clock), soft(-9, 5, sun.high) * soft(0, 3, clock)],
+    };
+    if (!says) return;
+    const { hour: at, full, grows, wanes } = says.dataset;
+    const words = [at!.replace('{time}', clockIn(now, document.documentElement.lang)), moon.high < 0 || moon.lit < 0.02 ? '' : moon.lit > 0.97 ? full! : moon.grows ? grows! : wanes!];
+    if (says.textContent === words.join('')) return;
+    says.replaceChildren(...words.filter(Boolean).map((word) => { const one = document.createElement('span'); one.textContent = word; return one; }));
+    says.classList.add('is-read');
   };
 
   // ── The camera: a small aircraft that holds its place, leans with whoever looks, and in the walk goes where they take it. ──
@@ -134,7 +177,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     if (wave && at > wave.to) { if (wave.wakes) awoken = true; wave = null; }
     city.wave = wave ? { x: wave.x, y: wave.y, front: at, power: wave.power * soft(wave.to, wave.to - 1.5, at) * soft(0, 0.12, at) } : { x: 0, y: 0, front: 0, power: 0 };
     city.rich = lamps.length > 0 || wave !== null;
-    const held = ways.some(({ began, lasts }) => clock - began < lasts) ? RUN.dark : 0;
+    const held = ways.some(({ began, lasts }) => clock - began < lasts) ? RUN.dark : (1 - traffic.life.cars) * LATE;
     city.dark += (held - city.dark) * (1 - Math.exp(-seconds * (held ? 7 : 3.4)));
   };
   // ── The street that was touched: from there its light runs to both ends, and its name stands over the finger. ──
@@ -209,7 +252,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
   const paint = (seconds = 0) => {
     if (!city) return;
     const here = view();
-    fly(here, seconds); shine(seconds); hang();
+    fly(here, seconds); strike(); shine(seconds); hang();
     city.wind = soft(0.35, 0.9, Math.sin(clock * 0.19) * 0.5 + 0.5) * 0.9;
     const all = traffic.things(true, awake());
     city.draw(clock, here, [...run(), ...glow(), ...all]);
@@ -222,7 +265,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     const wait = now - last;
     if (wait < 1000 / pace - 3) return;
     slow = last && wait > 1000 / pace + 26 && wait < 400 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > SLOW) { slow = 0; step += 1; if (step < 3) fit(); else if (step === 3) few = true; else { stop(); paper.classList.remove('is-on'); over = true; return; } }
+    if (slow > SLOW) { slow = 0; step += 1; if (step < 3) fit(); else if (step === 3) few = true; else { stop(); paper.classList.remove('is-on'); scene.classList.remove('is-drawn'); over = true; return; } }
     last = now;
     const seconds = Math.min(0.1, wait / 1000);
     clock += seconds; traffic.go(seconds);
@@ -281,7 +324,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     city = City.on(paper, { picture: shown, facts, span: wide ? [0, 1] : PICTURE.phone });
     if (!city) return;
     fit(); paint();
-    paper.classList.add('is-on');
+    paper.classList.add('is-on'); scene.classList.add('is-drawn');
     able();
     const [whole, near] = [new Set<string>(), (key: keyof typeof PLACES) => signs[Object.keys(PLACES).indexOf(key)]!.at];
     drawn.current = {
@@ -317,7 +360,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     scene.removeEventListener('pointerdown', press); scene.removeEventListener('pointermove', move); scene.removeEventListener('pointerup', lift); scene.removeEventListener('pointercancel', lift);
     window.removeEventListener('deviceorientation', tilt);
     for (const { parts } of signs) for (const part of parts) part.style.transform = '';
-    paper.classList.remove('is-on');
+    paper.classList.remove('is-on'); scene.classList.remove('is-drawn');
     drawn.current = { look: () => {}, wider: () => {}, light: () => {} };
     city?.end();
   };

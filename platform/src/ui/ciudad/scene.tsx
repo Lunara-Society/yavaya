@@ -39,6 +39,8 @@ export function Scene({ t, closed }: { t: Translator; /** Pages that do not exis
         <svg viewBox={`0 0 1000 ${Math.round(1000 / PICTURE.ratio)}`} preserveAspectRatio="none" aria-hidden="true">
           {HOUSES.map(({ key }) => { const { foot, label } = PLACES[key]; const tall = 1000 / PICTURE.ratio; return <line key={key} data-house={key} className={kind(key)} x1={label[0] * 1000} y1={label[1] * tall} x2={foot[0] * 1000} y2={foot[1] * tall} pathLength={1} />; })}
         </svg>
+        {/* What hour it is there, and how the moon is: alive.ts writes it, where the city follows it. */}
+        <p className="cy-hour" data-hour={t('ciudad.hour')} data-grows={t('ciudad.moon.grows')} data-full={t('ciudad.moon.full')} data-wanes={t('ciudad.moon.wanes')} />
         <ul className="cy-places">
           {HOUSES.map(({ key, href, name }) => {
             const { label, foot, far } = PLACES[key];

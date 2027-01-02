@@ -9,6 +9,7 @@ import { es } from '@/i18n/dictionaries/es';
 import { ears } from '@/ui/ciudad/ears';
 import { begins } from '@/ui/ciudad/where';
 import { groundAt, pointAt, see } from '@/ui/ciudad/engine';
+import { clockIn, hourIn, lifeAt, skyAt, tolls } from '@/ui/ciudad/hour';
 import { CAMERA, FIRST, MINIATURE, MINIATURE_WIDTH, PICTURE, PLACES, SHORTCUTS, SIGN } from '@/ui/ciudad/places';
 import { PUBLISH } from '@/ui/ciudad/publish';
 import { CORNERS, WALKS, WAYS } from '@/ui/ciudad/streets';
@@ -222,6 +223,17 @@ describe('the life of the city', () => {
     expect(half.every(({ at }) => at[0] < 0)).toBe(true);
   });
 
+  it('is as busy as the hour is: an evening full, and three in the morning with almost nobody and its windows dark', () => {
+    for (let hour = 0; hour < 24; hour += 0.25) for (const [what, much] of Object.entries(lifeAt(hour))) { expect(much, `${what} at ${hour}`).toBeGreaterThanOrEqual(0); expect(much, `${what} at ${hour}`).toBeLessThanOrEqual(1); }
+    const traffic = new Traffic(170, 130, luck(5));
+    const count = (hour: number) => { traffic.life = lifeAt(hour); const now = traffic.things(); return { about: standing(traffic).length, dark: now.filter(({ kind }) => kind === 'shade').length, all: now.length }; };
+    const [evening, late] = [count(18), count(3)];
+    expect(late.about).toBeLessThan(evening.about * 0.12); expect(late.about).toBeGreaterThan(0);
+    expect(late.dark).toBeGreaterThan((WINDOWS.length / 5) * 0.7); expect(evening.dark).toBeLessThan((WINDOWS.length / 5) * 0.32);
+    // Nobody is there at one moment and gone at the next: from one minute to another only a few change.
+    for (let hour = 18; hour < 27; hour += 1 / 60) { const [a, b] = [count(hour % 24), count((hour + 1 / 60) % 24)]; expect(Math.abs(a.about - b.about)).toBeLessThan(5); expect(a.all).toBeLessThan(900); }
+  });
+
   it('never has more in it than can be drawn, nor a street of dark windows', () => {
     const traffic = new Traffic(170, 130, luck(2027));
     const homes = WINDOWS.length / 5;
@@ -278,5 +290,36 @@ describe('seeing it before everybody else', () => {
     expect(lookVisit({ param: 'no', cookie: 'ciudad' })).toBe('leaves');
     for (const cookie of [undefined, '', 'plaza', 'ciudad ']) expect(lookVisit({ param: null, cookie })).toBeNull();
     expect(lookVisit({ param: 'otra', cookie: undefined })).toBeNull();
+  });
+});
+
+describe('the real hour of Granada', () => {
+  const at = (when: string) => Date.parse(when);
+
+  it('is six hours behind Greenwich, in summer and in winter, wherever whoever looks is', () => {
+    expect(hourIn(at('2027-01-02T15:00:00Z'))).toBeCloseTo(9); expect(hourIn(at('2027-07-02T03:30:00Z'))).toBeCloseTo(21.5);
+    expect(clockIn(at('2027-01-02T15:07:00Z'), 'en')).toMatch(/^9:07\sAM$/); expect(clockIn(at('2027-01-03T05:59:00Z'), 'es')).toMatch(/^11:59/);
+  });
+
+  it('has the moon where it really was: over the sun in the eclipses of the sun, and across from it, whole, in those of the moon', () => {
+    for (const when of ['2024-04-08T18:17:00Z', '2027-02-06T16:00:00Z', '2027-08-02T10:07:00Z']) { const { sun, moon } = skyAt(at(when)); expect(moon.lit, when).toBeLessThan(0.001); expect(Math.abs(moon.high - sun.high), when).toBeLessThan(1); }
+    for (const when of ['2025-03-14T06:59:00Z', '2026-03-03T11:34:00Z']) { const { sun, moon } = skyAt(at(when)); expect(moon.lit, when).toBeGreaterThan(0.999); expect(Math.abs(moon.high + sun.high), when).toBeLessThan(1); }
+    // A week after it was new it is half of it, it grows, and its light comes from where the sun went down: from the right, facing south.
+    const half = skyAt(at('2027-01-15T01:00:00Z')).moon;
+    expect(half.grows).toBe(true); expect(half.lit).toBeGreaterThan(0.35); expect(half.lit).toBeLessThan(0.65);
+  });
+
+  it('sees the sun come up in the east a little after six in January, and go down in the west before six', () => {
+    const [up, down] = [skyAt(at('2027-01-02T12:08:00Z')).sun, skyAt(at('2027-01-02T23:29:00Z')).sun];
+    for (const one of [up, down]) expect(Math.abs(one.high)).toBeLessThan(1.5);
+    expect(up.towards).toBeGreaterThan(100); expect(up.towards).toBeLessThan(125); expect(down.towards).toBeGreaterThan(235); expect(down.towards).toBeLessThan(260);
+  });
+
+  it('rings as many as it is at the hour and a small one for each quarter, and the same stroke never twice', () => {
+    const ring = (from: string, seconds: number) => { const out: { at: number; deep: boolean }[] = []; for (let i = 0; i < seconds; i += 1) out.push(...tolls(at(from) + i * 1000, at(from) + i * 1000 + 1000)); return out; };
+    for (const [from, deep] of [['2027-01-02T14:59:30Z', 9], ['2027-01-02T17:59:30Z', 12], ['2027-01-03T05:59:30Z', 12], ['2027-01-02T18:59:30Z', 1]] as const) { const all = ring(from, 90); expect(all.filter((one) => one.deep), from).toHaveLength(deep); expect(all, from).toHaveLength(deep); expect(all[0]!.at, from).toBe(at(from) + 30_000); }
+    expect(ring('2027-01-02T15:14:30Z', 90)).toEqual([{ at: at('2027-01-02T15:15:00Z'), deep: false }]);
+    expect(ring('2027-01-02T15:44:30Z', 90)).toHaveLength(3);
+    expect(ring('2027-01-02T15:02:00Z', 600)).toEqual([]);
   });
 });

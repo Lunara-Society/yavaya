@@ -1,5 +1,6 @@
 import { pointAt, type Thing } from './engine';
 import { CAMERA, PICTURE } from './places';
+import { lifeAt, type Life } from './hour';
 import { CORNERS, NAMED, NAMES, WALKS, WAYS } from './streets';
 import { WINDOWS } from './windows';
 
@@ -24,7 +25,7 @@ const DRIVE: Readonly<Partial<Record<Kind, readonly [speed: number, half: number
 };
 const ON_FOOT = ['man', 'woman', 'man', 'woman', 'child'] as const;
 type Way = readonly [from: number, to: number];
-type Mover = { kind: Kind; way: Way; gone: number; speed: number; side: number; clock: number; /** Where it looks, in radians. */ turn: number; foot: boolean };
+type Mover = { kind: Kind; way: Way; gone: number; speed: number; side: number; clock: number; /** Where it looks, in radians. */ turn: number; foot: boolean; /** Which of all of them it is, from 0 to 1: the last ones only go out when there are many. */ rank: number };
 
 const corner = (i: number): readonly [number, number] => [CORNERS[i * 2]!, CORNERS[i * 2 + 1]!];
 const pairs = (flat: readonly number[]): Way[] => Array.from({ length: flat.length / 2 }, (_, i) => [flat[i * 2]!, flat[i * 2 + 1]!] as const);
@@ -99,8 +100,8 @@ export function wayTo(from: readonly [number, number], to: readonly [number, num
 const LAKE: readonly (readonly [number, number])[] = [[430, -140], [520, -300], [610, -470], [700, -640], [640, -830], [560, -930], [630, -1150], [720, -1330], [830, -1560], [900, -1300], [860, -1000], [800, -760], [690, -430], [540, -190]];
 const STALLS: readonly (readonly [number, number])[] = [[-1, 72], [-66, -51], [-4, -41], [-61, 74], [-90, -302], [-112, -301], [-136, -303]];
 const SMOKE = [0.2, 0.19, 0.17] as const;
-/** Each window in metres, with the time that it takes to go round and where in it it begins. It is dark a sixth of that time. */
-const HOMES = Array.from({ length: WINDOWS.length / 5 }, (_, i) => { const [x, y, w, h, far] = WINDOWS.slice(i * 5, i * 5 + 5) as [number, number, number, number, number]; const metre = far / CAMERA.zoom / 1000; return { at: pointAt(x / 1000, y / 1000, far), wide: w * 2 * metre, tall: (h * 2 * metre) / PICTURE.ratio, round: 38 + ((i * 29) % 60), from: (i * 0.618) % 1 }; });
+/** Each window in metres, with the time that it takes to go round and where in it it begins. It is dark a sixth of that time, and the rest of the hours that it is dark it is because they have gone to sleep: `sleeps` says who goes first. */
+const HOMES = Array.from({ length: WINDOWS.length / 5 }, (_, i) => { const [x, y, w, h, far] = WINDOWS.slice(i * 5, i * 5 + 5) as [number, number, number, number, number]; const metre = far / CAMERA.zoom / 1000; return { at: pointAt(x / 1000, y / 1000, far), wide: w * 2 * metre, tall: (h * 2 * metre) / PICTURE.ratio, round: 38 + ((i * 29) % 60), from: (i * 0.618) % 1, sleeps: (i * 0.7549) % 1 }; });
 const DARK = 0.17;
 const [WHITE, RED, LAMP] = [[1, 0.86, 0.6], [1, 0.13, 0.05], [1, 0.66, 0.3]] as const;
 
@@ -125,6 +126,8 @@ export class Traffic {
   private readonly movers: Mover[] = [];
   private readonly boats: { leg: number; gone: number; speed: number; turn: number; lake: readonly (readonly [number, number])[] }[] = [];
   private now = 0;
+  /** How many of all of them are about, and which windows are lit: what the hour says (hour.ts). Until somebody says it, an evening. */
+  life: Life = lifeAt(18);
 
   /** `cars` and `people`: how many of each. A telephone with little strength is given fewer. */
   constructor(cars: number, people: number, private readonly chance: () => number = Math.random) {
@@ -134,11 +137,11 @@ export class Traffic {
     const one = (ways: readonly Way[]): Way => { let left = this.chance() * ways.reduce((sum, way) => sum + long(way), 0); const way = ways.find((each) => (left -= long(each)) <= 0) ?? ways[0]!; return this.chance() < 0.5 ? way : [way[1], way[0]]; };
     for (let i = 0; i < cars; i += 1) {
       const kind = pick(drivers); const way = one(this.streets);
-      this.movers.push({ kind, way, gone: this.chance() * long(way), speed: DRIVE[kind]![0] * (0.8 + this.chance() * 0.4), side: 1.7, clock: 0, turn: facing(way), foot: false });
+      this.movers.push({ kind, way, gone: this.chance() * long(way), speed: DRIVE[kind]![0] * (0.8 + this.chance() * 0.4), side: 1.7, clock: 0, turn: facing(way), foot: false, rank: i / cars });
     }
     for (let i = 0; i < people; i += 1) {
       const way = one(this.walks);
-      this.movers.push({ kind: pick(ON_FOOT), way, gone: this.chance() * long(way), speed: 0.9 + this.chance() * 0.5, side: (this.chance() - 0.5) * 5, clock: this.chance() * 9, turn: facing(way), foot: true });
+      this.movers.push({ kind: pick(ON_FOOT), way, gone: this.chance() * long(way), speed: 0.9 + this.chance() * 0.5, side: (this.chance() - 0.5) * 5, clock: this.chance() * 9, turn: facing(way), foot: true, rank: i / people });
     }
     for (let i = 0; i < 5; i += 1) this.boats.push({ leg: Math.floor((i * LAKE.length) / 5), gone: 0, speed: 3.4 + this.chance() * 1.6, turn: 0, lake: i % 2 ? [...LAKE].reverse() : LAKE });
     this.go(0.01);
@@ -188,12 +191,17 @@ export class Traffic {
    */
   things(full = true, awake?: (x: number, y: number) => number): Thing[] {
     const [pools, standing, lights] = [[] as Thing[], [] as (Thing & { far: number })[], [] as Thing[]];
-    const here = (thing: Thing): Thing | null => { const k = awake ? awake(thing.at[0], thing.at[1]) : 1; if (k >= 1) return thing; if (k <= 0.01) return null; const [r, g, b, a] = thing.tone; return { ...thing, tone: thing.cell ? [r, g, b, a * k] : [r * k, g * k, b * k, a] }; };
+    /** With fewer about at this hour the last of them are not there, and nobody comes or goes at once. */
+    let about = 1;
+    const many = (of: number, rank: number) => Math.min(1, Math.max(0, (of * 1.08 - rank) * 14));
+    const here = (thing: Thing): Thing | null => { const k = (awake ? awake(thing.at[0], thing.at[1]) : 1) * about; if (k >= 1) return thing; if (k <= 0.01) return null; const [r, g, b, a] = thing.tone; return { ...thing, tone: thing.cell ? [r, g, b, a * k] : [r * k, g * k, b * k, a] }; };
     const stand = (thing: Thing) => { const one = here(thing); if (one) standing.push({ ...one, far: Math.hypot(one.at[0] - FRONT[0], one.at[1] - FRONT[1]) }); };
     const lie = (thing: Thing) => { const one = here(thing); if (one) pools.push(one); };
     const shine = (thing: Thing) => { const one = here(thing); if (one) lights.push(one); };
     const light = (at: readonly [number, number, number], size: number, [r, g, b]: readonly [number, number, number], power: number) => { if (power > 0.02) shine({ at, wide: size, tall: size, under: 0.5, cell: null, tone: [r * power, g * power, b * power, 0] }); };
     for (const one of this.movers) {
+      about = many(one.foot ? this.life.people : this.life.cars, one.rank);
+      if (!about) continue;
       const [x, y] = this.where(one);
       const away = Math.hypot(x - FRONT[0], y - FRONT[1]);
       if (one.foot) {
@@ -214,6 +222,7 @@ export class Traffic {
       if (one.kind === 'bus') light([x, y, 2], 9, LAMP, 0.16);
       if (away < 1200) lie({ at: [x + dx * (half + 8.5), y + dy * (half + 8.5), 0.1], along: [dx * 10, dy * 10], wide: 8, tall: 1, under: 0.5, cell: null, tone: [WHITE[0] * 0.44 * lamps, WHITE[1] * 0.44 * lamps, WHITE[2] * 0.44 * lamps, 0] });
     }
+    about = 1;
     for (const boat of this.boats) {
       const [from, to] = [boat.lake[boat.leg]!, boat.lake[(boat.leg + 1) % boat.lake.length]!];
       const k = boat.gone / (Math.hypot(to[0] - from[0], to[1] - from[1]) || 1);
@@ -225,14 +234,17 @@ export class Traffic {
       lie({ at, wide: Math.max(3, away * 0.0042), tall: Math.max(16, away * 0.022), under: 1, cell: null, kind: 'streak', tone: [LAMP[0] * 0.5, LAMP[1] * 0.5, LAMP[2] * 0.5, 0] });
     }
     if (full) for (const [i, [x, y]] of STALLS.entries()) {
+      about = many(this.life.stalls, i / STALLS.length);
       const [left, top, w, h] = CELLS.stall;
       stand({ at: [x, y, 0.2], wide: w / SHEET.metre, tall: h / SHEET.metre, under: SHEET.under, cell: [left / SHEET.width, top / SHEET.height, (left + w) / SHEET.width, (top + h) / SHEET.height], tone: [0.95, 0.9, 0.84, 1] });
       light([x, y, 1.6], 8.5, LAMP, 0.42 + 0.06 * Math.sin(this.now * 5.3 + i * 2) + 0.04 * Math.sin(this.now * 11.7 + i));
       shine({ at: [x, y, 1.6], wide: 6.5, tall: 15, under: 0, cell: null, kind: 'steam', tone: [SMOKE[0], SMOKE[1], SMOKE[2], i / STALLS.length] });
     }
-    const dark = HOMES.flatMap(({ at, wide, tall, round, from }): Thing[] => {
+    const asleep = (this.life.dark - DARK) / (1 - DARK);
+    const dark = HOMES.flatMap(({ at, wide, tall, round, from, sleeps }): Thing[] => {
       const k = (this.now / round + from) % 1;
-      return k > DARK ? [] : [{ at, wide, tall, under: 0.5, cell: null, kind: 'shade', tone: [0, 0, 0, Math.min(1, k * round * 9, (DARK - k) * round * 9) * 0.94] }];
+      const out = Math.min(1, Math.max((asleep - sleeps) * 60, k > DARK ? 0 : Math.min(k, DARK - k) * round * 9));
+      return out <= 0.01 ? [] : [{ at, wide, tall, under: 0.5, cell: null, kind: 'shade', tone: [0, 0, 0, out * 0.94] }];
     });
     return [...dark, ...pools, ...standing.sort((a, b) => b.far - a.far), ...lights];
   }

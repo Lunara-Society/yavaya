@@ -22,6 +22,12 @@ export type Images = { picture: Picture; facts: Picture; /** It may come later: 
 export type Lamp = { at: readonly [number, number, number]; power: number; reach: number; colour: readonly [number, number, number] };
 /** A wave over the ground: from where, how far its front has gone (`reached`), and how much of it is seen. */
 export type Wave = { x: number; y: number; front: number; power: number };
+/**
+ * What is over the city at this hour. `moon`: where it is in the picture, half of its width, and how much of it is seen; `side`: from
+ * where its light comes (hour.ts). `sun`: where in the picture's width it is, or beyond its sides, how much it glows under the edge of
+ * the earth, and how much of its light there still is. The city stays at night: by day the sky is only as blue as when it begins.
+ */
+export type Sky = { moon: readonly [number, number, number, number]; side: readonly [number, number, number]; sun: readonly [number, number, number] };
 /** One flat thing that stands in the city. `cell`: its place on the sheet, or null for a light. `turned`: the sheet has it looking the other way. */
 export type Thing = { /** Its foot, in metres. */ at: readonly [number, number, number]; /** Width and height in metres, and how much of the height is under its foot. */ wide: number; tall: number; under: number; cell: readonly [number, number, number, number] | null; turned?: boolean; /** Red, green, blue and how much it covers. */ tone: readonly [number, number, number, number]; /** A light that lies on the street: along which way, in metres. */ along?: readonly [number, number]; kind?: 'light' | 'steam' | 'streak' | 'shade' | 'line' };
 
@@ -52,11 +58,12 @@ const VERTEX = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,1.-a.y);g
  *
  * What the small picture says of distance goes in steps: a grain as fine as a point of the screen hides them (`fine`), and for the
  * wave, where the ground is exactly is known from the ray alone (`G`). What has its own light already takes little from another
- * (`room`): without that, the square of the cathedral was a white stain under a finger.
+ * (`room`): without that, the square of the cathedral was a white stain under a finger. `open`: how much of the sky is seen, and not the
+ * mountains: from nine places around, for the small picture is too coarse to cut their edge against a light sky.
  */
 const GROUND = `${COMMON}varying vec2 v;
 uniform sampler2D pic,form;
-uniform vec4 view,wave;uniform float wind,mist,rich,dark;
+uniform vec4 view,wave,moon;uniform vec3 side,sun;uniform float wind,mist,rich,dark,head;
 uniform vec4 lamp[${LAMPS}],tone[${LAMPS}];
 void main(){
   vec2 p=view.xy+v*view.zw,s=moved(vec2((p.x-.5)/K,(.5-p.y)/K/R));
@@ -74,6 +81,12 @@ void main(){
   s.x+=sway*.0006*(sin(t*1.3+g.x*.06+g.y*.03)+.6*sin(t*2.9+g.x*.21));
   s.y-=sway*.00017*sin(t*1.7+g.x*.11);
   vec3 c=texture2D(pic,at(s)).rgb*wet*(1.-dark);
+  float x=s.x*K+.5,shines=moon.w*(.5+.5*side.z),up=max(0.,.25-y),sunny=sun.y*exp(-abs(x-sun.x)*1.05);
+  vec3 dusk=mix(mix(vec3(.95,.47,.17),vec3(.52,.2,.2),smoothstep(0.,.1,up)),vec3(.13,.09,.16),smoothstep(.08,.22,up)),blue=mix(vec3(.065,.26,.35),vec3(.014,.08,.135),smoothstep(0.,.22,up));
+  if(water>.01){
+    float d=(x-moon.x)*6.5,k=noise(vec2(s.x*(2.8+2100./(flat_+260.))*46.,log2(flat_)*160.)+vec2(t*.5,-t*1.1));
+    c+=water*(vec3(.95,.9,.68)*shines*(exp(-d*d)+exp(-d*d*.1)*.3)*(smoothstep(.45,1.,k)*.75+.045)+dusk*sunny*(.14+k*k*.4)+blue*sun.z*.4);
+  }
   if(rich>.5){
     vec3 m=texture2D(form,at(q0)).rgb;float l=dot(m,vec3(.299,.587,.114));
     vec2 n=vec2(m.b-l,m.r-l)*vec2(4.361,5.511);float e=clamp((l-.235)*1.875,0.,1.)*smoothstep(2300.,800.,z)*(1.-.62*step(.06,f.g)),nz=sqrt(max(0.,1.-dot(n,n)));
@@ -96,13 +109,24 @@ void main(){
       c+=vec3(1.,.82,.46)*wave.w*(exp(-d*d/(11.+z*z*9e-5))*mix(.95,.5,smoothstep(450.,900.,z))+exp(-abs(k)*16.)*.16)*(.7+e);
     }
   }
-  float high=smoothstep(.335,.16,y);
+  float high=smoothstep(.335,.16,y),open=0.;
   if(high>.01&&f.b<.16){
     vec2 w=vec2(s.x*3.1+t*.0052,y*9.5);float a=noise(w)*.55+noise(w*2.3+vec2(t*.011,3.))*.29+noise(w*5.1-vec2(t*.016,0.))*.16;
     float cap=exp(-pow((s.x-.16-.02*sin(t*.05))*3.4,2.)-pow((y-.135)*15.,2.));
     float cloud=smoothstep(.5-.2*cap,.86-.1*cap,a)*high*mist*smoothstep(.0,.05,y);
     c=mix(c,vec3(.032,.083,.094)+vec3(.05,.085,.085)*smoothstep(.5,.9,noise(w*2.3+vec2(t*.011,3.)-vec2(.12,.2))),cloud*.72);
-    if(f.b<.006){vec2 b=vec2(s.x,y*.72)*150.,h=floor(b);float k=hash(h);if(k>.965){vec2 d=fract(b)-.5-(vec2(hash(h+7.),hash(h+3.))-.5)*.7;c+=vec3(.72,.9,.95)*(1.-cloud)*exp(-dot(d,d)*mix(260.,90.,fract(k*91.)))*(.22+.2*sin(t*(.6+k)+k*400.))*high;}}
+    if(f.b<.006){vec2 b=vec2(s.x,y*.72)*150.,h=floor(b);float k=hash(h);if(k>.965){vec2 d=fract(b)-.5-(vec2(hash(h+7.),hash(h+3.))-.5)*.7;c+=vec3(.72,.9,.95)*(1.-cloud)*(1.-sun.z)*(1.-.5*shines)*exp(-dot(d,d)*mix(260.,90.,fract(k*91.)))*(.22+.2*sin(t*(.6+k)+k*400.))*high;}}
+    if(sun.y+sun.z+moon.w>.01){float n=0.;for(int i=0;i<9;i++){float j=float(i);n+=texture2D(facts,at(s+vec2(mod(j,3.)-1.,floor(j/3.)-1.)*.0017)).b;}open=smoothstep(.0165,.0075,n/9.);}
+    c=mix(c,dusk,min(1.,sunny*1.15)*open*(1.-.3*cloud));c=mix(c,max(c,blue),sun.z*open*(1.-.3*cloud));
+    c+=(dusk*sunny*.05+blue*sun.z*.12)*(1.-open);
+  }
+  float under=max(0.,1.-v.y/max(.001,head));c=mix(c,vec3(.008,.024,.024),under<.54?under*1.02:.55+(under-.54)*.98);
+  if(moon.w>.003){
+    vec2 o=vec2(x-moon.x,(moon.y-y)/R)/moon.z;float r=length(o),low=smoothstep(.15,.235,moon.y);
+    vec3 n=vec3(o,sqrt(max(0.,1.-r*r))),own=mix(vec3(1.,.96,.83),vec3(1.,.63,.33),low);
+    float day=smoothstep(-.03,.22,dot(n,side)),face=.74+.5*noise(o*1.6+4.)-.34*noise(o*3.7+9.);
+    c=mix(c,c*.8+own*face*(day+.035),smoothstep(1.05,.95,r)*open*moon.w);
+    c+=mix(vec3(.56,.63,.54),own*.6,low)*shines*(exp(-max(0.,r-.8)*1.1)*.26+exp(-r*.2)*.13)*(.3+.7*open)*high;
   }
   vec2 k=vec2((p.x-.5)*6.,p.y*17.);
   if(p.y>.17&&p.y<.56){
@@ -230,6 +254,9 @@ export class City {
   /** Everything there is, or only what a telephone with little strength can draw. */
   rich = true;
   wave: Wave = { x: 0, y: 0, front: 0, power: 0 };
+  sky: Sky = { moon: [0, 0, 1, 0], side: [0, 0, 1], sun: [0, 0, 0] };
+  /** How far down the shade under the header goes, of the whole height that is seen: the moon is over it, and that is why it is drawn here. */
+  head = 0;
   lamps: Lamp[] = [];
 
   private constructor(readonly canvas: HTMLCanvasElement, gl: WebGLRenderingContext) { this.gl = gl; }
@@ -257,7 +284,7 @@ export class City {
 
   private ready(images: Images): boolean {
     const { gl } = this;
-    const ground = this.make(VERTEX, GROUND, 'pic facts form soft view span cam still t wind mist rich dark wave lamp tone');
+    const ground = this.make(VERTEX, GROUND, 'pic facts form soft view span cam still t wind mist rich dark wave lamp tone moon side sun head');
     const things = this.make(STAND, THINGS, 'sheet facts soft view span cam still t');
     if (!ground || !things) return false;
     [this.ground, this.things] = [ground, things];
@@ -319,6 +346,7 @@ export class City {
     gl.uniform3f(ground.where.cam!, ...cam); gl.uniform1f(ground.where.still!, this.still);
     gl.uniform1f(ground.where.t!, seconds); gl.uniform1f(ground.where.wind!, this.wind); gl.uniform1f(ground.where.mist!, this.mist); gl.uniform1f(ground.where.rich!, this.rich && this.formed ? 1 : 0); gl.uniform1f(ground.where.dark!, this.dark);
     gl.uniform4f(ground.where.wave!, wave.x, wave.y, wave.front, wave.power);
+    gl.uniform4f(ground.where.moon!, ...this.sky.moon); gl.uniform3f(ground.where.side!, ...this.sky.side); gl.uniform3f(ground.where.sun!, ...this.sky.sun); gl.uniform1f(ground.where.head!, this.head);
     this.lit.fill(0);
     this.lamps.slice(0, LAMPS).forEach(({ at, power, reach, colour }, i) => { this.lit.set([...toCamera(at), power], i * 4); this.tones.set([...colour, reach], i * 4); });
     gl.uniform4fv(ground.where.lamp!, this.lit); gl.uniform4fv(ground.where.tone!, this.tones);
