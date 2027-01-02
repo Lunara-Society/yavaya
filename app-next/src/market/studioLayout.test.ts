@@ -131,3 +131,18 @@ test('either studio control opens the selected cinema directly and Back restores
     assert.equal(focusDistrict(home,{type:'cinema',id:other}),home);
   }
 });
+
+test('all studio and district gradient stops use Android-compatible offsets',()=>{
+  for(const name of ['market/StudioLight','market/StudioPortal','hub/Interior']){
+    const svg=readFileSync('src/'+name+'.tsx','utf8');
+    const gradients=svg.match(/<(?:Linear|Radial)Gradient[\s\S]*?<\/(?:Linear|Radial)Gradient>/g);
+    assert.ok(gradients?.length);
+    for(const gradient of gradients!) {
+      const stops=Array.from(gradient.matchAll(/offset="([^"]+)"/g),match=>match[1]!);
+      assert.equal(stops[0],'0');
+      assert.equal(stops.at(-1),'1');
+      for(const offset of stops) assert.match(offset,/^(?:0(?:\.\d+)?|1)$/);
+      assert.deepEqual(stops,stops.slice().sort());
+    }
+  }
+});

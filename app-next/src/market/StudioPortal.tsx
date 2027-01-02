@@ -10,9 +10,9 @@ function Rim({tone,reverse}:{tone:string;reverse:boolean}) {
     <Defs>
       <LinearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="0%">
         <Stop offset="0" stopColor="#050403" stopOpacity=".98"/>
-        <Stop offset=".58" stopColor="#070506" stopOpacity=".93"/>
-        <Stop offset=".78" stopColor={tone} stopOpacity=".23"/>
-        <Stop offset=".832" stopColor="#FFE1A4" stopOpacity=".75"/>
+        <Stop offset="0.58" stopColor="#070506" stopOpacity=".93"/>
+        <Stop offset="0.78" stopColor={tone} stopOpacity=".23"/>
+        <Stop offset="0.832" stopColor="#FFE1A4" stopOpacity=".75"/>
         <Stop offset="1" stopColor={tone} stopOpacity="0"/>
       </LinearGradient>
     </Defs>

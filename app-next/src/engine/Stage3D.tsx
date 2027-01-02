@@ -1,9 +1,8 @@
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { PixelRatio, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { failed as noteFailure } from '../alerts/health';
+import { AppState, PixelRatio, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { advance, isCold, MAX_STEP, settle, type Gl, type Scene3D } from './kit';
-import { due, freshPace, learn, SHARPNESS, tooMuch } from './pace';
+import { due, freshPace, learn, sceneInterval, SHARPNESS, tooMuch } from './pace';
 
 /**
  * The window a live 3D scene is seen through (src/engine). It owns the drawing loop, so a scene
@@ -19,8 +18,6 @@ const MOST_PAINTS = 40;
 const LONGEST_S = 0.15;
 /** Where the point of the picture that is asked for is put. Nobody looks at it. */
 const POINT = new Uint8Array(4);
-/** Which of SHARPNESS this phone can draw. What one room found out, the next ones know, until the app is closed. */
-let found = 0;
 
 type Props<T extends Scene3D> = {
   /** Builds the scene once, on the phone's own context. Must not change between renders. */
@@ -39,10 +36,16 @@ type Props<T extends Scene3D> = {
 
 export function Stage3D<T extends Scene3D>({ make, scene, active, still = false, stir = 0, fallback = null, onFail, style }: Props<T>) {
   const [failed, setFailed] = useState(false);
-  const [level, setLevel] = useState(found);
-  const sharpness = SHARPNESS[level];
-  /** A phone that cannot keep up even with few pixels gets a picture that stands still, like somebody who asked for it. */
-  const calm = still || !sharpness;
+  // A slow street must never turn the next room into a still. Keep the
+  // resolution budget, pacing and recovery local to this mounted scene.
+  const [level, setLevel] = useState(0);
+  const sharpness = SHARPNESS[level]!;
+  const [foreground,setForeground]=useState(AppState.currentState==='active');
+  useEffect(()=>{
+    const listener=AppState.addEventListener('change',state=>setForeground(state==='active'));
+    return ()=>listener.remove();
+  },[]);
+  const visible = active && foreground && !failed;
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);
   const context = useRef<ExpoWebGLRenderingContext | null>(null);
   const loop = useRef({ handle: 0, last: 0, first: 0, own: 0, frames: 0, pace: freshPace() });
@@ -88,7 +91,8 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
   const tick = useCallback((now: number) => {
     const at = loop.current;
     at.handle = requestAnimationFrame(tick);
-    if (!sharpness || (at.last && !due(at.pace, now - at.last))) return;
+    const interval=sceneInterval(at.pace,level);
+    if (at.last && (now-at.last<interval || !due(at.pace, now-at.last))) return;
     try {
       next(at.last ? Math.min((now - at.last) / MS, LONGEST_S) : 0, sharpness.limit);
     } catch (error) {
@@ -96,14 +100,23 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
       return;
     }
     at.last = now;
-    if (!tooMuch(at.pace, sharpness)) return;
-    at.pace = freshPace();
-    found = Math.max(found, level + 1);
-    noteFailure(SHARPNESS[found] ? 'Too slow: drawn with fewer pixels' : 'Too slow: stands still', '3d');
-    // With fewer pixels the window is made anew (below): nothing more is drawn in this one.
-    if (SHARPNESS[found]) context.current = null;
-    setLevel(found);
-  }, [giveUp, level, next, sharpness]);
+    if (!tooMuch(at.pace,sharpness)) return;
+    if (process.env.EXPO_PUBLIC_CHECK==='1' && !interval)
+      console.info('[3d] '+(SHARPNESS[level+1]?'lower resolution':'paced frames'));
+    if (!SHARPNESS[level+1]) {
+      at.pace.batch=1;
+      return;
+    }
+    cancelAnimationFrame(at.handle);
+    at.handle=0;
+    at.pace=freshPace();
+    // The next surface owns a new GL context. Never draw on the old one.
+    context.current=null;
+    const previous=scene.current;
+    scene.current=null;
+    try { previous?.dispose(); } catch (error) { giveUp(error); return; }
+    setLevel(level+1);
+  }, [giveUp, level, next, sharpness, scene]);
 
   const start = useCallback(() => {
     if (loop.current.handle || !context.current) return;
@@ -111,12 +124,12 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
   }, [tick]);
 
   useEffect(() => {
-    if (active && !calm) start();
+    if (visible && !still) start();
     return () => {
       cancelAnimationFrame(loop.current.handle);
       loop.current.handle = 0;
     };
-  }, [active, calm, start]);
+  }, [visible, still, start]);
 
   const drawAtRest = useCallback(() => {
     // Somebody turning a dial asks for many pictures: here too, one is finished before the next is begun.
@@ -130,12 +143,12 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
 
   // Standing still: one picture now, and one more each time the screen says something changed.
   useEffect(() => {
-    if (!calm || !active) return undefined;
+    if (!still || !visible) return undefined;
     const handle = requestAnimationFrame(() => {
       try { drawAtRest(); } catch (error) { giveUp(error); }
     });
     return () => cancelAnimationFrame(handle);
-  }, [calm, active, stir, drawAtRest, giveUp]);
+  }, [still, visible, stir, drawAtRest, giveUp]);
 
   useEffect(() => () => {
     scene.current?.dispose();
@@ -147,8 +160,8 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
     try {
       context.current = gl;
       scene.current = make(gl as unknown as Gl, gl.drawingBufferWidth, gl.drawingBufferHeight);
-      if (calm) drawAtRest();
-      else if (active) start();
+      if (visible && still) drawAtRest();
+      else if (visible) start();
     } catch (error) {
       giveUp(error);
     }
@@ -156,7 +169,7 @@ export function Stage3D<T extends Scene3D>({ make, scene, active, still = false,
 
   if (failed) return <View style={style}>{fallback}</View>;
   // A dense screen draws a smaller picture and lets the GPU enlarge it: the same view for half the work.
-  const { perPoint } = sharpness ?? SHARPNESS.at(-1)!;
+  const { perPoint } = sharpness;
   const shrink = Math.min(1, perPoint / PixelRatio.get());
   return (
     <View style={[styles.window, style]} onLayout={(event) => {

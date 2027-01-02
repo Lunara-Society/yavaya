@@ -54,7 +54,7 @@ export function learn(pace: Pace, { frames, spread, own, waited }: Answer, limit
   return { cost, batch, slow: late ? pace.slow + spread + waited : 0, times: late ? pace.times + 1 : 0, asked };
 }
 
-/** How fine a scene is drawn, from best to none. A phone that cannot keep up is given the next one. */
+/** Each scene can lower its pixel budget under sustained load. */
 export type Sharpness = {
   /** Pixels drawn for each point of the screen. More than two cost a small phone a lot and show almost nothing. */
   perPoint: number;
@@ -63,10 +63,18 @@ export type Sharpness = {
   patience: number;
 };
 
-/** After the last one the picture stands still, and is drawn again only when something in it changes. */
+/** The last level keeps the same context and spaces its frames instead. */
 export const SHARPNESS: readonly Sharpness[] = [
   { perPoint: 2, limit: 42, patience: 1500 },
   { perPoint: 1.2, limit: 125, patience: 1500 },
 ];
 
 export const tooMuch = (pace: Pace, at: Sharpness): boolean => pace.slow > at.patience && pace.times >= SURE;
+
+// At the lightest setting, keep time for input between expensive frames.
+// Probe one frame at a time. A short queue is crucial on software renderers.
+// When the device catches up, learn() also clears the extra delay.
+export function sceneInterval(pace:Pace,level:number) {
+  if (level!==SHARPNESS.length-1 || !tooMuch(pace,SHARPNESS[level]!)) return 0;
+  return Math.max(200,Math.ceil(pace.cost*2.5));
+}

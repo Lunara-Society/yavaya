@@ -9,7 +9,7 @@ import { makeQuad } from './quad.ts';
 export type Phase = 'in' | 'hold' | 'out';
 export type LakeScene = Scene3D & {
   /** Starts the breaths over, from a breath in. */
-  begin: () => void;
+  begin: (elapsed?:number) => void;
   /** Lets the lake be: no breath to follow. */
   rest: () => void;
   /** A finger on the water, 0 to 1 across and down. */
@@ -136,7 +136,7 @@ export function createLakeScene(gl: Gl, width: number, height: number): LakeScen
   };
 
   return {
-    begin() { clock = 0; },
+    begin(elapsed=0) { clock = elapsed; },
     rest() { clock = null; },
     touch(x, y) {
       if (y < 1 - 0.55) return;

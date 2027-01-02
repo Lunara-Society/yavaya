@@ -17,12 +17,12 @@ const Setting = memo(function Setting({district}:{district:string}) {
       <Defs>
         <LinearGradient id="wall" x1="0" y1="0" x2="0" y2="100%">
           <Stop offset="0" stopColor={stone} stopOpacity=".85"/>
-          <Stop offset=".72" stopColor={stone} stopOpacity=".25"/>
+          <Stop offset="0.72" stopColor={stone} stopOpacity=".25"/>
           <Stop offset="1" stopColor="#030509" stopOpacity=".96"/>
         </LinearGradient>
         <RadialGradient id="shadow" cx="50%" cy="50%" rx="50%" ry="50%">
           <Stop offset="0" stopColor="#000000"/>
-          <Stop offset=".64" stopColor="#000000" stopOpacity=".93"/>
+          <Stop offset="0.64" stopColor="#000000" stopOpacity=".93"/>
           <Stop offset="1" stopColor="#000000" stopOpacity="0"/>
         </RadialGradient>
         <RadialGradient id="foot" cx="50%" cy="50%" rx="50%" ry="50%">
@@ -31,8 +31,8 @@ const Setting = memo(function Setting({district}:{district:string}) {
         </RadialGradient>
         <LinearGradient id="rim" x1="0" y1="0" x2="100%" y2="0">
           <Stop offset="0" stopColor={edge} stopOpacity="0"/>
-          <Stop offset=".28" stopColor={edge}/>
-          <Stop offset=".53" stopColor={light}/>
+          <Stop offset="0.28" stopColor={edge}/>
+          <Stop offset="0.53" stopColor={light}/>
           <Stop offset="1" stopColor={edge} stopOpacity="0"/>
         </LinearGradient>
       </Defs>

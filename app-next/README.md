@@ -306,6 +306,13 @@ Compare the center of the frame after the first loop, after closing the panel,
 during explicit pause and on releasing the Trabajo model. The phone test uses
 the locked pngjs dependency and Android screenshots without recording user input.
 
+The GL renderer keeps its frame budget local to each scene. Under sustained
+pressure it reduces the pixel count, then spaces out expensive frames until the
+device recovers. In the emulator logs, check the 3D pacing messages and compare
+the later street frames. On the same device, return to another scene, pause
+and resume a model, and verify reduced motion. Lighting stops use an explicit
+leading zero because the SVG parser otherwise replaces the offset with zero.
+
 Run npm run check and export Android. The virtual phone tour covers both cinema entries,
 Back, district changes, two example plans and the empty room. Exercise signed-in flows with
 a test account before any production rollout. Review time to first relevant action and

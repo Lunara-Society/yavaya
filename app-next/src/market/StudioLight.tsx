@@ -45,13 +45,13 @@ export const StudioLight=memo(function StudioLight({tone,active,from}:{
       <Defs>
         <RadialGradient id="pool" cx="50%" cy="10%" rx="50%" ry="94%">
           <Stop stopColor={tone} stopOpacity={.65} offset="0"/>
-          <Stop stopColor={tone} stopOpacity={.21} offset=".47"/>
+          <Stop stopColor={tone} stopOpacity={.21} offset="0.47"/>
           <Stop stopColor={tone} stopOpacity={0} offset="1"/>
         </RadialGradient>
         <LinearGradient id="glint" x1="0%" y1="0%" x2="100%" y2="0%">
           <Stop stopColor={tone} stopOpacity={0} offset="0"/>
-          <Stop stopColor={tone} stopOpacity={.48} offset=".46"/>
-          <Stop stopColor={tone} stopOpacity={.14} offset=".56"/>
+          <Stop stopColor={tone} stopOpacity={.48} offset="0.46"/>
+          <Stop stopColor={tone} stopOpacity={.14} offset="0.56"/>
           <Stop stopColor={tone} stopOpacity={0} offset="1"/>
         </LinearGradient>
         <RadialGradient id="spill" cx="50%" cy="50%" rx="50%" ry="50%">

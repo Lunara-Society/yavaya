@@ -268,21 +268,29 @@ while read -r address <&3; do
   if [ "$address" = /app/trabajo ] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
     sleep 1.4; picture "trabajo-orbit"
     check_motion model moving "$name" trabajo-orbit
-    if touch_on "Girar modelo" rail; then
-      w=${SCREEN%%x*}
-      ask shell input swipe "$((w*3/8))" "$RAIL_Y" "$((w*5/8))" "$RAIL_Y" 520
-      sleep 1; picture "trabajo-release"
-      sleep 1.4; picture "trabajo-release-next"
-      check_motion model moving trabajo-release trabajo-release-next
-    fi
-    if touch_on "Pausar giro" press; then
-      sleep 1; picture "trabajo-paused"
-      sleep 1.3; picture "trabajo-still"
-      check_motion model paused trabajo-paused trabajo-still
-      touch_on "Reanudar giro" press
-      sleep 1.7; picture "trabajo-resumed"
-      check_motion model moving trabajo-still trabajo-resumed
-    fi
+    # UIAutomator waits for an idle accessibility tree. The moving surface
+    # can keep it busy for the full 10 seconds. Exercise the actual gesture
+    # on the fixed Pixel 6 fixture instead. Verify pixels after every input.
+    w=${SCREEN%%x*}
+    h=${SCREEN% *}; h=${h#*x}
+    model_y=$((h*38/100)); button_x=$((w*89/100)); button_y=$((h*51/100))
+    ask shell input swipe "$((w*3/8))" "$model_y" "$((w*5/8))" "$model_y" 520
+    sleep .8; picture "trabajo-release"
+    sleep 1.4; picture "trabajo-release-next"
+    check_motion model moving trabajo-release trabajo-release-next
+    ask shell input tap "$button_x" "$button_y"
+    sleep 1; picture "trabajo-paused"
+    sleep 1.3; picture "trabajo-still"
+    check_motion model paused trabajo-paused trabajo-still
+    # Prove the model actually accepts drags rather than just spinning.
+    ask shell input swipe "$((w*3/8))" "$model_y" "$((w*5/8))" "$model_y" 520
+    sleep 1; picture "trabajo-turned"
+    check_motion model moving trabajo-still trabajo-turned
+    sleep 1; picture "trabajo-held"
+    check_motion model paused trabajo-turned trabajo-held
+    ask shell input tap "$button_x" "$button_y"
+    sleep 1.7; picture "trabajo-resumed"
+    check_motion model moving trabajo-held trabajo-resumed
   fi
   if [ "$address" = /app/santuario ] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
     part "--- Santuario: end of film and explicit replay"

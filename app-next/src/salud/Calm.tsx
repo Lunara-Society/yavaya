@@ -29,10 +29,17 @@ export function Calm({ onBack, open }: ToolProps) {
   const [state, setState] = useState<'before' | 'breathing' | 'after'>('before');
   const [phase, setPhase] = useState<Phase | null>(null);
   const seen = useRef(new Animated.Value(0)).current;
-  const make = useCallback((gl: Gl, width: number, tall: number) => createLakeScene(gl, width, tall), []);
+  // Keep the running session when Android rebuilds a resized GL surface.
+  const began=useRef<number|null>(null);
+  const make = useCallback((gl: Gl, width: number, tall: number) => {
+    const lake=createLakeScene(gl, width, tall);
+    if (began.current!==null) lake.begin((performance.now()-began.current)/SECOND_MS);
+    return lake;
+  }, []);
 
   useEffect(() => {
     if (state !== 'breathing') return undefined;
+    began.current=performance.now();
     scene.current?.begin();
     const until = Date.now() + Number(minutes) * MINUTE * SECOND_MS;
     let last: Phase | null = null;
@@ -46,7 +53,7 @@ export function Calm({ onBack, open }: ToolProps) {
         if (now.phase === 'in' && Date.now() > until) { scene.current?.rest(); done(); setState('after'); }
       }
     }, WATCH_MS);
-    return () => { clearInterval(watch); scene.current?.rest(); };
+    return () => { clearInterval(watch); began.current=null; scene.current?.rest(); };
   }, [minutes, state]);
 
   useEffect(() => {

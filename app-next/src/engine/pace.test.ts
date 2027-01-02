@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { due, FASTEST_MS, freshPace, learn, SHARPNESS, tooMuch } from './pace.ts';
+import { due, FASTEST_MS, freshPace, learn, sceneInterval, SHARPNESS, tooMuch } from './pace.ts';
 
 /**
  * A pretend phone. Its screen ticks every `tick` ms and shows one finished picture a little after each tick, unless the
@@ -96,12 +96,12 @@ test('when the phone gets hot it slows down, and when it cools it comes back', (
   assert.ok(told.framesFrom(13000) >= 58, String(told.framesFrom(13000)));
 });
 
-test('a phone that cannot keep up is given less within a few seconds, and then nothing that moves', () => {
+test('sustained load triggers a resolution drop first and then spaces out frames', () => {
   const slow = run({ cost: () => 60, ms: 9000 });
   assert.ok(slow.gaveUpAt !== null && slow.gaveUpAt < 2500, String(slow.gaveUpAt));
   const worst = run({ cost: () => 300, ms: 20000 });
   assert.ok(worst.gaveUpAt !== null && worst.gaveUpAt < 4500, String(worst.gaveUpAt));
-  // At the lower sharpness 60 ms a frame is slow but alive; 300 is not.
+  // At the lower sharpness 300 ms frames require the extra delay.
   assert.equal(run({ cost: () => 60, ms: 9000, level: 1 }).gaveUpAt, null);
   assert.ok(run({ cost: () => 300, ms: 20000, level: 1 }).gaveUpAt !== null);
 });
@@ -130,4 +130,18 @@ test('code of our own that is slow counts as well', () => {
 test('it is never asked for more than the quickest pace', () => {
   assert.equal(due(freshPace(), FASTEST_MS - 1), false);
   assert.equal(due(freshPace(), FASTEST_MS), true);
+});
+
+test('one heavy scene keeps drawing at bounded load, recovers, and never disables another room',()=>{
+  const last=SHARPNESS.length-1;
+  let pace=freshPace();
+  for(let i=0;i<22;i++) pace=learn(pace,{frames:1,spread:2,own:2,waited:480},SHARPNESS[last]!.limit);
+  const spacing=sceneInterval(pace,last);
+  assert.ok(Number.isFinite(spacing) && spacing>=960 && spacing<1500);
+  assert.equal(sceneInterval(pace,0),0);
+  assert.equal(sceneInterval(freshPace(),last),0);
+  assert.equal(pace.batch,1);
+  for(let i=0;i<10;i++) pace=learn(pace,{frames:1,spread:2,own:2,waited:11},SHARPNESS[last]!.limit);
+  assert.equal(sceneInterval(pace,last),0);
+  assert.ok(due(pace,17));
 });
