@@ -684,7 +684,7 @@ effects wherever they fit, "a high tech and advanced website", a Granada "so muc
 - **Live for everybody** (`platform/docs/LOOK.md`, "Life", "Doors of light", "Sound"): traffic, people, boats and stalls on the real streets; real
   depth when the city moves; a light under the finger; a wave that shows the houses in lines, from the cathedral when the page opens and from
   wherever it is touched; the street that is touched lights up with its real name; a colonial door of light into each of the fifteen places, from any
-  page; and a button to hear the city, always off at first. All drawn and played by the telephone itself: nothing paid, no library.
+  page; and the sound of the city, which begins with the first click since the owner asked for it that same day, and never in Violeta, Salud or Santuario (`platform/docs/LOOK.md`, "Sound"). All drawn and played by the telephone itself: nothing paid, no library.
 - **The city answers the box**: what was found is brought into view over the keyboard, a light runs to it along the real streets, and its name
   lights up. With "Desktop site" on (his telephone) the city is drawn in less than half the points that it was at first.
 - **The rule for an effect changed** with his words: it belongs to the city or it answers somebody. Decoration that floats or pulses stays out.

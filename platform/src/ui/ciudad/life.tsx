@@ -1,9 +1,10 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Icon } from '@/ui/site/icons';
 import { ears } from './ears';
+import { choose, listening } from './listening';
 import { afterwards, keepQuiet, keptQuiet, sparing } from './quiet';
 
 export type Way = { label: string; href: string };
@@ -25,7 +26,7 @@ export function Life({ places, words }: { places: Spot[]; words: Words }) {
   const drawn = useRef<Drawn>(NOTHING);
   const [quiet, setQuiet] = useState<boolean | null>(null);
   const [can, setCan] = useState(false);
-  const [sounds, setSounds] = useState(false);
+  const sounds = useSyncExternalStore(listening.follow, listening.get, listening.none);
   const [exploring, setExploring] = useState<false | 'whole' | string>(false);
 
   useEffect(() => setQuiet(keptQuiet()), []);
@@ -61,13 +62,15 @@ export function Life({ places, words }: { places: Spot[]; words: Words }) {
     return () => { over = true; end(); };
   }, [quiet]);
 
-  // Off until somebody presses for it. The sound is made in the same instant as they press: some telephones let it begin only then.
-  useEffect(() => setSounds(Boolean(ears.hear)), []);
-  const listen = () => {
-    const at = sounds ? null : new AudioContext();
-    setSounds(!sounds);
-    void import('./sound').then((module) => (at ? module.listen(at) : module.hush())).catch(() => setSounds(false));
-  };
+  // The crickets and the lake are of the city: they are heard while it is in sight, also where it stands still.
+  useEffect(() => {
+    const scene = canvas.current?.parentElement;
+    if (!scene) return;
+    const tell = (seen: boolean) => { ears.seen = seen; ears.near?.(seen); };
+    const watch = new IntersectionObserver(([one]) => tell(one?.isIntersecting ?? true), { threshold: 0.08 });
+    watch.observe(scene);
+    return () => { watch.disconnect(); tell(false); };
+  }, []);
   const hush = () => { const next = !quiet; keepQuiet(next); setQuiet(next); };
   return (
     <>
@@ -76,8 +79,8 @@ export function Life({ places, words }: { places: Spot[]; words: Words }) {
       <div className="cy-hand">
         <button type="button" className="cy-round is-explore" onClick={() => setExploring('whole')} aria-label={words.explore}><Icon name="explore" /><span>{words.explore}</span></button>
         <div>
-        {can && !quiet ? <button type="button" className="cy-round is-quiet" onClick={listen} aria-pressed={sounds} aria-label={sounds ? words['sound.off'] : words['sound.on']}><Icon name={sounds ? 'sound' : 'silent'} /></button> : null}
-        {can || quiet ? <button type="button" className="cy-round is-quiet" onClick={hush} aria-label={quiet ? words.alive : words.still}><Icon name={quiet ? 'play' : 'pause'} /></button> : null}
+        {quiet === null ? null : <button type="button" className="cy-round is-quiet" data-ear="" onClick={() => choose(!sounds)} aria-pressed={sounds} aria-label={sounds ? words['sound.off'] : words['sound.on']}><Icon name={sounds ? 'sound' : 'silent'} /></button>}
+        {can || quiet ? <button type="button" className="cy-round is-quiet" data-ear="" onClick={hush} aria-label={quiet ? words.alive : words.still}><Icon name={quiet ? 'play' : 'pause'} /></button> : null}
         </div>
       </div>
       {exploring ? <Explore places={places} words={words} drawn={drawn} onLeave={() => setExploring(false)} /> : null}

@@ -291,10 +291,21 @@ asked for quiet, saves data, or has a telephone that cannot draw it.
 
 ### Sound
 
-Off until somebody presses for it, each time that the page is opened: nobody's telephone begins to sound by itself. It is made note by note
-by the browser (`sound.ts`), so there is nothing to download and no recording of anybody: crickets, the lake, a marimba in the park now and
-then, the hooves of a carriage, the bell of the cathedral; and a note where the city is touched, and a door. What moves says what it does in
-`ears.ts`, and does not know whether somebody hears it.
+It is made note by note by the browser (`sound.ts`), so there is nothing to download and no recording of anybody: crickets, the lake, a
+marimba in the park now and then, the hooves of a carriage, the bell of the cathedral; and a note where the city is touched, and a door. What
+moves says what it does in `ears.ts`, and does not know whether somebody hears it. The night is heard while the city is in sight, and
+nowhere else.
+
+**It begins with the first click** (`listening.ts`), wherever that is: a street, a button, the box. The owner asked for it on 2 January 2027
+("make it so that the first click any user does will activate sound"); until then it was off until somebody pressed for it. No browser lets
+a page sound before a click. What keeps that from being rude:
+
+- It comes in softly, and its button says that it is on: beside the one that stops the movement, and in the menu of every page.
+- Whoever turns it off does not hear it again by itself (`yav_sin_sonido`, in that browser only, and in the privacy page), nor does whoever
+  pressed "Detener el movimiento".
+- **Nothing begins in Violeta, Salud, Santuario and "Avísame cuando llegue"**, nor with a click that goes there: a telephone that sounds can
+  put somebody in danger, or disturb whoever is ill or praying. Nor where there is another sound, or somebody is listened to (Roxi, the films).
+  A new page of that kind goes into `PRIVATE` or `ITS_OWN`.
 
 ### Every other page
 

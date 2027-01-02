@@ -921,6 +921,7 @@ export const siteEn: SiteContent = {
             '`yav_locale` and `yav_theme`: cookies holding the language and theme you chose.',
             '`yav_mirar`: a cookie that only exists if you opened a link to see a new design before everybody else. It lasts 60 days and says only that.',
             '`yav_quieto`: if you asked for the city on the home page not to move, your browser remembers it. It does not leave your phone.',
+            '`yav_sin_sonido`: if you turned the sound of the city off, your browser remembers it, so that it does not begin again by itself. It does not leave your phone.',
             'What you write in “What do you need today?” is answered at that moment and is not kept.',
           ],
         },

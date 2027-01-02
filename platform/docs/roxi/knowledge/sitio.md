@@ -929,6 +929,7 @@ Texto de las páginas públicas de yavaya.lat (Inicio, distritos, Confianza, Rep
 - `yav_locale` y `yav_theme`: cookies con el idioma y el tema que elegiste.
 - `yav_mirar`: una cookie que solo existe si abriste un enlace para ver un diseño nuevo antes que los demás. Dura 60 días y solo dice eso.
 - `yav_quieto`: si pediste que la ciudad de la portada no se mueva, tu navegador lo recuerda. No sale de tu teléfono.
+- `yav_sin_sonido`: si quitaste el sonido de la ciudad, tu navegador lo recuerda, para que no vuelva a empezar solo. No sale de tu teléfono.
 - Lo que escribes en «¿Qué necesitas hoy?» se contesta en el momento y no se guarda.
 
 #### Si creas una cuenta

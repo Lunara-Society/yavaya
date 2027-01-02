@@ -6717,6 +6717,8 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `ciudad.open`: Abrir {place}
 - `ciudad.still`: Detener el movimiento
 - `ciudad.alive`: Dar vida a la ciudad
+- `ciudad.sound.on`: Escuchar la ciudad
+- `ciudad.sound.off`: Quitar el sonido
 - `ciudad.ask.title`: ¿Qué necesitas hoy?
 - `ciudad.ask.roxi`: Hablar con Roxi
 - `ciudad.ask.label`: Dilo con tus palabras

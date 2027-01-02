@@ -7,6 +7,7 @@ import { SERVICE_CATEGORY_KEYS } from '@/config/services';
 import { en } from '@/i18n/dictionaries/en';
 import { es } from '@/i18n/dictionaries/es';
 import { ears } from '@/ui/ciudad/ears';
+import { begins } from '@/ui/ciudad/listening';
 import { groundAt, pointAt, see } from '@/ui/ciudad/engine';
 import { CAMERA, FIRST, MINIATURE, MINIATURE_WIDTH, PICTURE, PLACES, SHORTCUTS, SIGN } from '@/ui/ciudad/places';
 import { PUBLISH } from '@/ui/ciudad/publish';
@@ -150,7 +151,14 @@ describe('what the city offers', () => {
     expect(Object.keys(MINIATURE).sort()).toEqual(HOUSES.map(({ key }) => key).sort());
   });
 
-  it('has no sound until somebody asks for it', () => expect(ears).toEqual({}));
+  it('has no sound until the first click, and none where it could hurt or disturb somebody', () => {
+    expect(ears).toEqual({});
+    for (const path of ['/', '/en', '/mercadito', '/en/work/posts/1', '/bus', '/districts']) expect(begins(path), path).toBe(true);
+    for (const path of ['/violeta', '/en/violeta/privado', '/salud', '/sanctuary/prayer', '/llego', '/roxi/chat', '/en/roxi', '/mirador', '/felicita', '/login', '/admin']) expect(begins(path), path).toBe(false);
+    // Neither with a click that goes there.
+    for (const to of ['/violeta', '/en/salud', '/sanctuary', '/llego']) expect(begins('/', to), to).toBe(false);
+    for (const to of ['/mercadito', '/en', '/roxi/escudo']) expect(begins('/', to), to).toBe(true);
+  });
 
   it('takes what they wrote to Roxi\'s page whole: with a step inside the site her page is there before the address is', () => {
     expect(read('said.tsx').match(/<a [^>]*toRoxi\(/g)).toHaveLength(2);

@@ -232,7 +232,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
   const writing = () => document.activeElement instanceof HTMLInputElement && performance.now() > shows;
   const go = () => { if (!frame && !over && city && seen && !document.hidden && !writing()) { last = 0; frame = requestAnimationFrame(turn); } };
   const stop = () => { cancelAnimationFrame(frame); frame = 0; };
-  const again = () => { ears.near?.(seen); if (document.hidden || !seen || writing()) stop(); else go(); };
+  const again = () => { if (document.hidden || !seen || writing()) stop(); else go(); };
 
   // ── The hand. A name, a button and a card answer by themselves; everywhere else, it is the city that is touched. ──
   const place = ({ clientX, clientY }: PointerEvent) => under(clientX, clientY);
@@ -308,7 +308,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
   })().catch(() => { awoken = true; /* Without its small pictures the city stays as it was. */ });
 
   return () => {
-    over = true; stop(); watch.disconnect(); measure.disconnect(); board?.remove(); ears.near?.(false);
+    over = true; stop(); watch.disconnect(); measure.disconnect(); board?.remove();
     told.found = told.moved = undefined;
     document.removeEventListener('visibilitychange', again);
     document.removeEventListener('focusin', typing); document.removeEventListener('focusout', typing);

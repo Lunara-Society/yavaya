@@ -1,5 +1,5 @@
 /** They asked for quiet, here or in their telephone. Kept in that browser only. */
-const QUIET = 'yav_quieto';
+export const QUIET = 'yav_quieto';
 
 export function keptQuiet(): boolean {
   let kept = false;

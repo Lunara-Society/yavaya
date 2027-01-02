@@ -113,8 +113,9 @@ if (depthKb > 10) failures.push(`the depth engine: ${depthKb.toFixed(1)} KB (bud
  * their own: the first comes when nobody is waiting, and the second only to whoever presses for it.
  * The same day the light that runs over the streets to what the box found took it over those 17, by a fifth of a KB: 18, for what comes
  * when everything else is there. What turns the city to it (turn.ts) is not in it: it comes when somebody touches the box.
+ * And its styles went from 8.5 to 9.5: the first click, with which the city is heard (listening.ts), has to be on every page of it.
  */
-const CITY = { 'styles-css': 8.5, alive: 18, doors: 6, sound: 4, explore: 6, said: 6 };
+const CITY = { 'styles-css': 9.5, alive: 18, doors: 6, sound: 4, explore: 6, said: 6 };
 const city = Object.entries(CITY).map(([piece, most]) => {
   const files = Object.entries(lazy).find(([key]) => key.includes('ui/ciudad/') && key.endsWith(`./${piece}`))?.[1]?.files ?? [];
   const weighs = files.reduce((sum, f) => sum + kb(f), 0);

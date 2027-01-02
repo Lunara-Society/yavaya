@@ -31,6 +31,9 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     await page.waitForTimeout(rest);
     return page;
   };
+  // Counts what is sounding: the browser gives each sound its own context.
+  const hear = (page) => page.addInitScript(() => { const all = []; const Real = window.AudioContext; window.AudioContext = class extends Real { constructor(...how) { super(...how); all.push(this); } }; window.__loud = () => all.filter(({ state }) => state === 'running').length; });
+  const loud = (page) => page.evaluate(() => window.__loud());
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/ciudad-${name}.png` }); };
   const write = async (page, words, answer) => { await page.locator('#cy-q').tap(); await page.locator('#cy-q').fill(''); await page.locator('#cy-q').pressSequentially(words, { delay: 20 }); await page.locator(answer).first().waitFor({ timeout: 15_000 }); };
 
@@ -48,8 +51,10 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     await page.context().close();
   }
   {
-    // The city lives: a street that is touched says its name, the sound is off until it is asked for, and a door opens into a place.
-    const page = await visit();
+    // The city lives: a street that is touched says its name, the first touch makes it sound, and a door opens into a place.
+    const page = await visit('/', {}, hear);
+    const silent = (await loud(page)) === 0 && (await page.locator('.cy-hand button[aria-pressed]').getAttribute('aria-pressed')) === 'false';
+    check('nothing sounds before somebody touches it', silent);
     const alive = await page.waitForSelector('.cy-life.is-on', { timeout: 20_000 }).then(() => true, () => false);
     check('the city lives', alive);
     await page.waitForTimeout(3000);
@@ -59,11 +64,13 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     await shot(page, '1b-calle');
     check('a street that is touched says its name', /^(Calle|Avenida) /.test(street), street);
     const ear = page.locator('.cy-hand button[aria-pressed]');
-    const before = await ear.getAttribute('aria-pressed');
-    await ear.tap(); await page.waitForTimeout(900);
-    const during = await ear.getAttribute('aria-pressed');
-    await ear.tap(); await page.waitForTimeout(300);
-    check('the sound is off until somebody asks for it, and goes when they say so', before === 'false' && during === 'true' && (await ear.getAttribute('aria-pressed')) === 'false');
+    check('with the first touch, wherever it is, the city is heard', (await ear.getAttribute('aria-pressed')) === 'true' && (await loud(page)) === 1, `${await loud(page)} sounding`);
+    await ear.tap(); await page.waitForTimeout(500);
+    const off = (await ear.getAttribute('aria-pressed')) === 'false' && (await loud(page)) === 0;
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1500); await page.touchscreen.tap(200, 420); await page.waitForTimeout(700);
+    check('whoever turns it off does not hear it again by itself, not even when they come back', off && (await ear.getAttribute('aria-pressed')) === 'false' && (await loud(page)) === 0);
+    await ear.tap(); await page.waitForTimeout(500);
+    check('and its button turns it on', (await loud(page)) === 1);
     const opened = page.waitForSelector('.cy-portal', { state: 'attached', timeout: 5000 }).then(() => true, () => false);
     await page.locator('.cy-places li[data-house="community"] .cy-tag').tap();
     const door = await opened;
@@ -74,6 +81,26 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     const gone = await page.waitForSelector('.cy-portal', { state: 'detached', timeout: 20_000 }).then(() => true, () => false);
     check('a door of light opens into the place, takes no touch from the page, and goes', door && under && gone, `opened ${door}, free ${under}, gone ${gone}`);
     await page.context().close();
+  }
+  {
+    // On another page too, and its button is in the menu; but not where it could hurt somebody.
+    const page = await visit('/mercadito', {}, hear);
+    await page.locator('h1').first().tap({ force: true }); await page.waitForTimeout(800);
+    const on = await loud(page);
+    await page.locator('.pz-menu summary').tap(); await page.locator('#cy-ear').tap(); await page.waitForTimeout(500);
+    check('in a district the first touch is heard too, and the menu turns it off', on === 1 && (await loud(page)) === 0, `${on} sounding`);
+    await shot(page, '1e-menu');
+    await page.context().close();
+    for (const path of ['/violeta', '/salud', '/sanctuary']) {
+      const quiet = await visit(path, {}, hear);
+      await quiet.locator('h1').first().tap({ force: true }); await quiet.waitForTimeout(700);
+      check(`${path} stays silent`, (await loud(quiet)) === 0);
+      await quiet.context().close();
+    }
+    const going = await visit('/', {}, hear);
+    await going.locator('.cy-places li[data-house="sanctuary"] .cy-tag').tap(); await going.waitForURL('**/sanctuary'); await going.waitForTimeout(600);
+    check('and a touch that goes there does not wake it', (await loud(going)) === 0);
+    await going.context().close();
   }
   {
     const [now, before] = [await visit(), await visit('/', {}, stopped)];

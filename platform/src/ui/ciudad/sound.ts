@@ -5,8 +5,8 @@ import { ears, type Heard } from './ears';
  * goes by, and the bell of the cathedral. And what is touched answers: a note of the marimba where the city is touched, higher to
  * the right, and a door that opens.
  *
- * It is made here, note by note, by the telephone itself: there is nothing to download, and no recording of anybody. It is never
- * on until somebody presses for it, and not the next time that they come either: nobody's telephone begins to sound by itself.
+ * It is made here, note by note, by the telephone itself: there is nothing to download, and no recording of anybody. When it begins
+ * and when it does not is said in listening.ts.
  */
 type Out = AudioNode;
 /** The notes of the marimba: a scale in which any of them goes with any other, from the re under the middle do. */
@@ -150,17 +150,17 @@ export class Sound {
 }
 
 let here: { sound: Sound; clock: number; hidden: () => void; at: AudioContext } | null = null;
-export const sounding = (): boolean => here !== null;
 
-/** `at` is made by the button that was pressed: some telephones only let sound begin in that same instant. */
+/** `at` is made in the click itself (listening.ts): some telephones only let sound begin in that same instant. */
 export function listen(at: AudioContext): void {
   hush();
   const sound = new Sound(at);
   const hidden = () => void (document.hidden ? at.suspend() : at.resume());
   document.addEventListener('visibilitychange', hidden);
-  here = { sound, at, hidden, clock: window.setInterval(() => { if (at.state === 'running') sound.ahead(1.2); }, 1000) };
+  here = { sound, at, hidden, clock: window.setInterval(() => { if (at.state === 'running' && ears.seen) sound.ahead(1.2); }, 1000) };
   void at.resume();
-  sound.near(true); sound.hear('place', 0.3);
+  // The night of the city is heard where the city is seen; on any other page, only what is touched there.
+  sound.near(Boolean(ears.seen)); sound.hear('place', 0.3);
   ears.hear = (what, across) => { if (at.state === 'running') sound.hear(what, across); };
   ears.near = (seen) => sound.near(seen);
 }
