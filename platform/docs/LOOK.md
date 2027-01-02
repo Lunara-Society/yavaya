@@ -301,7 +301,8 @@ circle", and since then it is day when it is day. Only the city: the header, the
 - It says "Granada, 9:07 a. m." and how the moon is, on its own dark paper, as every name over the city. There is no weather: for that there is
   no source that we may use yet.
 - The page still comes with the picture of the night, and the day comes with the wave that wakes the city. Whoever asked for less movement, or
-  saves data, has the night of always; whoever presses "Detener el movimiento" keeps the hour that they were looking at.
+  saves data, has the night of always; whoever presses "Detener el movimiento" keeps the hour that
+  they were looking at, and so does a telephone that cannot keep up.
 
 ### Doors of light
 
@@ -314,10 +315,11 @@ asked for quiet, saves data, or has a telephone that cannot draw it.
 
 ### Sound
 
-It is made note by note by the browser (`sound.ts`), so there is nothing to download and no recording of anybody: crickets, the lake, a
-marimba in the park now and then, the hooves of a carriage, the bell of the cathedral at the real hour; and a note where the city is touched, and a door. What
-moves says what it does in `ears.ts`, and does not know whether somebody hears it. The night is heard while the city is in sight, and
-nowhere else.
+It is made note by note by the browser (`sound.ts`), so there is nothing to download and no recording of anybody: the lake, a marimba in
+the park now and then, the hooves of a carriage, the bell of the cathedral at the real hour; and a note where the city is touched, and a
+door. By day the birds of the park are heard (güis, zanate, dove, robin), by night the crickets, and they change places slowly at dawn
+and dusk, by the same clock as the light. What moves says what it does in `ears.ts`, and does not know whether somebody hears it. The
+city is heard while it is in sight, and nowhere else.
 
 **It begins with the first click** (`listening.ts`, and `where.ts` for where it does not), wherever that is: a street, a button, the box. The owner asked for it on 2 January 2027
 ("make it so that the first click any user does will activate sound"); until then it was off until somebody pressed for it. No browser lets

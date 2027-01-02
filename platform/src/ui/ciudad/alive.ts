@@ -285,13 +285,24 @@ suns: [suns[0], suns[1], suns[2], suns[3] * shown], light: colours,
     ways = ways.filter(({ lasts, began }) => clock - began < lasts + RUN.stays + RUN.goes);
   };
   const busy = () => walking() || wave !== null || ways.length > 0 || hand.power > 0.05;
+  /**
+   * When it no longer moves, because somebody asked or because the telephone cannot, the city stays as they were looking at it, whole and
+   * in all its points: it never goes back to the night that the page came with in the middle of the day.
+   */
+  const keep = () => {
+    if (!city || !scene.isConnected) return;
+    step = 0; fit(); paint();
+    const still = Object.assign(document.createElement('canvas'), { width: paper.width, height: paper.height, className: 'cy-life is-on is-still' });
+    still.getContext('2d')?.drawImage(paper, 0, 0); clear(); ground.after(still);
+    paper.classList.remove('is-on'); scene.classList.remove('is-drawn');
+  };
   const turn = (now: number) => {
     frame = requestAnimationFrame(turn);
     const pace = few ? LIGHT : busy() ? LIVELY : CALM;
     const wait = now - last;
     if (wait < 1000 / pace - 3) return;
     slow = last && wait > 1000 / pace + 26 && wait < 400 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > SLOW) { slow = 0; step += 1; if (step < 3) fit(); else if (step === 3) few = true; else { stop(); paper.classList.remove('is-on'); scene.classList.remove('is-drawn'); over = true; return; } }
+    if (slow > SLOW) { slow = 0; step += 1; if (step < 3) fit(); else if (step === 3) few = true; else { stop(); keep(); over = true; return; } }
     last = now;
     const seconds = Math.min(0.1, wait / 1000);
     clock += seconds; traffic.go(seconds);
@@ -384,8 +395,7 @@ suns: [suns[0], suns[1], suns[2], suns[3] * shown], light: colours,
   })().catch(() => { awoken = true; /* Without its small pictures the city stays as it was. */ });
 
   return () => {
-    // Who stops the movement keeps what they were looking at, and not the night that the page came with.
-    if (city && !over && scene.isConnected) { paint(); const still = document.createElement('canvas'); still.width = paper.width; still.height = paper.height; still.getContext('2d')?.drawImage(paper, 0, 0); still.className = 'cy-life is-on is-still'; clear(); ground.after(still); }
+    if (!over) keep();
     over = true; stop(); watch.disconnect(); measure.disconnect(); board?.remove();
     told.found = told.moved = undefined;
     document.removeEventListener('visibilitychange', again);

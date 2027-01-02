@@ -1,9 +1,9 @@
 import { ears, type Heard } from './ears';
-import { tolls } from './hour';
+import { hourIn, tolls } from './hour';
 
 /**
- * The sound of the city at night (docs/LOOK.md, "Sound"): crickets, the lake, a marimba in the park now and then, a carriage that
- * goes by, and the bell of the cathedral, that gives the real hour of Granada (hour.ts). And what is touched answers: a note of the marimba where the city is touched, higher to
+ * The sound of the city at its real hour (docs/LOOK.md, "Sound"): crickets at night and the birds of here by day, the lake, a marimba in
+ * the park now and then, a carriage that goes by, and the bell of the cathedral, that gives the hour (hour.ts). And what is touched answers: a note of the marimba where the city is touched, higher to
  * the right, and a door that opens.
  *
  * It is made here, note by note, by the telephone itself: there is nothing to download, and no recording of anybody. When it begins
@@ -16,11 +16,25 @@ const ROOT = 146.83 * 2;
 /** What sounds in a bell, for each time that it is struck: how high, how loud, and for how many seconds. */
 const BELL = [[0.5, 0.6, 7], [1, 1, 5], [1.19, 0.7, 4], [1.5, 0.35, 3.2], [2, 0.8, 2.6], [2.52, 0.3, 1.8], [3.01, 0.25, 1.3], [4.1, 0.16, 0.8]] as const;
 
+/**
+ * The birds that are heard in Granada, each in a few strokes: when it begins, how long it lasts, from how high to how high, and how loud.
+ * The güis, that says its own name; the zanate, that goes up; the dove of noon; a robin; and the small ones that nobody sees.
+ */
+const BIRDS: readonly (readonly (readonly [number, number, number, number, number])[])[] = [
+  [[0, 0.13, 2300, 3150, 1], [0.17, 0.08, 2050, 2500, 0.8], [0.29, 0.24, 3350, 2150, 1]],
+  [[0, 0.42, 1350, 4300, 0.6], [0.5, 0.05, 2600, 1500, 0.5], [0.59, 0.05, 2600, 1500, 0.5]],
+  [[0, 0.2, 430, 470, 1.5], [0.34, 0.16, 450, 480, 1.3], [0.62, 0.5, 500, 420, 1.6]],
+  [[0, 0.16, 3100, 2700, 0.8], [0.2, 0.16, 2500, 2950, 0.8], [0.42, 0.2, 3000, 2400, 0.8], [0.7, 0.3, 2600, 2900, 0.7]],
+  [[0, 0.045, 5300, 4300, 0.5], [0.09, 0.045, 5300, 4300, 0.5], [0.18, 0.045, 5200, 4200, 0.5], [0.27, 0.045, 5100, 4100, 0.5], [0.36, 0.045, 5000, 4000, 0.4]],
+];
+
 export class Sound {
   private readonly out: GainNode;
   private readonly night: GainNode;
   private readonly room: ConvolverNode;
-  private next = { phrase: 3, carriage: 9 };
+  private readonly bugs: GainNode;
+  private readonly birds: GainNode;
+  private next = { phrase: 3, carriage: 9, bird: 0.4 };
   /** Until when the bell already has its strokes, by the clock on the wall. */
   private rung = 0;
 
@@ -33,10 +47,31 @@ export class Sound {
     this.room = at.createConvolver();
     this.room.buffer = this.paper(2.2, (t, side) => (this.chance() * 2 - 1) * Math.exp(-t * 3.1) * (t < 0.012 + side * 0.006 ? t * 60 : 1), 2);
     this.room.connect(this.gain(0.34, this.out));
-    this.crickets(); this.lake();
+    this.bugs = this.gain(0, this.night); this.birds = this.gain(0, this.night); this.birds.connect(this.room);
+    this.crickets(); this.lake(); this.turn(0.01);
   }
 
   private gain(value: number, to: Out): GainNode { const one = this.at.createGain(); one.gain.value = value; one.connect(to); return one; }
+  /** Who sings at this hour: from before the sun comes up the birds, and from when it goes down the crickets. Returns how much of it is day. */
+  private turn(slowly: number): number {
+    const hour = hourIn(Date.now());
+    const day = Math.min(1, Math.max(0, Math.min(hour - 5, 18.3 - hour)));
+    this.bugs.gain.setTargetAtTime(1 - day * 0.96, this.at.currentTime, slowly); this.birds.gain.setTargetAtTime(day, this.at.currentTime, slowly);
+    return day;
+  }
+
+  /** One of them, near or far, at one side or the other. */
+  private bird(when: number): void {
+    const [loud, own] = [0.016 + this.chance() * 0.03, 0.94 + this.chance() * 0.12];
+    const to = this.aside(this.chance() * 1.7 - 0.85, this.birds);
+    for (const [after, lasts, from, until, much] of BIRDS[Math.floor(this.chance() * BIRDS.length)]!) {
+      const [tone, over, fall, t] = [this.at.createOscillator(), this.at.createOscillator(), this.at.createGain(), when + after];
+      for (const [one, times] of [[tone, 1], [over, 2.01]] as const) { one.frequency.setValueAtTime(from * own * times, t); one.frequency.exponentialRampToValueAtTime(until * own * times, t + lasts); one.start(t); one.stop(t + lasts + 0.05); }
+      fall.gain.setValueAtTime(0, t); fall.gain.linearRampToValueAtTime(loud * much, t + lasts * 0.25); fall.gain.linearRampToValueAtTime(0, t + lasts);
+      tone.connect(fall); over.connect(this.gain(0.16, fall)); fall.connect(to);
+    }
+  }
+
   /** So many seconds of sound, written by hand: `how` says each of its points. */
   private paper(seconds: number, how: (t: number, side: number) => number, sides = 1): AudioBuffer {
     const rate = this.at.sampleRate;
@@ -52,7 +87,7 @@ export class Sound {
     for (const [high, every, pan, loud] of [[4350, 0.62, -0.6, 0.026], [4820, 0.47, 0.5, 0.017], [3980, 0.9, 0.1, 0.014], [5230, 1.3, -0.15, 0.008]] as const) {
       const strokes = 3 + Math.round(this.chance());
       const song = this.paper(every * 4, (t) => { const now = t % every; const stroke = Math.floor(now / 0.032); if (stroke >= strokes || Math.floor(t / every) === 3) return 0; const k = (now % 0.032) / 0.018; return k > 1 ? 0 : Math.sin(Math.PI * k) ** 2 * Math.sin(2 * Math.PI * high * t); });
-      this.loop(song, this.aside(pan, this.gain(loud, this.night)));
+      this.loop(song, this.aside(pan, this.gain(loud, this.bugs)));
     }
   }
 
@@ -129,6 +164,9 @@ export class Sound {
   ahead(seconds: number): void {
     const now = this.at.currentTime;
     const until = now + seconds;
+    const day = this.turn(3);
+    // More of them early, when they all sing at once.
+    if (this.next.bird < until && day > 0.05) { this.bird(Math.max(now, this.next.bird)); const early = hourIn(Date.now()) < 7.5; this.next.bird = Math.max(now, this.next.bird) + (early ? 0.5 + this.chance() * 1.1 : 1.6 + this.chance() * 4.5); }
     if (this.next.phrase < until) { this.phrase(Math.max(now, this.next.phrase)); this.next.phrase = until + 5 + this.chance() * 7; }
     if (this.next.carriage < until) { this.carriage(Math.max(now, this.next.carriage)); this.next.carriage = until + 22 + this.chance() * 26; }
     const wall = Date.now();

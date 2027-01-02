@@ -261,6 +261,11 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     await noon.page.locator('.cy-round.is-quiet').last().tap(); await noon.page.waitForTimeout(600);
     check('and whoever stops the movement keeps the day that they were looking at', await noon.page.evaluate(() => document.querySelectorAll('.cy-life.is-still').length === 1));
     await noon.page.context().close();
+    // A telephone that cannot keep up: everything takes too long, and the city stops moving without going back to the night.
+    const tired = await day('2027-01-02T18:00:00Z');
+    await tired.page.evaluate(() => window.setInterval(() => { const from = performance.now(); while (performance.now() - from < 110); }, 120));
+    const kept = await tired.page.waitForSelector('.cy-life.is-still', { state: 'attached', timeout: 90_000 }).then(() => true, () => false);
+    check('and a telephone that cannot keep up keeps the day too, without movement', kept && tired.is); await tired.page.context().close();
     const late = await day('2027-01-03T05:00:00Z');
     check('at eleven at night it is night', !late.is); await late.page.context().close();
   }
