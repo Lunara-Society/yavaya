@@ -57,3 +57,25 @@ html[data-city][data-theme="dark"] .site .cy-found h3 { margin: 0 0 4px; font-si
 .cy-facts .is-open strong::before { content: ""; width: 34px; height: 22px; transform: skewX(-16deg); border-inline: 2.5px solid #f2c46d; border-radius: 3px; background: linear-gradient(90deg, #5a3f13, #120d04 9px calc(100% - 9px), #5a3f13); }
 
 @media (prefers-reduced-motion: reduce) { .cy-rows .has-bar i { transition: none; } }
+/*
+ * An answer is written by a line of light that goes down it once, in less time than it takes to look at it; and each thing that was
+ * understood is underlined in gold, one after the other. Two names for the same: only another name makes it begin again.
+ */
+.cy-heard li { position: relative; padding-bottom: 10px; }
+.cy-heard li::after { content: ""; position: absolute; inset: auto 12px 5px; height: 2px; border-radius: 1px; background: var(--gold); transform-origin: 0 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .cy-answer { position: relative; }
+  .cy-answer::after { content: ""; position: absolute; inset: 0 -4px; border-bottom: 2px solid #8ffbe6; opacity: 0; pointer-events: none; }
+  .cy-answer[data-nth="0"] { animation: cy-told-a 0.42s cubic-bezier(0.3, 0.1, 0.4, 1); }
+  .cy-answer[data-nth="1"] { animation: cy-told-b 0.42s cubic-bezier(0.3, 0.1, 0.4, 1); }
+  .cy-answer[data-nth="0"]::after { animation: cy-line-a 0.42s cubic-bezier(0.3, 0.1, 0.4, 1); }
+  .cy-answer[data-nth="1"]::after { animation: cy-line-b 0.42s cubic-bezier(0.3, 0.1, 0.4, 1); }
+  .cy-answer[data-nth="0"] .cy-heard li::after { animation: cy-known-a 0.3s calc(0.16s + var(--i) * 0.09s) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+  .cy-answer[data-nth="1"] .cy-heard li::after { animation: cy-known-b 0.3s calc(0.16s + var(--i) * 0.09s) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+}
+@keyframes cy-told-a { from { clip-path: inset(-4px -24px 100%); } to { clip-path: inset(-4px -24px -8px); } }
+@keyframes cy-told-b { from { clip-path: inset(-4px -24px 100%); } to { clip-path: inset(-4px -24px -8px); } }
+@keyframes cy-line-a { from { transform: translateY(-100%); opacity: 1; } 88% { opacity: 1; } to { transform: none; opacity: 0; } }
+@keyframes cy-line-b { from { transform: translateY(-100%); opacity: 1; } 88% { opacity: 1; } to { transform: none; opacity: 0; } }
+@keyframes cy-known-a { from { transform: scaleX(0); } }
+@keyframes cy-known-b { from { transform: scaleX(0); } }

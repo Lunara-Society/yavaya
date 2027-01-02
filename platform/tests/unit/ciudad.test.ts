@@ -11,7 +11,7 @@ import { groundAt, pointAt, see } from '@/ui/ciudad/engine';
 import { CAMERA, FIRST, MINIATURE, MINIATURE_WIDTH, PICTURE, PLACES, SHORTCUTS, SIGN } from '@/ui/ciudad/places';
 import { PUBLISH } from '@/ui/ciudad/publish';
 import { CORNERS, WALKS, WAYS } from '@/ui/ciudad/streets';
-import { CELLS, look, SHEET, Traffic } from '@/ui/ciudad/traffic';
+import { CELLS, look, SHEET, Traffic, wayTo } from '@/ui/ciudad/traffic';
 import { WINDOWS } from '@/ui/ciudad/windows';
 import { doorOf } from '@/ui/plaza/ask';
 import { HOUSES, houseOf } from '@/ui/plaza/houses';
@@ -224,6 +224,24 @@ describe('the life of the city', () => {
       expect(now.filter(({ kind }) => kind === 'shade').length).toBeLessThan(homes * 0.32);
     }
     for (let i = 0; i < WINDOWS.length; i += 5) { const [x, y, w, h, far] = WINDOWS.slice(i, i + 5) as [number, number, number, number, number]; expect(x - w).toBeGreaterThan(-8); expect(x + w).toBeLessThan(1008); expect(y + h).toBeLessThan(1008); expect(far).toBeGreaterThan(300); }
+  });
+
+  it('finds the way of a light along the real streets to each place that has a street, without a jump', () => {
+    const corners = Array.from({ length: CORNERS.length / 2 }, (_, i) => [CORNERS[i * 2]!, CORNERS[i * 2 + 1]!] as const);
+    // From under the box, as a telephone and a wide screen have it.
+    for (const from of [[-95, 190], [-160, 230], [-60, 320]] as const) for (const [key, { foot, far }] of Object.entries(PLACES)) {
+      const [x, y] = pointAt(foot[0], foot[1], far);
+      const way = wayTo(from, [x, y]);
+      expect(way.length, key).toBeGreaterThan(3);
+      const [first, last] = [way[0]!, way.at(-1)!];
+      expect(Math.min(...corners.map(([a, b]) => Math.hypot(a - first.at[0], b - first.at[1]))), key).toBeLessThan(8);
+      expect(Math.hypot(last.at[0] - x, last.at[1] - y), key).toBeLessThan(key === 'campo' ? 100 : 12);
+      // Each piece begins where the one before it ends, and it is never more than a street's detour.
+      for (const [i, b] of way.slice(1).entries()) { const a = way[i]!; expect(Math.hypot(b.at[0] - b.along[0] - a.at[0] - a.along[0], b.at[1] - b.along[1] - a.at[1] - a.along[1]), key).toBeLessThan(0.01); expect(b.gone).toBeGreaterThan(a.gone); }
+      expect(last.gone, key).toBeLessThan(1100);
+    }
+    // In the middle of the lake no street goes near.
+    expect(wayTo([0, 0], [700, -700])).toEqual([]);
   });
 
   it('knows which point of the street is under a finger, and puts it back where it was', () => {

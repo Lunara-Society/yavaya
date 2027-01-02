@@ -3,15 +3,25 @@ import { ears } from './ears';
 import { City, groundAt, pointAt, see, STILL, type Lamp, type Thing, type View } from './engine';
 import type { Drawn } from './life';
 import { CAMERA, PICTURE, PLACES } from './places';
-import { streetAt, Traffic, type Street } from './traffic';
+import { told } from './told';
+import { streetAt, Traffic, wayTo, type Step, type Street } from './traffic';
 
 /** Times a second: what water, mist and people ask for, what a wave or a hand asks for, and the most of a telephone with little memory. */
 const [CALM, LIVELY, LIGHT] = [30, 60, 20] as const;
-/** So many slow frames one after the other and less is drawn. */
+/** So many slow frames one after the other and less is drawn: first in fewer points, and then fewer times. */
 const SLOW = 24;
+const SHARE = [1, 0.62, 0.5] as const;
+/**
+ * The most points that the city is drawn in: with little memory, on a telephone and on a computer. With "Desktop site" on, the page
+ * of a telephone is as large as a computer's, and at two points for each of its own the chip had three million to fill, for a glass
+ * that shows one.
+ */
+const POINTS = { little: 0.6e6, touch: 1.5e6, mouse: 3e6 } as const;
+/** The light that goes to what the box found: metres a second, the least and the most that it takes, how long it stays and takes to go, and how much of the city's own light is held back meanwhile. */
+const RUN = { speed: 430, least: 0.5, most: 1.3, stays: 1.5, goes: 1, dark: 0.55 } as const;
 /** The light under a finger: how high over the street, how far it reaches and how strong it is. Farther away it is larger, or nobody would see it there. */
 const HAND = { high: 26, reach: 78, power: 4.2, at: 550 } as const;
-const [GOLD, WHITE] = [[1, 0.72, 0.34], [1, 0.9, 0.7]] as const;
+const [GOLD, WHITE, MINT] = [[1, 0.72, 0.34], [1, 0.9, 0.7], [0.18, 0.96, 0.8]] as const;
 /** From where the wave comes that wakes the city up: the door of the cathedral. Once for each time that the page is opened. */
 const WAKES = [8, -4] as const;
 let awoken = false;
@@ -41,7 +51,8 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
   const light = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4) <= 2;
   const wide = window.matchMedia('(min-width: 700px)').matches;
   const traffic = new Traffic(light ? 44 : wide ? 170 : 130, light ? 24 : wide ? 130 : 96);
-  let [city, over, frame, seen, size, few] = [null as City | null, false, 0, true, light ? 1.25 : 2, light];
+  const most = light ? POINTS.little : window.matchMedia('(pointer: coarse)').matches ? POINTS.touch : POINTS.mouse;
+  let [city, over, frame, seen, few] = [null as City | null, false, 0, true, light];
   let [last, clock, slow, step] = [0, 0, 0, 0];
   const walking = () => scene.classList.contains('is-walking');
 
@@ -49,7 +60,16 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     const [a, b] = [scene.getBoundingClientRect(), ground.getBoundingClientRect()];
     return { x: (a.left - b.left) / b.width, y: (a.top - b.top) / b.height, w: a.width / b.width, h: a.height / b.height };
   };
-  const fit = () => { const scale = Math.min(window.devicePixelRatio || 1, size); city?.size(scene.clientWidth * scale, scene.clientHeight * scale); };
+  const fit = () => {
+    const [w, h] = [scene.clientWidth, scene.clientHeight];
+    const scale = Math.min(window.devicePixelRatio || 1, light ? 1.25 : 2, Math.sqrt(most / (w * h || 1))) * (SHARE[step] ?? SHARE[2]);
+    city?.size(w * scale, h * scale);
+  };
+  /** The ground of the city that is seen at a point of the screen. */
+  const under = (x: number, y: number): readonly [number, number] | null => {
+    const [here, { left, top, width, height }] = [view(), scene.getBoundingClientRect()];
+    return groundAt(here.x + ((x - left) / width) * here.w, here.y + ((y - top) / height) * here.h, city?.cam, city?.still);
+  };
 
   // ── The camera: a small aircraft that holds its place, leans with whoever looks, and in the walk goes where they take it. ──
   const aim: [number, number] = [0, 0];
@@ -74,7 +94,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
 
   // ── What stands over the city moves with its own roof, when the city moves enough for it to be seen. ──
   const names = scene.querySelector<HTMLElement>('.cy-names')!;
-  const signs = Object.entries(PLACES).map(([key, { foot, far }]) => ({ foot, at: pointAt(foot[0], foot[1], far), parts: [...scene.querySelectorAll<HTMLElement | SVGElement>(`[data-house="${key}"]`)], put: '' }));
+  const signs = Object.entries(PLACES).map(([key, { foot, far }]) => ({ key, foot, at: pointAt(foot[0], foot[1], far), parts: [...scene.querySelectorAll<HTMLElement | SVGElement>(`[data-house="${key}"]`)], put: '' }));
   const hang = () => {
     const [moves, w, h] = [walking(), names.offsetWidth, names.offsetHeight];
     for (const sign of signs) {
@@ -95,14 +115,14 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
   const send = (x: number, y: number, power = 0.9, to = 3.5, wakes = false) => { if (wave?.wakes) awoken = true; wave = { x, y, power, to, began: clock, wakes }; go(); };
   const front = () => (wave ? (clock - wave.began) * (wave.wakes ? 0.86 : 1.05) : 0);
   const hand = { x: 0, y: 0, down: false, until: 0, want: 0, power: 0, on: false };
-  const chosen = { at: null as readonly [number, number] | null, power: 0 };
+  const chosen = { at: null as readonly [number, number] | null, until: Infinity, power: 0 };
   const lamp = (x: number, y: number, power: number, colour: Lamp['colour'], large = 1): Lamp => { const far = Math.hypot(x - CAMERA.at[0], y - CAMERA.at[1]); const k = within(far / HAND.at, 0.8, 2.6) * large; return { at: [x, y, HAND.high * k], power, reach: HAND.reach * k, colour }; };
   const shine = (seconds: number) => {
     if (!city) return;
     const k = 1 - Math.exp(-seconds * 9);
     hand.want = hand.down ? 1 : clock < hand.until ? 0.62 : 0;
     hand.power += (hand.want - hand.power) * (hand.want > hand.power ? k : 1 - Math.exp(-seconds * 2.4));
-    chosen.power += ((chosen.at ? 1 : 0) - chosen.power) * (1 - Math.exp(-seconds * 4));
+    chosen.power += ((chosen.at && clock < chosen.until ? 1 : 0) - chosen.power) * (1 - Math.exp(-seconds * (clock < chosen.until ? 4 : 1.2)));
     const lamps: Lamp[] = [];
     if (hand.on && hand.power > 0.01) lamps.push(lamp(hand.x, hand.y, hand.power * HAND.power, GOLD));
     const now = wave ? Math.exp(-(clock - wave.began) * 2.2) : 0;
@@ -113,6 +133,8 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     if (wave && at > wave.to) { if (wave.wakes) awoken = true; wave = null; }
     city.wave = wave ? { x: wave.x, y: wave.y, front: at, power: wave.power * soft(wave.to, wave.to - 1.5, at) * soft(0, 0.12, at) } : { x: 0, y: 0, front: 0, power: 0 };
     city.rich = lamps.length > 0 || wave !== null;
+    const held = ways.some(({ began, lasts }) => clock - began < lasts) ? RUN.dark : 0;
+    city.dark += (held - city.dark) * (1 - Math.exp(-seconds * (held ? 7 : 3.4)));
   };
   // ── The street that was touched: from there its light runs to both ends, and its name stands over the finger. ──
   let street: { it: Street; began: number } | null = null;
@@ -138,6 +160,48 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     board = sign;
   };
 
+  // ── What the box found: a light leaves the box, runs over the real streets to each place that has something, and lights it. ──
+  let ways: { steps: readonly Step[]; whole: number; lasts: number; began: number; there: () => void }[] = [];
+  /** Until when it moves although somebody is writing: as long as the city takes to answer. */
+  let shows = 0;
+  // The last number of its colour is how much of it is seen through the houses: a street that crosses in front is behind their roofs.
+  const run = (): Thing[] => ways.flatMap(({ steps, whole, lasts, began }, i): Thing[] => {
+    const since = clock - began;
+    const head = soft(-0.12, 1, since / lasts) * whole;
+    const left = soft(lasts + RUN.stays + RUN.goes, lasts + RUN.stays, since);
+    if (since > lasts) { ways[i]!.there(); ways[i]!.there = () => {}; }
+    const lit = steps.flatMap(({ at, along, gone: from }): Thing[] => {
+      const k = left * soft(0, 26, head - from);
+      // White at its front, and behind it the colour that no street has at night; once it is there, all of it is gold.
+      const hot = Math.exp(-Math.abs(head - from) / 42) * (since < lasts ? 1 : Math.exp(-(since - lasts) * 3));
+      const [r, g, b] = MINT.map((one, j) => k * (one + (GOLD[j]! - one) * soft(0, 0.5, since - lasts) + hot * 0.9)) as [number, number, number];
+      return k > 0.01 ? [{ at, along, wide: 7 + hot * 5, tall: 1, under: 0.5, cell: null, kind: 'line', tone: [r, g, b, 0.45] }] : [];
+    });
+    const front = since < lasts ? steps.find(({ gone: from }) => from >= head) : undefined;
+    return front ? [...lit, { at: [front.at[0], front.at[1], 3], wide: 30, tall: 30, under: 0.5, cell: null, tone: [1.1, 1.5, 1.35, 0] }] : lit;
+  });
+  const arrive = (key?: string) => { for (const sign of signs) for (const part of sign.parts) part.classList.toggle('is-here', sign.key === key); };
+  const find = (houses: readonly string[]) => {
+    ways = []; arrive();
+    if (!houses.length) { chosen.at = null; if (!frame) paint(); return; }
+    const sheet = document.querySelector('.cy-sheet')?.getBoundingClientRect();
+    const box = scene.getBoundingClientRect();
+    if (!city || over || walking() || !sheet) return;
+    // It comes out from behind the box: under the city on a telephone, and at its left on a wide screen.
+    const from = sheet.top > box.top + box.height * 0.45 ? under(sheet.left + sheet.width / 2, sheet.top + box.height * 0.1) : under(sheet.right - 20, within(sheet.bottom - 40, box.top + box.height * 0.62, box.bottom - 12));
+    shows = performance.now() + 4600;
+    houses.forEach((key, i) => {
+      const { foot, far } = PLACES[key as keyof typeof PLACES];
+      const [x, y] = pointAt(foot[0], foot[1], far);
+      const steps = from ? wayTo(from, [x, y]) : [];
+      const whole = steps.at(-1)?.gone ?? 0;
+      // One wave at a time, and it is the first place's: the others are lit by their own lights and names.
+      const there = i ? () => {} : () => { arrive(key); chosen.at = [x, y]; chosen.until = clock + 5; send(x, y, 0.9, 2.9); ears.hear?.('place', foot[0]); };
+      ways.push({ steps, whole, lasts: whole ? within(whole / RUN.speed, RUN.least, RUN.most) : 0, began: clock, there });
+    });
+    go();
+  };
+
   /** The city wakes where the wave has passed: before it, the streets are as empty as in the picture. */
   const awake = () => { if (awoken) return undefined; const at = front(); return wave?.wakes ? (x: number, y: number) => soft(0, 0.35, at - gone(Math.hypot(x - WAKES[0], y - WAKES[1]))) : () => 0; };
 
@@ -147,31 +211,31 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     fly(here, seconds); shine(seconds); hang();
     city.wind = soft(0.35, 0.9, Math.sin(clock * 0.19) * 0.5 + 0.5) * 0.9;
     const all = traffic.things(true, awake());
-    city.draw(clock, here, street ? [...glow(), ...all] : all);
+    city.draw(clock, here, [...run(), ...glow(), ...all]);
+    ways = ways.filter(({ lasts, began }) => clock - began < lasts + RUN.stays + RUN.goes);
   };
-  const busy = () => walking() || wave !== null || hand.power > 0.05;
+  const busy = () => walking() || wave !== null || ways.length > 0 || hand.power > 0.05;
   const turn = (now: number) => {
     frame = requestAnimationFrame(turn);
     const pace = few ? LIGHT : busy() ? LIVELY : CALM;
     const wait = now - last;
     if (wait < 1000 / pace - 3) return;
     slow = last && wait > 1000 / pace + 26 && wait < 400 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > SLOW) { slow = 0; step += 1; if (step === 1) { size = 1.25; fit(); } else if (step === 2) { size = 1; fit(); } else if (step === 3) { few = true; } else { stop(); paper.classList.remove('is-on'); over = true; return; } }
+    if (slow > SLOW) { slow = 0; step += 1; if (step < 3) fit(); else if (step === 3) few = true; else { stop(); paper.classList.remove('is-on'); over = true; return; } }
     last = now;
     const seconds = Math.min(0.1, wait / 1000);
     clock += seconds; traffic.go(seconds);
     paint(seconds);
+    if (writing()) stop();
   };
-  const writing = () => document.activeElement instanceof HTMLInputElement;
+  /** While somebody writes the city waits, except for as long as it takes to show them what was found. */
+  const writing = () => document.activeElement instanceof HTMLInputElement && performance.now() > shows;
   const go = () => { if (!frame && !over && city && seen && !document.hidden && !writing()) { last = 0; frame = requestAnimationFrame(turn); } };
   const stop = () => { cancelAnimationFrame(frame); frame = 0; };
   const again = () => { ears.near?.(seen); if (document.hidden || !seen || writing()) stop(); else go(); };
 
   // ── The hand. A name, a button and a card answer by themselves; everywhere else, it is the city that is touched. ──
-  const place = ({ clientX, clientY }: PointerEvent): readonly [number, number] | null => {
-    const [here, { left, top, width, height }] = [view(), scene.getBoundingClientRect()];
-    return groundAt(here.x + ((clientX - left) / width) * here.w, here.y + ((clientY - top) / height) * here.h, city?.cam, city?.still);
-  };
+  const place = ({ clientX, clientY }: PointerEvent) => under(clientX, clientY);
   const other = (event: Event) => Boolean((event.target as Element).closest('a, button, .cy-walk-foot'));
   let began = { x: 0, y: 0, at: 0 };
   const follow = (event: PointerEvent) => { const at = place(event); hand.on = at !== null; if (at) [hand.x, hand.y] = at; };
@@ -225,8 +289,9 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
         if (over || !city || picture.naturalWidth > city.widest) return;
         whole.add('ancha'); city.show({ picture, facts: all, form, span: [0, 1] }); if (!frame) paint();
       },
-      light: (key) => { if (!key) { chosen.at = null; return; } const [x, y] = near(key as keyof typeof PLACES); chosen.at = [x, y]; send(x, y, 1, 3.1); ears.hear?.('place', PLACES[key as keyof typeof PLACES].foot[0]); },
+      light: (key) => { if (!key) { chosen.at = null; return; } const [x, y] = near(key as keyof typeof PLACES); chosen.at = [x, y]; chosen.until = Infinity; send(x, y, 1, 3.1); ears.hear?.('place', PLACES[key as keyof typeof PLACES].foot[0]); },
     };
+    told.found = find; told.moved = drawn.current.look;
     watch.observe(scene); measure.observe(scene);
     document.addEventListener('visibilitychange', again);
     document.addEventListener('focusin', typing); document.addEventListener('focusout', typing);
@@ -244,6 +309,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
 
   return () => {
     over = true; stop(); watch.disconnect(); measure.disconnect(); board?.remove(); ears.near?.(false);
+    told.found = told.moved = undefined;
     document.removeEventListener('visibilitychange', again);
     document.removeEventListener('focusin', typing); document.removeEventListener('focusout', typing);
     scene.removeEventListener('pointerdown', press); scene.removeEventListener('pointermove', move); scene.removeEventListener('pointerup', lift); scene.removeEventListener('pointercancel', lift);

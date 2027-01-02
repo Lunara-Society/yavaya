@@ -685,6 +685,8 @@ effects wherever they fit, "a high tech and advanced website", a Granada "so muc
   depth when the city moves; a light under the finger; a wave that shows the houses in lines, from the cathedral when the page opens and from
   wherever it is touched; the street that is touched lights up with its real name; a colonial door of light into each of the fifteen places, from any
   page; and a button to hear the city, always off at first. All drawn and played by the telephone itself: nothing paid, no library.
+- **The city answers the box**: what was found is brought into view over the keyboard, a light runs to it along the real streets, and its name
+  lights up. With "Desktop site" on (his telephone) the city is drawn in less than half the points that it was at first.
 - **The rule for an effect changed** with his words: it belongs to the city or it answers somebody. Decoration that floats or pulses stays out.
 - **Unreal Engine**: not reachable from here. It needs Unreal open on a connected computer (there was none), or a rented graphics computer, which costs
   money: his to decide. The pictures are made with Blender, which is free (`tools/ciudad`).

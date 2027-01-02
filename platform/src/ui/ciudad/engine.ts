@@ -56,7 +56,7 @@ const VERTEX = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,1.-a.y);g
  */
 const GROUND = `${COMMON}varying vec2 v;
 uniform sampler2D pic,form;
-uniform vec4 view,wave;uniform float wind,mist,rich;
+uniform vec4 view,wave;uniform float wind,mist,rich,dark;
 uniform vec4 lamp[${LAMPS}],tone[${LAMPS}];
 void main(){
   vec2 p=view.xy+v*view.zw,s=moved(vec2((p.x-.5)/K,(.5-p.y)/K/R));
@@ -73,7 +73,7 @@ void main(){
   float sway=f.g*(.25+wind)*(.7+min(3.,686.*i)*.5)*step(.06,f.g);
   s.x+=sway*.0006*(sin(t*1.3+g.x*.06+g.y*.03)+.6*sin(t*2.9+g.x*.21));
   s.y-=sway*.00017*sin(t*1.7+g.x*.11);
-  vec3 c=texture2D(pic,at(s)).rgb*wet;
+  vec3 c=texture2D(pic,at(s)).rgb*wet*(1.-dark);
   if(rich>.5){
     vec3 m=texture2D(form,at(q0)).rgb;float l=dot(m,vec3(.299,.587,.114));
     vec2 n=vec2(m.b-l,m.r-l)*vec2(4.361,5.511);float e=clamp((l-.235)*1.875,0.,1.)*smoothstep(2300.,800.,z)*(1.-.62*step(.06,f.g)),nz=sqrt(max(0.,1.-dot(n,n)));
@@ -124,6 +124,7 @@ void main(){
   vec3 f=texture2D(facts,at(moved(vec2((p.x-.5)/K,(.5-p.y)/K/R)))).rgb;
   if(how.y>3.5&&how.y<4.5){float a=smoothstep(.07,.3,f.r)*tone.a;gl_FragColor=vec4(vec3(.012,.022,.026)*a,a);return;}
   float seen=smoothstep(-2.3,-.9,(how.x-near(f.b))*${f(255 / (IN - OUT))});
+  if(how.y>4.5)seen=max(seen,tone.a);
   if(seen<.01)discard;
   if(how.y<.5){gl_FragColor=texture2D(sheet,uv)*vec4(tone.rgb*tone.a,tone.a)*seen;return;}
   vec2 o=uv*2.-1.;
@@ -224,6 +225,8 @@ export class City {
   still = STILL;
   wind = 0;
   mist = 1;
+  /** How much of the city's own light is held back, so that another is seen: none of it is 0. */
+  dark = 0;
   /** Everything there is, or only what a telephone with little strength can draw. */
   rich = true;
   wave: Wave = { x: 0, y: 0, front: 0, power: 0 };
@@ -254,7 +257,7 @@ export class City {
 
   private ready(images: Images): boolean {
     const { gl } = this;
-    const ground = this.make(VERTEX, GROUND, 'pic facts form soft view span cam still t wind mist rich wave lamp tone');
+    const ground = this.make(VERTEX, GROUND, 'pic facts form soft view span cam still t wind mist rich dark wave lamp tone');
     const things = this.make(STAND, THINGS, 'sheet facts soft view span cam still t');
     if (!ground || !things) return false;
     [this.ground, this.things] = [ground, things];
@@ -314,7 +317,7 @@ export class City {
     gl.useProgram(ground.it);
     gl.uniform4f(ground.where.view!, view.x, view.y, view.w, view.h);
     gl.uniform3f(ground.where.cam!, ...cam); gl.uniform1f(ground.where.still!, this.still);
-    gl.uniform1f(ground.where.t!, seconds); gl.uniform1f(ground.where.wind!, this.wind); gl.uniform1f(ground.where.mist!, this.mist); gl.uniform1f(ground.where.rich!, this.rich && this.formed ? 1 : 0);
+    gl.uniform1f(ground.where.t!, seconds); gl.uniform1f(ground.where.wind!, this.wind); gl.uniform1f(ground.where.mist!, this.mist); gl.uniform1f(ground.where.rich!, this.rich && this.formed ? 1 : 0); gl.uniform1f(ground.where.dark!, this.dark);
     gl.uniform4f(ground.where.wave!, wave.x, wave.y, wave.front, wave.power);
     this.lit.fill(0);
     this.lamps.slice(0, LAMPS).forEach(({ at, power, reach, colour }, i) => { this.lit.set([...toCamera(at), power], i * 4); this.tones.set([...colour, reach], i * 4); });

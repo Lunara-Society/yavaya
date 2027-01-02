@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { Icon } from '@/ui/site/icons';
 import type { Answer } from './answer';
 import type { State, Words } from './box';
@@ -17,15 +18,15 @@ const toRoxi = (text: string): string => `/roxi/chat#di=${encodeURIComponent(tex
  * What the one box answers (box.tsx), in the order in which it helps: first what cannot wait, then what Roxi knows, what people
  * have published, the page that is for it, and, when there is nothing, what can be done about that.
  */
-export function Said({ answer, state, said, words, talk, again, ask }: { answer: Answer | null; state: State; /** What the answer is to. */ said: string; words: Words; talk: boolean; again: () => void; ask: (what: string) => void }) {
+export function Said({ answer, nth, state, said, words, talk, again, ask }: { answer: Answer | null; /** Which of the different answers it is: each one is written by its own line of light (said.css), and the telephones of an emergency are there at once. */ nth: number; state: State; /** What the answer is to. */ said: string; words: Words; talk: boolean; again: () => void; ask: (what: string) => void }) {
   const more = (name: string) => words.more.replace('{place}', name);
   return (
-    <section className="cy-answer" aria-label={words.answers} aria-busy={state === 'looking'} data-state={state}>
+    <section className="cy-answer" aria-label={words.answers} aria-busy={state === 'looking'} data-state={state} data-nth={answer?.urgent ? undefined : nth % 2}>
       {state === 'failed' || state === 'no_signal' ? (
         <div className="cy-trouble"><p>{words[state]}</p><button type="button" className="btn btn-line" onClick={again}>{words.again}</button></div>
       ) : answer ? (
         <>
-          {answer.understood?.length ? <div className="cy-heard"><p className="cy-small">{words.understood}</p><ul>{answer.understood.map((one) => <li key={one}>{one}</li>)}</ul></div> : null}
+          {answer.understood?.length ? <div className="cy-heard"><p className="cy-small">{words.understood}</p><ul>{answer.understood.map((one, i) => <li key={one} style={{ '--i': i } as CSSProperties}>{one}</li>)}</ul></div> : null}
           {answer.says ? (
             <div className={['cy-says', answer.urgent ? 'is-urgent' : '', answer.says.tone ? `is-${answer.says.tone}` : ''].filter(Boolean).join(' ')}>
               {answer.urgent ? null : <span className="cy-her" aria-hidden="true" />}

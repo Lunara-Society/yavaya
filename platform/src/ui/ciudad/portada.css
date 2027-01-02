@@ -63,6 +63,12 @@
 .is-gold .cy-tag { --cy-edge: #ffc653; }
 .is-gold .cy-tag svg { color: #ffc653; }
 .cy-places li:is(.is-near, .is-going, .is-lit, .is-chosen) .cy-tag { --cy-edge: #ffc653; }
+/* The light has come to it over the streets (alive.ts): it goes up the thread, and then the name has it. */
+.cy-names line.is-here { animation: cy-climb 0.34s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+.cy-places li.is-here .cy-foot::after { animation: cy-ring 0.7s cubic-bezier(0.1, 0.6, 0.3, 1); }
+.cy-places li.is-here .cy-tag > span::before { animation: cy-found 0.9s 0.24s both; }
+@keyframes cy-ring { from { transform: scale(0.3); opacity: 1; } 70% { transform: scale(2.1); opacity: 0; } to { transform: none; } }
+@keyframes cy-found { from { background: #051315; } 18% { background: #6b4e17; } to { background: #051315; } }
 .cy-places li:is(.is-near, .is-going, .is-lit, .is-chosen) .cy-tag svg { color: #ffc653; }
 .cy-tag:active > span::before, .is-going .cy-tag > span::before { background: #33270d; }
 .cy-tag:focus-visible { outline: none; }
@@ -87,7 +93,10 @@ html[data-city][data-theme="dark"] .site .cy-first > h1 { font-size: clamp(1.75r
 .cy-round.is-quiet { width: 44px; height: 44px; border-color: transparent; background: rgba(5, 19, 21, 0.72); color: #a9c2be; }
 .cy-round.is-quiet svg { width: 19px; height: 19px; }
 .cy-round.is-quiet[aria-pressed="true"] { color: #ffc653; }
-.cy-hand > div { display: grid; justify-items: end; gap: 6px; margin-top: auto; }
+.cy-hand > div { display: grid; justify-items: end; gap: 6px; margin-top: auto; transition: opacity 0.2s; }
+/* While the city is turned to what was found, in the strip over the keyboard: they are there again as the page goes back up. */
+.is-turned:not(.is-walking) .cy-hand > div:not(:focus-within) { opacity: 0; }
+.is-turned:not(.is-walking) .cy-hand > div:not(:focus-within) button { pointer-events: none; }
 /* The name of the street that was touched, over the finger that hides it: it is written in from the left, read, and gone. */
 .cy-street { position: absolute; z-index: 4; margin: 0; padding: 9px 14px; transform: translate(calc(-50% + var(--aside, 0px)), calc(-100% - 34px)); border-bottom: 2px solid #ffc653; background: #051315; color: #f3faf8; font: 650 1rem/1.15 var(--sans); white-space: nowrap; pointer-events: none; animation: cy-told 2.9s linear both; }
 @keyframes cy-told { from { opacity: 0; clip-path: inset(0 100% 0 0); } 9% { opacity: 1; clip-path: inset(0); } 86% { opacity: 1; } to { opacity: 0; clip-path: inset(0); } }
@@ -103,6 +112,9 @@ html[data-city][data-theme="dark"] .site .cy-sheet h2 { margin: 0; font-size: 1.
 html[data-city][data-theme="dark"] .pz[data-home] ~ .roxi .roxi-launch { display: none; }
 .cy-ask { position: relative; display: flex; align-items: center; height: 58px; padding: 0 6px 0 16px; border: 1px solid #3f736c; border-radius: 17px; background: #04100f; transition: border-color 0.12s; }
 .cy-ask:focus-within { border-color: #36f5d0; box-shadow: 0 0 0 1px #36f5d0; }
+/* While what they wrote is being looked for, a light goes along the foot of the box. */
+@media (prefers-reduced-motion: no-preference) { .cy-ask[data-looking]::after { content: ""; position: absolute; inset: auto 17px -1px; height: 2px; background: linear-gradient(90deg, transparent, #ffc653, transparent) 0 0 / 36% 100% no-repeat; pointer-events: none; animation: cy-seek 0.85s 0.1s linear 14 both; } }
+@keyframes cy-seek { from { background-position: -56% 0; } to { background-position: 156% 0; } }
 .cy-ask > svg { flex: none; width: 22px; height: 22px; color: #93a9a6; }
 html[data-city][data-theme="dark"] .site .cy-ask input { flex: 1; min-width: 0; height: 100%; min-height: 0; margin: 0; padding: 0 10px; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: #f3faf8; font: 500 1.1rem/1.2 var(--sans); }
 .cy-ask input::placeholder { color: #93a9a6; opacity: 1; }
@@ -312,7 +324,7 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cy-names line.is-going, .cy-card { animation: none; }
+  .cy-names line:is(.is-going, .is-here), .cy-card, .cy-places li.is-here .cy-foot::after, .cy-places li.is-here .cy-tag > span::before { animation: none; }
   .cy-rising picture, .cy-glow i, .cy-life, .cy-pic.is-whole { transition: none; }
 }
 @media (forced-colors: active) { .cy-tag > span { border: 1px solid; clip-path: none; } .cy-tag > span::before { content: none; } }

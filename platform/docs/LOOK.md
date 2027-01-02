@@ -225,6 +225,14 @@ members find it. `tests/integration/at-once.test.ts` holds it to all this. Witho
 The places where something was found grow bright in the city, and only those: it is the one light that says something, and it says
 what is true.
 
+**The city answers too** (2 January 2027). With the keyboard up a telephone has only a strip of the city over the box, and it showed roofs
+whatever was asked. Now it turns to what was found (`turn.ts`): the name and its ground come into the strip, and as the page goes back up
+the city goes back with it. Then the city holds its own light back for a second, and a light leaves the box, runs along the real streets to
+the place (`wayTo` in `traffic.ts`: the shortest way over the map's own streets), climbs its thread and lights its name (`find` in `alive.ts`).
+Once for each thing that is asked, not for each letter, and again when they press the arrow. It is a light, and not a way to walk: nothing
+says that it is, and no distance is told from it. The answer itself never waits for any of this: a line of light writes it in less than half a
+second, and what was understood is underlined in gold. The telephones of an emergency are there at once, with nothing that moves.
+
 ### Explorar
 
 The round button with four arrows. The city fills the screen; it is moved with a finger, brought nearer with two, with the buttons
@@ -264,7 +272,8 @@ It comes last, after everything that somebody is waiting for, and it is not need
 - never for whoever asked their telephone for less movement, or pressed "Detener el movimiento" (remembered in that browser), nor for
   whoever saves data or has little signal (`quiet.ts`);
 - the water and the mist first, with what was there already; what is heavier (the shape of the houses, the people) after them;
-- not while the page is hidden, the city is out of sight, or somebody is writing;
+- not while the page is hidden, the city is out of sight, or somebody is writing, except for as long as it takes to show what was found;
+- never in more points than the telephone's glass shows (`POINTS`): with "Desktop site" on, the page is as large as a computer's;
 - a telephone that cannot keep up draws fewer points, then fewer times, and if it still cannot, the city stays still.
 
 ### Doors of light

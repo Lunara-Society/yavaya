@@ -56,6 +56,45 @@ export function streetAt(x: number, y: number, metres: number): Street | null {
   return { name: NAMES[nearest.name]!, pieces: pieces.filter(({ name }) => name === nearest.name).map(({ at, along }) => ({ at, along, away: Math.max(0, Math.hypot(at[0] - x, at[1] - y) - Math.hypot(...along)) })) };
 }
 
+/** A piece of the way that a light runs: its middle, half of it as a step, and how far from the beginning it is. */
+export type Step = { at: readonly [number, number, number]; along: readonly [number, number]; gone: number };
+/** How long a piece is; how far from the last corner the light still goes on to the place itself; and how near two corners are for it to go from one to the other. */
+const [PIECE, ASIDE, BESIDE] = [9, 70, 45] as const;
+/**
+ * The shortest way from one point to another along the real streets, in pieces of a few metres: what runs over it is a light, and
+ * nobody is told that it is a way to walk. Empty when no street goes near the place: the lake and the fields have none here.
+ */
+export function wayTo(from: readonly [number, number], to: readonly [number, number]): Step[] {
+  const all = [...new Set([...WAYS, ...WALKS])];
+  // Where a street ends beside the path of a square, somebody on foot goes on, though the map does not join the two.
+  const beside = all.flatMap((a) => all.filter((b) => b > a && long([a, b]) < BESIDE).map((b): Way => [a, b]));
+  const next = leaving([...pairs([...WAYS, ...WALKS]), ...beside]);
+  const off = (i: number, [x, y]: readonly [number, number]) => Math.hypot(corner(i)[0] - x, corner(i)[1] - y);
+  const nearest = (point: readonly [number, number]) => [...next.keys()].reduce((best, i) => (off(i, point) < off(best, point) ? i : best));
+  const [first, last] = [nearest(from), nearest(to)];
+  if (off(last, to) > ASIDE * 2) return [];
+  // From the nearest corner that is still open, over and over, until it is the last one.
+  const [far, by, open] = [new Map([[first, 0]]), new Map<number, number>(), new Set([first])];
+  for (let here = first; open.size && here !== last; ) {
+    here = [...open].reduce((best, i) => (far.get(i)! < far.get(best)! ? i : best));
+    open.delete(here);
+    for (const there of next.get(here)!) { const gone = far.get(here)! + long([here, there]); if (gone < (far.get(there) ?? Infinity)) { far.set(there, gone); by.set(there, here); open.add(there); } }
+  }
+  if (!far.has(last)) return [];
+  const corners: (readonly [number, number])[] = off(last, to) < ASIDE ? [to] : [];
+  for (let i: number | undefined = last; i !== undefined; i = by.get(i)) corners.unshift(corner(i));
+  const steps: Step[] = [];
+  let gone = 0;
+  for (const [i, b] of corners.slice(1).entries()) {
+    const a = corners[i]!;
+    const whole = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const many = Math.max(1, Math.round(whole / PIECE));
+    for (let k = 0; k < many; k += 1) { const m = (k + 0.5) / many; steps.push({ at: [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, 0.3], along: [(b[0] - a[0]) / many / 2, (b[1] - a[1]) / many / 2], gone: gone + whole * m }); }
+    gone += whole;
+  }
+  return steps;
+}
+
 /** Where the boats go, in the open water, and where the stalls stand: at the corners of the park, on La Calzada and before the market. */
 const LAKE: readonly (readonly [number, number])[] = [[430, -140], [520, -300], [610, -470], [700, -640], [640, -830], [560, -930], [630, -1150], [720, -1330], [830, -1560], [900, -1300], [860, -1000], [800, -760], [690, -430], [540, -190]];
 const STALLS: readonly (readonly [number, number])[] = [[-1, 72], [-66, -51], [-4, -41], [-61, 74], [-90, -302], [-112, -301], [-136, -303]];

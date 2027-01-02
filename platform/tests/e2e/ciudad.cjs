@@ -92,6 +92,26 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     await page.context().close();
   }
   {
+    // What the box finds is shown in the city: the strip over the keyboard has the place in it, and a light goes there.
+    const page = await visit();
+    const alive = await page.waitForSelector('.cy-life.is-on', { timeout: 20_000 }).then(() => true, () => false);
+    await page.waitForTimeout(2500);
+    await write(page, 'bicicleta', '.cy-places li.is-lit');
+    const house = await page.locator('.cy-places li.is-lit').first().getAttribute('data-house');
+    const here = await page.waitForSelector(`.cy-places li[data-house="${house}"].is-here`, { state: 'attached', timeout: 15_000 }).then(() => true, () => false);
+    await page.waitForTimeout(500);
+    const seen = () => page.evaluate((key) => { const [name, head, sheet] = [`.cy-places li[data-house="${key}"] .cy-tag`, '.pz-top', '.cy-sheet'].map((one) => document.querySelector(one).getBoundingClientRect()); return { in: name.top >= head.bottom - 1 && name.bottom <= sheet.top + 1 && name.left >= 0 && name.right <= innerWidth, strip: Math.round(sheet.top - head.bottom), down: new DOMMatrix(getComputedStyle(document.querySelector('.cy-ground')).transform).f }; }, house);
+    const strip = await seen();
+    await shot(page, '1d-responde');
+    check('the city turns to what was found, over the box, and a light goes there', strip.in && strip.strip < 190 && (here || !alive), `${house}, ${strip.strip} px of city, ${Math.round(strip.down)} px down, light ${here}`);
+    await page.evaluate(() => { document.activeElement.blur(); scrollTo({ top: 0, behavior: 'instant' }); }); await page.waitForTimeout(500);
+    const top = await seen();
+    check('as the page goes back up, the city is where it was', top.in && Math.abs(top.down) < 1, `${Math.round(top.down)} px`);
+    await page.locator('.cy-clear').tap(); await page.waitForTimeout(900);
+    check('without the words, nothing stays lit', (await page.locator('#ciudad :is(.is-lit, .is-here)').count()) === 0);
+    await page.context().close();
+  }
+  {
     const page = await visit();
     await write(page, 'plomero', '.cy-door');
     await shot(page, '2-plomero');
