@@ -14,10 +14,19 @@ export function subjectAt(key: string, seconds = 0, duration = 0): Subject {
   if (key === 'movilidad') return 'moto';
   if (key !== 'mercado') return 'district';
   if (Math.abs(duration - 29) < .25) {
-    if (seconds >= 4.1 && seconds < 7.05) return 'zapatos';
-    if (seconds >= 9.25 && seconds < 24.5) return 'moto';
+    if (seconds >= 3.93 && seconds < 7.1) return 'zapatos';
+    if (seconds >= 7.77 && seconds < 24.94) return 'moto';
   }
   return 'mercado';
+}
+
+// Read once at the tap. The lower-frequency lighting events can be several
+// frames behind a visible cut, especially on a busy device.
+export function wallCue(key:string,player:{readonly currentTime:number;readonly duration:number}|null):WallCue {
+  const at=player?.currentTime ?? 0;
+  const duration=player?.duration ?? 0;
+  const seconds=Number.isFinite(at) && at>0 && at<duration ? at : 0;
+  return {seconds,subject:subjectAt(key,seconds,duration)};
 }
 
 export function pathAction(path: string, label: string, icon: string): SceneAction {

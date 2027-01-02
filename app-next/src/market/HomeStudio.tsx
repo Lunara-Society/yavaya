@@ -1,12 +1,14 @@
 import {useCallback, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Image, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
+import type {VideoPlayer} from 'expo-video';
+import type {RefObject} from 'react';
 import {filmOf, playable} from '../films/library';
 import {Icon} from '../hub/icons';
 import {S} from '../strings';
 import {STUDIO as W} from '../words/studio';
 import {StudioLight, studioTone} from './StudioLight';
 import {WallReveal} from './StudioPortal';
-import {subjectAt, type Subject, type WallCue} from './studioActions';
+import {subjectAt, wallCue, type Subject, type WallCue} from './studioActions';
 import {courier, sanctuaryCover} from './Light';
 import {PortalFilm} from './PortalFilm';
 import {Sculpture} from './Sculpture';
@@ -33,11 +35,10 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute
   const [error,fail]=useState(false);
   const failed=useCallback(()=>fail(true),[]);
   const playing=loaded && !error && canPreview(source,active||warm,still);
-  const position=useRef(0);
+  const display=useRef<VideoPlayer|null>(null);
   const [subject,setSubject]=useState<Subject>(()=>subjectAt(district.key));
   const last=useRef(subject);
   const clock=useCallback((seconds:number,duration:number)=>{
-    position.current=seconds;
     const next=subjectAt(district.key,seconds,duration);
     if (next!==last.current) {last.current=next;setSubject(next);}
   },[district.key]);
@@ -63,10 +64,10 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute
           onLoad={()=>setLoaded(true)} accessible={false}/>
         {loaded && !still && <StudioLight active={active&&ambient&&!paused&&!busy} tone={tone} from={origin}/>}
         <Pressable testID="studio-screen" accessibilityRole="button" accessibilityLabel={S.studioFilm(district.title)}
-          accessibilityHint={W.choices(name)} disabled={busy} onPress={()=>cine({seconds:playing?position.current:0,subject:playing?last.current:subjectAt(district.key)})} style={[s.glass,aperture,
+          accessibilityHint={W.choices(name)} disabled={busy} onPress={()=>cine(wallCue(district.key,playing?display.current:null))} style={[s.glass,aperture,
             {backgroundImage:spill(district.aspect,tone)}]}>
           <View pointerEvents="none" style={[s.projection,projection(district.aspect)]}>
-            {playing ? <Projection key={id} id={id} source={source} clock={clock} paused={paused||!active}
+            {playing ? <Projection key={id} id={id} source={source} display={display} clock={clock} paused={paused||!active}
               audible={audio} failed={failed}/> : <Still key={id} id={id}/>}
             <WallReveal key={district.key} tone={tone} motion={active&&ambient&&!still&&!busy&&!paused}/>
           </View>
@@ -116,7 +117,8 @@ function Still({id}:{id:number}) {
   </View>;
 }
 
-function Projection({id,source,paused,audible,failed,clock}:{
+function Projection({id,source,paused,audible,failed,clock,display}:{
+  display:RefObject<VideoPlayer|null>;
   clock:(time:number,duration:number)=>void;
   id:number;source:number|string;paused:boolean;audible:boolean;failed:()=>void;
 }) {
@@ -127,7 +129,7 @@ function Projection({id,source,paused,audible,failed,clock}:{
   const start=showcases[id]!.key==='mercado'?1.12:0;
   return <>
     <View style={[StyleSheet.absoluteFill,!ready&&s.hidden]}>
-      <PortalFilm asset={asset} clock={clock} ready={reveal} failed={failed} paused={paused} start={start} audible={ready&&audible}/>
+      <PortalFilm asset={asset} display={display} clock={clock} ready={reveal} failed={failed} paused={paused} start={start} audible={ready&&audible}/>
     </View>
     {!ready&&<Still id={id}/>}
   </>;

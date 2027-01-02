@@ -6,7 +6,7 @@ import { STUDIO as W } from '../words/studio';
 import { StudioPaths } from './StudioPaths';
 import { studioTone } from './StudioLight';
 import { FocusRing } from './StudioPortal';
-import { studioActions, subjectAt, type Subject, type WallCue } from './studioActions';
+import { studioActions, subjectAt, wallCue, type Subject, type WallCue } from './studioActions';
 import { Bloom } from './Bloom';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -75,6 +75,10 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   const openPaths = () => {
     if (browsing || !foreground || !studio) return;
     if (studio.tactile && studio.motion) tick();
+    if (shop && visible && ready && !landing) {
+      seen.current=wallCue(exhibit.key,player).subject;
+      setSubject(seen.current);
+    }
     direct.current=false;mark(true);
     setOptions(false);show(true);
   };

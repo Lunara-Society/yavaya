@@ -172,6 +172,8 @@ if [ -n "${PHONE:-}" ]; then
   part "studio"
   sleep 2; picture "01-studio"
   studio_cinema "Ampliar video de Mercadito" "01-studio-cinema" "01-studio-back" Mercadito
+  # Let the 29 s preview reach the wireframe and assembled motorcycle.
+  sleep 5
   if touch_on "Ver película de Mercadito" press; then
     sleep 2; picture "01-studio-actions"
     studio_has "(Buscar un producto|Buscar una moto|Buscar zapatos)" || problem "studio: missing film actions"

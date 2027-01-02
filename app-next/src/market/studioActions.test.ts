@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {ROOMS} from '../hub/rooms.ts';
 import {showcases} from './showcase.ts';
-import {studioActions,subjectAt} from './studioActions.ts';
+import {studioActions,subjectAt,wallCue} from './studioActions.ts';
 import {readReel} from './glass.ts';
 import {previewListing,reelPosition,refreshMs,retryMs,searchNews,untilRefresh} from './miradorFacts.ts';
 
@@ -26,12 +26,24 @@ test('exhibits use existing destinations, respect build exclusions and leave Apr
 });
 
 test('real edit points switch from bag to shoes to motorbike and back, including scrubs',()=>{
-  for (const t of [0,3.95,7.1,8,24.8,28,29,NaN]) assert.equal(subjectAt('mercado',t,29),'mercado');
-  for (const t of [4.3,5.5,6.9]) assert.equal(subjectAt('mercado',t,29),'zapatos');
-  for (const t of [10,14,23.5,13]) assert.equal(subjectAt('mercado',t,29),'moto');
+  for (const t of [0,3.83,7.1,7.55,24.98,28,29,NaN]) assert.equal(subjectAt('mercado',t,29),'mercado');
+  for (const t of [3.98,4.3,5.5,6.9]) assert.equal(subjectAt('mercado',t,29),'zapatos');
+  for (const t of [7.8,8.05,8.7,9.14,10,14,23.5,24.85,13]) assert.equal(subjectAt('mercado',t,29),'moto');
   for (const duration of [0,NaN,20,89]) assert.equal(subjectAt('mercado',14,duration),'mercado');
   assert.equal(subjectAt('salud',12,29),'district');
   assert.equal(subjectAt('movilidad'),'moto');
+});
+test('the tap follows the visible wireframe through both cuts even between lighting events',()=>{
+  for (let frame=0;frame<870;frame++) {
+    const currentTime=frame/30;
+    const snap=wallCue('mercado',{currentTime,duration:29});
+    const expected=frame>=234 && frame<=748 ? 'moto' : frame>=118 && frame<213 ? 'zapatos' : 'mercado';
+    assert.equal(snap.subject,expected,'frame '+frame);
+    assert.equal(snap.seconds,currentTime);
+  }
+  assert.deepEqual(wallCue('mercado',null),{seconds:0,subject:'mercado'});
+  assert.equal(wallCue('mercado',{currentTime:8.1,duration:41}).subject,'mercado');
+  assert.equal(wallCue('mercado',{currentTime:NaN,duration:29}).seconds,0);
 });
 test('both motorcycles open the same options, without acting on the member’s behalf',()=>{
   const motorcycle=studioActions('mercado','moto');
