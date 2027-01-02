@@ -12,7 +12,7 @@ for a in sys.argv[3:]:
 # Cleaned once, and kept: the mix is tried many times.
 import os
 if not os.path.exists(C):
-    c = look.Clean(); al, no = c.run(np.clip(L['Denoising Albedo'], 0, 1), hdr=False), L['Denoising Normal']; out = {'Depth': L['Depth']}
+    c = look.Clean(); al, no = c.run(np.clip(L['Denoising Albedo'], 0, 1), hdr=False), L['Denoising Normal']; out = {'Depth': L['Depth'], 'Normal': no.astype(np.float16)}
     for k in look.GAIN:
         if f'Combined_{k}' in L: out[k] = c.run(np.clip(L[f'Combined_{k}'], 0, 400), al, no).astype(np.float16); print(k, round(time.time() - t), 's', flush=True)
     np.savez(C, **out)

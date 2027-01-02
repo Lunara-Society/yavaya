@@ -106,8 +106,13 @@ if (depthKb > 10) failures.push(`the depth engine: ${depthKb.toFixed(1)} KB (bud
  * them, and no page counts them above. Held here, since 1 January 2027: its styles, which every page of the city has on top of
  * its own (7.1 KB when written), and what comes after the first screen: the movement, the walk and how an answer looks. That last
  * one has had its own styles since the evening of that day, and no longer puts them on a page where nobody has asked anything.
+ *
+ * 2 January 2027, the owner asked for a city that is "so much more alive": the movement went from 7 to 17 KB. What it has now is the
+ * streets of Granada with their names, each lit window, the traffic, the light under a finger and the wave that shows the houses in
+ * lines; all of it comes when the page is whole, and never to whoever saves data. The doors of light and the sound are pieces of
+ * their own: the first comes when nobody is waiting, and the second only to whoever presses for it.
  */
-const CITY = { 'styles-css': 8, alive: 7, explore: 6, said: 6 };
+const CITY = { 'styles-css': 8.5, alive: 17, doors: 6, sound: 4, explore: 6, said: 6 };
 const city = Object.entries(CITY).map(([piece, most]) => {
   const files = Object.entries(lazy).find(([key]) => key.includes('ui/ciudad/') && key.endsWith(`./${piece}`))?.[1]?.files ?? [];
   const weighs = files.reduce((sum, f) => sum + kb(f), 0);

@@ -1,6 +1,6 @@
 /**
- * The city by night (docs/LOOK.md), as somebody uses it on a phone: a place and back, their zone, the one box, the walk, publishing
- * and coming back from signing in. It only reads, so it can be run on the live site. LINK=1 comes in by the link of "Seeing it
+ * The city by night (docs/LOOK.md), as somebody uses it on a phone: a place and back through its door of light, a street that says
+ * its name, the sound, their zone, the one box, the walk, publishing and coming back from signing in. It only reads, so it can be run on the live site. LINK=1 comes in by the link of "Seeing it
  * first", for when its switch is off.
  *
  *   BASE=http://localhost:3000 [LINK=1] [SIGN_IN=email:password] [SHOTS=dir] node tests/e2e/ciudad.cjs
@@ -45,6 +45,34 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     await page.evaluate(() => scrollTo(0, 1100)); await page.waitForTimeout(300);
     await page.locator('.cy-all a').nth(7).tap(); await page.waitForTimeout(2000); await page.goBack(); await page.waitForTimeout(1200);
     check('back from the list is at the same height', Math.abs((await page.evaluate(() => scrollY)) - 1100) < 160);
+    await page.context().close();
+  }
+  {
+    // The city lives: a street that is touched says its name, the sound is off until it is asked for, and a door opens into a place.
+    const page = await visit();
+    const alive = await page.waitForSelector('.cy-life.is-on', { timeout: 20_000 }).then(() => true, () => false);
+    check('the city lives', alive);
+    await page.waitForTimeout(3000);
+    let street = '';
+    // Calle Atravesada goes down by the right of the screen; where exactly, each telephone has it a little aside.
+    for (let x = 380; x > 330 && !street; x -= 6) { await page.touchscreen.tap(x, 430); await page.waitForTimeout(260); street = await page.evaluate(() => document.querySelector('.cy-street')?.textContent ?? ''); }
+    await shot(page, '1b-calle');
+    check('a street that is touched says its name', /^(Calle|Avenida) /.test(street), street);
+    const ear = page.locator('.cy-hand button[aria-pressed]');
+    const before = await ear.getAttribute('aria-pressed');
+    await ear.tap(); await page.waitForTimeout(900);
+    const during = await ear.getAttribute('aria-pressed');
+    await ear.tap(); await page.waitForTimeout(300);
+    check('the sound is off until somebody asks for it, and goes when they say so', before === 'false' && during === 'true' && (await ear.getAttribute('aria-pressed')) === 'false');
+    const opened = page.waitForSelector('.cy-portal', { state: 'attached', timeout: 5000 }).then(() => true, () => false);
+    await page.locator('.cy-places li[data-house="community"] .cy-tag').tap();
+    const door = await opened;
+    await page.waitForURL('**/community');
+    // The page answers while the door is still open over it, and the door goes by itself.
+    const under = await page.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.cy-portal') === null);
+    await shot(page, '1c-puerta');
+    const gone = await page.waitForSelector('.cy-portal', { state: 'detached', timeout: 20_000 }).then(() => true, () => false);
+    check('a door of light opens into the place, takes no touch from the page, and goes', door && under && gone, `opened ${door}, free ${under}, gone ${gone}`);
     await page.context().close();
   }
   {
@@ -144,6 +172,10 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     const page = await visit('/', { reducedMotion: 'reduce' });
     await page.waitForTimeout(1500);
     check('whoever asked for less movement has a still city', (await page.locator('.cy-life.is-on').count()) === 0);
+    await page.locator('.cy-places li[data-house="work"] .cy-tag').tap();
+    const door = await page.waitForSelector('.cy-portal', { state: 'attached', timeout: 900 }).then(() => true, () => false);
+    await page.waitForURL('**/work');
+    check('and goes into a place with no door in between', !door);
     await page.context().close();
   }
   {

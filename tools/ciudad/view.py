@@ -34,7 +34,8 @@ def flat():
     d = [CAMERA[t] - CAMERA[c] for c, t in (('cx', 'tx'), ('cy', 'ty'), ('cz', 'tz'))]; n = math.hypot(*d); slope = math.hypot(d[0], d[1]) / n / (0.5 / math.tan(math.radians(CAMERA['lens'] / 2)) * RATIO); return CAMERA['cz'], slope, 0.5 * slope + d[2] / n
 
 if __name__ == '__main__':
-    print('CAMERA = {{ height: {:.0f}, slope: {:.4f}, rise: {:.4f} }}'.format(*flat()))
+    at, to = [CAMERA[k] for k in ('cx', 'cy', 'cz')], [CAMERA[k] for k in ('tx', 'ty', 'tz')]; n = math.dist(at, to); f = [(b - a) / n for a, b in zip(at, to)]; h = math.hypot(f[0], f[1]); r = (f[1] / h, -f[0] / h, 0.0); u = (r[1] * f[2], -r[0] * f[2], r[0] * f[1] - r[1] * f[0]); five = lambda v: '[' + ', '.join(f'{q:.5f}'.rstrip('0').rstrip('.') for q in v) + ']'
+    print('CAMERA = {{ height: {:.0f}, slope: {:.4f}, rise: {:.4f}'.format(*flat()) + f', at: {five(at)}, right: {five(r)}, up: {five(u)}, ahead: {five(f)}, zoom: {0.5 / math.tan(math.radians(CAMERA["lens"] / 2)):.5f} }}')
     for k in SITES:
         x, y = STANDS.get(k, SITES[k][:2]); u, v, far = see(x, y, 0.3)
         print(f"{k}: foot: [{u:.4f}, {v:.4f}], far: {far:.0f}, light: [{', '.join(f'{q:.4f}' for q in pool(k))}]")

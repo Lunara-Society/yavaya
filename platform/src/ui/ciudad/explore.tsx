@@ -84,12 +84,13 @@ export function Explore({ places, words, drawn, onLeave }: { places: Spot[]; wor
   const choose = useCallback((key: string | null) => {
     setChosen(key);
     setMoved(true);
+    drawn.current?.light(key);
     if (!key || !scene) return;
     const { foot } = PLACES[key as keyof typeof PLACES];
     // Its ground is left where the building that rises from it stands (.cy-rising), over the words.
     const ground = scene.querySelector<HTMLElement>('.cy-ground')!;
     fly({ x: foot[0], y: foot[1] + ((0.5 - FOOT) * scene.clientHeight) / (ground.offsetHeight * TO_A_PLACE), zoom: TO_A_PLACE });
-  }, [fly, scene]);
+  }, [fly, scene, drawn]);
 
   // The scene grows to the whole screen, and what is behind it waits.
   useEffect(() => {

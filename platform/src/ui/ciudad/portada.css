@@ -37,7 +37,7 @@
 .cy-glow i { position: absolute; left: calc(var(--px) * 100%); top: calc(var(--py) * 100%); width: calc(var(--pw) * 100%); height: calc(var(--ph) * 100%); background: #36f5d0; -webkit-mask: var(--luz) 50% / 100% 100% no-repeat; mask: var(--luz) 50% / 100% 100% no-repeat; opacity: 0; transition: opacity 0.16s, background-color 0.16s; }
 .cy-glow .is-first { opacity: 0.3; }
 .cy-glow .is-gold { background: #ffb43a; opacity: 0.46; }
-.cy-glow i:is(.is-near, .is-going, .is-lit, .is-chosen) { background: #ffb43a; opacity: 0.95; }
+.cy-glow i:is(.is-near, .is-going, .is-lit, .is-chosen) { background: #ffb43a; opacity: 0.62; }
 
 /* ── The names: a thin beam from the ground of each place to its name ── */
 .cy-names { z-index: 3; pointer-events: none; }
@@ -86,6 +86,11 @@ html[data-city][data-theme="dark"] .site .cy-first > h1 { font-size: clamp(1.75r
 .cy-round:disabled { color: #5c7673; border-color: #1d3b38; cursor: default; }
 .cy-round.is-quiet { width: 44px; height: 44px; border-color: transparent; background: rgba(5, 19, 21, 0.72); color: #a9c2be; }
 .cy-round.is-quiet svg { width: 19px; height: 19px; }
+.cy-round.is-quiet[aria-pressed="true"] { color: #ffc653; }
+.cy-hand > div { display: grid; justify-items: end; gap: 6px; margin-top: auto; }
+/* The name of the street that was touched, over the finger that hides it: it is written in from the left, read, and gone. */
+.cy-street { position: absolute; z-index: 4; margin: 0; padding: 9px 14px; transform: translate(calc(-50% + var(--aside, 0px)), calc(-100% - 34px)); border-bottom: 2px solid #ffc653; background: #051315; color: #f3faf8; font: 650 1rem/1.15 var(--sans); white-space: nowrap; pointer-events: none; animation: cy-told 2.9s linear both; }
+@keyframes cy-told { from { opacity: 0; clip-path: inset(0 100% 0 0); } 9% { opacity: 1; clip-path: inset(0); } 86% { opacity: 1; } to { opacity: 0; clip-path: inset(0); } }
 
 /* ── The box and its sheet ───────────────────────────────────────── */
 .cy-sheet { position: relative; z-index: 4; min-height: calc(var(--under) + 22px); margin-top: -22px; padding: 18px var(--gutter) 20px; border-top: 1px solid #1d4a45; border-radius: 24px 24px 0 0; background: #091719; }
@@ -294,6 +299,7 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
   .cy-desk { display: block; margin: 0; padding: 24px 32px 28px; background: #0b2e2a; color: #f3faf8; font-size: 2.1rem; font-weight: 600; line-height: 1.34; }
   .cy-first { --top: 116px; --dock: 124px; }
   .cy-first > h1, .cy-first :is(.cy-hand, .cy-tag, .cy-walk-top, .cy-walk-hand, .cy-walk-foot), .cy-sheet, .cy-band > .wrap, [data-city][data-theme="dark"] .pz[data-home] :is(.pz-top, .pz-dock, .pz-foot) { zoom: 1.8; }
+  .cy-street { padding: 16px 24px; border-bottom-width: 4px; font-size: 1.8rem; }
   .cy-band { padding: 84px 0; }
   .cy-all, .cy-day { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 12px; }
   .cy-trust, .cy-shop .wrap, .cy-roxi .wrap, [data-city][data-theme="dark"] .pz[data-home] .pz-foot-in { grid-template-columns: minmax(0, 1fr); }

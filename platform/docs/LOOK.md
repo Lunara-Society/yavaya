@@ -235,16 +235,53 @@ telephone's "back", Escape and the arrow ("Volver") leave, and whoever leaves is
 
 ### Life
 
-The lake moves, leaves answer a breath of wind, mist goes by, a light passes along a real street and is hidden by the houses in
-front of it, one window grows warmer (`engine.ts`, by hand, without a library). **One thing at a time, with quiet between them**,
-and a test listens for twenty minutes. None of it is a person, a car or a sale, and it is never said to be.
+Until 2 January 2027 one thing happened at a time, with quiet after it. That day the owner sent two videos (a portal that opens at
+night and throws its light on the floor, holograms in lines, things built and dissolved in light, interface sounds) and wrote: "I want
+that we use more special effects wherever you think it fits", "I want a high tech and advanced website", "The Granada city on our
+website can be so much more alive too". Since then the city lives all the time, and there is one rule for an effect: **it belongs to the
+city, or it answers somebody**. It is made of real things (the houses, the streets, the lake, a door), it is gold or mint, it is over
+soon, and nobody has to wait for it. What only decorates stays out as before: no sparkles that float, no glow round a card, nothing that
+pulses by itself, no violet.
+
+What there is, all drawn by the telephone itself, without a library (`engine.ts`, `traffic.ts`, `alive.ts`):
+
+- **The traffic.** Cars, taxis, pickups, mototaxis, motorbikes, the yellow buses, the carriages of Granada, people on foot, food stalls
+  that smoke and boats on the lake. They go along the real streets (`streets.ts`), turn where streets cross, and the houses hide them. In
+  each house somebody puts the light out now and then (`windows.ts`). None of it is a person, a trip or a sale, it is never said to be,
+  and nothing counts it.
+- **Depth.** The picture knows how far everything in it is. It holds its place as a small aircraft does, leans with the telephone or the
+  mouse, rises as the page goes up, and in the walk the near roofs pass before the far ones. It moves by a smoothed distance (`softly`,
+  in `engine.ts`): by the exact one, trees were torn into threads.
+- **The light of the hand.** It falls on the walls and roofs that look at it, as a lantern would.
+- **The wave.** From the door of the cathedral when the page is opened, and from wherever the city is touched: it runs over the real
+  ground and shows the houses in lines, gold at its front and mint behind. The first one wakes the city: before it has passed, a street is
+  empty.
+- **The street that is touched** lights up from end to end and says its real name (OpenStreetMap; a piece that has no name there says
+  nothing).
 
 It comes last, after everything that somebody is waiting for, and it is not needed:
 
 - never for whoever asked their telephone for less movement, or pressed "Detener el movimiento" (remembered in that browser), nor for
-  whoever saves data or has little signal;
+  whoever saves data or has little signal (`quiet.ts`);
+- the water and the mist first, with what was there already; what is heavier (the shape of the houses, the people) after them;
 - not while the page is hidden, the city is out of sight, or somebody is writing;
-- a telephone that cannot keep up draws less, and if it still cannot, the city stays still.
+- a telephone that cannot keep up draws fewer points, then fewer times, and if it still cannot, the city stays still.
+
+### Doors of light
+
+Whoever goes into one of the fifteen places, from any page, sees a door of Granada open where they touched (`doors.ts`): its light falls on
+the page, the place builds itself inside it out of cubes of light, they walk through, and the same building is left standing at the head of
+the page that they asked for. **It delays nobody.** The page is asked for by the same link at the same instant, the door stands open only for
+as long as that takes, and nothing under it stops answering. The first three take a little over a second, and the next ones less; with no page after
+2.6 seconds it closes by itself. Only the first page of a place has one: what people do every day, behind it, opens at once. It is not hung for whoever
+asked for quiet, saves data, or has a telephone that cannot draw it.
+
+### Sound
+
+Off until somebody presses for it, each time that the page is opened: nobody's telephone begins to sound by itself. It is made note by note
+by the browser (`sound.ts`), so there is nothing to download and no recording of anybody: crickets, the lake, a marimba in the park now and
+then, the hooves of a carriage, the bell of the cathedral; and a note where the city is touched, and a door. What moves says what it does in
+`ears.ts`, and does not know whether somebody hears it.
 
 ### Every other page
 

@@ -1,96 +1,256 @@
 import type { RefObject } from 'react';
-import { City, Hours, type View } from './engine';
+import { ears } from './ears';
+import { City, groundAt, pointAt, see, STILL, type Lamp, type Thing, type View } from './engine';
 import type { Drawn } from './life';
-import { PICTURE, WINDOWS } from './places';
+import { CAMERA, PICTURE, PLACES } from './places';
+import { streetAt, Traffic, type Street } from './traffic';
 
-/** Times a second: as many as the eye asks of water and mist, and fewer on a telephone with little memory. */
-const [FULL, LIGHT] = [30, 16] as const;
+/** Times a second: what water, mist and people ask for, what a wave or a hand asks for, and the most of a telephone with little memory. */
+const [CALM, LIVELY, LIGHT] = [30, 60, 20] as const;
 /** So many slow frames one after the other and less is drawn. */
 const SLOW = 24;
-const load = (src: string): Promise<HTMLImageElement> => new Promise((done, failed) => { const image = new Image(); image.decoding = 'async'; image.onload = () => done(image); image.onerror = failed; image.src = src; });
+/** The light under a finger: how high over the street, how far it reaches and how strong it is. Farther away it is larger, or nobody would see it there. */
+const HAND = { high: 26, reach: 78, power: 4.2, at: 550 } as const;
+const [GOLD, WHITE] = [[1, 0.72, 0.34], [1, 0.9, 0.7]] as const;
+/** From where the wave comes that wakes the city up: the door of the cathedral. Once for each time that the page is opened. */
+const WAKES = [8, -4] as const;
+let awoken = false;
+
+const image = (src: string): Promise<HTMLImageElement> => new Promise((done, failed) => { const one = new Image(); one.decoding = 'async'; one.onload = () => done(one); one.onerror = failed; one.src = src; });
+/** In the lighter of its two kinds of file, for whoever has it. */
+const load = (name: string): Promise<HTMLImageElement> => image(`/ciudad/${name}.avif`).catch(() => image(`/ciudad/${name}.webp`));
+const within = (value: number, least: number, most: number): number => Math.min(most, Math.max(least, value));
+const soft = (from: number, to: number, value: number): number => { const k = within((value - from) / (to - from), 0, 1); return k * k * (3 - 2 * k); };
+/** How far the front of a wave has gone at so many metres: what engine.ts counts it in. */
+const gone = (metres: number): number => Math.log(1 + metres / 55);
 
 /**
- * Draws the city as it moves (engine.ts) over its still picture, while somebody is looking: not with the page hidden, not with
- * the city out of sight, not while somebody writes in the box. A telephone that cannot keep up draws less, and if it still
- * cannot, the city stays still: a picture never stutters. Returns what ends it.
+ * Draws the city as it lives (engine.ts, traffic.ts) over its still picture, while somebody is looking: not with the page hidden,
+ * not with the city out of sight, not while somebody writes in the box. A telephone that cannot keep up draws less, and if it
+ * still cannot, the city stays still: a picture never stutters.
+ *
+ * It answers whoever touches it: a light falls on the houses under the finger, and from where the city is touched a wave runs over
+ * the real streets and shows them in lines; and if it is a street that is touched, it lights up from end to end, with its name.
+ * Whoever wants to hear it (ears.ts) is told of each. Returns what ends it.
  */
 export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: () => void): () => void {
   const scene = paper.parentElement;
   const ground = scene?.querySelector<HTMLElement>('.cy-ground');
   const shown = scene?.querySelector<HTMLImageElement>('.cy-pic img');
   if (!scene || !ground || !shown) return () => {};
-  let [city, hours, over, frame, seen, size] = [null as City | null, null as Hours | null, false, 0, true, 2];
-  let [fps, last, clock, slow, step] = [(navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4, 0, 0, 0, 0];
-  fps = fps <= 2 ? LIGHT : FULL;
-  if (fps === LIGHT) size = 1.25;
-  const aim: [number, number] = [0, 0];
+  const light = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4) <= 2;
+  const wide = window.matchMedia('(min-width: 700px)').matches;
+  const traffic = new Traffic(light ? 44 : wide ? 170 : 130, light ? 24 : wide ? 130 : 96);
+  let [city, over, frame, seen, size, few] = [null as City | null, false, 0, true, light ? 1.25 : 2, light];
+  let [last, clock, slow, step] = [0, 0, 0, 0];
+  const walking = () => scene.classList.contains('is-walking');
 
   const view = (): View => {
     const [a, b] = [scene.getBoundingClientRect(), ground.getBoundingClientRect()];
     return { x: (a.left - b.left) / b.width, y: (a.top - b.top) / b.height, w: a.width / b.width, h: a.height / b.height };
   };
   const fit = () => { const scale = Math.min(window.devicePixelRatio || 1, size); city?.size(scene.clientWidth * scale, scene.clientHeight * scale); };
-  const paint = () => { if (!city || !hours) return; const here = view(); const { lights, wind } = hours.at(clock, here); city.wind += (wind - city.wind) * 0.06; city.draw(clock, here, lights); };
+
+  // ── The camera: a small aircraft that holds its place, leans with whoever looks, and in the walk goes where they take it. ──
+  const aim: [number, number] = [0, 0];
+  const goal = (here: View): [number, number, number, number] => {
+    const near = within(here.w * 2, 0.3, 1);
+    const held = [(7 * Math.sin(clock * 0.105) + aim[0]) * near, (2.4 * Math.sin(clock * 0.16 + 1) + aim[1]) * near, (9 + 9 * Math.sin(clock * 0.075 - 1.5)) * near] as const;
+    // As the page goes up, it rises over the roofs.
+    if (!walking()) return [held[0], held[1] + within(-scene.getBoundingClientRect().top / scene.clientHeight, 0, 1) * 14, held[2], STILL];
+    // In the walk the near houses pass before the far ones, and what is in the middle stays under the finger.
+    const [x, y] = [here.x + here.w / 2, here.y + here.h / 2];
+    const row = y * CAMERA.slope - CAMERA.rise;
+    const far = row > 0.02 ? within(CAMERA.height / row, 380, 1500) : 1500;
+    return [held[0] * 0.4 + (x - 0.55) * 74, held[1] * 0.4 - (y - 0.55) * 26, held[2] * 0.4 + (1 / here.h - 1) * 14, 1 / far];
+  };
+  const fly = (here: View, seconds: number) => {
+    if (!city) return;
+    const k = 1 - Math.exp(-seconds * (walking() ? 7 : 2.6));
+    const [x, y, z, still] = goal(here);
+    city.cam = [city.cam[0] + (x - city.cam[0]) * k, city.cam[1] + (y - city.cam[1]) * k, city.cam[2] + (z - city.cam[2]) * k];
+    city.still += (still - city.still) * k;
+  };
+
+  // ── What stands over the city moves with its own roof, when the city moves enough for it to be seen. ──
+  const names = scene.querySelector<HTMLElement>('.cy-names')!;
+  const signs = Object.entries(PLACES).map(([key, { foot, far }]) => ({ foot, at: pointAt(foot[0], foot[1], far), parts: [...scene.querySelectorAll<HTMLElement | SVGElement>(`[data-house="${key}"]`)], put: '' }));
+  const hang = () => {
+    const [moves, w, h] = [walking(), names.offsetWidth, names.offsetHeight];
+    for (const sign of signs) {
+      const { x, y } = city && moves ? see(sign.at, city.cam, city.still) : { x: sign.foot[0], y: sign.foot[1] };
+      const [dx, dy] = [x - sign.foot[0], y - sign.foot[1]];
+      const put = Math.hypot(dx * w, dy * h) < 0.6 ? '' : `${Math.round(dx * w * 2) / 2},${Math.round(dy * h * 2) / 2}`;
+      if (put === sign.put) continue;
+      sign.put = put;
+      for (const part of sign.parts) {
+        const [a, b] = part instanceof SVGElement ? [dx * 1000, (dy * 1000) / PICTURE.ratio] : part.tagName === 'I' ? [dx * ground.offsetWidth, dy * ground.offsetHeight] : [dx * w, dy * h];
+        part.style.transform = put && `translate(${a.toFixed(1)}px, ${b.toFixed(1)}px)`;
+      }
+    }
+  };
+
+  // ── A wave at a time, and two lights: the one of the hand and the one of what was chosen. ──
+  let wave: { x: number; y: number; power: number; /** How far its front goes before it is gone. */ to: number; began: number; wakes: boolean } | null = null;
+  const send = (x: number, y: number, power = 0.9, to = 3.5, wakes = false) => { if (wave?.wakes) awoken = true; wave = { x, y, power, to, began: clock, wakes }; go(); };
+  const front = () => (wave ? (clock - wave.began) * (wave.wakes ? 0.86 : 1.05) : 0);
+  const hand = { x: 0, y: 0, down: false, until: 0, want: 0, power: 0, on: false };
+  const chosen = { at: null as readonly [number, number] | null, power: 0 };
+  const lamp = (x: number, y: number, power: number, colour: Lamp['colour'], large = 1): Lamp => { const far = Math.hypot(x - CAMERA.at[0], y - CAMERA.at[1]); const k = within(far / HAND.at, 0.8, 2.6) * large; return { at: [x, y, HAND.high * k], power, reach: HAND.reach * k, colour }; };
+  const shine = (seconds: number) => {
+    if (!city) return;
+    const k = 1 - Math.exp(-seconds * 9);
+    hand.want = hand.down ? 1 : clock < hand.until ? 0.62 : 0;
+    hand.power += (hand.want - hand.power) * (hand.want > hand.power ? k : 1 - Math.exp(-seconds * 2.4));
+    chosen.power += ((chosen.at ? 1 : 0) - chosen.power) * (1 - Math.exp(-seconds * 4));
+    const lamps: Lamp[] = [];
+    if (hand.on && hand.power > 0.01) lamps.push(lamp(hand.x, hand.y, hand.power * HAND.power, GOLD));
+    const now = wave ? Math.exp(-(clock - wave.began) * 2.2) : 0;
+    if (wave && now > 0.02) lamps.push(lamp(wave.x, wave.y, now * 2.4 * wave.power, WHITE, 1.3));
+    else if (chosen.at && chosen.power > 0.01) lamps.push(lamp(chosen.at[0], chosen.at[1], chosen.power * 2.6, GOLD, 0.8));
+    city.lamps = lamps;
+    const at = front();
+    if (wave && at > wave.to) { if (wave.wakes) awoken = true; wave = null; }
+    city.wave = wave ? { x: wave.x, y: wave.y, front: at, power: wave.power * soft(wave.to, wave.to - 1.5, at) * soft(0, 0.12, at) } : { x: 0, y: 0, front: 0, power: 0 };
+    city.rich = lamps.length > 0 || wave !== null;
+  };
+  // ── The street that was touched: from there its light runs to both ends, and its name stands over the finger. ──
+  let street: { it: Street; began: number } | null = null;
+  let board: HTMLElement | null = null;
+  const glow = (): Thing[] => {
+    if (!street) return [];
+    const since = clock - street.began;
+    const left = soft(2.9, 2.1, since);
+    if (left <= 0) { street = null; return []; }
+    return street.it.pieces.flatMap(({ at, along, away }): Thing[] => { const k = left * soft(0, 70, since * 330 - away); return k > 0.01 ? [{ at, along, wide: 7.5, tall: 1, under: 0.5, cell: null, kind: 'line', tone: [k, k * 0.68, k * 0.26, 0] }] : []; });
+  };
+  const tell = (it: Street, x: number, y: number) => {
+    street = { it, began: clock };
+    board?.remove();
+    const sign = document.createElement('p');
+    sign.className = 'cy-street'; sign.setAttribute('aria-hidden', 'true'); sign.textContent = it.name;
+    sign.style.left = `${x}px`; sign.style.top = `${y}px`;
+    sign.addEventListener('animationend', () => sign.remove());
+    scene.append(sign);
+    // Whole on the screen, also at its edges.
+    const over = Math.max(0, sign.offsetWidth / 2 + 10 - x) - Math.max(0, x + sign.offsetWidth / 2 + 10 - scene.clientWidth);
+    sign.style.setProperty('--aside', `${over}px`);
+    board = sign;
+  };
+
+  /** The city wakes where the wave has passed: before it, the streets are as empty as in the picture. */
+  const awake = () => { if (awoken) return undefined; const at = front(); return wave?.wakes ? (x: number, y: number) => soft(0, 0.35, at - gone(Math.hypot(x - WAKES[0], y - WAKES[1]))) : () => 0; };
+
+  const paint = (seconds = 0) => {
+    if (!city) return;
+    const here = view();
+    fly(here, seconds); shine(seconds); hang();
+    city.wind = soft(0.35, 0.9, Math.sin(clock * 0.19) * 0.5 + 0.5) * 0.9;
+    const all = traffic.things(true, awake());
+    city.draw(clock, here, street ? [...glow(), ...all] : all);
+  };
+  const busy = () => walking() || wave !== null || hand.power > 0.05;
   const turn = (now: number) => {
     frame = requestAnimationFrame(turn);
-    const walking = scene.classList.contains('is-walking');
+    const pace = few ? LIGHT : busy() ? LIVELY : CALM;
     const wait = now - last;
-    if (wait < 1000 / (walking ? 60 : fps) - 3) return;
-    slow = last && wait > 1000 / fps + 26 && wait < 400 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > SLOW) { slow = 0; step += 1; if (step === 1) { size = 1; fit(); } else if (step === 2) fps = LIGHT; else { stop(); paper.classList.remove('is-on'); return; } }
+    if (wait < 1000 / pace - 3) return;
+    slow = last && wait > 1000 / pace + 26 && wait < 400 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > SLOW) { slow = 0; step += 1; if (step === 1) { size = 1.25; fit(); } else if (step === 2) { size = 1; fit(); } else if (step === 3) { few = true; } else { stop(); paper.classList.remove('is-on'); over = true; return; } }
     last = now;
-    clock += Math.min(0.1, wait / 1000);
-    if (city) { city.lean[0] += (aim[0] - city.lean[0]) * 0.07; city.lean[1] += (aim[1] - city.lean[1]) * 0.07; }
-    paint();
+    const seconds = Math.min(0.1, wait / 1000);
+    clock += seconds; traffic.go(seconds);
+    paint(seconds);
   };
   const writing = () => document.activeElement instanceof HTMLInputElement;
   const go = () => { if (!frame && !over && city && seen && !document.hidden && !writing()) { last = 0; frame = requestAnimationFrame(turn); } };
   const stop = () => { cancelAnimationFrame(frame); frame = 0; };
-  const again = () => (document.hidden || !seen || writing() ? stop() : go());
+  const again = () => { ears.near?.(seen); if (document.hidden || !seen || writing()) stop(); else go(); };
 
-  const lean = (event: PointerEvent) => { if (event.pointerType === 'mouse') { aim[0] = (event.clientX / window.innerWidth - 0.5) * 0.0052; aim[1] = (event.clientY / window.innerHeight - 0.5) * 0.0026; } };
+  // ── The hand. A name, a button and a card answer by themselves; everywhere else, it is the city that is touched. ──
+  const place = ({ clientX, clientY }: PointerEvent): readonly [number, number] | null => {
+    const [here, { left, top, width, height }] = [view(), scene.getBoundingClientRect()];
+    return groundAt(here.x + ((clientX - left) / width) * here.w, here.y + ((clientY - top) / height) * here.h, city?.cam, city?.still);
+  };
+  const other = (event: Event) => Boolean((event.target as Element).closest('a, button, .cy-walk-foot'));
+  let began = { x: 0, y: 0, at: 0 };
+  const follow = (event: PointerEvent) => { const at = place(event); hand.on = at !== null; if (at) [hand.x, hand.y] = at; };
+  const press = (event: PointerEvent) => { if (other(event)) return; began = { x: event.clientX, y: event.clientY, at: event.timeStamp }; hand.down = true; follow(event); board?.remove(); go(); };
+  const move = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') { aim[0] = (event.clientX / window.innerWidth - 0.5) * 26; aim[1] = (0.5 - event.clientY / window.innerHeight) * 9; if (!other(event)) hand.until = clock + 2.2; }
+    if (hand.down || event.pointerType === 'mouse') follow(event);
+  };
+  const lift = (event: PointerEvent) => {
+    if (!hand.down) return;
+    hand.down = false;
+    const tapped = event.type === 'pointerup' && event.timeStamp - began.at < 500 && Math.hypot(event.clientX - began.x, event.clientY - began.y) < 10;
+    if (!tapped || other(event)) return;
+    hand.until = clock + 1.1;
+    const at = place(event);
+    if (!at) return;
+    const box = scene.getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    send(at[0], at[1]);
+    ears.hear?.('touch', x / box.width);
+    // As near as a finger is wide, wherever in the city that is.
+    const point = (Math.hypot(at[0] - CAMERA.at[0], at[1] - CAMERA.at[1]) * view().w) / (CAMERA.zoom * box.width);
+    const found = streetAt(at[0], at[1], Math.max(8, 20 * point));
+    if (found) tell(found, x, y);
+  };
   let level: readonly [number, number] | null = null;
   // In the hand: how it was being held is straight ahead, and it is followed slowly.
   const tilt = ({ beta, gamma }: DeviceOrientationEvent) => {
     if (beta === null || gamma === null) return;
     level = level ? [level[0] + (gamma - level[0]) * 0.01, level[1] + (beta - level[1]) * 0.01] : [gamma, beta];
-    const within = (value: number) => Math.max(-1, Math.min(1, value / 16));
-    aim[0] = within(gamma - level[0]) * 0.0042; aim[1] = within(beta - level[1]) * 0.0022;
+    aim[0] = within((gamma - level[0]) / 16, -1, 1) * 20; aim[1] = within((beta - level[1]) / 16, -1, 1) * 7;
   };
   const watch = new IntersectionObserver(([one]) => { seen = one?.isIntersecting ?? true; again(); }, { threshold: 0.08 });
-  const measure = new ResizeObserver(() => { fit(); paint(); });
+  const measure = new ResizeObserver(() => { board?.remove(); fit(); paint(); });
   const typing = () => window.setTimeout(again, 0);
 
   void (async () => {
-    const wide = window.matchMedia('(min-width: 700px)').matches;
-    const [facts] = await Promise.all([load(`/ciudad/datos${wide ? '-ancha' : ''}.webp`), shown.decode().catch(() => {})]);
+    const which = wide ? '-ancha' : '';
+    const [facts] = await Promise.all([image(`/ciudad/datos${which}.webp`), shown.decode().catch(() => {})]);
     if (over) return;
     city = City.on(paper, { picture: shown, facts, span: wide ? [0, 1] : PICTURE.phone });
     if (!city) return;
-    hours = new Hours(WINDOWS);
     fit(); paint();
     paper.classList.add('is-on');
     able();
+    const [whole, near] = [new Set<string>(), (key: keyof typeof PLACES) => signs[Object.keys(PLACES).indexOf(key)]!.at];
     drawn.current = {
       look: () => { if (!frame) paint(); },
-      wider: async (picture) => { const whole = await load('/ciudad/datos-ancha.webp'); if (!over && city && picture.naturalWidth <= city.widest) { city.show({ picture, facts: whole, span: [0, 1] }); if (!frame) paint(); } },
+      wider: async (picture) => {
+        const [all, form] = await Promise.all([image('/ciudad/datos-ancha.webp'), load('forma-ancha').catch(() => undefined)]);
+        if (over || !city || picture.naturalWidth > city.widest) return;
+        whole.add('ancha'); city.show({ picture, facts: all, form, span: [0, 1] }); if (!frame) paint();
+      },
+      light: (key) => { if (!key) { chosen.at = null; return; } const [x, y] = near(key as keyof typeof PLACES); chosen.at = [x, y]; send(x, y, 1, 3.1); ears.hear?.('place', PLACES[key as keyof typeof PLACES].foot[0]); },
     };
     watch.observe(scene); measure.observe(scene);
     document.addEventListener('visibilitychange', again);
     document.addEventListener('focusin', typing); document.addEventListener('focusout', typing);
-    scene.addEventListener('pointermove', lean);
-    if (fps === FULL) window.addEventListener('deviceorientation', tilt);
+    scene.addEventListener('pointerdown', press); scene.addEventListener('pointermove', move); scene.addEventListener('pointerup', lift); scene.addEventListener('pointercancel', lift);
+    if (!light) window.addEventListener('deviceorientation', tilt);
     go();
-  })().catch(() => { /* Without the small picture the city stays still. */ });
+    // The water and the mist move already. What is heavier comes after them, and the city wakes when it is here.
+    const [form, sheet] = await Promise.all([load(`forma${which}`), load('gente')]);
+    if (over || !city) return;
+    if (!whole.size) city.shape(form);
+    city.people(sheet);
+    const wake = () => { if (over || awoken) return; if (!frame) { window.setTimeout(wake, 400); return; } send(WAKES[0], WAKES[1], 1, 4.3, true); ears.hear?.('wakes'); };
+    wake();
+  })().catch(() => { awoken = true; /* Without its small pictures the city stays as it was. */ });
 
   return () => {
-    over = true; stop(); watch.disconnect(); measure.disconnect();
+    over = true; stop(); watch.disconnect(); measure.disconnect(); board?.remove(); ears.near?.(false);
     document.removeEventListener('visibilitychange', again);
     document.removeEventListener('focusin', typing); document.removeEventListener('focusout', typing);
-    scene.removeEventListener('pointermove', lean);
+    scene.removeEventListener('pointerdown', press); scene.removeEventListener('pointermove', move); scene.removeEventListener('pointerup', lift); scene.removeEventListener('pointercancel', lift);
     window.removeEventListener('deviceorientation', tilt);
+    for (const { parts } of signs) for (const part of parts) part.style.transform = '';
     paper.classList.remove('is-on');
-    drawn.current = { look: () => {}, wider: () => {} };
+    drawn.current = { look: () => {}, wider: () => {}, light: () => {} };
     city?.end();
   };
 }

@@ -15,6 +15,8 @@ export const ciudadEs = {
   'ciudad.open': 'Abrir {place}',
   'ciudad.still': 'Detener el movimiento',
   'ciudad.alive': 'Dar vida a la ciudad',
+  'ciudad.sound.on': 'Escuchar la ciudad',
+  'ciudad.sound.off': 'Quitar el sonido',
 
   'ciudad.ask.title': '¿Qué necesitas hoy?',
   'ciudad.ask.roxi': 'Hablar con Roxi',
@@ -93,6 +95,8 @@ export const ciudadEn: Record<keyof typeof ciudadEs, string> = {
   'ciudad.open': 'Open {place}',
   'ciudad.still': 'Stop the movement',
   'ciudad.alive': 'Bring the city to life',
+  'ciudad.sound.on': 'Hear the city',
+  'ciudad.sound.off': 'Turn the sound off',
 
   'ciudad.ask.title': 'What do you need today?',
   'ciudad.ask.roxi': 'Talk to Roxi',

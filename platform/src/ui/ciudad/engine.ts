@@ -1,84 +1,233 @@
+import { NOISE } from './noise';
 import { CAMERA, PICTURE } from './places';
 
 /**
- * What makes the city breathe (docs/LOOK.md, "Life"): one drawing over the still picture, made again some times a second. The
- * lake moves, the leaves answer a breath of wind, mist goes by, a light passes along a real street and is hidden by the houses
- * in front of it, and one window grows warmer now and then. One thing at a time, with quiet between them.
+ * What draws the living city (docs/LOOK.md, "Life"): first the ground, which is the still picture given its depth again, and over
+ * it what goes about in it (traffic.ts). Written by hand and without a library: all of it weighs less than one photograph.
  *
- * It needs only the same picture that is already on the page and a small one that says, for each point, whether it is water
- * (red), whether the wind moves it (green) and how far it is (blue): tools/ciudad/derive.py. That distance goes in steps, which
- * is enough to know what stands in front of a light; the lake is flat, so its own comes from the camera and has none. Written by hand and without a
- * library, because all of it has to weigh less than one photograph.
+ * It needs the picture that is already on the page and two small ones from the workshop (tools/ciudad/derive.py):
  *
- * None of these lights is a person, a car or a sale. They are never counted and never said to be anything.
+ *   facts  is it water, or a window (red: over six tenths, or under half), does the wind move it (green), how near is it (blue: one
+ *          over its distance, so that the steps are finest where whoever leans sees them move most)
+ *   form   the edges of everything in its light, and which way each wall and roof looks in its two colours
+ *
+ * With those, a light falls on the houses as it would on real ones, a wave runs over the real ground, and the near roofs pass
+ * before the far ones when whoever looks moves. None of these lights is a person, a car or a sale that anybody counted.
  */
 export type View = { /** The part of the picture that is seen: left, top, width and height, as fractions of the whole. */ x: number; y: number; w: number; h: number };
+type Picture = HTMLImageElement | HTMLCanvasElement;
 /** `span`: which part of the whole picture's width these pictures have. */
-export type Images = { picture: TexImageSource; facts: TexImageSource; span: readonly [number, number] };
-type Light = { x: number; y: number; size: number; power: number; far: number; colour: readonly [number, number, number] };
+export type Images = { picture: Picture; facts: Picture; /** It may come later: without it nothing lights the houses, and the rest moves. */ form?: Picture | undefined; span: readonly [number, number] };
+/** A light in the city, in metres (x to the east, y to the north, z up): how strong, how far it reaches, and its colour. */
+export type Lamp = { at: readonly [number, number, number]; power: number; reach: number; colour: readonly [number, number, number] };
+/** A wave over the ground: from where, how far its front has gone (`reached`), and how much of it is seen. */
+export type Wave = { x: number; y: number; front: number; power: number };
+/** One flat thing that stands in the city. `cell`: its place on the sheet, or null for a light. `turned`: the sheet has it looking the other way. */
+export type Thing = { /** Its foot, in metres. */ at: readonly [number, number, number]; /** Width and height in metres, and how much of the height is under its foot. */ wide: number; tall: number; under: number; cell: readonly [number, number, number, number] | null; turned?: boolean; /** Red, green, blue and how much it covers. */ tone: readonly [number, number, number, number]; /** A light that lies on the street: along which way, in metres. */ along?: readonly [number, number]; kind?: 'light' | 'steam' | 'streak' | 'shade' | 'line' };
 
-const SPOTS = 5;
-/** How near and how far the blue of the small picture goes, in metres, on a scale that gives most of it to what is near. */
-export const [NEAREST, FARTHEST] = [90, 40_000];
-/** What keeps its place when whoever looks leans, in metres: between the cathedral and the market. What is nearer goes one way, and what is farther the other. */
-const STILL = 686;
+const LAMPS = 2;
+/** From one over the distance to the blue of the small picture, and back: the nearest roof and the farthest sky. */
+export const [NEAREST, FARTHEST] = [319, 40_000] as const;
+const [IN, OUT] = [1 / NEAREST, 1 / FARTHEST];
+/** What keeps its place when whoever looks moves, as one over its metres: between the cathedral and the market. What is nearer goes one way, and what is farther the other. */
+export const STILL = 1 / 686;
+const { at: AT, right: RIGHT, up: UP, ahead: AHEAD, zoom: K } = CAMERA;
+const R = PICTURE.ratio;
 
+/** A number as the drawing language wants it: always with its point. */
+const f = (n: number) => { const s = n.toPrecision(7); return s.includes('.') || s.includes('e') ? s : `${s}.`; };
+const v3 = (v: readonly number[]) => `vec3(${v.map(f).join(',')})`;
+
+const COMMON = `precision highp float;
+const float K=${f(K)},R=${f(R)};
+const vec3 AT=${v3(AT)},RI=${v3(RIGHT)},UP=${v3(UP)},GO=${v3(AHEAD)};
+float near(float b){return mix(${f(OUT)},${f(IN)},b);}
+${NOISE}uniform sampler2D facts,soft;uniform vec2 span;uniform vec3 cam;uniform float t,still;
+vec2 at(vec2 q){return vec2((q.x*K+.5-span.x)/(span.y-span.x),.5-q.y*K*R);}
+vec2 moved(vec2 q){vec2 s=q,c=cam.xy-q*cam.z;for(int i=0;i<2;i++)s=q+c*(near(texture2D(soft,at(s)).b)-still);return s;}
+`;
 const VERTEX = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,1.-a.y);gl_Position=vec4(a*2.-1.,0.,1.);}';
-const FRAGMENT = `precision highp float;
-varying vec2 v;
-uniform sampler2D pic,facts;
-uniform vec4 view;uniform vec2 span,lean;uniform float t,wind,mist;
-uniform vec4 spot[${SPOTS}],tone[${SPOTS}];
-const float R=${PICTURE.ratio.toFixed(5)};
-vec2 at(vec2 p){return vec2((p.x-span.x)/(span.y-span.x),p.y);}
-float far(float b){return ${NEAREST.toFixed(1)}*pow(${(FARTHEST / NEAREST).toFixed(4)},b);}
-float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+/**
+ * `q`: where a point is seen, as how much to the right and up for each metre ahead. That is what the camera's own steps are counted in.
+ *
+ * What the small picture says of distance goes in steps: a grain as fine as a point of the screen hides them (`fine`), and for the
+ * wave, where the ground is exactly is known from the ray alone (`G`). What has its own light already takes little from another
+ * (`room`): without that, the square of the cathedral was a white stain under a finger.
+ */
+const GROUND = `${COMMON}varying vec2 v;
+uniform sampler2D pic,form;
+uniform vec4 view,wave;uniform float wind,mist,rich;
+uniform vec4 lamp[${LAMPS}],tone[${LAMPS}];
 void main(){
-  vec2 p=view.xy+v*view.zw;
-  vec3 f=texture2D(facts,at(p)).rgb;float z=far(f.b);
-  vec2 s=p-lean*(${STILL}./z-1.);
-  f=texture2D(facts,at(s)).rgb;z=far(f.b);
-  s=p-lean*(${STILL}./z-1.);
-  float near=clamp(${STILL}./z,0.,3.);
-  float flat_=${CAMERA.height}./max(.012,p.y*${CAMERA.slope}-${CAMERA.rise});
-  float deep=log2(flat_);
-  float water=f.r;
-  vec2 q=vec2((s.x-.5)*(3.+2200./(flat_+260.)),deep*2.2);
-  if(water>.06){
-    float a=sin(q.x*9.+q.y*7.3+t*.9)+.8*sin(q.x*-5.2+q.y*12.1-t*.7)+.7*sin(q.x*21.-q.y*17.+t*1.5);
-    float b=noise(vec2(q.x*5.,q.y*9.)+vec2(t*.07,-t*.16))-.5;
-    s+=water*(a*.00046+b*.0036)*vec2(.35,1.)*(.3+.7*min(${STILL}./flat_,1.5));
+  vec2 p=view.xy+v*view.zw,s=moved(vec2((p.x-.5)/K,(.5-p.y)/K/R));
+  vec3 f=texture2D(facts,at(s)).rgb;
+  float i=near(f.b),z=1./i,y=.5-s.y*K*R,water=smoothstep(.55,.8,f.r);
+  vec2 q0=s;float flat_=AT.z/max(.012,-(GO.z+s.y*UP.z)),wet=1.;
+  if(water>.3){
+    vec2 w=vec2(s.x*(2.8+2100./(flat_+260.)),log2(flat_)*2.2);
+    float a=sin(w.x*9.+w.y*7.3+t*.9)+.8*sin(w.x*-5.2+w.y*12.1-t*.7)+.7*sin(w.x*21.-w.y*17.+t*1.5),b=noise(vec2(w.x*5.,w.y*9.)+vec2(t*.07,-t*.16))-.5;
+    s+=water*(a*.0005+b*.004)*vec2(.35,-.75)*(.3+.7*min(686./flat_,1.5));
+    wet=1.+.6*water*(noise(vec2(w.x*13.,w.y*26.)+vec2(-t*.35,t*.5))-.42);
   }
-  vec2 g=vec2((s.x-.5)*z,z);
-  float sway=f.g*(.25+wind)*(.7+near*.5)*step(.06,f.g);
-  s.x+=sway*.00055*(sin(t*1.3+g.x*.06+g.y*.03)+.6*sin(t*2.9+g.x*.21));
-  s.y+=sway*.00022*sin(t*1.7+g.x*.11);
-  vec3 c=texture2D(pic,at(s)).rgb;
-  if(water>.06)c*=1.+water*.3*(noise(vec2(q.x*12.,q.y*22.)+vec2(-t*.35,t*.5))-.42);
+  vec2 g=vec2(s.x*z,z);
+  float sway=f.g*(.25+wind)*(.7+min(3.,686.*i)*.5)*step(.06,f.g);
+  s.x+=sway*.0006*(sin(t*1.3+g.x*.06+g.y*.03)+.6*sin(t*2.9+g.x*.21));
+  s.y-=sway*.00017*sin(t*1.7+g.x*.11);
+  vec3 c=texture2D(pic,at(s)).rgb*wet;
+  if(rich>.5){
+    vec3 m=texture2D(form,at(q0)).rgb;float l=dot(m,vec3(.299,.587,.114));
+    vec2 n=vec2(m.b-l,m.r-l)*vec2(4.361,5.511);float e=clamp((l-.235)*1.875,0.,1.)*smoothstep(2300.,800.,z)*(1.-.62*step(.06,f.g)),nz=sqrt(max(0.,1.-dot(n,n)));
+    float wall=1.-smoothstep(.3,.6,abs(n.y*UP.z-nz*GO.z));
+    float fine=1./(i+(hash(gl_FragCoord.xy*.717)-.5)*.7*${f((IN - OUT) / 255)});
+    vec3 P=vec3(s*fine,fine),W=AT+P.x*RI+P.y*UP+P.z*GO;
+    float room=1.-.72*smoothstep(.22,.85,max(c.r,c.g));
+    for(int j=0;j<${LAMPS};j++){
+      if(lamp[j].w<=.003)continue;
+      vec3 to=lamp[j].xyz-P;float d=length(to),near_=1./(1.+d*d/(tone[j].a*tone[j].a));
+      c+=tone[j].rgb*lamp[j].w*near_*near_*(max(0.,dot(vec3(n,-nz),to/d))*.92+.08)*(.16+c*1.15)*room;
+    }
+    if(wave.w>.003){
+      vec3 G=AT+flat_*(GO+q0.x*RI+q0.y*UP);vec2 w=mix(W.xy,G.xy,smoothstep(3.4,1.8,abs(W.z)));
+      float r=length(w-wave.xy),k=wave.z-log(1.+r/55.),in_=smoothstep(0.,.07,k)*smoothstep(1.25,.25,k)*wave.w;
+      vec2 o=abs(fract(w/16.)-.5);float floor_=(1.-wall)*smoothstep(.5-.00018*min(z,900.),.5,max(o.x,o.y))*step(z,1500.);
+      vec3 line=mix(vec3(.21,.96,.82),vec3(1.,.77,.33),smoothstep(.7,.0,k));
+      c=mix(c,c*.13+line*(e*1.45+floor_*.16+.035),in_);
+      float d=abs(k)*(r+55.);
+      c+=vec3(1.,.82,.46)*wave.w*(exp(-d*d/(11.+z*z*1.6e-5))*.95+exp(-abs(k)*16.)*.16)*(.7+e);
+    }
+  }
+  float high=smoothstep(.335,.16,y);
+  if(high>.01&&f.b<.16){
+    vec2 w=vec2(s.x*3.1+t*.0052,y*9.5);float a=noise(w)*.55+noise(w*2.3+vec2(t*.011,3.))*.29+noise(w*5.1-vec2(t*.016,0.))*.16;
+    float cap=exp(-pow((s.x-.16-.02*sin(t*.05))*3.4,2.)-pow((y-.135)*15.,2.));
+    float cloud=smoothstep(.5-.2*cap,.86-.1*cap,a)*high*mist*smoothstep(.0,.05,y);
+    c=mix(c,vec3(.032,.083,.094)+vec3(.05,.085,.085)*smoothstep(.5,.9,noise(w*2.3+vec2(t*.011,3.)-vec2(.12,.2))),cloud*.72);
+    if(f.b<.006){vec2 b=vec2(s.x,y*.72)*150.,h=floor(b);float k=hash(h);if(k>.965){vec2 d=fract(b)-.5-(vec2(hash(h+7.),hash(h+3.))-.5)*.7;c+=vec3(.72,.9,.95)*(1.-cloud)*exp(-dot(d,d)*mix(260.,90.,fract(k*91.)))*(.22+.2*sin(t*(.6+k)+k*400.))*high;}}
+  }
   vec2 k=vec2((p.x-.5)*6.,p.y*17.);
-  float m=noise(k+vec2(t*.021,t*.006))*.62+noise(k*2.7-vec2(t*.017,0.))*.38;
-  m=smoothstep(.42,.86,m)*smoothstep(.56,.4,p.y)*smoothstep(.17,.29,p.y)*mist;
-  c=c*(1.-m*.3)+vec3(.04,.105,.11)*m;
-  for(int i=0;i<${SPOTS};i++){
-    vec4 l=spot[i];if(l.w<=.002)continue;
-    vec2 e=(p-l.xy)*vec2(R,1.);float d=dot(e,e)/(l.z*l.z);if(d>60.)continue;
-    float seen=smoothstep(-16.,-3.,z-tone[i].a);
-    c+=tone[i].rgb*l.w*seen*(exp(-d*1.6)*1.15+exp(-sqrt(d)*1.5)*.26);
+  if(p.y>.17&&p.y<.56){
+    float veil=noise(k+vec2(t*.021,t*.006))*.62+noise(k*2.7-vec2(t*.017,0.))*.38;
+    veil=smoothstep(.42,.86,veil)*smoothstep(.56,.4,p.y)*smoothstep(.17,.29,p.y)*mist;
+    c=c*(1.-veil*.3)+vec3(.04,.105,.11)*veil;
   }
   gl_FragColor=vec4(c,1.);
 }`;
+const STAND = `precision highp float;
+attribute vec2 a,b;attribute vec4 c;attribute vec2 d;
+uniform vec4 view;
+varying vec2 uv,p;varying vec4 tone;varying vec2 how;
+void main(){p=a;uv=b;tone=c;how=d;vec2 v=(a-view.xy)/view.zw;gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0.,1.);}`;
+/** What hides a thing is what is drawn at its point of the screen, and not what would be there with the camera at rest. `how`: how near it is, and what it is: 0 from the sheet, 1 a light, 2 steam, 3 a light on the water, 4 a window whose light was put out, 5 a street that is lit. */
+const THINGS = `${COMMON}varying vec2 uv,p;varying vec4 tone;varying vec2 how;
+uniform sampler2D sheet;
+void main(){
+  vec3 f=texture2D(facts,at(moved(vec2((p.x-.5)/K,(.5-p.y)/K/R)))).rgb;
+  if(how.y>3.5&&how.y<4.5){float a=smoothstep(.07,.3,f.r)*tone.a;gl_FragColor=vec4(vec3(.012,.022,.026)*a,a);return;}
+  float seen=smoothstep(-2.3,-.9,(how.x-near(f.b))*${f(255 / (IN - OUT))});
+  if(seen<.01)discard;
+  if(how.y<.5){gl_FragColor=texture2D(sheet,uv)*vec4(tone.rgb*tone.a,tone.a)*seen;return;}
+  vec2 o=uv*2.-1.;
+  if(how.y>4.5){gl_FragColor=vec4(tone.rgb*(exp(-o.x*o.x*60.)+exp(-o.x*o.x*6.)*.42)*seen,0.);return;}
+  if(how.y<1.5){float r=dot(o,o);gl_FragColor=vec4(tone.rgb*(exp(-r*7.)*.95+exp(-r*2.2)*.2)*smoothstep(1.,.6,r)*seen,0.);return;}
+  if(how.y<2.5){
+    float up=1.-uv.y;vec2 w=vec2(o.x*1.6+sin(up*4.-t*.7)*.3*up,up*2.2-t*.34);
+    float a=noise(w*1.7+tone.a*40.)*.6+noise(w*4.1)*.4;a=smoothstep(.38,.85,a)*smoothstep(1.,.15,abs(o.x)/(.28+up*.72))*smoothstep(0.,.14,up)*smoothstep(1.,.3,up);
+    gl_FragColor=vec4(tone.rgb,1.)*a*.34*seen;return;
+  }
+  float a=smoothstep(1.,.0,abs(o.x+.5*sin(uv.y*26.-t*3.1)*uv.y*.5))*smoothstep(1.,.1,uv.y)*(.55+.45*noise(vec2(uv.y*17.-t*2.2,t*.4)));
+  gl_FragColor=vec4(tone.rgb*a*seen,0.);
+}`;
+
+/** Where a point of the city is for the camera: to the right, up and ahead, in metres. */
+export function toCamera([x, y, z]: readonly [number, number, number]): [number, number, number] {
+  const d = [x - AT[0], y - AT[1], z - AT[2]] as const;
+  const along = (v: readonly [number, number, number]) => d[0] * v[0] + d[1] * v[1] + d[2] * v[2];
+  return [along(RIGHT), along(UP), along(AHEAD)];
+}
+/** Where a point of the city falls in the picture when the camera has moved `cam` metres, and how far it is. */
+export function see(at: readonly [number, number, number], cam: readonly [number, number, number] = [0, 0, 0], still = STILL): { x: number; y: number; far: number } {
+  const [right, up, far] = toCamera(at);
+  const k = 1 / far - still;
+  const [qx, qy] = [right / far, up / far];
+  return { x: 0.5 + (qx - (cam[0] - qx * cam[2]) * k) * K, y: 0.5 - (qy - (cam[1] - qy * cam[2]) * k) * K * R, far };
+}
+/** The point of the city that is seen at a place of the picture, so many metres ahead. */
+export function pointAt(x: number, y: number, far: number): [number, number, number] {
+  const [qx, qy] = [(x - 0.5) / K, (0.5 - y) / K / R];
+  return [0, 1, 2].map((i) => AT[i]! + far * (AHEAD[i]! + qx * RIGHT[i]! + qy * UP[i]!)) as [number, number, number];
+}
+/** The point of the ground that is seen at a place of the picture, when the camera has moved `cam` metres. Above the horizon there is none. */
+export function groundAt(x: number, y: number, cam: readonly [number, number, number] = [0, 0, 0], still = STILL): [number, number] | null {
+  const [qx, qy] = [(x - 0.5) / K, (0.5 - y) / K / R];
+  // Where the picture says what is seen there depends on how near it is, and how near it is on where: three turns are enough.
+  let [sx, sy, far] = [qx, qy, 0];
+  for (let i = 0; i < 3; i += 1) {
+    const falls = AHEAD[2] + sy * UP[2];
+    if (falls > -0.02) return null;
+    far = -AT[2] / falls;
+    const k = 1 / far - still;
+    [sx, sy] = [qx + (cam[0] - qx * cam[2]) * k, qy + (cam[1] - qy * cam[2]) * k];
+  }
+  const [east, north] = pointAt(0.5 + sx * K, 0.5 - sy * K * R, far);
+  return [east, north];
+}
+
+/** Cells in the whole picture's width, for what moves the city with whoever looks. */
+const CELLS = 160;
+/**
+ * How near everything is, without its edges: the nearest of what is around each place, and then smoothed. It is by this that the
+ * picture moves. Moved by the exact distances, a tree was torn into threads at 10 m; by these, what is beside a roof goes with it.
+ */
+function softly(facts: Picture, wide: number): HTMLCanvasElement {
+  const paper = document.createElement('canvas');
+  const [w, h] = [Math.round(CELLS * wide), Math.round(CELLS / R)];
+  paper.width = w; paper.height = h;
+  const brush = paper.getContext('2d', { willReadFrequently: true })!;
+  brush.imageSmoothingQuality = 'high';
+  brush.drawImage(facts, 0, 0, w, h);
+  const points = brush.getImageData(0, 0, w, h);
+  let now = Float32Array.from({ length: w * h }, (_, i) => points.data[i * 4 + 2]!);
+  const around = (how: (all: number[]) => number) => { now = now.map((_, i) => { const all: number[] = []; for (const y of [-1, 0, 1]) for (const x of [-1, 0, 1]) all.push(now[Math.min(h - 1, Math.max(0, Math.floor(i / w) + y)) * w + Math.min(w - 1, Math.max(0, (i % w) + x))]!); return how(all); }); };
+  around((all) => Math.max(...all));
+  for (let i = 0; i < 2; i += 1) around((all) => all.reduce((sum, one) => sum + one, 0) / 9);
+  now.forEach((near, i) => points.data.fill(near, i * 4, i * 4 + 3));
+  brush.putImageData(points, 0, 0);
+  return paper;
+}
+
+const KINDS = { light: 1, steam: 2, streak: 3, shade: 4, line: 5 } as const;
+/** Numbers for each corner of a thing: where (2), where on the sheet (2), colour (4), how near and what it is (2). */
+const EACH = 10;
+const MOST = 900;
+/** The corners of each of the two triangles that make a thing, and where the corners of what lies on the street are: along it, and across. */
+const TWO = [0, 1, 2, 0, 2, 3] as const;
+const LYING = [[-1, -1], [-1, 1], [1, 1], [1, -1]] as const;
+
+type Program = { it: WebGLProgram; where: Record<string, WebGLUniformLocation | null> };
 
 export class City {
   private readonly gl: WebGLRenderingContext;
-  private readonly where: Record<string, WebGLUniformLocation | null> = {};
-  private readonly lights = new Float32Array(SPOTS * 4);
-  private readonly tones = new Float32Array(SPOTS * 4);
-  private readonly textures: WebGLTexture[] = [];
-  /** Where whoever looks leans to: a finger, a pointer or the telephone in the hand. */
-  lean: [number, number] = [0, 0];
+  private ground!: Program;
+  private things!: Program;
+  private whole!: WebGLBuffer;
+  private corners!: WebGLBuffer;
+  private readonly numbers = new Float32Array(MOST * 6 * EACH);
+  private readonly box = new Float32Array(16);
+  private readonly textures: (WebGLTexture | undefined)[] = [];
+  private sheet = false;
+  private formed = false;
+  private readonly lit = new Float32Array(LAMPS * 4);
+  private readonly tones = new Float32Array(LAMPS * 4);
+  /** How far the camera has moved from where the picture was taken, in metres: to the right, up and ahead. */
+  cam: [number, number, number] = [0, 0, 0];
+  /** How near is what keeps its place, as one over its metres. */
+  still = STILL;
   wind = 0;
   mist = 1;
+  /** Everything there is, or only what a telephone with little strength can draw. */
+  rich = true;
+  wave: Wave = { x: 0, y: 0, front: 0, power: 0 };
+  lamps: Lamp[] = [];
 
   private constructor(readonly canvas: HTMLCanvasElement, gl: WebGLRenderingContext) { this.gl = gl; }
 
@@ -90,41 +239,65 @@ export class City {
     return city.ready(images) ? city : null;
   }
 
+  private make(vertex: string, fragment: string, names: string): Program | null {
+    const { gl } = this;
+    const it = gl.createProgram();
+    for (const [kind, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+      const shader = gl.createShader(kind);
+      if (!shader) return null;
+      gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(it, shader);
+    }
+    gl.linkProgram(it);
+    if (!gl.getProgramParameter(it, gl.LINK_STATUS)) return null;
+    return { it, where: Object.fromEntries(names.split(' ').map((name) => [name, gl.getUniformLocation(it, name)])) };
+  }
+
   private ready(images: Images): boolean {
     const { gl } = this;
-    const program = gl.createProgram();
-    for (const [kind, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
-      const shader = gl.createShader(kind);
-      if (!shader) return false;
-      gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    const ground = this.make(VERTEX, GROUND, 'pic facts form soft view span cam still t wind mist rich wave lamp tone');
+    const things = this.make(STAND, THINGS, 'sheet facts soft view span cam still t');
+    if (!ground || !things) return false;
+    [this.ground, this.things] = [ground, things];
+    this.whole = gl.createBuffer(); this.corners = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.whole);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 2, 0, 0, 2]), gl.STATIC_DRAW);
-    const a = gl.getAttribLocation(program, 'a');
-    gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    for (const name of ['pic', 'facts', 'view', 'span', 'lean', 't', 'wind', 'mist', 'spot', 'tone']) this.where[name] = gl.getUniformLocation(program, name);
-    gl.uniform1i(this.where.pic!, 0); gl.uniform1i(this.where.facts!, 1);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.corners);
+    gl.bufferData(gl.ARRAY_BUFFER, this.numbers.byteLength, gl.DYNAMIC_DRAW);
+    gl.useProgram(ground.it); gl.uniform1i(ground.where.pic!, 0); gl.uniform1i(ground.where.facts!, 1); gl.uniform1i(ground.where.form!, 2); gl.uniform1i(ground.where.soft!, 4);
+    gl.useProgram(things.it); gl.uniform1i(things.where.sheet!, 3); gl.uniform1i(things.where.facts!, 1); gl.uniform1i(things.where.soft!, 4);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.show(images);
     return gl.getError() === gl.NO_ERROR;
   }
 
-  /** Another size of the same pictures: the whole city, when somebody wants to walk through it. */
-  show({ picture, facts, span }: Images): void {
+  private texture(place: number, image: Picture, clear = false): void {
     const { gl } = this;
-    [picture, facts].forEach((image, i) => {
-      gl.activeTexture(gl.TEXTURE0 + i);
-      if (this.textures[i]) gl.deleteTexture(this.textures[i]!);
-      const texture = gl.createTexture();
-      this.textures[i] = texture;
-      gl.bindTexture(gl.TEXTURE_2D, texture);
-      for (const [what, how] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]] as const) gl.texParameteri(gl.TEXTURE_2D, what, how);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
-    });
-    gl.uniform2f(this.where.span!, span[0], span[1]);
+    gl.activeTexture(gl.TEXTURE0 + place);
+    if (this.textures[place]) gl.deleteTexture(this.textures[place]!);
+    const texture = gl.createTexture();
+    this.textures[place] = texture;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, clear);
+    const kind = clear ? gl.RGBA : gl.RGB;
+    for (const [what, how] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, clear ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]] as const) gl.texParameteri(gl.TEXTURE_2D, what, how);
+    gl.texImage2D(gl.TEXTURE_2D, 0, kind, kind, gl.UNSIGNED_BYTE, image);
+    if (clear) gl.generateMipmap(gl.TEXTURE_2D);
   }
+
+  /** Another size of the same pictures: the whole city, when somebody wants to walk through it. */
+  show({ picture, facts, form, span }: Images): void {
+    const { gl } = this;
+    [picture, facts, form].forEach((image, i) => image && this.texture(i, image));
+    this.formed = Boolean(form);
+    this.texture(4, softly(facts, span[1] - span[0]));
+    for (const { it, where } of [this.ground, this.things]) { gl.useProgram(it); gl.uniform2f(where.span!, span[0], span[1]); }
+  }
+
+  /** The shape of the houses, when it comes after the rest. */
+  shape(form: Picture): void { this.texture(2, form); this.formed = true; }
+
+  /** The sheet with the cars, the carriages and the people: its sides are powers of two, so that from far they do not flicker. */
+  people(sheet: Picture): void { this.texture(3, sheet, true); this.sheet = true; }
 
   /** The widest picture this telephone takes. */
   get widest(): number { return this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) as number; }
@@ -134,75 +307,65 @@ export class City {
     if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
   }
 
-  draw(seconds: number, view: View, lights: readonly Light[]): void {
-    const { gl, where } = this;
+  draw(seconds: number, view: View, things: readonly Thing[]): void {
+    const { gl, ground, cam, wave } = this;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.uniform4f(where.view!, view.x, view.y, view.w, view.h);
-    gl.uniform2f(where.lean!, this.lean[0], this.lean[1]);
-    gl.uniform1f(where.t!, seconds); gl.uniform1f(where.wind!, this.wind); gl.uniform1f(where.mist!, this.mist);
-    this.lights.fill(0);
-    lights.slice(0, SPOTS).forEach(({ x, y, size, power, far, colour }, i) => { this.lights.set([x, y, size, power], i * 4); this.tones.set([...colour, far], i * 4); });
-    gl.uniform4fv(where.spot!, this.lights); gl.uniform4fv(where.tone!, this.tones);
+    gl.disable(gl.BLEND);
+    gl.useProgram(ground.it);
+    gl.uniform4f(ground.where.view!, view.x, view.y, view.w, view.h);
+    gl.uniform3f(ground.where.cam!, ...cam); gl.uniform1f(ground.where.still!, this.still);
+    gl.uniform1f(ground.where.t!, seconds); gl.uniform1f(ground.where.wind!, this.wind); gl.uniform1f(ground.where.mist!, this.mist); gl.uniform1f(ground.where.rich!, this.rich && this.formed ? 1 : 0);
+    gl.uniform4f(ground.where.wave!, wave.x, wave.y, wave.front, wave.power);
+    this.lit.fill(0);
+    this.lamps.slice(0, LAMPS).forEach(({ at, power, reach, colour }, i) => { this.lit.set([...toCamera(at), power], i * 4); this.tones.set([...colour, reach], i * 4); });
+    gl.uniform4fv(ground.where.lamp!, this.lit); gl.uniform4fv(ground.where.tone!, this.tones);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.whole);
+    gl.enableVertexAttribArray(0); for (const i of [1, 2, 3]) gl.disableVertexAttribArray(i);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.stand(seconds, view, things);
   }
 
-  end(): void { this.textures.forEach((texture) => this.gl.deleteTexture(texture)); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
-}
-
-/** Real streets of the centre of Granada as they run through the picture: corners in thousandths of it, and how far each one is, in metres (tools/ciudad/streets.py). */
-export const STREETS: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>> = [
-  [[817, 979, 350], [816, 882, 404], [811, 785, 477], [807, 707, 558], [808, 644, 647], [809, 602, 724], [811, 563, 815], [809, 544, 868], [808, 524, 932], [807, 506, 996], [808, 490, 1063], [809, 478, 1121], [807, 464, 1189], [806, 451, 1268], [805, 439, 1347], [803, 427, 1437], [803, 424, 1464], [797, 421, 1493]],
-  [[532, 685, 586], [491, 745, 515], [445, 815, 452], [356, 946, 367], [314, 996, 342]],
-  [[711, 492, 1052], [707, 511, 978], [702, 535, 893], [697, 557, 831], [690, 587, 757], [680, 625, 680], [674, 657, 627], [668, 695, 574], [639, 750, 511], [594, 835, 436]],
-  [[538, 506, 996], [526, 523, 933], [507, 549, 854], [485, 575, 786], [459, 605, 718], [407, 651, 636], [325, 715, 548]],
-  [[284, 708, 557], [226, 760, 500], [174, 811, 455], [92, 891, 398]],
-  [[899, 517, 954], [909, 535, 894], [939, 566, 807], [971, 602, 725], [1020, 657, 627]],
-];
-
-/** Warm, as the lamps of a town are. */
-const GOLD = [1, 0.72, 0.34] as const;
-
-/** Where something is along a street, from 0 to 1. Corners are far apart where the street is far away, so it goes by metres and not by corners. */
-function along(street: (typeof STREETS)[number], how: number): { x: number; y: number; far: number } {
-  const lengths = street.slice(1).map(([x, y, far], i) => { const [a, b, before] = street[i]!; const mid = (far + before) / 2; return Math.hypot((x - a) * 1.4, (y - b) * 2) * mid; });
-  let left = how * lengths.reduce((sum, one) => sum + one, 0);
-  for (let i = 0; i < lengths.length; i += 1) {
-    if (left <= lengths[i]! || i === lengths.length - 1) { const k = Math.min(1, left / lengths[i]!); const [a, b] = [street[i]!, street[i + 1]!]; const mix = (n: 0 | 1 | 2) => a[n] + (b[n] - a[n]) * k; return { x: mix(0) / 1000, y: mix(1) / 1000, far: mix(2) }; }
-    left -= lengths[i]!;
-  }
-  return { x: 0, y: 0, far: 1 };
-}
-
-type Event = { kind: 'street' | 'window' | 'gust'; from: number; lasts: number; street?: number; back?: boolean; at?: readonly [number, number, number] };
-/** In and out softly: nothing here appears or stops at once. */
-const breath = (k: number): number => Math.sin(Math.PI * Math.min(1, Math.max(0, k))) ** 2;
-
-/** What happens in the city: one thing, then quiet, then another. `windows`: lit windows of the picture that may grow warmer. */
-export class Hours {
-  private now: Event | null = null;
-  private next = 2.2;
-  constructor(private readonly windows: ReadonlyArray<readonly [number, number, number]>, private readonly chance: () => number = Math.random) {}
-
-  /** What there is at this moment, in the part that is seen. */
-  at(seconds: number, view: View): { lights: Light[]; wind: number } {
-    if (!this.now && seconds >= this.next) this.now = this.begin(seconds, view);
-    const event = this.now;
-    if (!event) return { lights: [], wind: 0 };
-    const k = (seconds - event.from) / event.lasts;
-    if (k >= 1) { this.now = null; this.next = seconds + 2.5 + this.chance() * 5; return { lights: [], wind: 0 }; }
-    if (event.kind === 'gust') return { lights: [], wind: breath(k) * 1.5 };
-    if (event.kind === 'window') { const [x, y, far] = event.at!; return { lights: [{ x, y, far: far - 12, size: 0.0115 * Math.min(1.6, STILL / far), power: breath(k) * 0.55, colour: GOLD }], wind: 0 }; }
-    const { x, y, far } = along(STREETS[event.street!]!, event.back ? 1 - k : k);
-    const size = 0.0042 * Math.min(2.1, Math.max(0.42, STILL / far));
-    return { lights: [{ x, y: y - 0.0016 * (STILL / far), far, size, power: Math.min(1, k * 9, (1 - k) * 9) * 0.95, colour: GOLD }], wind: 0 };
+  private stand(seconds: number, view: View, things: readonly Thing[]): void {
+    const { gl, numbers, box, cam } = this;
+    const { it, where } = this.things;
+    let n = 0;
+    for (const thing of things) {
+      if (n >= MOST) break;
+      if (thing.cell && !this.sheet) continue;
+      const { x, y, far } = see(thing.at, cam, this.still);
+      const scale = K / far;
+      const [w, h] = [thing.wide * scale, thing.tall * scale * R];
+      if (far < 200 || x + w < view.x || x - w > view.x + view.w || y - h > view.y + view.h || y + h < view.y) continue;
+      const [u0, t0, u1, t1] = thing.cell ?? [0, 0, 1, 1];
+      const [left, right] = thing.turned ? [u1, u0] : [u0, u1];
+      const kind = thing.cell ? 0 : KINDS[thing.kind ?? 'light'];
+      if (thing.along) {
+        // It lies on the street: its four corners are points of the ground.
+        const [ax, ay] = thing.along;
+        const half = thing.wide / 2 / (Math.hypot(ax, ay) || 1);
+        for (const [i, [a, b]] of LYING.entries()) { const p = see([thing.at[0] + ax * a - ay * half * b, thing.at[1] + ay * a + ax * half * b, thing.at[2]], cam, this.still); box.set([p.x, p.y, (b + 1) / 2, (a + 1) / 2], i * 4); }
+      } else {
+        const [top, foot] = [y - h * (1 - thing.under), y + h * thing.under];
+        box.set([x - w / 2, top, left, t0, x + w / 2, top, right, t0, x + w / 2, foot, right, t1, x - w / 2, foot, left, t1]);
+      }
+      let i = n * 6 * EACH;
+      for (const k of TWO) {
+        for (let j = 0; j < 4; j += 1) { numbers[i + j] = box[k * 4 + j]!; numbers[i + 4 + j] = thing.tone[j]!; }
+        numbers[i + 8] = 1 / far; numbers[i + 9] = kind;
+        i += EACH;
+      }
+      n += 1;
+    }
+    if (!n) return;
+    gl.enable(gl.BLEND);
+    gl.useProgram(it);
+    gl.uniform4f(where.view!, view.x, view.y, view.w, view.h); gl.uniform3f(where.cam!, ...cam); gl.uniform1f(where.still!, this.still); gl.uniform1f(where.t!, seconds);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.corners);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, numbers.subarray(0, n * 6 * EACH));
+    for (const [i, [size, from]] of ([[2, 0], [2, 2], [4, 4], [2, 8]] as const).entries()) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, EACH * 4, from * 4); }
+    gl.drawArrays(gl.TRIANGLES, 0, n * 6);
   }
 
-  private begin(seconds: number, view: View): Event {
-    const roll = this.chance();
-    if (roll < 0.2) return { kind: 'gust', from: seconds, lasts: 5 + this.chance() * 3 };
-    const here = this.windows.filter(([x, y]) => x > view.x + 0.02 && x < view.x + view.w - 0.02 && y > view.y && y < view.y + view.h * 0.8);
-    if (roll < 0.46 && here.length) return { kind: 'window', from: seconds, lasts: 6 + this.chance() * 4, at: here[Math.floor(this.chance() * here.length)]! };
-    const street = Math.floor(this.chance() * STREETS.length);
-    return { kind: 'street', from: seconds, lasts: 9 + this.chance() * 7, street, back: this.chance() < 0.5 };
-  }
+  end(): void { this.textures.forEach((texture) => texture && this.gl.deleteTexture(texture)); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
 }

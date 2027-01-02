@@ -32,8 +32,12 @@ export const PLACES: Readonly<Record<HouseKey, Place>> = {
 /** The whole picture, and the part of its width that a telephone is shown, with its full height: the half where the four real places are. */
 export const PICTURE = { ratio: 3840 / 2726, phone: [0.33, 0.83] } as const;
 
-/** From where it is seen, in metres over the lake, and how a row of it becomes a distance on flat ground: height / (row × slope − rise). */
-export const CAMERA = { height: 190, slope: 0.7418, rise: 0.1852 } as const;
+/**
+ * From where it is seen (tools/ciudad/view.py), in metres from the corner of the park: x to the east, y to the north, z up. `height`,
+ * `slope` and `rise` turn a row of the picture into a distance on flat ground: height / (row × slope − rise). `at` is where the camera
+ * stands, `right`, `up` and `ahead` are its own directions, and `zoom` how much of the picture's width one metre takes at one metre.
+ */
+export const CAMERA = { height: 190, slope: 0.7418, rise: 0.1852, at: [-150, 490, 190], right: [-0.95106, -0.30902, 0], up: [0.05738, -0.17659, 0.98261], ahead: [0.30365, -0.93452, -0.18567], zoom: 0.94036 } as const;
 
 /**
  * The four that have their name on the first screen of a telephone: the ones that stand where they stand in the real Granada
@@ -68,6 +72,3 @@ export const SHORTCUTS: Readonly<Record<HouseKey, ReadonlyArray<readonly [label:
 /** The size of each miniature, as derive.py cuts it, so that nothing jumps when it arrives. */
 export const MINIATURE: Readonly<Record<HouseKey, number>> = { mercadito: 430, services: 451, work: 551, yavayago: 413, community: 401, sanctuary: 548, animals: 401, hogar: 438, movilidad: 379, salud: 421, aprender: 416, negocios: 415, campo: 421, barrio: 390, diaspora: 570 };
 export const MINIATURE_WIDTH = 720;
-
-/** Lit windows of the picture that may grow warmer: where, in thousandths of it, and how far, in metres (tools/ciudad). */
-export const WINDOWS: ReadonlyArray<readonly [number, number, number]> = [[509, 596, 727], [717, 559, 808], [864, 823, 441], [695, 674, 596], [732, 813, 451], [391, 818, 434], [472, 963, 357], [433, 564, 802], [107, 594, 731], [390, 711, 542], [312, 925, 377], [32, 913, 384], [778, 527, 806], [179, 897, 393], [246, 911, 385], [471, 684, 523], [545, 681, 590], [141, 751, 497], [623, 831, 437], [395, 941, 367], [219, 752, 507], [953, 799, 462], [298, 756, 493], [932, 706, 547], [545, 968, 348], [618, 680, 580]].map(([x, y, far]) => [x! / 1000, y! / 1000, far!] as const);

@@ -19,7 +19,7 @@ const kind = (key: HouseKey): string | undefined => [FIRST.includes(key) ? 'is-f
  */
 export function Scene({ t, closed }: { t: Translator; /** Pages that do not exist for this visit (config/app-store.ts). */ closed: (href: string) => boolean }) {
   const places = HOUSES.map(({ key, href, name }) => ({ key, href, name: t(name), what: t(`plaza.what.${key}` as MessageKey), open: t('ciudad.open', { place: t(name) }), ways: SHORTCUTS[key].filter(([, to]) => !closed(to)).map(([label, to]) => ({ label: t(label), href: to })) }));
-  const words = Object.fromEntries((['explore', 'explore.close', 'explore.near', 'explore.far', 'explore.all', 'explore.hint', 'explore.leave', 'still', 'alive', 'places'] as const).map((key) => [key, t(`ciudad.${key}`)])) as Record<string, string>;
+  const words = Object.fromEntries((['explore', 'explore.close', 'explore.near', 'explore.far', 'explore.all', 'explore.hint', 'explore.leave', 'still', 'alive', 'sound.on', 'sound.off', 'places'] as const).map((key) => [key, t(`ciudad.${key}`)])) as Record<string, string>;
   return (
     <div className="cy-scene" id="ciudad">
       <div className="cy-world cy-ground">

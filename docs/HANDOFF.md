@@ -675,3 +675,17 @@ explain it. Two answers:
 
 What is missing to go further, in this order: bus times between towns with their source (the box says now that we do not have them), what to do
 when the light or the water goes, and the free brain, which waits for the owner's key (`platform/docs/roxi/BRAIN.md`).
+
+## 2 January 2027: the city lives, doors of light, the streets say their names, and its sound
+
+The owner sent two videos as inspiration (a portal that opens at night, holograms, things built in light, interface sounds) and asked for more special
+effects wherever they fit, "a high tech and advanced website", a Granada "so much more alive", and Unreal Engine if possible.
+
+- **Live for everybody** (`platform/docs/LOOK.md`, "Life", "Doors of light", "Sound"): traffic, people, boats and stalls on the real streets; real
+  depth when the city moves; a light under the finger; a wave that shows the houses in lines, from the cathedral when the page opens and from
+  wherever it is touched; the street that is touched lights up with its real name; a colonial door of light into each of the fifteen places, from any
+  page; and a button to hear the city, always off at first. All drawn and played by the telephone itself: nothing paid, no library.
+- **The rule for an effect changed** with his words: it belongs to the city or it answers somebody. Decoration that floats or pulses stays out.
+- **Unreal Engine**: not reachable from here. It needs Unreal open on a connected computer (there was none), or a rented graphics computer, which costs
+  money: his to decide. The pictures are made with Blender, which is free (`tools/ciudad`).
+- **Never tried on a real telephone by us**: how fast it runs on his Samsung. It draws less by itself where it is slow.

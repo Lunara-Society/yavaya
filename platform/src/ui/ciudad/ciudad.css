@@ -104,6 +104,9 @@ html[data-city][data-theme="dark"] .site .page-photo img { object-position: 50% 
 .cy-row-end img { display: block; width: 100%; height: auto; }
 [data-city][data-theme="dark"] .pz-foot-base p { border-color: var(--line); }
 
+/* The door of light (doors.ts): over everything while somebody goes in, and it never takes a touch from what is under it. */
+.cy-portal { position: fixed; z-index: 2000; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
 /* ── The head of a place: its building, lit, on the night, and its name over the thin gold line that came from the city. ──────── */
 .cy-head { position: relative; overflow: hidden; background: #020606; border-bottom: 1px solid var(--line); }
 .cy-head .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; min-height: 250px; padding-top: 10px; padding-bottom: 20px; }

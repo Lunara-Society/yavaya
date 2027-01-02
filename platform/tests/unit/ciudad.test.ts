@@ -6,9 +6,13 @@ import { lookVisit } from '@/config/look-preview';
 import { SERVICE_CATEGORY_KEYS } from '@/config/services';
 import { en } from '@/i18n/dictionaries/en';
 import { es } from '@/i18n/dictionaries/es';
-import { Hours, STREETS } from '@/ui/ciudad/engine';
-import { CAMERA, FIRST, MINIATURE, MINIATURE_WIDTH, PICTURE, PLACES, SHORTCUTS, SIGN, WINDOWS } from '@/ui/ciudad/places';
+import { ears } from '@/ui/ciudad/ears';
+import { groundAt, pointAt, see } from '@/ui/ciudad/engine';
+import { CAMERA, FIRST, MINIATURE, MINIATURE_WIDTH, PICTURE, PLACES, SHORTCUTS, SIGN } from '@/ui/ciudad/places';
 import { PUBLISH } from '@/ui/ciudad/publish';
+import { CORNERS, WALKS, WAYS } from '@/ui/ciudad/streets';
+import { CELLS, look, SHEET, Traffic } from '@/ui/ciudad/traffic';
+import { WINDOWS } from '@/ui/ciudad/windows';
 import { doorOf } from '@/ui/plaza/ask';
 import { HOUSES, houseOf } from '@/ui/plaza/houses';
 
@@ -70,7 +74,7 @@ describe('the light of the city', () => {
 
 describe('the picture of the city', () => {
   it('is whole, in both kinds of file, for a telephone and for a computer', () => {
-    const wanted = [...['720', '900', '1080'].map((w) => `granada-${w}`), ...['1440', '2400', '3840'].map((w) => `granada-ancha-${w}`), ...HOUSES.flatMap(({ key }) => ['', '-280', '-a', '-b', '-c'].map((part) => `lugar-${key}${part}`))].flatMap((name) => [`${name}.avif`, `${name}.webp`]);
+    const wanted = [...['720', '900', '1080'].map((w) => `granada-${w}`), ...['1440', '2400', '3840'].map((w) => `granada-ancha-${w}`), ...HOUSES.flatMap(({ key }) => ['', '-280', '-a', '-b', '-c'].map((part) => `lugar-${key}${part}`)), 'forma', 'forma-ancha', 'gente'].flatMap((name) => [`${name}.avif`, `${name}.webp`]);
     const missing = [...wanted, ...HOUSES.map(({ key }) => `luz-${key}.webp`), 'datos.webp', 'datos-ancha.webp', 'compartir.jpg'].filter((file) => !existsSync(join(PICTURES, file)));
     expect(missing).toEqual([]);
   });
@@ -80,7 +84,7 @@ describe('the picture of the city', () => {
     expect(kb('granada-720.avif')).toBeLessThan(60);
     expect(kb('granada-900.avif')).toBeLessThan(75);
     expect(kb('granada-1080.avif')).toBeLessThan(90);
-    expect(kb('datos.webp')).toBeLessThan(70);
+    expect(kb('datos.webp') + kb('forma.avif') + kb('gente.avif')).toBeLessThan(155);
     expect(kb('granada-ancha-1440.avif')).toBeLessThan(110);
     for (const { key } of HOUSES) {
       expect(kb(`lugar-${key}-280.avif`), key).toBeLessThan(10);
@@ -95,6 +99,10 @@ describe('the picture of the city', () => {
     }
     const { width, height } = await sharp(join(PICTURES, 'granada-ancha-1440.webp')).metadata();
     expect(width! / height!).toBeCloseTo(PICTURE.ratio, 2);
+    // The sheet with the cars and the people: with sides that are powers of two, or from far it flickers on a telephone.
+    const sheet = await sharp(join(PICTURES, 'gente.webp')).metadata();
+    expect([sheet.width, sheet.height]).toEqual([SHEET.width, SHEET.height]);
+    for (const [left, top, w, h, turns, moments] of Object.values(CELLS)) { expect(left + w * turns * moments).toBeLessThanOrEqual(SHEET.width); expect(top + h).toBeLessThanOrEqual(SHEET.height); }
   });
 
   it('has each of the fifteen places inside it, and the first four where a telephone shows them, one clear of the other', () => {
@@ -137,6 +145,13 @@ describe('what the city offers', () => {
     expect(new Set(PUBLISH.map(({ key }) => key)).size).toBe(PUBLISH.length);
   });
 
+  it('has a door of light for each of its places, known by the address of its first page (doors.ts)', () => {
+    for (const { key, href } of HOUSES) expect(href).toBe(`/${key}`);
+    expect(Object.keys(MINIATURE).sort()).toEqual(HOUSES.map(({ key }) => key).sort());
+  });
+
+  it('has no sound until somebody asks for it', () => expect(ears).toEqual({}));
+
   it('takes what they wrote to Roxi\'s page whole: with a step inside the site her page is there before the address is', () => {
     expect(read('said.tsx').match(/<a [^>]*toRoxi\(/g)).toHaveLength(2);
     for (const file of ['said.tsx', 'home.tsx']) expect(read(file)).not.toMatch(/<Link[^>]*(toRoxi|#di=)/);
@@ -160,34 +175,73 @@ describe('what the city offers', () => {
 describe('the life of the city', () => {
   /** The same luck every time. */
   const luck = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  const whole = { x: 0, y: 0, w: 1, h: 1 };
+  const corner = (i: number) => [CORNERS[i * 2]!, CORNERS[i * 2 + 1]!] as const;
+  const pieces = [...WAYS, ...WALKS].reduce<(readonly [readonly [number, number], readonly [number, number]])[]>((all, _, i, flat) => (i % 2 ? all : [...all, [corner(flat[i]!), corner(flat[i + 1]!)]]), []);
+  /** How far a point is from the nearest street. */
+  const off = (x: number, y: number) => Math.min(...pieces.map(([[ax, ay], [bx, by]]) => { const [dx, dy] = [bx - ax, by - ay]; const k = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * k, y - ay - dy * k); }));
+  const standing = (traffic: Traffic) => traffic.things().filter(({ cell, at }) => cell && at[2] >= 0 && cell[1] !== CELLS.stall[1] / SHEET.height);
 
-  it('is one thing at a time, with quiet after each, and nothing appears or goes at once', () => {
-    for (const seed of [7, 41, 2027]) {
-      const hours = new Hours(WINDOWS, luck(seed));
-      let [quiet, events, before, busy, shortest] = [0, 0, 0, false, Infinity];
-      for (let second = 0; second < 1200; second += 0.05) {
-        const { lights, wind } = hours.at(second, whole);
-        expect(lights.length).toBeLessThanOrEqual(1);
-        expect(lights.length === 0 || wind === 0).toBe(true);
-        const power = lights[0]?.power ?? wind;
-        expect(Math.abs(power - before), `at ${second.toFixed(2)}`).toBeLessThan(0.12);
-        if (power > 0) { if (!busy) { events += 1; if (events > 1) shortest = Math.min(shortest, quiet); quiet = 0; } busy = true; } else { busy = false; quiet += 0.05; }
-        before = power;
-      }
-      expect(shortest).toBeGreaterThan(2);
-      // In twenty minutes, something every few seconds: neither empty nor restless.
-      expect(events).toBeGreaterThan(60); expect(events).toBeLessThan(160);
+  it('goes along the real streets, without leaving them and without jumping, for as long as somebody looks', () => {
+    for (const i of [...WAYS, ...WALKS]) expect(CORNERS[i * 2 + 1], `corner ${i}`).toBeTypeOf('number');
+    const traffic = new Traffic(60, 60, luck(7));
+    let farthest = 0;
+    for (let second = 0; second < 600; second += 0.1) {
+      traffic.go(0.1);
+      if (Math.round(second * 10) % 70) continue;
+      const now = standing(traffic);
+      // Everybody is still going about, and nobody has left the town.
+      expect(now.length).toBeGreaterThan(40);
+      for (const { at } of now) farthest = Math.max(farthest, off(at[0], at[1]));
     }
+    expect(farthest).toBeLessThan(6);
+    const one = new Traffic(1, 0, luck(11));
+    const where = () => standing(one)[0]!.at;
+    for (let i = 0, before = where(); i < 9000; i += 1) { one.go(1 / 30); const now = where(); expect(Math.hypot(now[0] - before[0], now[1] - before[1])).toBeLessThan(0.9); before = now; }
   });
 
-  it('lights only windows that are seen, and passes only along streets that are there', () => {
-    const [from, to] = PICTURE.phone;
-    const phone = { x: from, y: 0, w: to - from, h: 1 };
-    const hours = new Hours(WINDOWS, luck(5));
-    for (let second = 0; second < 600; second += 0.1) for (const { x, size } of hours.at(second, phone).lights) if (size > 0.0092 && size < 0.02) expect(x > from - 0.05 && x < to + 0.05).toBe(true);
-    for (const street of STREETS) { expect(street.length).toBeGreaterThan(2); for (const [, , metres] of street) expect(metres).toBeGreaterThan(90); }
-    for (const [x, y, metres] of WINDOWS) { expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(1); expect(y).toBeGreaterThan(0.3); expect(metres).toBeGreaterThan(90); }
+  it('shows the back of what goes away, and the lamps of what comes', () => {
+    const before = [CAMERA.at[0], CAMERA.at[1] - 500] as const;
+    const [away, comes] = [look('bus', before, -Math.PI / 2), look('bus', before, Math.PI / 2)];
+    expect(away.comes).toBeCloseTo(-1); expect(comes.comes).toBeCloseTo(1);
+    expect(away.cell![0]).toBeCloseTo(CELLS.bus[0] / SHEET.width); expect(comes.cell![0]).toBeCloseTo((CELLS.bus[0] + CELLS.bus[2] * 8) / SHEET.width);
+  });
+
+  it('has nobody in it before the wave that wakes it has passed, and then little by little', () => {
+    const traffic = new Traffic(60, 60, luck(3));
+    expect(traffic.things(true, () => 0).filter(({ kind }) => kind !== 'shade')).toEqual([]);
+    const half = traffic.things(true, (x) => (x < 0 ? 1 : 0)).filter(({ kind }) => kind !== 'shade');
+    expect(half.length).toBeGreaterThan(20);
+    expect(half.every(({ at }) => at[0] < 0)).toBe(true);
+  });
+
+  it('never has more in it than can be drawn, nor a street of dark windows', () => {
+    const traffic = new Traffic(170, 130, luck(2027));
+    const homes = WINDOWS.length / 5;
+    for (let second = 0; second < 300; second += 3) {
+      traffic.go(3);
+      const now = traffic.things();
+      expect(now.length).toBeLessThan(900);
+      expect(now.filter(({ kind }) => kind === 'shade').length).toBeLessThan(homes * 0.32);
+    }
+    for (let i = 0; i < WINDOWS.length; i += 5) { const [x, y, w, h, far] = WINDOWS.slice(i, i + 5) as [number, number, number, number, number]; expect(x - w).toBeGreaterThan(-8); expect(x + w).toBeLessThan(1008); expect(y + h).toBeLessThan(1008); expect(far).toBeGreaterThan(300); }
+  });
+
+  it('knows which point of the street is under a finger, and puts it back where it was', () => {
+    for (const { foot } of Object.values(PLACES)) {
+      const [x, y] = groundAt(foot[0], foot[1])!;
+      const back = see([x, y, 0]);
+      expect(back.x).toBeCloseTo(foot[0], 4); expect(back.y).toBeCloseTo(foot[1], 4);
+    }
+    expect(groundAt(0.5, 0.1)).toBeNull();
+    // Also when the city has moved, as in the walk: the light stays under the finger.
+    for (const cam of [[22, -9, 30], [-18, 6, 4]] as const) for (const still of [1 / 480, 1 / 900]) {
+      const [x, y] = groundAt(0.62, 0.7, cam, still)!;
+      const back = see([x, y, 0], cam, still);
+      expect(back.x).toBeCloseTo(0.62, 2); expect(back.y).toBeCloseTo(0.7, 2);
+    }
+    // The cathedral is where it is: across from the park, whose corner is the middle of every measure.
+    const [x, y] = pointAt(...PLACES.community.foot, PLACES.community.far);
+    expect(Math.hypot(x, y)).toBeLessThan(90);
   });
 });
 

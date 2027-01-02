@@ -13,13 +13,15 @@ in `platform/docs/LOOK.md`.
 - **Real too, since the evening of 1 January 2027:** where four of the places of Yavaya stand (`view.py`). Santuario is the cathedral,
   Mercadito the municipal market, Comunidad the central park, and Trabajo an office building on the corner of the Plaza de la
   Independencia, where the real town has one. No name or sign of anybody is on it.
+- **Real as well:** the names of the streets of the centre (`geo/nombres.json.gz`, from the same map, 1 January 2027). Less than half of the
+  pieces of street have one there, and the others say nothing: none is guessed.
 - **Changed on purpose:** the lake is nearer than it is, and the volcano is turned fourteen degrees (it was thirty), as on the maps
   that are drawn for visitors, so that the city, the lake and the volcano are seen together.
 - **Imagined:** every house, and the other eleven places of Yavaya, which stand where there is room for them, off the streets. Nobody's
   business, home, car or face is in it, and no light of it is a person or a sale.
 
 The foot of the site says it: "© colaboradores de OpenStreetMap". The data is under the
-[ODbL](https://opendatacommons.org/licenses/odbl/): whoever takes `geo/granada.json.gz` from here takes it under that licence
+[ODbL](https://opendatacommons.org/licenses/odbl/): whoever takes `geo/granada.json.gz` or `geo/nombres.json.gz` from here takes it under that licence
 too, with that credit. Nothing else comes from outside: walls, roofs, trees, cars, market, signs are all built here.
 
 ## The files
@@ -34,8 +36,9 @@ too, with that credit. Nothing else comes from outside: walls, roofs, trees, car
 | `model.py` | One of the fifteen places by itself, on nothing. Santuario is the cathedral of `church.py`, small |
 | `look.py` | Reads the layers that Blender writes, cleans them (Intel's Open Image Denoise, inside Blender) and mixes them |
 | `join.py`, `finish.py`, `lights.py`, `models.py` | From the layers to finished pictures |
-| `derive.py`, `share.cjs` | From those to the files of the site, the windows that may grow warmer (`WINDOWS` in `places.ts`), and the picture of a shared link |
-| `streets.py` | The real streets along which a light passes, as corners of the picture (`STREETS` in `engine.ts`) |
+| `derive.py`, `share.cjs` | From those to the files of the site, each lit window (`windows.ts`), and the picture of a shared link |
+| `red.py` | The real streets along which the traffic goes, in metres, with their names (`streets.ts`). It needs no Blender |
+| `gente.py` | The sheet of who goes along them (`gente.avif`): cars, buses, carriages, boats and people, each drawn here from nine sides |
 | `draw.yml`, `call.json` | The workflow that drew it on GitHub's machines, and its order |
 
 ## Drawing it again
@@ -57,7 +60,7 @@ node share.cjs out/share-base.png
 ```
 
 Afterwards `platform/tests/unit/ciudad.test.ts` checks that every file is there, how much each one weighs and that the page knows
-their sizes, and the numbers that `view.py`, `derive.py` and `streets.py` print go into `places.ts` and `engine.ts`. The names over the
+their sizes, and the numbers that `view.py` prints go into `places.ts`; `derive.py` and `red.py` write `windows.ts` and `streets.ts` themselves. The names over the
 roofs (`label`) are put by hand: none may hide another, the cathedral or the market.
 
 **To move a place:** change it in `SITES` (`view.py`), in metres from 11.9299 N 85.9537 W, between the park and the cathedral (x to the east, y to the
