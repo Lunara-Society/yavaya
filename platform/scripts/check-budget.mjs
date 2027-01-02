@@ -104,9 +104,10 @@ if (depthKb > 10) failures.push(`the depth engine: ${depthKb.toFixed(1)} KB (bud
 /*
  * The city by night (ui/ciudad, docs/LOOK.md) asks for its pieces by itself, so that nobody who sees the site by day pays for
  * them, and no page counts them above. Held here, since 1 January 2027: its styles, which every page of the city has on top of
- * its own (7.1 KB when written), and what comes after the first screen: the movement, the walk and how an answer looks.
+ * its own (7.1 KB when written), and what comes after the first screen: the movement, the walk and how an answer looks. That last
+ * one has had its own styles since the evening of that day, and no longer puts them on a page where nobody has asked anything.
  */
-const CITY = { 'styles-css': 8, alive: 7, explore: 6, said: 4 };
+const CITY = { 'styles-css': 8, alive: 7, explore: 6, said: 6 };
 const city = Object.entries(CITY).map(([piece, most]) => {
   const files = Object.entries(lazy).find(([key]) => key.includes('ui/ciudad/') && key.endsWith(`./${piece}`))?.[1]?.files ?? [];
   const weighs = files.reduce((sum, f) => sum + kb(f), 0);

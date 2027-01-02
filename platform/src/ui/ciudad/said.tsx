@@ -5,6 +5,7 @@ import { Icon } from '@/ui/site/icons';
 import type { Answer } from './answer';
 import type { State, Words } from './box';
 import { Miniature } from './picture';
+import './said.css';
 
 /**
  * What goes to Roxi goes after the "#": no server on the way is told. Her page reads it as it arrives, so it is opened with an
@@ -24,6 +25,7 @@ export function Said({ answer, state, said, words, talk, again, ask }: { answer:
         <div className="cy-trouble"><p>{words[state]}</p><button type="button" className="btn btn-line" onClick={again}>{words.again}</button></div>
       ) : answer ? (
         <>
+          {answer.understood?.length ? <div className="cy-heard"><p className="cy-small">{words.understood}</p><ul>{answer.understood.map((one) => <li key={one}>{one}</li>)}</ul></div> : null}
           {answer.says ? (
             <div className={['cy-says', answer.urgent ? 'is-urgent' : '', answer.says.tone ? `is-${answer.says.tone}` : ''].filter(Boolean).join(' ')}>
               {answer.urgent ? null : <span className="cy-her" aria-hidden="true" />}
@@ -32,10 +34,11 @@ export function Said({ answer, state, said, words, talk, again, ask }: { answer:
                 {answer.says.lines.map((line, i) => <p key={line} className={i === 0 ? 'is-main' : undefined}>{line}</p>)}
                 {answer.says.phones ? <ul className="cy-calls">{answer.says.phones.map(({ label, number }) => <li key={label}><a className="btn btn-gold" href={`tel:${number}`} aria-label={`${label}. ${words.call.replace('{number}', number)}`}><Icon name="phone" />{label} {number}</a></li>)}</ul> : null}
                 {answer.says.everywhere ? <ul className="cy-rows">{answer.says.everywhere.map((line) => <li key={line}>{line}</li>)}</ul> : null}
-                {answer.says.rows ? <ul className="cy-rows">{answer.says.rows.map(({ label, amount }) => <li key={label + amount}><span>{label}</span><strong>{amount}</strong></li>)}</ul> : null}
+                {/* By its name and not by its amount: the same bar grows or shrinks while they write. */}
+                {answer.says.rows ? <ul className="cy-rows">{answer.says.rows.map(({ label, amount, share, gold }) => <li key={label} className={share === undefined ? undefined : 'has-bar'}><span>{label}</span><strong>{amount}</strong>{share === undefined ? null : <i className={gold ? 'is-gold' : undefined} style={{ inlineSize: `${Math.max(1, Math.round(share * 100))}%` }} />}</li>)}</ul> : null}
                 {answer.says.small ? <p className="cy-small">{answer.says.small}</p> : null}
                 {answer.says.links.length ? <p className="cy-links">{answer.says.links.map(({ label, href }) => <Link key={href} href={href} prefetch={false}>{label}</Link>)}</p> : null}
-                {answer.says.chips.length ? <ul className="cy-chips">{answer.says.chips.map((chip) => <li key={chip}><button type="button" onClick={() => ask(chip)}>{chip}</button></li>)}</ul> : null}
+                {answer.says.chips.length ? <ul className="cy-chips">{answer.says.chips.map((chip) => <li key={chip}><button type="button" onClick={() => ask(answer.says?.adds ? `${said}, ${chip}` : chip)}>{chip}</button></li>)}</ul> : null}
               </div>
             </div>
           ) : null}
@@ -56,6 +59,12 @@ export function Said({ answer, state, said, words, talk, again, ask }: { answer:
               {see ? <Link className="cy-see" href={see} prefetch={false}>{more(name)}</Link> : null}
             </div>
           ))}
+          {answer.facts ? (
+            <div className="cy-facts">
+              <ul className="cy-rows">{answer.facts.rows.map(({ label, amount }) => <li key={label} className={amount ? undefined : 'is-open'}><span>{label}</span><strong>{amount ?? words.missing}</strong></li>)}</ul>
+              {answer.facts.small ? <p className="cy-small">{answer.facts.small}</p> : null}
+            </div>
+          ) : null}
           {answer.door ? (
             <Link className="cy-door" href={answer.door.href} prefetch={false}>
               {answer.door.house ? <Miniature house={answer.door.house} small /> : <Icon name="check" />}

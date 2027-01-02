@@ -193,6 +193,7 @@ In the city by night (docs/LOOK.md, "The box") the home page has one box, and sh
 again at every pause, so **nothing may happen by asking**: nobody's list grows, no reminder is kept, no suspicious message is counted, her brain is not asked,
 nothing is added to what she was asked today, and she does not look at who they are.
 
+- What lacks one detail is asked there, and the answer goes on in the same sentence: "cuánto me toca de aguinaldo", and then ", gano 9000".
 - What she knows or looks up, she says there: a sum with its numbers, a price of the country's own office, a guide, a fraud, the telephones to call.
 - What she does *with* somebody (a letter, an ad, the notebook, a reminder) is begun on her own page, with what they wrote already in it. In the box she only
   says that she can.

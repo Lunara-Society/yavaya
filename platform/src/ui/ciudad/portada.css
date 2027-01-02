@@ -115,51 +115,12 @@ html[data-city][data-theme="dark"] .site .cy-ask input { flex: 1; min-width: 0; 
 .cy-today { margin: 12px 0 0; }
 .cy-today a { display: inline-flex; align-items: center; min-height: 44px; color: #8ffbe6; font-weight: 600; }
 
-/* ── What it answers ─────────────────────────────────────────────── */
-.cy-answer { display: grid; gap: 18px; margin-top: 16px; }
-.cy-answer[aria-busy="true"] > :not(.cy-looking) { opacity: 0.5; transition: opacity 0.2s 0.25s; }
-.cy-answer p { margin: 0; }
-.cy-looking, .cy-note, .cy-trouble p, .cy-none p { color: var(--text-2); font-size: 1.02rem; }
-.cy-note { padding-left: 12px; border-left: 2px solid var(--gold); }
-.cy-trouble, .cy-none { display: grid; gap: 12px; justify-items: start; }
+/* ── Shared by the page and by what the box answers (said.css has the rest of the answer) ── */
 .cy-her { flex: none; display: block; width: 46px; height: 46px; border-radius: 50%; background: url("/roxi/cara-184.webp") 50% / cover; }
-.cy-says { display: flex; gap: 12px; align-items: flex-start; }
-.cy-says > div { flex: 1; display: grid; gap: 9px; min-width: 0; }
-.cy-says p { font-size: 1.02rem; line-height: 1.45; color: var(--text-2); }
-.cy-says .is-main { color: var(--text); font-size: 1.14rem; font-weight: 600; }
-.cy-says.is-stop .is-main { color: #ffb3ab; }
-.cy-says.is-care .is-main { color: #ffd98a; }
-.cy-says.is-urgent { padding: 16px; border: 1px solid #ff9d94; border-radius: 16px; background: #1c1010; }
-.cy-calls { display: grid; gap: 10px; margin: 2px 0; padding: 0; list-style: none; }
-.cy-calls .btn { width: 100%; justify-content: center; gap: 10px; font-size: 1.1rem; }
-.cy-calls svg { width: 22px; height: 22px; }
-.cy-rows { margin: 0; padding: 0; list-style: none; }
-.cy-rows li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .cy-answer .cy-small, .cy-band .cy-small { color: var(--text-3); font-size: 0.9rem; }
-.cy-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.cy-links a:not(.btn), .cy-see { display: inline-flex; align-items: center; min-height: 44px; color: #8ffbe6; font-weight: 600; text-decoration: underline; text-decoration-color: #2b6f65; text-underline-offset: 4px; }
 .cy-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .cy-chips :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 15px; border: 1px solid #3f736c; border-radius: 22px; background: none; color: var(--text); font: 600 0.98rem/1.2 var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
 .cy-chips :is(a, button):hover { border-color: #36f5d0; color: #36f5d0; }
-html[data-city][data-theme="dark"] .site .cy-found h3 { margin: 0 0 4px; font-size: 1rem; color: var(--text-2); font-weight: 650; }
-.cy-found h3::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 9px 2px 1px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px #2c2410; }
-.cy-found ul { margin: 0; padding: 0; list-style: none; }
-.cy-found li a { display: flex; align-items: center; gap: 13px; min-height: 72px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
-.cy-found li :is(img, .cy-thumb) { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: #020606; }
-.cy-thumb { display: grid; place-items: center; overflow: hidden; }
-.cy-found li .cy-thumb img { width: 76px; height: auto; max-width: none; border-radius: 0; background: none; }
-.cy-found strong, .cy-door strong { display: block; font-size: 1.04rem; line-height: 1.25; font-weight: 650; }
-.cy-found small, .cy-door small { display: block; margin-top: 3px; color: var(--text-2); font-size: 0.94rem; }
-.cy-found li a:hover strong { color: #8ffbe6; }
-.cy-door { display: flex; align-items: center; gap: 14px; min-height: 78px; padding: 10px 16px 10px 12px; border: 1px solid #3f736c; border-radius: 16px; background: #0e2124; color: var(--text); text-decoration: none; }
-.cy-door picture { flex: none; width: 92px; }
-.cy-door img { display: block; width: 100%; height: auto; }
-.cy-door > span { flex: 1; min-width: 0; }
-.cy-door > svg { flex: none; width: 24px; height: 24px; color: #36f5d0; }
-.cy-door:hover { border-color: #36f5d0; }
-.cy-door.is-guide { padding-left: 18px; }
-.cy-her-too a { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; color: var(--text); font-weight: 600; text-decoration: none; }
-.cy-her-too .cy-her { width: 38px; height: 38px; }
 
 /* ── Everything there is ─────────────────────────────────────────── */
 .cy-band { padding: 44px 0; border-top: 1px solid var(--line); background: #030a0b; }
@@ -252,17 +213,6 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
 .cy-rising [data-part=""] { transform: none; transition-delay: 0.8s; }
 .cy-rising.is-up picture { opacity: 1; transform: none; }
 
-/*
- * A telephone whose browser has "Desktop site" on, which many turned on once without knowing: the page comes 980 wide, as on a
- * computer, and everything is less than half its size. Told here, in letters that can be read, and only to a telephone like that.
- */
-.cy-desk { display: none; }
-@media (pointer: coarse) and (min-width: 900px) and (max-device-width: 640px) {
-  .cy-desk { display: block; margin: 0; padding: 24px 32px 28px; background: #0b2e2a; color: #f3faf8; font-size: 2.1rem; font-weight: 600; line-height: 1.34; }
-  /* Until they do, the first screen is as large there as on any other telephone. */
-  .cy-first > h1, .cy-first :is(.cy-hand, .cy-tag, .cy-walk-top, .cy-walk-hand, .cy-walk-foot), .cy-sheet { zoom: 1.8; }
-}
-
 /* ── Wider screens ───────────────────────────────────────────────── */
 @media (max-width: 359px) { .cy-tools a { font-size: 0.84rem; } }
 @media (min-width: 700px) {
@@ -333,6 +283,28 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
   .cy-places [data-house="sanctuary"] .cy-tag { --cy-lean: 30%; }
   .cy-places [data-house="mercadito"] .cy-tag { --cy-lean: 74%; }
 }
+/*
+ * A telephone whose browser has "Desktop site" on, which many turned on once without knowing: the page comes 980 wide, as on a
+ * computer, and everything is less than half its size. It is told here how to turn it off, which mends every page at once; and
+ * until they do, the first page is as large there as on any other telephone, with as many things beside each other. Last of
+ * the rules by width, because to all of them that telephone is a computer.
+ */
+.cy-desk { display: none; }
+@media (pointer: coarse) and (min-width: 900px) and (max-device-width: 640px) {
+  .cy-desk { display: block; margin: 0; padding: 24px 32px 28px; background: #0b2e2a; color: #f3faf8; font-size: 2.1rem; font-weight: 600; line-height: 1.34; }
+  .cy-first { --top: 116px; --dock: 124px; }
+  .cy-first > h1, .cy-first :is(.cy-hand, .cy-tag, .cy-walk-top, .cy-walk-hand, .cy-walk-foot), .cy-sheet, .cy-band > .wrap, [data-city][data-theme="dark"] .pz[data-home] :is(.pz-top, .pz-dock, .pz-foot) { zoom: 1.8; }
+  .cy-band { padding: 84px 0; }
+  .cy-all, .cy-day { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 12px; }
+  .cy-trust, .cy-shop .wrap, .cy-roxi .wrap, [data-city][data-theme="dark"] .pz[data-home] .pz-foot-in { grid-template-columns: minmax(0, 1fr); }
+  .cy-roxi { display: block; min-height: 0; padding: 0 0 84px; }
+  .cy-arch { position: relative; inset: auto; width: auto; aspect-ratio: 1140 / 1311; margin-bottom: -150px; }
+  .cy-arch::after { background: linear-gradient(#030a0b, rgba(3, 10, 11, 0) 7%, rgba(3, 10, 11, 0) 60%, rgba(3, 10, 11, 0.86) 87%, #030a0b); }
+  .cy-roxi .wrap > div { grid-column: auto; padding-left: 0; }
+  [data-city][data-theme="dark"] .pz[data-home] .pz-foot nav:not(:last-of-type) { display: none; }
+  [data-city][data-theme="dark"] .pz[data-home] .pz-panel { width: calc(55vw - 2 * var(--gutter)); max-height: calc(55vh - 90px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cy-names line.is-going, .cy-card { animation: none; }
   .cy-rising picture, .cy-glow i, .cy-life, .cy-pic.is-whole { transition: none; }

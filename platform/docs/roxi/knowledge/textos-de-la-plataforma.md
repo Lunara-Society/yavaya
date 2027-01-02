@@ -6706,7 +6706,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `ciudad.places`: Lugares de la ciudad
 - `ciudad.place`: Tu zona
 - `ciudad.skip`: Ir a la búsqueda
-- `ciudad.desk`: ¿Se ve muy pequeño? Abre el menú de tu navegador (⋮) y quita la marca de «Sitio para computadora».
+- `ciudad.desk`: ¿Las otras páginas se ven muy pequeñas? Abre el menú de tu navegador (⋮) y quita la marca de «Sitio para computadora».
 - `ciudad.explore`: Explorar la ciudad
 - `ciudad.explore.close`: Volver
 - `ciudad.explore.near`: Acercar
@@ -6720,7 +6720,7 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `ciudad.ask.title`: ¿Qué necesitas hoy?
 - `ciudad.ask.roxi`: Hablar con Roxi
 - `ciudad.ask.label`: Dilo con tus palabras
-- `ciudad.ask.placeholder`: Busca en Yavaya
+- `ciudad.ask.placeholder`: Escríbelo a tu manera
 - `ciudad.ask.go`: Buscar
 - `ciudad.ask.clear`: Borrar lo escrito
 - `ciudad.tool.scam`: ¿Es estafa?
@@ -6728,6 +6728,8 @@ Lo que la plataforma muestra a los miembros: botones, formularios, avisos y mens
 - `ciudad.tool.pdf`: Crear PDF
 - `ciudad.answer.label`: Lo que hay para ti
 - `ciudad.answer.looking`: Buscando…
+- `ciudad.answer.understood`: Esto entendí
+- `ciudad.answer.missing`: falta
 - `ciudad.answer.more`: Ver más en {place}
 - `ciudad.answer.roxi`: Roxi te responde
 - `ciudad.answer.guide`: Te lo explica paso a paso

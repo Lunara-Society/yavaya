@@ -48,7 +48,7 @@ export type About = { locale: Locale; today: Date; /** Where they are, if it is 
 
 export type SearchScope = 'mercadito' | 'animals' | 'work' | 'services';
 export type Say =
-  | { do: 'ask'; sum: SumKind; guide: GuideId; slot: Slot; again: boolean; first: boolean; /** They do not know exactly, or they are paid by the day. */ why?: 'unsure' | 'by_day' }
+  | { do: 'ask'; sum: SumKind; guide: GuideId; slot: Slot; again: boolean; first: boolean; /** What they told already. */ given: Given; /** They do not know exactly, or they are paid by the day. */ why?: 'unsure' | 'by_day' }
   | { do: 'sum'; sum: SumKind; guide: GuideId; given: Given; answer: SumAnswer }
   | { do: 'no_sum'; sum: SumKind; guide: GuideId }
   | { do: 'guide'; id: GuideId; country?: string }
@@ -304,7 +304,7 @@ const COINS: Readonly<Record<string, string>> = { ni: 'NIO', gt: 'GTQ', hn: 'HNL
 function work(kind: SumKind, id: GuideId, given: Given, state: State, about: About, asked?: { slot: Slot | null; answered: boolean; why?: 'unsure' | 'by_day' }): State {
   const slot = missing(kind, given);
   const base: State = { ...state, waits: undefined, reminder: undefined, fact: undefined, last: id, country: given.country ?? state.country, say: state.say };
-  if (slot) return { ...base, sum: { kind, guide: id, given, slot }, say: { do: 'ask', sum: kind, guide: id, slot, again: asked?.slot === slot && !asked.answered, first: !asked, ...(asked?.why ? { why: asked.why } : {}) } };
+  if (slot) return { ...base, sum: { kind, guide: id, given, slot }, say: { do: 'ask', sum: kind, guide: id, slot, again: asked?.slot === slot && !asked.answered, first: !asked, given, ...(asked?.why ? { why: asked.why } : {}) } };
   const answer = answerSum(kind, given, about.locale, about.today);
   return { ...base, sum: { kind, guide: id, given, slot: null }, say: answer ? { do: 'sum', sum: kind, guide: id, given, answer } : { do: 'no_sum', sum: kind, guide: id } };
 }

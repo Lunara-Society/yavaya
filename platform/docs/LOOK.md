@@ -186,6 +186,11 @@ What somebody writes is answered right under it, at each pause, from what was he
 | "¿cuánto cuesta una refri?" | What the ads ask for one, and the ones that there are | `roxi/writing/talk.ts`, `thingPriced` |
 | "busco trabajo", "hay trabajo en León" | The newest offers there; if there are none there, it says so and shows the others | `newest` in `everywhere.ts` |
 | "¿cuánto es el 15 % de 350?", "¿quién eres?" | Roxi's answer, in a line or a number | `roxi/writing/glance.ts` |
+| "¿cuánto me toca de aguinaldo si gano 9000 y entré en marzo?" | The sum, its parts with a bar each, the law it comes from, and the numbers that she took from the sentence | `sumSaid` in `at-once.ts` |
+| "¿cuánto me toca de aguinaldo?" | The one question that is missing. The answer goes on in the same sentence, and a chip is added to it | `asksFor` in `at-once.ts` |
+| "busco trabajo en Granada y vivo en Nandaime, necesito regresar a casa todos los días" | What was understood, what there is, how far it is, and that nobody has said when the last bus leaves | `discovery/details.ts` |
+| "ocupo un fontanero en Masaya hoy" | The form of Servicios, with the kind of help and "today" already in it | `helpOf` in `ui/plaza/ask.ts` |
+| "¿cómo llego de Masaya a Managua?" | How far it is, and that the timetable and the fare are missing here | `onTheWay` in `at-once.ts` |
 | "mi perro se perdió", "¿qué bus tomo?", "iglesia", "borrar mi cuenta" | The page that is for it, by its name, and the guide when there is one | `ui/plaza/ask.ts`, and where she would send them |
 | "huele a gas", "quiero morirme" | The telephones of their country and nothing else. Nothing for sale stands beside them | `glance.ts` |
 | Something that she does *with* them | That she can, and the way to her page with what they wrote already there | `glance.ts`, `hers` |
@@ -196,6 +201,22 @@ What somebody writes is answered right under it, at each pause, from what was he
 Until 1 January 2027 at noon the search was given the whole sentence, and "¿cuánto cuesta el arroz?" brought rooms to rent, because "cuánto"
 is one letter away from "cuarto". So a question is never put right as if it were the name of a thing (`exactly`), and only of a thing is it
 said that nobody has published it (`wishOf` in `at-once.ts`).
+
+**The details, and not only the subject** (1 January 2027, `server/domains/discovery/details.ts`). Somebody who writes a whole sentence has
+said the place, the money, the day and where they live, and was sent to a page to say all of it again: of 31 everyday sentences measured that
+evening, 7 were answered well, and every sum that was told whole was answered "I did not understand you", because a sum of hers has no lines
+and nobody looked for it. Now the details are taken out of the sentence one by one, and what is left ("busco trabajo", "refri usada") goes to
+what was here already, which does well with a few words and badly with many.
+
+- What was understood is said back in a few words each (`understood`), so that a mistake is seen at once. These are not buttons: no outline.
+- **What nobody has said is shown as missing, never left out and never guessed** (`facts`, a row without an amount): the last bus, a fare, what
+  it costs to have a fridge brought. It is drawn as an opening, dark inside with gold on its two edges.
+- A coin that they did not name is not named for them: "hasta 5,000", and not "C$5,000".
+- Towns are read by their name (`geography/by-name.ts`): departments, cities and towns, not the 49,000 villages, of which 200 are called San
+  José. "Limón", "mora" and "frontera" are places only when they are written as one, after a word that leads there.
+- The distance is in a straight line, and says so. There is no timetable between towns here: it has to be found, with its source, before it is said.
+- `tests/unit/details.test.ts` holds what it reads and what it must not read; the 2,378 sentences that Roxi knows were read by it to find what it
+  took for a town or for money and was not.
 
 It asks nobody outside, and it keeps nothing: the words come in the body of the request, which no log writes down. Nothing happens
 by asking: no reminder, no list, no count. What is asked for in Servicios says what happens in somebody's house, so only
@@ -256,6 +277,12 @@ A browser on a telephone can be told to ask for the page of a computer, and many
 measures it, and the first time it found the words of the way in written over the lights of the city, and a district's page squeezed
 between its two sides. The first page tells them how to take "Desktop site" off, in letters that can be read there (`.cy-desk`), by CSS
 alone: a finger, a page of 900 or more, and a screen under 640. A tablet and a computer never see it.
+
+Since that evening the whole first page is as large there as on any other telephone: the header, the city, the box, the places, the
+things for every day, Roxi, the foot and the bar under the thumb, with three things beside each other and not five or six. It is one
+block of rules, the last of the rules by width in `portada.css`. His own video had shown why: the first screen was already large and
+everything under it was not. What the page says about it comes after the first screen now, and speaks of the other pages, which still
+come small: only whoever looks can change that, in their browser.
 
 ### What is real in the picture, and what is not
 

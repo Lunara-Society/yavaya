@@ -56,12 +56,11 @@ export function CityHome({ c, t, locale, talk, pulse, offer, name }: {
 }) {
   const closed = (href: string) => !talk && isClosed(href);
   const say = (key: string) => t(`ciudad.${key}` as MessageKey);
-  const words = { label: say('ask.label'), placeholder: say('ask.placeholder'), go: say('ask.go'), clear: say('ask.clear'), answers: say('answer.label'), looking: say('answer.looking'), more: t('ciudad.answer.more', { place: '{place}' }), roxi: say('answer.roxi'), guide: say('answer.guide'), hers: say('answer.hers'), go_on: say('answer.go_on'), ask_her: say('answer.ask_her'), door: say('answer.door'), wanted: say('answer.wanted'), wanted_note: say('answer.wanted_note'), no_signal: say('answer.no_signal'), failed: say('answer.failed'), again: say('answer.again'), call: t('ciudad.answer.call', { number: '{number}' }) };
+  const words = { label: say('ask.label'), placeholder: say('ask.placeholder'), go: say('ask.go'), clear: say('ask.clear'), answers: say('answer.label'), looking: say('answer.looking'), understood: say('answer.understood'), missing: say('answer.missing'), more: t('ciudad.answer.more', { place: '{place}' }), roxi: say('answer.roxi'), guide: say('answer.guide'), hers: say('answer.hers'), go_on: say('answer.go_on'), ask_her: say('answer.ask_her'), door: say('answer.door'), wanted: say('answer.wanted'), wanted_note: say('answer.wanted_note'), no_signal: say('answer.no_signal'), failed: say('answer.failed'), again: say('answer.again'), call: t('ciudad.answer.call', { number: '{number}' }) };
   const { currency, founder, normal } = BUSINESS_PLANS;
   const price = (minor: number) => formatLocalPrice(minor, currency, locale);
   return (
     <>
-      <p className="cy-desk">{say('desk')}</p>
       <section className="cy-first" aria-labelledby="cy-h">
         <a className="skip" href="#buscar">{say('skip')}</a>
         <Scene t={t} closed={closed} />
@@ -74,6 +73,7 @@ export function CityHome({ c, t, locale, talk, pulse, offer, name }: {
           </Box>
         </div>
       </section>
+      <p className="cy-desk">{say('desk')}</p>
 
       <section className="cy-band" aria-labelledby="cy-d">
         <div className="wrap">

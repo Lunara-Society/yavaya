@@ -660,3 +660,18 @@ The big picture and every tool checked so far: docs/roadmap/YAVAYA-AND-ROXI-ROAD
 - There is no registered company: the sheet carries the name and address of the person who gives the service, and the terms say so. An accountant has to be asked before the first payment (about 25 January at the earliest).
 - The pay of whoever visits the businesses: "I'll decide her pay later".
 - Featuring costs 3 tokens a week and a new member starts with 14: from the fifth month somebody has to give them tokens for the featured week, and there is no button for that.
+
+## 1 January 2027, evening: the box understands the details
+
+The owner sent a video of the live first page and asked how to make "the super powerful engine and living organism" better, without knowing how to
+explain it. Two answers:
+
+- **A private page to touch** (not Yavaya, and nothing of it is in this repository): a form of black glass with gold threads that opens, holds the
+  answer and changes only the line that depends on what was said. REAL as a page; its jobs, prices and hours are invented. Whether its form comes
+  to the first page is his to say.
+- **The engine, live for everybody**: the box reads the place, the money, the day, where they live and whether they go home every night
+  (`platform/docs/LOOK.md`, "The box"), shows what it understood, and shows what nobody has said as missing. It found and mended a real fault:
+  every sum told in one sentence was worked out and then answered "I did not understand you".
+
+What is missing to go further, in this order: bus times between towns with their source (the box says now that we do not have them), what to do
+when the light or the water goes, and the free brain, which waits for the owner's key (`platform/docs/roxi/BRAIN.md`).

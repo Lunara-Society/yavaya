@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '@/ui/site/icons';
 import type { Answer } from './answer';
 
-export type Words = Record<'label' | 'placeholder' | 'go' | 'clear' | 'answers' | 'looking' | 'more' | 'roxi' | 'guide' | 'hers' | 'go_on' | 'ask_her' | 'door' | 'wanted' | 'wanted_note' | 'no_signal' | 'failed' | 'again' | 'call', string>;
+export type Words = Record<'label' | 'placeholder' | 'go' | 'clear' | 'answers' | 'looking' | 'understood' | 'missing' | 'more' | 'roxi' | 'guide' | 'hers' | 'go_on' | 'ask_her' | 'door' | 'wanted' | 'wanted_note' | 'no_signal' | 'failed' | 'again' | 'call', string>;
 
 export type State = 'quiet' | 'looking' | 'here' | 'no_signal' | 'failed';
 

@@ -132,6 +132,73 @@ describe('the one box', () => {
     expect(gas.wanted).toBe('gas');
   });
 
+  it('answers a sum that is told in one sentence, with what it understood and where it comes from', async () => {
+    const pay = await ask('cuánto me toca de aguinaldo si gano 9000 y entré en marzo');
+    expect(pay.says?.lines[0]).toBe('Aguinaldo: C$6,781');
+    expect(pay.says?.lines[1]).toBe('A más tardar el 10 de diciembre de 2026.');
+    expect(pay.says?.small).toContain('Código del Trabajo');
+    expect(pay.understood).toContain('Salario al mes: C$9,000');
+    // Two parts, each with its bar.
+    const left = await ask('me despidieron ayer, ganaba 8 mil y trabajé 3 años');
+    expect(left.says?.rows?.map(({ label }) => label)).toEqual(['Aguinaldo de los meses trabajados', 'Indemnización por despido']);
+    expect(left.says?.rows?.every(({ share }) => share !== undefined && share >= 0 && share <= 1)).toBe(true);
+    for (const said of ['me prestan 5000 y pago 300 a la semana por 20 semanas', 'quiero ahorrar 10000 para diciembre', 'somos 4 y la cuenta es 1250 con 10% de propina']) {
+      const answer = await ask(said);
+      expect(answer.says?.lines[0], said).toMatch(/\d/);
+      expect(answer.understood?.length, said).toBeGreaterThan(1);
+    }
+  });
+
+  it('asks in the box for the one thing that it lacks, and the answer goes on in the same sentence', async () => {
+    const first = await ask('cuánto me toca de aguinaldo');
+    expect(first.says?.lines[0]).toContain('¿Cuánto ganas al mes?');
+    expect(first.says?.adds).toBe(true);
+    expect(first.hers).toBeUndefined();
+    const more = await ask('cuánto me toca de aguinaldo, 9000');
+    expect(more.understood).toContain('Salario al mes: C$9,000');
+    expect((await ask('cuánto me toca de aguinaldo, 9000, entré en marzo')).says?.lines[0]).toBe('Aguinaldo: C$6,781');
+  });
+
+  it('takes the place, the money and the day out of the sentence, and looks for the thing', async () => {
+    const asked = await ask('tengo cinco mil córdobas para una refrigeradora usada con envío');
+    expect(asked.understood).toEqual(['Refrigeradora usada', 'Hasta C$5,000', 'Con envío']);
+    expect(asked.found[0]?.things[0]?.title).toBe('Refrigeradora Mabe');
+    // The ad does not say what it costs to have it brought, and that is not hidden.
+    expect(asked.facts?.rows).toEqual([{ label: 'Precio del envío' }]);
+    const far = await ask('busco una bicicleta en Estelí');
+    expect(far.understood).toEqual(['Bicicleta', 'Estelí']);
+    expect(far.note).toContain('Estelí');
+    const nobody = await ask('necesito una zanfona usada en Masaya que no pase de 25 mil');
+    expect(nobody.none).toBe('Ahora mismo no hay «zanfona usada, hasta 25,000» publicado en Masaya.');
+    expect(nobody.wanted).toBe('zanfona usada');
+    // A coin that they did not name is not named for them.
+    expect(nobody.understood).toEqual(['Zanfona usada', 'Masaya', 'Hasta 25,000']);
+  });
+
+  it('opens the form with what they said already in it, for whoever needs somebody', async () => {
+    const urgent = await ask('ocupo un fontanero en Masaya hoy');
+    expect(urgent.door).toEqual({ house: 'services', label: 'Pedirlo en Servicios', href: '/services/new?cat=home_repairs&urgent=1' });
+    expect(urgent.understood).toEqual(['Fontanero', 'Masaya', 'Hoy']);
+    for (const [said, category] of [['busco a alguien que me limpie la casa los sábados', 'cleaning_garden'], ['necesito a alguien que cuide a mi abuela en Granada', 'health_care'], ['necesito una niñera en managua de lunes a sábado', 'children_lessons']] as const) expect((await ask(said)).door?.href, said).toBe(`/services/new?cat=${category}`);
+  });
+
+  it('says what it does not know of the way between two towns, and never invents it', async () => {
+    for (const said of ['cómo llego de Masaya a Managua', 'cuánto cuesta el pasaje de masaya a managua', 'quién me lleva de Masaya a Managua el domingo', 'vivo en Masaya y estudio en Managua a qué hora sale el bus']) {
+      const answer = await ask(said);
+      expect(answer.facts?.rows, said).toEqual([{ label: 'De Masaya a Managua', amount: '24 km en línea recta' }, { label: 'Horario del bus' }, { label: 'Pasaje' }]);
+      expect(answer.door?.href, said).toBe('/movilidad');
+      expect(answer.found, said).toEqual([]);
+    }
+    // The buses inside Managua have a page that knows them.
+    expect((await ask('qué bus tomo')).door?.href).toBe('/bus');
+  });
+
+  it('hears whose birthday it is and when', async () => {
+    const party = await ask('mi mamá cumple años mañana y quiero mandarle algo');
+    expect(party.door?.href).toBe('/felicita');
+    expect(party.says?.lines[0]).toContain('Es mañana');
+  });
+
   it('looks where they said: work at home is no house, and a house is no work', async () => {
     const home = await ask('trabajo en casa');
     expect(houses(home)).not.toContain('hogar');
@@ -149,12 +216,19 @@ describe('the one box', () => {
     await db().update(workEmployers).set({ status: 'approved' }).where(eq(workEmployers.userId, neighbour));
     const post = postInputSchema.parse({ kind: 'job', employment: 'full_time', field: 'sales', title: 'Ayudante de bodega', description: 'Cargar, ordenar y despachar en la ferretería, de lunes a sábado de ocho a cinco.', requirements: '', payText: 'C$9,000 al mes', companyName: 'Ferretería El Sol', locationId: managua, placeMode: 'onsite', whatsapp: '+505 8888 2222', noFeePromise: true });
     await db().transaction((tx) => publishPost(tx, { employerUserId: neighbour, input: post }));
-    for (const said of ['busco trabajo', 'chamba', 'necesito trabajo', 'hay trabajo en managua']) {
+    for (const [said, href] of [['busco trabajo', '/work'], ['chamba', '/work'], ['necesito trabajo', '/work'], ['hay trabajo en managua', '/work?place=ca.ni.mn']] as const) {
       const answer = await ask(said);
       expect(answer.found[0]?.things[0]?.title, said).toBe('Ayudante de bodega');
       expect(answer.note, said).toBeUndefined();
-      expect(answer.door?.href, said).toBe('/work');
+      expect(answer.door?.href, said).toBe(href);
     }
+    // Told all at once: where, where they live, and that they go home every night. What decides is the way back, and nobody has said it.
+    const home = await ask('busco trabajo en Granada y vivo en Nandaime, necesito regresar a casa todos los días');
+    expect(home.understood).toEqual(['Trabajo', 'Granada', 'Vives en Nandaime', 'Volver cada día a casa']);
+    expect(home.note).toContain('Granada');
+    expect(home.found[0]?.things[0]?.detail).toContain('Managua');
+    expect(home.facts?.rows).toEqual([{ label: 'De Granada a Nandaime', amount: '22 km en línea recta' }, { label: 'Último bus para volver' }]);
+    expect(home.door?.href).toBe('/work?place=ca.ni.gr');
     const far = await ask('hay trabajo en masaya');
     expect(far.note).toContain('Masaya');
     expect(far.found[0]?.things).toHaveLength(1);

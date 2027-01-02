@@ -95,7 +95,7 @@ const CHEAP = new Set(['barato', 'barata', 'baratos', 'baratas', 'economico', 'e
 
 // Prices ------------------------------------------------------------------------
 /** What is said right before a price, the longest first. */
-const UP_TO = ['por debajo de', 'debajo de', 'abajo de', 'no mas de', 'menos de', 'maximo de', 'maximo', 'hasta', 'tope', 'less than', 'up to', 'no more than', 'under', 'below', 'max'].map((cue) => cue.split(' '));
+const UP_TO = ['no cuesten mas de', 'no cueste mas de', 'no valgan mas de', 'no valga mas de', 'no pasen de', 'no pase de', 'no suba de', 'not more than', 'por debajo de', 'debajo de', 'abajo de', 'no mas de', 'menos de', 'maximo de', 'maximo', 'hasta', 'tope', 'less than', 'up to', 'no more than', 'under', 'below', 'max'].map((cue) => cue.split(' '));
 const FROM = ['por encima de', 'a partir de', 'arriba de', 'mas de', 'minimo de', 'minimo', 'desde', 'more than', 'at least', 'over', 'above', 'from'].map((cue) => cue.split(' '));
 /** Or right after it: "1500 o menos". */
 const OR_LESS = ['o menos', 'maximo', 'para abajo', 'or less', 'max', 'tope'].map((cue) => cue.split(' '));

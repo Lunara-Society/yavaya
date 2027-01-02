@@ -104,6 +104,19 @@ export function doorOf(said: string): Door | null {
   return place && all.length <= 2 ? { href: place[3] ? `${place[0]}?q=${encodeURIComponent(wanted)}` : place[0], house: place[1] } : null;
 }
 
+/** Somebody is wanted for what they do, and not by the name of a trade: "alguien que me limpie la casa". Which kind of help of Servicios it is. */
+const DEEDS: ReadonlyArray<readonly [category: string, words: RegExp]> = [
+  ['children_lessons', /\b(cuid(e|en|ar)|watch|look after) (a )?(mis?|los|las|un|una|el|la|my|the)? ?(hij|nin|bebe|kid|child|baby)/],
+  ['health_care', /\b(cuid(e|en|ar)|look after|take care of) (a )?(mis?|un|una|el|la|my|the)? ?(mama|papa|abuel|suegr|adult|enferm|mother|father|grand)/],
+  ['cleaning_garden', /\b(limpi(e|en|ar)|lav(e|en|ar)|planch(e|en|ar)|barr(a|an|er)|clean|iron) (me )?(la|el|mi|los|las|my|the)? ?(casa|ropa|patio|cuarto|house|home|clothes|yard)/],
+];
+/** They look for somebody. "Cómo limpiar la casa" looks for nobody. */
+const SOMEBODY = /\b(alguien|persona|muchacha|muchacho|senora|senor|quien|somebody|someone|person)\b/;
+export function helpOf(said: string): string | null {
+  const words = plain(said);
+  return SOMEBODY.test(words) ? DEEDS.find(([, does]) => does.test(words))?.[0] ?? null : null;
+}
+
 /** The door for something in the middle of a sentence that nobody understood whole: "¿dónde queda el centro de salud más cercano?". */
 export function doorWithin(said: string): Door | null {
   const words = plain(said).replace(/[?¿]/g, '').split(' ').filter(Boolean);
