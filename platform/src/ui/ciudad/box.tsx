@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import type { HouseKey } from '@/ui/plaza/houses';
 import { Icon } from '@/ui/site/icons';
 import type { Answer } from './answer';
@@ -90,6 +90,9 @@ export function Box({ talk, words, children }: { /** Not in Google Play's app, w
     box.current?.blur();
   };
   useEffect(() => () => { window.clearTimeout(wait.current); asking.current?.abort(); }, []);
+  // With little signal somebody writes before the page is awake. Their words stayed in the box without an answer, and the arrow did nothing.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only what was there when it woke
+  useLayoutEffect(() => { const early = box.current?.value ?? ''; if (early) { write(early); void showing(); } }, []);
 
   // With the keyboard up there is half a screen left: the box goes up, and a strip of the city stays over it, for what is found.
   const rise = () => window.setTimeout(() => {

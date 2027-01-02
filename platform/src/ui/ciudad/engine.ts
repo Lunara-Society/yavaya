@@ -93,7 +93,7 @@ void main(){
       vec3 line=mix(vec3(.21,.96,.82),vec3(1.,.77,.33),smoothstep(.7,.0,k));
       c=mix(c,c*.13+line*(e*1.45+floor_*.16+.035),in_);
       float d=abs(k)*(r+55.);
-      c+=vec3(1.,.82,.46)*wave.w*(exp(-d*d/(11.+z*z*1.6e-5))*.95+exp(-abs(k)*16.)*.16)*(.7+e);
+      c+=vec3(1.,.82,.46)*wave.w*(exp(-d*d/(11.+z*z*9e-5))*mix(.95,.5,smoothstep(450.,900.,z))+exp(-abs(k)*16.)*.16)*(.7+e);
     }
   }
   float high=smoothstep(.335,.16,y);

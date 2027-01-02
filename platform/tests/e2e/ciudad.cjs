@@ -112,6 +112,15 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     await page.context().close();
   }
   {
+    // With little signal: they write before the page is awake, and are answered when it is.
+    const page = await visit('/', {}, async (one) => { await one.route('**/_next/static/chunks/**', async (route) => { await new Promise((done) => { setTimeout(done, 2500); }); await route.continue(); }); });
+    const late = await page.evaluate(() => !Object.keys(document.querySelector('#cy-q')).some((key) => key.startsWith('__react')));
+    await page.locator('#cy-q').pressSequentially('plomero', { delay: 20 });
+    const answered = await page.waitForSelector('.cy-door', { timeout: 25_000 }).then(() => true, () => false);
+    check('what was written before the page was awake is answered too', answered && (await page.locator('#cy-q').inputValue()) === 'plomero', late ? 'it was asleep' : 'it was awake already');
+    await page.context().close();
+  }
+  {
     const page = await visit();
     await write(page, 'plomero', '.cy-door');
     await shot(page, '2-plomero');
