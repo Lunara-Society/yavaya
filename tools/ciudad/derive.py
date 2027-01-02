@@ -7,12 +7,13 @@
   people    the sheet with who goes about in it (gente.py)
   lights    the pool of light of each place, cut to its box: only how much light, so that the page gives it its colour
   places    the fifteen miniatures, whole and in the three parts that rise one after the other
+  day       the same city by day, in the two pictures of day.py: `dia` and `soles`, for a telephone and for a computer
   windows   the lit windows, one by one, for windows.ts (after the facts)
   share     what a shared link shows
 AVIF first; WebP for the telephones that do not read it."""
 import sys, os, json, glob, numpy as np
 from PIL import Image, ImageFilter
-SRC, OUT = sys.argv[1], sys.argv[2]; what = set(sys.argv[3:]) or {'picture', 'facts', 'form', 'people', 'lights', 'places', 'windows', 'share'}; os.makedirs(OUT, exist_ok=True)
+SRC, OUT = sys.argv[1], sys.argv[2]; what = set(sys.argv[3:]) or {'picture', 'day', 'facts', 'form', 'people', 'lights', 'places', 'windows', 'share'}; os.makedirs(OUT, exist_ok=True)
 PHONE = (0.33, 0.83); NEAREST, FARTHEST = 319.0, 40000.0
 ORDER = 'mercadito services work yavayago community sanctuary animals hogar movilidad salud aprender negocios campo barrio diaspora'.split()
 def save(im, name, avif, webp, alpha=None):
@@ -28,6 +29,11 @@ if 'picture' in what:
     for w, q in ((1440, 52), (2400, 47)): save(crisp(city, w, round(H * w / W)), f'granada-ancha-{w}', q, q + 22)
     # Only for whoever walks through the city and goes near.
     save(city, f'granada-ancha-{W}', 44, 64)
+if 'day' in what:
+    for name, q in (('dia', 54), ('soles', 44)):
+        whole = Image.open(f'{SRC}/{name}.png').convert('RGB'); W, H = whole.size; middle = whole.crop((round(PHONE[0] * W), 0, round(PHONE[1] * W), H))
+        for im, cut, w in ((middle, '', 900), (whole, '-ancha', 1800)):
+            im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS, reducing_gap=3.0); save(im.filter(ImageFilter.UnsharpMask(0.6, 40, 2)) if name == 'dia' else im, f'{name}{cut}', q, q + 20)
 if what & {'facts', 'form'}:
     flat = np.load(f'{SRC}/flat.npy').astype(np.float32); K = np.load(f'{SRC}/city-clean.npz'); d = K['Depth']; sky = d > 1e8; d = np.where(sky, FARTHEST, d).astype(np.float32); big = d.shape[::-1]
     def made(layers, w, phone):

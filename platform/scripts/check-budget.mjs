@@ -115,11 +115,13 @@ if (depthKb > 10) failures.push(`the depth engine: ${depthKb.toFixed(1)} KB (bud
  * when everything else is there. What turns the city to it (turn.ts) is not in it: it comes when somebody touches the box.
  * And its styles went from 8.5 to 9.5: the first click, with which the city is heard (listening.ts), has to be on every page of it.
  *
- * The same day, 18 → 21 KB for the movement and 4 → 4.5 for the sound: he asked that the city follow the real hour. That is where the
- * sun and the moon are (hour.ts, which both of them need) and what draws the moon, its path on the lake, the dawn and the dusk. It
- * still comes last, when the page is whole.
+ * The same day, 18 → 24 KB for the movement and 4 → 4.5 for the sound: he asked that the city follow the real hour, and then for "the
+ * day and night circle". That is where the sun and the moon are (sky.ts), what mixes the pictures of the day by three suns, and the sky,
+ * the lake and the clouds of each hour. It still comes last, when the page is whole, and the pictures themselves (126 KB on a telephone)
+ * are only fetched by day. The bell needs the hour as well (hour.ts). And its styles, 9.5 → 10: what the city says of the hour, and how its
+ * names are seen over a lit street.
  */
-const CITY = { 'styles-css': 9.5, alive: 21, doors: 6, sound: 4.5, explore: 6, said: 6 };
+const CITY = { 'styles-css': 10, alive: 24, doors: 6, sound: 4.5, explore: 6, said: 6 };
 const city = Object.entries(CITY).map(([piece, most]) => {
   const files = Object.entries(lazy).find(([key]) => key.includes('ui/ciudad/') && key.endsWith(`./${piece}`))?.[1]?.files ?? [];
   const weighs = files.reduce((sum, f) => sum + kb(f), 0);

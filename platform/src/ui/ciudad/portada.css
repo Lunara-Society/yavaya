@@ -34,6 +34,7 @@
 /* What moves goes over the still picture and under the light and the names. */
 .cy-life { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; pointer-events: none; }
 .cy-life.is-on { opacity: 1; }
+.cy-life.is-still { z-index: 1; }
 /* Each place's own pool of light, as it was drawn with the city: the workshop says how much there is, and the colour is from here. */
 .cy-glow { z-index: 2; mix-blend-mode: screen; pointer-events: none; }
 .cy-glow i { position: absolute; left: calc(var(--px) * 100%); top: calc(var(--py) * 100%); width: calc(var(--pw) * 100%); height: calc(var(--ph) * 100%); background: #36f5d0; -webkit-mask: var(--luz) 50% / 100% 100% no-repeat; mask: var(--luz) 50% / 100% 100% no-repeat; opacity: 0; transition: opacity 0.16s, background-color 0.16s; }
@@ -103,10 +104,13 @@ html[data-city][data-theme="dark"] .site .cy-first > h1 { font-size: clamp(1.75r
 .is-turned:not(.is-walking) .cy-hand > div:not(:focus-within) { opacity: 0; }
 .is-turned:not(.is-walking) .cy-hand > div:not(:focus-within) button { pointer-events: none; }
 /* The real hour of Granada, written on the sky over its last roofs: it is there where the city follows it (alive.ts). */
-.cy-hour { position: absolute; right: 19.6%; bottom: calc(76% + 4px); display: grid; justify-items: end; gap: 1px; margin: 0; color: #d9f5ef; font: 650 0.9rem/1.25 var(--sans); font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #031011, 0 0 12px #031011; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
+.cy-hour { position: absolute; right: 19.6%; bottom: calc(76% + 4px); display: grid; justify-items: end; gap: 1px; margin: 0; padding: 5px 11px 6px; border-radius: 12px; background: rgba(5, 19, 21, 0.72); color: #d9f5ef; font: 650 0.9rem/1.25 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
 .cy-hour.is-read { opacity: 1; }
 .cy-hour span + span { color: #a9c2be; font-size: 0.8125rem; font-weight: 550; }
 .is-walking .cy-hour { display: none; }
+/* By day the lights of the places are out, as all the others are; their names, their threads and the rings at their feet stay. */
+.is-day .cy-glow i:not(.is-near, .is-going, .is-lit, .is-chosen) { opacity: 0; }
+.is-day .cy-names line { stroke-width: 2px; opacity: 1; }
 /* The name of the street that was touched, over the finger that hides it: it is written in from the left, read, and gone. */
 .cy-street { position: absolute; z-index: 4; margin: 0; padding: 9px 14px; transform: translate(calc(-50% + var(--aside, 0px)), calc(-100% - 34px)); border-bottom: 2px solid #ffc653; background: #051315; color: #f3faf8; font: 650 1rem/1.15 var(--sans); white-space: nowrap; pointer-events: none; animation: cy-told 2.9s linear both; }
 @keyframes cy-told { from { opacity: 0; clip-path: inset(0 100% 0 0); } 9% { opacity: 1; clip-path: inset(0); } 86% { opacity: 1; } to { opacity: 0; clip-path: inset(0); } }
@@ -323,7 +327,7 @@ html[data-city][data-theme="dark"] .site .cy-card h2 { margin: 0; font-size: 1.6
   .cy-first { --top: 116px; --dock: 124px; }
   .cy-first > h1, .cy-first :is(.cy-hand, .cy-tag, .cy-walk-top, .cy-walk-hand, .cy-walk-foot), .cy-sheet, .cy-band > .wrap, [data-city][data-theme="dark"] .pz[data-home] :is(.pz-top, .pz-dock, .pz-foot) { zoom: 1.8; }
   .cy-street { padding: 16px 24px; border-bottom-width: 4px; font-size: 1.8rem; }
-  .cy-hour { font-size: 1.62rem; }
+  .cy-hour { padding: 9px 20px 11px; border-radius: 22px; font-size: 1.62rem; }
   .cy-hour span + span { font-size: 1.46rem; }
   .cy-band { padding: 84px 0; }
   .cy-all, .cy-day { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 12px; }

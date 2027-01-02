@@ -73,6 +73,8 @@ say('houses', sum(len(x.f) for x in piles.values()), 'faces'); print('park', par
 def mountain():
     g = np.load(os.path.join(PL.HERE, 'geo', 'heights.npz')); H, X, Y = g['H'].astype(np.float32), g['X'], g['Y']; k = 3; H = H[::k, ::k] - 31.0; X = X[::k]; Y = Y[::k]; XX, YY = np.meshgrid(X, Y)
     a = math.radians(opt['turn']); dx, dy = XX - cam_at.x, YY - cam_at.y; XX, YY = cam_at.x + dx * math.cos(a) - dy * math.sin(a), cam_at.y + dx * math.sin(a) + dy * math.cos(a); far = np.hypot(XX - cam_at.x, YY - cam_at.y); Z = np.where(H > 2.5, H * opt['tall'], -25.0) - 1.6
+    # It begins over two kilometres away, a little higher than the plain before it. At night nobody saw that step; by day it was a black line
+    if opt.get('day'): s_ = np.clip((far - 2300) / 1500, 0, 1); Z = np.where(H > 2.5, (Z + 1.6) * s_ * s_ * (3 - 2 * s_) - 1.6, Z)
     keep = (far > 2300) & (YY < 400) & (far < 26000); n, m = H.shape; idx = -np.ones((n, m), int); idx[keep] = np.arange(keep.sum()); v = np.stack([XX[keep], YY[keep], Z[keep]], 1); q = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4); q = q[(q >= 0).all(1)]
     mesh('mountain', v.tolist(), q.tolist(), M['land'], True)
     from scipy.ndimage import map_coordinates
@@ -293,11 +295,54 @@ if opt.get('tile'):
     i, nx, ny = (int(v) for v in str(opt['tile']).split(',')); tx_, ty_ = i % nx, i // nx; opt['crop'] = f'{tx_ / nx},{(tx_ + 1) / nx},{ty_ / ny},{(ty_ + 1) / ny}'
 if opt.get('crop'):
     x0, x1, y0, y1 = (float(v) for v in str(opt['crop']).split(',')); r = sc.render; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0, x1, 1 - y1, 1 - y0
+DAY = ('este', 'alto', 'oeste')
+if opt.get('day'):
+    # By day: the lamps are out, a window is dark glass, and the lines over the mountains are the mountains. One sky, and three suns in a
+    # layer each: of the morning, of noon and of the afternoon, as they are in June, when here the sun goes by the north. The page weighs
+    # them by the hour, and that is how the shadows move (platform/src/ui/ciudad/engine.ts).
+    for o_ in list(sc.objects):
+        if o_.type == 'LIGHT' or o_.name in ('mint_far', 'farlight'): bpy.data.objects.remove(o_)
+    for k_, c_, r_ in (('lit', '#141a1f', .12), ('church_lit', '#171c20', .14), ('bell', '#14110d', .6), ('lamp', '#d9cfae', .5), ('lamp_soft', '#e6dab8', .5), ('mint', '#2f8f80', .5), ('fount', '#a9d8d2', .1)):
+        t_ = M[k_].node_tree; b_ = t_.nodes.new('ShaderNodeBsdfPrincipled'); b_.inputs['Base Color'].default_value = rgb(c_); b_.inputs['Roughness'].default_value = r_; t_.links.new(b_.outputs[0], next(n_ for n_ in t_.nodes if n_.type == 'OUTPUT_MATERIAL').inputs[0])
+    t_ = M['sign'].node_tree; b_ = t_.nodes.new('ShaderNodeBsdfPrincipled'); v_ = t_.nodes.new('ShaderNodeVertexColor'); v_.layer_name = 'paint'; t_.links.new(v_.outputs[0], b_.inputs['Base Color']); t_.links.new(b_.outputs[0], next(n_ for n_ in t_.nodes if n_.type == 'OUTPUT_MATERIAL').inputs[0])
+    # The land is green: fields of every colour with their hedges below, and on the volcano the cloud forest, darker as it goes up
+    m = N('campo'); q = m.pos(); z = m.split(q)[2]; big, mid, fine = m.noise(q, .0011, 5, .6), m.noise(q, .0052, 6, .62), m.noise(q, .035, 5, .62)
+    cells = m.add('ShaderNodeTexVoronoi', feature='F1'); cells.inputs['Scale'].default_value = .0052; m.link(q, cells.inputs['Vector']); edge = m.add('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE'); edge.inputs['Scale'].default_value = .0052; m.link(q, edge.inputs['Vector'])
+    one, two, _ = m.split(cells.outputs['Color']); c = m.mix(one, rgb('#4f6b2f'), rgb('#8a9150')); c = m.mix(m.ramp(two, .62, .68), c, rgb('#a58d58')); c = m.mix(m.ramp(two, .30, .26), c, rgb('#35522a')); c = m.mix(m.ramp(edge.outputs['Distance'], .05, .0), c, rgb('#27401f'))
+    c = m.mix(m.ramp(mid, .47, .6), c, rgb('#2c4a24')); c = m.mix(m.ramp(z, 90, 380), c, rgb('#315433')); c = m.mix(m.ramp(z, 600, 1150), c, rgb('#27482f')); c = m.mix(m.ramp(fine, .45, .75, 0, .45), c, rgb('#1f3a1c'))
+    m.set(color=c, rough=.95, spec=.05)
+    # Seen this low, a plain with false hollows turns black: only what goes up has them, with the ravines of the volcano
+    for n_, hollow in (('land', False), ('mountain', True)):
+        o_ = bpy.data.objects.get(n_); mt = m.m.copy() if hollow else m.m
+        if hollow:
+            T = mt.node_tree; pb = next(x for x in T.nodes if x.type == 'BSDF_PRINCIPLED'); g_ = T.nodes.new('ShaderNodeNewGeometry'); nz = T.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = .0062; nz.inputs['Detail'].default_value = 7; nz.inputs['Roughness'].default_value = .62; T.links.new(g_.outputs['Position'], nz.inputs['Vector'])
+            sz = T.nodes.new('ShaderNodeSeparateXYZ'); T.links.new(g_.outputs['Position'], sz.inputs[0]); mr = T.nodes.new('ShaderNodeMapRange'); T.links.new(sz.outputs[2], mr.inputs[0]); [setattr(mr.inputs[i + 1], 'default_value', v) for i, v in enumerate((120, 480, 0, 1))]; mr.clamp = True
+            bp = T.nodes.new('ShaderNodeBump'); bp.inputs['Distance'].default_value = 60.; T.links.new(mr.outputs[0], bp.inputs['Strength']); T.links.new(nz.outputs[0], bp.inputs['Height']); T.links.new(bp.outputs[0], pb.inputs['Normal'])
+        if o_: o_.data.materials.clear(); o_.data.materials.append(mt)
+    # Inside each block, behind the houses, there are yards: earth, grass and the shade of a mango
+    y = N('patio'); q = y.pos(); c = y.mix(y.ramp(y.noise(q, .06, 5, .6), .42, .6), rgb('#94805b'), rgb('#6f8440')); c = y.mix(y.ramp(y.noise(q, .4, 5, .65), .45, .8, 0, .6), c, rgb('#4b4a2b')); y.set(color=c, rough=.95, spec=.1)
+    yard = Pile('patio', y.m)
+    for b_ in bl: fill(yard, b_.buffer(-1.2), .06)
+    yard.build()
+    # The lawns of the park, worn where people cut across them
+    y = N('cesped'); q = y.pos(); c = y.mix(y.ramp(y.noise(q, .09, 6, .62), .4, .62), rgb('#5d7f38'), rgb('#7d9148')); c = y.mix(y.ramp(y.noise(q, .7, 5, .65), .5, .8, 0, .55), c, rgb('#4a6a2c')); c = y.mix(y.ramp(y.noise(q, .16, 5, .7), .64, .74), c, rgb('#9a8660')); y.set(color=c, rough=.95, spec=.1)
+    if 'grass' in bpy.data.objects: bpy.data.objects['grass'].data.materials.clear(); bpy.data.objects['grass'].data.materials.append(y.m)
+    # Leaves that the sun goes through, as green as they are; at night they were only shapes
+    for k_, (a_, b_) in dict(leaf=('#3f6b27', '#6d8f3a'), palm=('#4f7a2c', '#7d9a44')).items():
+        for n_ in M[k_].node_tree.nodes:
+            if n_.type == 'MIX' and n_.blend_type == 'MIX': n_.inputs[6].default_value, n_.inputs[7].default_value = rgb(a_), rgb(b_)
+    # The light of the sky is white here, and the same from everywhere: what colour it has at each hour, the page says
+    for l_ in list(bg.inputs[0].links): nt.links.remove(l_)
+    bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = 1.0
+    for k_, az, el in (('este', 66, 33), ('alto', 8, 74), ('oeste', 286, 31)):
+        s_ = bpy.data.lights.new(k_, 'SUN'); s_.energy = 4.0; s_.angle = .012; o_ = bpy.data.objects.new(k_, s_); a_, e_ = math.radians(az), math.radians(el); o_.rotation_euler = Vector((-math.sin(a_) * math.cos(e_), -math.cos(a_) * math.cos(e_), -math.sin(e_))).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o_)
+    cy.max_bounces = 4
 # Each kind of light in a layer of its own, so that it can be weighed afterwards, and moved on the page.
 vl = sc.view_layers[0]
-for g in ('street', 'windows', 'church', 'mint', 'moon', 'glint', 'fill', 'sky'): vl.lightgroups.add(name=g)
+for g in ('sky', *DAY) if opt.get('day') else ('street', 'windows', 'church', 'mint', 'moon', 'glint', 'fill', 'sky'): vl.lightgroups.add(name=g)
 OF = dict(fount='mint', lamp_soft='windows', sign='windows', lit='windows', church_lit='windows', bell='windows', lamp='street', farlight='street', mint='mint', mint_far='mint')
 for o in sc.objects:
+    if opt.get('day'): o.lightgroup = o.name if o.name in DAY else ''; continue
     if o.type == 'LIGHT': o.lightgroup = {'moon': 'moon', 'glint': 'glint', 'fill': 'fill', 'flood': 'church', 'in': 'windows'}.get(o.data.name.split('.')[0], 'street')
     elif o.name in OF: o.lightgroup = OF[o.name]
 w.lightgroup = 'sky'; vl.use_pass_z = True; vl.cycles.denoising_store_passes = True

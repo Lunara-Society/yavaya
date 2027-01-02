@@ -9,9 +9,10 @@ import { es } from '@/i18n/dictionaries/es';
 import { ears } from '@/ui/ciudad/ears';
 import { begins } from '@/ui/ciudad/where';
 import { groundAt, pointAt, see } from '@/ui/ciudad/engine';
-import { clockIn, hourIn, lifeAt, skyAt, tolls } from '@/ui/ciudad/hour';
+import { clockIn, hourIn, lifeAt, tolls } from '@/ui/ciudad/hour';
 import { CAMERA, FIRST, MINIATURE, MINIATURE_WIDTH, PICTURE, PLACES, SHORTCUTS, SIGN } from '@/ui/ciudad/places';
 import { PUBLISH } from '@/ui/ciudad/publish';
+import { lightAt, skyAt } from '@/ui/ciudad/sky';
 import { CORNERS, WALKS, WAYS } from '@/ui/ciudad/streets';
 import { CELLS, look, SHEET, Traffic, wayTo } from '@/ui/ciudad/traffic';
 import { WINDOWS } from '@/ui/ciudad/windows';
@@ -234,6 +235,14 @@ describe('the life of the city', () => {
     for (let hour = 18; hour < 27; hour += 1 / 60) { const [a, b] = [count(hour % 24), count((hour + 1 / 60) % 24)]; expect(Math.abs(a.about - b.about)).toBeLessThan(5); expect(a.all).toBeLessThan(900); }
   });
 
+  it('has its lamps out by day, and nobody puts out the light of a window that has none', () => {
+    const traffic = new Traffic(60, 60, luck(9));
+    traffic.lamps = 0; traffic.bright = 1; traffic.life = lifeAt(12);
+    const now = traffic.things();
+    expect(standing(traffic).length).toBeGreaterThan(40);
+    expect(now.filter(({ cell, kind }) => !cell && kind !== 'steam')).toEqual([]);
+  });
+
   it('never has more in it than can be drawn, nor a street of dark windows', () => {
     const traffic = new Traffic(170, 130, luck(2027));
     const homes = WINDOWS.length / 5;
@@ -313,6 +322,29 @@ describe('the real hour of Granada', () => {
     const [up, down] = [skyAt(at('2027-01-02T12:08:00Z')).sun, skyAt(at('2027-01-02T23:29:00Z')).sun];
     for (const one of [up, down]) expect(Math.abs(one.high)).toBeLessThan(1.5);
     expect(up.towards).toBeGreaterThan(100); expect(up.towards).toBeLessThan(125); expect(down.towards).toBeGreaterThan(235); expect(down.towards).toBeLessThan(260);
+  });
+
+  it('is day by day and night by night, with the lamps lit in only one of them, and no jump between the two', () => {
+    const sun = (when: string) => lightAt(skyAt(at(when)).sun);
+    const [noon, night, morning, afternoon] = ['2027-01-02T18:00:00Z', '2027-01-03T04:00:00Z', '2027-01-02T14:00:00Z', '2027-01-02T21:30:00Z'].map(sun) as [ReturnType<typeof sun>, ReturnType<typeof sun>, ReturnType<typeof sun>, ReturnType<typeof sun>];
+    expect(noon.bright).toBe(1); expect(noon.lamps).toBe(0); expect(noon.suns[3]).toBe(1); expect(noon.suns[1]).toBeGreaterThan(0.95);
+    expect(night.bright).toBe(0); expect(night.lamps).toBe(1); expect(night.suns[3]).toBe(0);
+    expect(morning.suns[0]).toBeGreaterThan(0.9); expect(afternoon.suns[2]).toBeGreaterThan(0.9);
+    let before = sun('2027-01-02T06:00:00Z');
+    for (let minute = 1; minute <= 24 * 60; minute += 1) {
+      const now = lightAt(skyAt(at('2027-01-02T06:00:00Z') + minute * 60_000).sun);
+      for (const [i, one] of [...now.light, ...now.suns].entries()) { expect(one, `${i} at minute ${minute}`).toBeGreaterThanOrEqual(0); expect(Math.abs(one - [...before.light, ...before.suns][i]!), `${i} at minute ${minute}`).toBeLessThan(0.07); }
+      expect(now.suns[0] + now.suns[1] + now.suns[2]).toBeCloseTo(1);
+      before = now;
+    }
+  });
+
+  it('has every picture of the day, light enough for a prepaid telephone, and the same size as what it lies on', async () => {
+    for (const [name, most] of [['dia', 90], ['soles', 75], ['dia-ancha', 190], ['soles-ancha', 140]] as const) {
+      expect(kb(`${name}.avif`), name).toBeLessThan(most); expect(kb(`${name}.webp`), name).toBeLessThan(most * 1.7);
+      const { width, height } = await sharp(join(PICTURES, `${name}.webp`)).metadata();
+      expect(width! / height!, name).toBeCloseTo(PICTURE.ratio * (name.endsWith('ancha') ? 1 : PICTURE.phone[1] - PICTURE.phone[0]), 2);
+    }
   });
 
   it('rings as many as it is at the hour and a small one for each quarter, and the same stroke never twice', () => {

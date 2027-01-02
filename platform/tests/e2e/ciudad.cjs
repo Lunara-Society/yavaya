@@ -252,6 +252,18 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     check('and it speaks English', /Explore/.test(await page.locator('h1').innerText()));
     await page.context().close();
   }
+  {
+    // The same city at two hours of the same day, by the clock of the telephone.
+    const at = (when) => (page) => page.addInitScript((now) => { const Real = Date; const from = Real.now(); const here = () => now + Real.now() - from; window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(here()); } static now() { return here(); } }; }, Date.parse(when));
+    const day = async (when) => { const page = await visit('/', {}, at(when)); const is = await page.waitForFunction(() => document.querySelector('.cy-hour.is-read') && (document.querySelector('.cy-scene.is-day') || performance.now() > 14_000), null, { timeout: 25_000 }).then(() => page.evaluate(() => Boolean(document.querySelector('.cy-scene.is-day')))); return { page, is }; };
+    const noon = await day('2027-01-02T18:00:00Z');
+    check('at noon it is day in the city', noon.is); await shot(noon.page, '9-mediodia');
+    await noon.page.locator('.cy-round.is-quiet').last().tap(); await noon.page.waitForTimeout(600);
+    check('and whoever stops the movement keeps the day that they were looking at', await noon.page.evaluate(() => document.querySelectorAll('.cy-life.is-still').length === 1));
+    await noon.page.context().close();
+    const late = await day('2027-01-03T05:00:00Z');
+    check('at eleven at night it is night', !late.is); await late.page.context().close();
+  }
   check('no page broke', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close();
   console.log(failed ? `${failed} failed` : 'all well');

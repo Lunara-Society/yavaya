@@ -38,6 +38,7 @@ too, with that credit. Nothing else comes from outside: walls, roofs, trees, car
 | `join.py`, `finish.py`, `lights.py`, `models.py` | From the layers to finished pictures |
 | `derive.py`, `share.cjs` | From those to the files of the site, each lit window (`windows.ts`), and the picture of a shared link |
 | `red.py` | The real streets along which the traffic goes, in metres, with their names (`streets.ts`). It needs no Blender |
+| `day.py` | The same city by day, from the layers of `city.py … day=1`: everything in the light of the sky, and what three suns give it |
 | `gente.py` | The sheet of who goes along them (`gente.avif`): cars, buses, carriages, boats and people, each drawn here from nine sides |
 | `draw.yml`, `call.json` | The workflow that drew it on GitHub's machines, and its order |
 
@@ -57,6 +58,13 @@ python join.py run city.npz && python finish.py city.npz out/city.png
 python lights.py run out/lights && python models.py run out/models
 python derive.py out ../../platform/public/ciudad
 node share.cjs out/share-base.png
+```
+
+By day it takes eight minutes on one machine with four processors, because there are no lamps:
+
+```bash
+python city.py day.exr 3200 2272 52 day=1 && python day.py day.exr out
+python derive.py out ../../platform/public/ciudad day
 ```
 
 Afterwards `platform/tests/unit/ciudad.test.ts` checks that every file is there, how much each one weighs and that the page knows

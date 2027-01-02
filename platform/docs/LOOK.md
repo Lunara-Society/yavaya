@@ -280,21 +280,28 @@ It comes last, after everything that somebody is waiting for, and it is not need
 - never in more points than the telephone's glass shows (`POINTS`): with "Desktop site" on, the page is as large as a computer's;
 - a telephone that cannot keep up draws fewer points, then fewer times, and if it still cannot, the city stays still.
 
-### The real hour
+### The real hour: day and night
 
-Since 2 January 2027 the city follows the real hour of Granada (`hour.ts`), worked out from the telephone's own clock: nobody is asked and
-nothing is sent. It is always night in it, because the owner did not want the look of the day, but it is a different night at each hour:
+Since 2 January 2027 the city follows the real hour of Granada (`hour.ts`, `sky.ts`), worked out from the telephone's own clock: nobody is asked and
+nothing is sent. The first version stayed at night with the sky of each hour. The same day the owner wrote "I want the day and night
+circle", and since then it is day when it is day. Only the city: the header, the papers and the box are the dark ones of always.
 
+- **One drawing, every hour.** The workshop drew the same city by day (`tools/ciudad`, `city.py … day=1` and `day.py`): everything in the
+  light of the sky alone, and what each of three suns gives it, the one of the morning, of noon and of the afternoon. The telephone
+  mixes them (`engine.ts`), and so the shadows go from one side to the other and the light from rose to white to gold. At dusk the lamps of
+  the night come on over the last of the day. The sky, its clouds, the lake and the blue of the distance are drawn by it for each hour.
+  Two pictures, 126 KB on a telephone, fetched only when there is day.
 - **How many go about, and which windows are lit.** Full from five to eight in the evening; at three in the morning three cars and hardly
   a lit window, and the houses go to sleep one after the other. The numbers were written by hand, as a town like this is. They count nobody.
-- **The moon** is the one of that very moment: as much of it lit as there is, on the side that it is, and only if it is up in Granada. It
-  comes up at the left, which is the east, and sets behind the Mombacho. Its place in the picture is not its real height, which would
-  not fit. It leaves a path on the lake. Checked against five eclipses in `tests/unit/ciudad.test.ts`.
-- **The first and the last light**: the mountains stand dark against it, in the east before six in the morning and in the west before six in
-  the evening. Through the day the sky is as blue as when the night begins, and no lighter.
+- **The moon** is the one of that very moment: as much of it lit as there is, on the side that it is, and only if it is up in Granada, also by
+  day. It comes up at the left, which is the east, and sets behind the Mombacho. Its place in the picture is not its real height, which
+  would not fit. At night it leaves a path on the lake. Checked against five eclipses in `tests/unit/ciudad.test.ts`.
 - **The bell** gives the hour in as many strokes as it is, and a small one for each quarter, for whoever has the sound on. At the hour a
   light goes over the streets from the cathedral for everybody else.
-- On the sky it says "Granada, 9:07 a. m." and how the moon is. There is no weather: for that there is no source that we may use yet.
+- It says "Granada, 9:07 a. m." and how the moon is, on its own dark paper, as every name over the city. There is no weather: for that there is
+  no source that we may use yet.
+- The page still comes with the picture of the night, and the day comes with the wave that wakes the city. Whoever asked for less movement, or
+  saves data, has the night of always; whoever presses "Detener el movimiento" keeps the hour that they were looking at.
 
 ### Doors of light
 

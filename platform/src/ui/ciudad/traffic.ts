@@ -128,6 +128,9 @@ export class Traffic {
   private now = 0;
   /** How many of all of them are about, and which windows are lit: what the hour says (hour.ts). Until somebody says it, an evening. */
   life: Life = lifeAt(18);
+  /** How much of the lamps is lit, and how light the day is (sky.ts): a car by day is seen whole, and has its lamps out. */
+  lamps = 1;
+  bright = 0;
 
   /** `cars` and `people`: how many of each. A telephone with little strength is given fewer. */
   constructor(cars: number, people: number, private readonly chance: () => number = Math.random) {
@@ -198,7 +201,8 @@ export class Traffic {
     const stand = (thing: Thing) => { const one = here(thing); if (one) standing.push({ ...one, far: Math.hypot(one.at[0] - FRONT[0], one.at[1] - FRONT[1]) }); };
     const lie = (thing: Thing) => { const one = here(thing); if (one) pools.push(one); };
     const shine = (thing: Thing) => { const one = here(thing); if (one) lights.push(one); };
-    const light = (at: readonly [number, number, number], size: number, [r, g, b]: readonly [number, number, number], power: number) => { if (power > 0.02) shine({ at, wide: size, tall: size, under: 0.5, cell: null, tone: [r * power, g * power, b * power, 0] }); };
+    const own = 1 + this.bright * 1.05;
+    const light = (at: readonly [number, number, number], size: number, [r, g, b]: readonly [number, number, number], strong: number) => { const power = strong * this.lamps; if (power > 0.02) shine({ at, wide: size, tall: size, under: 0.5, cell: null, tone: [r * power, g * power, b * power, 0] }); };
     for (const one of this.movers) {
       about = many(one.foot ? this.life.people : this.life.cars, one.rank);
       if (!about) continue;
@@ -207,20 +211,20 @@ export class Traffic {
       if (one.foot) {
         if (!full || away > 900) continue;
         const { comes: _, ...drawn } = look(one.kind, [x, y], one.turn, Math.floor(one.clock * 3.4 * (one.kind === 'child' ? 1.3 : 1)) % CELLS[one.kind][5]);
-        stand({ at: [x, y, 0.2], ...drawn, tone: [1.2, 1.1, 1, 1] });
+        stand({ at: [x, y, 0.2], ...drawn, tone: [1.2 * own, 1.1 * own, own, 1] });
         continue;
       }
       const [, half, lamps] = DRIVE[one.kind]!;
       const [dx, dy] = [Math.cos(one.turn), Math.sin(one.turn)];
       const { comes, ...drawn } = look(one.kind, [x, y], one.turn);
-      if (full && away < 950) stand({ at: [x, y, 0.1], ...drawn, tone: [0.8, 0.76, 0.72, 1] });
+      if (full && away < 950) stand({ at: [x, y, 0.1], ...drawn, tone: [0.8 * own, 0.76 * own, 0.72 * own, 1] });
       // From far only its lamps are seen, and they are drawn larger than they are, as any lamp is at night.
       const size = Math.max(3.2, away * 0.0082) * (0.75 + lamps * 0.3);
       const ahead = [x + dx * half, y + dy * half, 0.8] as const;
       light(ahead, size * (1 + Math.max(0, comes) * 0.45), WHITE, lamps * (0.26 + Math.max(0, comes) ** 1.3 * 0.95));
       light([x - dx * half, y - dy * half, 0.85], size * 0.86, RED, lamps * Math.max(0, -comes) * 1.05);
       if (one.kind === 'bus') light([x, y, 2], 9, LAMP, 0.16);
-      if (away < 1200) lie({ at: [x + dx * (half + 8.5), y + dy * (half + 8.5), 0.1], along: [dx * 10, dy * 10], wide: 8, tall: 1, under: 0.5, cell: null, tone: [WHITE[0] * 0.44 * lamps, WHITE[1] * 0.44 * lamps, WHITE[2] * 0.44 * lamps, 0] });
+      if (away < 1200 && this.lamps > 0.02) lie({ at: [x + dx * (half + 8.5), y + dy * (half + 8.5), 0.1], along: [dx * 10, dy * 10], wide: 8, tall: 1, under: 0.5, cell: null, tone: [WHITE[0] * 0.44 * lamps * this.lamps, WHITE[1] * 0.44 * lamps * this.lamps, WHITE[2] * 0.44 * lamps * this.lamps, 0] });
     }
     about = 1;
     for (const boat of this.boats) {
@@ -229,22 +233,23 @@ export class Traffic {
       const at = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, -1.6 + Math.sin(this.now * 1.1 + boat.leg) * 0.12] as const;
       const away = Math.hypot(at[0] - FRONT[0], at[1] - FRONT[1]);
       const { comes: _, ...drawn } = look('boat', [at[0], at[1]], boat.turn);
-      if (full) stand({ at, ...drawn, tone: [0.9, 0.84, 0.76, 1] });
+      if (full) stand({ at, ...drawn, tone: [0.9 * own, 0.84 * own, 0.76 * own, 1] });
       light([at[0], at[1], 1.2], Math.max(6, away * 0.009), LAMP, 0.8);
-      lie({ at, wide: Math.max(3, away * 0.0042), tall: Math.max(16, away * 0.022), under: 1, cell: null, kind: 'streak', tone: [LAMP[0] * 0.5, LAMP[1] * 0.5, LAMP[2] * 0.5, 0] });
+      if (this.lamps > 0.02) lie({ at, wide: Math.max(3, away * 0.0042), tall: Math.max(16, away * 0.022), under: 1, cell: null, kind: 'streak', tone: [LAMP[0] * 0.5 * this.lamps, LAMP[1] * 0.5 * this.lamps, LAMP[2] * 0.5 * this.lamps, 0] });
     }
     if (full) for (const [i, [x, y]] of STALLS.entries()) {
       about = many(this.life.stalls, i / STALLS.length);
       const [left, top, w, h] = CELLS.stall;
-      stand({ at: [x, y, 0.2], wide: w / SHEET.metre, tall: h / SHEET.metre, under: SHEET.under, cell: [left / SHEET.width, top / SHEET.height, (left + w) / SHEET.width, (top + h) / SHEET.height], tone: [0.95, 0.9, 0.84, 1] });
+      stand({ at: [x, y, 0.2], wide: w / SHEET.metre, tall: h / SHEET.metre, under: SHEET.under, cell: [left / SHEET.width, top / SHEET.height, (left + w) / SHEET.width, (top + h) / SHEET.height], tone: [0.95 * own, 0.9 * own, 0.84 * own, 1] });
       light([x, y, 1.6], 8.5, LAMP, 0.42 + 0.06 * Math.sin(this.now * 5.3 + i * 2) + 0.04 * Math.sin(this.now * 11.7 + i));
       shine({ at: [x, y, 1.6], wide: 6.5, tall: 15, under: 0, cell: null, kind: 'steam', tone: [SMOKE[0], SMOKE[1], SMOKE[2], i / STALLS.length] });
     }
     const asleep = (this.life.dark - DARK) / (1 - DARK);
-    const dark = HOMES.flatMap(({ at, wide, tall, round, from, sleeps }): Thing[] => {
+    // By day a window is only glass: there is no light to put out.
+    const dark = this.lamps < 0.05 ? [] : HOMES.flatMap(({ at, wide, tall, round, from, sleeps }): Thing[] => {
       const k = (this.now / round + from) % 1;
       const out = Math.min(1, Math.max((asleep - sleeps) * 60, k > DARK ? 0 : Math.min(k, DARK - k) * round * 9));
-      return out <= 0.01 ? [] : [{ at, wide, tall, under: 0.5, cell: null, kind: 'shade', tone: [0, 0, 0, out * 0.94] }];
+      return out <= 0.01 ? [] : [{ at, wide, tall, under: 0.5, cell: null, kind: 'shade', tone: [0, 0, 0, out * 0.94 * this.lamps] }];
     });
     return [...dark, ...pools, ...standing.sort((a, b) => b.far - a.far), ...lights];
   }

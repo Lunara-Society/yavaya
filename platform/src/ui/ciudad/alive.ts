@@ -2,9 +2,10 @@ import type { RefObject } from 'react';
 import { ears } from './ears';
 import { feel } from './felt';
 import { City, groundAt, pointAt, see, STILL, type Lamp, type Thing, type View } from './engine';
-import { clockIn, hourIn, lifeAt, skyAt } from './hour';
+import { clockIn, hourIn, lifeAt } from './hour';
 import type { Drawn } from './life';
 import { CAMERA, PICTURE, PLACES } from './places';
+import { lightAt, skyAt } from './sky';
 import { told } from './told';
 import { streetAt, Traffic, wayTo, type Step, type Street } from './traffic';
 
@@ -59,6 +60,8 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
   const ground = scene?.querySelector<HTMLElement>('.cy-ground');
   const shown = scene?.querySelector<HTMLImageElement>('.cy-pic img');
   if (!scene || !ground || !shown) return () => {};
+  /** What was left of it when somebody stopped the movement goes once the city is moving again at the same hour. */
+  const clear = () => scene.querySelectorAll('.is-still').forEach((one) => one.remove());
   const light = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4) <= 2;
   const wide = window.matchMedia('(min-width: 700px)').matches;
   const traffic = new Traffic(light ? 44 : wide ? 170 : 130, light ? 24 : wide ? 130 : 96);
@@ -82,30 +85,51 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     return groundAt(here.x + ((x - left) / width) * here.w, here.y + ((y - top) / height) * here.h, city?.cam, city?.still);
   };
 
-  // ── The real hour of Granada (hour.ts): how many go about, which windows are lit, the moon, and the first and the last light. ──
+  // ── The real hour of Granada (hour.ts, sky.ts): how many go about, which windows are lit, the moon, and the first and the last light. ──
   const says = scene.querySelector<HTMLElement>('.cy-hour');
-  let [read, hour] = [-9, -1];
+  let [read, hour, last_] = [-9, -1, 0];
   /** What is seen of the picture while nobody walks through it: the moon has its place by that, and keeps it. */
   let rests = view();
+  /** When the day was here, by the clock of the city, or never; and for which part of the picture it was asked for. */
+  let [came, asked] = [null as number | null, null as string | null];
+  const dawn = async () => {
+    const part = city?.part;
+    if (part === undefined || asked === part) return;
+    asked = part; came = null;
+    const two = await Promise.all(['dia', 'soles'].map((name) => load(`${name}${part}`))).catch(() => null);
+    if (!two) clear();
+    if (over || !city || !two || city.part !== part) return;
+    city.sunshine(two[0]!, two[1]!); came = awoken ? clock : -9; read = -9;
+    window.setTimeout(clear, 1600);
+    if (!frame) paint();
+  };
   const strike = () => {
-    if (!city || clock - read < 1) return;
-    read = clock;
+    const now = Date.now();
+    // Once a second; and at once when the telephone had been asleep and it is another hour.
+    if (!city || (clock - read < 1 && Math.abs(now - last_) < 20_000)) return;
+    const slept = Math.abs(now - last_) > 90_000;
+    read = clock; last_ = now;
     if (!walking()) rests = view();
     city.head = walking() ? 0 : HEAD / scene.clientHeight;
-    const now = Date.now();
     const next = hourIn(now);
     // At the hour the bell rings (sound.ts), and from the cathedral a light goes over the streets for whoever does not hear it.
-    if (awoken && hour >= 0 && Math.floor(next) !== Math.floor(hour)) send(WAKES[0], WAKES[1], 0.7, 3);
+    if (awoken && !slept && hour >= 0 && Math.floor(next) !== Math.floor(hour)) send(WAKES[0], WAKES[1], 0.7, 3);
     hour = next;
     traffic.life = lifeAt(hour);
     const { sun, moon } = skyAt(now);
+    const { suns, light: colours, bright, lamps } = lightAt(sun);
+    // The day is fetched when there is one: whoever comes at night does not pay for it.
+    if (suns[3] > 0 || sun.high > -15) void dawn();
+    const shown = came === null ? 0 : soft(0, 1.4, clock - came);
+    [traffic.lamps, traffic.bright] = [1 + (lamps - 1) * shown, bright * shown];
+    scene.classList.toggle('is-day', shown > 0.5 && bright > 0.35);
     const [east, up] = [Math.cos(moon.high * TURN) * Math.sin(moon.towards * TURN), Math.max(0, Math.sin(moon.high * TURN))];
     const put = scene.clientWidth > scene.clientHeight ? MOON.wide : MOON.tall;
     const top = rests.y + rests.h * put.top;
     city.sky = {
-      moon: [put.middle - put.aside * east, MOON.horizon - (MOON.horizon - top) * (1 - (1 - up) ** 2.6), MOON.half, soft(-1, 4, moon.high) * soft(0.004, 0.03, moon.lit) * soft(0, 3, clock) * (1 - 0.3 * soft(-9, 5, sun.high))],
+      moon: [put.middle - put.aside * east, MOON.horizon - (MOON.horizon - top) * (1 - (1 - up) ** 2.6), MOON.half, soft(-1, 4, moon.high) * soft(0.004, 0.03, moon.lit) * soft(0, 3, clock)],
       side: moon.side,
-      sun: [sun.towards < 180 ? 0.1 : 0.95, soft(-15, -4, sun.high) * soft(10, 0, sun.high) * soft(0, 3, clock), soft(-9, 5, sun.high) * soft(0, 3, clock)],
+suns: [suns[0], suns[1], suns[2], suns[3] * shown], light: colours,
     };
     if (!says) return;
     const { hour: at, full, grows, wanes } = says.dataset;
@@ -177,6 +201,8 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     if (wave && at > wave.to) { if (wave.wakes) awoken = true; wave = null; }
     city.wave = wave ? { x: wave.x, y: wave.y, front: at, power: wave.power * soft(wave.to, wave.to - 1.5, at) * soft(0, 0.12, at) } : { x: 0, y: 0, front: 0, power: 0 };
     city.rich = lamps.length > 0 || wave !== null;
+    // The day comes with the wave that wakes the city: before it has passed it is still night there.
+    city.woke = awoken ? 99 : wave?.wakes ? at : 0;
     const held = ways.some(({ began, lasts }) => clock - began < lasts) ? RUN.dark : (1 - traffic.life.cars) * LATE;
     city.dark += (held - city.dark) * (1 - Math.exp(-seconds * (held ? 7 : 3.4)));
   };
@@ -323,16 +349,21 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     if (over) return;
     city = City.on(paper, { picture: shown, facts, span: wide ? [0, 1] : PICTURE.phone });
     if (!city) return;
+    city.part = wide ? '-ancha' : '';
     fit(); paint();
     paper.classList.add('is-on'); scene.classList.add('is-drawn');
     able();
+    if (!city.sky.suns[3]) clear();
     const [whole, near] = [new Set<string>(), (key: keyof typeof PLACES) => signs[Object.keys(PLACES).indexOf(key)]!.at];
     drawn.current = {
       look: () => { if (!frame) paint(); },
       wider: async (picture) => {
-        const [all, form] = await Promise.all([image('/ciudad/datos-ancha.webp'), load('forma-ancha').catch(() => undefined)]);
+        const [all, form, ...two] = await Promise.all([image('/ciudad/datos-ancha.webp'), ...['forma', ...(came === null ? [] : ['dia', 'soles'])].map((name) => load(`${name}-ancha`).catch(() => undefined))]);
         if (over || !city || picture.naturalWidth > city.widest) return;
-        whole.add('ancha'); city.show({ picture, facts: all, form, span: [0, 1] }); if (!frame) paint();
+        whole.add('ancha'); city.show({ picture, facts: all, form, span: [0, 1] }); city.part = '-ancha'; read = -9;
+        // By day the larger day comes with it, so that the night is not seen between the two.
+        if (two[0] && two[1]) { asked = city.part; city.sunshine(two[0], two[1]); } else came = null;
+        if (!frame) paint();
       },
       light: (key) => { if (!key) { chosen.at = null; return; } const [x, y] = near(key as keyof typeof PLACES); chosen.at = [x, y]; chosen.until = Infinity; send(x, y, 1, 3.1); ears.hear?.('place', PLACES[key as keyof typeof PLACES].foot[0]); feel('place', `/${key}`); },
     };
@@ -344,7 +375,7 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
     if (!light) window.addEventListener('deviceorientation', tilt);
     go();
     // The water and the mist move already. What is heavier comes after them, and the city wakes when it is here.
-    const [form, sheet] = await Promise.all([load(`forma${which}`), load('gente')]);
+    const [form, sheet] = await Promise.all([load(`forma${which}`), load('gente'), skyAt(Date.now()).sun.high > -15 ? dawn() : null]);
     if (over || !city) return;
     if (!whole.size) city.shape(form);
     city.people(sheet);
@@ -353,6 +384,8 @@ export function alive(paper: HTMLCanvasElement, drawn: RefObject<Drawn>, able: (
   })().catch(() => { awoken = true; /* Without its small pictures the city stays as it was. */ });
 
   return () => {
+    // Who stops the movement keeps what they were looking at, and not the night that the page came with.
+    if (city && !over && scene.isConnected) { paint(); const still = document.createElement('canvas'); still.width = paper.width; still.height = paper.height; still.getContext('2d')?.drawImage(paper, 0, 0); still.className = 'cy-life is-on is-still'; clear(); ground.after(still); }
     over = true; stop(); watch.disconnect(); measure.disconnect(); board?.remove();
     told.found = told.moved = undefined;
     document.removeEventListener('visibilitychange', again);

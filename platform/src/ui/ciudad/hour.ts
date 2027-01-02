@@ -2,12 +2,12 @@ import { GRANADA } from './places';
 
 /**
  * The real hour of Granada, and what the city does at it (docs/LOOK.md, "The real hour"): how many go about, which windows are
- * still lit, what the bell gives, and where the moon of this very night is, with the part of it that is lit.
+ * still lit, and what the bell gives. What there is over it at that hour is in sky.ts.
  *
  * It is worked out here, from the clock of the telephone and nothing else: nobody is asked, and nothing is sent. How busy each hour
  * is was written by hand, as a town like this one is: it counts nobody.
  */
-const [HOUR, DAY, RAD] = [3_600_000, 86_400_000, Math.PI / 180] as const;
+const HOUR = 3_600_000;
 /** What hour it is there, from 0 to 24, wherever whoever looks is: there the clocks are never changed. */
 export const hourIn = (now: number): number => ((((now / HOUR - GRANADA.behind) % 24) + 24) % 24);
 
@@ -34,37 +34,4 @@ export function tolls(from: number, to: number): { at: number; deep: boolean }[]
     for (let i = 0; i < many; i += 1) { const one = when + i * (small ? 1500 : 2700); if (one >= from && one < to) out.push({ at: one, deep: !small }); }
   }
   return out;
-}
-
-const [sin, cos] = [(degrees: number) => Math.sin(degrees * RAD), (degrees: number) => Math.cos(degrees * RAD)];
-/** Where something in the sky is over the city: how high, and towards where, from the north by the east, both in degrees. */
-type Seen = { high: number; towards: number };
-/** From where it is among the stars to where it is seen from here (Meeus, "Astronomical Algorithms", chapters 13 and 22). */
-function seen(along: number, over: number, days: number): Seen {
-  const tilt = 23.439;
-  const east = Math.atan2(sin(along) * cos(tilt) - Math.tan(over * RAD) * sin(tilt), cos(along)) / RAD;
-  const north = Math.asin(sin(over) * cos(tilt) + cos(over) * sin(tilt) * sin(along)) / RAD;
-  const gone = 280.46062 + 360.98564737 * days + GRANADA.east - east;
-  const high = Math.asin(sin(GRANADA.north) * sin(north) + cos(GRANADA.north) * cos(north) * cos(gone)) / RAD;
-  return { high, towards: (Math.atan2(sin(gone), cos(gone) * sin(GRANADA.north) - Math.tan(north * RAD) * cos(GRANADA.north)) / RAD + 540) % 360 };
-}
-/**
- * The sun and the moon over the city, to less than half a degree (the longest terms of Meeus, chapters 25 and 47). `lit`: how much of
- * the moon is, from 0 to 1. `side`: from where its light comes, as it is seen with the horizon level: to the right, up, and towards
- * whoever looks.
- */
-export function skyAt(now: number): { sun: Seen; moon: Seen & { lit: number; grows: boolean; side: [number, number, number] } } {
-  const days = now / DAY - 10_957.5;
-  const year = 357.529 + 0.98560028 * days;
-  const sunny = 280.459 + 0.98564736 * days + 1.915 * sin(year) + 0.02 * sin(2 * year);
-  const [mean, month, node] = [218.316 + 13.176396 * days, 134.963 + 13.064993 * days, 93.272 + 13.22935 * days];
-  const apart = mean - (280.459 + 0.98564736 * days);
-  const along = mean + 6.289 * sin(month) + 1.274 * sin(2 * apart - month) + 0.658 * sin(2 * apart) + 0.214 * sin(2 * month) - 0.186 * sin(year) - 0.114 * sin(2 * node);
-  const over = 5.128 * sin(node) + 0.281 * sin(month + node) + 0.278 * sin(month - node) + 0.173 * sin(2 * apart - node);
-  const [sun, moon] = [seen(sunny, 0, days), seen(along, over, days)];
-  const between = cos(over) * cos(along - sunny);
-  const [right, up] = [cos(sun.high) * sin(sun.towards - moon.towards), sin(sun.high) * cos(moon.high) - cos(sun.high) * sin(moon.high) * cos(sun.towards - moon.towards)];
-  const long = Math.hypot(right, up) || 1;
-  const wide = Math.sqrt(Math.max(0, 1 - between * between));
-  return { sun, moon: { ...moon, lit: (1 - between) / 2, grows: sin(along - sunny) > 0, side: [(right / long) * wide, (up / long) * wide, -between] } };
 }
