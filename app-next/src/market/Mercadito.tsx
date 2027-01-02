@@ -21,6 +21,14 @@ import { marketId, showcases } from './showcase';
 
 const noop=()=>{};
 const POSTER = require('../../assets/districts/mercadito.jpg');
+// Stills from the same 720px master, at 13.63 s and 5.37 s. A paused
+// decoder may still be showing the first frame while it seeks to the tap.
+// Keep the sheet and its image bound to the same cue even on a cold start.
+const MARKET_ART = {
+  mercado: POSTER, district: POSTER,
+  moto: require('../../assets/districts/home/moto.webp'),
+  zapatos: require('../../assets/districts/home/calzado.webp'),
+} as const;
 const labels = {
   poster: S.marketStart, playing: S.marketPause, paused: S.marketResume,
   finished: S.marketReplay, error: S.playbackError,
@@ -68,15 +76,16 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   const {back,exit}=useFilmBack(close ?? noop);
   const visible = film === 'playing' || film === 'paused';
   const running = shouldPlay(film, foreground, browsing || paths);
-  const cue = visible && !landing ? subject : subjectAt(exhibit.key);
+  const cue = paths ? subject : visible && !landing ? subject : subjectAt(exhibit.key);
+  const cover = shop && paths ? MARKET_ART[cue] : POSTER;
   const choices = useMemo(()=>canExplore?studioActions(exhibit.key,cue):[],[canExplore,exhibit.key,cue]);
   const caption = cue==='moto'?W.bike:cue==='zapatos'?W.shoes:exhibit.title;
   const edge = studioTone(exhibit.key,cue);
   const openPaths = () => {
     if (browsing || !foreground || !studio) return;
     if (studio.tactile && studio.motion) tick();
-    if (shop && visible && ready && !landing) {
-      seen.current=wallCue(exhibit.key,player).subject;
+    if (shop) {
+      seen.current=visible && ready && !landing ? wallCue(exhibit.key,player).subject : 'mercado';
       setSubject(seen.current);
     }
     direct.current=false;mark(true);
@@ -96,7 +105,7 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
     if (portrait) rider.setValue(courierOpacity(currentTime, player.duration));
     // Meet the matching poster at the fade, without ever exposing the next district.
     if (!shop) return;
-    if (studio && !paths) {
+    if (studio && !paths && visible) {
       const next=subjectAt(exhibit.key,currentTime,player.duration);
       if (seen.current!==next) {seen.current=next;setSubject(next);}
     }
@@ -205,10 +214,10 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
             <Animated.Image pointerEvents="none" source={sanctuaryCover} resizeMode="contain" fadeDuration={0}
               style={[StyleSheet.absoluteFill,{width:'100%',height:'100%'}]} />
           )}
-          {!portrait && !sanctuary && (!visible || !ready || landing) && (
+          {!portrait && !sanctuary && (!visible || !ready || landing || (shop && paths)) && (
             <Animated.View pointerEvents={shop || canExplore ? 'none' : 'box-none'} style={styles.poster}>
               <Animated.View style={[styles.art, {transform: [{translateY: drift}]}]}>
-                {shop ? <Animated.Image resizeMode="contain" fadeDuration={0} source={POSTER}
+                {shop ? <Animated.Image key={cover} resizeMode="contain" fadeDuration={0} source={cover}
                   style={styles.art} /> :
                   width > 0 && <Miniature id={id} size={width * .87} interactive={!visible && !canExplore} />}
               </Animated.View>

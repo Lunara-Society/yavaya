@@ -45,6 +45,18 @@ test('the tap follows the visible wireframe through both cuts even between light
   assert.equal(wallCue('mercado',{currentTime:8.1,duration:41}).subject,'mercado');
   assert.equal(wallCue('mercado',{currentTime:NaN,duration:29}).seconds,0);
 });
+test('the local art for both paused selections is bundled at the original square resolution',()=>{
+  const cinema=readFileSync('src/market/Mercadito.tsx','utf8');
+  for(const file of ['moto','calzado']){
+    const path='assets/districts/home/'+file+'.webp';
+    const data=readFileSync(path);
+    assert.ok(cinema.includes(path));
+    assert.equal(data.toString('ascii',8,16),'WEBPVP8 ');
+    assert.equal(data.readUInt16LE(26)&0x3fff,720);
+    assert.equal(data.readUInt16LE(28)&0x3fff,720);
+    assert.ok(data.length<=100*1024);
+  }
+});
 test('both motorcycles open the same options, without acting on the member’s behalf',()=>{
   const motorcycle=studioActions('mercado','moto');
   assert.deepEqual(motorcycle,studioActions('movilidad','moto'));
