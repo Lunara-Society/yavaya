@@ -81,6 +81,8 @@ export function Box({ talk, words, children }: { /** Not in Google Play's app, w
     if (letters(next).length < LETTERS) { quiet(); return; }
     if (next.trim() !== said) wait.current = window.setTimeout(() => void ask(next.trim()), PAUSE);
   };
+  /** The box keeps its own words, and is told only when it is not the keyboard that changes them: while the page was waking, React put back what it knew, and the first letters were lost. */
+  const put = (next: string) => { if (box.current) box.current.value = next; setText(next); };
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!letters(text)) { box.current?.focus(); return; }
@@ -106,12 +108,12 @@ export function Box({ talk, words, children }: { /** Not in Google Play's app, w
       <form className="cy-ask" id="buscar" action="/buscar" method="get" role="search" onSubmit={send} data-looking={state === 'looking' || undefined}>
         <label className="sr-only" htmlFor="cy-q">{words.label}</label>
         <Icon name="search" />
-        <input ref={box} id="cy-q" type="text" inputMode="search" name="q" value={text} maxLength={LONGEST} placeholder={words.placeholder} enterKeyHint="search" autoComplete="off" onChange={(event) => write(event.target.value)} onFocus={() => { void showing(); rise(); }} onKeyDown={(event) => { if (event.key === 'Escape' && text) { event.preventDefault(); setText(''); quiet(); } }} />
-        {text ? <button type="button" className="cy-clear" onClick={() => { setText(''); quiet(); box.current?.focus(); }} aria-label={words.clear}><Icon name="close" /></button> : null}
+        <input ref={box} id="cy-q" type="text" inputMode="search" name="q" defaultValue="" maxLength={LONGEST} placeholder={words.placeholder} enterKeyHint="search" autoComplete="off" onChange={(event) => write(event.target.value)} onFocus={() => { void showing(); rise(); }} onKeyDown={(event) => { if (event.key === 'Escape' && text) { event.preventDefault(); put(''); quiet(); } }} />
+        {text ? <button type="button" className="cy-clear" onClick={() => { put(''); quiet(); box.current?.focus(); }} aria-label={words.clear}><Icon name="close" /></button> : null}
         <button type="submit" className="cy-send" aria-label={words.go}><Icon name="arrow" /></button>
       </form>
       <p className="sr-only" role="status">{state === 'looking' ? words.looking : state === 'here' && answer?.none ? answer.none : ''}</p>
-      {state === 'quiet' ? children : <Said answer={answer} nth={nth} state={state} said={said} words={words} talk={talk} again={() => void ask(text.trim())} ask={(what) => { setText(what); void ask(what); }} />}
+      {state === 'quiet' ? children : <Said answer={answer} nth={nth} state={state} said={said} words={words} talk={talk} again={() => void ask(text.trim())} ask={(what) => { put(what); void ask(what); }} />}
     </>
   );
 }

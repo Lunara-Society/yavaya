@@ -21,14 +21,14 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
   const errors = [];
   /** A phone of its own each time, that was never here. */
-  const visit = async (path = '/', more = {}, before = async () => {}) => {
+  const visit = async (path = '/', more = {}, before = async () => {}, rest = 1200) => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-NI', timezoneId: 'America/Managua', ...more });
     if (process.env.LINK) await context.addCookies([{ name: 'yav_mirar', value: 'ciudad', url: BASE }]);
     const page = await context.newPage();
     page.on('pageerror', (error) => errors.push(error.message));
     await before(page);
-    await page.goto(BASE + path, { waitUntil: 'load' });
-    await page.waitForTimeout(1200);
+    await page.goto(BASE + path, { waitUntil: rest === 1200 ? 'load' : 'domcontentloaded' });
+    await page.waitForTimeout(rest);
     return page;
   };
   const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/ciudad-${name}.png` }); };
@@ -96,7 +96,7 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     const page = await visit();
     const alive = await page.waitForSelector('.cy-life.is-on', { timeout: 20_000 }).then(() => true, () => false);
     await page.waitForTimeout(2500);
-    await write(page, 'bicicleta', '.cy-places li.is-lit');
+    await write(page, 'plomero', '.cy-places li.is-lit');
     const house = await page.locator('.cy-places li.is-lit').first().getAttribute('data-house');
     const here = await page.waitForSelector(`.cy-places li[data-house="${house}"].is-here`, { state: 'attached', timeout: 15_000 }).then(() => true, () => false);
     await page.waitForTimeout(500);
@@ -111,13 +111,14 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     check('without the words, nothing stays lit', (await page.locator('#ciudad :is(.is-lit, .is-here)').count()) === 0);
     await page.context().close();
   }
-  {
-    // With little signal: they write before the page is awake, and are answered when it is.
-    const page = await visit('/', {}, async (one) => { await one.route('**/_next/static/chunks/**', async (route) => { await new Promise((done) => { setTimeout(done, 2500); }); await route.continue(); }); });
-    const late = await page.evaluate(() => !Object.keys(document.querySelector('#cy-q')).some((key) => key.startsWith('__react')));
-    await page.locator('#cy-q').pressSequentially('plomero', { delay: 20 });
+  // With little signal they write before the page is awake, or it wakes in the middle of a word: no letter is lost, and they are answered.
+  for (const [asleep, slowly] of [[2600, 20], [1500, 170], [1250, 60], [0, 20]]) {
+    const page = await visit('/', {}, async (one) => { if (asleep) await one.route('**/_next/static/chunks/**', async (route) => { await new Promise((done) => { setTimeout(done, asleep); }); await route.continue(); }); }, asleep ? 300 : 0);
+    await page.locator('#cy-q').focus();
+    await page.locator('#cy-q').pressSequentially('plomero', { delay: slowly });
     const answered = await page.waitForSelector('.cy-door', { timeout: 25_000 }).then(() => true, () => false);
-    check('what was written before the page was awake is answered too', answered && (await page.locator('#cy-q').inputValue()) === 'plomero', late ? 'it was asleep' : 'it was awake already');
+    const kept = await page.locator('#cy-q').inputValue();
+    check(`what is written while the page wakes (${asleep} ms) is kept whole and answered`, answered && kept === 'plomero', kept);
     await page.context().close();
   }
   {

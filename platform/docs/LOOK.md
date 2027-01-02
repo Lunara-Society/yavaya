@@ -233,6 +233,9 @@ Once for each thing that is asked, not for each letter, and again when they pres
 says that it is, and no distance is told from it. The answer itself never waits for any of this: a line of light writes it in less than half a
 second, and what was understood is underlined in gold. The telephones of an emergency are there at once, with nothing that moves.
 
+The box keeps its own words (`defaultValue`, and not a value that React puts back): while the page was waking, whoever wrote at once lost
+their first letters, and whoever wrote before it woke was never answered. `tests/e2e/ciudad.cjs` writes while it wakes, at four moments.
+
 ### Explorar
 
 The round button with four arrows. The city fills the screen; it is moved with a finger, brought nearer with two, with the buttons
