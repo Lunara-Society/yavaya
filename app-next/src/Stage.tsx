@@ -157,7 +157,7 @@ export function Stage() {
             autoplay: quality.loaded && !quality.still && !readerEnabled,
             sound, toggleSound: () => setSound(value => !value),
           }}>
-            <HubHost foreground={foreground} />
+            <HubHost foreground={foreground} turnModels={quality.loaded && !quality.still && !readerEnabled} />
           </SanctuarySettings.Provider>
         </DistrictMotion.Provider>
         <Arrivals />

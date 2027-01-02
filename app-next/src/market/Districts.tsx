@@ -26,7 +26,7 @@ import { color, radius, space } from '../design/tokens';
 import { S } from '../strings';
 import { createDirector } from './gesture';
 import { useDriver } from '../roxi/useDriver';
-import { driver } from '../roxi/driver';
+import { driver, type Screen } from '../roxi/driver';
 import { ResumePlan } from '../ask/PlanMemory';
 import { AskLine } from '../ask/AskLine';
 import { Icon } from '../hub/icons';
@@ -341,6 +341,11 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
     dispatch({type:'cinema',id});
   };
   const cine=()=>watch();
+  const studioGo=(target:Screen)=>{
+    if (!foreground || calling || driver.get().screen) return;
+    interrupt();reset();remember.opened(id);
+    driver.show(target.kind==='tool'?{...target,fromStudio:true}:target);
+  };
   const routes={atlas:()=>present('atlas'),fiado:()=>{closeSheets();interrupt();driver.show({kind:'fiado'});},call,districts,mirador};
   const question=<View style={styles.ask}>
     <AskLine direct={list} call={call} short={format.compact||reader} onPress={ask}/>
@@ -353,7 +358,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
   const studio=<HomeStudio id={id} active={visible&&!opening} warm={visible&&warmStudio}
     sound={sound} speaking={speaking} listen={wallSpeaker===id} mute={muteWall}
     enableSound={()=>{interrupt();setSound(true);setWallSpeaker(id);}}
-    still={still} busy={calling||!!notice} open={open} cine={watch} ambient={quality.ambient} origin={origin??.5}/>;
+    still={still} busy={calling||!!notice} open={open} cine={watch} go={studioGo} ambient={quality.ambient} origin={origin??.5}/>;
   const rail=<DistrictRail selected={selected} tactile={quality.tactile} live={(live && !quiet && !still) || (obsidiana && awake && available && quality.ambient)}
     choose={choose} open={open} activity={reset} onSwipeStart={muteWall}
     follow={available&&!opening&&!calling&&!performing&&!reader}/>;
@@ -472,10 +477,7 @@ export function Districts({ quality, pins, reader, sound, setSound, arrival, war
       {cinema && selected !== null && <View style={[StyleSheet.absoluteFill,styles.cinema]} accessibilityViewIsModal>
         <DistrictCinema key={selected} id={selected} autoStart={!still} browsing={screen !== null}
           sound={sound} toggleSound={toggleSound} browse={browse} close={cancel}
-          studio={{at:glassTime, tactile:quality.tactile, motion:quality.ambient&&!still, go:target=>{
-            if (!foreground || calling || driver.get().screen) return;
-            interrupt();reset();remember.opened(selected);driver.show(target.kind==='tool'?{...target,fromStudio:true}:target);
-          }}} />
+          studio={{at:glassTime, tactile:quality.tactile, motion:quality.ambient&&!still, go:studioGo}} />
         <View style={styles.actions}>
           <Pressable accessibilityRole="button" style={styles.action} onPress={() => open(selected)}
             accessibilityLabel={S.openNamed(S.districtNames[selected]!)}>

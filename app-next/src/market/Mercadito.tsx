@@ -7,6 +7,7 @@ import { StudioPaths } from './StudioPaths';
 import { studioTone } from './StudioLight';
 import { FocusRing } from './StudioPortal';
 import { studioActions, subjectAt, wallCue, type Subject, type WallCue } from './studioActions';
+import { productSeek, studioEntry, studioLoop } from './studioPlayback';
 import { Bloom } from './Bloom';
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -21,9 +22,8 @@ import { marketId, showcases } from './showcase';
 
 const noop=()=>{};
 const POSTER = require('../../assets/districts/mercadito.jpg');
-// Stills from the same 720px master, at 13.63 s and 5.37 s. A paused
-// decoder may still be showing the first frame while it seeks to the tap.
-// Keep the sheet and its image bound to the same cue even on a cold start.
+// Cover only a cold seek. The selected moving clip takes over as soon as
+// its own frames arrive, even while the actions are open.
 const MARKET_ART = {
   mercado: POSTER, district: POSTER,
   moto: require('../../assets/districts/home/moto.webp'),
@@ -50,11 +50,19 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   const start = studio?.at?.seconds ?? 0;
   const fromGlass = canExplore && studio?.at !== undefined;
   const direct=useRef(fromGlass);
+  const [audible,listen]=useState(fromGlass ? !!studio?.at?.audible : true);
+  const [aligning,align]=useState(fromGlass && shop && studio?.at?.subject!=='mercado');
+  const looping=studioLoop(!!studio,exhibit.key,autoStart);
+  const heard=sound && audible;
+  const audio=()=>{
+    if (!studio || audible) toggleSound();
+    else {listen(true);if (!sound) toggleSound();}
+  };
   const [subject, setSubject] = useState<Subject>(()=>studio?.at?.subject ?? subjectAt(exhibit.key));
   const seen = useRef(subject);
   const [paths, show] = useState(fromGlass);
   const [selected, mark]=useState(fromGlass);
-  const [film, send] = useReducer(changeFilm, fromGlass && autoStart && start>0 ? 'paused' : 'poster');
+  const [film, send] = useReducer(changeFilm, studioEntry(studio?.at,autoStart));
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [options, setOptions] = useState(false);
   const [reduced, setReduced] = useState(true);
@@ -68,16 +76,17 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   const source = useMemo(() => playable(filmOf(exhibit)), [exhibit]);
   const player = useVideoPlayer(source, p => {
     p.muted = true;
-    p.loop = false;
-    if (fromGlass && autoStart && start>0) p.currentTime=start;
+    p.loop = looping;
+    if (fromGlass && autoStart && start>0) p.currentTime=shop && !studio?.at?.paused ?
+      (productSeek(subject,start,29) ?? start):start;
     p.audioMixingMode = 'auto';
-    p.timeUpdateEventInterval = .08;
+    if (shop || portrait) p.timeUpdateEventInterval = .08;
   });
   const {back,exit}=useFilmBack(close ?? noop);
   const visible = film === 'playing' || film === 'paused';
-  const running = shouldPlay(film, foreground, browsing || paths);
-  const cue = paths ? subject : visible && !landing ? subject : subjectAt(exhibit.key);
-  const cover = shop && paths ? MARKET_ART[cue] : POSTER;
+  const running = shouldPlay(film, foreground, browsing);
+  const cue = paths || (visible && !landing) ? subject : subjectAt(exhibit.key);
+  const cover = shop ? MARKET_ART[cue] : POSTER;
   const choices = useMemo(()=>canExplore?studioActions(exhibit.key,cue):[],[canExplore,exhibit.key,cue]);
   const caption = cue==='moto'?W.bike:cue==='zapatos'?W.shoes:exhibit.title;
   const edge = studioTone(exhibit.key,cue);
@@ -92,12 +101,26 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
     setOptions(false);show(true);
   };
 
-  useEffect(()=>{if(browsing || !foreground || !paths) mark(false);},[browsing,foreground,paths]);
+  useEffect(()=>{
+    if(browsing || !foreground || !paths) mark(false);
+    if(!paths) align(false);
+  },[browsing,foreground,paths]);
+  // A dropped time event must never leave a still covering a healthy player.
+  useEffect(()=>{
+    if (!aligning || !ready || !running) return;
+    const guard=setTimeout(()=>align(false),900);
+    return ()=>clearTimeout(guard);
+  },[aligning,ready,running]);
   useExitFade(player,browsing||!foreground?undefined:embedded?fadeExit:exit);
   useEventListener(player, 'statusChange', ({ status }) => {
     if (status === 'error') send('error');
   });
   useEventListener(player, 'playToEnd', () => {
+    if (looping && running && !reduced && !fullscreen.current) {
+      // Some platforms also report an end at the native repeat boundary.
+      if (!player.playing) {player.currentTime=0;player.play();}
+      return;
+    }
     send('ended');
     if (embedded && fullscreen.current) void view.current?.exitFullscreen().catch(() => undefined);
   });
@@ -105,12 +128,17 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
     if (portrait) rider.setValue(courierOpacity(currentTime, player.duration));
     // Meet the matching poster at the fade, without ever exposing the next district.
     if (!shop) return;
+    if (paths && visible && !reduced && (subject==='moto' || subject==='zapatos')) {
+      const seek=productSeek(subject,currentTime,player.duration);
+      if (seek!==null && running) player.currentTime=seek;
+      if (aligning && player.duration>0 && seek===null) align(false);
+      return;
+    }
     if (studio && !paths && visible) {
       const next=subjectAt(exhibit.key,currentTime,player.duration);
       if (seen.current!==next) {seen.current=next;setSubject(next);}
     }
-    if (player.duration > 1 && currentTime >= player.duration - .78) setLanding(true);
-    else if (currentTime < 1) setLanding(false);
+    if (player.duration>1) setLanding(currentTime>=player.duration-.78);
   });
 
   useEffect(() => {
@@ -124,11 +152,11 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
     if (autoStart) {
       void AccessibilityInfo.isReduceMotionEnabled().then(reduced => {
         if (active) setReduced(reduced);
-        if (active && !reduced && !fromGlass) send('autoplay');
+        if (active && !reduced) send('autoplay');
       }).catch(() => undefined);
     }
     return () => { active = false; app.remove(); motion.remove(); };
-  }, [player, autoStart, fromGlass]);
+  }, [player, autoStart]);
 
   useEffect(() => {
     if (embedded) {
@@ -156,10 +184,12 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
   }, [paths, visible, foreground, browsing, reduced, drift, portrait, sanctuary]);
 
   useLayoutEffect(() => {
-    player.muted = !sound || !running;
+    player.loop = looping && !reduced;
+    player.muted = !heard || !running;
+    player.audioMixingMode = heard && running ? 'auto' : 'mixWithOthers';
     if (running) player.play();
     else player.pause();
-  }, [player, running, sound]);
+  }, [player, running, heard, looping, reduced]);
 
   useLayoutEffect(() => () => { player.muted = true; player.pause(); }, [player]);
 
@@ -178,6 +208,15 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
     if (!visible) toggle();
     void view.current?.enterFullscreen().catch(() => setOptions(true));
   };
+
+  const transport=film!=='error' && <Pressable accessibilityRole="button" accessibilityLabel={labels[film]}
+    onPress={toggle} style={styles.transportButton}>
+    <Icon name={film==='playing'?'pause':'play'} tint={color.metal} size={20}/>
+  </Pressable>;
+  const volume=<Pressable accessibilityRole="switch" accessibilityState={{checked:heard}} accessibilityLabel={heard?S.soundOff:S.soundOn}
+    onPress={audio} style={styles.transportButton}>
+    <Icon name={heard?'hear':'silent'} tint={color.metal} size={20}/>
+  </Pressable>;
 
   return (
     <View style={styles.scene}>
@@ -214,7 +253,7 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
             <Animated.Image pointerEvents="none" source={sanctuaryCover} resizeMode="contain" fadeDuration={0}
               style={[StyleSheet.absoluteFill,{width:'100%',height:'100%'}]} />
           )}
-          {!portrait && !sanctuary && (!visible || !ready || landing || (shop && paths)) && (
+          {!portrait && !sanctuary && (!visible || !ready || landing || (paths && aligning)) && (
             <Animated.View pointerEvents={shop || canExplore ? 'none' : 'box-none'} style={styles.poster}>
               <Animated.View style={[styles.art, {transform: [{translateY: drift}]}]}>
                 {shop ? <Animated.Image key={cover} resizeMode="contain" fadeDuration={0} source={cover}
@@ -224,36 +263,32 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
             </Animated.View>
           )}
           {!sanctuary && <Bloom id={id} width={width} height={height} run={running && ready && !reduced}/>}
-          {paths && selected && studio?.motion && foreground && !browsing && width>0 && <FocusRing size={Math.min(width,height)*.83} tone={edge}/>}
+          {paths && selected && film!=='paused' && studio?.motion && foreground && !browsing && width>0 && <FocusRing size={Math.min(width,height)*.83} tone={edge}/>}
         </Pressable>
       </View>
       {paths && studio ? <StudioPaths actions={choices} go={studio.go} close={()=>show(false)}
+        controls={<>{transport}{volume}</>}
         edge={edge} motion={studio.motion} title={cue==='moto'||cue==='zapatos'?caption:W.question}/> :
       <View style={[styles.row, embedded && styles.inlineBar]}>
       {canExplore && !options ? <View style={styles.exploreBar}>
-        {film!=='error' && <Pressable accessibilityRole="button" accessibilityLabel={labels[film]} onPress={toggle} style={styles.transportButton}>
-          <Icon name={film==='playing'?'pause':'play'} tint={color.metal} size={20}/>
-        </Pressable>}
+        {transport}
         <Pressable testID="studio-choices" accessibilityRole="button" onPress={openPaths}
           accessibilityLabel={W.choices(exhibit.title)} style={({pressed})=>[styles.explore,pressed&&{opacity:.6}]}>
           <Text style={styles.exploreText} numberOfLines={1} adjustsFontSizeToFit>{W.explore(caption)}</Text>
           <Icon name="next" tint={edge} size={17}/>
         </Pressable>
-        <Pressable accessibilityRole="switch" accessibilityState={{checked:sound}} accessibilityLabel={sound?S.soundOff:S.soundOn}
-          onPress={toggleSound} style={styles.transportButton}>
-          <Icon name={sound?'hear':'silent'} tint={color.metal} size={20}/>
-        </Pressable>
+        {volume}
       </View> :
       film === 'error' ? <Text style={styles.copy}>{S.playbackError}</Text> :
         (embedded || options || !visible || film === 'paused') && <View style={embedded ? styles.inlineControls : styles.transport}>
           <Pressable accessibilityRole="button" disabled={embedded && browsing} onPress={toggle} style={styles.control}>
             <Text numberOfLines={1} adjustsFontSizeToFit style={styles.copy}>{labels[film]}</Text>
           </Pressable>
-          <Pressable accessibilityRole="switch" accessibilityState={{ checked: sound }}
-            accessibilityLabel={sound ? S.soundOff : S.soundOn}
-            onPress={toggleSound} style={styles.control}>
-            <View style={[styles.dot, sound && styles.on]} />
-            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.copy, sound && styles.gold]}>{S.sound}</Text>
+          <Pressable accessibilityRole="switch" accessibilityState={{ checked: heard }}
+            accessibilityLabel={heard ? S.soundOff : S.soundOn}
+            onPress={audio} style={styles.control}>
+            <View style={[styles.dot, heard && styles.on]} />
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.copy, heard && styles.gold]}>{S.sound}</Text>
           </Pressable>
           {embedded && <Pressable accessibilityRole="button" accessibilityLabel={S.miradorExpand}
             disabled={browsing} onPress={expand} style={styles.control}>
@@ -261,7 +296,7 @@ export function DistrictCinema({ id, autoStart, browsing, sound, toggleSound, cl
           </Pressable>}
         </View>}
       </View>}
-      {canExplore && !paths && !options && film==='error' && <Text style={styles.copy}>{S.playbackError}</Text>}
+      {canExplore && !options && film==='error' && <Text style={styles.copy}>{S.playbackError}</Text>}
     </View>
   );
 }

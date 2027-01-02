@@ -50,6 +50,40 @@ export function WallReveal({motion,tone}:{motion:boolean;tone:string}) {
   </View>;
 }
 
+// Traces sit in the two unused wings of the glass. One native clock moves
+// the pair without polling the video or redrawing the SVG on every frame.
+export function GlassOrbit({tone,motion}:{tone:string;motion:boolean}) {
+  const time=useRef(new Animated.Value(0)).current;
+  useLayoutEffect(()=>{
+    if (!motion) return;
+    const orbit=Animated.loop(Animated.timing(time,{toValue:1,duration:5200,
+      easing:Easing.linear,isInteraction:false,useNativeDriver:true}));
+    orbit.start();
+    return ()=>orbit.stop();
+  },[motion,time]);
+  const travel=time.interpolate({inputRange:[0,.25,.5,.75,1],outputRange:[0,10,0,-10,0]});
+  const light=time.interpolate({inputRange:[0,.5,1],outputRange:[.56,1,.56]});
+  return <View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
+    {[false,true].map(reverse=><View key={String(reverse)} style={[s.trace,reverse?{right:0,transform:[{scaleX:-1}]}:{left:0}]}>
+      <Svg width="100%" height="100%" viewBox="0 0 70 160" preserveAspectRatio="none" fill="none">
+        <Path d="M65 7H33L11 29V131L33 153H65 M46 14H35L20 30V52M20 108V130L35 146H46"
+          stroke={tone} strokeOpacity=".63" strokeWidth="1.3"/>
+        <Path d="M8 68V92 M27 10H12 M27 150H12" stroke="#FFDE97" strokeWidth="2.1"/>
+        <Path d="M69 22A70 70 0 0 0 69 138 M69 32A60 60 0 0 0 69 128"
+          stroke={tone} strokeWidth="1.7" strokeDasharray="1.5 5"/>
+      </Svg>
+      <Animated.View style={[StyleSheet.absoluteFill,{opacity:light,transform:[{translateY:travel}]}]}>
+        <Svg width="100%" height="100%" viewBox="0 0 70 160" preserveAspectRatio="none">
+          <Path d="M11 80H50" stroke={tone} strokeWidth="1.6"/>
+          <Circle cx="39" cy="80" r="10" fill={tone} opacity=".24"/>
+          <Circle cx="39" cy="80" r="4" fill={tone}/>
+          <Circle cx="39" cy="80" r="1.8" fill="#FFF5E1"/>
+        </Svg>
+      </Animated.View>
+    </View>)}
+  </View>;
+}
+
 export function FocusRing({size,tone}:{size:number;tone:string}) {
   const phase=useRef(new Animated.Value(0)).current;
   const [done,finish]=useState(false);
@@ -77,6 +111,7 @@ export function FocusRing({size,tone}:{size:number;tone:string}) {
 }
 
 const s=StyleSheet.create({
+  trace:{position:'absolute',width:'22%',height:'100%'},
   center:{...StyleSheet.absoluteFill,alignItems:'center',justifyContent:'center'},
   wing:{position:'absolute',width:'60%',height:'100%',top:0},
   left:{left:0,transformOrigin:'left center'},

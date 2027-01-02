@@ -45,7 +45,7 @@ test('the tap follows the visible wireframe through both cuts even between light
   assert.equal(wallCue('mercado',{currentTime:8.1,duration:41}).subject,'mercado');
   assert.equal(wallCue('mercado',{currentTime:NaN,duration:29}).seconds,0);
 });
-test('the local art for both paused selections is bundled at the original square resolution',()=>{
+test('the local art for the two product covers is bundled at the original square resolution',()=>{
   const cinema=readFileSync('src/market/Mercadito.tsx','utf8');
   for(const file of ['moto','calzado']){
     const path='assets/districts/home/'+file+'.webp';

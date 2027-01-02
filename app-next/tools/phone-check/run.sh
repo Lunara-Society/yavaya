@@ -122,6 +122,10 @@ studio_swipe() {
   studio_has "Activar sonido de la vista previa" || problem "studio: missing muted speaker on $expected"
   return 0
 }
+check_motion() {
+  node "$HERE/motion.cjs" "$1" "$2" "$OUT/$3.png" "$OUT/$4.png" >> "$OUT/motion.txt" 2>&1 ||
+    problem "motion $1 expected $2 between $3 and $4"
+}
 studio_cinema() {
   local label="$1" frame="$2" back="$3" district="$4"
   touch_on "$label" press || return
@@ -171,12 +175,23 @@ if [ -n "${PHONE:-}" ]; then
   # master on the same glass. Keep the user's real phone out of this tour.
   part "studio"
   sleep 2; picture "01-studio"
+  studio_has "Opciones de Mercadito" || problem "studio: missing home shortcuts"
   studio_cinema "Ampliar video de Mercadito" "01-studio-cinema" "01-studio-back" Mercadito
   # Let the 29 s preview reach the wireframe and assembled motorcycle.
   sleep 5
   if touch_on "Ver película de Mercadito" press; then
     sleep 2; picture "01-studio-actions"
     studio_has "(Buscar un producto|Buscar una moto|Buscar zapatos)" || problem "studio: missing film actions"
+    sleep 1; picture "01-studio-actions-next"
+    check_motion cinema moving 01-studio-actions 01-studio-actions-next
+    if touch_on 'Pausar"' press; then
+      sleep 1; picture "01-sheet-paused"
+      sleep 1; picture "01-sheet-still"
+      check_motion cinema paused 01-sheet-paused 01-sheet-still
+      touch_on 'Continuar"' press
+      sleep 1; picture "01-sheet-running"
+      check_motion cinema moving 01-sheet-still 01-sheet-running
+    fi
     ask shell input keyevent KEYCODE_BACK
     sleep 2
     studio_has "Ampliar video de Mercadito" || problem "studio: film actions did not return to Mercadito"
@@ -202,6 +217,32 @@ if [ -n "${PHONE:-}" ]; then
     sleep 2; picture "02-studio-held"
     studio_has "Ampliar video de YavayaGo" || problem "studio: a long press must preview YavayaGo without opening it"
   fi
+  # The same opening, expanded list, close and return as in the recording.
+  if touch_on "Ver todos los distritos"; then
+    sleep 2
+    if touch_on "Comunidad" hold; then
+      sleep 2; picture "02-comunidad-wall"
+      if touch_on "Opciones de Comunidad" press; then
+        sleep 3; picture "02-comunidad-film"
+        sleep 2; picture "02-comunidad-film-next"
+        check_motion cinema moving 02-comunidad-film 02-comunidad-film-next
+        # The original clip lasts 15 s. Both samples must be past its end.
+        sleep 11; picture "02-comunidad-repeat"
+        sleep 2; picture "02-comunidad-repeat-next"
+        check_motion cinema moving 02-comunidad-repeat 02-comunidad-repeat-next
+        if touch_on "Cerrar opciones" press; then
+          sleep 2; picture "02-comunidad-close"
+          sleep 2; picture "02-comunidad-close-next"
+          check_motion cinema moving 02-comunidad-close 02-comunidad-close-next
+        fi
+        ask shell input keyevent KEYCODE_BACK
+        sleep 2
+        studio_has "Ampliar video de Comunidad" || problem "studio: expected Comunidad on return"
+      fi
+    else
+      ask shell input keyevent KEYCODE_BACK
+    fi
+  fi
   if touch_on "Ver todos los distritos"; then
     sleep 2
     if touch_on "Santuario" hold; then
@@ -224,6 +265,25 @@ while read -r address <&3; do
   name="$number-$(echo "$address" | sed 's#^/app/##; s#?with=#-#; s#%20#-#g; s#[^A-Za-z0-9-]#-#g' | cut -c1-60)"
   look "$name" "$address"
   [ -s "$OUT/$name.png" ] || echo "$name $address" >> "$OUT/missed.txt"
+  if [ "$address" = /app/trabajo ] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
+    sleep 1.4; picture "trabajo-orbit"
+    check_motion model moving "$name" trabajo-orbit
+    if touch_on "Girar modelo" rail; then
+      w=${SCREEN%%x*}
+      ask shell input swipe "$((w*3/8))" "$RAIL_Y" "$((w*5/8))" "$RAIL_Y" 520
+      sleep 1; picture "trabajo-release"
+      sleep 1.4; picture "trabajo-release-next"
+      check_motion model moving trabajo-release trabajo-release-next
+    fi
+    if touch_on "Pausar giro" press; then
+      sleep 1; picture "trabajo-paused"
+      sleep 1.3; picture "trabajo-still"
+      check_motion model paused trabajo-paused trabajo-still
+      touch_on "Reanudar giro" press
+      sleep 1.7; picture "trabajo-resumed"
+      check_motion model moving trabajo-still trabajo-resumed
+    fi
+  fi
   if [ "$address" = /app/santuario ] && [ -n "${PHONE:-}" ] && [ -s "$OUT/$name.png" ]; then
     part "--- Santuario: end of film and explicit replay"
     sleep 5

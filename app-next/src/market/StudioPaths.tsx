@@ -4,15 +4,18 @@ import {RING} from '../ask/ring';
 import {Icon} from '../hub/icons';
 import {TOOLS} from '../hub/registry';
 import type {Screen} from '../roxi/driver';
-import {S} from '../strings';
 import {STUDIO as W} from '../words/studio';
 import {districtName, type SceneAction} from './studioActions';
+
+export function actionIcon(icon:string) {
+  return TOOLS[icon]?.icon ?? RING.find(place=>place.district===icon)?.icon ?? 'next';
+}
 
 export function ActionList({actions,go,edge}:{
   actions:SceneAction[];go:(screen:Screen)=>void;edge:string;
 }) {
   return <View style={s.list}>{actions.map(({icon,label,screen},index)=>{
-    const symbol=TOOLS[icon]?.icon ?? RING.find(place=>place.district===icon)?.icon ?? 'next';
+    const symbol=actionIcon(icon);
     const where=districtName(screen);
     return <Pressable key={label} accessibilityRole="button" accessibilityLabel={label+', '+where}
       onPress={()=>go(screen)} style={({pressed})=>[s.row,index>0&&s.line,pressed&&s.pressed]}>
@@ -26,10 +29,11 @@ export function ActionList({actions,go,edge}:{
   })}</View>;
 }
 
-export function StudioPaths({actions,go,close,edge,motion,title}:{
+export function StudioPaths({actions,go,close,edge,motion,title,controls}:{
+  controls:React.ReactNode;
   actions:SceneAction[];go:(screen:Screen)=>void;close:()=>void;edge:string;motion:boolean;title:string;
 }) {
-  const {height}=useWindowDimensions();
+  const {height,width,fontScale}=useWindowDimensions();
   const enter=useRef(new Animated.Value(motion?0:1)).current;
   useLayoutEffect(()=>{
     if (!motion) {enter.setValue(1);return;}
@@ -44,8 +48,9 @@ export function StudioPaths({actions,go,close,edge,motion,title}:{
     <View style={[s.lip,{backgroundImage:'linear-gradient(90deg, transparent, '+edge+', transparent)'}]}/>
     <View style={s.top}>
       <Text accessibilityRole="header" accessibilityLiveRegion="polite"
-        style={s.heading} numberOfLines={1} adjustsFontSizeToFit>{title}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={S.close} style={s.close} onPress={close}>
+        style={s.heading} numberOfLines={1} adjustsFontSizeToFit>{title===W.question && (width<380 || fontScale>1.15)?'Acciones':title}</Text>
+      {controls}
+      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar opciones" style={s.close} onPress={close}>
         <Icon name="close" size={20} tint="#F6E8D3"/>
       </Pressable>
     </View>

@@ -280,7 +280,7 @@ provider accounts, operational costs or a complete OMNI implementation.
 
 | Evidence before the change | Decision and expected outcome | Limits and checks |
 | --- | --- | --- |
-| HomeStudio, PortalFilm and DistrictCinema already share the film library. A tap on the wall and Ampliar opened the same player. | CONNECT the wall clock to studioActions. Tap the wall for relevant actions or Ampliar for the full edit. | Only the checked 29 s Mercadito edit has product cues. The open sheet uses stills from 5.37 s and 13.63 s so a cold decoder cannot show the bag over motorcycle actions. Recheck the stills, timing and film hash before replacing it. A poster or unknown duration uses general options. |
+| HomeStudio, PortalFilm and DistrictCinema already share the film library. A tap on the wall and Ampliar opened the same player. | CONNECT the wall clock to studioActions. Tap the wall for relevant actions or Ampliar for the full edit. | Only the checked 29 s Mercadito edit has product cues. The sheet keeps the selected clip in motion. Covers from 5.37 s and 13.63 s bridge the initial seek. Recheck the stills, timing and film hash before replacing it. A poster or unknown duration uses general options. |
 | The original photograph, district art, gestures and quality controls are in studioLayout, DistrictRail, interiors and aurora. | EXTEND the room with a directional reflection, a single opening seam and selection arcs. Reuse the existing film texture and SVG library. | Check a fast reverse swipe, the sound switch, Directo, reduced motion and a background interruption on hardware. |
 | The native driver, ROOMS and registry already expose district-specific tools. Aprender is intentionally empty. | REUSE the same authorized destinations from 15 films and keep Aprender clear. Return through the native history. | Check every target against the registry and excluded build features. Tapping a suggestion must never publish or enroll anyone. |
 | Ask, listen and answers already handle common requests and direct answers. A leak could lead to a calculator and C$ could trigger Celsius. | EXTEND local Spanish matching for repair, motorcycle buying, job search and lost pets. Preserve direct answers. | These are deterministic suggestions. Test negative phrases, sensitive queries, changing one's mind, currency and the full Ask priority order. |
@@ -288,6 +288,23 @@ provider accounts, operational costs or a complete OMNI implementation.
 | Session history, SecureStore and account state already exist. A goal had no explicit resume control. | EXTEND with one optional query per member on this device for up to seven days. Home shows a neutral label. | Rebuild choices from the query. No step history. Exclude jobs and lost pets from saving. Check replacement, deletion, expiry and sign-out. Expired data is removed on access. |
 | Mirador, /api/mirador/screen and saved search counts already exist. A preview could stay unchanged while open. | OPTIMIZE foreground refresh after five minutes, retry failures after one minute, and link only an explicit accessible listing. | Check that active viewing continues, account and place changes drop old items, and a local fallback never looks like a new post. |
 | The current Roxi presentation, voice integration points, Guardian, Nexus, Atlas and Directo already exist. | PRESERVE the identity, provider settings and navigation. | No new voice, avatar, background automation, model training, pricing or production configuration. |
+
+### Estudio en movimiento
+
+The studio now shows a shortcut to a reviewed destination under each active district.
+Ver opciones opens the full list. A tap on the projection inherits its mute and pause
+state. The sheet shares transport with the player, so opening or closing the list
+does not pause playback. Product options hold the chosen subject until dismissal.
+Ampliar still opens the full film. The Studio loops district models while active.
+Santuario and embedded, showroom and reduced-motion films retain explicit replay.
+
+Inside the districts, turntables resume 600 ms after a release or cancellation.
+Automático can lower decorative effects independently of the single foreground
+model. The pause control, reduced motion, screen readers, Directo and background
+state still take priority. In phone-check, inspect motion.txt and problems.txt.
+Compare the center of the frame after the first loop, after closing the panel,
+during explicit pause and on releasing the Trabajo model. The phone test uses
+the locked pngjs dependency and Android screenshots without recording user input.
 
 Run npm run check and export Android. The virtual phone tour covers both cinema entries,
 Back, district changes, two example plans and the empty room. Exercise signed-in flows with

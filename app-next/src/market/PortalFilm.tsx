@@ -9,7 +9,7 @@ export function PortalFilm({asset,ready,failed,paused=false,audible=false,start=
   const player=useVideoPlayer(asset,p=>{
     p.muted=true;
     p.loop=true;
-    if(clock)p.timeUpdateEventInterval=.22;
+    if(clock)p.timeUpdateEventInterval=.10;
     if (start>0) p.currentTime=start;
     p.audioMixingMode='mixWithOthers';
   });

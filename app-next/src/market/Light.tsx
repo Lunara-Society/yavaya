@@ -1,11 +1,12 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PortalFilm } from './PortalFilm';
 import { filmOf, playable } from '../films/library';
-import { isWorld, wrapFrame } from './aurora';
+import {useTurntable} from './useTurntable';
+import { isWorld } from './aurora';
 import { WorldModel } from './World';
 import { signature } from './continuity';
 import { CLIP_ASPECT } from '../design/tokens';
-import { Animated, Easing, Image, PanResponder, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
 
 import { showcases } from './showcase';
 import { LivingLight } from './PalmEffects';
@@ -66,26 +67,8 @@ function Turntable({ id, size, live = false, interactive = false, palm = false }
   const shine = palm && animated && !interactive &&
     ['mercado','yavayago','salud','campo','hogar'].includes(district);
   const still = showcases[id].key === 'yavayago' ? 8 : [8, 7, 4][id] ?? 7;
-  const index = useRef(new Animated.Value(still)).current;
-  const touch = useMemo(() => {
-    let first = still;
-    return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 4 && Math.abs(g.dx)>Math.abs(g.dy),
-      onPanResponderGrant: () => index.stopAnimation(value => { first = value; }),
-      onPanResponderMove: (_, g) => index.setValue(palm ? wrapFrame(first + g.dx * 16 / size,16) : Math.max(0, Math.min(15, first + g.dx * 28 / size))),
-    });
-  }, [index, size, still, palm]);
-  useEffect(() => {
-    if (!animated) { index.setValue(still); return; }
-    index.setValue(0);
-    const duration = [1480, 2400, 1350][id] ?? 1710 + (id * 197) % 590;
-    const to = (toValue: number) => Animated.timing(index, {
-      toValue, duration, easing: Easing.inOut(Easing.sin), isInteraction: false, useNativeDriver: true,
-    });
-    const loop = Animated.loop(Animated.sequence([to(15), to(0)]));
-    loop.start();
-    return () => loop.stop();
-  }, [animated, id, index, still]);
+  const duration = [1480, 2400, 1350][id] ?? 1710 + (id * 197) % 590;
+  const {frame:index,drag:touch}=useTurntable('sweep',size,animated,still,duration,palm);
   const shift = (col: boolean) => index.interpolate({
     inputRange: steps,
     outputRange: steps.map(n => -size * (col ? Math.floor(n) % 4 : Math.floor(n / 4))),

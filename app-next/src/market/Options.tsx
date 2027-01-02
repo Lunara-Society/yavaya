@@ -181,6 +181,7 @@ export function Options({quality,reduced,exit,weather}:{weather:ReturnType<typeo
       {reduced&&<Text style={s.body}>Tu teléfono tiene activada la reducción de movimiento.</Text>}
       {quality.slow&&<Text style={s.body}>Se redujeron los efectos para esta visita.</Text>}
       {quality.warning&&<Text style={s.body}>El cambio funciona ahora, pero no se pudo guardar.</Text>}
+      <Text style={s.help}>En el estudio, deslizá los distritos. Tocá el acceso debajo del video o elegí Ver opciones. Dentro de un distrito, deslizá el modelo para girarlo y soltalo para que siga.</Text>
       <Text style={s.help}>{S.idleHelp}</Text>
       <Text style={s.help}>En Distritos, abrí Escenas para probar el doble toque. Cuando Roxi pregunte si seguís ahí, tocá dos veces en el mismo lugar, a tu izquierda o a tu derecha.</Text>
       <Text style={s.help}>En Distritos, elegí Moto 360°, Granada 360° o Managua 360°. También podés decirle a Roxi «Mostrame la moto en 3D» o «Quiero ver casas en Granada». Las miniaturas son ilustrativas. Los anuncios usan las fotos de quienes publican.</Text>

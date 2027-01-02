@@ -2,13 +2,15 @@ import {useCallback, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {Image, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import type {VideoPlayer} from 'expo-video';
 import type {RefObject} from 'react';
+import type {Screen} from '../roxi/driver';
+import {actionIcon} from './StudioPaths';
 import {filmOf, playable} from '../films/library';
 import {Icon} from '../hub/icons';
 import {S} from '../strings';
 import {STUDIO as W} from '../words/studio';
 import {StudioLight, studioTone} from './StudioLight';
-import {WallReveal} from './StudioPortal';
-import {subjectAt, wallCue, type Subject, type WallCue} from './studioActions';
+import {GlassOrbit,WallReveal} from './StudioPortal';
+import {studioShortcut, subjectAt, wallCue, type Subject, type WallCue} from './studioActions';
 import {courier, sanctuaryCover} from './Light';
 import {PortalFilm} from './PortalFilm';
 import {Sculpture} from './Sculpture';
@@ -21,12 +23,12 @@ const gold='#EBC889';
 type Props={
   id:number; active:boolean; warm:boolean; still:boolean; busy:boolean;
   sound:boolean; speaking:boolean; listen:boolean; mute:()=>void; enableSound:()=>void;
-  ambient:boolean; origin:number; cine:(at?:WallCue)=>void; open:(id:number)=>void;
+  go:(target:Screen)=>void; ambient:boolean; origin:number; cine:(at?:WallCue)=>void; open:(id:number)=>void;
 };
 
 // Only the projection is replaced on selection. Keep the photo and the
 // controls mounted so loading a film cannot move the rail or the touch targets.
-export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute,enableSound,cine,open,ambient,origin}:Props) {
+export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute,enableSound,cine,open,go,ambient,origin}:Props) {
   const [loaded,setLoaded]=useState(false);
   const [paused,pause]=useState(false);
   const {width,fontScale}=useWindowDimensions();
@@ -43,8 +45,13 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute
     if (next!==last.current) {last.current=next;setSubject(next);}
   },[district.key]);
   useLayoutEffect(()=>{clock(0,0);},[clock,playing]);
-  const tone=studioTone(district.key,playing?subject:subjectAt(district.key));
+  const focus=playing?subject:subjectAt(district.key);
+  const tone=studioTone(district.key,focus);
+  const shortcut=useMemo(()=>studioShortcut(district.key,focus),[district.key,focus]);
+  // A cut between touch-down and release must not swap the destination.
+  const pressedTarget=useRef<Screen|null>(null);
   const audio=wallAudio(active&&playing,sound,speaking,listen,paused);
+  const explore=()=>cine({...wallCue(district.key,playing?display.current:null),paused,audible:audio});
   const name=district.key==='salud'?S.healthShort:district.title;
   const compact=width<360 || fontScale>1.2;
   // An opt-in belongs to this film on this visit only, even if a swipe
@@ -54,6 +61,7 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute
     if (listen && (!playing || !active || !sound)) mute();
   },[playing,active,sound,listen,mute]);
   useLayoutEffect(()=>{
+    pressedTarget.current=null;
     fail(false);
   },[id,active]);
 
@@ -64,13 +72,14 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute
           onLoad={()=>setLoaded(true)} accessible={false}/>
         {loaded && !still && <StudioLight active={active&&ambient&&!paused&&!busy} tone={tone} from={origin}/>}
         <Pressable testID="studio-screen" accessibilityRole="button" accessibilityLabel={S.studioFilm(district.title)}
-          accessibilityHint={W.choices(name)} disabled={busy} onPress={()=>cine(wallCue(district.key,playing?display.current:null))} style={[s.glass,aperture,
+          accessibilityHint={W.choices(name)} disabled={busy} onPress={explore} style={[s.glass,aperture,
             {backgroundImage:spill(district.aspect,tone)}]}>
           <View pointerEvents="none" style={[s.projection,projection(district.aspect)]}>
-            {playing ? <Projection key={id} id={id} source={source} display={display} clock={clock} paused={paused||!active}
+            {playing ? <Projection key={id} id={id} source={source} display={display} clock={district.key==='mercado'?clock:undefined} paused={paused||!active}
               audible={audio} failed={failed}/> : <Still key={id} id={id}/>}
             <WallReveal key={district.key} tone={tone} motion={active&&ambient&&!still&&!busy&&!paused}/>
           </View>
+          {!still && <GlassOrbit tone={tone} motion={active&&ambient&&!busy&&!paused&&playing}/>}
         </Pressable>
       </View>
     </View>
@@ -102,6 +111,21 @@ export function HomeStudio({id,active,warm,still,busy,sound,speaking,listen,mute
         </View>
       </Pressable>
     </View>}
+    {!busy && shortcut && <View testID="studio-shortcuts" style={[s.shortcuts,
+      {borderColor:tone+'55',backgroundImage:'linear-gradient(108deg, '+tone+'24, #100F0F 76%)'}]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={shortcut.label}
+        onPressIn={()=>{pressedTarget.current=shortcut.screen;}}
+        onPress={()=>{const target=pressedTarget.current??shortcut.screen;pressedTarget.current=null;go(target);}} style={({pressed})=>[s.primary,pressed&&s.down]}>
+        <Icon name={actionIcon(shortcut.icon)} tint={tone} size={20}/>
+        <Text style={s.lead} numberOfLines={2} maxFontSizeMultiplier={1.3} adjustsFontSizeToFit>{shortcut.label}</Text>
+      </Pressable>
+      <View style={[s.divider,{backgroundColor:tone+'55'}]}/>
+      <Pressable accessibilityRole="button" accessibilityLabel={W.choices(name)}
+        onPress={explore} style={({pressed})=>[s.more,pressed&&s.down]}>
+        <Text style={s.label} numberOfLines={1} maxFontSizeMultiplier={1.2}>{compact?'Opciones':W.allOptions}</Text>
+        <Icon name="next" tint={gold} size={16}/>
+      </Pressable>
+    </View>}
   </View>;
 }
 
@@ -119,7 +143,7 @@ function Still({id}:{id:number}) {
 
 function Projection({id,source,paused,audible,failed,clock,display}:{
   display:RefObject<VideoPlayer|null>;
-  clock:(time:number,duration:number)=>void;
+  clock?: (time:number,duration:number)=>void;
   id:number;source:number|string;paused:boolean;audible:boolean;failed:()=>void;
 }) {
   const [ready,show]=useState(false);
@@ -144,8 +168,12 @@ const s=StyleSheet.create({
   projection:{overflow:'hidden',backgroundColor:'#030201'},
   still:{...StyleSheet.absoluteFill,alignItems:'center',justifyContent:'center',backgroundColor:'#030201'},
   hidden:{opacity:0},
-  controls:{marginHorizontal:14,minHeight:48,flexDirection:'row',alignItems:'center',
-    borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#553F29'},
+  controls:{marginHorizontal:14,minHeight:48,flexDirection:'row',alignItems:'center'},
+  shortcuts:{marginHorizontal:14,borderWidth:1,borderRadius:15,flexDirection:'row',alignItems:'center',overflow:'hidden'},
+  primary:{flex:1,minHeight:48,paddingVertical:6,flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:12},
+  lead:{flexShrink:1,color:'#FFEFDA',fontWeight:'600',fontSize:15},
+  divider:{height:21,width:1},
+  more:{minHeight:48,flexDirection:'row',alignItems:'center',gap:4,paddingLeft:12,paddingRight:9},
   entry:{flex:1,minHeight:48,paddingLeft:4,gap:5,flexDirection:'row',alignItems:'center'},
   title:{fontFamily:'serif',fontSize:22,color:'#F4D8A7',flexShrink:1},
   button:{minHeight:48,minWidth:48,paddingHorizontal:6,flexDirection:'row',alignItems:'center',justifyContent:'center'},

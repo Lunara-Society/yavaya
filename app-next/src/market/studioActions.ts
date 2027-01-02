@@ -5,7 +5,7 @@ import { STUDIO as W } from '../words/studio.ts';
 import { showcases } from './showcase.ts';
 
 export type SceneAction = { label: string; icon: string; screen: Screen };
-export type WallCue = { seconds:number; subject:Subject };
+export type WallCue = { seconds:number; subject:Subject; paused?:boolean; audible?:boolean };
 export type Subject = 'moto' | 'zapatos' | 'mercado' | 'district';
 
 // These cut points belong to the 29-second local Mercadito v2 master only.
@@ -92,4 +92,15 @@ export function studioActions(key: string, subject: Subject): SceneAction[] {
 export function districtName(screen: Screen) {
   const key = 'district' in screen ? screen.district : 'mercado';
   return showcases.find(entry=>entry.key===key)?.title ?? W.market;
+}
+
+// The first shortcut and the expanded list use exactly the same reviewed destination.
+// Keep the sensitive room discreet on the wall. Only its own panel names its tools.
+export function studioShortcut(key:string, subject:Subject) {
+  const actions=studioActions(key,subject);
+  if (!actions.length) return null;
+  const primary=key==='violeta' ? actions.find(a=>a.icon==='calm') : actions[0];
+  if (!primary) return null;
+  const short:Record<string,string>=W.shortcuts;
+  return {...primary,label:short[key] ?? primary.label};
 }

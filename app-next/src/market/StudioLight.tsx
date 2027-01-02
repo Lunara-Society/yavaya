@@ -27,9 +27,19 @@ export const StudioLight=memo(function StudioLight({tone,active,from}:{
     on.start();
     return ()=>on.stop();
   },[active,progress,tone,from]);
+  const glow=useRef(new Animated.Value(0)).current;
+  useLayoutEffect(()=>{
+    if(!active) {glow.setValue(0);return;}
+    const breathe=Animated.loop(Animated.timing(glow,{toValue:1,duration:5200,
+      easing:Easing.linear,isInteraction:false,useNativeDriver:true}));
+    breathe.start();
+    return ()=>breathe.stop();
+  },[active,glow]);
   const turn=progress.interpolate({inputRange:[0,1],outputRange:[(from-.5)*26,0]});
   return <Animated.View pointerEvents="none" importantForAccessibility="no-hide-descendants"
-    style={[StyleSheet.absoluteFill,{opacity:progress.interpolate({inputRange:[0,.54,1],outputRange:[.16,1,.78]}),
+    style={[StyleSheet.absoluteFill,{opacity:Animated.multiply(
+      progress.interpolate({inputRange:[0,.54,1],outputRange:[.16,1,.94]}),
+      glow.interpolate({inputRange:[0,.5,1],outputRange:[.65,1,.65]})),
       transform:[{translateX:turn}]}]}>
     <Svg width="100%" height="100%" viewBox={'0 0 '+room.width+' '+room.height} preserveAspectRatio="none">
       <Defs>

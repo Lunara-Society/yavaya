@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { STUDIO as W } from '../words/studio';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Miniature } from '../market/Light';
 import { districtSize, districtId, finishFor } from '../market/interiors';
@@ -24,11 +26,11 @@ import { openPage } from '../links/page';
  * now, and its tools, the most useful first and largest.
  */
 type Box = { x: number; y: number; width: number; height: number };
-type Props = { district: string; active: boolean; open: (tool: string, start?: string, box?: Box) => void; onBack: () => void };
+type Props = { turnModels:boolean; district: string; active: boolean; open: (tool: string, start?: string, box?: Box) => void; onBack: () => void };
 
 const POSTS = 4;
 
-export function Hub({ district, active, open, onBack }: Props) {
+export function Hub({ district, active, open, onBack, turnModels }: Props) {
   const {exit,back}=useFilmBack(onBack);
   const room = ROOMS[district]!;
   const said = DISTRICTS[district]!;
@@ -44,7 +46,7 @@ export function Hub({ district, active, open, onBack }: Props) {
           <Pressable accessibilityRole="button" accessibilityLabel={H.safety} onPress={() => open('safety')} hitSlop={8} style={styles.corner}><Icon name="shield" size={24} tint={ink.soft} /></Pressable>
         </>
       )}
-      stage={district === 'santuario' ? <Santuario active={active} fadeExit={exit}/> : <Table district={district} active={active} open={open} />}>
+      stage={district === 'santuario' ? <Santuario active={active} fadeExit={exit}/> : <Table key={district} district={district} turnModels={turnModels} active={active} open={open} />}>
       <NowLine district={district} active={active} open={open} />
       {district === 'trabajo' && <WorkBoard active={active} />}
       {first ? <Rise order={0}><ToolSlab district={district} id={first} open={open} leading /></Rise> : null}
@@ -55,12 +57,16 @@ export function Hub({ district, active, open, onBack }: Props) {
   );
 }
 
-function Table({ district, active, open }: Pick<Props, 'district' | 'active' | 'open'>) {
+function Table({ district, active, open, turnModels }: Pick<Props, 'district' | 'active' | 'open' | 'turnModels'>) {
+  const [paused,pause]=useState(false);
   const still = useStill();
   const { width, height, fontScale } = useWindowDimensions();
   const id = districtId(district);
   const body = ROOMS[district]!.stage === 'body';
-  const size = districtSize(width, height, fontScale, still);
+  // Low frame-rate mode can turn off the room effects without replacing the
+  // foreground turntable. Directo, screen readers and reduced motion stay still.
+  const turn=turnModels && active;
+  const size = districtSize(width, height, fontScale, body?still:!turnModels);
   if (id < 0) return null;
   return (
     <Interior district={district} motion={!still && active}>
@@ -76,7 +82,15 @@ function Table({ district, active, open }: Pick<Props, 'district' | 'active' | '
         </Pressable>
       ) : (
         <View style={[styles.table,{height:size+24}]}>
-          {still || !active ? <Sculpture id={id} size={size}/> : <Miniature id={id} size={size} live interactive />}
+          {turn ? <>
+            <Miniature id={id} size={size} live={!paused} interactive />
+            <Pressable accessibilityRole="button" accessibilityLabel={paused?W.resumeModel:W.pauseModel}
+              onPress={()=>pause(value=>!value)} style={[styles.corner,styles.spin]}>
+              <View style={styles.disc}>
+                <Icon name={paused?'play':'pause'} size={17} tint={finishFor(district).light}/>
+              </View>
+            </Pressable>
+          </> : <Sculpture id={id} size={size}/>}
         </View>
       )}
     </Interior>
@@ -144,6 +158,9 @@ function Posts({ room, open, district, active }: { room: { from: 'board' | 'feed
 
 const styles = StyleSheet.create({
   corner: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  spin:{position:'absolute',bottom:3,right:3},
+  disc:{borderRadius:18,width:36,height:36,alignItems:'center',justifyContent:'center',
+    backgroundColor:'#090B10E8',borderWidth:1,borderColor:'#DEC3984A'},
   table: { alignItems: 'center', justifyContent: 'center' },
   leading: { flexDirection: 'row', alignItems:'center', gap: 14, borderWidth:StyleSheet.hairlineWidth, paddingVertical: 18 },
   leadingTitle: { fontSize: 24, lineHeight: 30 },
