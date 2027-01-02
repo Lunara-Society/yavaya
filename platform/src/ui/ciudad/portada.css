@@ -79,6 +79,9 @@
 /* On a telephone the four that stand where they stand in the real town; the others, walking through the city and in the list below. */
 .cy-places li:not(.is-first), .cy-names line:not(.is-first), .cy-glow i:not(.is-first) { display: none; }
 .cy-places li.is-lit, .cy-names line.is-lit, .cy-glow i.is-lit { display: block; }
+/* While there is an answer, only the places that it found have their names: Servicios stands between the cathedral and the park, and theirs covered it. */
+.cy-places li, .cy-names line { transition: opacity 0.2s, stroke 0.14s, visibility 0s; }
+.has-found:not(.is-walking) :is(.cy-places li, .cy-names line):not(.is-lit) { opacity: 0; visibility: hidden; transition-delay: 0s, 0s, 0.2s; }
 
 /* ── What is said and done over the city ─────────────────────────── */
 .cy-first > h1 { position: absolute; left: var(--gutter); top: 10px; max-width: 9ch; margin: 0; color: #f3faf8; }

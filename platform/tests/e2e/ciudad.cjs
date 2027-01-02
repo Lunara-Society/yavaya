@@ -102,13 +102,15 @@ const stopped = (page) => page.route('**/*.css*', async (route) => { const answe
     await page.waitForTimeout(500);
     const seen = () => page.evaluate((key) => { const [name, head, sheet] = [`.cy-places li[data-house="${key}"] .cy-tag`, '.pz-top', '.cy-sheet'].map((one) => document.querySelector(one).getBoundingClientRect()); return { in: name.top >= head.bottom - 1 && name.bottom <= sheet.top + 1 && name.left >= 0 && name.right <= innerWidth, strip: Math.round(sheet.top - head.bottom), down: new DOMMatrix(getComputedStyle(document.querySelector('.cy-ground')).transform).f }; }, house);
     const strip = await seen();
+    const over = await page.evaluate((key) => { const name = document.querySelector(`.cy-places li[data-house="${key}"] .cy-tag`); const { left, top, width, height } = name.getBoundingClientRect(); return [0.15, 0.5, 0.85].every((k) => name.contains(document.elementFromPoint(left + width * k, top + height / 2))); }, house);
+    check('and no other name lies over its own', over);
     await shot(page, '1d-responde');
     check('the city turns to what was found, over the box, and a light goes there', strip.in && strip.strip < 190 && (here || !alive), `${house}, ${strip.strip} px of city, ${Math.round(strip.down)} px down, light ${here}`);
     await page.evaluate(() => { document.activeElement.blur(); scrollTo({ top: 0, behavior: 'instant' }); }); await page.waitForTimeout(500);
     const top = await seen();
     check('as the page goes back up, the city is where it was', top.in && Math.abs(top.down) < 1, `${Math.round(top.down)} px`);
     await page.locator('.cy-clear').tap(); await page.waitForTimeout(900);
-    check('without the words, nothing stays lit', (await page.locator('#ciudad :is(.is-lit, .is-here)').count()) === 0);
+    check('without the words, nothing stays lit', (await page.locator('#ciudad :is(.is-lit, .is-here), .has-found').count()) === 0);
     await page.context().close();
   }
   // With little signal they write before the page is awake, or it wakes in the middle of a word: no letter is lost, and they are answered.

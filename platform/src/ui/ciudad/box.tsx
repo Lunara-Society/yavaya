@@ -30,6 +30,7 @@ let shown = '';
  */
 function light(houses: readonly HouseKey[], anew = false): void {
   document.querySelectorAll<HTMLElement>('#ciudad [data-house]').forEach((one) => one.classList.toggle('is-lit', houses.includes(one.dataset.house as HouseKey)));
+  document.getElementById('ciudad')?.classList.toggle('has-found', houses.length > 0);
   const now = houses.join();
   if (!now) told.found?.([]);
   void showing().then(([, { turnTo }]) => turnTo(houses[0] ?? null)).then(() => { if (now && (anew || now !== shown)) told.found?.(houses.slice(0, 3)); shown = now; }).catch(() => { /* The names are lit already. */ });

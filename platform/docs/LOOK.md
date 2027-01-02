@@ -229,6 +229,7 @@ what is true.
 whatever was asked. Now it turns to what was found (`turn.ts`): the name and its ground come into the strip, and as the page goes back up
 the city goes back with it. Then the city holds its own light back for a second, and a light leaves the box, runs along the real streets to
 the place (`wayTo` in `traffic.ts`: the shortest way over the map's own streets), climbs its thread and lights its name (`find` in `alive.ts`).
+Meanwhile only the places that were found have their names: Servicios stands between the cathedral and the park, and theirs covered it.
 Once for each thing that is asked, not for each letter, and again when they press the arrow. It is a light, and not a way to walk: nothing
 says that it is, and no distance is told from it. The answer itself never waits for any of this: a line of light writes it in less than half a
 second, and what was understood is underlined in gold. The telephones of an emergency are there at once, with nothing that moves.
